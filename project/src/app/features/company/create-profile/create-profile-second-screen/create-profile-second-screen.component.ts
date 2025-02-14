@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit  } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -19,7 +19,7 @@ import { CommonService } from '../../../../shared/services/common.service';
   templateUrl: './create-profile-second-screen.component.html',
   styleUrls: ['./create-profile-second-screen.component.scss'],
 })
-export class CreateProfileSecondScreenComponent implements OnInit {
+export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit  {
   isVerified: string = '';
   selectedCountry: any;
   selectedStep = 0;
@@ -64,6 +64,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     dateOfBirth: new FormControl('', { validators: [Validators.required] }),
     overallExperience: new FormControl(0, [Validators.required]),
     yearsOfExperience: new FormControl(0, [Validators.required]),
+    monthsOfExperience: new FormControl(0),
   });
   userUploadImage: string = '';
   images = {
@@ -95,6 +96,10 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private otpVerificationService: OtpVerificationService
   ) { }
+  ngAfterViewInit(): void {
+    this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
+    this.createCompanyUserForm.controls.monthsOfExperience.setValue(0);
+  }
 
   ngOnInit() {
 
@@ -140,13 +145,13 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     );
     if (index !== -1) {
       this.userSkills[index].yearsOfExperience =
-        this.createCompanyUserForm.controls.yearsOfExperience.value;
+      this.calculateYearsOfExpInMonths(this.createCompanyUserForm.controls.yearsOfExperience.value, this.createCompanyUserForm.controls.monthsOfExperience.value);
     } else {
       skills = {
         userProfileID: 0,
         skillID: this.createCompanyUserForm.controls.userSkills.value,
         yearsOfExperience:
-          this.createCompanyUserForm.controls.yearsOfExperience.value,
+          this.calculateYearsOfExpInMonths(this.createCompanyUserForm.controls.yearsOfExperience.value, this.createCompanyUserForm.controls.monthsOfExperience.value),
         modifiedBy: null,
         modifiedDate: null,
         isActive: true,
@@ -155,6 +160,7 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     }
     this.createCompanyUserForm.controls.userSkills.reset();
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
+    this.createCompanyUserForm.controls.monthsOfExperience.setValue(0);
   }
 
   checkMobileVerified() {
@@ -534,6 +540,35 @@ export class CreateProfileSecondScreenComponent implements OnInit {
     setTimeout(() => {
       this.showSuggestionDropdown = false
     }, 200)
+  }
+  calculateYearsOfExpInMonths(years: any, months: any) {
+    if (years === undefined) {
+      return '';
+    }
+    return (years * 12) + months;
+  }
+  applyMonthsToYearAndMonths(year: any): string {
+    if (year === undefined) {
+      return '';
+    }
+    if (typeof year === 'string' && (year.includes('yr') || year.includes('month'))) {
+      return year;
+    }
+    if (year !== null) {
+      const months = year;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      return result || '0 yrs 0 months';
+    }
+    return year;
   }
 
 }

@@ -203,7 +203,7 @@
                                     <div class="me-1">
                                        {{skill.skillID | idToNamePipe : "skillID" | async}}
                                        <span class="experience">
-                                          ({{skill.yearsOfExperience + 'Yrs'}})
+                                          ({{applyMonthsToYearAndMonths(skill.yearsOfExperience)}})
                                        </span>
                                     </div>
                                     <div pTooltip="Delete" tooltipPosition="bottom"
@@ -222,14 +222,18 @@
                                  requiredErrorMessage="Please select skills.">
                               </hb-dropdown>
                            </div>
-                           <div class="col-lg-4">
-                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1" [required]="true"
+                           <div class="col-lg-3">
+                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
                                  [control]="createCompanyUserForm.controls['yearsOfExperience']" [maxValue]="100"></hb-numeric>
+                           </div>
+                           <div class="col-lg-3">
+                              <hb-numeric [label]="'Overall Experience(In Months)'" [minValue]="0" [required]="false"
+                                 [control]="createCompanyUserForm.controls['monthsOfExperience']" [maxValue]="11"></hb-numeric>
                            </div>
                            <div class="col-lg-2 d-flex align-items-center">
                               <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
                                  (click)="addSkills()"
-                                 [disabled]="createCompanyUserForm.controls['userSkills'].value == '' || createCompanyUserForm.controls['yearsOfExperience'].value == 0 ">
+                                 [disabled]="createCompanyUserForm.controls['userSkills'].value == '' || (createCompanyUserForm.controls['yearsOfExperience'].value == 0 && createCompanyUserForm.controls['monthsOfExperience'].value == 0 )">
                               </button>
                            </div>
                         </div>
