@@ -14,13 +14,14 @@ import { PostJobService } from '../job-post/post-job.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
+import { Renderer2, ElementRef, AfterViewInit } from '@angular/core';
 
 @Component({
   selector: 'hb-view-user-profile',
   templateUrl: './view-user-profile.component.html',
   styleUrl: './view-user-profile.component.scss',
 })
-export class ViewUserProfileComponent {
+export class ViewUserProfileComponent implements AfterViewInit {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   activeTabIndex = 0;
 
@@ -138,7 +139,8 @@ export class ViewUserProfileComponent {
     private jobPostService: PostJobService,
     private fb: FormBuilder,
     private otpVerificationService: OtpVerificationService,
-    private CommonService: CommonService
+    private CommonService: CommonService,
+    private renderer: Renderer2, private el: ElementRef
   ) {
     this.userImageUrl = this.images.dummy;
 
@@ -287,14 +289,6 @@ export class ViewUserProfileComponent {
         this.loadingService.hideLoading();
         this.fetchedData = data.data;
 
-        if (this.fetchedData.detailID == 0) {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'User Profile',
-            detail: `Company user profile not available.`
-          });
-        }
-
         if (data.data.dateOfBirth) {
           this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
         }
@@ -364,6 +358,7 @@ export class ViewUserProfileComponent {
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
       this.checkMobileVerified();
     }
+    setTimeout(()=>{this.ngAfterViewInit()},200)
   }
 
 
@@ -932,4 +927,13 @@ export class ViewUserProfileComponent {
       this.router.navigateByUrl(`company/interviews?activeTab=${index.index}`)
     }
 
+    ngAfterViewInit() {
+      const spans = this.el.nativeElement.querySelectorAll('span.ng-value-label');
+      spans.forEach((span: HTMLElement) => {
+        const itemLabel = span.getAttribute('ng-reflect-ng-item-label');
+        if (itemLabel === '1') {
+          this.renderer.setStyle(span, 'color', 'white');
+        }
+      });
+    }
 }
