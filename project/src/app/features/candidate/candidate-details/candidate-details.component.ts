@@ -897,7 +897,7 @@ export class CandidateDetailsComponent implements OnInit {
         return skills.map((skill:any) => ({
           skillID: skill.skillID,
           userSkillID: skill.userSkillID,
-          userProfileID: skill.userProfileID,
+          userProfileID: skill.userProfileID !== null ? skill.userProfileID : 0,
           yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
           isPrimary: skill.isPrimary
         }));
