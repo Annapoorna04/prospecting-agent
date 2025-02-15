@@ -3068,6 +3068,20 @@ export class EditJobsComponent implements OnInit {
 
 
       });
+      selectedData.jobPostBotInterviewRoundSkillDetails.forEach((detail: any) => {
+        if (detail.beginner === 0) {
+            detail.beginner = null;
+        }
+        if (detail.intermediate === 0) {
+            detail.intermediate = null;
+        }
+        if (detail.expert === 0) {
+            detail.expert = null;
+        }
+        if (detail.passPercentage === 0) {
+          detail.passPercentage = null;
+      }
+    });
 
       this.desiredListSKills.forEach((desired: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
