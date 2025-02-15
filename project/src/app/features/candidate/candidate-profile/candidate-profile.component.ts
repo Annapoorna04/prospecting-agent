@@ -2291,7 +2291,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   checkPayment(){
-    this.commonService.getPaymentStatus(this.loginData.userID).subscribe({
+    this.commonService.getPaymentStatus(this.loginData.user.userID).subscribe({
       next: (data: any) => {
         this.spinnerService.hideLoading();
         if(!data.data.allowForIDVerification){
