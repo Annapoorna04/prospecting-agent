@@ -1703,6 +1703,11 @@
 </p-dialog>
 
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
+    <ng-template pTemplate="message">
+        <span class="ms-3">
+          If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration.<br>To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?
+        </span>
+      </ng-template>
     <ng-template pTemplate="footer">
        <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
           (click)="cd.reject()"></button>

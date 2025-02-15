@@ -2244,7 +2244,6 @@ export class CandidateProfileComponent implements OnInit {
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
         if(data.data){
-          this.spinnerService.hideLoading();
           this.checkPayment();
         } else {
           this.spinnerService.hideLoading();
@@ -2296,7 +2295,7 @@ export class CandidateProfileComponent implements OnInit {
         this.spinnerService.hideLoading();
         if(!data.data.allowForIDVerification){
           this.confirmationService.confirm({
-            message: 'Are you sure you want to verify?',
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration. To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
             icon: 'pi pi-info-circle',
             accept: () => {
