@@ -440,12 +440,18 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label for="emp-type">Employment Type</label>
+                                                    <label for="emp-type">Employment Type<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="employmentType"
                                                         formControlName="employmentType" [optionLabel]="'name'"
                                                         [optionValue]="'value'" [placeholder]="'Employment Type'"
                                                         [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
                                                     </p-dropdown>
+                                                    <ng-container>
+                                                        <small class="block text-danger"
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('employmentType')?.invalid && experienceFormArray.controls[pointIndex].get('employmentType')?.touched">Please
+                                                            select Employment Type.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
 
                                             </div>
@@ -454,13 +460,19 @@
 
 
                                                 <div class="col-lg-4 ">
-                                                    <label for="location">Location</label>
+                                                    <label for="location">Location<span class="mandatory">*</span></label>
                                                     <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter"
                                                         [virtualScroll]="true" [virtualScrollItemSize]="20">
                                                     </p-dropdown>
+                                                    <ng-container>
+                                                        <small class="block text-danger"
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('cityID')?.invalid && experienceFormArray.controls[pointIndex].get('cityID')?.touched">Please
+                                                            select Location.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
 
                                                 <div class="col-lg-4 "
