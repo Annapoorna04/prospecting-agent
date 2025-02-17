@@ -338,7 +338,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
         const mblno = this.fetchedData?.mobile?.split("-")[1];
         this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
         this.selectedCountry = isdcode;
-
+        if(this.selectedCountry === ""){
+          this.selectedCountry = this.getIsdCodeByCountryId(this.fetchedData?.countryID)
+        }
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -935,5 +937,10 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.renderer.setStyle(span, 'color', 'white');
         }
       });
+    }
+
+    getIsdCodeByCountryId(countryId: number): string | null {
+      const country = this.masterData.countries.find((c:any) => c.countryID === countryId);
+      return country ? country.isdCode : "";
     }
 }
