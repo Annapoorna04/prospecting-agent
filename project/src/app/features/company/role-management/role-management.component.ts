@@ -370,8 +370,16 @@ export class RoleManagementComponent implements OnInit {
 
   addRole() {
     const emptyPrivileges = [];
+    if(this.featuresList.find((x: any) => !x.featurePrivileges)){
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Add Role',
+        detail: 'Please enter all the details!'
+      })
+      return;
+    }
     for (const feature of this.featuresList) {
-      if (feature.featurePrivileges.length === 0) {
+      if (feature?.featurePrivileges.length === 0 || !feature?.featurePrivileges) {
         emptyPrivileges.push(feature);
       }
     }

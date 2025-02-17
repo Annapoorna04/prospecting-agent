@@ -134,7 +134,7 @@
     [style]="{ width: '60vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false">
     <div style="display: flex;flex-direction: column;gap: 10px;">
         <div class="row">
-            <div class="col-md-5">Name :</div>
+            <div class="col-md-5">Name :<span class="mandatory">*</span></div>
             <div class="col-md-7">
                 <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.companyRoleName"
                     [placeholder]="'Name'" />
@@ -142,7 +142,7 @@
         </div>
 
         <div class="row">
-            <div class="col-md-5">Description:</div>
+            <div class="col-md-5">Description :<span class="mandatory">*</span></div>
             <div class="col-md-7">
                 <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.description"
                     [placeholder]="'Description'" />
@@ -153,7 +153,7 @@
         <ng-container *ngFor="let feature of featuresList">
             <div class="row">
                 <div class="col-md-5 flex items-center">
-                    {{ feature.companyFeatureName + ' Access Level'}} :
+                    {{ feature.companyFeatureName + ' Access Level'}} :<span class="mandatory">*</span>
                 </div>
                 <div class="col-md-7">
                     <p-multiSelect [options]="feature.featuresActivities" appendTo="body" [showToggleAll]="false"
