@@ -465,7 +465,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.requiredExperience"
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true" [control]="jobPostFormGroup.controls.requiredExperience"
                   [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
@@ -475,7 +475,8 @@
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('required')"></button>
+                  (click)="addSkill('required')"
+                  [disabled]="(jobPostFormGroup.controls['requiredExperience'].value == 0 && jobPostFormGroup.controls['requiredExperienceMonths'].value == 0 )"></button>
               </div>
             </div>
           </div>
@@ -513,7 +514,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.desiredExperience"
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true"  [control]="jobPostFormGroup.controls.desiredExperience"
                   [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
@@ -523,7 +524,8 @@
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('desired')"></button>
+                  (click)="addSkill('desired')"
+                  [disabled]="(jobPostFormGroup.controls['desiredExperience'].value == 0 && jobPostFormGroup.controls['desiredExperienceMonths'].value == 0 )"></button>
               </div>
             </div>
           </div>
