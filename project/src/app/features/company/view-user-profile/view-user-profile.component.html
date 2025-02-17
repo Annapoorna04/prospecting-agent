@@ -555,7 +555,7 @@
               </div>              
 
                <div class="col-lg-12 mb-2 companyprofile-location-popup">
-                  <button pButton type="submit" class="p-button-primary me-2" (click)="onUpdate()"
+                  <button pButton type="submit" class="p-button-primary me-2" (click)="onUpdate()" [disabled]="!userSkills?.length"
                      label="Update"></button>
                   <button pButton type="button" label="Cancel" (click)="cancelModalEdit()"
                      class="p-button-outlined p-button-tertiary"></button>
