@@ -1893,9 +1893,6 @@ export class CandidateDetailsComponent implements OnInit {
         candidateProfile: formObject,
         candidateDetails: formObject1
       }
-
-      console.log(payload)
-      return;
       this.loadingService.showLoading()
       this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
         next: (res: any) => {
