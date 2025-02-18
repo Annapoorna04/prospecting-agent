@@ -4,15 +4,21 @@ import {
   ElementRef,
   EventEmitter,
   Input,
+  OnChanges,
   OnInit,
   Output,
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import { Observable } from 'rxjs';
+import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { InterviewerService } from '../../../features/interviewer/interviewer.service';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { select, Store } from '@ngrx/store';
+import { IAppState } from '../../../core/store/core.state';
+import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 
 @Component({
   selector: 'app-country-picker',
@@ -20,7 +26,8 @@ import { NgSelectComponent } from '@ng-select/ng-select';
   styleUrls: ['./country-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class CountryPickerComponent implements OnInit {
+export class CountryPickerComponent implements OnInit, OnChanges {
+  @Input() notDisableForVerifiedToo: boolean = false;
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
   @Input() formControlTouched: any = false;
@@ -29,15 +36,24 @@ export class CountryPickerComponent implements OnInit {
   @Input() placeHolder: any = 'Enter the phone number'
   @Input() fromSignUp: boolean = false
   @Input() isCanada: boolean = false
+  @Input() isRequired: boolean = false
   @Input() disableBothField: boolean = false
   @Output() updateValue = new EventEmitter<any>();
+  @Output() verify = new EventEmitter<any>();
+  @Output() isValidNumber = new EventEmitter<any>();
   @Input() showFlag: boolean = true;
+  @Input() verifybutton: string = '';
+  @Input() disabledCountryPicker: boolean = false;
+  @Input() countries?: any;
+
+  fb: FormGroup = new FormGroup({
+    searchControl: new FormControl('', [Validators.required])
+  })
   selectedCountry: any = null;
   countryList: any[] = [];
   filteredCountryList: any[] = [];
   textVal: any;
   phoneUtil = libphonenumber.PhoneNumberUtil.getInstance();
-  private countryCodeUrl = 'assets/data/country-code.json';
   valid: boolean = false;
   elementBlurred: boolean = false;
   elementKeydownErrorShow: boolean = false;
@@ -1520,9 +1536,32 @@ export class CountryPickerComponent implements OnInit {
     },
   ];
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient, private interviewerService: InterviewerService, private store: Store<IAppState>,) {
+    if(!this.isRequired) {
+      this.fb.get('searchControl')?.setValidators([]);
+    }
+    else {
+      this.fb.get('searchControl')?.setValidators([Validators.required]);
+    }
+    this.fb.get('searchControl')?.valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((value: any) => {
+        this.validateInput(value)
+      });
+      
+
+  }
 
   ngOnInit(): void {
+    this.store.pipe(
+      select(selectCountries),
+      filter(countries => !!countries),
+      take(1) // Completes after the first non-null emission
+    ).subscribe(countries => {
+      this.coutryListAll = this.coutryListAll.filter((itemA: any) =>
+        countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase())
+      );
+    });
     this.getCountryDataAll().subscribe((countryData: any) => {
       let mappedData: any[] = [];
       for (let i = 0; i < countryData.length; i++) {
@@ -1536,10 +1575,10 @@ export class CountryPickerComponent implements OnInit {
       }
       this.countryList = mappedData;
       if (this.defaultCountry) {
-        this.defaultCountry = `+${this.defaultCountry}`;
+        if (!this.defaultCountry.startsWith('+')) {
+          this.defaultCountry = `+${this.defaultCountry}`;
+        }
         let temp = [...this.countryList];
-        //console.log(temp);
-
         if (this.isCanada) {
           temp = temp.filter((e: any) => {
             if (e.name.common == "Canada") {
@@ -1557,28 +1596,27 @@ export class CountryPickerComponent implements OnInit {
 
         this.selectedCountry = temp[0];
         if (this.defaultNumber) {
-          this.textVal = this.defaultNumber;
+          if(!this.isRequired) {
+            this.fb.get('searchControl')?.setValidators([]);
+          }
+          else {
+            this.fb.get('searchControl')?.setValidators([Validators.required]);
+          }
+          this.fb.get('searchControl')?.setValue(this.defaultNumber)
           this.validateInput(this.defaultNumber);
         }
       }
       this.filteredCountryList = [...this.countryList];
     });
-    // })
   }
 
   getCountryDataAll(): Observable<any> {
-    // return this.http.get('https://restcountries.com/v3.1/all');
-    const filePath = 'assets/country.json';
+  const filePath = 'assets/country.json';
     return this.http.get(filePath);
   }
 
-  // getCountryCodeData(): Observable<any> {
-  //     return this.http.get(this.countryCodeUrl);
-  // }
-
   focusTextField() {
-    //console.log(this.selectedCountry)
-    //console.log(this.filteredCountryList)
+    this.verifybutton = '';
     if (!this.selectedCountry) {
       this.valid = false;
       this.filteredCountryList = [...this.countryList];
@@ -1589,7 +1627,15 @@ export class CountryPickerComponent implements OnInit {
         countryDetail: null,
       });
     }
-    this.textVal = null;
+    else {
+      this.updateValue.emit({
+        countryCode: this.selectedCountry?.dial_code,
+        number: null,
+        validNumber: this.valid,
+        countryDetail: null,
+      });
+    }
+    this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
       setTimeout(() => {
         this.phoneNumberSection?.nativeElement.focus();
@@ -1598,18 +1644,30 @@ export class CountryPickerComponent implements OnInit {
   }
 
   validateInput(e: any) {
+    this.fb.markAllAsTouched()
+    this.fb.get('searchControl')?.setValue(this.interviewerService?.trimDialCode(this.fb.get('searchControl')?.value, this.selectedCountry?.dial_code))
     if (this.selectedCountry) {
       try {
         this.valid = this.phoneUtil.isValidNumberForRegion(
           this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2),
           this.selectedCountry.cca2
         );
+        if (this.valid) {
+          this.updateValue.emit({
+            countryCode: this.selectedCountry.dial_code,
+            number: this.fb.get('searchControl')?.value,
+            validNumber: this.valid,
+            countryDetail: this.selectedCountry,
+          });
+          this.isValidNumber.emit(true);
+
+        }
       } catch (_) {
         this.valid = false;
       }
       this.updateValue.emit({
         countryCode: this.selectedCountry.dial_code,
-        number: this.textVal,
+        number: this.fb.get('searchControl')?.value,
         validNumber: this.valid,
         countryDetail: this.selectedCountry,
       });
@@ -1619,18 +1677,12 @@ export class CountryPickerComponent implements OnInit {
   }
 
   onSearch(e: any) {
-    //console.log('search', this.selectedCountry)
     this.filteredCountryList = [...this.countryList];
     let temp: any[] = [];
     temp = this.filteredCountryList.filter((data: any) => {
       if (isNaN(+e.term)) {
         return data.name.common.toLowerCase().includes(e.term.toLowerCase());
       } else {
-        // if (e.term.startsWith('+')) {
-        //   e.term = e.term.slice(1);
-        // }
-        // return tempp.includes(e.term);
-        // let tempp = data.dial_code.slice(1);
         return data.dial_code.includes("+" + e.term.replace('+', ''))
       }
     });
@@ -1676,13 +1728,41 @@ export class CountryPickerComponent implements OnInit {
 
   handleBlur(event: any) {
     this.elementBlurred = true;
+
+    const value = this.fb.get('searchControl')?.value.trim()
+    setTimeout(() => {
+      if (value.endsWith('-')) {
+        this.fb.get('searchControl')?.setValue(value.slice(0, -1))
+      }
+    }, 100)
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes["defaultCountry"] && !changes["defaultCountry"].firstChange) {
-      this.selectedCountry = changes["defaultCountry"].currentValue
-      //console.log(this.selectedCountry)
+
+    if ((changes["defaultCountry"] && !changes["defaultCountry"].firstChange) || (changes['isCanada'] && !changes["isCanada"].firstChange)) {
+      this.selectedCountry = changes?.["defaultCountry"]?.currentValue ? changes?.["defaultCountry"]?.currentValue : "1"
       this.ngOnInit()
     }
+    if (this.defaultNumber) {
+      if(!this.isRequired) {
+        this.fb.get('searchControl')?.clearValidators();
+      }
+      else {
+        this.fb.get('searchControl')?.setValidators([Validators.required]);
+      }
+      this.fb.get('searchControl')?.setValue(this.defaultNumber)
+      this.validateInput(this.defaultNumber);
+    }
+    if (changes['countries'] && changes['countries'].currentValue) {
+      if(this.countries?.length){
+        this.coutryListAll = this.coutryListAll.filter(itemA => this.countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
+      }
+    }
+
   }
+
+  verifyClick() {
+    this.verify.emit()
+  }
+
 }

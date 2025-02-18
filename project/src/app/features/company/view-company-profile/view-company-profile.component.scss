@@ -211,8 +211,6 @@
   top: 15px;
 }
 .list-location{
-  // background: #F6FFF5;
-  // border: 1px solid #D0C5C5;
   padding: 10px;
 }
 .list-location ul{
@@ -284,7 +282,6 @@
 
 .benefit-desc {
   padding-left: 34px; 
-  // margin-left: 5%;
   font-style: italic;
   word-break: break-all;
   margin-bottom: 5px;
@@ -344,9 +341,6 @@ hr{
   color: #FC6C6C
 }
 
-
-// Frontend
-
 .company__title{
     color: black;
     font-weight: 600;
@@ -372,3 +366,8 @@ hr{
     margin-right: 10px;
     font-size: 16px;
   }
+
+  // :host ::ng-deep .p-dialog-header{
+  //   display: none;
+  // }
+  

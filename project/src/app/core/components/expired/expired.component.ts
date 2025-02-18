@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 
@@ -12,7 +11,7 @@ import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.
 })
 export class ExpiredComponent {
   images = {
-    expired: `${environment.imageSrc}/expired.png`,
+    expired: `/assets/app-images/expired.png`,
   }
 
   ciID = null;
@@ -32,15 +31,12 @@ export class ExpiredComponent {
     this.email = this.route.snapshot.queryParams['email'];
     this.token = this.route.snapshot.queryParams['token'];
     this.userType = this.route.snapshot.queryParams['userType'];
-    //console.log('Route:', this.route);
-    //console.log(`ciid: ${this.ciID}, iiid: ${this.iid}, cid: ${this.cid}`);
   }
 
   resend() {
     this.loadingService.showLoading();
     this.commonService.resendverificationemail(this.email, this.token).subscribe({
       next: (response: any) => {
-        //console.log('Resend verification link:', response);
         if (response?.success) {
           this.loadingService.hideLoading();
           this.router.navigate(['verify-email'], { queryParams: { email: this.email } });

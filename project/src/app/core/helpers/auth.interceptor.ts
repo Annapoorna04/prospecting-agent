@@ -1,49 +1,76 @@
-import { Injectable, Injector } from '@angular/core';
-import {
-  HttpRequest,
-  HttpHandler,
-  HttpEvent,
-  HttpInterceptor,
-  HTTP_INTERCEPTORS
-} from '@angular/common/http';
-import { catchError, Observable, throwError } from 'rxjs';
-import { Router } from '@angular/router';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { UserService } from '../../shared/services/user.service';
-import { environment } from '../../../environments/environment';
+import { inject } from '@angular/core';
+import { catchError, Observable, switchMap, tap, throwError } from 'rxjs';
+import { shareReplay } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
-@Injectable()
-export class AuthInterceptor implements HttpInterceptor {
+let refreshingToken$: Observable<any> | null;
 
-  constructor(private injector: Injector, private userService: UserService) {}
+export const demoInterceptor: HttpInterceptorFn = (req, next) => {
+  const userSrvc = inject(UserService);
+  const tokenData = userSrvc.getToken();
+  const refreshToken = userSrvc.getRefreshToken();
+  const router = inject(Router)
 
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    //console.log('Test Interceptor!');
-    let authReq = request;
-    /**
-     * Clone Request with adding Token
-     */
-    const token = this.userService.getToken();
-
-    if (token != null) {
-      authReq = request.clone({ headers: request.headers.append(environment.tokenHeaderKey, `Bearer ${token}`) });
-      // authReq = request.clone({ setHeaders: { 'Authorization': `Bearer ${token}` }});
-    }
-
-    return next.handle(authReq)
-      .pipe(catchError(error => {
-        /**
-         * If Request response status is 'UNAUTHORIZED'
-         * signout user and redirect to login page
-         */
-        if ( error?.error?.error.status === 'UNAUTHORIZED' ) {
-          this.userService.clearLoginUser();
-          this.injector.get(Router).navigateByUrl('/');
+  const authReq = req.url.includes('paypal')
+    ? req
+    : req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${tokenData}`
         }
-        return throwError(error.error);
-      }));
-  }
-}
+      });
+      return next(authReq).pipe(
+        catchError((err: any) => {
+          if (!req.url.includes('paypal') && err instanceof HttpErrorResponse && err.status === 401) {
+            // If there's already a token refresh in progress, wait for it
+            if(refreshToken){
+              
+              if (!refreshingToken$) {
+                // If no refresh is in progress, initiate one
+                refreshingToken$ = userSrvc.getNewToken(refreshToken).pipe(
+                  tap((newToken: any) => {
+                    userSrvc.saveToken(newToken.data); // Save the new access token
+                    refreshingToken$ = null; // Reset once completed
+                  }),
+                  catchError((refreshError) => {
+                    // If token refresh fails, log out and notify the user
+                    userSrvc.clearLoginUser('error', refreshError.error.message);
+                    refreshingToken$ = null;
+                    router.navigate(['/home']);
+                    return throwError(() => refreshError);
+                  }),
+                  shareReplay(1)
+                );
+              }
+      
+              // Wait for the token refresh to complete, then retry the original request
+              return refreshingToken$.pipe(
+                switchMap((newToken: any) => {
+                  const clonedRequest = authReq.clone({
+                    setHeaders: { Authorization: `Bearer ${newToken.data}` }
+                  });
+                  return next(clonedRequest);
+                })
+              );
+            } else {
+              userSrvc.clearLoginUser()
+              setTimeout(() => {
+                router.navigate(['/home']);
+              }, 100)
+            }
+          } else if (err instanceof HttpErrorResponse) {
+            console.error('HTTP error:', err);
+            userSrvc.setErrorMassage(err.error.message);
+          } else {
+            console.error('unknown error:', err);
+            userSrvc.setErrorMassage(err.error.message);
+          }
+    
+          return throwError(() => err);
+        })
+      );
+    };
 
-export const authInterceptorProviders = [
-  { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true }
-];
+      
+      

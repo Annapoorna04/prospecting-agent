@@ -1,5 +1,4 @@
 <hb-email-header *ngIf="!isChild"></hb-email-header>
-<!-- <hb-header-navbar [showSidebar]="true"></hb-header-navbar> -->
 <div class="container">
     <div class="contact-box mt-4 mb-4">
         <h3 class="sub-title text-center">Contact Us</h3>
@@ -33,7 +32,7 @@
                         <label for="lastName" class="block">Last Name<Span class="mandatory">*</Span></label>
                         <input type="text"
                             [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}"
-                            pInputText placeholder="" formControlName="lastName" required />
+                            pInputText plafceholder="" formControlName="lastName" required />
                         <ng-container errorMessages>
                             <small class="block text-danger"
                                 *ngIf="contactForm.get('lastName')?.errors?.['required'] && contactForm.get('lastName')?.touched">Please
@@ -71,16 +70,16 @@
                 <div class="col-md-12">
                     <div class="field">
                         <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
-                        <textarea rows="4" cols="30" pInputTextarea
+                        <textarea rows="4" cols="30" pInputTextarea style="height: 140px;"
                             [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}"
                             placeholder="" formControlName="enquiryMessage"></textarea>
                         <span class="p-error block"
                             *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
-                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the
+                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.[' ']">Please enter the
                                 message</small>
                             <small class="block text-danger"
-                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">Enquiry message should
-                                be upto 2000 characters.
+                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']"><I></I>Inquiry message should
+                                be upto 160 characters.
                             </small>
                         </span>
                     </div>
@@ -94,4 +93,4 @@
     </div>
 </div>
 <hb-email-footer *ngIf="!isChild"></hb-email-footer>
-<p-toast></p-toast>
+<hb-spinner></hb-spinner>

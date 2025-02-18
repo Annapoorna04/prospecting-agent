@@ -1,0 +1,197 @@
+<hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar>
+<div class="container-fluid p-4">
+    <p-tabView [(activeIndex)]="activeIndex">
+        <p-tabPanel header="Interview">
+            <div class="planConfig__title mt-3">
+                <form class="companyUser__content">
+                    <div class="d-flex flex-wrap align-items-center justify-end " style="margin-top: 24px; gap:23px;">
+                        <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
+                            <label for="searchInput" class="m-0" style="color: #000000;">Search:</label>
+                            <input id="searchInput" type="text" [(ngModel)]="searchStr" (ngModelChange)="onSearch($event)" [ngModelOptions]="{standalone:true}"
+                                placeholder="Search by Name" class="form-control"
+                                style="width: 100%; max-width: 300px;">
+                        </div>
+                    </div>
+                </form>
+
+                <div>
+                    <p-table [value]="interviewDetails" [responsiveLayout]="'scroll'" class="table">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>SN</th>
+                                <th>Interview Title</th>
+                                <th>Time</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-interview let-rowIndex="rowIndex">
+                            <tr>
+                                <td>{{ rowIndex + 1 }}</td>
+                                <td>{{ interview.interviewTitle }}</td>
+                                <td>{{ interview.localTime }}</td>
+                                <td>{{ interview.interviewDate | date: 'mediumDate' }}</td>
+                                <td>{{ getStatusDisplayName(interview.interviewStatus) }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns >
+                            <tr>
+                                <td [attr.colspan]="5" class="mb-3 mt-3 nodata">No Data Found.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <div class="d-flex justify-content-center w-100 mt-2 mb-2">
+                        <p-paginator (onPageChange)="pageChange($event)" [first]="0"
+                            [rows]="this.filterPayloadForInterview.pageSize" [totalRecords]="totalRecords"
+                            [rowsPerPageOptions]="[10,20,30]"></p-paginator>
+                    </div>
+                </div>
+            </div>
+        </p-tabPanel>
+
+        <p-tabPanel header="Payment">
+            <div class="planConfig__title mt-3">
+                <form class="companyUser__content">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between credit-balance-search " style="margin-top: 24px; gap:23px;">
+                        <div class="d-flex flex-wrap gap-2 main-credit-search">
+                            <div class="creditBar me-3 gap-2">
+                                <label for="credit-balance" style="white-space: nowrap;">Credit Balance</label>
+                                <div class="progress-container">
+                                  <!-- Progress Bar -->
+                                  <p-progressBar [value]="currentPlanDetails.userPointsInPercentage" [style]="{ height: '36px' }"
+                                    [styleClass]="'custom-progress-bar'"></p-progressBar>
+                          
+                                  <!-- Used Points -->
+                                  <div class="used-points" *ngIf="currentPlanDetails.usedPoints > 0" pTooltip="Withdrawed Amount" tooltipPosition="top">
+                                    {{ currentPlanDetails.usedPoints }}
+                                  </div>
+                          
+                                  <!-- Remaining Points -->
+                                  <div class="remaining-points" pTooltip="Remaining Balance" tooltipPosition="top">
+                                    {{ currentPlanDetails.remainingPoints }}
+                                  </div>
+                                </div>
+                              </div>
+                              <button class=" add-plan btn btn-success d-flex align-items-center gap-2" (click)="payNow()">
+                                Pay Now
+                              </button>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
+                            <label for="searchInput" class="m-0" style="color: black;">Search:</label>
+                            <input id="searchInput" type="text" [(ngModel)]="searchStrPayment" (ngModelChange)="onSearch($event)" [ngModelOptions]="{standalone:true}"
+                                placeholder="Search by Name" class="form-control"
+                                style="width: 100%; max-width: 300px;">
+                        </div>
+                    </div>
+                </form>
+
+                <div>
+                    <p-table [value]="paymentDetails" [responsiveLayout]="'scroll'" class="table">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th>SN</th>
+                                <th>Transaction ID</th>
+                                <th>Paid Date</th>
+                                <th>Paid Amount</th>
+                                <th>Transaction Status</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
+                            <tr>
+                                <td>{{ rowIndex + 1 }}</td>
+                                <td>{{ transaction.transactionID }}</td>
+                                <td>{{ transaction.paidDate | date: 'mediumDate' }}</td>
+                                <td>{{ transaction.amount }}</td>
+                                <td style="font-weight: 500;" [ngStyle]="transaction.transactionStatus?.toLowerCase() == 'success' ? {'color':'#18B50A'} : {'color': '#FF0909'}">{{ transaction.transactionStatus }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns >
+                            <tr>
+                                <td [attr.colspan]="5" class="mb-3 mt-3 nodata">No Data Found.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <div class="d-flex justify-content-center w-100 mt-2 mb-2">
+                        <p-paginator (onPageChange)="pageChange($event)" [first]="0"
+                            [rows]="this.filterPayloadForPayment.pageSize" [totalRecords]="totalPaymentRecords"
+                            [rowsPerPageOptions]="[10,20,30]"></p-paginator>
+                    </div>
+                </div>
+            </div>
+        </p-tabPanel>
+    </p-tabView>
+</div>
+
+<hb-spinner></hb-spinner>
+
+@if(showAmtPopup){
+    <p-dialog [(visible)]="showAmtPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Payment Options">
+        <div class="row mt-2" style="background: #8080801A; padding: 30px;">
+            <div class="col-md-6 d-flex justify-content-center align-items-center" style="border-right: 2px solid #627E9A;">
+                <img src="assets/images/save-money.png" alt="save-money"/>
+                <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Total Amount</div>
+            </div>
+            <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #1BA80F; font-size: 40px; font-weight: 600;">
+                ${{this.currentPlanDetails.remainingPoints}}
+            </div>
+        </div>
+        <div class="row mt-3 align-items-center">
+            <div class="col-md-6">
+                Enter amount to checkout:
+            </div>
+            <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" [maxFractionDigits]="5"></p-inputNumber>
+            </div>
+        </div>
+        @if(amount > 0){
+            <div class="row mt-3 align-items-center">
+                <div class="col-md-6 text-end">
+                    Transaction Fee:
+                </div>
+                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                    1$
+                </div>
+            </div>
+            @if(amount >= 100){
+                <div class="row mt-3 align-items-center">
+                    <div class="col-md-6 text-end">
+                        Waived Amount:
+                    </div>
+                    <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                        1$
+                    </div>
+                </div>
+            }
+            <div class="row mt-3 align-items-center">
+                <div class="col-md-6 text-end">
+                    Total receivable amount:
+                </div>
+                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
+                    @if(amount < 100){
+                        {{amount-1}}$
+                    } @else {
+                        {{amount}}$
+                    }
+                </div>
+            </div>
+        }
+        <ng-container *ngFor="let data of this.bankDetails.bankDetails.data">
+            <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
+                <div class="col-md-5">
+                    <div style="font-weight: 500;">{{this.bankDetails.accountHoldersName    }}</div>
+                </div>
+                <div class="col-md-5">
+                    <div style="font-weight: 500;">{{data.bank_name}}</div>
+                </div>
+                <div class="col-md-2 d-flex justify-content-end align-items-center">
+                    <p-radioButton name="data" [value]="data"  [(ngModel)]="selectedBank"></p-radioButton>
+                </div>
+            </div>
+        </ng-container>
+        <div class="mt-4 mb-3">
+            <button pButton [disabled]="amount < 1" class="p-button-primary me-3" label="Pay Now"
+                (click)="payout()"></button>
+            <button pButton class="p-button-danger" label="Cancel" (click)="cancelCollect()"></button>
+        </div>
+    </p-dialog>
+  }

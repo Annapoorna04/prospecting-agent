@@ -32,6 +32,7 @@ export class NumberRangeDirective {
     let max = 100;
 
     if (this.range === 'extended') {
+      min = 1;
       max = 1000;
     }
 
@@ -49,6 +50,10 @@ export class NumberRangeDirective {
 
     if (this.range === 'salary') {
       max = 10000000;
+    }
+
+    if(this.range === 'normal'){
+      min = 1
     }
 
     if (isNaN(parsedVal) || parsedVal < min || parsedVal > max) {

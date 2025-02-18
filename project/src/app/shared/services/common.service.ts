@@ -1,35 +1,41 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IMasterData } from '../models/master-data.model';
 import { RegisterValidators } from '../validators/register-validators';
-import { IChangePasswordForm, IChangePasswordFormGroup, IForgotPasswordForm, IResetPasswordForm, IResetPasswordFormGroup } from '../models/shared.models';
+import { IChangePasswordForm, IForgotPasswordForm, IResetPasswordForm } from '../models/shared.models';
 import { IAppState } from '../../core/store/core.state';
 import { Store, select } from '@ngrx/store';
-import { selectLoggedInUserEmail } from '../../core/store/core.selectors';
 import * as CryptoJS from 'crypto-js';
 import { UserService } from './user.service';
 import { ContactUsFormGroup } from '../models/contact.model';
 import { validateEmailWithTwoDotsMax } from '../validators/email-validators';
 import { ICandidateSignUpFormGroup, ISignUpFormGroup } from '../models/signup-model';
-
+import { isPlatformBrowser } from '@angular/common';
+import { DateTime } from 'luxon';
+import moment from 'moment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CommonService {
 
+  currentTiemZone: any
   sidebarCollapsed$: BehaviorSubject<boolean> = new BehaviorSubject(false);
   readonly aggBaseUrl = environment.aggBaseUrl;
   readonly secKey = environment.secKey;
-  tempEmail:any;
+  tempEmail: any;
+  creditPoints$: BehaviorSubject<number> = new BehaviorSubject(0)
+  creditBalance$: BehaviorSubject<any> = new BehaviorSubject({})
 
-  constructor(private http: HttpClient, private store: Store<IAppState>,private userService: UserService,) {
+  constructor(private http: HttpClient, private userService: UserService, @Inject(PLATFORM_ID) private platformId: Object,) {
     this.tempEmail = this.userService.getLoginUser()
-    //console.log('email',this.tempEmail)
-   }
+    if (isPlatformBrowser(this.platformId)) {
+      this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    }
+  }
 
   handleSidebarCollpase() {
     this.sidebarCollapsed$.next(!this.sidebarCollapsed$.getValue());
@@ -41,8 +47,12 @@ export class CommonService {
     return this.http.get<IMasterData>(url);
   }
 
-  uploadCompanyLogo(companyId:number,files: any) {
-    let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo?companyId=`+ companyId;
+  getRand(): number {
+    return Math.floor(Math.random() * 1000) + 1;
+  }
+
+  uploadCompanyLogo(companyId: number, files: any) {
+    let url = `${environment.aggBaseUrl}/Company/uploadcompanylogo?companyId=` + companyId;
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post(url, formData);
@@ -51,12 +61,12 @@ export class CommonService {
   createSignUpForm(): FormGroup<ISignUpFormGroup> {
     return new FormGroup<ISignUpFormGroup>({
       companyName: new FormControl(''),
-      countryID: new FormControl(0, [Validators.required]),
+      countryID: new FormControl(null, [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
       firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3),  Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
@@ -66,19 +76,19 @@ export class CommonService {
     return new FormGroup<ICandidateSignUpFormGroup>({
       mobile: new FormControl(''),
       phoneISDCode: new FormControl(null, [Validators.required]),
-      countryID: new FormControl(0, [Validators.required]),
+      countryID: new FormControl(null, [Validators.required]),
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
       firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3),  Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
-  
+
   resendEmailVerification(emailId: string): Observable<any> {
-    return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, {email:emailId,token:''});
+    return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, { email: emailId, token: '' });
   }
 
   validateInvitation(data: any): Observable<any> {
@@ -93,14 +103,13 @@ export class CommonService {
     const data = { token: decodeURI(token), email: email };
     return this.http.post(`${environment.aggBaseUrl}/Account/confirmemail`, data).pipe(
       map((response: any) => {
-        //console.log(response)
         return response;
       })
     );
   }
 
-  resendverificationemail(email: string, token: string){
-    const data = {token: decodeURI(token), email: email};
+  resendverificationemail(email: string, token: string) {
+    const data = { token: decodeURI(token), email: email };
     return this.http.post(`${environment.aggBaseUrl}/Account/resendverificationemail`, data)
   }
 
@@ -136,17 +145,320 @@ export class CommonService {
     return decrypted;
   }
 
-  
-  sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost>{
+  sendContactUs(data: ContactUsFormGroup): Observable<ContactUsPost> {
     return this.http.post<ContactUsPost>(`${environment.aggBaseUrl}/Admin/createenquiry`, data);
   }
 
   forgotPassword(Email: string): Observable<forgotPasswordResponse> {
-    return this.http.post<forgotPasswordResponse>(`${environment.aggBaseUrl}/Account/forgotpassword`, {Email});
+    return this.http.post<forgotPasswordResponse>(`${environment.aggBaseUrl}/Account/forgotpassword`, { Email });
   }
-  
-  resetPassword(data:IResetPasswordForm): Observable<resetPasswordResponse> {
+
+  resetPassword(data: IResetPasswordForm): Observable<resetPasswordResponse> {
     return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/resetpassword`, data);
+  }
+
+  setPassword(data: IResetPasswordForm): Observable<resetPasswordResponse> {
+    return this.http.post<resetPasswordResponse>(`${environment.aggBaseUrl}/Account/setpassword`, data);
+  }
+
+  candidategetslots(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/candidategetslots?token=${token}`);
+  }
+
+  getpreferredslotsforreschedule(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getpreferredslotsforreschedule?token=${token}`);
+  }
+
+  notifyPocByEmail(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggereamiltopoc?token=${token}`);
+  }
+
+  
+  candidatesubmitslots(data: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/candidatesubmitslots`, data);
+  }
+
+  submitpreferredslotsforreschedule(data: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitpreferredslotsforreschedule`, data);
+  }
+
+  isImageValid(imageUrl: string): Promise<boolean> {
+    return new Promise<boolean>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = imageUrl;
+    });
+  }
+
+  CheckSlotAvailabilityForReschedule(userID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/checkslotavailabilityforreschedule?userID=${userID}`);
+  }
+
+  InviteInterviewersToMatchCandidateSlot(payload: {
+    interviewScheduleID: number,
+    candidateUserID: number,
+    interviewerUserID: number,
+    jobPostID: number,
+    userID: number
+  }) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/InviteInterviewersToMatchCandidateSlot`, payload);
+  }
+
+  rescheduleInterview(payload: {
+    interviewScheduleID: number,
+    candidateUserID: number,
+    interviewerUserID: number | null,
+    jobPostID: number,
+    userID: number
+  }) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/RescheduleInterview`;
+    return this.http.post<any>(url, payload);
+  }
+
+  rescheduleinterviewtoken(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/rescheduleinterviewtoken?token=${token}`)
+  }
+
+  isEighteenOrOlder(dobString: Date | string): boolean {
+    const dob = new Date(dobString);
+    const today = new Date();
+    const age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    const dayDiff = today.getDate() - dob.getDate();
+
+    // Check if the birthday has not occurred yet this year
+    if (monthDiff < 0 || (monthDiff === 0 && dayDiff < 0)) {
+      return age - 1 >= 18;
+    } else {
+      return age >= 18;
+    }
+  }
+  transform(time24: string): string {
+    if (time24.includes('AM') || time24.includes('PM')) {
+      return time24; // Return the input string as it is
+    }
+    const [hours, minutes] = time24.split(':');
+    let hour = parseInt(hours, 10);
+    const period = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12; // Handle midnight (0) as 12
+    const time12 = `${hour}:${minutes} ${period}`;
+    return time12;
+  }
+
+  convertToUTC(data: any) {
+
+    let fo: any = JSON.parse(JSON.stringify(data))
+    let finalData: any = []
+    let convertedStartTime = this.convertToTargetTimeZone(this.transform(data?.startTimeString ? data?.startTimeString : data?.startTime))
+    let convertedEndTime = this.convertToTargetTimeZone(this.transform(data?.endTimeString ? data?.endTimeString : data?.endTime))
+    convertedStartTime = this.roundTime(convertedStartTime)
+    convertedEndTime = this.roundTime(convertedEndTime)
+
+
+    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+      let newFo: any = JSON.parse(JSON.stringify(fo))
+      const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(data?.date)));
+      fo.date = dateTime.plus({ days: 1 }).toUTC().toString();
+      newFo.date = JSON.parse(JSON.stringify(data?.date))
+
+      if (newFo?.startTimeString) {
+        newFo.startTimeString = convertedStartTime
+      } else {
+        newFo.startTime = convertedStartTime
+      }
+
+      if (newFo?.endTimeString) {
+        newFo.endTimeString = "12:00 AM"
+      } else {
+        newFo.endTime = "12:00 AM"
+      }
+
+      finalData.push(JSON.parse(JSON.stringify(newFo)))
+
+      if (fo?.endTimeString) {
+        fo.endTimeString = convertedEndTime
+      } else {
+        fo.endTime = convertedEndTime
+      }
+
+      if (fo?.startTimeString) {
+        fo.startTimeString = "12:00 AM"
+      } else {
+        fo.startTime = "12:00 AM"
+      }
+      finalData.push(JSON.parse(JSON.stringify(fo)))
+
+    } else {
+
+      if (fo?.endTimeString) {
+        fo.endTimeString = convertedEndTime
+      } else {
+        fo.startTime = convertedEndTime
+      }
+
+      if (fo?.startTimeString) {
+        fo.startTimeString = convertedStartTime
+      } else {
+        fo.startTime = convertedStartTime
+      }
+      finalData.push(JSON.parse(JSON.stringify(fo)))
+    }
+    return finalData
+  }
+
+
+  convertToTargetTimeZone(time: string) {
+    const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+    let timeUTC: any;
+    for (const format of formats) {
+      timeUTC = DateTime.fromFormat(time, format, { zone: 'UTC' });
+      if (timeUTC.isValid) {
+        break;
+      }
+    }
+    if (!timeUTC.isValid) {
+      return null;
+    }
+    let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
+    return convertedTime;
+  }
+
+  checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+      return false;
+    }
+    // Parse times using moment.js
+    const startTime = moment(start, 'HH:mm A');
+    const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
+    const spansMidnight = startTime.isAfter(endTime);
+
+    return spansMidnight;
+  }
+
+
+  roundTime(time: string): string {
+    const momentTime = moment(time, 'hh:mm A');
+    const roundedTime = momentTime.minute(Math.ceil(momentTime.minute() / 5) * 5);
+    return roundedTime.format('hh:mm A');
+  }
+
+  GetPreferredSlotsForReschedulePopup(jobPostID: number, candidateUserID: number, interviewerUserID: number, calledByCandidate: boolean) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/GetPreferredSlotsForReschedulePopup?jobPostID=${jobPostID}&candidateUserID=${candidateUserID}&interviewerUserID=${interviewerUserID}&calledByCandidate=${calledByCandidate}`)
+  }
+
+  SubmitPreferredSlotsForReschedulePopup(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/SubmitPreferredSlotsForReschedulePopup`, payload)
+  }
+
+  IsInterviewCompleted(interviewScheduleID: number): boolean {
+    this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/IsInterviewCompleted?interviewScheduleID=${interviewScheduleID}`).subscribe({
+      next: (res: any) => {
+        return res.data
+      }, error: (err: Error) => {
+        return false;
+      }
+    })
+    return false;
+  }
+
+  updateCreditPoints() {
+    let loginData: any = this.userService.getLoginData();
+    this.GetCompanySubscriptionPlanDetails(loginData.companyID).subscribe({
+      next: (res: any) => {
+        this.creditPoints$.next(res.data.remainingPoints)
+        this.creditBalance$.next({
+          availableBalance: res.data.remainingPoints,
+          usedBalance: Number(res.data.totalPoints) - Number(res.data.remainingPoints),
+          userPointsInPercentage: ((Number(res.data.totalPoints) - Number(res.data.remainingPoints)) / res.data.totalPoints) * 100
+        })
+      }
+    })
+  }
+
+  GetCompanySubscriptionPlanDetails(companyID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/Payment/GetCompanySubscriptionPlanDetails?companyID=${companyID}`)
+  }
+
+  getcompanypointlog(companyID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/Payment/getcompanypointlog?companyid=${companyID}`)
+  }
+
+  getbotquestions(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/getbotquestions?token=${token}`)
+  }
+
+  submitanswer(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/submitanswer`, payload)
+  }
+
+  submitbotinterview(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/submitbotinterview?token=${token}`)
+  }
+
+  inviteinterviewerstomatchcandidateslottoken(token: string) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/inviteinterviewerstomatchcandidateslottoken?token=${token}`)
+  }
+
+  convertTimeToSeconds(timeString: any) {
+    // Split the time string into hours, minutes, and seconds
+    const [hours, minutes, seconds] = timeString.split(':');
+
+    // Split seconds into its integer and fractional parts
+    const [secondsInt, milliseconds] = seconds.split('.');
+
+    // Convert hours and minutes to seconds, and add them up
+    const hoursInSeconds = parseInt(hours, 10) * 3600;
+    const minutesInSeconds = parseInt(minutes, 10) * 60;
+    const secondsInSeconds = parseInt(secondsInt, 10);
+    const millisecondsInSeconds = milliseconds ? parseFloat('0.' + milliseconds) : 0;
+
+    // Total seconds
+    const totalSeconds = hoursInSeconds + minutesInSeconds + secondsInSeconds + millisecondsInSeconds;
+
+    return Math.round(totalSeconds);
+  }
+
+  getenquirycategory() {
+    return this.http.get(`${environment.aggBaseUrl}/Admin/getenquirycategory`)
+  }
+
+  getservicechargeforinterview() {
+    return this.http.get(`${environment.aggBaseUrl}/common/getservicechargeforinterview`)
+  }
+
+  getFiles(fileName: string) {
+    return this.http.get(`${environment.aggBaseUrl}/Candidate/downloadfile?filePath=${fileName}`, { responseType: 'blob' })
+  }
+
+  getPaymentStatus(userID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/Common/ispaymentdoneforidverifcation?userID=${userID}`)
+  }
+
+  verifyIdVerificationPayment(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/Common/getplaidverificationlink`, payload)
+  }
+
+  getPlaidVerificationLink(payload: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/Common/getplaidverificationlink`, payload);
+  }
+
+  checkKYCVerification(userProfileID: number){
+    return this.http.get(`${environment.aggBaseUrl}/Common/checkKYCVerification?userProfileID=${userProfileID}`)
+  }
+
+  triggerRescheduleEmailToPoc(candidateEmail: string, jobPostID: number, candidateUserID: number, round: number, interviewScheduledID: number) {
+    return this.http.get(`${environment.aggBaseUrl}/ScheduleInterview/triggerrescheduleeamiltopoc?email=${candidateEmail}&jobPostID=${jobPostID}&roundID=${round}&candidateUserID=${candidateUserID}&interviewScheduledID=${interviewScheduledID}`)
+  }
+
+  getInterviewDetails(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/get?interviewScheduleID=${interviewScheduleID}`;
+    return this.http.get<any>(url);
   }
 }
 

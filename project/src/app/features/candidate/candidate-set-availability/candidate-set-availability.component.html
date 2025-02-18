@@ -1,5 +1,5 @@
 <div class="page-container">
-    <div class="color-bg page-content">
+    <div class="color-bg page-content" style="overflow: unset;">
         <div class="container-fluid">
             <div class="d-flex justify-content-end mt-3 me-2">
                 <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
@@ -41,11 +41,6 @@
                         (currentStatus)="setActiveData($event)" (payload)="setAvailability($event,'calendar')"
                         [inputData]="fetchedData"></hb-calendar-new>
                 </p-tabPanel>
-                <!-- <div class="time-zone d-flex align-items-center">
-                    <span class="me-2" style="margin-top:6px;">Time Zone</span>
-                    <p-dropdown class="setAvailability" [options]="timeZone" [(ngModel)]="selectedTimeZone" placeholder="Select Time Zone"
-                        optionLabel="timeZoneName" optionValue="timeZoneValue" [showClear]="true"></p-dropdown>
-                </div> -->
             </p-tabView>
         </div>
     </div>

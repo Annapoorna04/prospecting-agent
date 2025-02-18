@@ -1,6 +1,6 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject, Observable, map, of } from 'rxjs';
-import { isPlatformBrowser } from '@angular/common';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { DateTime } from 'luxon';
@@ -10,7 +10,7 @@ import { UserService } from '../../services/user.service';
 export class AvailabilityService {
     currentTiemZone: any
     loginData: any
-    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService) {
+    constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService, private datePipe: DatePipe) {
         if (isPlatformBrowser(this.platformId)) {
 
             this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -32,6 +32,7 @@ export class AvailabilityService {
         return this.http.get<any>(url).pipe(
             map(response => {
                 let result: any = this.remove12Data(response)
+                let data12 = result.data12
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
@@ -39,11 +40,9 @@ export class AvailabilityService {
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
                 })
-
-                console.log(finalResult);
-
+                finalResult.data12 = data12
+                finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
                 return finalResult;
-                return response;
             })
         );
     }
@@ -57,6 +56,7 @@ export class AvailabilityService {
         return this.http.get<any>(url).pipe(
             map(response => {
                 let result = this.remove12Data(response)
+                let data12 = result.data12
                 result = this.getCurrentTimezoneDateTime(result)
                 let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
@@ -64,13 +64,128 @@ export class AvailabilityService {
                 finalResult.data?.userAvailabilityDateTime.forEach((e: any) => {
                     e.date = this.convertToStartOfDay(e.date)
                 })
-
-                console.log(finalResult);
-
+                finalResult.data12 = data12
+                finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
                 return finalResult;
-                return response;
             })
         );
+    }
+
+    convertToUtc(data: any) {
+        try {
+            let temp = this.convertToTargetTimeZoneInterviews(data)
+            console.log(temp);
+
+            return { time: temp?.time, date: temp?.date }
+        } catch (e) {
+            return { time: data.time, date: data?.date }
+        }
+
+    }
+
+    convertToUTCTime(data: any) {
+        try {
+            const date = new Date(data);
+            const hours = date.getUTCHours();
+            const minutes = date.getUTCMinutes();
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            let formattedTime = hours + ':' + minutes  + ' ' + ampm;
+            return formattedTime
+        } catch (e) {
+            return { data }
+        }
+
+    }
+
+    cleanAndMergeAvailability(data: any): any {
+        let temp: any = JSON.parse(JSON.stringify(data));
+
+        // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDateTime
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.filter((entry: any) => {
+            return entry.availabilityTimeDTO.length > 0;
+        });
+
+        // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
+        temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
+            return entry.availabilityTimeDTO.length > 0;
+        });
+
+        // Merge availabilityTimeDTO arrays with the same day in userAvailabilityDayTime
+        let mergedDayTime: any = {};
+        temp.userAvailabilityDayTime.forEach((entry: any) => {
+            const day = entry.day;
+            if (!mergedDayTime[day]) {
+                mergedDayTime[day] = [];
+            }
+            mergedDayTime[day] = mergedDayTime[day].concat(entry.availabilityTimeDTO);
+        });
+
+        // Convert mergedDayTime back to array format and sort by day
+        temp.userAvailabilityDayTime = Object.keys(mergedDayTime).map((day) => {
+            return {
+                day: day,
+                availabilityTimeDTO: mergedDayTime[day].sort((a: any, b: any) => {
+                    return this.compareTime(a.startTime, b.startTime);
+                }),
+            };
+        }).sort((a: any, b: any) => {
+            if (a.day < b.day) return -1;
+            if (a.day > b.day) return 1;
+            return 0;
+        });
+
+        // Sort userAvailabilityDateTime by date
+        temp.userAvailabilityDateTime.sort((a: any, b: any) => {
+            return this.compareDates(a.date, b.date);
+        });
+
+        // Sort availabilityTimeDTO within userAvailabilityDateTime entries
+        temp.userAvailabilityDateTime.forEach((entry: any) => {
+            entry.availabilityTimeDTO.sort((a: any, b: any) => {
+                return this.compareTime(a.startTime, b.startTime);
+            });
+        });
+
+        console.log({ temp });
+
+        return temp;
+    }
+
+    // Helper s for sorting
+    compareTime(timeA: string, timeB: string): number {
+        const [hoursA, minutesA] = this.parseTime(timeA);
+        const [hoursB, minutesB] = this.parseTime(timeB);
+
+        if (hoursA !== hoursB) {
+            return hoursA - hoursB;
+        } else {
+            return minutesA - minutesB;
+        }
+    }
+
+    parseTime(timeStr: string): [number, number] {
+        const [time, period] = timeStr.split(' ');
+        const [hours, minutes] = time.split(':').map(Number);
+        if (period === 'PM' && hours < 12) {
+            return [hours + 12, minutes];
+        } else if (period === 'AM' && hours === 12) {
+            return [0, minutes];
+        }
+        return [hours, minutes];
+    }
+
+    compareDates(dateA: string, dateB: string): number {
+        const parsedDateA = new Date(dateA).getTime();
+        const parsedDateB = new Date(dateB).getTime();
+        return parsedDateA - parsedDateB;
+    }
+
+
+
+
+
+    sortData(data: any) {
+        return data
     }
 
     convertToStartOfDay(dateString: string): string {
@@ -81,7 +196,7 @@ export class AvailabilityService {
 
     remove12Data(data: any) {
         console.log('function triggered');
-
+        let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -103,7 +218,8 @@ export class AvailabilityService {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                    if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
+                        data12.push(JSON.parse(JSON.stringify(fo)))
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
@@ -118,11 +234,12 @@ export class AvailabilityService {
 
         temp.userAvailabilityDayTime = newDataWeek
         temp.userAvailabilityDateTime = newData
-        return { data: temp }
+        return { data: temp, data12: data12 }
     }
 
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }
+        console.log(temp);
 
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -141,14 +258,12 @@ export class AvailabilityService {
             })
             temp.userAvailabilityDateTime.push(fo)
         })
-        
         temp.userAvailabilityDateTime.forEach((e: any) => {
             e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
         })
         return temp
     }
 
-    
     filterAvailabilityTimes(times: any): any {
         const timeMap = new Map<string, any>();
         times.forEach((time: any) => {
@@ -190,7 +305,7 @@ export class AvailabilityService {
 
 
     getCurrentTimezoneDateTime(data: any) {
-        let temp = data.data
+        let temp = data.data ? data.data : data
 
         let result: any = {
             userAvailabilityDateTime: [],
@@ -223,13 +338,26 @@ export class AvailabilityService {
                     innerFo.interviewType = te?.interviewType
                     innerFo.jobPostTitle = te?.jobPostTitle
 
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 PM"
+                    if (te?.endTime == '12:00 AM') {
+                        innerFo.endTime = convertedStartTime
                         let newFo: any = {}
                         const dateTime = DateTime.fromISO(e.date);
                         newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
                         newFo.availabilityTimeDTO = [
-                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDateTime.push(newFo)
+                        return
+                    }
+
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = convertedStartTime
+                        let newFo: any = {}
+                        const dateTime = DateTime.fromISO(e.date);
+                        newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
+                        newFo.availabilityTimeDTO = [
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
                         ]
                         result.userAvailabilityDateTime.push(newFo)
                     } else {
@@ -259,12 +387,24 @@ export class AvailabilityService {
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 AM"
+
+                    if (te?.endTime == '12:00 AM') {
+                        innerFo.endTime = convertedStartTime
                         let newFo: any = {}
                         newFo.day = this.weekDays[dayIndex].name
                         newFo.availabilityTimeDTO = [
-                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDayTime.push(newFo)
+                        return
+                    }
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = convertedStartTime
+                        let newFo: any = {}
+                        newFo.day = this.weekDays[dayIndex].name
+                        newFo.availabilityTimeDTO = [
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
                         ]
                         result.userAvailabilityDayTime.push(newFo)
                     } else {
@@ -303,11 +443,18 @@ export class AvailabilityService {
     }
 
     checkTime(start: any, end: any) {
+        if (end.trim() === '12:00 AM') {
+            return false;
+        }
+        // Parse times using moment.js
         const startTime = moment(start, 'HH:mm A');
         const endTime = moment(end, 'HH:mm A');
+        // Check if startTime is after endTime (spans midnight)
         const spansMidnight = startTime.isAfter(endTime);
+
         return spansMidnight;
     }
+
 
     generateTimeArray(): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
@@ -323,7 +470,7 @@ export class AvailabilityService {
                 times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
             }
         }
-        times.push({ name: `11:59 PM`, value: `23:59` });
+        // times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
 
@@ -416,14 +563,17 @@ export class AvailabilityService {
 
 
     setAvailability(payload: any) {
-        let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp: any = this.ChangeToUTC(payload)
-        temp = { ...originalTemp, ...temp }
-        temp.userID = payload.userID
+        let temp: any
+        if (!payload?.dataChangedToUtc) {
+            let originalTemp = JSON.parse(JSON.stringify(payload))
+            temp = this.ChangeToUTC(payload)
+            temp = { ...originalTemp, ...temp }
+            console.log(temp);
+        }
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
         // console.log(temp);
         // return of({})
-        return this.http.post<any>(url, temp);
+        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
 
@@ -451,6 +601,7 @@ export class AvailabilityService {
         })
 
         let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
+        let dayWiseData = JSON.parse(JSON.stringify(temp.userAvailabilityDayTime))
         temp.userAvailabilityDateTime = []
         nedData.forEach((e: any) => {
             let fo: any = {}
@@ -462,11 +613,44 @@ export class AvailabilityService {
             temp.userAvailabilityDateTime.push(fo)
         })
 
+        temp.userAvailabilityDayTime = []
+        dayWiseData.forEach((e: any) => {
+            let fo: any = {}
+            fo.day = e.day
+            fo.availabilityTimeDTO = e.availabilityTimeDTO
+
+            let ind = temp.userAvailabilityDayTime.findIndex((dat: any) => dat?.day == e?.day)
+            if (ind == -1) {
+                temp.userAvailabilityDayTime.push(fo)
+            } else {
+                temp.userAvailabilityDayTime[ind].availabilityTimeDTO = [...temp.userAvailabilityDayTime[ind].availabilityTimeDTO, ...e?.availabilityTimeDTO]
+            }
+        })
+
         return temp
     }
 
+    sortAvailabilityData(temp: any) {
+        temp.userAvailabilityDateTime.forEach((item: any) => {
+            item.availabilityTimeDTO.sort((a: any, b: any) => this.compareTimeA(a.startTime, b.startTime));
+        });
+
+        temp.userAvailabilityDayTime.forEach((item: any) => {
+            item.availabilityTimeDTO.sort((a: any, b: any) => this.compareTimeA(a.startTime, b.startTime));
+        });
+
+        return temp
+    }
+
+    compareTimeA(timeA: string, timeB: string) {
+        const dateA = new Date('1970/01/01 ' + timeA);
+        const dateB = new Date('1970/01/01 ' + timeB);
+        return dateA.getTime() - dateB.getTime();
+    }
+
+
     getCurrentTimezoneDateTimeset(data: any) {
-        let temp = data
+        let temp = this.sortAvailabilityData(data)
 
         let result: any = {
             userAvailabilityDateTime: [],
@@ -475,7 +659,7 @@ export class AvailabilityService {
 
         temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
             let fo: any = {}
-            fo.date = e.date
+            fo.date = JSON.parse(JSON.stringify(e?.date))
             fo.availabilityTimeDTO = []
             e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
                 let convertedStartTime = null
@@ -487,27 +671,49 @@ export class AvailabilityService {
                     convertedEndTime = this.roundTime(convertedEndTime)
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 PM"
+
+                    innerFo.isInterviewScheduled = te?.isInterviewScheduled
+                    innerFo.interviewScheduleID = te?.interviewScheduleID
+                    innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+
+                    if (convertedEndTime == "12:00 AM") {
                         let newFo: any = {}
-                        const dateTime = DateTime.fromISO(e.date);
+                        const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(e?.date)));
                         newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+                        newFo.availabilityTimeDTO = [
+                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDateTime.push(newFo)
+                        return
+                    }
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = "12:00 AM"
+                        let newFo: any = {}
+                        const dateTime = DateTime.fromISO(JSON.parse(JSON.stringify(e?.date)));
+                        fo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+                        newFo.date = JSON.parse(JSON.stringify(e?.date))
                         newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
-                        result.userAvailabilityDateTime.push(newFo)
+                        result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(newFo)))
                     } else {
                         innerFo.endTime = convertedEndTime
                     }
                     fo.availabilityTimeDTO.push(innerFo)
+                    if (e.availabilityTimeDTO.length > 1) {
+                        result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(fo)))
+                        fo.date = JSON.parse(JSON.stringify(e?.date))
+                        fo.availabilityTimeDTO = []
+                    }
                 }
             })
-            result.userAvailabilityDateTime.push(fo)
+            result.userAvailabilityDateTime.push(JSON.parse(JSON.stringify(fo)))
         })
 
         temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
             let fo: any = {}
-            fo.day = e.day
+            fo.day = JSON.parse(JSON.stringify(e.day))
 
             let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
             dayIndex = dayIndex == 0 ? 6 : dayIndex - 1
@@ -521,21 +727,53 @@ export class AvailabilityService {
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)
 
-
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 AM"
+
+
+                    if (convertedEndTime == "12:00 AM") {
                         let newFo: any = {}
                         newFo.day = this.weekDays[dayIndex].name
                         newFo.availabilityTimeDTO = [
+                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(newFo)))
+                        return
+                    }
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = "12:00 AM"
+                        let newFo: any = {}
+                        fo.day = this.weekDays[dayIndex].name
+                        newFo.day = JSON.parse(JSON.stringify(e.day))
+                        newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
-                        result.userAvailabilityDayTime.push(newFo)
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(newFo)))
                     } else {
                         innerFo.endTime = convertedEndTime
                     }
-                    fo.availabilityTimeDTO.push(innerFo)
+                    fo.availabilityTimeDTO.push(JSON.parse(JSON.stringify(innerFo)))
+
+                    if (e.availabilityTimeDTO.length > 1) {
+                        result.userAvailabilityDayTime.push(JSON.parse(JSON.stringify(fo)))
+                        fo.day = JSON.parse(JSON.stringify(e?.day))
+                        fo.availabilityTimeDTO = []
+                    }
+
+                    // if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                    //     innerFo.endTime = "12:00 AM"
+                    //     let newFo: any = {}
+                    //     fo.day = this.weekDays[dayIndex].name
+                    //     newFo.day = e?.day
+                    //     newFo.availabilityTimeDTO = [
+                    //         { startTime: "12:00 AM", endTime: convertedEndTime }
+                    //     ]
+                    //     result.userAvailabilityDayTime.push(newFo)
+                    // } else {
+                    //     innerFo.endTime = convertedEndTime
+                    // }
+                    // fo.availabilityTimeDTO.push(innerFo)
                 }
             })
             result.userAvailabilityDayTime.push(fo)
@@ -544,7 +782,6 @@ export class AvailabilityService {
         return result
 
     }
-
 
     convertToTargetTimeZoneSet(time: string) {
         const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
@@ -562,6 +799,87 @@ export class AvailabilityService {
         return convertedTime;
     }
 
+    convertToDateISOString(dateString: any): string {
+        if (typeof dateString == 'object') {
+            const dateObj = new Date(dateString);
+            let utcDate = new Date(Date.UTC(
+                dateObj.getUTCFullYear(),
+                dateObj.getUTCMonth(),
+                dateObj.getUTCDate(),
+                0, // Set hours to 0 (midnight UTC)
+                0, // Set minutes to 0
+                0, // Set seconds to 0
+                0  // Set milliseconds to 0
+            ));
 
+            // Format as ISO string
+            return utcDate.toISOString();
+        } else {
+
+            if (dateString.includes('T')) {
+                return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+            } else {
+                return `${dateString}T00:00:00.000Z`;
+            }
+        }
+    }
+
+
+    convertToTargetTimeZoneInterviews(datetimeObject: any) {
+        if (!datetimeObject || !datetimeObject.date || !datetimeObject.time || typeof datetimeObject.date !== 'string' || typeof datetimeObject.time !== 'string') {
+            return null; // Input validation: ensure date and time are present and of correct type
+        }
+
+        const { date, time } = datetimeObject;
+
+        // Convert the date to Luxon DateTime object in UTC
+        const datetimeUTC = DateTime.fromISO(date, { zone: 'UTC' });
+
+        // Convert the time to Luxon DateTime object in UTC
+        const timeUTC = DateTime.fromFormat(time, 'h:mm a', { zone: 'UTC' });
+
+        // Validate the datetime and time objects
+        if (!datetimeUTC.isValid || !timeUTC.isValid) {
+            return null; // Validation: Ensure valid date/time formats
+        }
+
+        // Combine the date and time into a single DateTime object in UTC
+        const combinedDateTimeUTC = datetimeUTC.set({
+            hour: timeUTC.hour,
+            minute: timeUTC.minute,
+            second: timeUTC.second,
+            millisecond: timeUTC.millisecond
+        });
+
+        // Get the current local timezone
+        const localTimeZone = DateTime.local().zoneName;
+
+        // Convert combinedDateTimeUTC to local timezone
+        const combinedDateTimeLocal = combinedDateTimeUTC.setZone(localTimeZone);
+
+        // Format the resulting date and time
+        const formattedDateTime = combinedDateTimeLocal.toFormat("yyyy-MM-dd'T'HH:mm:ssZZZ");
+        const formattedTime = timeUTC.setZone(localTimeZone).toFormat('h:mm a');
+
+        return {
+            date: this.convertToDateISOString(formattedDateTime).split('T')[0],
+            time: formattedTime
+        };
+    }
+
+     isDateTodayOrFuture(date: any) {
+        const today = new Date(); // Get the current date and time
+        today.setHours(0, 0, 0, 0); // Set to start of today
+        
+        const dateToCheck = new Date(date);
+        dateToCheck.setHours(0, 0, 0, 0); // Normalize to start of the given date
+        
+        return dateToCheck >= today; // Return true if the date is today or in the future
+    }
+
+    setAvailabilityForNewInterviewer(payload: any) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/adduseravailability`;
+        return this.http.post<any>(url, payload);
+    }
 
 }

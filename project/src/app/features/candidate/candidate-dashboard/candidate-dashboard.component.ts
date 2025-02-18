@@ -1,258 +1,389 @@
-import { Component, ElementRef, OnInit } from '@angular/core';
-import { CandidateService } from '../candidate.service';
+import { AfterViewChecked, AfterViewInit, ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { CandidateService, TJobSeekerInterviewSchedule, TUserDetail } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { JobSearcher, SearchJobResponse } from '../candidate';
-import { ICity, ICountry } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+import { RRule, RRuleSet } from 'rrule';
+import moment from 'moment';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { CommonService } from '../../../shared/services/common.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-candidate-dashboard',
   templateUrl: './candidate-dashboard.component.html',
   styleUrl: './candidate-dashboard.component.scss'
 })
-export class CandidateDashboardComponent implements OnInit {
-  jobs: any;
-  cities!: ICity[];
-  countries!: ICountry[];
-  displayMinSalary: any;
-  displayMaxSalary: any;
-  displayMinExperience: any;
-  displayMaxExperience: any;
-  jobSearcherPayload!: JobSearcher;
-  salaryRange!: [number, number];
-  experienceRange!: [number, number];
-  selectedCity!: Array<number>;
-  selectedCountry!: number;
-  selectedJob!: string | null;
-  searchJobResponse!: SearchJobResponse;
-  pageOffSet!: number;
-  isSortByNew!: boolean;
-  toggleNewest = {
-    items: [
-      {
-        label: "Newest",
-        command: () => {
-          this.sortJobs('Newest');
-        }
-      },
-      {
-        label: "Oldest",
-        command: () => {
-          this.sortJobs('Oldest');
-        }
-      },
-    ],
-    default: "Newest"
+export class CandidateDashboardComponent implements OnInit, AfterViewChecked, AfterViewInit {
+  date: Date[] | undefined;
+  availabilityDates = ['2024-06-24', '2024-06-20'];
+  scheduleDates = ['2024-06-27', '2024-06-22'];
+  interviews: TJobSeekerInterviewSchedule = {
+    todayInterview: [],
+    upCommingInterview: []
   }
-  loggedInCandidate: any
+
+  interviewDetail: TUserDetail = {
+    jobApplyed: undefined,
+    profileViewers: undefined,
+    scheduledInterview: undefined
+  };
+  initialInterviewDetail = this.interviewDetail;
+  selectedDateCalendar: Date = new Date();
+  displayedMonth: number = this.selectedDateCalendar.getMonth();
+  displayedYear: number = this.selectedDateCalendar.getFullYear();
+  selectedDate: any = new Date()
+  userID!: number
+  candidateAvailability: any;
+  filterCandidateAvailability: any;
+  startDate: Date | '' = '';
+  endDate: Date | '' = '';
+  @ViewChild("op") poverlayPanel !: OverlayPanel;
+
+  images = {
+    dummy: `/assets/app-images/dummy-user.png`
+  };
+  containerName: string = ''
+  user: any = {};
+
+
   constructor(private toastService: MessageService,
     private candidateService: CandidateService,
     private loaderService: LoadingSpinnerService,
     private router: Router,
-    private element: ElementRef) {
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private cdr: ChangeDetectorRef,
+    private availabilityService: AvailabilityService,
+    private commonService: CommonService) {
   }
+
   ngOnInit(): void {
-    this.pageOffSet = 1;
-    this.isSortByNew = true;
-    this.selectedCity = [];
-    this.selectedJob = null;
-    this.salaryRange = [0, 100];
-    this.experienceRange = [0, 100];
-    this.countries = this.candidateService.getCountries();
+    if (isPlatformBrowser(this.platformId)) {
+      let data = localStorage.getItem('loginData');
+      if (data) {
+        let loginData = JSON.parse(data);
+        this.userID = loginData?.user?.userID;
+        this.user = {firstName: loginData?.user?.firstName,lastname: loginData?.user?.lastname};
+        this.containerName = loginData?.user?.containerName;
 
-    // this.candidateService.validateAddress("Attariya", "Kailali", "NP", "123456").subscribe({
-    //   next: (data: any) => {
-    //     //console.log(data);
-    //   },
-    //   error: (err: any) => {
-    //     //console.log(err);
-    //   }
-    // })
-
-    //console.log('dashboard initialized', this.countries);
-    this.selectedCountry = this.candidateService.getCountryID();
-    this.jobSearcherPayload = {
-      jobTitle: null,
-      cityID: [],
-      countryID: this.selectedCountry,
-      minSalary: 0,
-      maxSalary: null,
-      maxExp: null,
-      minExp: 1,
-      modeOfWork: [],
-      jobTypeID: [],
-      pageOffSet: 1,
-      sortByNew: this.isSortByNew,
-      userID: this.candidateService.getUserID()
-    };
-    this.jobs = this.candidateService.getSkills();
-    // this.userState = this.candidateService.getUserState();
-    this.cities = this.candidateService.getCities();
-    // this.cities = this.cities
-    //.filter(s => s.stateID === this.userState)
-    //.sort((a, b) => a.cityName.localeCompare(b.cityName));
-    //console.log('cities', this.cities)
-    this.configureSalaryRange();
-    this.configureExperienceRange();
-    this.onSearch(false);
-    //console.log('skills', this.jobs)
-  }
-  increaseAppliedJobCount(count: number) {
-    this.searchJobResponse.data.totalApplied = count;
-  }
-  increaseSavedJobCount(count: number) {
-    this.searchJobResponse.data.totalSaved = count;
-  }
-  configureSalaryRange() {
-    const maxSalary = 1000000;
-    this.displayMinSalary = this.salaryRange[0] / 100 * maxSalary;
-    this.displayMaxSalary = this.salaryRange[1] / 100 * maxSalary;
-    if (this.salaryRange[1] === 100) {
-      this.jobSearcherPayload.maxSalary = null;
-    } else {
-      this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
-    }
-    this.jobSearcherPayload.minSalary = this.displayMinSalary;
-    //console.log('this.salaryRange', this.salaryRange);
-  }
-  configureExperienceRange() {
-    const maxExperience = 15;
-    this.displayMinExperience = Math.round(this.experienceRange[0] / 100 * maxExperience);
-    this.displayMaxExperience = Math.round(this.experienceRange[1] / 100 * maxExperience);
-    if (this.experienceRange[1] === 100) {
-      this.jobSearcherPayload.maxExp = null;
-    } else {
-      this.jobSearcherPayload.maxExp = this.displayMaxExperience;
-    }
-    this.jobSearcherPayload.minExp = this.displayMinExperience;
-    //console.log('this.experienceRange', this.experienceRange);
-  }
-  workPlaceChanged(value: any, ev: any) {
-    const isChecked = ev.target.checked;
-    if (!isChecked) {
-      const index = this.jobSearcherPayload.modeOfWork.indexOf(value);
-      if (index !== -1) {
-        this.jobSearcherPayload.modeOfWork.splice(index, 1);
-      }
-    } else {
-      this.jobSearcherPayload.modeOfWork.push(value);
-    }
-    //console.log('workPlaces', this.jobSearcherPayload.modeOfWork);
-  }
-
-  jobTypeChanged(value: any, ev: any) {
-    const isChecked = ev.target.checked;
-    if (!isChecked) {
-      const index = this.jobSearcherPayload.jobTypeID.indexOf(value);
-      if (index !== -1) {
-        this.jobSearcherPayload.jobTypeID.splice(index, 1);
-      }
-    } else {
-      this.jobSearcherPayload.jobTypeID.push(value);
-    }
-    //console.log('this.jobSearcherPayload.jobTypeID', this.jobSearcherPayload.jobTypeID)
-  }
-  convertToArr(value: any): Array<string> {
-    if (Array.isArray(value)) {
-      value = value;
-    } else {
-      value = [value];
-    }
-    return value
-  }
-
-  onSearch(isManual: boolean) {
-    //console.log(this.jobSearcherPayload)
-    if (isManual) {
-      if (this.validateParams() === 'invalid') {
-        return;
+        this.getDashboardSummary();
+        this.getAvailabilityCalender();
       }
     }
-    this.loaderService.showLoading()
-    this.jobSearcherPayload = {
-      ...this.jobSearcherPayload,
-      jobTitle: this.selectedJob,
-      cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
-      countryID: this.selectedCountry,
-      pageOffSet: this.pageOffSet,
-      sortByNew: this.isSortByNew,
-    };
-    //console.log('final payload', this.jobSearcherPayload);
-    this.candidateService.searchJobs(this.jobSearcherPayload).subscribe({
-      next: (res: SearchJobResponse) => {
-        this.searchJobResponse = res;
+  }
+
+  getAvailabilityCalender(): void {
+    this.loaderService.showLoading();
+    this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
+      this.candidateAvailability = res;
+      this.loaderService.hideLoading();
+      this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
+      this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+    },
+      (err) => {
         this.loaderService.hideLoading();
-        //console.log('the response', this.searchJobResponse);
-      },
-      error: (err) => {
-        this.onerror(err);
-      }
-    });
-  }
-  onerror(err: any): void {
-    this.loaderService.hideLoading();
-    //console.log('on error', err)
-    let errorSummary = 'Error Occurred';
-    let errorDetail = 'An unexpected error occurred. Please try again later.';
-    if (err && err.error && err.error.message) {
-      errorSummary = 'Error';
-      errorDetail = err.error.message;
-    }
-    this.toastService.add({
-      severity: 'error',
-      summary: errorSummary,
-      detail: errorDetail,
-      life: 2500
-    });
-  }
-  validateParams(): string {
-    //console.log('countryID', this.selectedCountry)
-    if (!this.selectedCountry) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Select Country',
-        detail: 'Please choose one country',
-        life: 2500
-      });
-      return 'invalid';
-    }
-    return 'valid';
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+      })
   }
 
-  filterAppliedJobs() {
-    this.loaderService.showLoading();
-    this.router.navigateByUrl('/jobseeker/applied-jobs');
+  ngAfterViewInit(): void {
+    const currDate = new Date();
+    this.displayedMonth = currDate.getMonth() + 1;
+    this.displayedYear = currDate.getFullYear();
+    this.highlightDates();
+    this.cdr.detectChanges();
   }
-  filterSavedJobs() {
-    this.loaderService.showLoading();
-    this.router.navigateByUrl('/jobseeker/saved-jobs');
+  ngAfterViewChecked() {
+    this.highlightDates();
+    this.cdr.detectChanges();
   }
-  sortJobs(option: string) {
-    if (option !== this.toggleNewest.default) {
-      this.toggleNewest.default = option;
-      this.isSortByNew = option === 'Newest';
-      this.onSearch(true);
-    }
+
+  applyFilter() {
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.getDashboardSummary(this.startDate, this.endDate);
+    this.poverlayPanel.hide();
   }
 
   clearFilter() {
-    const checkboxes = this.element.nativeElement.querySelectorAll('input[type="checkbox"]');
-    checkboxes.forEach((checkbox: HTMLInputElement) => {
-      checkbox.checked = false;
-    });
-    this.ngOnInit();
-    this.toastService.add({
-      severity: 'success',
-      summary: 'Clear Filter',
-      detail: 'Filters are cleared.',
-      life: 2000
-    });
-    this.toggleNewest.default = 'Newest';
+    this.startDate = '';
+    this.endDate = '';
+    this.getDashboardSummary();
+    this.poverlayPanel.hide();
   }
 
-  newPage(pageNumber: number) {
-    this.pageOffSet = pageNumber;
-    this.onSearch(true);
+  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
+    this.loaderService.showLoading();
+    this.candidateService.getCandidateApplicationCount(this.userID, startDate, endDate).subscribe((res) => {
+      this.interviewDetail = res?.data || this.initialInterviewDetail
+      this.loaderService.hideLoading();
+    },
+      (err) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+      })
+    this.loaderService.showLoading();
+    this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate, endDate).subscribe((res) => {
+      this.interviews = res?.data;
+      this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
+      let formObject = { ...e }
+      let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
+      formObject.localDate = utcTime.date
+      formObject.localTime = utcTime.time
+           
+      
+        if (formObject?.profilePhoto) {
+          this.commonService.getFiles(formObject.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                formObject['profilePhoto'] = url
+              }
+
+              img.onerror = () => {
+                URL.revokeObjectURL(url); 
+                const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+              }
+            },
+            error: (err) => {
+              const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+            }
+          })
+        } else {
+          const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+        }
+
+        return formObject;
+      });
+      this.loaderService.hideLoading();
+    },
+      (err) => {
+        this.loaderService.hideLoading();
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error uploading photo',
+          detail: error,
+          life: 3000
+        });
+      })
+  }
+
+  onMonthChange(event: any) {
+
+    this.displayedMonth = event.month;
+    this.displayedYear = event.year;
+    this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability, new Date(`${this.displayedYear}-${this.displayedMonth}-15`));
+    this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+    this.highlightDates();
+  }
+
+  filteroutEventToCalendarDate(data: any) {
+    let temp = JSON.parse(JSON.stringify(data))
+    this.availabilityDates = []
+    this.scheduleDates = []
+
+    temp.forEach((e: any) => {
+      if (e?.availabilityTimeDTO.length > 0) {
+        let isInterviewScheduledcount = 0
+        e.availabilityTimeDTO.forEach((innerData: any) => {
+          if (innerData?.isInterviewScheduled) {
+            isInterviewScheduledcount++
+          }
+        })
+
+        if (isInterviewScheduledcount > 0) {
+          this.scheduleDates.push(e?.date.split('T')[0])
+        } else {
+          this.availabilityDates.push(e?.date.split('T')[0])
+        }
+      }
+    })
+  }
+
+  highlightDates() {
+    if (typeof document !== 'undefined') {
+    const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
+    allDates.forEach(dateElement => {
+      const dateString = dateElement?.textContent?.trim();
+      if (dateString) {
+        const day = parseInt(dateString, 10);
+
+        const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
+        const formattedDate = this.formatDate(cellDate);
+
+        dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
+        if (this.availabilityDates.includes(formattedDate)) {
+          dateElement.classList.add('available-date');
+        } else if (this.scheduleDates.includes(formattedDate)) {
+          dateElement.classList.add('scheduled-date');
+        }
+      }
+    });
+  }
+  }
+
+
+  dayMap: any = {
+    'Sunday': RRule.SU,
+    'Monday': RRule.MO,
+    'Tuesday': RRule.TU,
+    'Wednesday': RRule.WE,
+    'Thursday': RRule.TH,
+    'Friday': RRule.FR,
+    'Saturday': RRule.SA
+  };
+
+
+  getDateClass(date: Date): string {
+    const formattedDate = this.formatDate(date);
+    if (this.availabilityDates.includes(formattedDate)) {
+      return 'available-date';
+    } else if (this.scheduleDates.includes(formattedDate)) {
+      return 'scheduled-date';
+    }
+    return '';
+  }
+  formatDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = ('0' + (date.getMonth() + 1)).slice(-2);
+    const day = ('0' + date.getDate()).slice(-2);
+    return `${year}-${month}-${day}`;
+  }
+
+  filteroutAvalibility(data: any, month?: any) {
+    let initialAvailibilityData: any = data.data;
+    let currentMonth = month || Date.now();
+
+    const startOfMonth = moment(new Date(currentMonth)).startOf('month').format('YYYY-MM-DD hh:mm');
+    const endOfMonth = moment(new Date(currentMonth)).endOf('month').format('YYYY-MM-DD hh:mm');
+
+    const rangeStartUTC = new Date(new Date(startOfMonth).toISOString());
+    const rangeEndUTC = new Date(new Date(endOfMonth).toISOString());
+    let availibilityRange: any = [];
+
+    initialAvailibilityData?.userAvailabilityDayTime.forEach((avail: any) => {
+      let ruleDay = this.dayMap[avail.day];
+      const rruleset = new RRuleSet();
+
+      rruleset.rrule(new RRule({
+        freq: RRule.WEEKLY,
+        byweekday: [ruleDay],
+        dtstart: new Date(Date.UTC(
+          new Date(startOfMonth).getFullYear(),
+          new Date(startOfMonth).getMonth(),
+          new Date(startOfMonth).getDate()
+        )),
+        until: new Date(Date.UTC(
+          new Date(endOfMonth).getFullYear(),
+          new Date(endOfMonth).getMonth(),
+          new Date(endOfMonth).getDate(),
+          23, 59, 59
+        ))
+      }));
+
+      initialAvailibilityData.userAvailabilityDateTime.forEach((dateAvailability: any) => {
+        const exdate = new Date(dateAvailability.date);
+        rruleset.exdate(new Date(Date.UTC(
+          exdate.getFullYear(),
+          exdate.getMonth(),
+          exdate.getDate(),
+          0, 0, 0
+        )));
+      });
+
+      data.data12.forEach((data: any) => {
+        if (data.availabilityTimeDTO.length == 1) {
+          const exdate = new Date(data.date);
+          rruleset.exdate(new Date(Date.UTC(
+            exdate.getFullYear(),
+            exdate.getMonth(),
+            exdate.getDate(),
+            0, 0, 0
+          )));
+        }
+      });
+
+      let weekDaysDateList: any = rruleset.all();
+      weekDaysDateList = weekDaysDateList.map((weekDay: any) => {
+        let fo = <any>{};
+        const date = new Date(weekDay);
+        const isoString = date.toISOString();
+        fo.date = isoString;
+        fo.availabilityTimeDTO = avail.availabilityTimeDTO;
+        return fo;
+      });
+
+      availibilityRange.push(...weekDaysDateList);
+    });
+
+    initialAvailibilityData.userAvailabilityDateTime.forEach((data: any) => {
+      const itemDate = new Date(data.date);
+      if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
+        availibilityRange.push(data);
+      }
+    });
+
+    availibilityRange = availibilityRange.sort((a: any, b: any) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateA - dateB;
+    });
+
+    return availibilityRange;
+
+  }
+
+  onChangeEndDate(e: any) {
+    this.selectedDate = e
+    let dateFullYear = new Date(this.selectedDate).getFullYear();
+    let dateFullMonth = new Date(this.selectedDate).getMonth() + 1;
+    this.router.navigateByUrl(`jobseeker/set-availability?type=calendar&month=${dateFullMonth}&year=${dateFullYear}`)
+  }
+
+  navigateToInterviewView(scheduledId: number | undefined) {
+    this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
+  }
+
+  scheduleInterview(){
+    this.router.navigate(['/jobseeker/interviews'], {
+      queryParams: {
+        status: 'scheduled',
+        from: this.startDate as Date,
+        to: this.endDate as Date
+      }
+    })
+  }
+
+  appliedJobs(){
+    this.router.navigate(['/jobseeker/applied-jobs'], {
+      queryParams: {
+        from: this.startDate as Date,
+        to: this.endDate as Date
+      }
+    })
   }
 }

@@ -18,48 +18,139 @@
     width: 100%;
 }
 
+.activeRoute{
+  color: #1BA80F !important;
+}
+
 .collapse-icon {
     display: block;
     text-align: center;
     cursor: pointer;
-    padding: 0 10px;
-    text-align: center;
     line-height: 0;
 }
-.nav-link i{
-    font-size: 20px;
+.nav-link{
+    white-space: nowrap;
+    i{
+        font-size: 20px;
+    } 
 }
+    
 .notification-dropdown{
-    min-width: 350px;
-    padding: 0;
-}
-.notification-dropdown::before{
-    content: '';
-    right: 9px;
-    top: -10px;
+    min-width: 450px;
+    padding: 10px;
     position: absolute;
-    width: 0;
-    height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-bottom: 15px solid #ff8181;
+    background-color: #f9f9f9;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    right: 0;
+
+  a {
+    color: black;
+    padding: 5px 13px 8px 13px;
+    text-decoration: none;  
+    display: block;
+    text-align: left;
   }
+}
+
+@media (max-width: 990px) {
+  .notification-dropdown {
+    right: -400%;
+  }
+}
+
+@media (max-width: 830px) {
+  .notification-dropdown {
+    right: unset;
+    left: -500%;
+    min-width: 350px;
+  }
+}
+
+@media (max-width: 520px) {
+  .notification-dropdown {
+    right: unset;
+    left: -500%;
+    min-width: 250px;
+  }
+}
+
+
 .nfn-header{
   background:#ff8181;
   padding: 7px 10px 7px 10px;
 }
 .nfn-header p,.tbr-header p{
     margin-bottom: 0;
-  color: white !important;
-  font-size: 16px;
-  font-weight: 600;
+    color: white !important;
+    font-size: 16px;
+    font-weight: 600;
 }
 .nfn-body{
     padding: 0px 10px 0px 10px;
 }
-.tbr-body{
-    padding: 10px 0px 5px 0px;
+
+ ::ng-deep  .p-overlaypanel-content  {
+  z-index: 1020px !important;
+  padding: 0 !important;
+  box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2) !important;
 }
+
+:host ::ng-deep .p-overlaypanel:before {
+  color: #f9f9f9;
+}
+
+.navdropdown-head {
+  position: relative;
+  display: inline-block;
+}
+
+.navdropdown-content-set {
+  background-color: #f9f9f9;
+  min-width: 161px;
+  // box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+  padding: 0px;
+}
+
+.navdropdown-content-set a {
+  color: black;
+  padding: 5px 13px 8px 13px;
+}
+
+.navdropdown-content-set a:hover {
+  cursor: pointer;
+  background-color: #f1f1f1;
+}
+
+.navdropdown-head:hover .dropbtn {
+  background-color: #3e8e41;
+}
+
+.nav-label-section {
+  display: flex;
+  justify-content: start;
+  flex:1;
+}
+
+.tbr-body{
+    padding: 16px 2px 6px 2px;  
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tbr-body > a {
+  display: flex;
+  gap: 10px;
+  padding-right: 25px;
+  font-weight: 500;
+  color: #627e9a !important;
+  >i {
+    font-weight: 500;
+    color: #627e9a;
+  }
+}
+
 .nfn-body p{
     font-size: 15px;
     line-height: 16px;
@@ -124,3 +215,223 @@
     border-bottom: 0;
     border-left: 0.3em solid transparent;
   }
+
+  .ntf-right {
+    color: red;
+    background-color: #FFE0E0;
+    padding: 5px;
+    border-radius: 25px;
+    font-size: 12px;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .ntf-mid{
+
+    label {
+        color: black;
+        font-weight: 600;
+        margin-bottom: unset;
+        font-size: 15px;
+    }
+
+    p{
+        font-size: 13px;
+        font-weight: 400;
+        line-height: unset;
+        margin: unset;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+  }
+
+  .cards{
+    color: #0465CB
+  }
+
+  .interview{
+    color: #138808
+  }
+
+  .user{
+    color: #CD0812
+  }
+
+  .job {
+    color: #EF8011;
+  }
+
+  hr {
+    // margin: auto;
+    width: 96%;
+  }
+  .container-interviewer {
+    display: flex;
+    // width: 100%;
+    padding: 0px 30px;
+  }
+
+  .nav-item {
+    font-weight: 500;
+  }
+
+  .timestamp{
+    font-size: 11px;
+    color: #92929D;
+    text-align: end;
+  }
+
+  .company{
+    color: #1BA80F;
+    background: #EAFFE8;
+    border: 1px solid #DDFFDA;
+    padding: 5px 10px;
+    border-radius: 30px;
+  }
+
+  .job-desc{
+    color: #5F5C5C;
+    font-weight: 400;
+  }
+
+  .profile-view {
+    color: #5F5C5C;
+    font-weight: 400;
+
+    .viewer-name {
+      font-weight: 500;
+      color: #000;
+    }
+
+    .company-name {
+      color: #1BA80F;
+      font-weight: 500;
+    }
+  }
+
+  .no-notification{
+    font-size: 16px;
+    text-align: center;
+  }
+
+  .bold-text {
+    font-weight: 600 !important;
+    .job-desc{
+      font-weight: 600 !important;
+    }
+    background-color: #e2f9e1;
+
+}
+
+.view-button{
+  color: #1BA80F;
+  border-radius: 40px;
+  font-size: 12px;
+  padding: 4px 12px;
+  margin-right: 5px;
+}
+
+tr {
+  border-bottom: 1px solid #d1d1d1;
+
+  td {
+    padding: 10px;
+  }
+}
+
+tr:last-child {
+  border-bottom: none;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #d1d1d1;
+}
+
+.border-bottom:last-child {
+  border-bottom: none;
+}
+
+.noti-popup-left {
+  label {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: unset;
+    color: black;
+  }
+
+  .material-symbols-outlined{
+    font-size: 30px;
+  }
+}
+
+.header-right{
+  label {
+    margin-bottom: unset;
+  }
+}
+
+
+@media screen and (max-width: 991px) {
+  .logo {
+    width: 235px;
+  }
+  .main-nav-wrapper{
+    display: flex;
+    flex-direction: column;
+  }
+  .container-fluid,.container-interviewer {
+    display: block !important;
+  }
+  .nav-label-section {
+    display: flex;
+    justify-content: center !important;
+    flex:1;
+  }
+
+  .credit-balance {
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 15px;
+  }
+
+}
+  
+.credit-balance {
+  background: #E5F8E3;
+  padding: 5px 10px;
+  border-radius: 20px;
+  box-shadow: 0px 3px 4px 0px #00000040;
+  width: fit-content;
+  cursor: pointer;
+
+  .count{
+    font-size: 25px;
+    font-weight: 800;
+    color: #008C06;
+    vertical-align: middle;    
+  }
+
+  .label {
+    font-size: 15px;
+    font-weight: 500;
+  }
+}
+
+@media screen and (max-width: 384px) {
+  .container-interviewer {
+      padding: 0px !important;
+  }
+}
+
+.select-all-container {
+  p-checkbox {
+    padding: 10px;
+  }
+  label {
+    color: #000;
+  }
+}
+.selectAll {
+  cursor: pointer;
+}

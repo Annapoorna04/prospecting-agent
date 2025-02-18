@@ -1,7 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { environment } from '../../../../../environments/environment';
 import { UserService } from '../../../services/user.service';
 
 @Component({
@@ -11,6 +10,8 @@ import { UserService } from '../../../services/user.service';
 export class EmailHeaderComponent implements OnInit{
   @Input() customStyle?:boolean = false;
   @Input() fromVerified?:boolean = false;
+  @Input() skipButton?:boolean = false;
+  @Input() currentPlan?:any;
   
 constructor(private userService: UserService, private router: Router) {}
 
@@ -22,9 +23,15 @@ ngOnInit() {
 
 logOut() {
   this.userService.clearLoginUser();
+  this.router.navigateByUrl('/home')
 }
+
+skip(){
+  this.router.navigate(["/company/dashboard"], { queryParams: { plan: this.currentPlan } });
+}
+
 images = {
-  logo: `${environment.imageSrc}/logo.png`,
-  white_logo: `${environment.imageSrc}/logo-white.png`
+  logo: `/assets/app-images/logo.png`,
+  white_logo: `/assets/app-images/logo-white.png`
 }
 }

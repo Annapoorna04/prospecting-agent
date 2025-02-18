@@ -1,0 +1,73 @@
+.head-banner {
+    height: fit-content;
+    background: #1BA80F;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between !important;
+    padding: 20px;
+}
+.grid-contents{
+    display: grid;
+    grid-template-columns: repeat(2, 200px);
+}
+.job-details-part {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    row-gap: 1rem;
+  }
+  ::ng-deep {
+    .p-tabview-nav-link {
+      font-size: 18px;
+      color: #627E9A;
+    }
+    li.p-highlight .p-tabview-nav-link {
+        color: #18B50A;
+        font-weight: 500;
+        font-size: 18px;
+        box-shadow: none !important;
+    }
+}
+.cand-img{
+    border: 3px solid white;
+    border-radius: 8px;
+  }
+  .yellow {
+    color: #eed515;
+  }
+  .profile-detail p{
+    margin: 0px;
+    color: white;
+    font-family: 'inter',sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+  }
+  .inner-title {
+    font-size: 25px;
+    font-weight: 550;
+    color: black;
+}
+.company__title{
+    color: black;
+    font-weight: 600;
+    line-height: 36.31px;
+    font-size: 22px;
+  }
+  .main-content{
+    padding: 14px;
+  }
+  .benefit-name{
+    height: 10px !important;
+    width: 10px !important;
+    border-radius: 50% !important;
+  }
+  .benefits li{
+    padding: 0px 0px 10px 0px;
+    border-bottom: 1px dashed #4B9D44;
+    margin-bottom: 15px;
+  }
+  .list-location li {
+    padding: 0px 0px 10px 0px;
+    border-bottom: 1px dashed #4B9D44;
+    margin-bottom: 10px;
+  }

@@ -1,0 +1,160 @@
+.creditBar {
+  width: 450px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.used-points {
+  position: absolute;
+  left: 22px;
+  top: 50%;
+  transform: translatey(-50%);
+  font-size: 20px;
+  color: white;
+  font-weight: 500;
+}
+
+.remaining-points {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translatey(-50%);
+  font-size: 20px;
+  color: white;
+  font-weight: 500;
+}
+:host ::ng-deep .p-progressbar .used-points{
+  background: #FF6C00;
+}
+.paymentHistory__title {
+  background: white;
+  box-shadow: 0px 0px 14px #bdd6f1;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 0 6px #bdd6f1;
+  border: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .card-bottom-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -40px;
+  }
+
+  button {
+    width: 100%;
+  }
+
+}
+
+.companyUser__content {
+  padding: 12px 20px;
+}
+
+.table {
+  width: 100%;
+}
+
+.current-plan {
+  color: #0B8E00;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  border-radius: 4px;
+  border: 1px solid #DAF5D8;
+  background: #EFFEEE;
+  display: flex;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.days-remain {
+  color: #064E00;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  height: 35px;
+  font-weight: 500;
+  line-height: normal;
+  border-radius: 4px;
+  border: 1px solid #F1F1F1;
+  background: #FFF;
+  box-shadow: 2px 2px 12px 0px rgba(0, 0, 0, 0.12);
+}
+
+.heading-text {
+  color: #000;
+  text-align: center;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+}
+
+.export-button {
+  background-color: #E2FFE0;
+  border-radius: 8px;
+  border-color: #83D373;
+  border: 1px solid #DAF5D8;
+  height: 46px;
+}
+
+.creditBar {
+  font-family: Arial, sans-serif;
+}
+
+.progress-container {
+  position: relative;
+  width: 100%;
+}
+
+.custom-progress-bar {
+  height: 36px !important;
+  background-color: #ff9800 !important;
+  /* Orange for used points */
+  position: relative;
+}
+
+.custom-progress-bar .p-progressbar-value {
+  background:#FF6C00!important;
+  /* Green for remaining points */
+}
+
+.used-points {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.remaining-points {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+}
+:host ::ng-deep .sticky-top{
+  position:unset;
+}

@@ -1,5 +1,5 @@
-import { Component, ElementRef, EventEmitter, HostListener, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { AvailabilityService } from './weekly-hour.service';
 import { MessageService } from 'primeng/api';
@@ -7,15 +7,17 @@ import { ISetAvailability } from '../../../features/company/models/company.model
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { DateTime } from 'luxon';
 import moment from 'moment';
-import { FocusMonitor } from '@angular/cdk/a11y';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { isPlatformBrowser } from '@angular/common';
+import { NewConversionService } from './new-timeConversion.service';
 @Component({
   selector: 'hb-weekly-hours',
   templateUrl: './weekly-hours.component.html',
-  styleUrl: './weekly-hours.component.scss'
+  styleUrl: './weekly-hours.component.scss',
+  providers: [NewConversionService]
+
 })
-export class WeeklyHoursComponent implements OnInit {
+export class WeeklyHoursComponent implements OnInit  {
 
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   @Input() apiCallMade: boolean = false
@@ -37,16 +39,18 @@ export class WeeklyHoursComponent implements OnInit {
   ]
   currentTiemZone: any
   isCompanyUser = false
-  constructor(private availabilitySrvc: AvailabilityService,
-    private elementRef: ElementRef,
+  currentDate: Date = new Date();
+  constructor(public availabilitySrvc: AvailabilityService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private candidateService: CandidateService,
     public companySerice: CompanyService,
+    private converisonSrvc: NewConversionService,
     @Inject(PLATFORM_ID) private platformId: Object,
 
   ) {
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    this.currentDate = new Date();
   }
   timeArray: any
   checked = false
@@ -88,16 +92,19 @@ export class WeeklyHoursComponent implements OnInit {
 
   fetchedDateWiseData: any
   fetchedDayWiseDate: any
-  // pageRefreshed = true
 
   ngOnInit(): void {
 
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('loginData');
-      data = JSON.parse(data);
-      if (data?.companyID) {
-        this.isCompanyUser = true
+      if (data) {
+        data = JSON.parse(data);
+        if (data?.companyID) {
+          this.isCompanyUser = true
+        }
       }
+
+      this.setDateLimits();
     }
 
     this.weekDaysFormGroup.reset()
@@ -105,9 +112,6 @@ export class WeeklyHoursComponent implements OnInit {
     this.weekDays.forEach(day => {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
     });
-
-    //console.log('Component initialized');
-
 
     this.weeklyHoursFormGroup = new FormGroup({
       Sunday: new FormArray([]),
@@ -122,7 +126,6 @@ export class WeeklyHoursComponent implements OnInit {
     })
 
     if (this.fromRedirection) {
-      //console.log('get from redirection ')
       this.fetchAvailabilityRedirect()
     } else {
       this.fetchAvailability()
@@ -134,10 +137,7 @@ export class WeeklyHoursComponent implements OnInit {
     if (this.isCandidate) {
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          //console.log(data.data);
-
           setTimeout(() => {
-
             let newDate = JSON.parse(JSON.stringify(data.data))
             this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
 
@@ -169,15 +169,12 @@ export class WeeklyHoursComponent implements OnInit {
           }, 100)
         },
         error: (err: any) => {
-          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
     } else {
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          //console.log(data.data);
-
           setTimeout(() => {
 
             this.dateWiseTime = []
@@ -210,7 +207,6 @@ export class WeeklyHoursComponent implements OnInit {
           }, 100)
         },
         error: (err: any) => {
-          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
@@ -218,17 +214,15 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   fetchAvailabilityRedirect() {
+    if(!this.token) return  
     this.loadingService.showLoading()
     this.availabilitySrvc.getAvailabilityByUserRedirect(this.token).subscribe({
       next: (data: any) => {
-        //console.log(data.data);
         this.disableSave = false
         setTimeout(() => {
 
           this.dateWiseTime = []
           this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
-
-
           data.data.userAvailabilityDateTime.forEach((dat: any) => {
             let formObject = <any>{}
             formObject.date = dat.date
@@ -255,7 +249,6 @@ export class WeeklyHoursComponent implements OnInit {
         }, 100)
       },
       error: (err: any) => {
-        //console.log(err);
         this.toastService.add({
           severity: 'error',
           summary: 'Token error',
@@ -295,8 +288,6 @@ export class WeeklyHoursComponent implements OnInit {
     }
 
   }
-
-
 
   sortDatewiseTime() {
     this.dateWiseTime.sort((a, b) => {
@@ -359,13 +350,8 @@ export class WeeklyHoursComponent implements OnInit {
         life: 2500
       });
     }
-
-
   }
 
-  getDefaultChecked(day: any) {
-
-  }
 
   lastItem(index: number): boolean {
     return index === this.items.length - 1;
@@ -401,7 +387,6 @@ export class WeeklyHoursComponent implements OnInit {
     if (this.getFromarrayControls(data).value.length == 0) {
       this.dayVisibility[code] = false
     }
-
   }
 
   toogleElment(data: any) {
@@ -419,15 +404,12 @@ export class WeeklyHoursComponent implements OnInit {
   }
 
   selectedDate: any = new Date()
-
   dateWiseTime: any[] = []
-
   onChangeEndDate(e: any) {
     this.selectedDate = e
   }
 
   saveDateWiseTime() {
-
     let scheduledData: any = []
     this.initialData.forEach((e: any) => {
       let fo = { ...e }
@@ -465,9 +447,6 @@ export class WeeklyHoursComponent implements OnInit {
       formObject.data = this.getDateArray.value
       this.dateWiseTime.push(formObject)
     })
-
-    console.log(scheduledData)
-    console.log(this.dateWiseTime)
 
     scheduledData.forEach((dat: any) => {
       let formObject = <any>{}
@@ -508,18 +487,12 @@ export class WeeklyHoursComponent implements OnInit {
       })
       e.data = dat
     })
-    console.log(this.dateWiseTime);
-
-
     this.sortDatewiseTime()
 
     this.selectedDateCalendar = []
     this.selectedDate = new Date()
     this.getDateArray.clear()
     this.showCalendar = false
-
-    console.log(this.initialData);
-
   }
 
   editDatewiseData(data: any, index: any) {
@@ -551,8 +524,6 @@ export class WeeklyHoursComponent implements OnInit {
     }
   }
 
-
-
   getActualTime(time: any) {
     let temp = this.timeArray.filter((e: any) => {
       return e.value == time
@@ -580,36 +551,146 @@ export class WeeklyHoursComponent implements OnInit {
     formObject.userId = loginData?.userID;
     formObject.createdBy = loginData?.email
 
-    let filtereddateWiseTime = this.adjustDeletedData(this.fetchedDateWiseData, this.dateWiseTime, 'dateWise')
-
-    filtereddateWiseTime.forEach((data: any) => {
-      let innerFormObject = <any>{}
-      innerFormObject.availabilityTimeDTO = data.data
-      innerFormObject.date = typeof data.date == 'string' ? new Date(data.date) : data.date
-      formObject.userAvailabilityDateTime.push(innerFormObject)
+    this.dateWiseTime = this.dateWiseTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
     })
 
-    let filteredWeekDaysData = this.adjustDeletedDataDaywise(this.fetchedDayWiseDate, this.weeklyHoursFormGroup.value)
+    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime
+    formObject.dataChangedToUtc = true
+    this.payload.emit(formObject);
+  }
 
-    //console.log(filteredWeekDaysData);
 
-    Object.keys(filteredWeekDaysData).forEach((val: any) => {
+  finalPayload(newDateData: any, newDayData: any, initialDateData: any, initialDayData: any) {
+    let initialData: any = { userAvailabilityDateTime: initialDateData, userAvailabilityDayTime: [] }
+    let finlaData: any = { userAvailabilityDateTime: newDateData, userAvailabilityDayTime: [] }
+
+    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.availabilityTimeDTO = fo.data
+      delete fo.data
+      return fo
+    })
+
+    Object.keys(initialDayData).forEach((val: any) => {
       if (!val.startsWith('avail')) {
         let innerFormObject = <any>{}
-        innerFormObject.availabilityTimeDTO = filteredWeekDaysData[val]
+        innerFormObject.availabilityTimeDTO = initialDayData[val]
         innerFormObject.day = val
-        formObject.userAvailabilityDayTime.push(innerFormObject)
+        initialData.userAvailabilityDayTime.push(innerFormObject)
       }
     })
 
-    let newResult = []
-    newResult = this.removeScheduledInterviews(formObject.userAvailabilityDateTime, this.initialData)
-    formObject.userAvailabilityDateTime = newResult
+    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.availabilityTimeDTO = fo.data
+      delete fo.data
+      return fo
+    })
 
-    console.log(formObject);
+    Object.keys(newDayData).forEach((val: any) => {
+      if (!val.startsWith('avail')) {
+        let innerFormObject = <any>{}
+        innerFormObject.availabilityTimeDTO = newDayData[val]
+        innerFormObject.day = val
+        finlaData.userAvailabilityDayTime.push(innerFormObject)
+      }
+    })
 
-    this.payload.emit(formObject);
+    let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(finlaData))
+    let initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(initialData))
+
+    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+      return !e?.isInterviewScheduled
+    })
+
+    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+    finalUtc.userAvailabilityDayTime = finalUtc.userAvailabilityDayTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+    initialUtc.userAvailabilityDateTime = initialUtc.userAvailabilityDateTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+    initialUtc.userAvailabilityDayTime = initialUtc.userAvailabilityDayTime.filter((e: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+    let filteredData = this.converisonSrvc.adjustAvailabilityData(initialUtc, finalUtc)
+
+    filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(e?.date)
+      return fo
+    })
+
+    return filteredData
   }
+
+  compareObjects(obj1: any, obj2: any): boolean {
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
+  }
+
+  checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+        return false;
+    }
+    // Parse times using moment.js
+    const startTime = moment(start, 'HH:mm A');
+    const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
+    const spansMidnight = startTime.isAfter(endTime);
+
+    return spansMidnight;
+}
+
+  convertToTargetTimeZoneSet(time: string) {
+    const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+    let timeUTC: any;
+    for (const format of formats) {
+      timeUTC = DateTime.fromFormat(time, format, { zone: this.currentTiemZone });
+      if (timeUTC.isValid) {
+        break;
+      }
+    }
+    if (!timeUTC.isValid) {
+      return null;
+    }
+    let convertedTime = timeUTC.setZone('UTC').toFormat('h:mm a');
+    return convertedTime;
+  }
+
+
+  convertToDateISOString(dateString: any): string {
+    if (typeof dateString == 'object') {
+      const dateObj = new Date(dateString);
+      let utcDate = new Date(Date.UTC(
+        dateObj.getUTCFullYear(),
+        dateObj.getUTCMonth(),
+        dateObj.getUTCDate(),
+        0, // Set hours to 0 (midnight UTC)
+        0, // Set minutes to 0
+        0, // Set seconds to 0
+        0  // Set milliseconds to 0
+      ));
+
+      // Format as ISO string
+      return utcDate.toISOString();
+    } else {
+
+      if (dateString.includes('T')) {
+        return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
+      } else {
+        return `${dateString}T00:00:00.000Z`;
+      }
+    }
+  }
+
 
   formatDateString(dateString: string): string {
     const date = new Date(dateString);
@@ -636,6 +717,21 @@ export class WeeklyHoursComponent implements OnInit {
       }
       return firstItem;
     });
+  }
+
+  minDateSat!: Date;
+  maxDateSat!: Date;
+
+  setDateLimits() {
+    const today = new Date();
+    this.minDateSat = today;
+
+    // Calculate the end of the month four months after the current month
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    const futureDate = new Date(currentYear, currentMonth + 5, 0); // 0 gets the last day of the previous month
+
+    this.maxDateSat = futureDate;
   }
 
   checkIfHasInterview(index: any, innerIndex: any) {
@@ -710,9 +806,6 @@ export class WeeklyHoursComponent implements OnInit {
       }
     });
 
-    //console.log('current', currentTemp);
-    //console.log('initial', initialTemp);
-
     let resultTemp: any = {};
 
     Object.keys(currentTemp).forEach((key: string) => {
@@ -754,7 +847,6 @@ export class WeeklyHoursComponent implements OnInit {
       if (i !== index) {
         const existingStart = temp[i].startTime;
         const existingEnd = temp[i].endTime;
-        console.log(this.isTimeInRange(startTime, existingStart, existingEnd))
 
         if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
 
@@ -783,10 +875,20 @@ export class WeeklyHoursComponent implements OnInit {
   convertToMinutes(timeString: string): number {
     const [time, period] = timeString.split(' ');
     const [hoursStr, minutesStr] = time.split(':');
-    const hours = parseInt(hoursStr);
+    let hours = parseInt(hoursStr);
     const minutes = parseInt(minutesStr);
-    const adjustedHours = period === 'PM' && hours !== 12 ? hours + 12 : hours;
-    return adjustedHours * 60 + minutes;
+
+    if (hours === 12 && period === 'AM') {
+      // Midnight case (12:00 AM should be 0:00)
+      hours = 0;
+    } else if (hours === 12 && period === 'PM') {
+      // Noon case (12:00 PM should remain 12:00)
+      hours = 12;
+    } else if (period === 'PM' && hours !== 12) {
+      // PM times (except 12 PM) should add 12 to hours
+      hours += 12;
+    }
+    return hours * 60 + minutes;
   }
 
   checkFromTime(data: any, index: any) {
@@ -810,17 +912,63 @@ export class WeeklyHoursComponent implements OnInit {
           severity: 'error',
           summary: 'Invalid time error',
           detail: `Selected time slot already exists.`,
-          life: 2500
+          life: 2500  
         });
         this.getFromarrayControls(data).controls[index].get('endTime')?.setValue(null);
       }
     }
   }
 
-  isTimeGreaterThan(firstTime: any, secondTime: any) {
+  isTimeGreaterThan(firstTime:any, secondTime:any) {
+    // Check if secondTime is '12:00 AM'
+    if (secondTime.trim() === firstTime.trim()) {
+      return true;
+    }
+    
+    if (secondTime.trim() === '12:00 AM') {
+      return false;
+    }
+  
+    // Create Date objects for comparison
     const firstDate = new Date('2000-01-01 ' + firstTime);
     const secondDate = new Date('2000-01-01 ' + secondTime);
+  
+    // Compare the times
     return firstDate.getTime() >= secondDate.getTime();
+  }
+
+
+
+  hasUnsavedChanges(): boolean{
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = logdata ? JSON.parse(logdata) : null;
+    if (this.isCandidate && loginData) {
+      loginData = loginData.user
+    }
+    let formObject = <any>{}
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdDate = new Date()
+    if (this.fromRedirection) {
+      formObject.token = this.token;
+    }
+    formObject.userId = loginData?.userID;
+    formObject.createdBy = loginData?.email
+
+    this.dateWiseTime = this.dateWiseTime.map((e: any) => {
+      let fo = { ...e }
+      fo.date = this.convertToDateISOString(fo.date)
+      return fo
+    })
+    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime
+    formObject.dataChangedToUtc = true
+    if(formObject.userAvailabilityDateTime.length > 0 || formObject.userAvailabilityDayTime.length > 0){
+      return true
+    } else {
+      return false;
+    }
   }
 
 }

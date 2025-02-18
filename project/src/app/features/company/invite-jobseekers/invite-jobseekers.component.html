@@ -1,0 +1,102 @@
+<div class="page-container">
+    <hb-sidebar></hb-sidebar>
+    <div class="page-content color-bg">
+        <hb-header-navbar feature="company"></hb-header-navbar>
+        <div class="container-fluid">
+            <form [formGroup]="inviteJobseekersForm">
+                <div class="row pt-3">
+                    <div class="col-md-12">
+                        <h3 class="inner-title mb-1" style="font-size: 24px; font-weight: 600;">Invite Job Seekers</h3>
+                    </div>
+                </div>
+                <div class="tile mt-3">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-textinput [label]="'First Name'" [control]="inviteJobseekersForm.controls.firstName"
+                                ngDefaultControl [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteJobseekersForm.get('firstName')?.errors?.['required']">Please enter
+                                        First Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                        <div class="col-lg-6">
+                            <hb-textinput [label]="'Last Name'" [control]="inviteJobseekersForm.controls.lastName"
+                                ngDefaultControl [required]="true">
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteJobseekersForm.get('lastName')?.errors?.['required']">Please enter
+                                        Last Name.</small>
+                                </ng-container>
+                            </hb-textinput>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <hb-email [label]="'Email'" [control]="inviteJobseekersForm.controls.invitationTo"
+                                ngDefaultControl [required]="true" requiredErrorMessage="Please enter Email">
+                                <ng-container errorMessages>
+                                    @if(inviteJobseekersForm.get('invitationTo')?.errors?.['required'])
+                                    {
+                                    <small class="block text-danger">Please enter your
+                                        Email
+                                        ID.</small>
+                                    }
+                                    @else if (inviteJobseekersForm.get('invitationTo')?.errors?.['email'] ||
+                                    inviteJobseekersForm.get('invitationTo')?.errors?.['pattern'] ||
+                                    inviteJobseekersForm.get('invitationTo')?.errors?.['moreThanTwoDotsAfterAt'] ) {
+                                    <small class="block text-danger">Please enter valid
+                                        Email
+                                        ID.</small>
+                                    }
+
+                                </ng-container>
+                            </hb-email>
+                        </div>
+
+                        <div class="col-lg-2 pt-2 width-full">
+                            <hb-dropdown label="Country" [options]="countries"
+                                [control]="inviteJobseekersForm.controls.countryID" optionLabel="countryName"
+                                optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
+                                [required]="true" requiredErrorMessage="Country can't be left blank."
+                                [showItemIcon]="false">
+                                <span class="p-inputgroup-addon" leftIcon>
+                                    <i class="pi pi-envelope"></i>
+                                </span>
+                                <ng-container errorMessages>
+                                    <small class="block text-danger"
+                                        *ngIf="inviteJobseekersForm.get('countryID')?.errors?.['required']">Please
+                                        select your
+                                        country.</small>
+
+                                </ng-container>
+                            </hb-dropdown>
+                        </div>
+
+                        <div class="col-lg-4 pt-2 width-full" style="padding-bottom: 20px;">
+                            <label for="mobile-num">Mobile Number <span style="color: red;">*</span></label>
+                            <app-country-picker [isRequired]="true"
+                                [formControlTouched]="inviteJobseekersForm.get('mobile')?.touched"
+                                (updateValue)="updateValue($event)" [disabledCountryPicker]="true" [isCanada]="isCanada"
+                                [countries]="countries" [defaultCountry]="selectedCountry" [fromSignUp]="true"
+                                [showFlag]="true"> </app-country-picker>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <button pButton class="p-button-primary me-2" label="Invite" (click)="inviteJobseekers()"
+                                [disabled]="inviteJobseekersForm.invalid || !isPhoneValid"></button>
+                            <button type="button" pButton label="Back" class="p-button-outlined p-button-tertiary"
+                                routerLink="/company/dashboard"></button>
+                        </div>
+                    </div>
+                </div>
+                <hb-spinner></hb-spinner>
+
+            </form>
+        </div>
+
+        <hb-email-footer></hb-email-footer>
+    </div>
+</div>

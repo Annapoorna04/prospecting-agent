@@ -1,23 +1,26 @@
-import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { JobStatus, SearchJobDataList, SearchJobResponse, SearchJobResponseData } from '../candidate';
-import { ActivatedRoute } from '@angular/router';
+import { Component, Input, OnInit, OnDestroy, Output, EventEmitter, OnChanges, SimpleChanges, ViewEncapsulation } from '@angular/core';
+import { JobStatus, SearchJobDataList, SearchJobResponse } from '../candidate';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CandidateService } from '../candidate.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { JobPostService } from '../../company/job-post/job-post.service';
-import { Router } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
+import { CommonService } from '../../../shared/services/common.service';
 
 @Component({
     selector: 'hb-applied-jobs',
     templateUrl: './applied-jobs.component.html',
-    styleUrls: ['./applied-jobs.component.scss']
+    styleUrls: ['./applied-jobs.component.scss'],
+    encapsulation: ViewEncapsulation.None
 })
 export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() appliedJob!: SearchJobResponse;
     @Input() order = 'Newest';
+    @Input() clientPage = false;
+    @Input() companyPage = false;
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();
@@ -32,7 +35,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     uploadedFileType: any = 'application/doc'
 
     showResumePopup = false
-    candidateInfo = {
+    candidateInfo: any = {
         name: '',
         email: '',
         city: '',
@@ -47,26 +50,43 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     actualUploadedImage: any
     uploadedImage: any
     loginData: any
+    userImageUrl: any = 'assets/images/dummy-user.png';
 
     checkedCheckbox = false
     loggedInCandidate: any
+    comapnyCode: any
+    idVerificationRedirect = false;
     constructor(private toastService: MessageService,
         private loaderService: LoadingSpinnerService,
         private route: ActivatedRoute,
         private candidateService: CandidateService,
         private jobPostService: JobPostService,
         private userService: UserService,
-        private router: Router) { }
+        public router: Router,
+    private commonService: CommonService) { }
 
     ngOnInit(): void {
 
-        this.loginData = this.userService.getLoginData()
-        //console.log('login data', this.loginData);
+        this.loginData = this.clientPage ? null : this.userService.getLoginData()
+        let temp: any = this.router.url.split('/')
+        this.comapnyCode = temp[temp.length - 1]
 
-        //console.log('applied-job initialized')
         if (this.appliedJob?.data?.totalPages) {
             this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
         }
+        let payload: any = {
+            userId: this.candidateService.getUserID(),
+            pageSize: 10,
+            pageNumber: this.pageOffSet,
+            startDate: null,
+            endDate: null
+        }
+        this.route.queryParams.subscribe((params: any) => {
+            if(params.from || params.to) {
+                payload.startDate = new Date(params.from),
+                payload.endDate = new Date(params.to)
+            }
+          });
         this.routeSubscription = this.route.url.subscribe(urlSegments => {
             if (urlSegments.length > 0) {
                 this.page = urlSegments[0].path; //'candidate-dashboard', 'applied-jobs', 'saved-jobs'
@@ -74,12 +94,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             if (this.page === 'applied-jobs') {
                 this.order = "Newest"
                 this.loaderService.showLoading();
-                this.candidateService.getAppliedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
+                this.candidateService.getAppliedJobs(payload).subscribe({
                     next: (res: SearchJobResponse) => {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                         this.loaderService.hideLoading();
-                        //console.log('this.appliedJob', this.appliedJob);
                     },
                     error: (err) => {
                         this.onerror(err);
@@ -88,7 +107,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             }
 
         });
-        this.candidateInfo = {
+        this.candidateInfo = this.clientPage ? {} : {
             name: this.candidateService.getFullName(),
             email: this.candidateService.getUserEmail(),
             city: this.candidateService.getUserCity(),
@@ -97,17 +116,43 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         }
         this.setupApplyForm();
 
-        this.candidateService.getCandidateData().subscribe({
-            next: (data: any) => {
-                this.loggedInCandidate = data.data
-                //console.log('logged', this.loggedInCandidate);
-                this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+        if (!this.clientPage) {
+            this.candidateService.getCandidateData().subscribe({
+                next: (data: any) => {
+                    this.loggedInCandidate = data.data
+                    this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
-                if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
-                    this.uploadedFileType = 'application/pdf'
+                    if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+                        this.uploadedFileType = 'application/pdf'
+                    }
                 }
-            }
-        })
+            })
+        }
+
+    }
+
+    isOnCandidateJobsPage(): boolean {
+        const url = this.router.url;
+        return url.endsWith('saved-jobs') || url.endsWith('applied-jobs');
+    }
+
+    getColorBasedOnStatus(status: any): string {
+        switch (status) {
+            case 'OPEN':
+                return '#5cb85c'; // Green
+            case 'ACTIVE':
+                return '#5cb85c'; // Green
+            case 'CLOSED':
+                return '#d9534f'; // Red
+            case 'CANCELLED':
+                return '#d9534f'; // Red
+            case 'ONHOLD':
+                return '#f0ad4e'; // Orange
+            case 'DRAFTED':
+                return '#5bc0de'; // Blue
+            default:
+                return '#000'; // Default
+        }
     }
 
     radioClicked(e: any) {
@@ -116,8 +161,8 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
 
     private setupApplyForm(): void {
         this.applyForm = new FormGroup({
-            email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
-            mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+            email: new FormControl(this.clientPage ? null : this.candidateInfo?.email, [Validators.required, Validators.email]),
+            mobile: new FormControl(this.clientPage ? null : this.candidateInfo?.mobile[1], [Validators.required]),
         });
         this.applyForm.disable();
     }
@@ -161,22 +206,18 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 this.uploadedImage = reader.result;
                 this.isResumeUploaded = null
             };
-            //console.log(file);
 
             this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
                 next: (data: any) => {
-
-                    //console.log(data);
-
                     this.uploadedFileName = file.name
                     this.uploadedFileType = mime
 
                     this.toastService.add({
                         summary: 'File Upload',
-                        severity: 'Success',
+                        severity: 'success',
                         detail: data.message,
                     });
-
+                    this.checkedCheckbox = true
                     this.loaderService.hideLoading()
                 }, error: (err: any) => {
                     this.toastService.add({
@@ -202,10 +243,9 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     }
     onerror(err: any): void {
         this.loaderService.hideLoading();
-        //console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err && err.error && err.error.message) {
+        if (err?.error?.message) {
             errorSummary = 'Error';
             errorDetail = err.error.message;
         }
@@ -217,9 +257,40 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         });
     }
     openApplyJobModal(jobData: SearchJobDataList) {
-        this.modalOptions.show = true;
-        this.modalOptions.title = jobData.companyName;
-        this.modalOptions.jobPostID = jobData.jobPostID;
+        if(!('isActualKYC' in this.loginData)){
+            this.loginData.user.isActualKYC = true;
+        }
+        if (!this.loginData.user.isActualKYC && jobData.isVerifiedCandidate) {
+            this.idVerificationRedirect = true;
+        } else {
+            this.modalOptions.show = true;
+            this.modalOptions.title = jobData.companyName;
+            this.modalOptions.jobPostID = jobData.jobPostID;
+            this.checkedCheckbox = this.uploadedFileName ? true : false;
+
+            if (this.loginData?.user?.profilePhoto) {
+                this.commonService.getFiles(this.loginData.user.profilePhoto).subscribe({
+                    next: (res: Blob) => {
+                        const url = URL.createObjectURL(res);
+                        const img = new Image();
+                        img.src = url;
+                        img.onload = () => {
+                            this.userImageUrl = url;
+                        };
+                        img.onerror = () => {
+                            this.userImageUrl = "assets/images/dummy-user.png";
+                            URL.revokeObjectURL(url);
+                        };
+                    },
+                    error: (err) => {
+                        this.userImageUrl = "assets/images/dummy-user.png";
+                        console.error('Error loading image', err);
+                    }
+                });
+            } else {
+                this.userImageUrl = "assets/images/dummy-user.png";
+            }
+        }
     }
 
     applyJob() {
@@ -237,16 +308,18 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
         // add to applied job (api)
         this.candidateService.applyJob(jobStatus).subscribe({
             next: (res: any) => {
-                //console.log('applied job response', res);
                 this.loaderService.hideLoading();
+                this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: `Job applied successfully.`,
+                });
                 // set flag in frontend manually
                 const appliedJobDataList = this.appliedJob.data.searchJobDataList;
                 const foundJob = appliedJobDataList.find((job: any) => job.jobPostID === this.modalOptions.jobPostID);
                 if (foundJob) {
                     foundJob.isApplied = true;
                     foundJob.jobAppliedID = res.jobAppliedID;
-                    //console.log('found job', foundJob);
-                    // TODO increase {{searchJobResponse.data.totalApplied}} value in candidate dashboard by 1
                     this.totalAppliedEmitter.emit(this.appliedJob.data.totalApplied + 1);
                 }
             },
@@ -269,7 +342,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             // delete from saved job (api)
             this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
                 next: (res: any) => {
-                    //console.log('deleted job response', res);
                     this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
                     this.loaderService.hideLoading();
                     // change the isSaved flag to false manually
@@ -278,7 +350,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                     if (foundJob) {
                         foundJob.isSaved = false;
                     }
-                    // decrease {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
                 },
                 error: (err: any) => {
@@ -286,11 +357,8 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                 }
             })
         } else {
-            // add to saved job (api)
             this.candidateService.saveJob(jobStatus).subscribe({
                 next: (res: any) => {
-                    //console.log('saved job response', res);
-                    // change the isSaved flag to true manually
                     const savedJobDataList = this.appliedJob.data.searchJobDataList;
                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
                     if (foundJob) {
@@ -298,7 +366,6 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         foundJob.userSavedJobPostID = res.userSavedJobPostID;
                     }
                     this.loaderService.hideLoading();
-                    // increase {{searchJobResponse.data.totalSaved}} value in candidate dashboard by 1
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved + 1);
                 },
                 error: (err: any) => {
@@ -327,13 +394,79 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
                         this.onerror(err);
                     }
                 })
-            } else if (this.page === 'candidate-dashboard') {
+            } else if (this.page === 'candidate-jobs' || this.page == 'jobs') {
                 this.pageNumber.emit(this.pageOffSet);
             }
         }
     }
 
     viewjobDetails(jobdata: SearchJobDataList) {
-        this.router.navigateByUrl(`jobseeker/view-job-details/${jobdata.jobPostID}`);
+        if (this.companyPage) {
+            this.router.navigateByUrl(`jobs/career/${this.comapnyCode}/${jobdata.jobPostID}`);
+        } else {
+            this.router.navigateByUrl(`${this.clientPage ? 'jobs' : 'jobseeker'}/view-job-details/${jobdata.jobPostID}`);
+        }
     }
+
+    redirectToLogin(type: any, jobDetails: any) {
+        sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${jobDetails.jobPostID}`);
+        this.toastService.add({
+            severity: 'error',
+            summary: 'Login',
+            detail: `Please login to ${type} jobs`,
+            life: 2500
+        });
+        this.router.navigateByUrl(`/login/candidate`);
+    }
+
+    first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    console.log(event)
+        if (event.page + 1 !== this.pageOffSet) {
+            this.pageOffSet = event.page + 1;
+            if (this.page === 'applied-jobs') {
+                this.ngOnInit();
+            } else if (this.page === 'saved-jobs') {
+                this.loaderService.showLoading()
+                this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
+                    next: (res: SearchJobResponse) => {
+                        this.appliedJob = res;
+                        this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => event.page + 1 + 1);
+                        this.loaderService.hideLoading();
+                    },
+                    error: (err) => {
+                        this.onerror(err);
+                    }
+                })
+            } else if (this.page === 'candidate-jobs' || this.page == 'jobs') {
+                this.pageNumber.emit(this.pageOffSet);
+            }
+        }
+
+  }
+  
+  getPayScale(payScaleID: number): string{
+    if(payScaleID == 1){
+        return 'day'
+    } else if(payScaleID == 2){
+        return 'hr'
+    } else if(payScaleID == 3){
+        return 'week'
+    } else if(payScaleID == 4){
+        return 'month'        
+    } else if(payScaleID == 5){
+        return 'yr'
+    } else return ''
+  }
+  closesIdVerificationRedirectPopup(){
+    this.idVerificationRedirect = false;
+  }
+  idVerificationRedirectTo(){
+    let userDetailObject = { ...this.loginData, isKYC: false }
+    localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+    this.loginData = userDetailObject;
+    this.router.navigate(['/interviewer/registration/3']);
+  }
 }

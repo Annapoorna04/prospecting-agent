@@ -238,3 +238,7 @@ ul.ng-star-inserted li p.title {
 .social-media-icon{font-size:25px;}
 .social-media-list{margin-top:2px;}
 .p-dropdown-panel .p-dropdown-items-wrapper .p-dropdown-items{padding-left:0px!important}
+
+:host ::ng-deep .p-dialog-header{
+  display: none;
+}

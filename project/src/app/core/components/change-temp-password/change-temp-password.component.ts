@@ -5,14 +5,11 @@ import { Observable } from 'rxjs';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { IChangePasswordFormGroup } from '../../../shared/models/shared.models';
-import { environment } from '../../../../environments/environment';
 import { ICurrentUser } from '../../interfaces/current-user';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
-import { an } from '@fullcalendar/core/internal-common';
 import { UserService } from '../../../shared/services/user.service';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
@@ -28,11 +25,11 @@ export class ChangeTempPasswordComponent {
   currentSession: string | null = null;
   temporaryPass: string | null = null;
   images = {
-    banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
+    banner2: `/assets/app-images/logo.png`,
+    companyDown: `/assets/app-images/dwn-comp-icon.png`,   
+    jobDown: `/assets/app-images/dwn-job-icon.png`, 
+    interviewerDown: `/assets/app-images/dwn-inter-icon.png`, 
+    sucess: `/assets/app-images/sucess-icon.png`,
   }
   currentUser$: Observable<ICurrentUser | null>;
   loggedInUser: ICurrentUser | null =null;
@@ -57,7 +54,6 @@ export class ChangeTempPasswordComponent {
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
       this.currentSession = session;
     })
-    const loggedEmail = this.userService.getLoginUser();
     
   }
 
@@ -93,13 +89,11 @@ export class ChangeTempPasswordComponent {
   }
 
   updatePassword() {
-    //console.log('Change Password Submit:', this.changePasswordForm.value);
     if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
       this.commonService.changePassword(payload).subscribe({
         next: response => {
-          //console.log('Change password response:', response);
           if ( response.success ) {
             setTimeout(() => {
               this.loadingService.hideLoading();

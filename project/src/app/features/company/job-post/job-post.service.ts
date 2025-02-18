@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
@@ -52,7 +52,7 @@ import { CandidatePayload } from '../../candidate/candidate';
   providedIn: 'root',
 })
 export class JobPostService {
-  constructor(private store: Store<IAppState>, private http: HttpClient) { }
+  constructor(private store: Store<IAppState>, private http: HttpClient) {}
 
   getJobPostFormGroup(
     jobPostData: IJobPostDetailView | null = null
@@ -74,6 +74,10 @@ export class JobPostService {
 
       compensation: new FormControl(
         { value: jobPostData ? jobPostData.maxPay : null, disabled: false },
+        { nonNullable: true }
+      ),
+      currency: new FormControl(
+        { value: jobPostData ? jobPostData.currency || '1' : '1', disabled: false },
         { nonNullable: true }
       ),
       interviewRound: new FormControl(
@@ -169,13 +173,13 @@ export class JobPostService {
           params.formGroup.controls.workPlace.value === RemoteLocationId
             ? []
             : params.locations.map((l) => {
-              return {
-                jobPostID: 0,
-                countryID: l.country.value,
-                stateID: l.state.value,
-                cityID: l.city.value,
-              } as IJobPostLocation;
-            });
+                return {
+                  jobPostID: 0,
+                  countryID: l.country.value,
+                  stateID: l.state.value,
+                  cityID: l.city.value,
+                } as IJobPostLocation;
+              });
 
         const jobPostQualifications: IJobPostQualification[] =
           this.getQulaificationsPayload(params.qualifications);
@@ -200,6 +204,7 @@ export class JobPostService {
             params.formGroup.controls.joiningPeriod.value ?? 0
           ),
           maxPay: Number(params.formGroup.controls.compensation.value),
+          currency: params.formGroup.controls.currency.value || '1',
           minPay: 0,
           modeOfWork: Number(params.formGroup.controls.workPlace.value),
           modifiedBy: createdBy,
@@ -228,7 +233,7 @@ export class JobPostService {
         const modifiedBy = 'SYSTEM';
         const modifiedDate = new Date();
 
-        var payload = {
+        let payload = {
           jobPostID: params.jobPostData.jobPostID,
           companyID: params.jobPostData.companyID,
           userID: user.userID,
@@ -285,8 +290,8 @@ export class JobPostService {
                 f.cityID === params.locationControls.city.value
             );
 
-            var jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
-            var locationID = jobPostLocation?.locationID ?? 0;
+            let jobPostLocationID = jobPostLocation?.jobPostLocationID ?? 0;
+            let locationID = jobPostLocation?.locationID ?? 0;
 
             if (
               (jobPostLocationID === 0 || locationID == 0) &&
@@ -312,13 +317,13 @@ export class JobPostService {
             break;
           }
           case EditJobModalTypes.JobPostQualification: {
-            var jobPostQualificationID =
+            let jobPostQualificationID =
               params.jobPostData.jobPostQualifications.find(
                 (f) =>
                   f.qualificationID ===
-                  params.qualificationControls.qualification.value &&
+                    params.qualificationControls.qualification.value &&
                   f.specializationID ===
-                  params.qualificationControls.specialization.value
+                    params.qualificationControls.specialization.value
               )?.jobPostQualificationID ?? 0;
 
             if (jobPostQualificationID === 0 && params.currentUpdateData) {
@@ -348,7 +353,7 @@ export class JobPostService {
             const skillvalue = params.isRequiredSkill
               ? params.formGroup.controls.requiredSkills.value
               : params.formGroup.controls.desiredSkills.value;
-            var jobSkillID =
+            let jobSkillID =
               params.jobPostData.jobPostSkills.find(
                 (f) =>
                   f.skillID === skillvalue &&
@@ -562,7 +567,7 @@ export class JobPostService {
 
   // updateJobPost(requestPayload: any, editedSection: string) {
   updateJobPost(requestPayload: any) {
-    const url = `${environment.aggBaseUrl}/JobPosting/updatejob`;
+    const url = `${environment.aggBaseUrl}/JobPosting/updatejob?jobPostID=${requestPayload?.jobPostID}`;
     // const payload = {
     //   ...requestPayload,
     //   modifiedObjectNames: [editedSection],
@@ -577,167 +582,30 @@ export class JobPostService {
 
   getCompanyId() {
     let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
-    return loginData?.companyID;
+    if (loginData) loginData = JSON.parse(loginData);
+    return loginData?.companyID || null;
   }
 
   getJobPostByCompanyId(CompanyId: number): Observable<TJobPostNewResponse[]> {
     const url = `${environment.aggBaseUrl}/JobPosting/getjobsdashboard?CompanyId=${CompanyId}`;
     return this.http.get<TJobPostNewResponse[]>(url);
-    // let data: IJobPostNewResponse[] = [
-    //   {
-    //     companyID: 173,
-    //     jobPostID: 184,
-    //     title: 'test title',
-    //     hiringManagerID: 329,
-    //     hiringManagerFullName: 'test test',
-    //     candidateInPipeline: 0,
-    //     daysOpened: 5,
-    //     candidatesInterviewed: 0,
-    //     jobPostLocations: 'hyd',
-    //     status: 'Drafted',
-    //   },
-    //   {
-    //     companyID: 173,
-    //     jobPostID: 186,
-    //     title: 'test@12',
-    //     hiringManagerID: 329,
-    //     hiringManagerFullName: 'test test',
-    //     candidateInPipeline: 0,
-    //     daysOpened: 4,
-    //     candidatesInterviewed: 0,
-    //     jobPostLocations: 'hyd',
-    //     status: 'Drafted',
-    //   },
-    //   {
-    //     companyID: 173,
-    //     jobPostID: 192,
-    //     title: 'Mendix dev 1',
-    //     hiringManagerID: 329,
-    //     hiringManagerFullName: 'test test',
-    //     candidateInPipeline: 0,
-    //     daysOpened: 0,
-    //     candidatesInterviewed: 0,
-    //     jobPostLocations: 'hyd',
-    //     status: 'Active',
-    //   },
-    //   {
-    //     companyID: 173,
-    //     jobPostID: 193,
-    //     title: 'Html dev 124',
-    //     hiringManagerID: 329,
-    //     hiringManagerFullName: 'test test',
-    //     candidateInPipeline: 0,
-    //     daysOpened: 0,
-    //     candidatesInterviewed: 0,
-    //     jobPostLocations: 'hyd',
-    //     status: 'Active',
-    //   },
-    // ];
-    // return of(data);
   }
 
-  // getJobPostByJobPostId(jobPostID: number): Observable<IJobPostNewResponse> {
   getJobPostByJobPostId(jobPostID: number): Observable<TJobPostDetailView> {
     const url = `${environment.aggBaseUrl}/JobPosting/getbypostingid`;
     return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
-    // const jobPostDataResponse: IJobPostDetailView = {
-    //   companyID: 158,
-    //   jobPostID: 1,
-    //   jobPostCode: 1,
-    //   description: 'TEST JOB 1',
-    //   payScalePeriod: 10,
-    //   joiningPeriod: 100,
-    //   industryID: 1,
-    //   jobTypeID: 1,
-    //   status: 'ACTIVE',
-    //   aboutCompany: 'GOOD COMPANY',
-    //   title: 'Web Developer',
-    //   userID: 271,
-    //   minPay: 25000,
-    //   maxPay: 45000,
-    //   modeOfWork: 1,
-    //   poc: 271,
-    //   rounds: 1,
-    //   departmentID: 1,
-    //   compensation: 45000,
-    //   expiryDate: new Date('2023-12-30T08:44:05.061644Z'),
-    //   isDraftJob: false,
-    //   isAutomatic: false,
-    //   requirement: 0,
-    //   jobPostQualifications: [
-    //     {
-    //       jobPostQualificationID: 1,
-    //       qualificationID: 1,
-    //       jobPostID: 1,
-    //       specializationID: 1,
-    //       status: 'Active',
-    //     },
-    //   ],
-    //   jobPostBenefits: [
-    //     {
-    //       jobPostBenefitID: 1,
-    //       jobPostID: 1,
-    //       companyBenefitID: 119,
-    //     },
-    //   ],
-    //   jobPostLocations: [
-    //     {
-    //       jobPostID: 1,
-    //       jobPostLocationID: 1,
-    //       locationID: 220,
-    //       countryID: 101,
-    //       stateID: 1,
-    //       cityID: 3,
-    //       zipCode: '201301',
-    //     },
-    //   ],
-    //   jobPostSkills: [
-    //     {
-    //       jobSkillID: 1,
-    //       jobPostID: 1,
-    //       skillID: 2,
-    //       yearsOfExperience: 8,
-    //       isRequired: true,
-    //     },
-    //     {
-    //       jobSkillID: 2,
-    //       jobPostID: 1,
-    //       skillID: 3,
-    //       yearsOfExperience: 18,
-    //       isRequired: true,
-    //     },
-    //   ],
-    //   jobPostInterviewDetails: [
-    //     {
-    //       jobPostInterviewDetailID: 1,
-    //       jobPostID: 1,
-    //       round: 1,
-    //       interviewType: 1,
-    //       interviewingType: null,
-    //       interviewingRole: 1,
-    //       interviewerCount: 1,
-    //       interviewerExperence: 5,
-    //       includeExternalInterviewer: false,
-    //       botInterviewTopic: null,
-    //       botInterviewLevel: null,
-    //       botInterviewOptions: null,
-    //       botInterviewTotalQuestion: null,
-    //       botInterviewQualifyingMarks: null,
-    //       communication: 5,
-    //       technicalAbilty: 5,
-    //       attitude: 5,
-    //       appearance: 5,
-    //       presentation: 5,
-    //     },
-    //   ],
-    // };
-    // return of(jobPostDataResponse);
+  }
+
+  getJobPostByJobPostIdClient(
+    jobPostID: number
+  ): Observable<TJobPostDetailView> {
+    const url = `${environment.aggBaseUrl}/JobPosting/getByPublicPostingId`;
+    return this.http.get<TJobPostDetailView>(url, { params: { jobPostID } });
   }
 
   getCurrentCompany() {
     let localData: any = localStorage.getItem('hiperbrains-state');
-    localData = JSON.parse(localData)
+    localData = JSON.parse(localData);
     return localData?.core?.companies.currentCompany;
   }
 
@@ -746,12 +614,10 @@ export class JobPostService {
     return this.http.get<CandidatePayload>(url);
   }
 
-
-  scheduleInterview(payload:any) {
+  scheduleInterview(payload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/createV2`;
-    return this.http.post<CandidatePayload>(url,payload);
+    return this.http.post<CandidatePayload>(url, payload);
   }
-
 
   deleteLocation(jobPostLocationID: number) {
     const url = `${environment.aggBaseUrl}/JobPosting/deletelocation?jobPostLocationID=${jobPostLocationID}`;
@@ -778,19 +644,42 @@ export class JobPostService {
     return this.http.delete<any>(url);
   }
 
-  checkCreditSufficient(companyCode: string, featureCode: string = 'CREATEJOB') {
+  checkCreditSufficient(
+    companyCode: string,
+    featureCode: string = 'CREATEJOB'
+  ) {
     const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
     return this.http.get<any>(url);
   }
 
   getjobsdashboard(filterParams: any) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getjobsdashboard`, filterParams);
+    return this.http.post<any>(
+      `${environment.aggBaseUrl}/JobPosting/getjobsdashboard`,
+      filterParams
+    );
   }
 
+  getjobsummary(filterParams: any) {
+    return this.http.post<any>(
+      `${environment.aggBaseUrl}/JobPosting/getjobsummary`,
+      filterParams
+    );
+  }
+
+  getinterviewsforjobpost(jobPostID: number) {
+    return this.http.get<any>(
+      `${environment.aggBaseUrl}/JobPosting/getinterviewsforjobpost?jobPostID=${jobPostID}`
+    );
+  }
+
+  scheduleSpecialInterview(payload: any) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/scheduleinterviewv2`;
+    return this.http.post<CandidatePayload>(url, payload);
+  }
 }
 
 export type TJobPosts = Prettier<DataResponseType<IJobPostNewResponse[]>>;
 export type TJobPostDetailView = Prettier<DataResponseType<IJobPostDetailView>>;
-export type TJobPostNewResponse = Prettier<DataResponseType<IJobPostNewResponse>>;
-
-
+export type TJobPostNewResponse = Prettier<
+  DataResponseType<IJobPostNewResponse>
+>;

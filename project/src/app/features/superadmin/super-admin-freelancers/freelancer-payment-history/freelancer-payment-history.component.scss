@@ -1,0 +1,149 @@
+.planConfig__title {
+    background: white;
+    box-shadow: 0px 0px 14px #bdd6f1;
+    padding-bottom: 5px;
+}
+
+.companyUser__content {
+    padding: 12px 20px;
+}
+
+::ng-deep .p-panel {
+    box-shadow: none;
+
+    .p-panel-header {
+        padding: 0;
+    }
+
+    .p-panel-content {
+        padding: 0;
+    }
+}
+
+.nodata {
+    text-align: center;
+    font-size: 18px;
+    color: #666666;
+}
+
+::ng-deep {
+    .p-tabview-title {
+        font-size: 18px;
+        color: #627E9A;
+    }
+
+    .p-tabview-panels {
+        box-shadow: none !important;
+        padding: unset;
+    }
+
+    .p-tabview {
+        .p-tabview-nav-container .p-tabview-nav-content {
+
+            background: white;
+            box-shadow: 0px 0px 14px #bdd6f1;
+
+            ol,
+            ul {
+                border: unset;
+            }
+        }
+
+        .p-tabview-nav {
+            .p-tabview-ink-bar {
+                left: unset;
+                background-color: #1BA80F;
+                bottom: 0 !important;
+                height: 2px !important;
+                top: unset !important;
+            }
+
+            li.p-highlight .p-tabview-nav-link {
+                color: #18B50A;
+                font-weight: 500;
+                font-size: 18px;
+                box-shadow: none !important;
+
+                .p-tabview-title {
+                    color: #18B50A
+                }
+
+                :focus {
+                    box-shadow: none !important;
+                    background-color: rgb(233 252 231);
+                }
+            }
+        }
+    }
+}
+
+.creditBar {
+    width: 520px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.used-points {
+    position: absolute;
+    left: 22px;
+    top: 50%;
+    transform: translatey(-50%);
+    font-size: 20px;
+    color: white;
+    font-weight: 500;
+}
+
+.remaining-points {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translatey(-50%);
+    font-size: 20px;
+    color: white;
+    font-weight: 500;
+}
+
+:host ::ng-deep .p-progressbar .used-points {
+    background: #FF6C00;
+}
+
+.progress-container {
+    position: relative;
+    width: 100%;
+}
+
+.custom-progress-bar {
+    height: 36px !important;
+    background-color: #ff9800 !important;
+    /* Orange for used points */
+    position: relative;
+}
+
+.custom-progress-bar .p-progressbar-value {
+    background: #FF6C00 !important;
+    /* Green for remaining points */
+}
+
+.add-plan {
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: #1BA80F;
+    border: none;
+    height: max-content;
+}
+
+@media screen and (max-width: 700px) {
+    .creditBar {
+        flex-wrap: wrap !important;
+        width: 80% !important;
+    }
+    .credit-balance-search {
+        flex-direction: column !important;
+        align-items: start !important;
+    }
+    .main-credit-search {
+        width: 100% !important;
+    }
+}

@@ -1,16 +1,15 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewEncapsulation } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
-import { JobPostService, TJobPostDetailView } from '../job-post.service';
+import { JobPostService } from '../job-post.service';
 import {
   ICompanyBenefit,
   IJobPostLocationControls,
   IJobPostQualificationControls,
   IJobPostSkill,
-  ISkill
 } from '../models/job-post.model';
-import { forkJoin, map, take, switchMap, mergeMap, of, Observable, EMPTY } from 'rxjs';
+import { forkJoin, map, take, switchMap, Observable, EMPTY } from 'rxjs';
 import { ICity, IMasterData, IQualification, ISpecialization, IState } from '../../../../shared/models/master-data.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
@@ -18,37 +17,37 @@ import { MessageService } from 'primeng/api';
 import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
-import { environment } from '../../../../../environments/environment';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { ILocation } from '../../../../shared/models/shared.models';
 import { UserService } from '../../../../shared/services/user.service';
-import Quill from 'quill';
 import { IWorkplace } from '../models/post-job.model';
 import { ICompanyUser } from '../../models/company.model';
 import { CompanyService } from '../../services/company.service';
-import { isPlatformBrowser } from '@angular/common';
 import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-view-jobs',
   templateUrl: './view-jobs.component.html',
   styleUrls: ['./view-jobs.component.scss'],
-  // encapsulation : ViewEncapsulation.None,
 })
 export class ViewJobsComponent implements OnInit {
   @Input() user: string = 'company';
   @Input() isApplied: boolean = false;
+  @Input() clientPage: boolean = false;
   showResumePopup = false
 
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
+  searchParameter!: string;
   masterMapData: any = {};
   masterData!: IMasterData;
   isAutomatic: boolean = true
   companyId: number | undefined;
   activeTabIndex = 0
+  activeTabSubIndex = 1
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -89,6 +88,7 @@ export class ViewJobsComponent implements OnInit {
   qualificationControls!: IJobPostQualificationControls;
   skillOptions: any = [];
   jobPostID: any;
+  jobPostCode: any;
   companyID: any;
   userID: any;
   checkurl: string = '';
@@ -129,14 +129,14 @@ export class ViewJobsComponent implements OnInit {
   countryId: number = 0;
   filter: boolean = false;
   currentCompany: ICompany | null = getDefaultCompany();
-
+  startCheckRole: boolean = false;
   applyForm: any;
   modalOptions = {
     show: false,
     title: 'Company Name',
     jobPostID: 0
   }
-  candidateInfo = {
+  candidateInfo: any = {
     name: '',
     email: '',
     city: '',
@@ -145,12 +145,11 @@ export class ViewJobsComponent implements OnInit {
   }
 
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
+    nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
 
   quillConfig = {
-    //toolbar: '.toolbar',
     toolbar: {
       container: [
         ['bold', 'italic', 'underline', 'strike'],
@@ -185,11 +184,14 @@ export class ViewJobsComponent implements OnInit {
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    public companySerice: CompanyService,
+    @Inject(PLATFORM_ID) private platformId: Object,
   ) {
-    this.companyID = this.userService.getLoginData()
-    this.companyID = this.companyID.companyID
-    this.loginData = this.userService.getLoginData()
+
+    this.companyID = this.clientPage ? null : this.userService.getLoginData()
+    this.companyID = this.clientPage ? null : this.companyID.companyID
+    this.loginData = this.clientPage ? null : this.userService.getLoginData()
 
   }
 
@@ -202,21 +204,42 @@ export class ViewJobsComponent implements OnInit {
       if (params?.params?.activeTab) {
         this.activeTabIndex = params?.params?.activeTab
       }
+      if (params?.params?.subTab) {
+        this.activeTabSubIndex = params?.params?.subTab
+      }
     })
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      console.log('queryparams', params);
+      this.jobPostCode = params.jobPosCode
+    
+    })
+    this.activatedRoute.queryParams.subscribe((params:any)=>{
+      console.log('candidate',params)
+
+    })
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      this.searchParameter = params.searchParameter
+    })
+    
 
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
+          console.log('paramas', params, this.activatedRoute);
           this.jobPostID = params['jobpost_id'];
+          this.jobPostCode = this.jobPostCode;
           return forkJoin({
-            jobPosts: this.jobPostService.getJobPostByJobPostId(this.jobPostID),
+            jobPosts: this.clientPage ? this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : this.jobPostService.getJobPostByJobPostId(this.jobPostID),
             masterData: this.store.pipe(select(selectMasterData), take(1)),
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
             map((resp) => {
+              console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
+              this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
+            
               if (this.hasExpiryTimePassed(this.jobPostData?.expiryDate)) {
                 this.isAutomatic = false;
               }
@@ -278,8 +301,6 @@ export class ViewJobsComponent implements OnInit {
                 'specializationName'
               );
               this.skillOptions = this.masterData?.skills;
-              // this.skillOptions =
-              //   this.jobPostService.getSkillOptionsMasterData();
               this.bindMasterDataToMap(
                 this.skillOptions,
                 'skills',
@@ -299,7 +320,9 @@ export class ViewJobsComponent implements OnInit {
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
-              this.fetchCompanyUsers(this.companyId);
+              if (!this.clientPage) {
+                this.fetchCompanyUsers(this.companyId);
+              }
             })
           );
         })
@@ -321,7 +344,7 @@ export class ViewJobsComponent implements OnInit {
       }
       );
     if (this.user === 'candidate') {
-      this.candidateInfo = {
+      this.candidateInfo = this.clientPage ? {} : {
         name: this.candidateService.getFullName(),
         email: this.candidateService.getUserEmail(),
         city: this.candidateService.getUserCity(),
@@ -330,23 +353,39 @@ export class ViewJobsComponent implements OnInit {
       }
       this.setupApplyForm();
       this.loadingService.showLoading();
-      
-      this.candidateService.getCandidateData().subscribe({
-        next: (data: any) => {
-          this.loggedInCandidate = data.data
-          //console.log('logged', this.loggedInCandidate);
-          this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
 
-          if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
-            this.uploadedFileType = 'application/pdf'
+      if (!this.clientPage) {
+
+        this.candidateService.getCandidateData().subscribe({
+          next: (data: any) => {
+            this.loggedInCandidate = data.data
+            this.uploadedFileName = this.loggedInCandidate.user.resume.split('.')[0]
+
+            if (this.loggedInCandidate.user.resume.split('.')[1] == 'pdf') {
+              this.uploadedFileType = 'application/pdf'
+            }
+            this.loadingService.hideLoading();
           }
-          this.loadingService.hideLoading();
-
-        }
-      })
+        })
+      }
+      else {
+        this.loadingService.hideLoading();
+      }
 
     }
   }
+
+  redirectToLogin(type: any) {
+    sessionStorage.setItem('redirectLink', `/jobseeker/view-job-details/${this.jobPostData.jobPostID}`);
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Login',
+      detail: `Please login to ${type} jobs`,
+      life: 2500
+    });
+    this.router.navigateByUrl(`/login/candidate`);
+  }
+
   uploadedFileName: any
   uploadedFileType: any
   loggedInCandidate: any
@@ -395,19 +434,15 @@ export class ViewJobsComponent implements OnInit {
         this.uploadedImage = reader.result;
         this.isResumeUploaded = null
       };
-      //console.log(this.loginData);
 
       this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
         next: (data: any) => {
-
-          //console.log(data);
-
           this.uploadedFileName = file.name
           this.uploadedFileType = mime
 
           this.toastService.add({
             summary: 'File Upload',
-            severity: 'Success',
+            severity: 'success',
             detail: data.message,
           });
 
@@ -428,8 +463,8 @@ export class ViewJobsComponent implements OnInit {
 
   private setupApplyForm(): void {
     this.applyForm = new FormGroup({
-      email: new FormControl(this.candidateInfo.email, [Validators.required, Validators.email]),
-      mobile: new FormControl(this.candidateInfo.mobile[1], [Validators.required]),
+      email: new FormControl(this.clientPage ? null : this.candidateInfo?.email, [Validators.required, Validators.email]),
+      mobile: new FormControl(this.clientPage ? null : this.candidateInfo?.mobile[1], [Validators.required]),
     });
     this.applyForm.disable();
   }
@@ -444,20 +479,17 @@ export class ViewJobsComponent implements OnInit {
       status: ''
     };
     this.loadingService.showLoading();
-    // add to applied job (api)
     this.candidateService.applyJob(jobStatus).subscribe({
       next: (res: any) => {
-        //console.log('applied job response', res);
         this.isApplied = true;
         this.loadingService.hideLoading();
         this.showResumePopup = false
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
-        //console.log('on error', err)
         let errorSummary = 'Error Occurred';
         let errorDetail = 'An unexpected error occurred. Please try again later.';
-        if (err && err.error && err.error.message) {
+        if (err?.error?.message) {
           errorSummary = 'Error';
           errorDetail = err.error.message;
         }
@@ -496,10 +528,6 @@ export class ViewJobsComponent implements OnInit {
     return targetDate < currentDate;
   }
 
-  changeActiveState() {
-    const status = this.isAutomatic;
-  }
-
   getWorkPlace(workID: number) {
     return this.workPlaceTypes?.find(w => w.workplaceCode === workID)?.workplaceType ?? '';
   }
@@ -508,7 +536,6 @@ export class ViewJobsComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
-        //console.log('Company Users ', this.companyUsers);
       },
       error: (err) => {
         this.toastService.add({
@@ -517,7 +544,6 @@ export class ViewJobsComponent implements OnInit {
           detail: 'Get CompanyUsers failed...',
           life: 3000,
         });
-        //console.log(err);
       }
     });
     return EMPTY;
@@ -528,12 +554,76 @@ export class ViewJobsComponent implements OnInit {
     this.modalOptions.jobPostID = this.jobPostData.jobPostID;
   }
 
+  getMandatorySkills(skills: any, interviewType: any) {
+    if(interviewType == 1){
+      return '';
+    }
+    let temp: any[] = [];
+    if (skills?.length > 0) {
+      skills.forEach((skill: any, index: number) => {
+        if (skill?.isMandatory && (skill?.interviewerRelativeExperience)) {
+          let skillName = this.masterData?.skills?.find(c => c.skillID === skill?.skillID);
+          temp.push(` ${skillName?.skillName}(${skill?.interviewerRelativeExperience} Yrs)`)
+        }
+      })
+    }
+
+    return temp.toString();
+  }
+
   getUser(userId: number) {
     return this.companyUsers?.find(c => c.userID === userId)?.poc ?? '';
   }
 
   changeIndex(index: any) {
     this.activeTabIndex = index.index
-    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
+    if(index.index == 2){
+      this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}&subTab=0`)
+    }else{
+      this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
+    }
   }
+  changeSubIndex(event: any){
+    this.activeTabSubIndex = event.index
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=${event.index}`)
+  }
+
+  checkRole(): boolean {
+    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+      let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
+      if(poc){
+        return true
+      }
+      return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
+    } else return true;
+  }
+
+  checkPOC(){
+    let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
+    if(poc){
+      return true
+    } else return false; 
+  }
+
+  ngOnDestroy(){
+    if(isPlatformBrowser(this.platformId)){
+    localStorage.removeItem("job-seekers-applied-filter");
+    localStorage.removeItem("job-summary-filter");
+    }
+  }
+  applyMonthsToYearAndMonths(year: any): string {
+    const months = year;
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+
+    let result = '';
+    if (years > 0) {
+      result += `${years} yr${years !== 1 ? 's' : ''}`;
+    }
+    if (remainingMonths > 0) {
+      result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+    }
+    return result || '0 yrs 0 months';
+  }
+
 }

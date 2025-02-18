@@ -1,7 +1,7 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
-import { map, of, switchMap, throwError } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { filter } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { Observable } from 'rxjs';
@@ -21,6 +21,17 @@ import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfile
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
+export type IRoleAndPrivilege = {
+  companyRoleID: number,
+  companyRoleName: string,
+  description: string,
+  featurePrivilegeList: Array<{
+    featureID: number,
+    activity: string
+  }>,
+  associatedUsers: number
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -42,24 +53,78 @@ export class CompanyService {
     { name: 'Sunday', code: 'SUN', value: 6 }
   ]
 
-
   constructor(private store: Store<IAppState>, @Inject(PLATFORM_ID) private platformId: Object, private http: HttpClient) {
     this.currentCompany = getDefaultCompany();
     this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   }
 
-
-  getRoleMAnagementPrivalage(featureId: any) {
+  getRoleManagementPrivilege(featureId: any, featurename?: any, checkmail?: any): boolean {
     if (isPlatformBrowser(this.platformId)) {
-      let temp: any = sessionStorage.getItem('rolePrivilage')
-      let roleTemp = JSON.parse(temp)
-      let newTemp = JSON.parse(JSON.stringify(roleTemp))
-      newTemp = newTemp.filter((e: any) => {
-        return e.featureID == featureId
-      })
-      return newTemp[0].activity
+      let temp: any = localStorage.getItem('loginData');
+      if (temp) {
+        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
+          return true;
+        }
+        if (checkmail) {
+          let sessionMail = sessionStorage.getItem('selectedJobPostedby')
+          let loginMail = JSON.parse(temp)?.email
+          if (sessionMail == loginMail) {
+            return true  
+          }
+        }
+        let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
+        if (roleTemp && Array.isArray(roleTemp)) {
+          let newTemp = roleTemp.filter((e: any) => e.featureID == featureId);
+          if (newTemp.length === 0) {
+            return false;
+          } else {
+            if (featurename) {
+              let activityExists = newTemp.some((e: any) => e.activityName === featurename);
+              return activityExists;
+            }
+          }
+        }
+      }
     }
+    return false; // Default return in case conditions above are not met  
+  }
+
+  getRoutePrivilage(idValue: any, valueType: any, idValue2?: any, checkMail?: any, hasMultipleEntryPoint?: any) {
+    if (isPlatformBrowser(this.platformId)) {
+      let temp: any = localStorage.getItem('loginData');
+      if (temp) {
+        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
+          return true;
+        }
+        if (checkMail) {
+          let sessionMail = sessionStorage.getItem('selectedJobPostedby')
+          let loginMail = JSON.parse(temp)?.email
+          if (sessionMail == loginMail) {
+            return true
+          }
+        }
+        let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
+        if (roleTemp && Array.isArray(roleTemp)) {
+          let newTemp = roleTemp.filter((e: any) => {
+            if (valueType == 'featureId') {
+              return e.featureID == idValue
+            } else {
+              if (hasMultipleEntryPoint) {
+                return roleTemp.some((item: any) => item.activityID == e.activityID && e?.featureID == idValue2);
+              } else {
+                return e.activityID == idValue && e?.featureID == idValue2
+              }
+            }
+          }
+          );
+          if (newTemp.length > 0 && newTemp[0]?.activityName != 'No Access') {
+            return true
+          }
+        }
+      }
+    }
+    return false
   }
 
   getCompanyUser(userId: any) {
@@ -68,11 +133,16 @@ export class CompanyService {
 
   getRolePrivilageList() {
     if (isPlatformBrowser(this.platformId)) {
-      let temp: any = sessionStorage.getItem('rolePrivilage')
-      return JSON.parse(temp)
+      let temp: any = localStorage.getItem('loginData')
+      temp = JSON.parse(temp)
+      return temp?.userFeatureActivityDTOs ? temp?.userFeatureActivityDTOs : null
     }
   }
 
+  getallcompanyfeaturesActivity() {
+    const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatureactivity`;
+    return this.http.get<any>(url)
+  }
 
 
   createCompanyForm(): Observable<{
@@ -120,15 +190,11 @@ export class CompanyService {
   }
 
   createDetailsFormGroup(): FormGroup {
-    // const logo = this.getLogoPath();
-    const logo = this.currentCompany?.companyLogo ? this.getLogoPath() : '';
     return new FormGroup<ICompanyDetailsFormGroup>({
       companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: false, validators: [] }),
       companyLogoFileType: new FormControl(this.currentCompany?.companyLogoFileType ?? '', { nonNullable: false }),
       phoneISDCode: new FormControl(this.currentCompany?.phoneCode ?? 1, { nonNullable: true }),
-      // phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required,Validators.minLength(10),Validators.maxLength(10)]}),
       phoneNumber: new FormControl(this.currentCompany?.phoneNumber ?? '', { nonNullable: true, validators: [Validators.required] }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),frz
       industryId: new FormControl(this.currentCompany?.industryID ?? null, { nonNullable: true, validators: [] }),
       companySizeId: new FormControl(this.currentCompany?.companySizeID ?? null, { nonNullable: true }),
       revenueId: new FormControl(this.currentCompany?.companyRevenueID ?? null, { nonNullable: false }),
@@ -143,14 +209,6 @@ export class CompanyService {
     });
   }
 
-  getLogoPath(): string {
-    const logoPath = `${environment.imageSrc}/`;
-    const logoFileIndex = this.currentCompany?.companyLogo?.lastIndexOf('/') ?? 0;
-    const logoFile = logoFileIndex > 0
-      ? this.currentCompany?.companyLogo?.substring(logoFileIndex + 1)
-      : 'dummy-user.png';
-    return logoPath + logoFile;
-  }
   createEditProfileFormGroup(company: ICompany | null, user: ICurrentUser | null): FormGroup<IEditCompanyFormGroup> {
     this.currentCompany = company;
     this.currentUser = user;
@@ -162,7 +220,6 @@ export class CompanyService {
   }
 
   editAdditionalDetailsFormGroup(): FormGroup<IEditCompanyAdditionalDetailsFormGroup> {
-    const logo = this.getLogoPath();
     return new FormGroup<IEditCompanyAdditionalDetailsFormGroup>({
       companyName: new FormControl(this.currentCompany?.companyName ?? '', { nonNullable: true }),
       country: new FormControl(this.currentCountry?.countryName ?? '', { nonNullable: true }),
@@ -172,8 +229,6 @@ export class CompanyService {
       lastName: new FormControl(this.currentUser?.lastname ?? '', { nonNullable: true }),
       companyLogo: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
       companyLogoFileType: new FormControl(this.currentCompany?.companyLogo ?? '', { nonNullable: true }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? '', { nonNullable: true }),
       webSiteUrl: new FormControl(this.currentCompany?.companyWebsiteUrl ?? '', { nonNullable: true }),
       stateId: new FormControl(this.currentCompany?.stateID ?? 1, { nonNullable: true }),
       cityId: new FormControl(this.currentCompany?.cityID ?? 1, { nonNullable: true }),
@@ -190,8 +245,6 @@ export class CompanyService {
       address: new FormControl(this.currentCompany?.companyAddress ?? '', { nonNullable: true }),
       vat: new FormControl(this.currentCompany?.vat ?? '', { nonNullable: true }),
       themeColour: new FormControl(this.currentCompany?.themeColour ?? '', { nonNullable: true }),
-      // mobileISDCode: new FormControl(this.currentCompany?.mobileCode ?? 1, { nonNullable: true }),
-      // mobileNumber: new FormControl(this.currentCompany?.mobileNumber?.split('-')?.[1] ?? this.currentCompany?.mobileNumber?.split('-')?.[0] ?? 'NA', { nonNullable: true }),
       aboutCompany: new FormControl(this.currentCompany?.aboutCompany ?? '', { nonNullable: true })
     });
   }
@@ -230,8 +283,6 @@ export class CompanyService {
       companySocialMediaLinks,
       companyLogo: addDetails.controls.companyLogo.value ?? null,
       companyLogoFileType: addDetails.controls.companyLogoFileType.value ?? null
-      // companyLogo:  null,
-      // companyLogoFileType:  null
     }
   }
 
@@ -298,12 +349,6 @@ export class CompanyService {
     return this.http.get<any>(`${environment.aggBaseUrl}/Common/placedetailsaddress?address=${payload}`)
   }
 
-  // updateCompanyprofile(requestPayload: ICompanyProfileCreateRequest) {
-  //   const url = `${environment.aggBaseUrl}/Company/update`;
-
-  //   return this.http.put<any>(url, requestPayload);
-  // }
-
   editCompanyUserFormGroup(): FormGroup<IEditCompanyUserFormGroup> {
     return new FormGroup<IEditCompanyUserFormGroup>({
       firstName: new FormControl('', { nonNullable: true }),
@@ -346,19 +391,23 @@ export class CompanyService {
   getCompanyUsers(body: any) {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
-    // return of(this.val)
+  }
+  getInterviewers (isInternal:any, email: any, companyID:any){
+    console.log('check')
+      return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
+  }
+  getJobsPostDetails (){
+    return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)
   }
 
   getCompanyUsersListWithFilter(body: any) {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
-    // return of(this.val)
   }
 
   changeUserStatus(body: any) {
     const url = `${environment.aggBaseUrl}/Company/changeuserstatus`;
     return this.http.put<any>(url, body)
-    // return of(this.val)
   }
 
   getCandidates(): Observable<any> {
@@ -397,6 +446,16 @@ export class CompanyService {
     return this.http.get<getCompanyBenefitsResponse>(url);
   }
 
+  
+  getInterviewersRateCount (maxRate: number | null | undefined){
+    return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount?maxRate=${maxRate}`)
+  }
+
+  getExtIntRateAndCountBySkillIdAndExp(body: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount`, body);
+  }
+
+
   updateCompanyprofile(companyDetails: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }
@@ -409,53 +468,177 @@ export class CompanyService {
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
-  }
+  }  
 
-  getAvailability(userID: number) {
-    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${userID}`;
-    return this.http.get<any>(url).pipe(
-      map(response => {
-        let result = this.getCurrentTimezoneDateTime(response)
-        let finalResult = { data: result }
-        finalResult = { data: this.mergeSameDateData(finalResult) }
-        return finalResult;
-        return response;
-      }))
-  }
-
-  getAvailabilityRedirect(token?: any) {
+  getAvailabilityRedirect(token: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
     return this.http.get<any>(url).pipe(
       map(response => {
-        let result = this.getCurrentTimezoneDateTime(response)
-        let finalResult = { data: result }
-        finalResult = { data: this.mergeSameDateData(finalResult) }
+        let result = this.remove12Data(response)
+        let data12 = result.data12
+        result = this.getCurrentTimezoneDateTime(response)
+        let finalResult = { data: result, data12: data12 }
+        finalResult = { data: this.mergeSameDateData(finalResult), data12: data12 }
+        finalResult.data?.data?.userAvailabilityDateTime.forEach((e: any) => {
+          e.date = this.convertToStartOfDay(e.date)
+        })
+        finalResult.data12 = data12
+        finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
         return finalResult;
-        return response;
       }))
   }
 
+  convertToStartOfDay(dateString: string): string {
+    const date = new Date(dateString);
+    const startOfDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+    return startOfDay.toISOString();
+  }
+
+  cleanAndMergeAvailability(data: any): any {
+    let temp: any = JSON.parse(JSON.stringify(data));
+
+    // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDateTime
+    temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.filter((entry: any) => {
+      return entry.availabilityTimeDTO.length > 0;
+    });
+
+    // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
+    temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
+      return entry.availabilityTimeDTO.length > 0;
+    });
+
+    // Merge availabilityTimeDTO arrays with the same day in userAvailabilityDayTime
+    let mergedDayTime: any = {};
+    temp.userAvailabilityDayTime.forEach((entry: any) => {
+      const day = entry.day;
+      if (!mergedDayTime[day]) {
+        mergedDayTime[day] = [];
+      }
+      mergedDayTime[day] = mergedDayTime[day].concat(entry.availabilityTimeDTO);
+    });
+
+    // Convert mergedDayTime back to array format and sort by day
+    temp.userAvailabilityDayTime = Object.keys(mergedDayTime).map((day) => {
+      return {
+        day: day,
+        availabilityTimeDTO: mergedDayTime[day].sort((a: any, b: any) => {
+          return this.compareTime(a.startTime, b.startTime);
+        }),
+      };
+    }).sort((a: any, b: any) => {
+      if (a.day < b.day) return -1;
+      if (a.day > b.day) return 1;
+      return 0;
+    });
+
+    // Sort userAvailabilityDateTime by date
+    temp.userAvailabilityDateTime.sort((a: any, b: any) => {
+      return this.compareDates(a.date, b.date);
+    });
+
+    // Sort availabilityTimeDTO within userAvailabilityDateTime entries
+    temp.userAvailabilityDateTime.forEach((entry: any) => {
+      entry.availabilityTimeDTO.sort((a: any, b: any) => {
+        return this.compareTime(a.startTime, b.startTime);
+      });
+    });
+
+    return temp;
+  }
+
+  // Helper s for sorting
+  compareTime(timeA: string, timeB: string): number {
+    const [hoursA, minutesA] = this.parseTime(timeA);
+    const [hoursB, minutesB] = this.parseTime(timeB);
+
+    if (hoursA !== hoursB) {
+      return hoursA - hoursB;
+    } else {
+      return minutesA - minutesB;
+    }
+  }
+
+  parseTime(timeStr: string): [number, number] {
+    const [time, period] = timeStr.split(' ');
+    const [hours, minutes] = time.split(':').map(Number);
+    if (period === 'PM' && hours < 12) {
+      return [hours + 12, minutes];
+    } else if (period === 'AM' && hours === 12) {
+      return [0, minutes];
+    }
+    return [hours, minutes];
+  }
+
+  compareDates(dateA: string, dateB: string): number {
+    const parsedDateA = new Date(dateA).getTime();
+    const parsedDateB = new Date(dateB).getTime();
+    return parsedDateA - parsedDateB;
+  }
+
+
+  remove12Data(data: any) {
+    let data12: any = []
+    let temp: any = <any>{}
+    let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      if (fo?.availabilityTimeDTO.length > 0) {
+        fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+          if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+            fo?.availabilityTimeDTO.splice(innerInd, 1)
+          }
+        })
+        return fo
+      }
+    })
+    newDataWeek = newDataWeek.filter((e: any, index: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+
+    let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
+      let fo = { ...e }
+      if (fo?.availabilityTimeDTO.length > 0) {
+        fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
+          if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
+            data12.push(JSON.parse(JSON.stringify(fo)))
+            fo?.availabilityTimeDTO.splice(innerInd, 1)
+          }
+        })
+        return fo
+      }
+    })
+
+    newData = newData.filter((e: any, index: any) => {
+      return e?.availabilityTimeDTO.length > 0
+    })
+
+
+    temp.userAvailabilityDayTime = newDataWeek
+    temp.userAvailabilityDateTime = newData
+    return { data: temp, data12: data12 }
+  }
+
   setAvailability(payload: ISetAvailability) {
-    let originalTemp = JSON.parse(JSON.stringify(payload))
-    let temp: any = this.ChangeToUTC(payload)
-    temp = { ...originalTemp, ...temp }
-    console.log(temp);
+    let temp: any
+    if (!payload?.dataChangedToUtc) {
+      let originalTemp = JSON.parse(JSON.stringify(payload))
+      temp = this.ChangeToUTC(payload)
+      temp = { ...originalTemp, ...temp }
+    }
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-    // console.log(temp);
-    // return of({})
-    return this.http.post<any>(url, temp);
+    return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
 
   setAvailabilityRedirect(payload: ISetAvailability) {
-    let originalTemp = JSON.parse(JSON.stringify(payload))
-    let temp: any = this.ChangeToUTC(payload)
-    temp = { ...originalTemp, ...temp }
-    console.log(temp);
+    let temp: any
+    if (!payload?.dataChangedToUtc) {
+      let originalTemp = JSON.parse(JSON.stringify(payload))
+      let temp: any = this.ChangeToUTC(payload)
+      temp = { ...originalTemp, ...temp }
+    }
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-    // console.log(temp);
-    // return of({})
-    return this.http.post<any>(url, temp);
+    return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
 
@@ -542,7 +725,7 @@ export class CompanyService {
 
 
   getCurrentTimezoneDateTime(data: any) {
-    let temp = data.data
+    let temp = data.data ? data.data : data
 
     let result: any = {
       userAvailabilityDateTime: [],
@@ -552,6 +735,8 @@ export class CompanyService {
     temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
       let fo: any = {}
       fo.date = e.date
+
+
       fo.availabilityTimeDTO = []
       e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
         let convertedStartTime = null
@@ -559,12 +744,7 @@ export class CompanyService {
         if (te?.startTime !== te?.endTime) {
           convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
           convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
-
-          convertedStartTime = this.roundTime(convertedStartTime)
-          convertedEndTime = this.roundTime(convertedEndTime)
-
           let innerFo: any = {}
-
           innerFo.startTime = convertedStartTime
           innerFo.isInterviewScheduled = te?.isInterviewScheduled
           innerFo.interviewScheduleID = te?.interviewScheduleID
@@ -573,14 +753,26 @@ export class CompanyService {
           innerFo.interviewStatus = te?.interviewStatus
           innerFo.interviewType = te?.interviewType
           innerFo.jobPostTitle = te?.jobPostTitle
-
-          if (this.checkTime(convertedStartTime, convertedEndTime)) {
-            innerFo.endTime = "12:00 PM"
+          if (te?.endTime == '12:00 AM') {
+            innerFo.endTime = convertedStartTime
             let newFo: any = {}
             const dateTime = DateTime.fromISO(e.date);
             newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
             newFo.availabilityTimeDTO = [
-              { startTime: "12:00 AM", endTime: convertedEndTime }
+              { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDateTime.push(newFo)
+            return
+          }
+
+
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = convertedStartTime
+            let newFo: any = {}
+            const dateTime = DateTime.fromISO(e.date);
+            newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
+            newFo.availabilityTimeDTO = [
+              { startTime: convertedStartTime, endTime: convertedEndTime }
             ]
             result.userAvailabilityDateTime.push(newFo)
           } else {
@@ -608,15 +800,26 @@ export class CompanyService {
           convertedStartTime = this.roundTime(convertedStartTime)
           convertedEndTime = this.roundTime(convertedEndTime)
 
-
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
-          if (this.checkTime(convertedStartTime, convertedEndTime)) {
-            innerFo.endTime = "12:00 AM"
+
+          if (te?.endTime == '12:00 AM') {
+            innerFo.endTime = convertedStartTime
             let newFo: any = {}
             newFo.day = this.weekDays[dayIndex].name
             newFo.availabilityTimeDTO = [
-              { startTime: "12:00 AM", endTime: convertedEndTime }
+              { startTime: convertedStartTime, endTime: convertedEndTime }
+            ]
+            result.userAvailabilityDayTime.push(newFo)
+            return
+          }
+
+          if (this.checkTime(convertedStartTime, convertedEndTime)) {
+            innerFo.endTime = convertedStartTime
+            let newFo: any = {}
+            newFo.day = this.weekDays[dayIndex].name
+            newFo.availabilityTimeDTO = [
+              { startTime: convertedStartTime, endTime: convertedEndTime }
             ]
             result.userAvailabilityDayTime.push(newFo)
           } else {
@@ -648,7 +851,6 @@ export class CompanyService {
       }
     }
     if (!timeUTC.isValid) {
-      //console.log('Invalid time format');
       return null;
     }
     let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
@@ -656,14 +858,14 @@ export class CompanyService {
   }
 
   checkTime(start: any, end: any) {
+    if (end.trim() === '12:00 AM') {
+      return false;
+    }
+    // Parse times using moment.js
     const startTime = moment(start, 'HH:mm A');
     const endTime = moment(end, 'HH:mm A');
+    // Check if startTime is after endTime (spans midnight)
     const spansMidnight = startTime.isAfter(endTime);
-
-    //console.log(startTime.toString());
-    //console.log(endTime.toString());
-    //console.log(spansMidnight);
-
 
     return spansMidnight;
   }
@@ -753,10 +955,11 @@ export class CompanyService {
           innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
 
           if (this.checkTime(convertedStartTime, convertedEndTime)) {
-            innerFo.endTime = "12:00 PM"
+            innerFo.endTime = "12:00 AM"
             let newFo: any = {}
             const dateTime = DateTime.fromISO(e.date);
-            newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+            fo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+            newFo.date = e.date
             newFo.availabilityTimeDTO = [
               { startTime: "12:00 AM", endTime: convertedEndTime }
             ]
@@ -786,13 +989,13 @@ export class CompanyService {
           convertedStartTime = this.roundTime(convertedStartTime)
           convertedEndTime = this.roundTime(convertedEndTime)
 
-
           let innerFo: any = {}
           innerFo.startTime = convertedStartTime
           if (this.checkTime(convertedStartTime, convertedEndTime)) {
             innerFo.endTime = "12:00 AM"
             let newFo: any = {}
-            newFo.day = this.weekDays[dayIndex].name
+            fo.day = this.weekDays[dayIndex].name
+            newFo.day = e?.day
             newFo.availabilityTimeDTO = [
               { startTime: "12:00 AM", endTime: convertedEndTime }
             ]
@@ -851,14 +1054,15 @@ export class CompanyService {
     return this.http.get<any>(url)
   }
 
+
   addcompanyrole(body: any) {
     const url = `${environment.aggBaseUrl}/Company/addcompanyrole`;
     return this.http.post<any>(url, body)
   }
 
-  getallrolesandprivilege(companyID: number) {
+  getallrolesandprivilege(companyID: number): Observable<DataResponseType<IRoleAndPrivilege[]>> {
     const url = `${environment.aggBaseUrl}/Company/getallrolesandprivilege?companyID=${companyID}`;
-    return this.http.get<any>(url)
+    return this.http.get<DataResponseType<IRoleAndPrivilege[]>>(url)
   }
 
   updatecompanyroleprivileges(body: any) {
@@ -893,15 +1097,52 @@ export class CompanyService {
   }
 
   getinterviewrecordingsaccesslink(interviewScheduleID: number | null) {
-    const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewrecordingsaccesslink?interviewScheduleID=${interviewScheduleID}`;
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getRecordings?interviewID=${interviewScheduleID}`;
     return this.http.get<any>(url)
   }
 
+  getinterviewrecordingslink(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getRecordings?interviewID=${interviewScheduleID}`;
+    return this.http.get<any>(url)
+  }
+
+  getCompanyDahboardCardData(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/companydashboardcarddata`;
+    return this.http.post<any>(url, body)
+  }
+
+  getCompanyDahboardGraphData(body: any) {
+    const url = `${environment.aggBaseUrl}/Company/companydashboardgraphdata`;
+    return this.http.post<any>(url, body)
+  }
+
+  getbotinterviewdetails(interviewScheduleID: number | null) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getbotinterviewdetails?interviewID=${interviewScheduleID}`;
+    return this.http.get<any>(url)
+  }
+
+  inviteexternalinterviewer(payload: any) {
+    const url = `${environment.aggBaseUrl}/company/inviteexternalinterviewer`;
+    return this.http.post<any>(url, payload)
+  }
+
+  updateInterviewDetails(interviewData: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/scheduleinterview`;
+    return this.http.post(url, interviewData);
+  }
+
+  manualShortlist(interviewData: any): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/manualshortlist`;
+    return this.http.post(url, interviewData);
+  }
+
+
+  reschedulebot(interviewID: number){
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulebot?interviewID=${interviewID}`;
+    return this.http.get(url);
+  }
+
 }
-
-
-
-
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
 export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>

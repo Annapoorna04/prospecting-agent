@@ -13,7 +13,7 @@
     color: black;
 }
 
-p-tabView {
+.p-tabView {
     position: relative;
     overflow: auto;
 }
@@ -25,3 +25,7 @@ p-tabView {
     transform: translateY(calc(100% + .2rem));
     z-index: 9;
 }
+
+.container-fluid {
+    padding: 0 30px;
+  }

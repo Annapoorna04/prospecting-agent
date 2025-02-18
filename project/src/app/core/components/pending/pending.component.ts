@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'hb-pending',
   templateUrl: './pending.component.html',
@@ -7,6 +6,6 @@ import { environment } from '../../../../environments/environment';
 })
 export class PendingComponent {
   images = {
-    pending: `${environment.imageSrc}/pending.png`,
+    pending: `/assets/app-images/pending.png`,
   }
 }

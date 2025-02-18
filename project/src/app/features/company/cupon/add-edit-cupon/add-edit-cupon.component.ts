@@ -82,7 +82,7 @@ export class AddEditCuponComponent implements OnInit {
     let temp: any
     if (isPlatformBrowser(this.platformId)) {
       temp = localStorage.getItem('loginData')
-      temp = JSON.parse(temp)
+      if(temp) temp = JSON.parse(temp)
       //console.log(temp);
       this.currentUser = temp
       this.inviteUserForm.get('createdBy')?.setValue(this.currentUser.email)
@@ -90,6 +90,7 @@ export class AddEditCuponComponent implements OnInit {
       this.route.queryParamMap.subscribe((params: any) => {
         if (params?.params?.data) {
           this.fetchedCupon = params?.params?.data
+          if(this.fetchedCupon)
           this.fetchedCupon = JSON.parse(this.fetchedCupon)
           //console.log(this.fetchedCupon);
           this.fetchedCupon.expirationDate = new Date(this.fetchedCupon.expirationDate)

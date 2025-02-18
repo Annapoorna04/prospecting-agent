@@ -1,11 +1,9 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
-import { error } from 'console';
-import { NgForm, AbstractControl, ValidatorFn, FormControl, Validators, FormGroup } from '@angular/forms';
+import { FormControl, Validators, FormGroup } from '@angular/forms';
 import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
 @Component({
@@ -24,10 +22,10 @@ export class ForgotPasswordComponent {
   ) { }
 
   images = {
-    fp: `${environment.imageSrc}/forgot-password.png`,
+    fp: `/assets/app-images}/forgot-password.png`,
   };
   forgotimg = {
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
+    sucess: `/assets/app-images}/sucess-icon.png`,
   };
 
   userEmailFormGroup = new FormGroup({
@@ -43,7 +41,6 @@ export class ForgotPasswordComponent {
       const payload = this.userEmailFormGroup.get('email')!.value;
       this.commonService.forgotPassword(payload).subscribe({
         next: (response) => {
-          //console.log('Forgot Password Response:', response);
           if (response.success) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -66,11 +63,7 @@ export class ForgotPasswordComponent {
           }
         },
         error: (error) => {
-          //console.log(error);
-
-          let err:any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : ''
-          //console.log(err);
-
+          let err:any = sessionStorage.getItem('errorMassage') ? sessionStorage.getItem('errorMassage') : '';
           this.toastService.add({
             severity: 'error',
             summary: 'Reset Password',
@@ -84,7 +77,6 @@ export class ForgotPasswordComponent {
   }
 
   togglePassword() {
-    debugger;
     this.showPassword = !this.showPassword;
   }
 
@@ -94,7 +86,15 @@ export class ForgotPasswordComponent {
 
   visible: boolean = false;
   showDialog() {
-    this.visible = true;
-    this.router.navigateByUrl(`/login/company`);
+    this.visible = false;
+    // this.router.navigateByUrl(`/home`);
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}'); // Replace 'userData' with the actual key
+    const userType = storedData.userType || [];
+  
+    if (userType.includes('SUPER_ADMIN')) {
+      this.router.navigate(['/login/superAdmin']);
+    } else {
+      this.router.navigate(['/home']);
+    }
   }
 }

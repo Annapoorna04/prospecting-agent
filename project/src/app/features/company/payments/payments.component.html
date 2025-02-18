@@ -35,13 +35,13 @@
                         </ng-template>
                         <ng-template pTemplate="header">
                             <tr>
-                                <th pSortableColumn="name" style="min-width:174px">Plan<p-sortIcon field="name"></p-sortIcon>    <p-columnFilter type="text" field="name" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="AmountPaid" style="min-width:174px">Amount Paid<p-sortIcon field="AmountPaid"></p-sortIcon>    <p-columnFilter type="text" field="AmountPaid" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="AvailableCredits" style="min-width:174px">Available Credits<p-sortIcon field="AvailableCredits"></p-sortIcon>    <p-columnFilter type="text" field="AvailableCredits" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="UsedCredits" style="min-width:174px">Used Credits<p-sortIcon field="UsedCredits"></p-sortIcon>    <p-columnFilter type="text" field="UsedCredits" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="PurchaseDate" style="min-width:174px">Purchase Date<p-sortIcon field="PurchaseDate"></p-sortIcon>    <p-columnFilter type="text" field="PurchaseDate" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="ExpiryDate" style="min-width:174px">Expiry Date<p-sortIcon field="ExpiryDate"></p-sortIcon>    <p-columnFilter type="text" field="ExpiryDate" display="menu"></p-columnFilter></th>
-                                <th>Actions</th>
+                                <th scope="col" pSortableColumn="name" style="min-width:174px">Plan<p-sortIcon field="name"></p-sortIcon>    <p-columnFilter type="text" field="name" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="AmountPaid" style="min-width:174px">Amount Paid<p-sortIcon field="AmountPaid"></p-sortIcon>    <p-columnFilter type="text" field="AmountPaid" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="AvailableCredits" style="min-width:174px">Available Credits<p-sortIcon field="AvailableCredits"></p-sortIcon>    <p-columnFilter type="text" field="AvailableCredits" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="UsedCredits" style="min-width:174px">Used Credits<p-sortIcon field="UsedCredits"></p-sortIcon>    <p-columnFilter type="text" field="UsedCredits" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="PurchaseDate" style="min-width:174px">Purchase Date<p-sortIcon field="PurchaseDate"></p-sortIcon>    <p-columnFilter type="text" field="PurchaseDate" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="ExpiryDate" style="min-width:174px">Expiry Date<p-sortIcon field="ExpiryDate"></p-sortIcon>    <p-columnFilter type="text" field="ExpiryDate" display="menu"></p-columnFilter></th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-payment>

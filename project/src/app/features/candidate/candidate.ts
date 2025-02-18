@@ -21,7 +21,9 @@ export interface JobSearcher {
     jobTypeID: string[];
     pageOffSet: number;
     sortByNew: boolean;
+    companyCode: any | null;
     userID: number;
+    searchParam: string
 }
 export interface SearchJobResponse {
     data: SearchJobResponseData;
@@ -35,6 +37,7 @@ export interface SearchJobResponseData {
     totalSaved: number;
     totalRecords: number;
     totalPages: number;
+    maxSalary: number;
 }
 export interface SearchJobDataList {
     aboutCompany: string;
@@ -61,6 +64,8 @@ export interface SearchJobDataList {
     postedDate?: string;
     savedDate?: string;
     appliedDate?: string;
+    jobPostCode: string;
+    isVerifiedCandidate: boolean;
 }
 
 export interface CandidatePayload {
@@ -103,6 +108,7 @@ export interface UserData {
     modifiedDate: string;
     isActive: boolean;
     isDeleted: boolean;
+    isIDVerified: boolean;
 }
 
 export interface UserSkill {
@@ -110,6 +116,8 @@ export interface UserSkill {
     skillID: number;
     userProfileID: number;
     yearsOfExperience: number;
+    monthsOfExperience: number;
+    formatedYearsOfExperience: string;
     isPrimary: boolean;
     createdBy: string;
     createdDate: string;
@@ -283,7 +291,7 @@ export interface CandidateFeedback {
     interviewerFeedbackID: number,
     interviewScheduleID: number,
     rating: number,
-    feedback: string ,
+    feedback: string,
     question: string,
     token: string
 }

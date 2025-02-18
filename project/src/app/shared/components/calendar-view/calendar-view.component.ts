@@ -1,11 +1,10 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarOptions,
   setOptions,
 } from '@mobiscroll/angular-ivy';
 import { IAddUserAvailabilityDateTime, IAddUserAvailabilityDayTime, IGetAvailability, ISetAvailability } from '../../../features/company/models/company.model';
-import { UserService } from '../../services/user.service';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AvailabilityService } from '../weekly-hours/weekly-hour.service';
 import { MessageService } from 'primeng/api';
@@ -225,51 +224,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     });
 
     this.buildWeeklyFormGroup()
-    // this.events = [
-    //   {
-    //     id: 1,
-    //     start: '2024-03-21T00:00',
-    //     end: '2024-03-24T00:00',
-    //     title: 'Alice OFF',
-    //     allDay: true,
-    //     color: '#67ab0d',
-    //   },
-    //   {
-    //     id: 2,
-    //     start: '18:00',
-    //     end: '20:00',
-    //     recurring: {
-    //       repeat: 'weekly',
-    //       weekDays: 'MO',
-    //     },
-    //     title: 'Football training',
-    //     allDay: false,
-    //     color: '#fd966a',
-    //   },
-    //   {
-    //     id: 3,
-    //     start: '17:00',
-    //     end: '17:30',
-    //     recurring: {
-    //       repeat: 'monthly',
-    //       day: 1,
-    //     },
-    //     title: 'Rent payment',
-    //     allDay: false,
-    //     color: '#3ea39e',
-    //   },
-    //   {
-    //     id: 4,
-    //     recurring: {
-    //       repeat: 'yearly',
-    //       day: 6,
-    //       month: 5,
-    //     },
-    //     title: 'Dexter BD',
-    //     allDay: true,
-    //     color: '#d00f0f',
-    //   },
-    // ];
   }
 
   buildWeeklyFormGroup() {
@@ -292,8 +246,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     if (this.isCandidate) {
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
-          //console.log(data.data);
-
           setTimeout(() => {
 
             this.dateWiseTime = []
@@ -324,14 +276,12 @@ export class CalendarViewComponent implements OnInit, OnChanges {
           }, 100)
         },
         error: (err: any) => {
-          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
     } else {
       this.availabilitySrvc.getAvailabilityByUser().subscribe({
         next: (data: any) => {
-          //console.log(data.data);
 
           setTimeout(() => {
 
@@ -363,7 +313,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
           }, 100)
         },
         error: (err: any) => {
-          //console.log(err);
           this.loadingService.hideLoading()
         }
       })
@@ -500,10 +449,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       });
     }
 
-
-  }
-
-  getDefaultChecked(day: any) {
 
   }
 
@@ -709,9 +654,6 @@ export class CalendarViewComponent implements OnInit, OnChanges {
       }
     });
 
-    //console.log('current', currentTemp);
-    //console.log('initial', initialTemp);
-
     let resultTemp: any = {};
 
     Object.keys(currentTemp).forEach((key: string) => {
@@ -753,55 +695,26 @@ export class CalendarViewComponent implements OnInit, OnChanges {
 
     let temp = JSON.parse(JSON.stringify(this.fetchedDateWiseData))
     this.editableMode = true
-    // if (event.event.recurring) {
-    //   this.showWeeklyHours = true
-    // }
-    // else {
     this.showCalendar = true
     temp = temp.filter((e: any) => {
       if (new Date(e.date).getTime() === new Date(date).getTime())
         return e
     })
 
-    // this.buildWeeklyFormGroup()
-
     while (this.getDateArray.length !== 0) {
       this.getDateArray.removeAt(0);
     }
-    //console.log(this.getDateArray.value);
-
 
     if (temp[0]?.data?.length > 0) {
       this.editableMode = true
       temp[0].data.forEach((d: any) => {
         this.getDateArray.push(this.createWeeklyHours(d))
       })
-
-      // if (event?.event?.recurring) {
-      //   let daysTemp = []
-      //   daysTemp = days.filter((e: any) => {
-      //     if (e.short === event?.event?.recurring?.weekDays) {
-      //       return e
-      //     }
-
-      //   })
-      //   let val = null
-      //   val = this.getFromarrayControls(daysTemp[0].name).value
-      //   //console.log(val);
-
-      //   val.forEach((daa: any) => {
-      //     this.getDateArray.push(this.createWeeklyHours(daa))
-      //   })
-      // }
     }
     else {
       this.getDateArray.push(this.createWeeklyHours())
       this.editableMode = false
     }
-
-
-
-    // }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -840,14 +753,11 @@ export class CalendarViewComponent implements OnInit, OnChanges {
                 repeat: 'weekly',
                 weekDays: shortDay
               },
-              // color: '#1877F2'
             });
-            //console.log(this.events)
           });
         }
       });
     }
-    // Process userAvailabilityDateTime
     if (userAvailabilityDateTime) {
       userAvailabilityDateTime.forEach((dateTimeAvailability: IAddUserAvailabilityDateTime) => {
         const date = new Date(dateTimeAvailability.date);
@@ -944,9 +854,20 @@ export class CalendarViewComponent implements OnInit, OnChanges {
     }
   }
 
-  isTimeGreaterThan(firstTime: any, secondTime: any) {
+  isTimeGreaterThan(firstTime:any, secondTime:any) {
+    // Check if secondTime is '12:00 AM'
+    if (secondTime.trim() === firstTime.trim()) {
+      return false;
+    }
+    if (secondTime.trim() === '12:00 AM') {
+      return false;
+    }
+  
+    // Create Date objects for comparison
     const firstDate = new Date('2000-01-01 ' + firstTime);
     const secondDate = new Date('2000-01-01 ' + secondTime);
+  
+    // Compare the times
     return firstDate.getTime() >= secondDate.getTime();
   }
 

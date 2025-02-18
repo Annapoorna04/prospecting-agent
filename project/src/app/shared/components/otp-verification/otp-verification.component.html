@@ -1,0 +1,46 @@
+<div class="d-flex flex-col align-items-center otp pt-4 pb-4">
+   @if(!this.success && !this.failed){
+      <div>
+         <img src="assets/images/ellipse.svg" alt="security">
+      </div>
+      <div class="otp_bottom mt-4">
+         <label for="enterotp">Enter OTP</label>
+         <p class="mt-1">OTP has been sent to <span>+{{this.countryCode}} {{this.phone}}</span></p>
+
+         <div class="resend-otp mt-1 mb-3" (click)="onResendOtp()">Resend OTP</div>
+         <ng-otp-input #ngOtpInput (onInputChange)="onOtpChange($event)" [config]="{length:6}"></ng-otp-input>
+      </div>
+      <div class="mt-3 text-danger" style="font-size: 12px;" *ngIf="!!otpError">
+         {{otpError}}
+      </div>
+      <div>
+         <button type="button" pButton class="p-button-primary mt-3 me-3" label="Submit" (click)="onSubmit()" [disabled]="!isOtpValid"></button>
+         <button type="button" pButton class="p-button-danger mt-4" label="Cancel" (click)="cancel()"></button>
+      </div>
+   } @else if(this.success && !this.failed)  {
+      <div class="result">
+         <div class="pb-4">
+            <img src="assets/images/tick.svg" alt="security">
+         </div>
+         <div class="message mt-4 pb-3">
+            Verified Successfully.
+         </div>
+         <div>
+            <button type="button" pButton class="p-button-primary mt-4" label="Close" (click)="cancel(true)"></button>
+         </div>
+      </div>
+   } 
+   @else {
+      <div class="result">
+         <div class="pb-4">
+            <img src="assets/images/cross.svg" alt="security">
+         </div>
+         <div class="message mt-4 pb-3">
+            Verification Failed.
+         </div>
+         <div>
+            <button type="button" pButton class="p-button-primary mt-4" label="Close" (click)="onFailCloseBtnClicked()"></button>
+         </div>
+      </div>
+   }
+</div>

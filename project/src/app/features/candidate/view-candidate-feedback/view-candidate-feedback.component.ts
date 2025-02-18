@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CandidateService } from '../candidate.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CandidateFeedback } from '../candidate';
 import { MessageService } from 'primeng/api';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-view-candidate-feedback',
@@ -24,6 +25,7 @@ export class ViewCandidateFeedbackComponent {
     private toastService: MessageService, 
     private candidateService: CandidateService,
     private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ){
 
   }
@@ -32,7 +34,6 @@ export class ViewCandidateFeedbackComponent {
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
     this.route.paramMap.subscribe((e: any) => {
-      console.log(e)
       if (e.params) {
         this.interviewId = e.params.id
       }
@@ -73,7 +74,9 @@ export class ViewCandidateFeedbackComponent {
   }
 
   ngOnDestroy(){
-    localStorage.removeItem('interviewData');
+    if(isPlatformBrowser(this.platformId)){
+      localStorage.removeItem('interviewData');
+    }
   }
 
 }

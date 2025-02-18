@@ -11,6 +11,7 @@
         [formControl]="control"
         [placeholder]="placeholder"
         [autoResize]="autoResize"
+        [style]="{ height: height ? height : '', maxHeight: '200px'  }"
     >
     </textarea>
     <ng-container *ngIf="control.touched">

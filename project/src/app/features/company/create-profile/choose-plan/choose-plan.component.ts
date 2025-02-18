@@ -1,11 +1,11 @@
 import { Component, ElementRef, EventEmitter, Inject, OnInit, Output, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../../../../../environments/environment';
 import { SubscriptionPlanConstants } from '../../../../shared/constants/shared.constants';
 import { PaymentService } from '../../services/payment.service';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
+import { UserService } from '../../../../shared/services/user.service';
 @Component({
   selector: 'hb-choose-plan',
   templateUrl: './choose-plan.component.html',
@@ -18,10 +18,7 @@ export class ChoosePlanComponent implements OnInit {
   @ViewChild('premiumPackage', { static: true, read: ElementRef }) premiumPackageRef!: ElementRef;
   @ViewChild('platinumPackage', { static: true, read: ElementRef }) platinumPackageRef!: ElementRef;
   @ViewChild('enterprisePackage', { static: true, read: ElementRef }) enterprisePackageRef!: ElementRef;
-
-
   @Output() onStepSelection: EventEmitter<number> = new EventEmitter<number>();
-
 
   SubscriptionPlanConstants = SubscriptionPlanConstants
   SubscriptionPlanDetailsConstants: any = {
@@ -31,79 +28,50 @@ export class ChoosePlanComponent implements OnInit {
     PREMIUM: []
   }
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
+  newSelectedTab: any = 10;
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
-  loginData: any 
-  subscriptionId:any
+  loginData: any
+  subscriptionId: any
+  subscriptionPlan: any  
+  providedServices: any
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
-    private paypalService:PaymentService,
-  ) { 
-
-    if(isPlatformBrowser(this.platformId)){
+    private paypalService: PaymentService,
+    private userService: UserService
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
       this.loginData = localStorage.getItem('loginData')
-      this.loginData = JSON.parse(this.loginData)
-      // if(this.loginData?.subscriptionID && this.loginData?.subscriptionExpiryDate && !this.paypalService.hasTimestampPassed(this.loginData?.subscriptionExpiryDate) )
-      // {
-      //   this.toastService.add({
-      //     summary: 'Redirection error',
-      //     severity: 'error',
-      //     detail: 'Access denied',
-      //   });
-      //   this.router.navigate(['company/dashboard'])
-      // }
+      if (this.loginData)
+        this.loginData = JSON.parse(this.loginData)
     }
   }
-
-  test(){
-    this.paymentService.createPaymentIntent({}).subscribe((e:any)=>{
-      //console.log(e);
-      
-    })
-  }
-
 
   ngOnInit(): void {
     this.fromPaymentPlan = this.router.url.split('/')[2] == 'paymentPlan' ? true : false
     this.loadingService.showLoading();
+
+    this.paymentService.getprovidedservices(false).subscribe({
+      next: (res: any) => {
+        this.providedServices = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
   }
 
-  ngAfterViewInit()
-  {
-    this.paymentService.fetchSubscriptionPlan().subscribe({
-      next: (response: any) => {
-        //console.log(response)
-        let formObject = <any>{}
-        for (let i = 0; i < response.data.length; i++) {
-          formObject[response.data[i].subscriptionPlanName] = [...response.data[i].subscriptions]
-        }
-
-        this.SubscriptionPlanDetailsConstants = { ...formObject }
-        Object.keys(formObject).forEach((key: any) => {
-          if (key.length == 0) {
-            this.SubscriptionPlanDetailsConstants[key] = null
-          }
-        })
+  ngAfterViewInit() {
+    this.paymentService.getsubscriptionpackage().subscribe({
+      next: (res: any) => {
+        this.subscriptionPlan = res.data;
         this.loadingService.hideLoading();
-      },
-      error: (err: any) => {
+      }, error: (err: Error) => {
 
-        Object.keys(this.SubscriptionPlanDetailsConstants).forEach((key: any) => {
-          this.SubscriptionPlanDetailsConstants[key] = null
-        })
-
-        this.toastService.add({
-          summary: 'Subscription',
-          severity: 'error',
-          detail: 'Error fetching subscription',
-        });
-        this.loadingService.hideLoading();
       }
-
     })
   }
 
@@ -113,21 +81,33 @@ export class ChoosePlanComponent implements OnInit {
 
 
   submitPayment(payload: any) {
+    let api: string = ''
+    if(this.newSelectedTab==8){
+      api = 'Payment/createsubscriptionplan'
+    } else if(this.newSelectedTab == 11){
+      api = 'Payment/createenterprisesubscriptionplan'
+    }
 
-    this.paypalService.createPaymentIntent(payload).subscribe({
+    this.paypalService.post(api, payload).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
         sessionStorage.removeItem('payment-transaction-detils')
-        let temp: any = localStorage.getItem('loginData')
-        temp.subscriptionID = this.subscriptionId
+        let temp: any = this.userService.getLoginData();
+        temp.subscriptionID = this.newSelectedTab
         temp.isSubscriptionExpired = false
+        temp.subscriptionExpiryDate = data.data.subscriptionEndDate
         localStorage.setItem('loginData', JSON.stringify(temp))
-        this.router.navigate(['/company/dashboard'])
+        this.loginData = temp;
+        this.router.navigate(['/company/redeem-cupon'], { queryParams: { plan: this.newSelectedTab } });
       },
       error: (error: any) => {
         sessionStorage.setItem('errorPaymentApi', 'true')
         this.loadingService.hideLoading();
-        console.error('Error:', error);
+        this.toastService.add({
+          summary: 'Subscription',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
       }
     })
   }
@@ -135,7 +115,7 @@ export class ChoosePlanComponent implements OnInit {
   onSave() {
     let temp = this.selectedTab != 'FREE' ? this.selectedSubscriptionType == 'monthly' ? 0 : 1 : 0
 
-    if(this.selectedTab == 'FREE'){
+    if (this.selectedTab == 'FREE') {
       let formObject = {
         companyCode: this.loginData?.companyCode ? this.loginData?.companyCode : 'scadeaHyperBrains',
         currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
@@ -157,16 +137,7 @@ export class ChoosePlanComponent implements OnInit {
 
 
     if (this.SubscriptionPlanDetailsConstants?.[this.selectedTab]) {
-      this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`], {
-        queryParams: {
-          plan_type: this.selectedTab,
-          amount: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.amount,
-          currency: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.currency,
-          subscription_type: this.selectedSubscriptionType,
-          total_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.credit,
-          total_free_creds: this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.freeCredit,
-        },
-      })
+      this.router.navigate([`/company/payment-checkout/${this.SubscriptionPlanDetailsConstants?.[this.selectedTab][temp]?.subscriptionID}`])
     }
     else {
       this.toastService.add({
@@ -177,13 +148,13 @@ export class ChoosePlanComponent implements OnInit {
     }
   }
   images = {
-    credit: `${environment.imageSrc}/credit.png`,
-    chat: `${environment.imageSrc}/chat.png`,
-    bi: `${environment.imageSrc}/bi.png`,
-    oi: `${environment.imageSrc}/oi.png`,
-    oi2: `${environment.imageSrc}/oi-2.png`,
-    pi: `${environment.imageSrc}/pi.png`,
-    pi2: `${environment.imageSrc}/pi-2.png`,
+    credit: `/assets/app-images/credit.png`,
+    chat: `/assets/app-images/chat.png`,
+    bi: `/assets/app-images/bi.png`,
+    oi: `/assets/app-images/oi.png`,
+    oi2: `/assets/app-images/oi-2.png`,
+    pi: `/assets/app-images/pi.png`,
+    pi2: `/assets/app-images/pi-2.png`,
   }
 
   selectDiv(val: string) {
@@ -213,7 +184,6 @@ export class ChoosePlanComponent implements OnInit {
   }
 
   getSelectedDiv(val: string) {
-
     let activeDiv: ElementRef | undefined
 
     switch (val) {
@@ -239,4 +209,65 @@ export class ChoosePlanComponent implements OnInit {
     return activeDiv
 
   }
+
+  getPackageName(name: string): string {
+    if (name.toLocaleLowerCase() == 'payasyougo') {
+      return 'Pay-as-you-go'
+    } else if (name.toLocaleLowerCase() == 'starter') {
+      return 'Starter Talent Hub'
+    } else if (name.toLocaleLowerCase() == 'pro') {
+      return 'Pro Talent Hub'
+    } else if (name.toLocaleLowerCase() == 'enterprise') {
+      return ' Enterprise Talent Mastery'
+    } else return ''
+  }
+
+  getBackgroundColor(subscriptionID: number) {
+    if (subscriptionID == 8) {
+      return '#052cca';
+    } else if (subscriptionID == 9) {
+      return '#1ba80f'
+    } else if (subscriptionID == 10) {
+      return '#ca9905';
+    } else if (subscriptionID == 11) {
+      return '#A0B5CC';
+    } else return '#052cca'
+  }
+
+  selectedDiv(id: number) {
+    this.newSelectedTab = id;
+  }
+
+  onContinue(){
+    let selectedSubscription = this.subscriptionPlan.find((plan: any) => plan.subscriptionID == this.newSelectedTab)
+    let formObject = {
+      companyName: this.loginData?.companyName,
+      companyID: Number(this.loginData?.companyID),
+      subscriptionID: selectedSubscription?.subscriptionID,
+      paymentType: '',
+      paymentCycle: this.selectedSubscriptionType,
+      userID: this.loginData?.userID,
+      autoRenewal: false,
+      amount: selectedSubscription?.amount,
+      transactionID: '',
+      planStartDate: '',
+      planEndDate: '',
+      rate: 0,
+      paymentID: 0,
+      subscriptionStatus: 'Paid',
+    }
+    if(this.newSelectedTab == 8 || this.newSelectedTab == 11) {
+      this.submitPayment(formObject)
+    } else if(this.newSelectedTab == 9 || this.newSelectedTab == 10){
+      this.router.navigate([`/company/payment-checkout/${selectedSubscription.subscriptionID}/${this.selectedSubscriptionType}`])
+    }
+    else {
+      this.toastService.add({
+        summary: 'Payment Checkout',
+        severity: 'error',
+        detail: `Error invalid package`,
+      });
+    }
+  }
+  
 }

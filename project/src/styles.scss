@@ -12,14 +12,20 @@ $mbsc-material-accent: #1ba80f;
 $mbsc-windows-accent: #1ba80f;
 @import './mobiscroll.scss';
 
+// *{
+//   line-height: 1.2;
+// }
+
 html,
 body {
   height: 100%;
+  // line-height: 1.2;
 }
 
 :root {
   --blue: #1ba80f;
   --gray: #627e9a;
+  --orange :#FF6C00;
   --light-bg: #f3f3f9;
   --gradient: linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%);
 }
@@ -62,6 +68,17 @@ p {
   font-weight: 300;
 }
 
+// .p-overlaypanel {
+//   top: 15% !important;
+//   right: 2% !important;
+//   left: 70%;
+// }
+
+::ng-deep .p-overlaypanel-content {
+  z-index: 1020px !important;
+  padding: 0 !important;
+}
+
 a {
   font-size: 15px;
   text-decoration: none;
@@ -72,6 +89,7 @@ a {
   margin-bottom: 0px !important;
 }
 
+
 .text-right {
   text-align: right;
 }
@@ -80,8 +98,14 @@ a {
   text-align: center;
 }
 
+:host .p-overlaypanel .p-overlaypanel-close {
+  top: 0rem !important;
+  right: 0rem !important;
+  z-index: 1020 !important;
+}
+
 section {
-  margin: 0px 0px 50px 0px;
+  margin: 0px 0px 60px 0px;
   width: 100%;
   float: left;
 }
@@ -352,10 +376,6 @@ textarea:focus,
   outline: 0;
 }
 
-.customDropdown .p-dropdown .p-inputtext, .p-calendar-w-btn .p-inputtext {
-padding-left: 36px !important;
-}
-
 
 .p-dropdown:not(.p-disabled).p-focus {
   box-shadow: 0 0 4px rgb(167 246 170) !important;
@@ -363,6 +383,14 @@ padding-left: 36px !important;
 
 .p-datepicker:not(.p-datepicker-inline) {
   z-index: 9999 !important;
+}
+
+@media screen and (max-width: 600px) {
+
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ol,
+  .p-tabview .p-tabview-nav-container .p-tabview-nav-content ul {
+    flex-direction: row !important;
+  }
 }
 
 .p-dropdown,
@@ -374,8 +402,7 @@ padding-left: 36px !important;
 }
 
 .p-component:disabled {
-  opacity: 0.7;
-  background: #e8e8e8;
+  background: #d7d7d7;
 }
 
 .tooltip-container {
@@ -390,7 +417,7 @@ padding-left: 36px !important;
   transform: translateY(-50%);
 }
 
-.fc .fc-daygrid-event{
+.fc .fc-daygrid-event {
   z-index: unset !important;
 }
 
@@ -413,13 +440,15 @@ padding-left: 36px !important;
 }
 
 .tooltip-content {
-  background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent white background */
+  background-color: rgba(255, 255, 255, 0.8);
+  /* Semi-transparent white background */
   color: black;
   padding: 10px;
   border-radius: 5px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   white-space: nowrap;
-  backdrop-filter: blur(10px); /* Apply Gaussian blur */
+  backdrop-filter: blur(10px);
+  /* Apply Gaussian blur */
 }
 
 .primary-clr-text {
@@ -565,7 +594,7 @@ padding-left: 36px !important;
 }
 
 .p-dialog .p-dialog-header .p-dialog-header-icon {
-  color: black;
+  color: white;
 }
 
 .p-dialog .p-dialog-footer {
@@ -788,10 +817,12 @@ padding-left: 36px !important;
 }
 
 .p-progressbar .p-progressbar-value {
+  background: var(--orange);
+}
+.p-progressbar {
   background: var(--blue);
 }
 
-// :host ::ng-deep {
 .lang-auto {
 
   .p-inputtext,
@@ -1207,13 +1238,17 @@ ul {
 }
 
 .disabled-email .p-inputtext {
-  background: #EEEEEE !important;
+  background: #d7d7d7 !important;
 }
 
 
 .disabled-dropdown .p-dropdown {
-  background: #EEEEEE !important;
+  background: #d7d7d7 !important;
 
+}
+
+.ng-select.ng-select-disabled>.ng-select-container {
+  background: #d7d7d7 !important;
 }
 
 .p-autocomplete .p-autocomplete-multiple-container .p-autocomplete-token {
@@ -1527,7 +1562,7 @@ input::placeholder {
 
 @for $i from 1 through 12 {
   .w-#{$i}\/#{$i + 1} {
-    width: percentage($i / ($i + 1));
+    width: percentage(calc($i / ($i + 1)));
   }
 }
 
@@ -1562,4 +1597,11 @@ input::placeholder {
 
 .w-fit {
   width: fit-content;
+}
+
+
+@media screen and (max-width: 991px) {
+  .gap-maintain-sm {
+    gap: 1.5rem !important;
+  }
 }

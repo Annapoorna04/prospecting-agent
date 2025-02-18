@@ -1,4 +1,10 @@
-import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnInit,
+  PLATFORM_ID,
+} from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PostJobService } from '../../post-job.service';
 import { Store, select } from '@ngrx/store';
@@ -6,7 +12,14 @@ import { IAppState } from '../../../../../core/store/core.state';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
-import { FormGroup, Validators, FormControl, FormBuilder, FormArray } from '@angular/forms';
+import {
+  FormGroup,
+  Validators,
+  FormControl,
+  FormBuilder,
+  FormArray,
+  AbstractControl,
+} from '@angular/forms';
 import {
   ICatagories,
   ICompanyBenefit,
@@ -32,14 +45,19 @@ import {
 } from '../../models/post-job.model';
 import { IMasterData } from '../../../../../shared/models/master-data.model';
 import { selectCurrentCompany } from '../../../../../core/store/company/company.selectors';
-import { delay, map, switchMap, take } from 'rxjs';
+import {
+  Subscription,
+  debounceTime,
+  delay,
+  lastValueFrom,
+  map,
+  switchMap,
+  take,
+} from 'rxjs';
 import { ICompany } from '../../../../../core/interfaces/company';
 import { selectMasterData } from '../../../../../core/store/master-data/master-data.selectors';
 import { RemoteLocationId } from '../../job-post-constants';
-import {
-  CompanyService,
-} from '../../../services/company.service';
-import { environment } from '../../../../../../environments/environment';
+import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
@@ -62,19 +80,21 @@ export class PostJobComponent implements OnInit {
   skillOptions: any = [];
   filteredSkillsDesired: any = [];
   filteredSkillsRequired: any = [];
-
+  pocIdPayload: number[] | null = null;
+  jobPostData: any = [];
   reqSkillSelectionList: ISkill[] = [];
   desSkillSelectionList: ISkill[] = [];
   benefits: ICompanyBenefit[] = [];
   jobPostInterviewDetails: IJobPostInterviewDetailsControls[] = [];
   jobPostInterviewFormGroup!: FormGroup<IJobPostInterviewDetailsControls>;
-  interviewRoundFormGroup!: any
-
+  interviewRoundFormGroup!: any;
 
   jobPostInterviewModel: IJobPostInterviewDetails[] = [];
   remoteLocationId = RemoteLocationId;
   filter: boolean = false;
-  isAutomatic: boolean = false;
+  isAutomatic: boolean = true;
+  byPassSkillSet: boolean = false;
+  isAutomaticOriginalState: boolean = this.isAutomatic;
   countRound: number = 0;
   editCount: number = 0;
   isDraftJob: boolean = false;
@@ -102,13 +122,16 @@ export class PostJobComponent implements OnInit {
   interviewRoundTypes: InterviewRoundTypes[] = [];
   interviewerDesignations: InterviewerDesignations[] = [];
   deleteModal: boolean = false;
-  message: string = ''
+  message: string = '';
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
+  interviewerRateModelDisplay: boolean = false;
+  interviewerRateResp: any;
+
   companyyID: number | null;
   companyyCode: string | null | undefined;
   images = {
-    nodata: `${environment.imageSrc}/nodata.png`,
+    nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
 
@@ -121,6 +144,7 @@ export class PostJobComponent implements OnInit {
   aboutCompanyy!: string | null;
   checkurl: string = '';
   companyUsers: ICompanyUser[] = [];
+  reorderedCompanyUsers : ICompanyUser[] = [];
   requiredListSkills: IJobPostSkill[] = [];
   desiredListSKills: IJobPostSkill[] = [];
   jobPostID: number = 0;
@@ -136,7 +160,7 @@ export class PostJobComponent implements OnInit {
   IsMandatory: boolean = false;
   relativeIntExp: number = 0;
   allowDecimals: boolean = false;
-  noRecordsMessage: string = 'No matching records found'
+  noRecordsMessage: string = 'No matching records found';
   // jobPostInterviewSkillsFormGroup!: FormGroup<IJobPostInterviewDetailsControls>;
   //
   jobInterviewRounds: any[] = [];
@@ -149,22 +173,52 @@ export class PostJobComponent implements OnInit {
       container: [
         ['bold', 'italic', 'underline', 'strike'],
         ['blockquote', 'code-block'],
-        [{ 'header': [1, 2, 3, 4] }],
-        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        [{ 'script': 'sub' }, { 'script': 'super' }],
-        [{ 'indent': '-1' }, { 'indent': '+1' }],
-        [{ 'direction': 'rtl' }],
-        [{ 'size': ['small', false, 'large', 'huge'] }],
-        [{ 'color': [] }, { 'background': [] }],
-        [{ 'font': [] }],
-        [{ 'align': [] }],
+        [{ header: [1, 2, 3, 4] }],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        [{ script: 'sub' }, { script: 'super' }],
+        [{ indent: '-1' }, { indent: '+1' }],
+        [{ direction: 'rtl' }],
+        [{ size: ['small', false, 'large', 'huge'] }],
+        [{ color: [] }, { background: [] }],
+        [{ font: [] }],
+        [{ align: [] }],
         ['clean'],
         ['link'],
-        ['image']
+        ['image'],
       ],
-    }
-  }
+    },
+  };
+  currencyList: any[] = [
+    { name: '$ Dollar', symbol: '$', value: "1" },
+    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+  ];
+  currencyFilter = true;
+  numberOfQuestions = [
+    {
+      label: 10,
+    },
+    {
+      label: 15,
+    },
+    {
+      label: 20,
+    },
+  ];
   htmlText: any;
+  isSufficientCreditJobModal: boolean = false;
+
+  botInterview: any = {
+    beginnerWeightage: 0,
+    intermediateWeightage: 0,
+    expertWeightage: 0,
+    beginnerTimeDuration: 0,
+    intermediateTimeDuration: 0,
+    expertTimeDuration: 0,
+  };
+  requiredExperienceInMonths: number = 0;
+  desiredExperienceInMonths: number = 0;
+  IsVerifiedCandidate: boolean = false;
+  IsVerifiedExternalInterviewer: boolean = false;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -183,14 +237,17 @@ export class PostJobComponent implements OnInit {
       if (data) {
         this.loginData = JSON.parse(data);
       }
+      // setTimeout(() => {
+      //   this.isSufficientCreditJobModal = true;
+      // })
     }
 
-    this.companyyID = this.loginData.companyID;
-    this.companyyCode = this.loginData.companyCode;
+    this.companyyID = this.loginData?.companyID;
+    this.companyyCode = this.loginData?.companyCode;
     //console.log('Constructor CompanyID && CompanyCode:', this.companyyID, this.companyyCode);
     this.fetchBenefits(this.companyyID);
     this.fetchCompanyUsres(this.companyyID);
-    this.fetchCompany(this.loginData.companyID);
+    this.fetchCompany(this.loginData?.companyID);
 
     this.jobPostLocationControls = {
       country: this.fb.control(null),
@@ -200,26 +257,51 @@ export class PostJobComponent implements OnInit {
       zipCode: this.fb.control(null),
       countryOptions: [],
       stateOptions: [],
-      cityOptions: []
-    }
+      cityOptions: [],
+    };
     // this.jobPostLocationControls['country']
   }
 
-  // locationFormGroup = new FormGroup({
-  //   countryID: new FormControl(0, [Validators.required]),
-  //   stateID: new FormControl(0, [Validators.required]),
-  //   cityID: new FormControl(0, [Validators.required]),
-  //   streetAddress: new FormControl('', [Validators.required, Validators.maxLength(255)]),
-  //   zipCode: new FormControl('', [
-  //     Validators.required,
-  //     Validators.minLength(5),
-  //     Validators.maxLength(10),
-  //   ]),
-  // });
+  locationFormGroup = new FormGroup({
+    countryID: new FormControl(0, [Validators.required]),
+    stateID: new FormControl(0, [Validators.required]),
+    cityID: new FormControl(0, [Validators.required]),
+    streetAddress: new FormControl('', [
+      Validators.required,
+      Validators.maxLength(255),
+    ]),
+    zipCode: new FormControl('', [
+      Validators.required,
+      Validators.minLength(5),
+      Validators.maxLength(10),
+    ]),
+  });
+  idEditLoadedFirst = true;
+
   ngOnInit() {
+    this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
+        //console.log("searched data", data);
+        //console.log("existed selected data name", this.currentSelectedLocation?.name);
+
+        if (this.isEditing && this.idEditLoadedFirst) {
+          this.idEditLoadedFirst = false;
+          return;
+        }
+
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false;
+          return;
+        }
+        let temp = data;
+        this.serachLocations(temp);
+      });
+
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.jobPostFormGroup = this.jobPostService.getJobPostFormGroup();
-    this.jobPostInterviewFormGroup = this.jobPostService.getJobPostInterviewDetailsFormGroup();
+    this.jobPostInterviewFormGroup =
+      this.jobPostService.getJobPostInterviewDetailsFormGroup();
     this.bindMasterData();
     this.setValidators();
     this.bindMasterDataToMap(
@@ -239,31 +321,49 @@ export class PostJobComponent implements OnInit {
       this.jobPostID = +this.activatedRoute.snapshot.url[2].path;
       this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe({
         next: (res: any) => {
+          console.log('la eta bata ho one')
           let data = res.data;
+          this.jobPostData = data;
           this.loadingService.hideLoading();
           this.jobPostInterviewDetails = data.jobPostInterviewDetails;
           if (data?.jobPostLocations.length > 0) {
             this.locations = [];
             data?.jobPostLocations?.map((location: any, i: number) => {
               const newFormControlData: any = {
-                country: new FormControl<number | null>(location?.countryID || 0),
+                country: new FormControl<number | null>(
+                  location?.countryID || 0
+                ),
                 state: new FormControl<number | null>(location?.stateID || 0),
                 city: new FormControl<number | null>(location?.cityID || 0),
-                streetAddress: new FormControl<string | null>(location?.streetAddress || ''),
-                zipCode: new FormControl<string | null>(location?.zipCode || ''),
+                streetAddress: new FormControl<string | null>(
+                  location?.streetAddress || ''
+                ),
+                zipCode: new FormControl<string | null>(
+                  location?.zipCode || ''
+                ),
                 countryOptions: this.masterData?.countries ?? [],
                 stateOptions: this.masterData?.states ?? [],
-                cityOptions: this.masterData?.cities ?? []
+                cityOptions: this.masterData?.cities ?? [],
               };
               this.locations.push(newFormControlData);
             });
           }
+
+          this.companyLocations = data?.jobPostLocations
+            ? data?.jobPostLocations
+            : [];
+
           if (data?.jobPostQualifications.length > 0) {
             this.qualifications = [];
             data?.jobPostQualifications.map((qualification: any, i: number) => {
               const newFormControlData: any = {
-                qualification: new FormControl(qualification?.qualificationID || null, Validators.required),
-                specialization: new FormControl<number | null>(qualification?.specializationID || null, Validators.required),
+                qualification: new FormControl(
+                  qualification?.qualificationID || null,
+                  Validators.required
+                ),
+                specialization: new FormControl<number | null>(
+                  qualification?.specializationID || null,
+                ),
                 qualificationOptions: this.masterData?.qualifications ?? [],
                 specializationOptions: this.masterData?.specializations ?? [],
               };
@@ -274,74 +374,185 @@ export class PostJobComponent implements OnInit {
           this.jobInterviewRounds = data?.jobPostInterviewDetails || [];
           if (data?.jobPostSkills?.length) {
             let skillSet = data?.jobPostSkills.map((skill: any) => {
-              skill.experience = skill.yearsOfExperience
+              skill.experience = skill.yearsOfExperience;
               return skill;
-            })
+            });
             skillSet.forEach((skillSet: any) => {
-              this.addInterviewRoundArray(skillSet, skillSet.isRequired ? 'required' : '')
-            })
+              this.addInterviewRoundArray(
+                skillSet,
+                skillSet.isRequired ? 'required' : ''
+              );
+            });
           }
+
+          this.requiredListSkills = res?.data.jobPostSkills?.filter(
+            (data: IJobPostSkill) => data?.isRequired === true
+          );
+          this.reqSkillSelectionList = this.requiredListSkills?.map(
+            (skill: IJobPostSkill) => {
+              const matchedSkill = this.masterData?.skills?.find(
+                (masterSkill) => masterSkill.skillID === skill.skillID
+              );
+              return {
+                skillID: skill.skillID,
+                skillName: matchedSkill ? matchedSkill.skillName : '', // You can set an appropriate default value or fetch it from somewhere
+                experience: skill.yearsOfExperience,
+              };
+            }
+          );
+          this.desiredListSKills = res?.data.jobPostSkills?.filter(
+            (data: IJobPostSkill) => data?.isRequired === false
+          );
+          this.desSkillSelectionList = this.desiredListSKills?.map(
+            (skill: IJobPostSkill) => {
+              const matchedSkill = this.masterData.skills.find(
+                (masterSkill) => masterSkill.skillID === skill.skillID
+              );
+              return {
+                skillID: skill.skillID,
+                skillName: matchedSkill ? matchedSkill.skillName : '', // You can set an appropriate default value or fetch it from somewhere
+                experience: skill.yearsOfExperience,
+              };
+            }
+          );
 
           this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
-            jobInterviewRounds.maxCandidatesAccept = jobInterviewRounds.maxCandidatesAccept;
-            jobInterviewRounds['interviewRoundSkills'] = jobInterviewRounds.jobPostInterviewRoundSkillDetails;
-            jobInterviewRounds.Mandatory = jobInterviewRounds.interviewRoundSkills.map((val: any) => val.isMandatory)
-            jobInterviewRounds.interviewerRelevantExperience = jobInterviewRounds.interviewRoundSkills.map((val: any) => val.interviewerRelativeExperience + (val.interviewerRelativeExperience == 1 ? ' yr' : ' yrs'));
-            jobInterviewRounds.includeExternalInterviewer = jobInterviewRounds.includeExternalInterviewer
-            jobInterviewRounds.skills = jobInterviewRounds.interviewRoundSkills.map((val: any) => val.skillID)
+            jobInterviewRounds['interviewRoundSkills'] =
+              jobInterviewRounds.jobPostInterviewRoundSkillDetails;
+            jobInterviewRounds.Mandatory =
+              jobInterviewRounds.interviewRoundSkills.map(
+                (val: any) => val.isMandatory
+              );
+            jobInterviewRounds.interviewerRelevantExperience =
+              jobInterviewRounds.interviewRoundSkills.map(
+                (val: any) =>
+                  val.interviewerRelativeExperience
+              );
+            jobInterviewRounds.skills =
+              jobInterviewRounds.interviewRoundSkills.map(
+                (val: any) => val.skillID
+              );
             jobInterviewRounds.interviewRoundSkills.forEach((val: any) => {
-              val.intRelExp = val.interviewerRelativeExperience
-              val.candRelExperience = val.candidateRelativeExperience
-            })
+              val.intRelExp = val.interviewerRelativeExperience;
+              val.candRelExperience = val.candidateRelativeExperience;
+            });
 
-          })
+            if (
+              jobInterviewRounds?.jobPostBotInterviewRoundSkillDetails?.length >
+              0
+            ) {
+              jobInterviewRounds?.jobPostBotInterviewRoundSkillDetails.forEach(
+                (mappingData: any) => {
+                  jobInterviewRounds.skills.push(mappingData.skillID);
+
+                  let desInd: any = this.desSkillSelectionList.findIndex(
+                    (x: any) => x.skillID === mappingData.skillID
+                  );
+                  let reqInd: any = this.reqSkillSelectionList.findIndex(
+                    (x: any) => x.skillID === mappingData.skillID
+                  );
+
+                  const matchedSkill = this.masterData.skills.find(
+                    (masterSkill) => masterSkill.skillID === mappingData.skillID
+                  );
+
+                  mappingData.checked = true;
+                  mappingData.skillName = matchedSkill?.skillName;
+
+                  if (desInd == -1 && reqInd == -1) {
+                    jobInterviewRounds.Mandatory.push(false);
+                    mappingData.isRequired = false;
+
+                    jobInterviewRounds.interviewerRelevantExperience.push(
+                      'null yrs'
+                    );
+                  } else if (desInd == -1) {
+                    jobInterviewRounds.Mandatory.push(true);
+                    jobInterviewRounds.interviewerRelevantExperience.push(
+                      `${this.reqSkillSelectionList[reqInd].experience}`
+                    );
+                    mappingData.isRequired = true;
+                    mappingData.experience =
+                      this.reqSkillSelectionList[reqInd].experience;
+                  } else if (reqInd == -1) {
+                    jobInterviewRounds.Mandatory.push(false);
+                    mappingData.isRequired = false;
+                    mappingData.experience =
+                      this.desSkillSelectionList[desInd].experience;
+
+                    jobInterviewRounds.interviewerRelevantExperience.push(
+                      `${this.desSkillSelectionList[desInd].experience}`
+                    );
+                  }
+                }
+              );
+
+              let pairedArray =
+                jobInterviewRounds.interviewerRelevantExperience.map(
+                  (exp: any, index: any) => ({
+                    experience: exp,
+                    skill: jobInterviewRounds.skills[index],
+                    Mandatory: jobInterviewRounds.Mandatory[index],
+                    jobPostBotInterviewRoundSkillDetails:
+                      jobInterviewRounds.jobPostBotInterviewRoundSkillDetails[
+                      index
+                      ],
+                  })
+                );
+
+              // Sort the array based on the "experience" value, moving "null yrs" to the end
+              pairedArray.sort((a: any, b: any) => {
+                if (a.experience === 'null yrs') return 1; // move 'null yrs' to the end
+                if (b.experience === 'null yrs') return -1;
+
+                // Otherwise, compare numeric part of experience (e.g., '2 yrs')
+                let aYears = parseInt(a.experience);
+                let bYears = parseInt(b.experience);
+                return aYears - bYears;
+              });
+
+              // Unpair the sorted array into two separate arrays again
+              jobInterviewRounds.interviewerRelevantExperience =
+                pairedArray.map((item: any) => item.experience);
+              jobInterviewRounds.skills = pairedArray.map(
+                (item: any) => item.skill
+              );
+              jobInterviewRounds.Mandatory = pairedArray.map(
+                (item: any) => item.Mandatory
+              );
+              jobInterviewRounds.jobPostBotInterviewRoundSkillDetails =
+                pairedArray.map(
+                  (item: any) => item.jobPostBotInterviewRoundSkillDetails
+                );
+            }
+          });
           this.countRound = this.jobInterviewRounds?.length;
-
-
 
           this.requiredListSkills = res?.data.jobPostSkills?.filter(
             (data: IJobPostSkill) => data?.isRequired === true
           );
-          this.reqSkillSelectionList = this.requiredListSkills?.map((skill: IJobPostSkill) => {
-            const matchedSkill = this.masterData?.skills?.find((masterSkill) => masterSkill.skillID === skill.skillID);
-            return {
-              skillID: skill.skillID,
-              skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
-              experience: skill.yearsOfExperience
-            };
-          });
+          this.reqSkillSelectionList = this.requiredListSkills?.map(
+            (skill: IJobPostSkill) => {
+              const matchedSkill = this.masterData?.skills?.find(
+                (masterSkill) => masterSkill.skillID === skill.skillID
+              );
+              return {
+                skillID: skill.skillID,
+                skillName: matchedSkill ? matchedSkill.skillName : '', // You can set an appropriate default value or fetch it from somewhere
+                experience: skill.yearsOfExperience,
+              };
+            }
+          );
           // this.jobInterviewRounds = data?.jobPostInterviewDetails || [];
           this.countRound = this.jobInterviewRounds?.length;
 
-
-
-          this.requiredListSkills = res?.data.jobPostSkills?.filter(
-            (data: IJobPostSkill) => data?.isRequired === true
+          data.jobPostBenefits = data.jobPostBenefits?.map(
+            (dataBenefit: any) => {
+              return dataBenefit.companyBenefitID;
+            }
           );
-          this.reqSkillSelectionList = this.requiredListSkills?.map((skill: IJobPostSkill) => {
-            const matchedSkill = this.masterData?.skills?.find((masterSkill) => masterSkill.skillID === skill.skillID);
-            return {
-              skillID: skill.skillID,
-              skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
-              experience: skill.yearsOfExperience
-            };
-          });
-          this.desiredListSKills = res?.data.jobPostSkills?.filter(
-            (data: IJobPostSkill) => data?.isRequired === false
-          );
-          this.desSkillSelectionList = this.desiredListSKills?.map((skill: IJobPostSkill) => {
-            const matchedSkill = this.masterData.skills.find((masterSkill) => masterSkill.skillID === skill.skillID);
-            return {
-              skillID: skill.skillID,
-              skillName: matchedSkill ? matchedSkill.skillName : "",  // You can set an appropriate default value or fetch it from somewhere
-              experience: skill.yearsOfExperience
-            };
-          });
-          data.jobPostBenefits = data.jobPostBenefits?.map((dataBenefit: any) => {
-            return dataBenefit.companyBenefitID;
-          })
           this.jobPostInterviewModel = data?.jobPostInterviewDetails || [];
           // this.isAutomatic = data?.isAutomatic || false;
           this.jobPostFormGroup.patchValue({
@@ -358,25 +569,41 @@ export class PostJobComponent implements OnInit {
             interviewRound: data?.rounds || 0,
             departmentID: data?.departmentID,
             compensation: data?.maxPay ? data?.maxPay : 0.0,
-            expiryDate: new Date(data?.expiryDate),
+            // expiryDate: new Date(data?.expiryDate),
             isDraftJob: data?.isDraftJob,
             // isAutomatic: data?.isAutomatic,
             requirement: data?.requirement,
             workPlace: data?.modeOfWork,
             // companyCode:
             jobBenefits: data?.jobPostBenefits,
+            POCIDs: data?.jobPostPOCDTOs?.map((poc: any) => poc.userId) || [],
             // requiredSkills: this.requiredListSkills,
             // requiredExperience:
             // desiredExperience:
             // desiredSkills:
+            IsVerifiedCandidate: data?.IsVerifiedCandidate,
+            IsVerifiedExternalInterviewer: data?.IsVerifiedExternalInterviewer,
           });
-          this.updateFiterSkill()
+          this.jobPostFormGroup.controls.expiryDate.markAsTouched()
+          const selectedPOCIDs = this.jobPostFormGroup.controls.POCIDs.value;
+          this.pocIdPayload = selectedPOCIDs;
+          this.jobPostData.jobPostPOCDTOs = selectedPOCIDs?.map((pocID: any) => {
+            const pocData = this.companyUsers.find((user: any) => user.userID === pocID);
+            return pocData;
+          }) || [];
+          this.IsVerifiedCandidate = data?.IsVerifiedCandidate
+          this.IsVerifiedExternalInterviewer = data?.IsVerifiedExternalInterviewer
+          this.updateFiterSkill();
 
-        }
+          console.log(this.jobInterviewRounds);
+          this.cancel();
+          this.resetBotArray();
+        },
       }),
         (err: any) => {
           const errorMessage = this.userService.getErrorMassage();
-          const result = errorMessage === "undefined" ? 'occurred.' : errorMessage;
+          const result =
+            errorMessage === 'undefined' ? 'occurred.' : errorMessage;
           this.loadingService.hideLoading();
           this.toastService.add({
             summary: 'Fetch Jobs',
@@ -384,15 +611,8 @@ export class PostJobComponent implements OnInit {
             detail: `Error ${result}`,
           });
           this.loadingService.hideLoading();
-        }
-
+        };
     }
-
-    //console.log('Master Data', this.masterData);
-    //console.log('Qualifications', this.masterData.qualifications);
-    //console.log('Specializations', this.masterData.specializations);
-    //console.log('Industry Data', this.masterData.industries);
-    //console.log('Departments Data', this.masterData.departments);
 
     this.gridColumns = [
       {
@@ -430,12 +650,15 @@ export class PostJobComponent implements OnInit {
       {
         title: 'External Interviewer',
         field: 'includeExternalInterviewer',
-
+      },
+      {
+        title: 'Internal Interviewer',
+        field: 'includeInternalInterviewer',
       },
       {
         title: 'Automatic Schedule',
         field: 'isAutomatic',
-      }
+      },
     ];
 
     this.gridActions = [
@@ -443,15 +666,17 @@ export class PostJobComponent implements OnInit {
         text: 'Edit',
         action: 'EDIT',
         icon: 'pi pi-pencil',
-        classList: 'schedule-job-action-edit hb-action-icon-edit hb-edit-action action-icon',
-        tooltipMsg: 'Edit'
+        classList:
+          'schedule-job-action-edit hb-action-icon-edit hb-edit-action action-icon',
+        tooltipMsg: 'Edit',
       },
       {
         text: 'Delete',
         action: 'DELETE',
         icon: 'pi pi-trash',
-        classList: 'schedule-action-trash hb-action-icon hb-danger-action action-icon',
-        tooltipMsg: 'Delete'
+        classList:
+          'schedule-action-trash hb-action-icon hb-danger-action action-icon',
+        tooltipMsg: 'Delete',
       },
     ];
 
@@ -474,9 +699,14 @@ export class PostJobComponent implements OnInit {
       },
     ];
     this.intActions = [];
+    let data = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
+
+    data.forEach((x: any) => {
+      this.addBotInterviewRoundArray(x, false);
+    });
   }
 
-  deleteRoundData: any
+  deleteRoundData: any;
   changedEditor(ev: any) {
     // setTimeout(() => {
     //   this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
@@ -486,8 +716,8 @@ export class PostJobComponent implements OnInit {
     let event = {
       action: type,
       data,
-      index: i
-    }
+      index: i,
+    };
     if (event.action.toLowerCase() === 'edit') {
       this.interviewModelDisplay = true;
       this.editParticularData(
@@ -495,14 +725,11 @@ export class PostJobComponent implements OnInit {
         event.data,
         'InterviewDetail',
         event.index
-      )
-    }
-    else if (event.action.toLowerCase() === 'delete') {
+      );
+    } else if (event.action.toLowerCase() === 'delete') {
       this.deleteModal = true;
-      this.message = 'Do you really want to delete this interview round?'
+      this.message = 'Do you really want to delete this interview round?';
       this.deleteRoundData = event.data;
-      // this.removeInterviewDetails(event.data);
-      //console.log('Deleted Interview Rounds Data ** ', this.jobPostInterviewModel);
     }
   }
 
@@ -527,47 +754,43 @@ export class PostJobComponent implements OnInit {
     );
   }
   addExternalInterviewer() {
-    //console.log('External Interviewer var:', this.ExternalInterviewer);
     this.jobPostInterviewFormGroup.patchValue({
       includeExternalInterviewer: this.ExternalInterviewer,
     });
-    //console.log(
-    //   'External Interviewer prop:',
-    //   this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.value
-    // );
+    if (this.ExternalInterviewer) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.reset()
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required])
+    }
+    else {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.updateValueAndValidity();
+
+    }
   }
   checkAutomatic() {
-    //console.log('Interview ROund Automatic var:', this.isAutomatic);
+    this.isAutomaticOriginalState = this.isAutomatic;
     this.jobPostInterviewFormGroup.patchValue({
       isAutomatic: this.isAutomatic,
     });
-    //console.log(
-    //   'External Interviewer prop:',
-    //   this.jobPostInterviewFormGroup.controls.isAutomatic?.value
-    // );
-  }
-  addAboutCompany() {
-
   }
 
-  // Test
+  byPassSkillToggle(){
+    this.jobPostInterviewFormGroup.patchValue({
+      byPassSkillSet: this.byPassSkillSet,
+    });
+  }
+
+
   addInterviewerRelativeExp(data: any) {
-
-    // data =  {relativeIntExp: 2, index: 1}
-    //console.log("jobInterviewRounds", this.jobInterviewRounds)
-    this.jobPostInterviewerSkillsData[data.index].intRelExp = data.relativeIntExp ?? false;
-    this.jobPostInterviewModel[data.index].interviewRoundSkills.find(x => x.intRelExp == data.relativeIntExp ?? false);
-    //console.log({ data111: data, jobPostInterviewerSkillsData: this.jobPostInterviewerSkillsData });
-    // this.jobPostInterviewerSkillsData.map((val) => {
-    //   const Index = this.jobPostInterviewerSkillsData.indexOf(data.Index);
-    //   if(Index > -1) {
-    //     val.intRelExp = data;
-    //   }
-    // });
-
-    // //console.log('After Mandatory Change : ', this.jobPostInterviewerSkillsData);
+    this.jobPostInterviewerSkillsData[data.index].intRelExp =
+      data.relativeIntExp ?? false;
+    this.jobPostInterviewModel[data.index].interviewRoundSkills.find(
+      (x) => x.intRelExp == data.relativeIntExp
+    );
   }
   addInterviewerMandatory(data: any) {
+    this.resetRateData()
+  
     // this.jobPostInterviewerSkillsData[data.index].isMandatory = data.isMandatory ?? false;
     // this.jobPostInterviewModel[data.index].interviewRoundSkills.find(x => x.isMandatory == data.isMandatory ?? false);
     // this.jobPostInterviewerSkillsData.map((val) => {
@@ -578,42 +801,8 @@ export class PostJobComponent implements OnInit {
     //     val.isMandatory = false;
     //   }
     // });
-
     //console.log('After Mandatory Change : ', this.jobPostInterviewerSkillsData);
   }
-  clonedProducts: { [s: number]: IJobPostInterviewerSkills } = {};
-  // onRowEditSave(product: IJobPostInterviewerSkills): void{
-  //   this.jobPostInterviewerSkillsData.map((data) => {
-  //     data.isMandatory = event.target.isMandatory
-  //   });
-
-  //   this.jobPostInterviewerSkillsData.map((data) => {
-  //     data.intRelExp = event.target.intRelExp
-  //   });
-
-  //   //console.log('After Mandatory Change : ', this.jobPostInterviewerSkillsData);
-  //   // this.addInterviewerRelativeExp();
-  //   // this.addInterviewerMandatory();
-  // }
-
-  // onRowEditInit(product: IJobPostInterviewerSkills) {
-  //   this.clonedProducts[product.jobPostInterviewerSkillID] = { ...product };
-  // }
-
-  // onRowEditSave(product: IJobPostInterviewerSkills) {
-  //     if (product.skillID > 0) {
-  //         delete this.clonedProducts[product.jobPostInterviewerSkillID];
-  //         this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Product is updated' });
-  //     } else {
-  //         this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Invalid Price' });
-  //     }
-  // }
-
-  // onRowEditCancel(product: IJobPostInterviewerSkills, index: number) {
-  //     this.jobPostInterviewerSkillsData[index] = this.clonedProducts[product.jobPostInterviewerSkillID];
-  //     delete this.clonedProducts[product.jobPostInterviewerSkillID];
-  // }
-  //
 
   fetchBenefits(companyID: number | null = null): void {
     this.companyService.getCompanyBenefits(companyID).subscribe({
@@ -627,8 +816,7 @@ export class PostJobComponent implements OnInit {
           detail: 'Get Companybenefits failed...',
           life: 3000,
         });
-        //console.log(err);
-      }
+      },
     });
   }
 
@@ -636,7 +824,8 @@ export class PostJobComponent implements OnInit {
     this.companyService.getCompanyUsersByID(companyID).subscribe({
       next: (res) => {
         this.companyUsers = res.data;
-        //console.log('Company Users ', this.companyUsers);
+        this.reorderedCompanyUsers = res.data;
+
       },
       error: (err) => {
         this.toastService.add({
@@ -645,18 +834,19 @@ export class PostJobComponent implements OnInit {
           detail: 'Get CompanyUsers failed...',
           life: 3000,
         });
-        //console.log(err);
-      }
+      },
     });
   }
 
   fetchCompany(companyID: number | null = null): void {
-    this.companyService.getcompany(this.loginData.companyID).subscribe({
+    this.companyService.getcompany(this.loginData?.companyID).subscribe({
       next: (response) => {
         if (response.success) {
-          this.currentCompany = response.data
-          // this.aboutCompanyy = response.data.aboutCompany;
-          this.aboutCompanyy = this.currentCompany.aboutCompany == '' ? this.currentCompany.companyWebsiteUrl : this.currentCompany.aboutCompany;
+          this.currentCompany = response.data;
+          this.aboutCompanyy =
+            this.currentCompany.aboutCompany == ''
+              ? this.currentCompany.companyWebsiteUrl
+              : this.currentCompany.aboutCompany;
           this.jobPostFormGroup.patchValue({
             aboutCompany: this.aboutCompanyy,
           });
@@ -664,18 +854,17 @@ export class PostJobComponent implements OnInit {
           this.jobPostFormGroup.patchValue({
             companyCode: this.companyyCode,
           });
-          //console.log('Current company', this.currentCompany);
-          //console.log('About Copmany && form About Company', this.aboutCompanyy, this.jobPostFormGroup.controls.aboutCompany.value);
         }
-      }, error: (error) => {
+      },
+      error: (error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           summary: 'Error - View Profile',
           severity: 'error',
-          detail: this.userService.getErrorMassage()
+          detail: this.userService.getErrorMassage(),
         });
-      }
-    })
+      },
+    });
   }
   handleKeyDown(flag: boolean) {
     this.locationDisplay = true;
@@ -684,14 +873,15 @@ export class PostJobComponent implements OnInit {
   addInterviewDetailsModel() {
     this.isEditing = false;
     this.interviewModelDisplay = true;
+    this.isAutomatic = true;
+    this.jobPostInterviewFormGroup.patchValue({
+      isAutomatic: this.isAutomatic,
+    });
+    this.byPassSkillSet = false;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
-    // this.ExternalInterviewer = false;
-    // this.jobPostInterviewFormGroup.reset();
-    // this.jobPostInterviewerSkillsData.forEach((product: any) => {
-    //   product.intRelExp = 0
-    //   product.relativeIntExp = 0
-    // })
+    this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
     this.setDefaultRadio();
   }
 
@@ -701,80 +891,330 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('attitude')?.setValue(4);
     this.jobPostInterviewFormGroup.get('appearance')?.setValue(4);
     this.jobPostInterviewFormGroup.get('presentation')?.setValue(4);
+    this.resetBotArray();
   }
 
-  // changedEditor(e: any) {
-  //   setTimeout(() => {
-  //     this.jobPostFormGroup.patchValue({ jobDescription: this.quillValue });
-  //   }, 0);
-  // }
+  resetBotArray() {
+    this.botInterview = {
+      beginnerWeightage: 1,
+      intermediateWeightage: 2,
+      expertWeightage: 3,
+      beginnerTimeDuration: 10,
+      intermediateTimeDuration: 20,
+      expertTimeDuration: 30,
+    };
 
+    this.botInterviewRoundFromArray.controls.forEach(
+      (control: any, index: number) => {
+        this.removeBotInterviewRoundArrayData(index);
+      }
+    );
 
+    while (this.botInterviewRoundFromArray.length > 0) {
+      this.botInterviewRoundFromArray.removeAt(0);
+    }
+
+    console.log(this.botInterviewRoundFromArray.value);
+    console.log("extra skill", this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving'))
+
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
+
+    defaultSkills.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false);
+    });
+
+    this.desSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false);
+    });
+
+    this.reqSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, true);
+    });
+  }
 
   get interviewRoundFromArray() {
-    // const formArray = this.jobPostInterviewFormGroup.get('interviewRoundSkills') as FormArray;
-    // // Sort the FormArray based on a property, e.g., skillName
-    // formArray.controls.sort((a:any, b:any) => {
-    //   const isMandatoryA = a.get('isMandatory').value;
-    //   const isMandatoryB = b.get('isMandatory').value;
-    //   // Sort by isMandatory (true first, then false)
-    //   if (isMandatoryA && !isMandatoryB) {
-    //     return -1;
-    //   }
-    //   if (!isMandatoryA && isMandatoryB) {
-    //     return 1;
-    //   }
-    //   return 0;
-    // });
-    // return formArray;
-    return this.jobPostInterviewFormGroup.get('interviewRoundSkills') as FormArray
-
+    return this.jobPostInterviewFormGroup.get(
+      'interviewRoundSkills'
+    ) as FormArray;
   }
 
   createinterviewRoundFromArray(data?: any, isRequired?: any) {
-
     return new FormGroup({
-      jobPostInterviewRoundSkillDetailsID: new FormControl(data.jobPostInterviewRoundSkillDetailsID ?? 0),
+      jobPostInterviewRoundSkillDetailsID: new FormControl(
+        data.jobPostInterviewRoundSkillDetailsID ?? 0
+      ),
       jobPostInterviewerSkillID: new FormControl(null),
       jobPostInterviewDetailID: new FormControl(null),
       skillID: new FormControl(data.skillID ?? null),
-      // isRequired: new FormControl(false),
       skillName: new FormControl(data.skillName ?? null),
-      candRelExperience: new FormControl(data.experience ?? null),
+      candRelExperience: new FormControl(data.experience ?? 0),
       intRelExp: new FormControl(null),
       isMandatory: new FormControl(isRequired == 'required' ? true : false),
-    })
+    });
+  }
+
+  saveBotRounds() {
+    // console.log(this.botInterview);
+    // console.log(this.botInterviewRoundFromArray.value);
+
+    this.botInterviewRoundFromArray.controls.forEach(
+      (control, index: number) => {
+        if (control instanceof FormGroup) {
+          control
+            .get('beginnerTimeDuration')
+            ?.setValue(this.botInterview?.beginnerTimeDuration);
+          control
+            .get('beginnerWeightage')
+            ?.setValue(this.botInterview?.beginnerWeightage);
+          control
+            .get('expertTimeDuration')
+            ?.setValue(this.botInterview?.expertTimeDuration);
+          control
+            .get('expertWeightage')
+            ?.setValue(this.botInterview?.expertWeightage);
+          control
+            .get('intermediateTimeDuration')
+            ?.setValue(this.botInterview?.intermediateTimeDuration);
+          control
+            .get('intermediateWeightage')
+            ?.setValue(this.botInterview?.intermediateWeightage);
+        }
+      }
+    );
+    console.log(this.botInterviewRoundFromArray.value);
+  }
+
+  get botInterviewRoundFromArray() {
+    return this.jobPostInterviewFormGroup.get(
+      'jobPostBotInterviewRoundSkillDetails'
+    ) as FormArray;
   }
 
   addInterviewRoundArray(data: any, isRequired: any) {
-    this.interviewRoundFromArray.push(this.createinterviewRoundFromArray(data, isRequired))
+    this.interviewRoundFromArray.push(
+      this.createinterviewRoundFromArray(data, isRequired)
+    );
   }
 
   removInterviewRoundArrayData(index: any) {
-    this.interviewRoundFromArray.removeAt(index)
+    this.interviewRoundFromArray.removeAt(index);
   }
 
+  createBotInterviewRoundFromArray(data?: any, isRequired?: any) {
+    const formGroup = new FormGroup({
+      jobPostInterviewRoundSkillDetailsID: new FormControl(
+        data.jobPostInterviewRoundSkillDetailsID ?? 0
+      ),
+      jobPostInterviewerSkillID: new FormControl(null),
+      jobPostInterviewDetailID: new FormControl(null),
+      skillID: new FormControl(data.skillID ?? null),
+      skillName: new FormControl(data.skillName ?? null),
+      beginner: new FormControl(null),
+      intermediate: new FormControl(null),
+      expert: new FormControl(null),
+      beginnerWeightage: new FormControl(null),
+      intermediateWeightage: new FormControl(null),
+      expertWeightage: new FormControl(null),
+      beginnerTimeDuration: new FormControl(null),
+      intermediateTimeDuration: new FormControl(null),
+      expertTimeDuration: new FormControl(null),
+      passPercentage: new FormControl(null),
+      isRequired: new FormControl(isRequired ? isRequired : false),
+      candRelExperience: new FormControl(data.experience ? data.experience : null),
+      checked: new FormControl(data?.checked ? data.checked : true),
+    });
+
+    formGroup.get('checked')?.valueChanges.subscribe((isChecked) => {
+      if (!isChecked) {
+        formGroup.get('beginner')?.disable();
+        formGroup.get('intermediate')?.disable();
+        formGroup.get('expert')?.disable();
+        formGroup.get('passPercentage')?.disable();
+      } else {
+        formGroup.get('beginner')?.enable();
+        formGroup.get('intermediate')?.enable();
+        formGroup.get('expert')?.enable();
+        formGroup.get('passPercentage')?.enable();
+      }
+    });
+
+    // Initialize `beginner` and `expert` fields based on the initial `checked` value
+    if (!formGroup.get('checked')?.value) {
+      formGroup.get('beginner')?.disable();
+      formGroup.get('intermediate')?.disable();
+      formGroup.get('expert')?.disable();
+      formGroup.get('passPercentage')?.disable();
+    }
+
+    return formGroup;
+  }
+
+  addBotInterviewRoundArray(data: any, isRequired: any) {
+    this.botInterviewRoundFromArray.push(
+      this.createBotInterviewRoundFromArray(data, isRequired)
+    );
+    // this.sortBotInterviewRoundArray();
+  }
+
+  sortBotInterviewRoundArray() {
+    // Cast controls to FormGroup
+    console.log(
+      JSON.parse(JSON.stringify(this.botInterviewRoundFromArray.value))
+    );
+
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
+    const psID = defaultSkills.find((x: any) => x.skillName == 'Problem Solving').skillID;
+
+    const sortedArray = this.botInterviewRoundFromArray.controls
+      .map((control) => control as FormGroup) // Cast to FormGroup
+      .sort((a: FormGroup, b: FormGroup) => {
+        const isRequired_A = a.get('isRequired')?.value;
+        const isRequired_B = b.get('isRequired')?.value;
+
+        const skillID_A = a.get('skillID')?.value;
+        const skillID_B = b.get('skillID')?.value;
+
+        // Sort by `isRequired` first
+        if (isRequired_A && !isRequired_B) return -1;
+        if (!isRequired_A && isRequired_B) return 1;
+
+        // Then, sort skill IDs 16 and 17 to the end
+        if (skillID_A === psID) return 1;
+        if (skillID_B === psID) return -1;
+
+        return 0; // Maintain original order if neither of the conditions apply
+      });
+
+    // Clear and re-populate the FormArray with sorted values
+    this.botInterviewRoundFromArray.clear();
+    setTimeout(() => {
+      sortedArray.forEach((control) =>
+        this.botInterviewRoundFromArray.push(control)
+      );
+    }, 0);
+  }
+
+
+  removeBotInterviewRoundArrayData(index: any) {
+    this.botInterviewRoundFromArray.removeAt(index);
+  }
 
   addInterviewDetails(isFromAddMore = false) {
     const rawValue = this.jobPostInterviewFormGroup.getRawValue();
 
-    const data: any = {
-      jobPostInterviewDetailID: 0, // Example value, replace with actual value
+    const data = <any>{
+      // jobPostInterviewDetailID: 0, // Example value, replace with actual value
       jobPostID: 0, // Example value, replace with actual value
-      ...rawValue
+      ...rawValue,
     };
-    data['interviewRoundSkills'] = this.interviewRoundFromArray.value,
 
-      data.Mandatory = data.interviewRoundSkills.map((val: any) => val.isMandatory)
+    if (
+      Number(this.jobPostInterviewFormGroup.get('interviewType')?.value) == 1
+    ) {
+      let totalPassmark = 0;
+      let totalQuestion = 0;
+      let beginerMarks = 0;
+      let expertmarks = 0;
+      let intermediateMarks = 0;
+      let totalPassMarksCalc = 0;
 
-    data.interviewerRelevantExperience = data.interviewRoundSkills.map((val: any) => val.intRelExp + (val.intRelExp == 1 ? ' yr' : ' yrs'));
-    data.includeExternalInterviewer = this.ExternalInterviewer
+      let botAdditionalDetails = { ...this.botInterview };
+      this.botInterviewRoundFromArray.controls.forEach(
+        (control: any, index: number) => {
+          if (control instanceof FormGroup) {
+            control
+              .get('beginnerTimeDuration')
+              ?.setValue(botAdditionalDetails?.beginnerTimeDuration);
+            control
+              .get('beginnerWeightage')
+              ?.setValue(botAdditionalDetails?.beginnerWeightage);
+            control
+              .get('expertTimeDuration')
+              ?.setValue(botAdditionalDetails?.expertTimeDuration);
+            control
+              .get('expertWeightage')
+              ?.setValue(botAdditionalDetails?.expertWeightage);
+            control
+              .get('intermediateTimeDuration')
+              ?.setValue(botAdditionalDetails?.intermediateTimeDuration);
+            control
+              .get('intermediateWeightage')
+              ?.setValue(botAdditionalDetails?.intermediateWeightage);
+            totalPassmark =
+              totalPassmark + control.get('passPercentage')?.value;
+            totalQuestion =
+              totalQuestion +
+              control.get('beginner')?.value +
+              control.get('expert')?.value +
+              control.get('intermediate')?.value;
 
-    data.skills = data.interviewRoundSkills.map((val: any) => val.skillID)
+            totalPassMarksCalc = totalPassMarksCalc + (control.get('beginner')?.value + control.get('expert')?.value + control.get('intermediate')?.value) * (control.get('passPercentage')?.value / 100)
+
+            beginerMarks =
+              beginerMarks +
+              Number(control.get('beginner')?.value) *
+              Number(botAdditionalDetails?.beginnerWeightage);
+            expertmarks =
+              expertmarks +
+              Number(control.get('expert')?.value) *
+              Number(botAdditionalDetails?.expertWeightage);
+            intermediateMarks =
+              intermediateMarks +
+              Number(control.get('intermediate')?.value) *
+              Number(botAdditionalDetails?.intermediateWeightage);
+          }
+        }
+      );
+      let botData: any = JSON.parse(
+        JSON.stringify(this.botInterviewRoundFromArray.value)
+      );
+      data['jobPostBotInterviewRoundSkillDetails'] = botData;
+      data['interviewRoundSkills'] = [];
+      data.botInterviewTotalQuestion = totalQuestion;
+      data.botInterviewQualifyingMarks = totalPassMarksCalc;
+      data.botInterviewTotalMarks =
+        beginerMarks + expertmarks + intermediateMarks;
+      console.log(beginerMarks);
+      console.log(expertmarks);
+      console.log(intermediateMarks);
+      console.log(data);
+      console.log("totalPassMarksCalc", totalPassMarksCalc)
+
+      data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
+        (val: any) => val.skillID
+      );
+      data.interviewerRelevantExperience =
+        data.jobPostBotInterviewRoundSkillDetails.map(
+          (val: any) =>
+            val.candRelExperience
+        );
+      data.Mandatory = data.jobPostBotInterviewRoundSkillDetails.map(
+        (val: any) => (val.isRequired == 'isRequired' ? true : val.isRequired)
+      );
+      data.byPassSkillSet = this.byPassSkillSet
+    } else {
+      let interviewData = JSON.parse(
+        JSON.stringify(this.interviewRoundFromArray.value)
+      );
+      data['jobPostBotInterviewRoundSkillDetails'] = [];
+      data['interviewRoundSkills'] = interviewData;
+      data.skills = data.interviewRoundSkills.map((val: any) => val.skillID);
+      data.interviewerRelevantExperience = data.interviewRoundSkills.map(
+        (val: any) => val.intRelExp
+      );
+      data.Mandatory = data.interviewRoundSkills.map(
+        (val: any) => val.isMandatory
+      );
+      
+    }
+    data.internalInterviewerIds= this.jobPostInterviewFormGroup.controls.internalInterviewerIds?this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value:[]
+    data.includeExternalInterviewer = this.ExternalInterviewer;
+    data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
+
     if (!this.isEditing) {
       let count = this.countRound + 1;
       data.round = count;
-      this.jobInterviewRounds.push(data)
+      this.jobInterviewRounds.push(data);
       this.countRound = this.jobInterviewRounds.length;
       this.interviewRoundsLength = this.jobInterviewRounds.length;
       this.toastService.add({
@@ -791,109 +1231,37 @@ export class PostJobComponent implements OnInit {
       });
     }
 
-
-    //   //console.log('addInterviewDetails Raw Value: ', rawValue);
-    // // const data =
-    // //   this.jobPostInterviewFormGroup.getRawValue() as IJobPostInterviewDetails;
-    // if (!this.isEditing) {
-    //   const count = this.countRound + 1;
-    //   this.jobPostInterviewFormGroup.get('round')?.setValue(count);
-    //   this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.setValue(
-    //     this.ExternalInterviewer
-    //   );
-
-    //   let temp = { ...data, round: count }
-
-    //   this.jobPostInterviewModel.push(JSON.parse(JSON.stringify(temp)));
-
-    //   // this.bindMasterDataToMap(
-    //   //   this.masterData.interviewTypes,
-    //   //   'interviewTypes',
-    //   //   'interviewTypeID',
-    //   //   'interviewTypeName'
-    //   // );
-    //   // this.bindMasterDataToMap(
-    //   //   this.masterData.interviewerDesignations,
-    //   //   'interviewerDesignations',
-    //   //   'interviewerDesignationID',
-    //   //   'interviewerDesignationName'
-    //   // );
-
-    //   //console.log('master map data : ', this.masterMapData)
-    //   this.intData = this.jobPostInterviewModel.map((prop) => {
-    //     return {
-    //       ...prop,
-    //       interviewType: this.masterMapData.interviewTypes[prop.interviewType],
-    //       // interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole],
-    //       skills: this.interviewRoundFromArray.value.map((x:any) => x.skillName),
-    //       interviewerRelevantExperience: this.interviewRoundFromArray.value.map((x:any) => x.intRelExp),
-    //       Mandatory: this.interviewRoundFromArray.value.map((x:any) => x.isMandatory ?? false),
-
-    //       // externalInterviewer: this.jobPostInterviewerSkillsData, || this.intData
-    //       // automaticSchedule: this.jobPostInterviewerSkillsData || this.intData
-    //     }
-    //   })
-    //   this.jobInterviewRounds = this.intData;
-    //   //console.log('Job Post Interview Details Header : ', this.jobInterviewRounds)
-    //   this.countRound = this.jobPostInterviewModel.length;
-    //   this.interviewRoundsLength = this.jobPostInterviewModel.length;
-    //   //console.log('Added Interview Details : ', this.jobPostInterviewModel);
-    //   // this.jobPostInterviewFormGroup.reset();
-    //   if (isFromAddMore) {
-    //     this.toastService.add({
-    //       summary: 'jobPostInterviewDetails',
-    //       severity: 'success',
-    //       detail: 'jobPostInterviewDetails has been added successfully.',
-    //     });
-    //   } else {
-    //     this.toastService.add({
-    //       summary: 'jobPostInterviewDetails',
-    //       severity: 'success',
-    //       detail: 'jobPostInterviewDetails has been added successfully.',
-    //     });
-    //   }
-    // } else {
-    //   this.jobPostInterviewModel[this.selectedDataIndexWhileEditing] = data;
-    //   //console.log('Edited Interview Rounds Data ** ', this.jobPostInterviewModel);
-    //   this.intData = this.jobPostInterviewModel.map((prop) => {
-    //     return {
-    //       ...prop,
-    //       interviewType: this.masterMapData.interviewTypes[prop.interviewType],
-    //       // interviewingRole: this.masterMapData.interviewerDesignations[prop.interviewingRole]
-    //     }
-    //   });
-    //   this.jobInterviewRounds = this.intData;
-    //   this.toastService.add({
-    //     summary: 'jobPostInterviewDetails',
-    //     severity: 'success',
-    //     detail: 'jobPostInterviewDetails has been edited successfully.',
-    //   });
-    // }
-    // // this.jobPostInterviewFormGroup.reset();
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
+    this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+    this.jobPostInterviewFormGroup.get('interviewType')?.reset();
+
     this.ExternalInterviewer = false;
-    this.isAutomatic = false;
+    this.isAutomatic = true;
+    this.isAutomaticOriginalState = this.isAutomatic;
     this.setDefaultRadio();
     this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
-      this.interviewRoundFromArray.controls[index].get('intRelExp')?.setValue(null);
+      this.interviewRoundFromArray.controls[index]
+        .get('intRelExp')
+        ?.setValue(null);
       // this.interviewRoundFromArray.controls[index].get('isMandatory')?.setValue(false);
-      this.interviewRoundFromArray.controls[index].get('isRequired')?.setValue(false);
-    })
+      this.interviewRoundFromArray.controls[index]
+        .get('isRequired')
+        ?.setValue(false);
+    });
     if (!isFromAddMore) {
       this.interviewModelDisplay = false;
     }
-
-    //console.log(this.jobInterviewRounds)
+    console.log(this.jobInterviewRounds);
   }
 
   removeInterviewDetails(data: any): void {
     const index = this.jobInterviewRounds.indexOf(data);
     if (index > -1) {
       this.jobInterviewRounds.splice(index, 1);
-      this.jobPostInterviewModel.splice(index, 1);
+      // this.jobPostInterviewModel.splice(index, 1);
       this.countRound = this.jobPostInterviewModel.length;
       this.jobInterviewRounds.forEach((element, i) => {
         element.round = i + 1;
@@ -904,9 +1272,9 @@ export class PostJobComponent implements OnInit {
       //console.log('Deleted jobInterviewRounds ##', this.jobInterviewRounds, 'JobPostModel ', this.jobPostInterviewModel)
     }
     this.toastService.add({
-      summary: 'JobPost Interview details',
+      summary: 'Job Interview details',
       severity: 'success',
-      detail: 'JobPost Interview details has been removed successfully.',
+      detail: 'Job Interview details has been removed successfully.',
     });
   }
 
@@ -916,56 +1284,218 @@ export class PostJobComponent implements OnInit {
     selectedDataKey: string,
     index: number
   ): void {
-    this.isEditing = true;
-    this.selectedDataIndexWhileEditing = index;
-    selectedData = {
-      intMedia: this.jobInterviewRounds[this.selectedDataIndexWhileEditing],
-      skillMedia: this.jobInterviewRounds[this.selectedDataIndexWhileEditing]
-    };
-    //console.log('Selected Data $$ ', selectedData);
+    console.log('Selected Data $$ ', selectedData);
 
-    this.populateFormForEdit(selectedFormGroup, selectedData);
     switch (selectedDataKey) {
       case 'InterviewDetail':
+        this.isEditing = true;
+        this.selectedDataIndexWhileEditing = index;
+        selectedData = {
+          intMedia: this.jobInterviewRounds[this.selectedDataIndexWhileEditing],
+          skillMedia:
+            this.jobInterviewRounds[this.selectedDataIndexWhileEditing],
+        };
+
         this.interviewModelDisplay = true;
+        console.log(this.selectedDataIndexWhileEditing);
+        if (
+          selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails.length >
+          0
+        ) {
+          this.botInterview = {
+            beginnerWeightage:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .beginnerWeightage,
+            intermediateWeightage:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .intermediateWeightage,
+            expertWeightage:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .expertWeightage,
+            beginnerTimeDuration:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .beginnerTimeDuration,
+            intermediateTimeDuration:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .intermediateTimeDuration,
+            expertTimeDuration:
+              selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
+                .expertTimeDuration,
+          };
+          this.byPassSkillSet = selectedData.skillMedia.byPassSkillSet
+        }
+
+        if (
+          selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails.length >
+          0
+        ) {
+          this.botInterviewRoundFromArray.clear();
+
+          // console.log(this.desiredListSKills);
+          // console.log(this.requiredListSkills);
+          // console.log(selectedData);
+          // return;
+
+          this.reqSkillSelectionList.forEach((reqSkil: any) => {
+            let ind =
+              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.findIndex(
+                (tempReqSkill: any) => tempReqSkill.skillID == reqSkil.skillID
+              );
+            if (ind == -1) {
+              let fo = <any>{};
+              fo.beginner = null;
+              fo.beginnerTimeDuration = null;
+              fo.beginnerWeightage = null;
+              fo.expert = null;
+              fo.experience = reqSkil.experience;
+              fo.expertTimeDuration = null;
+              fo.expertWeightage = null;
+              fo.intermediate = null;
+              fo.intermediateTimeDuration = null;
+              fo.intermediateWeightage = null;
+              fo.jobPostBotInterviewRoundSkillDetailsID = null;
+              fo.jobPostInterviewDetailID = null;
+              fo.passPercentage = null;
+              fo.isRequired = true;
+              fo.skillID = reqSkil.skillID;
+              fo.skillName = reqSkil.skillName;
+              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.push(
+                fo
+              );
+              selectedData.skillMedia.interviewerRelevantExperience.push(
+                `${reqSkil.experience}`
+              );
+              selectedData.skillMedia.Mandatory.push(true);
+              selectedData.skillMedia.skills.push(reqSkil.skillID);
+            }
+          });
+
+          this.desSkillSelectionList.forEach((desired: any) => {
+            let ind =
+              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.findIndex(
+                (temDesired: any) => temDesired.skillID == desired.skillID
+              );
+            if (ind == -1) {
+              let fo = <any>{};
+              fo.beginner = null;
+              fo.beginnerTimeDuration = null;
+              fo.beginnerWeightage = null;
+              fo.expert = null;
+              fo.experience = desired.experience;
+              fo.expertTimeDuration = null;
+              fo.expertWeightage = null;
+              fo.intermediate = null;
+              fo.intermediateTimeDuration = null;
+              fo.intermediateWeightage = null;
+              fo.jobPostBotInterviewRoundSkillDetailsID = null;
+              fo.jobPostInterviewDetailID = null;
+              fo.passPercentage = null;
+              fo.isRequired = false;
+              fo.skillID = desired.skillID;
+              fo.skillName = desired.skillName;
+              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.push(
+                fo
+              );
+              selectedData.skillMedia.interviewerRelevantExperience.push(
+                `${desired.experience}`
+              );
+              selectedData.skillMedia.Mandatory.push(false);
+              selectedData.skillMedia.skills.push(desired.skillID);
+            }
+          });
+          console.log(selectedData);
+
+          selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.forEach(
+            (x: any) => {
+              this.addBotInterviewRoundArray(x, x.isRequired);
+            }
+          );
+        }
+
         // this.editCount = this.jobPostInterviewModel[index].round;
         // this.editCount = this.jobPostInterviewModel[index].round;
         // this.jobPostInterviewModel.forEach((element, i) => {
         //   element.round = i + 1;
         // });
+        this.populateFormForEdit(selectedFormGroup, selectedData);
+        this.sortBotInterviewRoundArray();
+        break;
+
+      case 'Location':
+        this.locationDisplay = true;
+
+        this.isEditing = true;
+        this.idEditLoadedFirst = true;
+        this.selectedDataIndexWhileEditing = index;
+        this.populateFormForEdit(selectedFormGroup, selectedData);
+
+        //console.log(selectedData);
+
+        this.states = this.masterData?.states?.filter((dat: any) => {
+          return dat?.countryID == selectedData?.countryID;
+        });
+
+        this.cities = this.masterData?.cities?.filter((dat: any) => {
+          return dat?.stateID == selectedData?.stateID;
+        });
+
         break;
     }
   }
 
+  updateLocation(data: any, index: any) {
+    console.log(data);
+    console.log(index);
+
+    this.locationDisplay = true;
+  }
+
   populateFormForEdit(selectedFormGroup: FormGroup, selectedData: any) {
+    if (selectedFormGroup == this.locationFormGroup) {
+      this.isEditing = true;
+      selectedFormGroup.patchValue(selectedData);
+      return;
+    }
+
     const { intMedia, skillMedia } = selectedData;
     selectedFormGroup.patchValue(intMedia);
-    this.ExternalInterviewer = intMedia.includeExternalInterviewer
-    this.isAutomatic = intMedia.isAutomatic
+    this.ExternalInterviewer = intMedia?.includeExternalInterviewer;
+    this.IsVerifiedExternalInterviewer = intMedia?.IsVerifiedExternalInterviewer;
+    this.isAutomatic = intMedia?.isAutomatic;
+    this.isAutomaticOriginalState = this.isAutomatic;
     if (skillMedia) {
-      selectedFormGroup.patchValue(skillMedia)
+      console.log({ selectedData });
+      console.log(this.selectedDataIndexWhileEditing);
+      console.log(selectedFormGroup);
+      selectedFormGroup.patchValue(skillMedia);
     }
   }
 
-  setStates(index: number): void {
-    const countryId = Number(this.locations[index].country.value);
-    this.locations[index].stateOptions =
-      !countryId || countryId === 0
-        ? []
-        : this.masterData?.states
-          ?.filter((s) => s.countryID === countryId)
-          .sort((a, b) => a.stateName.localeCompare(b.stateName));
-    this.locations[index].cityOptions = [];
+  setStates(countryId: number | null): void {
+    // //console.log(this.masterData?.countries,"pkpkpkpkpk");
+    // this.masterData?.countries?.filter(c => //console.log(c.countryName))?.sort() ?? [];
+    this.states = this.masterData?.states
+      ?.filter((s) => s.countryID === countryId)
+      .sort((a, b) => a.stateName.localeCompare(b.stateName));
+    if (this.states?.length)
+      this.setCities(this.currentCompany?.stateID ?? this.states[0].stateID);
+
+    this.locationFormGroup.get('zipCode')?.setValue(null);
+    // this.locationFormGroup.get('streetAddress')?.setValue(null);
+    this.locationFormGroup.get('cityID')?.setValue(null);
+    // this.companyProfileForm.controls.additionalDetails.
   }
 
-  setCities(index: number): void {
-    const stateId = Number(this.locations[index].state.value);
-    this.locations[index].cityOptions =
-      !stateId || stateId === 0
-        ? []
-        : this.masterData?.cities
-          ?.filter((s) => s.stateID === stateId)
-          ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  onCountryChange(){
+    this.cities = []
+    this.locationFormGroup.controls.zipCode.setValue('')
+    this.locationFormGroup.controls.cityID.setValue(null)
+  }
+
+  setCities(stateId: number): void {
+    this.cities = this.masterData?.cities
+      ?.filter((s) => s.stateID === stateId)
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
 
   public requiredErrorCondition(particularFormGroup: FormGroup, field: string) {
@@ -1002,8 +1532,8 @@ export class PostJobComponent implements OnInit {
     this.joiningPeriods = this.jobPostService.getJoiningPeriodMasterData();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
     this.skillOptions = this.masterData?.skills;
-    this.filteredSkillsRequired = JSON.parse(JSON.stringify(this.skillOptions))
-    this.filteredSkillsDesired = JSON.parse(JSON.stringify(this.skillOptions))
+    this.filteredSkillsRequired = JSON.parse(JSON.stringify(this.skillOptions));
+    this.filteredSkillsDesired = JSON.parse(JSON.stringify(this.skillOptions));
     // this.skillOptions = this.jobPostService.getSkillOptionsMasterData();
     this.interviewTypes = this.jobPostService.getInterviewTypesMasterData();
     this.interviewingTypes =
@@ -1013,13 +1543,125 @@ export class PostJobComponent implements OnInit {
     this.categories = this.jobPostService.getCatagoriesMasterData();
   }
 
-  addLocation(): void {
-    this.filter = true;
-    const newLocation: IJobPostLocationControls =
-      this.jobPostService.getLocationControls(this.masterData.countries);
-    this.locations.push(newLocation);
-    //console.log('New Locationssss', this.locations)
+  checkExistingData(data: any) {
+    for (const e of this.companyLocations) {
+      if (
+        e.countryID == data.countryID &&
+        e.stateID == data.stateID &&
+        e.cityID == data.cityID &&
+        e.streetAddress == data.streetAddress &&
+        e.zipCode == data.zipCode
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
+
+  ngAfterViewInit() {
+    this.locationFormGroup.reset();
+  }
+
+  public async addLocation(isFromAddMore = false) {
+    if (this.isLocationValid()) return;
+    let result: any = true;
+    const data = {
+      ...this.locationFormGroup.getRawValue(),
+      ...{
+        companyLocationID: 0,
+        companyID: 0,
+        isPrimary: !!this.companyLocations.length ? false : true,
+      },
+    };
+
+    const index = this.companyLocations.findIndex(
+      (e) =>
+        e.countryID == data.countryID &&
+        e.stateID == data.stateID &&
+        e.cityID == data.cityID &&
+        e.streetAddress == data.streetAddress &&
+        e.zipCode == data.zipCode &&
+        e.companyLocationID == data.companyLocationID &&
+        e.companyID == data.companyID
+    );
+
+    if (this.checkExistingData(data)) {
+      if (this.isEditing) {
+        if (
+          !(
+            this.companyLocations[index]?.countryID ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.countryID &&
+            this.companyLocations[index]?.stateID ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.stateID &&
+            this.companyLocations[index]?.cityID ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.cityID &&
+            this.companyLocations[index]?.streetAddress ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.streetAddress &&
+            this.companyLocations[index]?.zipCode ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.zipCode &&
+            this.companyLocations[index]?.companyLocationID ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.companyLocationID &&
+            this.companyLocations[index]?.companyID ==
+            this.companyLocations[this.selectedDataIndexWhileEditing]
+              ?.companyID
+          )
+        ) {
+          this.toastService.add({
+            summary: 'Location',
+            severity: 'error',
+            detail: 'Location already exists.',
+          });
+          this.locationFormGroup.reset();
+          this.locationSuggestionList = [];
+          this.showSuggestionDropdown = false;
+          this.currentSelectedLocation = null;
+          return;
+        }
+      } else {
+        this.toastService.add({
+          summary: 'Location',
+          severity: 'error',
+          detail: 'Location already exists.',
+        });
+        this.locationSuggestionList = [];
+        this.showSuggestionDropdown = false;
+        this.currentSelectedLocation = null;
+        this.locationFormGroup.reset();
+        return;
+      }
+    }
+
+    this.validLocation = 'true';
+
+    if (!this.isEditing) {
+      this.companyLocations.push(data);
+      this.toastService.add({
+        summary: 'Location',
+        severity: 'success',
+        detail: 'Location has been added successfully.',
+      });
+    } else {
+      this.companyLocations[this.selectedDataIndexWhileEditing] = data;
+      this.toastService.add({
+        summary: 'Location',
+        severity: 'success',
+        detail: 'Location has been edited successfully.',
+      });
+    }
+    this.locationFormGroup.reset();
+
+    this.locationSuggestionList = [];
+    this.showSuggestionDropdown = false;
+    this.currentSelectedLocation = null;
+    this.locationFormGroup.patchValue({ countryID: this.countryId });
+  }
+  countryId: number = 0;
 
   addQualification(): void {
     this.qualifications.push(
@@ -1030,31 +1672,30 @@ export class PostJobComponent implements OnInit {
   }
 
   setSpecializations(index: number): void {
-    //console.log(
-    //   'Selected Qualification ID:',
-    //   this.qualifications[index].qualification.value
-    // );
     this.qualifications[index].specializationOptions =
       this.masterData.specializations.filter(
         (f) =>
-          f.specializationID ===
+          f.qualificationID ===
           Number(this.qualifications[index].qualification.value)
       );
-    //console.log(
-    //   'Specialization Options:',
-    //   this.qualifications[index].specializationOptions
-    // );
   }
 
   ckeckSpecializations(index: any, control: FormControl, event: any) {
     let temp = this.qualifications.map((e: any) => {
-      return e.qualification.value
-    })
+      return {
+        qID: e.qualification.value,
+        sID: e.specialization.value
+      }
+    });
     let eventValue = event.value;
-    let count = temp.filter((value) => value === eventValue).length;
+    const result = temp.some((item, index) =>
+      temp.some((otherItem, otherIndex) =>
+        index !== otherIndex && item.qID === otherItem.qID && item.sID === otherItem.sID && item.sID === eventValue
+      )
+    );
 
-    if (count > 1) {
-      control.setValue(null)
+    if (result) {
+      control.setValue(null);
       this.toastService.add({
         summary: 'Add specialization ',
         severity: 'error',
@@ -1064,19 +1705,34 @@ export class PostJobComponent implements OnInit {
   }
 
   addSkill(skillType: string): void {
-    var skillID: number | null = 0;
-    var experience = 0;
+    let skillID: number | null = 0;
+    let experience = 0;
 
     const isRequiredSkillType = skillType === 'required';
 
     if (isRequiredSkillType) {
       skillID = this.jobPostFormGroup.controls.requiredSkills.value;
       experience = Number(
-        this.jobPostFormGroup.controls.requiredExperience.value
+        (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) 
       );
     } else {
       skillID = this.jobPostFormGroup.controls.desiredSkills.value;
-      experience = Number(this.jobPostFormGroup.controls.desiredExperience.value);
+      experience = Number(
+        (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
+      );
+    }
+    if(this.jobPostFormGroup.controls.requiredExperience.value == null 
+      || this.jobPostFormGroup.controls.requiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
+        return;
+      } 
+
+    if(this.jobPostFormGroup.controls.desiredExperience.value == null 
+      || this.jobPostFormGroup.controls.desiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
+        return;
     }
 
     if (skillID === null || Number.isNaN(experience)) return;
@@ -1086,10 +1742,9 @@ export class PostJobComponent implements OnInit {
       : this.desSkillSelectionList.find((f) => f.skillID === skillID);
 
     if (existingData) {
-
       //console.log('data exists update', existingData)
 
-      existingData.experience = Number(experience) ?? 0;
+      existingData.experience = Number(experience) || 0;
     } else {
       const newSkill = {
         skillID,
@@ -1115,7 +1770,9 @@ export class PostJobComponent implements OnInit {
         //console.log(this.reqSkillSelectionList)
         //
         this.jobPostInterviewerSkillsData.push(newIntSkill);
-        this.jobPostInterviewModel.map(x => x.interviewRoundSkills.push(newIntSkill));
+        this.jobPostInterviewModel.map((x) =>
+          x.interviewRoundSkills.push(newIntSkill)
+        );
         // this.jobPostInterviewModel.forEach(x => {
         //   // if (!x.interviewRoundSkills) {
         //   //     x.interviewRoundSkills = []; // Ensure interviewRoundSkills is initialized as an array if it's not already
@@ -1124,12 +1781,13 @@ export class PostJobComponent implements OnInit {
         // });
         //console.log('Job Post Int Round Skills Data : ', this.jobPostInterviewerSkillsData, newIntSkill);
         //
-
       } else {
         this.desSkillSelectionList.push(newSkill);
         //
         this.jobPostInterviewerSkillsData.push(newIntSkill);
-        this.jobPostInterviewModel.find(x => x.interviewRoundSkills.push(newIntSkill));
+        this.jobPostInterviewModel.find((x) =>
+          x.interviewRoundSkills.push(newIntSkill)
+        );
         // this.jobPostInterviewModel.forEach(x => {
         //   // if (!x.interviewRoundSkills) {
         //   //     x.interviewRoundSkills = []; // Ensure interviewRoundSkills is initialized as an array if it's not already
@@ -1138,56 +1796,73 @@ export class PostJobComponent implements OnInit {
         // });
         //console.log('Job Post Int Round Skills Data : ', this.jobPostInterviewerSkillsData, newIntSkill);
         //
-
       }
     }
 
     let formObject: any = {
-      experience: Number(skillType === 'required' ? this.jobPostFormGroup.controls.requiredExperience.value : this.jobPostFormGroup.controls.desiredExperience.value),
-      skillID: skillType === 'required' ? this.jobPostFormGroup.controls.requiredSkills.value : this.jobPostFormGroup.controls.desiredSkills.value
+      experience: Number(
+        skillType === 'required'
+          ? (this.jobPostFormGroup.controls.requiredExperience.value !== null ?  (this.jobPostFormGroup.controls.requiredExperience.value * 12) + (this.jobPostFormGroup.controls.requiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.requiredExperienceMonths.value : 0) : 0) 
+          : (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
+      ),
+      skillID:
+        skillType === 'required'
+          ? this.jobPostFormGroup.controls.requiredSkills.value
+          : this.jobPostFormGroup.controls.desiredSkills.value,
     };
-    let temp = this.skillOptions.filter((e: any) => e.skillID === formObject.skillID);
-    formObject['skillName'] = temp.length > 0 ? temp[0].skillName : "";
-
+    let temp = this.skillOptions.filter(
+      (e: any) => e.skillID === formObject.skillID
+    );
+    formObject['skillName'] = temp.length > 0 ? temp[0].skillName : '';
 
     //console.log(formObject)
 
     if (skillType == 'required') {
-      this.updateInterviewRoundArray(formObject, 'required')
+      this.updateInterviewRoundArray(formObject, 'required');
     } else {
-      this.updateInterviewRoundArray(formObject, '')
+      this.updateInterviewRoundArray(formObject, '');
     }
 
     this.jobPostFormGroup.controls.requiredSkills.setValue(null);
-    this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+    this.jobPostFormGroup.controls.requiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
 
     this.jobPostFormGroup.controls.desiredSkills.setValue(null);
-    this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+    this.jobPostFormGroup.controls.desiredExperience.setValue(1);
+    this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
 
-    this.updateFiterSkill()
-
+    this.updateFiterSkill();
   }
-
 
   updateInterviewRoundArray(data: any, isRequired: any) {
     //console.log(this.existingDataChecker(data, isRequired))
-    let itemMatch = this.existingDataChecker(data, isRequired)
+    let itemMatch = this.existingDataChecker(data, isRequired);
     if (itemMatch.matched) {
-      this.updateInterviewArray(data, itemMatch.index)
+      this.updateInterviewArray(data, itemMatch.index);
     } else {
-      this.addInterviewRoundArray(data, isRequired)
+      this.addInterviewRoundArray(data, isRequired);
+      this.addBotInterviewRoundArray(data, isRequired);
     }
   }
 
   updateInterviewArray(data: any, index: any) {
     if (this.interviewRoundFromArray.controls[index]) {
-      this.interviewRoundFromArray.controls[index].get('candRelExperience')?.setValue(data.experience);
+      this.interviewRoundFromArray.controls[index]
+        .get('candRelExperience')
+        ?.setValue(data.experience);
+        this.jobInterviewRounds.forEach((x: any) => {
+          // x.interviewRoundSkills.find((skill: any) => skill.skillID == data.skillID).candRelExperience = data.experience;
+          if(x.interviewType == 1){
+            x.jobPostBotInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).candRelExperience = data.experience
+          } else {
+            // x.jobPostInterviewRoundSkillDetails.find((x: any) => x.skillID == data.skillID).yearsOfExperience = data.yearsOfExperience
+            x.interviewRoundSkills.find((x: any) => x.skillID == data.skillID).candRelExperience = data.experience
+          }
+        })
     } else {
       //console.log("Control not found at index", index);
     }
   }
-
-
 
   removeSkill(skill: ISkill, type: string): void {
     if (type === 'required') {
@@ -1200,28 +1875,50 @@ export class PostJobComponent implements OnInit {
       );
     }
 
-
     if (this.jobInterviewRounds.length >= 1) {
-      this.updateJobInterviewRonds(skill, type)
-    }
+      this.updateJobInterviewRonds(skill, type);
 
+      this.jobInterviewRounds?.forEach((x: any) => {
+        if (x.jobPostBotInterviewRoundSkillDetails?.length > 0) {
+          let ind = x.jobPostBotInterviewRoundSkillDetails.findIndex(
+            (it: any) => it.skillID === skill.skillID
+          );
+          if (ind != -1) {
+            x.jobPostBotInterviewRoundSkillDetails.splice(ind, 1);
+          }
+          let mandatoryArray: any = [];
+          let skills: any = [];
+          let interviewerRelevantExperience: any = [];
+          x.jobPostBotInterviewRoundSkillDetails.forEach((item: any) => {
+            mandatoryArray.push(item.isRequired);
+            skills.push(item.skillID);
+            interviewerRelevantExperience.push(
+              item.experience ? `${item.experience}` : 'null yrs'
+            );
+          });
+          x.Mandatory = mandatoryArray;
+          x.skills = skills;
+          x.interviewerRelevantExperience = interviewerRelevantExperience;
+        }
+      });
+    }
 
     if (this.interviewRoundFromArray.value.length >= 1) {
       let index = this.interviewRoundFromArray.value.findIndex((item: any) => {
         return item.skillID === skill.skillID;
       });
-      this.interviewRoundFromArray.removeAt(index)
+      this.interviewRoundFromArray.removeAt(index);
     }
 
     if (this.jobPostInterviewerSkillsData.length >= 1) {
       let index = this.jobPostInterviewerSkillsData.findIndex((item: any) => {
         return item.skillID === skill.skillID;
       });
-      this.jobPostInterviewerSkillsData.splice(index, 1)
+      this.jobPostInterviewerSkillsData.splice(index, 1);
     }
 
-    this.updateFiterSkill()
-
+    this.updateFiterSkill();
+    this.resetBotArray();
   }
 
   updateJobInterviewRonds(skill: any, type: any) {
@@ -1245,18 +1942,33 @@ export class PostJobComponent implements OnInit {
   existingDataChecker(data: any, isRequired: any) {
     let res: any = { matched: false };
     if (this.interviewRoundFromArray.value.length > 0) {
-      this.interviewRoundFromArray.value.forEach((intData: any, pointIndex: any) => {
-        if ((intData.isRequired && isRequired === 'required' && intData.skillID === data.skillID) || (intData.skillID === data.skillID && !intData.isRequired && isRequired === '')) {
-          res = { matched: true, index: pointIndex };
-          return res
+      this.interviewRoundFromArray.value.forEach(
+        (intData: any, pointIndex: any) => {
+          if (intData.skillID === data.skillID
+          ) {
+            res = { matched: true, index: pointIndex };
+            return res;
+          }
         }
-      });
+      );
     }
     return res;
   }
 
-  applyYrOrYrs(year: number): string {
-    return year > 1 ? '(Yrs)' : '(Yr)';
+  applyMonthsToYearAndMonths(year: number): string {
+    const months = year;
+    const years = Math.floor(months / 12);
+    const remainingMonths = months % 12;
+
+    let result = '';
+    if (years > 0) {
+      result += `${years} yr${years !== 1 ? 's' : ''}`;
+    }
+    if (remainingMonths > 0) {
+      result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+    }
+    return result || '';
+    //return year > 1 ? '(Yrs)' : '(Yr)';
   }
 
   setValidators(): void {
@@ -1269,11 +1981,14 @@ export class PostJobComponent implements OnInit {
       'pointOfContact',
       'departmentID',
       'jobDescription',
-      'requirement'
+      'requirement',
+      'expiryDate'
     ];
 
-    dynamicAndOptionalControls.forEach(key => {
-      this.jobPostFormGroup.controls[key as keyof IJobPostFormGroup].setValidators([Validators.required]);
+    dynamicAndOptionalControls.forEach((key) => {
+      this.jobPostFormGroup.controls[
+        key as keyof IJobPostFormGroup
+      ].setValidators([Validators.required]);
     });
   }
   checkZero(ev: number) {
@@ -1282,26 +1997,33 @@ export class PostJobComponent implements OnInit {
     }
   }
   isValidFormData(): boolean {
-    var isValid = true;
-    // this.jobPostFormGroup.markAllAsTouched();
+    let isValid = true;
 
     if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
-      this.locations.forEach((locationControl) => {
-        locationControl.country.markAsTouched();
-        locationControl.state.markAsTouched();
-        locationControl.city.markAsTouched();
-        locationControl.streetAddress.markAsTouched();
-        locationControl.zipCode.markAsTouched();
-        isValid = !(
-          locationControl.country.invalid ||
-          locationControl.state.invalid ||
-          locationControl.city.invalid ||
-          locationControl.zipCode.invalid
-        );
-      });
+      // this.locations.forEach((locationControl) => {
+      //   locationControl.country.markAsTouched();
+      //   locationControl.state.markAsTouched();
+      //   locationControl.city.markAsTouched();
+      //   locationControl.streetAddress.markAsTouched();
+      //   locationControl.zipCode.markAsTouched();
+      //   isValid = !(
+      //     locationControl.country.invalid ||
+      //     locationControl.state.invalid ||
+      //     locationControl.city.invalid ||
+      //     locationControl.zipCode.invalid
+      //   );
+      // });
+      if (!this.companyLocations?.length) {
+        return false
+      }
     }
-    if (this.qualifications.find(qualification => !qualification.qualification.value || !qualification.specialization.value)) {
-      return false
+    if (
+      this.qualifications.find(
+        (qualification) =>
+          !qualification.qualification.value
+      )
+    ) {
+      return false;
     }
 
     if (!this.jobPostFormGroup.valid) return false;
@@ -1314,49 +2036,57 @@ export class PostJobComponent implements OnInit {
     }
 
     if (!this.jobInterviewRounds?.length) {
-      return false
+      return false;
     }
-
-    // if (!this.jobPostInterviewModel.length) {
-    //   this.jobPostInterviewFormGroup.controls.round.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewType.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewingType.markAsTouched();
-    //   // this.jobPostInterviewFormGroup.controls.interviewingRole.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.isAutomatic?.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.interviewerExperence.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.communication.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.technicalAbilty.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.attitude.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.appearance.markAsTouched();
-    //   this.jobPostInterviewFormGroup.controls.presentation.markAsTouched();
-
-    //   isValid = !(
-    //     this.jobPostInterviewFormGroup.controls.round.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewType.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewingType.invalid ||
-    //     // this.jobPostInterviewFormGroup.controls.interviewingRole.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.isAutomatic?.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.interviewerExperence.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.includeExternalInterviewer.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.communication.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.technicalAbilty.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.attitude.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.appearance.invalid ||
-    //     this.jobPostInterviewFormGroup.controls.presentation.invalid
-    //   );
-    // }
-
     return isValid;
   }
 
+  checkDuplicateQualificationAndSpecialization(data: any[]): boolean {
+    const seenCombinations = new Set();
+  
+    for (let item of data) {
+      const combo = `${item.specialization.value}-${item.qualification.value}`;
+      if (seenCombinations.has(combo)) {
+        return true;
+      }
+      seenCombinations.add(combo);
+    }
+  
+    return false;
+  }
+
+  isSkillMissing(reqSkills: any, jobInterviewRounds: any) {
+    return reqSkills.some((reqSkill: any) => {
+        // Find the corresponding skill in jobInterviewRounds
+        const roundSkill = jobInterviewRounds.find(
+            (round: any) => round.skillID === reqSkill.skillID && "intRelExp" in round
+        );
+        // Return true if no matching skill is found with intRelExp
+        return !roundSkill;
+    });
+}
+
   save(): void {
     //console.log('Save Post Job:', this.jobPostFormGroup);
+    // if (this.companyLocations?.length == 0) {
+    //   this.toastService.add({
+    //     summary: 'Create JobPost',
+    //     severity: 'error',
+    //     detail: 'Please add location to continue.',
+    //   });
+    //   return
+    // }
+
+    if(this.checkDuplicateQualificationAndSpecialization(this.qualifications)){
+      this.toastService.add({
+            summary: 'Create JobPost',
+            severity: 'error',
+            detail: 'Duplicate qualifications detected!',
+          });
+          return;
+    }
+    
     if (this.isValidFormData()) {
-      //console.log(
-      //   'Job Benefits:',
-      //   this.jobPostFormGroup.controls.jobBenefits.value
-      // );
       this.isDraftJob = false;
       const draft = this.isDraftJob;
       this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
@@ -1367,70 +2097,113 @@ export class PostJobComponent implements OnInit {
       });
       const params = {
         formGroup: this.jobPostFormGroup,
-        locations: this.locations,
+        locations: this.companyLocations,
         qualifications: this.qualifications,
         reqSkillSelectionList: this.reqSkillSelectionList,
         desSkillSelectionList: this.desSkillSelectionList,
         jobPostInterviewDetails: this.jobInterviewRounds,
       } as ICreateJobPostParams;
-      //console.log('Save FormGroup', this.jobPostFormGroup.getRawValue());
       const CompanyID = this.companyyID;
+      console.log(params.jobPostInterviewDetails, params.reqSkillSelectionList)
+      console.log("params.formGroup:::"+params.formGroup)
+      // return
+      let missingSkills = false;
+
+      for (const x of params.jobPostInterviewDetails) {
+        if (x.interviewType === 1) {
+          const hasAllSkills = params.reqSkillSelectionList.every((skill: any) =>
+            x.jobPostBotInterviewRoundSkillDetails.some((item: any) => item.skillID === skill.skillID)
+          );
+      
+          if (!hasAllSkills) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        } else if(x.interviewType == 2 && x.interviewingType == "Technical") {
+      
+          if (this.isSkillMissing(params.reqSkillSelectionList,x.interviewRoundSkills)) {
+            this.toastService.add({
+              summary: 'Create Job',
+              severity: 'error',
+              detail: 'Required skill data missing in interview rounds!',
+            });
+            return; // Exit the function entirely
+          }
+        }
+      }
+      console.log(this.jobPostService.getCreateJobPostPayload(params, CompanyID))
       this.loadingService.showLoading();
       this.jobPostService
         .getCreateJobPostPayload(params, CompanyID)
         .pipe(
           switchMap((payload: IJobPost) => {
+
+            console.log("payload from save click"+payload)
             return this.jobPostService.createJobPost(payload);
           }),
           map((response) => {
             if (response.statusCode === 200) {
               setTimeout(() => {
                 this.toastService.add({
-                  summary: 'Create JobPost',
+                  summary: 'Create Job',
                   severity: 'success',
-                  detail: 'Jobpost created successfully..',
+                  detail: 'Job created successfully.',
                 });
-              })
+              });
               this.loadingService.hideLoading();
             } else {
               setTimeout(() => {
                 this.toastService.add({
-                  summary: 'Create JobPost',
+                  summary: 'Create Job',
                   severity: 'error',
-                  detail: 'Jobpost creation failed..',
+                  detail: 'Job creation failed.',
                 });
-              })
+              });
               this.loadingService.hideLoading();
             }
             return response.statusCode === 200;
-          }),
+          })
         )
         .subscribe({
           next: (response: boolean) => {
             if (response) this.router.navigate(['/company/jobs']);
           },
-          error: error => {
-            setTimeout(() => {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Create JobPost',
-                detail: error?.message,
-                life: 3000
-              });
+          error: (error) => {
+            this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
+              next: (res: any) => {
+                if (res.data) {
+
+                } else {
+                  this.isSufficientCreditJobModal = true;
+                  return;
+                }
+              }, error: (err: Error) => {
+
+              }
             })
+            if (!this.isSufficientCreditJobModal) {
+              setTimeout(() => {
+                let errorMessage: any = sessionStorage.getItem('errorMassage');
+                this.toastService.add({
+                  severity: 'error',
+                  detail: errorMessage,
+                  summary: 'Create job post',
+                  life: 3000,
+                });
+              });
+            }
             this.loadingService.hideLoading();
-          }
+          },
         });
     }
   }
 
   //Saving as Draft Job Post
   saveDraft(): void {
-    //console.log('Save Post Job:', this.jobPostFormGroup);
-    //console.log(
-    //   'Job Benefits:',
-    //   this.jobPostFormGroup.controls.jobBenefits.value
-    // );
     this.isDraftJob = true;
     const draft = this.isDraftJob;
     this.jobPostFormGroup.get('isDraftJob')?.setValue(draft);
@@ -1441,11 +2214,11 @@ export class PostJobComponent implements OnInit {
     });
     const params = {
       formGroup: this.jobPostFormGroup,
-      locations: this.locations,
+      locations: this.companyLocations,
       qualifications: this.qualifications,
       reqSkillSelectionList: this.reqSkillSelectionList,
       desSkillSelectionList: this.desSkillSelectionList,
-      jobPostInterviewDetails: this.jobPostInterviewModel,
+      jobPostInterviewDetails: this.jobInterviewRounds,
     } as ICreateJobPostParams;
     //console.log('Draft FormGroup', this.jobPostFormGroup.getRawValue());
     const CompanyID = this.companyyID;
@@ -1462,38 +2235,38 @@ export class PostJobComponent implements OnInit {
               this.toastService.add({
                 summary: 'JobPost in draft',
                 severity: 'success',
-                detail: 'Jobpost saved as draft..',
+                detail: 'Job saved as draft..',
               });
-            })
+            });
             this.loadingService.hideLoading();
           } else {
             setTimeout(() => {
               this.toastService.add({
                 summary: 'JobPost in draft',
                 severity: 'error',
-                detail: 'Jobpost failed to save..',
+                detail: 'Job failed to save..',
               });
-            })
+            });
             this.loadingService.hideLoading();
           }
           return response.statusCode === 200;
-        }),
+        })
       )
       .subscribe({
         next: (response: boolean) => {
           if (response) this.router.navigate(['/company/jobs']);
         },
-        error: error => {
+        error: (error) => {
           setTimeout(() => {
             this.toastService.add({
               severity: 'error',
               summary: 'Create JobPost',
               detail: error?.message,
-              life: 3000
+              life: 3000,
             });
-          })
+          });
           this.loadingService.hideLoading();
-        }
+        },
       });
   }
 
@@ -1503,23 +2276,85 @@ export class PostJobComponent implements OnInit {
 
   public closePopup() {
     this.interviewModelDisplay = false;
+    this.locationDisplay = false;
+    this.locationFormGroup.reset();
   }
 
-  cancel(particularFormGroup: FormGroup) {
+  cancel(particularFormGroup?: FormGroup) {
     // particularFormGroup.reset();
+    this.interviewModelDisplay = false;
     this.isEditing = false;
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+
     this.ExternalInterviewer = false;
-    this.isAutomatic = false;
+    // this.isAutomatic = false;
+    this.isAutomatic = this.isAutomaticOriginalState;
+    this.jobPostInterviewFormGroup.patchValue({
+      isAutomatic: this.isAutomatic,
+    });
     this.setDefaultRadio();
     this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
-      this.interviewRoundFromArray.controls[index].get('intRelExp')?.setValue(null);
+      this.interviewRoundFromArray.controls[index]
+        .get('intRelExp')
+        ?.setValue(null);
       // this.interviewRoundFromArray.controls[index].get('isMandatory')?.setValue(false);
       // this.interviewRoundFromArray.controls[index].get('isRequired')?.setValue(false);
-    })
+    });
+
+    this.botInterview = {
+      beginnerWeightage: 0,
+      intermediateWeightage: 0,
+      expertWeightage: 0,
+      beginnerTimeDuration: 0,
+      intermediateTimeDuration: 0,
+      expertTimeDuration: 0,
+    };
+
+    this.botInterviewRoundFromArray.controls.forEach(
+      (control: any, index: number) => {
+        this.removeBotInterviewRoundArrayData(index);
+      }
+    );
+
+    while (this.botInterviewRoundFromArray.length > 0) {
+      this.botInterviewRoundFromArray.removeAt(0);
+    }
+
+    console.log(this.botInterviewRoundFromArray.value);
+
+    let defaultSkills = this.skillOptions.filter((x: any) => x.skillName == 'Problem Solving');
+
+    defaultSkills.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false);
+    });
+
+    this.desSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, false);
+    });
+
+    this.reqSkillSelectionList.forEach((e: any) => {
+      this.addBotInterviewRoundArray(e, true);
+    });
+  }
+
+  resetControl(index: any) {
+    console.log(this.botInterviewRoundFromArray.value);
+    this.botInterviewRoundFromArray.controls[index]
+      ?.get('beginner')
+      ?.setValue(null);
+    this.botInterviewRoundFromArray.controls[index]
+      ?.get('expert')
+      ?.setValue(null);
+    this.botInterviewRoundFromArray.controls[index]
+      ?.get('intermediate')
+      ?.setValue(null);
+    this.botInterviewRoundFromArray.controls[index]
+      ?.get('passPercentage')
+      ?.setValue(null);
   }
 
   deleteLocation(index: number): void {
@@ -1533,57 +2368,556 @@ export class PostJobComponent implements OnInit {
   }
 
   closeModal() {
-    // this.addLocation();
+    if (this.isLocationValid()) return;
+    let result: any = null;
+    // result = await this.validateAddress()
+    // //console.log(result);
+
+    // if (!result) {
+    //   this.validLocation = "false"
+    //   this.toastService.add({
+    //     summary: 'Error',
+    //     severity: 'error',
+    //     detail: 'Invalid Zip code',
+    //   });
+    //   this.locationSuggestionList = []
+    //   this.showSuggestionDropdown = false
+    //   this.currentSelectedLocation = null
+    //   return
+    // }
+    // else {
+    this.validLocation = 'true';
+    this.addLocation();
     this.locationDisplay = false;
+    // }
   }
 
-  getMandatorySkills(skills: any, mandatory: any, exp: any) {
+  isLocationValid() {
+    this.locationFormGroup.get('countryID')?.markAsTouched();
+    this.locationFormGroup.get('streetAddress')?.markAsTouched();
+    this.locationFormGroup.get('cityID')?.markAsTouched();
+    this.locationFormGroup.get('stateID')?.markAsTouched();
+    this.locationFormGroup.get('zipCode')?.markAsTouched();
+    if (
+      this.locationFormGroup.invalid ||
+      this.locationFormGroup.get('countryID')?.value === null ||
+      this.locationFormGroup.get('cityID')?.value === null ||
+      this.locationFormGroup.get('stateID')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === null
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
+    if(interviewType == 1){
+      return '';
+    }
     let temp: any[] = [];
     skills.forEach((skill: any, index: number) => {
-      if (mandatory[index] && (exp[index] != 'null yrs' && exp[index] != 'undefined yrs')) {
-        let skillName = this.masterData?.skills?.find(c => c.skillID === skills[index])?.skillName ?? '';
-        temp.push(` ${skillName}(${exp[index]})`)
+      if (
+        mandatory[index] &&
+        exp[index] != 'null yrs' &&
+        exp[index] != 'undefined yrs'
+      ) {
+        let skillName =
+          this.masterData?.skills?.find((c) => c.skillID === skills[index])
+            ?.skillName ?? '';
+        let experienceWithYrAndMonth;
+        if(interviewType == 2){
+          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index]*12)
+        }else{
+          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index])
+        }
+        temp.push(` ${skillName}(${experienceWithYrAndMonth})`);
       }
-    })
+    });
     return temp.toString();
   }
 
   checkskill(skillArray: any) {
-    if (this.jobPostInterviewFormGroup.invalid) {
-      return true
-    } else if (this.jobPostInterviewFormGroup.valid && this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical') {
-      if (skillArray.find((skill: any) => !skill.intRelExp)) {
+    if (this.jobPostInterviewFormGroup.get('interviewType')?.value == 1) {
+      // console.log(this.botInterviewRoundFromArray.value);
+      // console.log(this.botInterview);
+      if (this.botInterviewRoundFromArray.value.find((x: any) => (x.beginner > 0 && (this.botInterview.beginnerWeightage <= 0 || this.botInterview.beginnerTimeDuration <= 0)) || (x.intermediate > 0 && (this.botInterview.intermediateWeightage <= 0 || this.botInterview.intermediateTimeDuration <= 0)) || (x.expert > 0 && (this.botInterview.expertWeightage <= 0 || this.botInterview.expertTimeDuration <= 0)))) {
         return true
-      } else {
-        return false
       }
+      return this.botInterviewRoundFromArray.value.some((skill: any) => {
+        if (skill.checked && skill.isRequired) {
+          if ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } else if ((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          } else if ((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))) {
+            return true;
+          } else return false
+          // const isNull = [
+          //   skill.beginner,
+          //   skill.intermediate,
+          //   skill.expert,
+          //   skill.passPercentage,
+          // ].some(
+          //   (value) => value === null || value === undefined || value === 0
+          // );
+          // if (isNull) {
+          //   return true;
+          // }
+        }
+        if (skill.checked) {
+          if (skill.skillName == 'Problem Solving') {
+            if ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+              return true
+            }
+          }
+          if ((skill.passPercentage > 0 || skill.passPercentage != null) && ((skill.beginner == 0 || skill.beginner == null) && (skill.intermediate == 0 || skill.intermediate == null) && (skill.expert == 0 || skill.expert == null))) {
+            return true
+          } else if ((skill.beginner > 0 || skill.beginner != null || skill.intermediate > 0 || skill.intermediate != null || skill.expert > 0 || skill.expert != null) && (skill.passPercentage == 0 || skill.passPercentage == null)) {
+            return true
+          }
+        }
+        if (
+          this.jobPostInterviewFormGroup.controls.maxCandidatesAccept.invalid ||
+          this.jobPostInterviewFormGroup.value.maxCandidatesAccept == 0
+        ) {
+          return true;
+        }
+        return false;
+        // const isZero = [
+        //   this.botInterview.beginnerWeightage,
+        //   this.botInterview.intermediateWeightage,
+        //   this.botInterview.expertWeightage,
+        //   this.botInterview.beginnerTimeDuration,
+        //   this.botInterview.intermediateTimeDuration,
+        //   this.botInterview.expertTimeDuration,
+        // ].some((value) => value === 0 || value === null || value === undefined);
+        // return isZero;
+      });
     } else {
-      return false
+      if (this.jobPostInterviewFormGroup.invalid) {
+        return true;
+      } else if (
+        this.jobPostInterviewFormGroup.valid &&
+        this.jobPostInterviewFormGroup.get('interviewingType')?.value ===
+        'Technical'
+      ) {
+        if (skillArray.find((skill: any) => !skill.intRelExp)) {
+          return true;
+        } else {
+          return false;
+        }
+      } else {
+        return false;
+      }
     }
   }
 
   onChangeInterviewRound(event: any) {
+    if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.addValidators([Validators.required, Validators.maxLength(5)])
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
+
+    } else {
+      this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.removeValidators(Validators.required)
+      this.jobPostInterviewFormGroup.get('interviewerExperence')?.addValidators(Validators.required)
+    }
     if (event.value !== 'Technical') {
       this.interviewRoundFromArray.value.forEach((val: any, index: number) => {
-        this.interviewRoundFromArray.controls[index].get('intRelExp')?.setValue(null);
+        this.interviewRoundFromArray.controls[index]
+          .get('intRelExp')
+          ?.setValue(null);
         // this.interviewRoundFromArray.controls[index].get('isMandatory')?.setValue(false);
         // this.interviewRoundFromArray.controls[index].get('isRequired')?.setValue(false);
-      })
+      });
     }
   }
 
   updateFiterSkill() {
-    let skillIDsToRemoveRequired = this.reqSkillSelectionList.map((skill: any) => skill.skillID)
-    let skillIDsToRemoveDesired = this.desSkillSelectionList.map((skill: any) => skill.skillID)
+    let skillIDsToRemoveRequired = this.reqSkillSelectionList.map(
+      (skill: any) => skill.skillID
+    );
+    let skillIDsToRemoveDesired = this.desSkillSelectionList.map(
+      (skill: any) => skill.skillID
+    );
 
-    this.filteredSkillsDesired = this.removeSkillsById(skillIDsToRemoveRequired);
-    this.filteredSkillsRequired = this.removeSkillsById(skillIDsToRemoveDesired);
+    this.filteredSkillsDesired = this.removeSkillsById(
+      skillIDsToRemoveRequired
+    );
+    this.filteredSkillsRequired = this.removeSkillsById(
+      skillIDsToRemoveDesired
+    );
   }
 
   removeSkillsById(skillIDs: any) {
-    let temp = JSON.parse(JSON.stringify(this.skillOptions))
+    let temp = JSON.parse(JSON.stringify(this.skillOptions));
     return temp.filter((skill: any) => !skillIDs.includes(skill.skillID));
   }
 
+  editable = false;
 
+  addlocationmodal() {
+    this.locationDisplay = true;
+    this.filter = true;
+    this.editable = true;
+    this.onCountryChange();
+    this.states = []
+  }
+
+  states: any = [];
+  cities: any = [];
+  validLocation: any = 'false';
+  currentSelectedLocation: any;
+  locationSuggestionList: any = [];
+  showSuggestionDropdown = false;
+
+  async getPlaceDetails(data: any) {
+    this.currentSelectedLocation = data;
+    //console.log("currentSelectedLocation", data);
+    this.locationFormGroup.get('countryID')?.setValue(null);
+    this.locationFormGroup.get('stateID')?.setValue(null);
+    this.locationFormGroup.get('cityID')?.setValue(null);
+    this.locationFormGroup.get('zipCode')?.setValue(null);
+    this.loadingService.showLoading();
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
+      this.showSuggestionDropdown = false;
+      this.currentSelectedLocation = result?.result;
+      this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
+      //console.log("place details data ", result);
+
+      let temp = result?.result;
+
+      let countryListTemp: any = this.masterData?.countries;
+      let selectedCountry: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('country')) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          //console.log("selectd country", selectedCountry);
+
+          if (selectedCountry.length > 0) {
+            this.locationFormGroup
+              .get('countryID')
+              ?.setValue(selectedCountry[0]?.countryID);
+            this.setStates(selectedCountry[0]?.countryID);
+          }
+        }
+      });
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID;
+      });
+
+      let selectedState: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('administrative_area_level_1')) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          //console.log("selectd selectedState", selectedState);
+
+          if (selectedState.length > 0) {
+            this.locationFormGroup
+              .get('stateID')
+              ?.setValue(selectedState[0].stateID);
+            this.setCities(selectedState[0].stateID);
+          }
+        }
+      });
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID;
+      });
+
+      let selectedCity: any;
+      for (const e of temp.address_components) {
+        if (
+          e?.types &&
+          (e?.types?.includes('administrative_area_level_2') ||
+            e?.types?.includes('administrative_area_level_3') ||
+            e?.types?.includes('locality'))
+        ) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          //console.log("Selected city:", selectedCity);
+          if (selectedCity.length > 0) {
+            this.locationFormGroup
+              .get('cityID')
+              ?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
+        }
+      }
+
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('postal_code')) {
+          this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
+        }
+      });
+    } catch {
+
+    } finally {
+      this.loadingService.hideLoading()
+    }
+
+  }
+
+  async serachLocations(data: any) {
+    //console.log("location data", data);
+    let result = await lastValueFrom(
+      this.companyService.searchLocationsLocal(
+        data?.replace(/,/g, '%2c')?.replace(/ /g, '%20')
+      )
+    );
+    //console.log("location search result", result);
+    console.log(this.locationFormGroup.controls.streetAddress)
+    this.showSuggestionDropdown = true;
+    this.locationSuggestionList = result.predictions;
+  }
+
+  obs: Subscription = new Subscription();
+
+  hideDropdown() {
+    setTimeout(() => {
+      this.showSuggestionDropdown = false;
+    }, 200);
+  }
+
+  async validateLocal(data: any) {
+    let result = await lastValueFrom(
+      this.companyService.validateAddressLocal(
+        data.replace(/,/g, '%2c').replace(/ /g, '%20')
+      )
+    );
+    //console.log(result);
+  }
+
+  removeLocation(location: ILocation): void {
+    const index = this.companyLocations.indexOf(location);
+    if (index > -1) {
+      this.companyLocations.splice(index, 1);
+    }
+    this.toastService.add({
+      summary: 'Location',
+      severity: 'success',
+      detail: 'Location has been removed successfully.',
+    });
+  }
+
+  async validateAddress() {
+    if (
+      this.locationFormGroup.invalid ||
+      this.locationFormGroup.get('countryID')?.value === null ||
+      this.locationFormGroup.get('cityID')?.value === null ||
+      this.locationFormGroup.get('stateID')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === null ||
+      this.locationFormGroup.get('streetAddress')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === '' ||
+      this.locationFormGroup.get('zipCode')?.value === null
+    )
+      return;
+
+    let cityname: any = this.masterData?.cities?.filter((e: any) => {
+      return e.cityID == this.locationFormGroup.get('cityID')?.value;
+    });
+
+    let countyName: any = this.masterData?.countries?.filter((e: any) => {
+      return e.countryID == this.locationFormGroup.get('countryID')?.value;
+    });
+
+    let stateName: any = this.masterData?.states?.filter((e: any) => {
+      return e.stateID == this.locationFormGroup.get('stateID')?.value;
+    });
+
+    //console.log(cityname, countyName, stateName);
+    const Address = `${this.locationFormGroup.get('streetAddress')?.value},${this.locationFormGroup.get('zipCode')?.value
+      },${countyName[0]?.countryName},${stateName[0]?.stateName},${cityname[0]?.cityName
+      }`;
+    let result: any = null;
+    result = await lastValueFrom(
+      this.companyService.validateAddress(
+        Address.replace(/,/g, '%2c').replace(/ /g, '%20')
+      )
+    );
+    let temp: any = null;
+    temp = result.results;
+    let validAddress: any = null;
+    validAddress = false;
+    temp[0]?.address_components.forEach((e: any) => {
+      if (e?.types && e?.types?.includes('postal_code')) {
+        if (e?.long_name == this.locationFormGroup.get('zipCode')?.value) {
+          //console.log("valid address");
+          validAddress = true;
+          return;
+        }
+      }
+    });
+
+    return validAddress;
+  }
+
+  interviewTypeChange() {
+    console.log(this.botInterviewRoundFromArray);
+    this.sortBotInterviewRoundArray()
+  }
+
+  balanceOK() {
+    this.router.navigate(['/company/jobs']);
+  }
+
+  showByPass(jobPostInterviewFormGroup: any) : boolean{
+    if(this.isEditing){
+      if(jobPostInterviewFormGroup?.controls?.round?.value == 1){
+        return true;
+      } else {
+        return false
+      }
+    } else {
+      if(this.countRound == 0){
+        return true
+      } else {
+        return false
+      }
+    }
+  }
+
+  addCandidateIdVerified() {
+    this.jobPostFormGroup.patchValue({
+      IsVerifiedCandidate: this.IsVerifiedCandidate,
+    });
+  }
+
+  addExternalInterviewerIdVerified() {
+    this.jobPostInterviewFormGroup.patchValue({
+      IsVerifiedExternalInterviewer: this.IsVerifiedExternalInterviewer,
+    });
+  }
+
+  
+  
+    reorderOptions() {
+      const selectedIds =  this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value || [];
+      this.reorderedCompanyUsers = [
+        ...this.companyUsers.filter(user => selectedIds.includes(user.userID?user.userID:0)),
+        ...this.companyUsers.filter(user => !selectedIds.includes(user.userID?user.userID:0))
+      ];
+    }
+    setValue(e: any, formControl: AbstractControl | null) {
+      const value = (e.target as HTMLInputElement).value;
+      if (!this.interviewerRateModelDisplay) {
+        this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+      }
+      if (isNaN(Number(value))) {
+        this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+      } else {
+        formControl?.setValue(Number(value));
+        setTimeout(() => {
+          if (formControl !== null) {
+            if (formControl.value > 0) {
+              this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value)
+            }
+            else {
+              this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+            }
+          }
+        }, 100)
+      }
+   
+    }
+
+    resetRateData() {
+      this.interviewerRateModelDisplay=false;
+       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+       this.interviewerRateResp=null;
+    }
+
+  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null): void {
+    this.loadingService.showLoading();
+    const skills = JSON.parse(
+      JSON.stringify(this.interviewRoundFromArray.value)
+    );
+    const requiredSkills = skills
+      .filter((skill: { isMandatory: any; }) => skill.isMandatory)
+      .map((skill: { skillID: any; intRelExp: any; }) => ({
+        skillID: skill.skillID,
+        intRelExp: skill.intRelExp
+      }));
+    let payload = {
+      maxRate: rate,
+      requiredSkills: [...requiredSkills],
+    }
+    this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
+      next: (res) => {
+        this.interviewerRateResp = res
+        if (this.interviewerRateResp.data === 0) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'No interviewers available.Please update the max accepted rate',
+          });
+          this.resetRateData();
+          return;
+        }
+        if (this.interviewerRateResp.data < 3) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
+          });
+          this.resetRateData();
+
+          return;
+        } else {
+          this.loadingService.hideLoading();
+          this.interviewerRateModelDisplay = true;
+        }
+      },
+      error: (err) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Get External Interviewers Count',
+          detail: 'Get external interviewer count rate failed...',
+          life: 3000,
+        });
+
+      },
+    });
+  }
+  doValidateRequiredExperience() {
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['requiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == null
+      || this.jobPostFormGroup.controls['requiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
+  }
+  doValidateDesiredExperience() {
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['desiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == null
+      || this.jobPostFormGroup.controls['desiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
+  }
 }

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import * as CryptoJS from 'crypto-js';
 import { IAppState } from '../../../app/core/store/core.state';
@@ -24,6 +24,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { PaymentService } from '../../features/company/services/payment.service';
 import { Router } from '@angular/router';
 import { ILoginData } from '../../features/company/models/company.model';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { MessageService } from 'primeng/api';
 
 /**
  * Key variables can be moved to environment files
@@ -41,16 +43,88 @@ export class UserService {
 
   loggedInUser: ICurrentUser | null = null;
 
+  loginPayload = new BehaviorSubject<any>('');
+  loginPayload$ = this.loginPayload.asObservable();
+
   constructor(
     private http: HttpClient,
     private store: Store<IAppState>,
     private router: Router,
     private paypalService: PaymentService,
+    private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.store
       .select(selectLoggedInUser)
       .subscribe((user) => (this.loggedInUser = user));
+  }
+
+
+  MFASetup(email: string): Observable<DataResponseType<{ authenticatorKey: string }>> {
+    const url = `${this.aggBaseUrl}/Account/MFASetup?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+  postMFAClient(payload: { code: string, email: string }) {
+    const url = `${this.aggBaseUrl}/Account/MFAClient`;
+    return this.http.post<any>(url, payload);
+  }
+
+  login2FA(payload: { email: string, userType: string, mfaCode: string }) {
+    let endPoint: string = '';
+    switch (payload.userType) {
+      case userRoleConstants.interviewerExternal:
+        endPoint = 'interviewerlogin2FA';
+        break;
+      case userRoleConstants.candidate:
+        endPoint = 'CandidateLogin2FA';
+        break;
+      default:
+        endPoint = 'CompanyLogin2FA'
+        break;
+    }
+    const url = `${this.aggBaseUrl}/Account/${endPoint}`;
+    return this.http.post<any>(url, payload);
+  }
+
+  checkMFA(email: string): Observable<any> {
+    const url = `${this.aggBaseUrl}/Common/CheckMFA?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+  verifyMFA(): Observable<any> {
+    const url = `${this.aggBaseUrl}/api/verify-mfa`;
+    return this.http.post<any>(url, { code: this.loggedInUser?.phone });
+  }
+
+  disableMfa(email: string): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/DisableMfa?email=${email}`;
+    return this.http.get<any>(url);
+  }
+
+
+
+  navigateToDashboard() {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const logdata = localStorage.getItem('loginData');
+      let loginData: any = {}
+      if (logdata)
+        loginData = JSON.parse(logdata)
+      let userType: any = loginData?.userType?.[0];
+
+      switch (userType) {
+        case userRoleConstants.companyAdmin:
+          this.router.navigate(['/company/dashboard']);
+          break;
+        case userRoleConstants.candidate:
+          this.router.navigate(['/jobseeker/candidate-dashboard']);
+          break;
+        case userRoleConstants.interviewerExternal:
+          this.router.navigate(['/interviewer/dashboard']);
+          break;
+        default:
+      }
+    }
   }
 
   verifyRecaptcha(token: string) {
@@ -108,25 +182,42 @@ export class UserService {
   getLoginUser(): string {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
-      return loginData?.email ?? '';
-    } else return '';
+      if (loginData) {
+        loginData = JSON.parse(loginData);
+        return loginData?.email ?? '';
+      }
+    }
+    return '';
   }
 
   getLoginData(): string | ILoginData {
     if (isPlatformBrowser(this.platformId)) {
       let loginData: any = localStorage.getItem('loginData')
-      loginData = JSON.parse(loginData)
-      return loginData ?? '';
-    } else return '';
+      if (loginData) {
+        loginData = JSON.parse(loginData)
+        return loginData ?? '';
+      }
+    }
+    return '';
+  }
+
+  toastMessage(summary: any, severity: any, detail: any) {
+    this.toastService.add({
+      summary: summary,
+      severity: severity,
+      detail: detail
+    });
   }
 
   isCompanyCreated() {
     let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
-    if (loginData?.companyID === 0 || loginData?.companyID) {
-      return false;
-    } else return true;
+    if (loginData) {
+      loginData = JSON.parse(loginData);
+      if (loginData?.companyID === 0 || loginData?.companyID) {
+        return false;
+      } else return true;
+    }
+    return false;
   }
 
   setErrorMassage(errorMassage: string): void {
@@ -141,7 +232,7 @@ export class UserService {
     } else return '';
   }
 
-  clearLoginUser(route?: string): void {
+  clearLoginUser(showUnauthorized?: string, message?: string): void {
     const keysToExclude = [
       'payment-transaction-detils',
       'errorPaymentApi',
@@ -149,16 +240,13 @@ export class UserService {
       'timerDurationInSeconds',
     ];
     if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.clear();
-      // localStorage.clear()
+
       this.clearLocalStorageExcept(keysToExclude);
-      sessionStorage.removeItem('userEmail');
-      sessionStorage.removeItem(tokenKey);
+      this.clearSessionStorageExcept(['FCM_TOKEN'])
       this.store.dispatch(logOutUserAction());
-      if (!route)
-        setTimeout(() => {
-          this.router.navigateByUrl('/home');
-        }, 5);
+      if(showUnauthorized === 'error'){
+        sessionStorage.setItem("status", message || '')
+      }
     }
   }
 
@@ -175,6 +263,24 @@ export class UserService {
     keysToRemove.forEach((key) => {
       localStorage.removeItem(key);
     });
+  }
+
+  clearSessionStorageExcept(keysToKeep: string[]) {
+    // Store the values of the keys you want to keep
+    const valuesToKeep: any = {};
+    keysToKeep.forEach(key => {
+      const value = sessionStorage.getItem(key);
+      if (value !== null) {
+        valuesToKeep[key] = value;
+      }
+    });
+
+    // Clear all session storage
+    sessionStorage.clear();
+    // Restore the saved values back to session storage
+    for (const key in valuesToKeep) {
+      sessionStorage.setItem(key, valuesToKeep[key]);
+    }
   }
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
@@ -236,6 +342,10 @@ export class UserService {
       case 'interviewer':
         url += 'interviewerlogin';
         break;
+      case 'superAdmin':
+        url += 'superAdminLogin';
+        payload.userType = loginType;
+        break;
     }
 
     // const headers = new HttpHeaders({
@@ -256,9 +366,34 @@ export class UserService {
     }
   }
 
+  public saveRefreshToken(token: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("refresh-token");
+      localStorage.setItem("refresh-token", token);
+    }
+  }
+
+  public saveRefreshTokenOnSession(token: string): void {
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.removeItem("refresh-token");
+      sessionStorage.setItem("refresh-token", token);
+    }
+  }
+
   public getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
       return sessionStorage.getItem(tokenKey);
+    } else return null;
+  }
+
+  public getRefreshToken(): string | null {
+    if (isPlatformBrowser(this.platformId)) {
+      const rememberMe = localStorage.getItem('rememberMe') === 'true';
+      if(rememberMe){
+        return localStorage.getItem('refresh-token');
+      } else {
+        return sessionStorage.getItem('refresh-token');
+      }
     } else return null;
   }
 
@@ -290,9 +425,11 @@ export class UserService {
 
   public hasCompanyProfile() {
     let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
-    return loginData.companyID;
-    // return true;
+    if (loginData) {
+      loginData = JSON.parse(loginData);
+      return loginData.companyID;
+    }
+    return null;
   }
 
   public isAuthenticated() {
@@ -306,40 +443,27 @@ export class UserService {
       this.loggedInUser?.roles?.filter((item: any) => roles?.includes(item))
         .length > 0
     );
-    // return true;
   }
 
   public isPaymentDone() {
-    let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
+    let loginData: any;
 
     if (isPlatformBrowser(this.platformId)) {
       loginData = localStorage.getItem('loginData');
-      loginData = JSON.parse(loginData);
+      if (loginData) {
 
-      // &&        Yo function is for cecking if the subscription expires>
-      //   !this.paypalService.hasTimestampPassed(
-      //     loginData?.subscriptionExpiryDate
-      //   )
+        loginData = JSON.parse(loginData);
+        if (
+          loginData?.subscriptionID &&
+          loginData?.subscriptionExpiryDate
 
-      if (
-        loginData?.subscriptionID &&
-        loginData?.subscriptionExpiryDate
-       
-      ) {
-        // if (localStorage.getItem('isCreditSufficient') && localStorage.getItem('isCreditSufficient') == 'false') {
-        //   return false;
-        // }
-        return true;
-      } else {
-        return false;
+        ) {
+          return true;
+        } else {
+          return false;
+        }
       }
     }
-
-    // if(loginData?.isSubscriptionExpired)
-    // {
-    // return null
-    // }
     return loginData?.subscriptionID;
   }
 
@@ -435,5 +559,20 @@ export class UserService {
       companyID: null,
     };
     this.store.dispatch(setLoginUserAction(loggedInUser));
+  }
+
+  getNewToken(refreshToken: any){
+    let loginData: any = this.getLoginData();
+    let payload = {
+      email: loginData.email,
+      refreshToken: refreshToken,
+      userType: loginData.userType[0]
+    }
+    return this.http.post(`${environment.aggBaseUrl}/Account/refresh-token`, payload);
+  }
+
+  logout(){
+    let email = (this.getLoginData() as any).email;
+    return this.http.post(`${environment.aggBaseUrl}/Account/logout`, {email});
   }
 }

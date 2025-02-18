@@ -2,7 +2,7 @@
 <p>Please fill in the form to login to your account</p>
 <form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
     <div class="field">
-        <hb-email [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+        <hb-email style="text-align: start;" [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
             [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
             <span class="p-inputgroup-addon" leftIcon>
                 <i class="pi pi-envelope"></i>
@@ -18,7 +18,7 @@
         </hb-email>
     </div>
     <div class="field">
-        <hb-textinput [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+        <hb-textinput style="text-align: start;" [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
             placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
             <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
             <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
@@ -35,20 +35,18 @@
             </ng-container>
         </hb-textinput>
         <div class="d-flex justify-content-between mt-3">
-            <div class="field-checkbox">
+            <div class="field-checkbox" style="align-items: flex-start !important;">
                 <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe"
                     class="align-text-top me-2"></p-checkbox>
                 <label for="binary" class="tC">Remember Me</label>
             </div>
             <a routerLink="/forgot-password" class="forgot-password-link">Forgot Password?</a>
         </div>
-
-     
     </div>
     <hb-spinner></hb-spinner>
     <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="loginForm.invalid">
     </button>
-    <div *ngIf="pageType =='candidate' " style="padding: 15px 0px; position: relative;">
+    <!-- <div *ngIf="pageType =='candidate' " style="padding: 15px 0px; position: relative;">
         <div class="line-through">
         </div>
         <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or
@@ -65,6 +63,5 @@
                     fill="#1BA80F" />
             </svg>
         </span>
-    </div>
+    </div> -->
 </form>
-<!-- <p-toast></p-toast> -->

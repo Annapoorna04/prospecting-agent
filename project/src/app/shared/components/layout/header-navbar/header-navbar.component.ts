@@ -1,7 +1,7 @@
-import { Component, HostListener, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { CommonService } from '../../../services/common.service';
 import { UserService } from '../../../services/user.service';
@@ -12,86 +12,168 @@ import { coreActions } from '../../../../core/store/core.actions';
 import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { CompanyService } from '../../../../features/company/services/company.service';
+import { collection, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Messaging, onMessage } from '@angular/fire/messaging';
+import { trigger, state, style, transition, animate } from '@angular/animations';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { LoadingSpinnerService } from '../../../services/loading-spinner.service';
 
 @Component({
   selector: 'hb-header-navbar',
   templateUrl: './header-navbar.component.html',
-  styleUrls: ['./header-navbar.component.scss']
+  styleUrls: ['./header-navbar.component.scss'],
+  animations: [
+    trigger('accordion', [
+      state('collapsed', style({
+        height: '0px',
+        overflow: 'hidden',
+        opacity: 0,
+        display: 'none'
+      })),
+      state('expanded', style({
+        height: '*',
+        overflow: 'hidden',
+        opacity: 1
+      })),
+      transition('collapsed <=> expanded', [
+        animate('300ms ease-in-out')
+      ])
+    ])
+  ]
 })
 export class HeaderNavbarComponent implements OnInit {
+  @ViewChild('notificationDropdown') notificationDropdown!: ElementRef;
 
+  message$: Observable<any> = new Observable<any>();
+  cat1: boolean = false;
+  cat2: boolean = false;
+  cat3: boolean = false;
+  cat4: boolean = false;
+  openNotification: boolean = false;
+  showAllNotification: boolean = false;
+  selectedNotifications: any
+  notificationCategory: number = 0;
+  markAs = [{ name: 'Read' }, { name: 'Unread' }]
+  selectedMaskasAction: string = '';
+  private clickListener: () => void;
+  isAllNotificationsSelected: boolean = false;
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
-    temp = JSON.parse(temp)
-    temp = temp.core.showSidebar
-    if (temp == true && screenWidth < 768) {
-      if (localStorage.getItem('toggeledAutomatically') != 'true') {
-        localStorage.setItem('toggeledAutomatically', 'true')
-        this.sidebarCollapse()
+    if (temp) {
+      temp = JSON.parse(temp)
+      temp = temp.core.showSidebar
+      if (temp == true && screenWidth < 768) {
+        if (localStorage.getItem('toggeledAutomatically') != 'true') {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
       }
     }
   }
 
-
-
+  contactForm: FormGroup = new FormGroup({});
+  profileImage: any;
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
-
+  contactUsPopup: boolean = false;
   loggedInUser: any;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
   Temppage?: string;
+  categoryList: any[] = []
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
     private store: Store<IAppState>,
-    private route: ActivatedRoute,
-    private companyService: CompanyService,
+    private formBuilder: FormBuilder,
+    public companyService: CompanyService,
     private toastService: MessageService,
-
-    @Inject(PLATFORM_ID) private platformId: Object
+    private msg: Messaging,
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private elRef: ElementRef, private renderer: Renderer2
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    this.store.select(selectLoggedInUser).subscribe(user => this.loggedInUser = user);
+    this.store.select(selectLoggedInUser).subscribe(user => {
+      this.loggedInUser = user
+  });
+    this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
 
     if (!this.loggedInUser) {
-      this.loggedInUser = this.userService.getLoginData()
-      this.loggedInUser.userType = this.loggedInUser?.userType[0]
+      this.loggedInUser = this.userService.getLoginData();
+      if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
+        this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
+      }
+
     }
+
+    if (this.loggedInUser?.userType?.toLowerCase() == 'company_admin') {
+      this.commonService.updateCreditPoints()
+    }
+
+    this.commonService.getenquirycategory().subscribe({
+      next: (res: any) => {
+        this.categoryList = res.data;
+      }, error: (err: Error) => {
+
+      }
+    })
+
+    this.contactForm = this.formBuilder.group({
+      firstName: new FormControl(''),
+      lastName: new FormControl(''),
+      email: new FormControl(''),
+      enquiryMessage: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
+      EnquiryCategoryID: new FormControl('', [Validators.required])
+    });
+
   }
 
-  RoleBasedMenu: any = {
+  onDocumentClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+    const clickedInside = this.elRef.nativeElement.contains(targetElement);
+    if (!clickedInside) {
+      this.openNotification = false;
+    }
+  }
+  toggleNotofication() {
+    this.openNotification = !this.openNotification
+  }
+
+   RoleBasedMenu: any = {
     COMPANY: [
-      { name: 'Home', route: '/company/dashboard' },
-      { name: 'Jobs', route: '/company/jobs', featureId: 2 },
-      { name: 'Interviews', route: '/company/interviews', featureId: 5 },
-      { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
-      { name: 'Job Seekers', route: '/company/job-seeker', featureId: 4 },
-      { name: 'Pricing', route: '/company/payments', featureId: 6 },
-      { name: 'Users', route: '/company/users', featureId: 3 },
-      { name: 'Set Availability', route: '/company/set-availability', featureId: 7 }
+      { name: 'HOME', route: '/company/dashboard' },
+      // , featureId: 2 
+      { name: 'JOBS', route: '/company/jobs' },
+      { name: 'INTERVIEWS', route: '/company/interviews' },
+      { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
+      { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
+      { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
+      { name: 'USERS', route: '/company/users', featureId: 3 },
+      { name: 'SET AVAILABILITY', route: '/company/set-availability' }
     ],
 
     CANDIDATE: [
-      { name: 'Home', route: '/jobseeker/candidate-dashboard' },
-      { name: 'Jobs', route: '/jobseeker/candidate-dashboard' },
-      { name: 'My Jobs', route: '' },
-      { name: 'Interviews', route: '/jobseeker/interviews' },
-      { name: 'Set Availability', route: '/jobseeker/set-availability' },
+      { name: 'HOME', route: '/jobseeker/candidate-dashboard' },
+      // { name: 'My Jobs', route: '' },
+      { name: 'INTERVIEWS', route: '/jobseeker/interviews' },
+      { name: 'SET AVAILABILITY', route: '/jobseeker/set-availability' },
+      { name: 'JOB SEARCH', route: '/jobseeker/candidate-jobs' },
     ],
     INTERVIEWER_INTERNAL: [],
     EXTERNAL_INTERVIEWER: [
-      { name: 'Home', route: '/interviewer/dashboard' },
-      { name: 'Interviews', route: '/interviewer/interviews' },
-      { name: 'Set Availability', route: '/interviewer/set-availability' },
-    ]
+      { name: 'HOME', route: '/interviewer/dashboard' },
+      { name: 'INTERVIEWS', route: '/interviewer/interviews' },
+      { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
+      { name: 'FINANCE', route: '/interviewer/finance' },
+    ],
+    SUPER_ADMIN:[]
   }
 
 
   images = {
-    logo: `${environment.imageSrc}/logo.png`,
-    // dummy: `${environment.imageSrc}/dummy-user.png`,
+    logo: `/assets/app-images/logo.png`,
     dummy: `./../../../../../assets/images/dummy-user.png`,
   }
   dashboardLink: string | null = null;
@@ -103,35 +185,43 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
+  private firestore: Firestore = inject(Firestore);
+  rolePrivilageList: any
 
   ngOnInit(): void {
     this.Temppage = this.router.url;
     if (isPlatformBrowser(this.platformId)) {
       this.temporaryPass = localStorage.getItem("TempPassword");
       let temp: any = localStorage.getItem("loginData")
-      this.userDetails = JSON.parse(temp)
+      if (temp) {
+        this.userDetails = JSON.parse(temp)
+        this.getNotifications()
+      }
       this.firstName = this.userDetails?.user ? this.userDetails?.user.firstName : this.userDetails?.firstName
       this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
-      this.dashboardLink = `/${session}/dashboard`;
-      //console.log('Current Session:', this.dashboardLink);
+      if(session == 'candidate'){
+        this.dashboardLink = '/jobseeker/candidate-dashboard'
+      } else {
+        this.dashboardLink = `/${session}/dashboard`;
+      }
     });
-    // this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
     this.page = this.router.url;
-    //console.log(this.router.url, "=>>>>>>>");
     this.currentUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.handleInitialLoading()
 
-    let rolePrivilageList = this.companyService.getRolePrivilageList()
+    this.rolePrivilageList = this.companyService.getRolePrivilageList()
 
-    if (rolePrivilageList) {
+    if (this.rolePrivilageList) {
       this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter((menu: any) => {
-        const privilege = rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
-        return !privilege || privilege.activity !== 'NO ACCESS';
+        const privilege = this.rolePrivilageList.find((priv: any) => priv.featureID === menu.featureId);
+        return !privilege || privilege.activityName !== 'No Access';
       });
     }
+
+    this.setUserImage();
 
   }
   sidebarCollapse() {
@@ -142,20 +232,77 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   handleInitialLoading() {
-    const screenWidth = window.innerWidth;
-    let temp: any = localStorage.getItem(('hiperbrains-state'))
-    temp = JSON.parse(temp)
-    temp = temp.core.showSidebar
-    if (temp == true && screenWidth < 768) {
-      if (localStorage.getItem('toggeledAutomatically') != 'true') {
-        localStorage.setItem('toggeledAutomatically', 'true')
-        this.sidebarCollapse()
+    if (typeof window !== 'undefined') {
+      const screenWidth = window.innerWidth;
+      let temp: any = localStorage.getItem(('hiperbrains-state'))
+      temp = JSON.parse(temp)
+      temp = temp?.core?.showSidebar
+      if (temp == true && screenWidth < 768) {
+        if (localStorage.getItem('toggeledAutomatically') != 'true') {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
       }
     }
   }
 
+  notificationData: { [key: string]: any[] } = {}
+  allNotification: any[] = [];
+
+  getNotifications() {
+    this.message$ = new Observable((sub) => onMessage(this.msg, (msg: any) =>
+      sub.next(msg))).pipe(
+        tap((msg) => {
+        })
+      );
+    const userProfileCollection = collection(this.firestore, 'notifications');
+    let loginData: any = this.userService.getLoginData()
+    let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
+    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
+      snapshot.docChanges().forEach((change) => {
+        if (change.doc.data().UserId == loggedInUserID) {
+          let data = change.doc.data();
+          data.id = change.doc.id;
+          this.allNotification.push(data)
+        }
+      });
+
+      this.groupNotifitaions();
+    });
+
+    onMessage(this.msg, (payload: any) => {
+    });
 
 
+  }
+
+  groupNotifitaions() {
+    this.notificationData = this.allNotification.reduce((acc, item) => {
+      if (!acc[item.CategoryId]) {
+        acc[item.CategoryId] = [];
+      }
+      acc[item.CategoryId].push(item);
+      return acc;
+    }, {} as any);
+
+    const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
+      if (a.IsSeen === b.IsSeen) {
+        if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
+          return (
+            b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
+          );
+        }
+        return b.NotificationTime.seconds - a.NotificationTime.seconds;
+      }
+      return a.IsSeen - b.IsSeen;
+    };
+
+    for (let key in this.notificationData) {
+      if (this.notificationData.hasOwnProperty(key)) {
+        this.notificationData[key].sort(sortByIsSeenAndTime);
+      }
+    }
+  }
 
   getRoleBasedList(role: string) {
     switch (role) {
@@ -165,17 +312,20 @@ export class HeaderNavbarComponent implements OnInit {
         return this.RoleBasedMenu.INTERVIEWER_INTERNAL;
       case 'EXTERNAL_INTERVIEWER':
         return this.RoleBasedMenu.EXTERNAL_INTERVIEWER;
+      case 'SUPER_ADMIN':
+        return this.RoleBasedMenu.SUPER_ADMIN;
       default:
         return this.RoleBasedMenu.COMPANY;
     }
+  }
+  toggleNotification(): void {
+    this.openNotification = !this.openNotification;
   }
 
 
   logOut() {
 
     let temp = localStorage.getItem('errorPaymentApi')
-    //console.log(temp);
-
     if (temp == 'true') {
       this.toastService.add({
         summary: 'Logout Error',
@@ -184,8 +334,322 @@ export class HeaderNavbarComponent implements OnInit {
       });
       return
     }
-
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}'); // Replace 'userData' with the actual key
+    const userType = storedData.userType || [];
+  
+    if (userType.includes('SUPER_ADMIN')) {
+      this.router.navigate(['/login/superAdmin']);
+    } else {
+      this.router.navigate(['/home']);
+    }
     this.userService.clearLoginUser();
-    this.router.navigate(['/home']);
+    // this.router.navigate(['/home']);
+   
+    // this.loadingService.showLoading()
+    // this.userService.logout().subscribe({
+    //   next: (res: any) => {
+    //     this.userService.clearLoginUser();
+    //     this.loadingService.hideLoading()
+    //     this.router.navigate(['/home']);
+    //   }, error: (err: Error) => {
+    //     this.loadingService.hideLoading()
+    //     this.toastService.add({
+    //       summary: 'Logout Error',
+    //       severity: 'error',
+    //       detail: this.userService.getErrorMassage()
+    //     });
+    //   }
+    // })
+
+  }
+
+  timeAgo(timestamp: { seconds: number, nanoseconds: number }) {
+    const seconds = timestamp.seconds;
+    const nanoseconds = timestamp.nanoseconds;
+
+    // Convert seconds and nanoseconds to milliseconds
+    const timeInMillis = seconds * 1000 + Math.floor(nanoseconds / 1000000);
+
+    // Create a Date object from the timestamp
+    const date = new Date(timeInMillis);
+
+    // Get the current time
+    const now = new Date();
+
+    // Calculate the difference in milliseconds
+    const diff = now.getTime() - date.getTime();
+
+    // Calculate time differences
+    const secondsAgo = Math.floor(diff / 1000);
+    const minutesAgo = Math.floor(secondsAgo / 60);
+    const hoursAgo = Math.floor(minutesAgo / 60);
+    const daysAgo = Math.floor(hoursAgo / 24);
+    const weeksAgo = Math.floor(daysAgo / 7);
+    const monthsAgo = Math.floor(daysAgo / 30);
+    const yearsAgo = Math.floor(daysAgo / 365);
+
+    // Return the appropriate time ago string
+    if (yearsAgo > 0) {
+      return yearsAgo + "y ago";
+    } else if (monthsAgo > 0) {
+      return monthsAgo + "m ago";
+    } else if (weeksAgo > 0) {
+      return weeksAgo + "w ago";
+    } else if (daysAgo > 0) {
+      return daysAgo + "d ago";
+    } else if (hoursAgo > 0) {
+      return hoursAgo + "h ago";
+    } else if (minutesAgo > 0) {
+      return minutesAgo + "m ago";
+    } else {
+      return secondsAgo + "s ago";
+    }
+  }
+
+  toggleMoreNotifications(catID: number) {
+    if (catID == 1) {
+      this.cat1 = !this.cat1;
+      this.cat2 = this.cat3 = this.cat4 = false;
+    } else if (catID == 2) {
+      this.cat2 = !this.cat2;
+      this.cat1 = this.cat3 = this.cat4 = false;
+    } else if (catID == 3) {
+      this.cat3 = !this.cat3;
+      this.cat2 = this.cat1 = this.cat4 = false;
+    } else if (catID == 4) {
+      this.cat4 = !this.cat4;
+      this.cat2 = this.cat3 = this.cat1 = false;
+    }
+  }
+
+  onNotificationClick(notificationData: any) {
+    if (!notificationData.IsSeen) {
+      this.handleNotificationClick(notificationData.id, notificationData);
+    }
+    console.log("notificationData.CategoryId::"+notificationData);
+    if(notificationData?.RedirectID > 0){
+      if (notificationData.CategoryId === 1) {
+        if (this.loggedInUser?.userType == 'CANDIDATE') {
+          if(notificationData.Message.toLowerCase().includes('shortlisted')){
+            this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+          } else {
+            this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
+          }
+        } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
+          this.router.navigateByUrl(`/interviewer/view-interview/${notificationData.RedirectID}`)
+        } else {
+          this.router.navigateByUrl(`/company/view-interview/${notificationData.RedirectID}`)
+        }
+      } else if (notificationData.CategoryId === 3) {
+        if (notificationData.Message.toLowerCase().includes('shortlisted')) {
+          this.redirectToJobseeker(notificationData);
+        } else if (this.loggedInUser?.userType == 'CANDIDATE') {
+          this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
+        } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
+  
+        } else{
+          if(notificationData.Message === 'A candidate has applied for the job.'){
+            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1`)
+          } else {
+            this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
+          }
+
+        }
+      } else if(notificationData.CategoryId === 4 && (this.loggedInUser?.userType == 'COMPANY_USER' || this.loggedInUser?.userType == 'COMPANY_ADMIN')){
+        this.router.navigateByUrl(`/company/credit-point`)
+      }
+    }
+    this.openNotification = false;
+    this.showAllNotification = false;
+
+  }
+
+  async handleNotificationClick(id: any, notificationData: any, isSeen: boolean = true) {
+    try {
+      this.allNotification = this.allNotification.filter(data => data.id != id)
+      const notificationDoc = doc(this.firestore, 'notifications', id);
+      await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
+      this.groupNotifitaions();
+    } catch (error) {
+      console.error('Error updating notification:', error);
+    }
+  };
+
+  onViewAllNotification(category: number) {
+    this.notificationCategory = category;
+    this.showAllNotification = true
+    this.openNotification = false;
+  }
+
+  onCheckbox(event: any, category: number) {
+    let isSeen = event.value == 'Read' ? true : false;
+    if (this.selectedNotifications) {
+      this.selectedNotifications.forEach((notification: any) => {
+        this.handleNotificationClick(notification.id, notification, isSeen);
+      })
+      this.selectedNotifications = null;
+      this.isAllNotificationsSelected = false;
+    }
+
+  }
+
+
+  selectAllNotifications() {
+    if(this.isAllNotificationsSelected)
+      this.selectedNotifications = this.notificationData[this.notificationCategory];
+    else
+      this.selectedNotifications = [];
+  }
+
+  getNotificationCount(category: number) {
+    if (category == 0) {
+      return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
+    } else {
+      return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;
+    }
+  }
+
+  onContactUsClick() {
+    this.contactUsPopup = true;
+  }
+
+  contactUsSubmit() {
+    let loginData: any = this.userService.getLoginData()
+    this.contactForm.get('firstName')?.setValue(loginData?.companyID ? loginData?.firstName : loginData?.user?.firstName)
+    this.contactForm.get('lastName')?.setValue(loginData?.companyID ? loginData?.lastName : loginData?.user?.lastname)
+    this.contactForm.get('email')?.setValue(loginData?.companyID ? loginData?.email : loginData?.user?.email)
+    this.loadingService.showLoading();
+    this.commonService.sendContactUs(this.contactForm.value).subscribe({
+      next: (response) => {
+        if (response?.statusCode === 200) {
+          const firstName = response?.data?.firstName;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Contact form submitted',
+            detail: `Thanks for contacting us ${firstName}. Our team will respond to you shortly.`
+          });
+          this.contactForm.reset();
+          this.contactUsPopup = false;
+          this.loadingService.hideLoading();
+        } else {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Contact form submitted Error',
+            detail: `Contact Us failed. ${response?.message}`
+          });
+          this.loadingService.hideLoading();
+        }
+      },
+      error: (error: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Contact form submitted Error',
+          detail: `${this.userService.getErrorMassage()}`
+        });
+        this.loadingService.hideLoading();
+      }
+    })
+  }
+
+  closeContactUsPopup(){
+    this.contactForm.reset();
+  }
+
+  public setUserImage(update?: boolean){
+    let loginData: any = this.userService.getLoginData()
+    if(loginData?.companyID){
+      if(loginData.userType[0] == 'COMPANY_USER'){
+        if(loginData.profilePhoto){
+          this.commonService.getFiles(loginData.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.profileImage = url;
+              };
+              img.onerror = () => {
+                this.profileImage = "assets/images/dummy-user.png";
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.profileImage = "assets/images/dummy-user.png";
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.profileImage = "assets/images/dummy-user.png";
+        }
+      } else{
+        if(loginData.companyLogoPath){
+          this.commonService.getFiles(loginData.companyLogoPath).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.profileImage = url;
+              };
+              img.onerror = () => {
+                this.profileImage = "assets/images/dummy-user.png";
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.profileImage = "assets/images/dummy-user.png";
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.profileImage = "assets/images/dummy-user.png";
+        }
+      }
+    } else {
+      if(loginData?.user?.profilePhoto){
+        this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.profileImage = url;
+            };
+            img.onerror = () => {
+              this.profileImage = "assets/images/dummy-user.png";
+              URL.revokeObjectURL(url); 
+            };
+          },
+          error: (err) => {
+            this.profileImage = "assets/images/dummy-user.png";
+            console.error('Error loading image', err);
+          }
+        });
+      }  else {
+        this.profileImage = "assets/images/dummy-user.png";
+      }
+    }
+  }
+  toggleNotoficationOff(){
+    this.openNotification = false;
+  }
+
+  redirectToJobseeker(notificationData: any) {
+    const message = notificationData.Message;
+    const candidateStart = message.indexOf("Candidate ") + "Candidate ".length;
+    const candidateEnd = message.indexOf(" has been shortlisted");
+    const jobCodeStart = message.indexOf("Job Code:") + "Job Code:".length;
+    const jobCodeEnd = message.indexOf(".", jobCodeStart);
+    const jobCode = message.substring(jobCodeStart, jobCodeEnd).trim();
+    const candidateNameWithEmail = message.substring(candidateStart, candidateEnd).trim();
+    const startIndex = candidateNameWithEmail.indexOf('(');
+    const endIndex = candidateNameWithEmail.indexOf(')');
+    let candicateEmail = '';
+    if (startIndex !== -1 && endIndex !== -1) {
+      candicateEmail = candidateNameWithEmail.substring(startIndex + 1, endIndex).trim();
+    }
+    // console.log("Candidate email:", candicateEmail);
+    // console.log("Job Code:", jobCode);
+    this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1&jobPosCode=${jobCode}&searchParameter=${candicateEmail}`)
   }
 }

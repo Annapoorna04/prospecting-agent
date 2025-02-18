@@ -13,6 +13,8 @@ import { CandidateSetAvailabilityComponent } from "./candidate-set-availability/
 import { JobSeekerInterviewsComponent } from "./interviews/interviews.component";
 import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
 import { ViewCandidateFeedbackComponent } from './view-candidate-feedback/view-candidate-feedback.component';
+import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.component";
+import { JobSeekerInterviewsTabComponent } from "./interviews-tab/interviews-tab.component";
 
 
 @NgModule({
@@ -20,6 +22,7 @@ import { ViewCandidateFeedbackComponent } from './view-candidate-feedback/view-c
         CandidateDetailsComponent,
         CandidateComponent,
         CandidateDashboardComponent,
+        CandidateJobsComponent,
         CandidateProfileComponent,
         AppliedJobsComponent,
         SavedJobsComponent,
@@ -27,7 +30,8 @@ import { ViewCandidateFeedbackComponent } from './view-candidate-feedback/view-c
         CandidateSetAvailabilityComponent,
         JobSeekerInterviewsComponent,
         CandidateFeedbackComponent,
-        ViewCandidateFeedbackComponent
+        ViewCandidateFeedbackComponent,
+        JobSeekerInterviewsTabComponent
     ],
     imports: [
         CandidateRoutingModule,

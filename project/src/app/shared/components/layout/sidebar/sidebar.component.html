@@ -1,67 +1,283 @@
-<div class="sidebar-common" [ngClass]="(toggleSidebar$ | async) ? 'sidebar' : 'sidebar-collapse' ">
+<div class="sidebar-common" [ngClass]="(toggleSidebar$ | async) ? 'sidebar' : 'sidebar-collapse'" style="z-index: 999;">
     <div class="row pb-3">
         <div class="col-lg-12 col-12">
             <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
                 <div class="company-logo-icon">
-                    <img [src]="images.logo" style="width:39px">
+                    <img [src]="images.logo" style="width:39px" alt="logo">
                 </div>
                 <div class="company-logo-text">
-                    <img [src]="images.logotext" style="width:66%">
+                    <img [src]="images.logotext" style="width:66%" alt="logotext">
                 </div>
             </a>
         </div>
     </div>
 
-    <div *ngIf="Temppage !== '/change-password/temp-password'">
-        <ul *ngIf="loggedInUser?.userType !=='CANDIDATE'" class="nav flex-column sidebar-nav">
+    @if(this.loggedUser == 'SUPER_ADMIN'){
+        <ul class="nav flex-column sidebar-nav">
             <li class="nav-item">
-                <a class="nav-link" routerLink="/company/dashboard" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-home"></i></span>
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/dashboard'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Dashboard'" class="pi pi-home" ></i></span>
                     <span class="nav-link-text">Dashboard</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(4) != 'NO ACCESS' " class="nav-item">
-                <a class="nav-link" routerLink="/company/job-seeker" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-user"></i></span>
-                    <span class="nav-link-text">Job Seekers</span>
-                </a>
-            </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(5) != 'NO ACCESS' " class="nav-item">
-                <a class="nav-link" routerLink="/company/interviews" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-briefcase"></i></span>
-                    <span class="nav-link-text">Interviews</span>
-                </a>
-            </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(8) != 'NO ACCESS' " class="nav-item">
-                <a class="nav-link" routerLink="/company/interviewers" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-user"></i></span>
-                    <span class="nav-link-text">Interviewers</span>
-                </a>
-            </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(6) != 'NO ACCESS' " class="nav-item">
-                <a class="nav-link" routerLink="/company/payments" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-money-bill"></i></span>
-                    <span class="nav-link-text">Payment</span>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/company'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Companies'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_13732_490)">
+                                <path d="M17.2223 4.94446H12.7778V6.05557H17.2223V17.7222H12.7778V18.8333H18.3334V6.05557C18.3334 5.76088 18.2163 5.47827 18.008 5.2699C17.7996 5.06152 17.517 4.94446 17.2223 4.94446Z" fill="white"/>
+                                <path d="M11.0444 2.16663H3.39995C3.08758 2.16663 2.78801 2.29071 2.56713 2.51159C2.34625 2.73247 2.22217 3.03204 2.22217 3.3444V18.8333H12.2222V3.3444C12.2222 3.03204 12.0981 2.73247 11.8772 2.51159C11.6563 2.29071 11.3568 2.16663 11.0444 2.16663ZM11.1111 17.7222H9.44439V16.0555H4.99995V17.7222H3.33328V3.3444C3.33328 3.33565 3.335 3.32698 3.33835 3.31889C3.3417 3.3108 3.34661 3.30345 3.35281 3.29726C3.359 3.29107 3.36635 3.28616 3.37443 3.28281C3.38252 3.27946 3.39119 3.27774 3.39995 3.27774H11.0444C11.0531 3.27774 11.0618 3.27946 11.0699 3.28281C11.078 3.28616 11.0853 3.29107 11.0915 3.29726C11.0977 3.30345 11.1026 3.3108 11.106 3.31889C11.1093 3.32698 11.1111 3.33565 11.1111 3.3444V17.7222Z" fill="white"/>
+                                <path d="M4.44446 4.94446H5.55557V6.05557H4.44446V4.94446Z" fill="white"/>
+                                <path d="M6.66663 4.94446H7.77774V6.05557H6.66663V4.94446Z" fill="white"/>
+                                <path d="M8.88892 4.94446H10V6.05557H8.88892V4.94446Z" fill="white"/>
+                                <path d="M4.44446 7.72217H5.55557V8.83328H4.44446V7.72217Z" fill="white"/>
+                                <path d="M6.66663 7.72217H7.77774V8.83328H6.66663V7.72217Z" fill="white"/>
+                                <path d="M8.88892 7.72217H10V8.83328H8.88892V7.72217Z" fill="white"/>
+                                <path d="M4.44446 10.5H5.55557V11.6111H4.44446V10.5Z" fill="white"/>
+                                <path d="M6.66663 10.5H7.77774V11.6111H6.66663V10.5Z" fill="white"/>
+                                <path d="M8.88892 10.5H10V11.6111H8.88892V10.5Z" fill="white"/>
+                                <path d="M4.44446 13.2778H5.55557V14.3889H4.44446V13.2778Z" fill="white"/>
+                                <path d="M6.66663 13.2778H7.77774V14.3889H6.66663V13.2778Z" fill="white"/>
+                                <path d="M8.88892 13.2778H10V14.3889H8.88892V13.2778Z" fill="white"/>
+                                <path d="M12.7778 7.72217H13.8889V8.83328H12.7778V7.72217Z" fill="white"/>
+                                <path d="M15 7.72217H16.1111V8.83328H15V7.72217Z" fill="white"/>
+                                <path d="M12.7778 10.5H13.8889V11.6111H12.7778V10.5Z" fill="white"/>
+                                <path d="M15 10.5H16.1111V11.6111H15V10.5Z" fill="white"/>
+                                <path d="M12.7778 13.2778H13.8889V14.3889H12.7778V13.2778Z" fill="white"/>
+                                <path d="M15 13.2778H16.1111V14.3889H15V13.2778Z" fill="white"/>
+                                </g>
+                                <defs>
+                                <clipPath id="clip0_13732_490">
+                                <rect width="20" height="20" fill="white" transform="translate(0 0.5)"/>
+                                </clipPath>
+                                </defs>
+                                </svg>
+                        </i>
+                            
+                    </span>
+                    <span class="nav-link-text">Companies</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" routerLink="#" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
-                    <span class="nav-link-icon"><i class="pi pi-chart-bar"></i></span>
-                    <span class="nav-link-text">Reports</span>
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/freelancers'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Freelancers'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16.6666 2.16667H3.33329C2.89127 2.16667 2.46734 2.34226 2.15478 2.65482C1.84222 2.96738 1.66663 3.39131 1.66663 3.83333V13.8333C1.66663 14.2754 1.84222 14.6993 2.15478 15.0118C2.46734 15.3244 2.89127 15.5 3.33329 15.5H8.33329V17.1667H5.83329V18.8333H14.1666V17.1667H11.6666V15.5H16.6666C17.1087 15.5 17.5326 15.3244 17.8451 15.0118C18.1577 14.6993 18.3333 14.2754 18.3333 13.8333V3.83333C18.3333 3.39131 18.1577 2.96738 17.8451 2.65482C17.5326 2.34226 17.1087 2.16667 16.6666 2.16667ZM16.6666 13.8333H3.33329V3.83333H16.6666V13.8333Z" fill="white"/>
+                                </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Freelancers</span>
                 </a>
             </li>
-            <li *ngIf="companySerice.getRoleMAnagementPrivalage(9) != 'NO ACCESS' " class="nav-item">
-                <a class="nav-link" routerLink="/company/role-management" routerLinkActive="active"
-                    [routerLinkActiveOptions]="{exact: true}" (click)="sidebarCollapse()">
-                    <span class="nav-link-icon"><i class="pi pi-users"></i></span>
-                    <span class="nav-link-text">Role Management</span>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/jobseekers'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}">
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Job Seekers'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M15.8333 5.5H13.3333V4.66667C13.3333 4.22464 13.1577 3.80072 12.8451 3.48816C12.5326 3.17559 12.1087 3 11.6666 3H8.33329C7.89127 3 7.46734 3.17559 7.15478 3.48816C6.84222 3.80072 6.66663 4.22464 6.66663 4.66667V5.5H4.16663C3.50358 5.5 2.8677 5.76339 2.39886 6.23223C1.93002 6.70107 1.66663 7.33696 1.66663 8V15.5C1.66663 16.163 1.93002 16.7989 2.39886 17.2678C2.8677 17.7366 3.50358 18 4.16663 18H15.8333C16.4963 18 17.1322 17.7366 17.6011 17.2678C18.0699 16.7989 18.3333 16.163 18.3333 15.5V8C18.3333 7.33696 18.0699 6.70107 17.6011 6.23223C17.1322 5.76339 16.4963 5.5 15.8333 5.5ZM8.33329 4.66667H11.6666V5.5H8.33329V4.66667ZM16.6666 15.5C16.6666 15.721 16.5788 15.933 16.4225 16.0893C16.2663 16.2455 16.0543 16.3333 15.8333 16.3333H4.16663C3.94561 16.3333 3.73365 16.2455 3.57737 16.0893C3.42109 15.933 3.33329 15.721 3.33329 15.5V10.825L7.23329 12.1667C7.32178 12.1787 7.41148 12.1787 7.49996 12.1667H12.5C12.5903 12.165 12.6801 12.151 12.7666 12.125L16.6666 10.825V15.5ZM16.6666 9.06667L12.3666 10.5H7.63329L3.33329 9.06667V8C3.33329 7.77899 3.42109 7.56702 3.57737 7.41074C3.73365 7.25446 3.94561 7.16667 4.16663 7.16667H15.8333C16.0543 7.16667 16.2663 7.25446 16.4225 7.41074C16.5788 7.56702 16.6666 7.77899 16.6666 8V9.06667Z" fill="white"/>
+                                </svg>    
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Job Seekers</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/manage-service'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Manage Services and Credit Scores'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <g clip-path="url(#clip0_15711_1269)">
+                                <path d="M20 10.5H18.75C18.75 9.69922 18.6458 8.92773 18.4375 8.18555C18.2292 7.44336 17.9362 6.74674 17.5586 6.0957C17.181 5.44466 16.722 4.85221 16.1816 4.31836C15.6413 3.78451 15.0521 3.32878 14.4141 2.95117C13.776 2.57357 13.0794 2.27734 12.3242 2.0625C11.569 1.84766 10.7943 1.74349 10 1.75C9.19271 1.75 8.41797 1.85417 7.67578 2.0625C6.93359 2.27083 6.24023 2.5638 5.5957 2.94141C4.95117 3.31901 4.35872 3.77799 3.81836 4.31836C3.27799 4.85872 2.82227 5.44792 2.45117 6.08594C2.08008 6.72396 1.78385 7.42057 1.5625 8.17578C1.34115 8.93099 1.23698 9.70573 1.25 10.5C1.25 11.3073 1.35417 12.082 1.5625 12.8242C1.77083 13.5664 2.0638 14.2598 2.44141 14.9043C2.81901 15.5488 3.27799 16.1413 3.81836 16.6816C4.35872 17.222 4.94792 17.6777 5.58594 18.0488C6.22396 18.4199 6.92057 18.7161 7.67578 18.9375C8.43099 19.1589 9.20573 19.263 10 19.25V20.5C9.07552 20.5 8.1901 20.3828 7.34375 20.1484C6.4974 19.9141 5.69987 19.5788 4.95117 19.1426C4.20247 18.7064 3.52865 18.1855 2.92969 17.5801C2.33073 16.9746 1.8099 16.2975 1.36719 15.5488C0.924479 14.8001 0.589193 14.0026 0.361328 13.1562C0.133464 12.3099 0.0130208 11.4245 0 10.5C0 9.58203 0.117188 8.69661 0.351562 7.84375C0.585938 6.99089 0.921224 6.19336 1.35742 5.45117C1.79362 4.70898 2.31445 4.03516 2.91992 3.42969C3.52539 2.82422 4.20247 2.30339 4.95117 1.86719C5.69987 1.43099 6.4974 1.0957 7.34375 0.861328C8.1901 0.626953 9.07552 0.50651 10 0.5C10.918 0.5 11.8034 0.617188 12.6562 0.851562C13.5091 1.08594 14.3066 1.42122 15.0488 1.85742C15.791 2.29362 16.4648 2.81445 17.0703 3.41992C17.6758 4.02539 18.1966 4.70247 18.6328 5.45117C19.069 6.19987 19.4043 6.9974 19.6387 7.84375C19.873 8.6901 19.9935 9.57552 20 10.5ZM10 4.25C10.8659 4.25 11.6764 4.41276 12.4316 4.73828C13.1868 5.0638 13.8509 5.50977 14.4238 6.07617C14.9967 6.64258 15.4427 7.30339 15.7617 8.05859C16.0807 8.8138 16.2435 9.6276 16.25 10.5H15C15 9.8099 14.8698 9.16211 14.6094 8.55664C14.349 7.95117 13.9909 7.42383 13.5352 6.97461C13.0794 6.52539 12.5488 6.16732 11.9434 5.90039C11.3379 5.63346 10.6901 5.5 10 5.5C9.3099 5.5 8.66211 5.63021 8.05664 5.89062C7.45117 6.15104 6.92383 6.50911 6.47461 6.96484C6.02539 7.42057 5.66732 7.95117 5.40039 8.55664C5.13346 9.16211 5 9.8099 5 10.5C5 11.1706 5.1237 11.8086 5.37109 12.4141C5.61849 13.0195 5.98307 13.5599 6.46484 14.0352L5.57617 14.9238C4.98372 14.3314 4.53125 13.6543 4.21875 12.8926C3.90625 12.1309 3.75 11.3333 3.75 10.5C3.75 9.63411 3.91276 8.82357 4.23828 8.06836C4.5638 7.31315 5.00977 6.64909 5.57617 6.07617C6.14258 5.50326 6.80339 5.05729 7.55859 4.73828C8.3138 4.41927 9.1276 4.25651 10 4.25ZM10 8C10.3451 8 10.6673 8.0651 10.9668 8.19531C11.2663 8.32552 11.5332 8.50456 11.7676 8.73242C12.002 8.96029 12.181 9.22396 12.3047 9.52344C12.4284 9.82292 12.4935 10.1484 12.5 10.5C12.5 10.8451 12.4349 11.1673 12.3047 11.4668C12.1745 11.7663 11.9954 12.0332 11.7676 12.2676C11.5397 12.502 11.276 12.681 10.9766 12.8047C10.6771 12.9284 10.3516 12.9935 10 13C9.65495 13 9.33268 12.9349 9.0332 12.8047C8.73372 12.6745 8.4668 12.4954 8.23242 12.2676C7.99805 12.0397 7.81901 11.776 7.69531 11.4766C7.57161 11.1771 7.50651 10.8516 7.5 10.5C7.5 10.1549 7.5651 9.83268 7.69531 9.5332C7.82552 9.23372 8.00456 8.9668 8.23242 8.73242C8.46029 8.49805 8.72396 8.31901 9.02344 8.19531C9.32292 8.07161 9.64844 8.00651 10 8ZM10 11.75C10.1758 11.75 10.3385 11.7174 10.4883 11.6523C10.638 11.5872 10.7682 11.4993 10.8789 11.3887C10.9896 11.278 11.0807 11.1445 11.1523 10.9883C11.224 10.832 11.2565 10.6693 11.25 10.5C11.25 10.3242 11.2174 10.1615 11.1523 10.0117C11.0872 9.86198 10.9993 9.73177 10.8887 9.62109C10.778 9.51042 10.6445 9.41927 10.4883 9.34766C10.332 9.27604 10.1693 9.24349 10 9.25C9.82422 9.25 9.66146 9.28255 9.51172 9.34766C9.36198 9.41276 9.23177 9.50065 9.12109 9.61133C9.01042 9.722 8.91927 9.85547 8.84766 10.0117C8.77604 10.168 8.74349 10.3307 8.75 10.5C8.75 10.6758 8.78255 10.8385 8.84766 10.9883C8.91276 11.138 9.00065 11.2682 9.11133 11.3789C9.222 11.4896 9.35547 11.5807 9.51172 11.6523C9.66797 11.724 9.83073 11.7565 10 11.75Z" fill="white"/>
+                                </g>
+                                <defs>
+                                <clipPath id="clip0_15711_1269">
+                                <rect width="20" height="20" fill="white" transform="translate(0 0.5)"/>
+                                </clipPath>
+                                </defs>
+                                </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Manage Services</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/plan-configuration'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Plan Configuration'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M3.33337 3.83317C3.33337 3.39114 3.50897 2.96722 3.82153 2.65466C4.13409 2.3421 4.55801 2.1665 5.00004 2.1665H11.6667C11.8877 2.16655 12.0996 2.25438 12.2559 2.41067L16.4225 6.57734C16.5788 6.73358 16.6667 6.94551 16.6667 7.1665V17.1665C16.6667 17.6085 16.4911 18.0325 16.1786 18.345C15.866 18.6576 15.4421 18.8332 15 18.8332H5.00004C4.55801 18.8332 4.13409 18.6576 3.82153 18.345C3.50897 18.0325 3.33337 17.6085 3.33337 17.1665V3.83317ZM14.655 7.1665L11.6667 4.17817V7.1665H14.655ZM10 3.83317H5.00004V17.1665H15V8.83317H10.8334C10.6124 8.83317 10.4004 8.74537 10.2441 8.58909C10.0878 8.43281 10 8.22085 10 7.99984V3.83317ZM6.66671 11.3332C6.66671 11.1122 6.7545 10.9002 6.91079 10.7439C7.06707 10.5876 7.27903 10.4998 7.50004 10.4998H12.5C12.7211 10.4998 12.933 10.5876 13.0893 10.7439C13.2456 10.9002 13.3334 11.1122 13.3334 11.3332C13.3334 11.5542 13.2456 11.7661 13.0893 11.9224C12.933 12.0787 12.7211 12.1665 12.5 12.1665H7.50004C7.27903 12.1665 7.06707 12.0787 6.91079 11.9224C6.7545 11.7661 6.66671 11.5542 6.66671 11.3332ZM6.66671 14.6665C6.66671 14.4455 6.7545 14.2335 6.91079 14.0772C7.06707 13.921 7.27903 13.8332 7.50004 13.8332H12.5C12.7211 13.8332 12.933 13.921 13.0893 14.0772C13.2456 14.2335 13.3334 14.4455 13.3334 14.6665C13.3334 14.8875 13.2456 15.0995 13.0893 15.2558C12.933 15.412 12.7211 15.4998 12.5 15.4998H7.50004C7.27903 15.4998 7.06707 15.412 6.91079 15.2558C6.7545 15.0995 6.66671 14.8875 6.66671 14.6665Z" fill="white"/>
+                                </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Plan Configuration</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/point-setup'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Point Setup'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7.15587 7.36296L9.32087 3.00296C9.38389 2.87678 9.48082 2.77065 9.60078 2.69648C9.72074 2.6223 9.85899 2.58301 10 2.58301C10.1411 2.58301 10.2793 2.6223 10.3993 2.69648C10.5193 2.77065 10.6162 2.87678 10.6792 3.00296L12.8442 7.36296L17.6842 8.06629C17.8238 8.08565 17.9552 8.14387 18.0633 8.2343C18.1714 8.32473 18.2519 8.44374 18.2956 8.57773C18.3393 8.71172 18.3444 8.8553 18.3105 8.99209C18.2765 9.12887 18.2047 9.25334 18.1034 9.35129L14.6017 12.743L15.4284 17.5346C15.5342 18.1496 14.8842 18.618 14.3284 18.328L10 16.0646L5.67087 18.328C5.11587 18.6188 4.46587 18.1496 4.5717 17.5338L5.39837 12.7421L1.8967 9.35046C1.79586 9.25244 1.72453 9.12809 1.69084 8.99155C1.65714 8.85502 1.66243 8.71176 1.70609 8.57808C1.74976 8.4444 1.83005 8.32564 1.93784 8.23532C2.04564 8.145 2.17661 8.08672 2.31587 8.06713L7.15587 7.36296Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>                                
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Point Setup</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/enterprise-plansetup'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Enterprise Plan Setup'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1.66663 10.5002C1.66663 7.35766 1.66663 5.786 2.64329 4.81016C3.61913 3.8335 5.19079 3.8335 8.33329 3.8335H11.6666C14.8091 3.8335 16.3808 3.8335 17.3566 4.81016C18.3333 5.786 18.3333 7.35766 18.3333 10.5002C18.3333 13.6427 18.3333 15.2143 17.3566 16.1902C16.3808 17.1668 14.8091 17.1668 11.6666 17.1668H8.33329C5.19079 17.1668 3.61913 17.1668 2.64329 16.1902C1.66663 15.2143 1.66663 13.6427 1.66663 10.5002Z" stroke="white" stroke-width="1.5"/>
+                                <path d="M8.33329 13.8335H4.99996M11.6666 13.8335H10.4166M1.66663 8.8335H18.3333" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Enterprise Plan Setup</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/support-management'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Support Team Management'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7.49996 12.1667C7.9602 12.1667 8.33329 11.7936 8.33329 11.3333C8.33329 10.8731 7.9602 10.5 7.49996 10.5C7.03972 10.5 6.66663 10.8731 6.66663 11.3333C6.66663 11.7936 7.03972 12.1667 7.49996 12.1667Z" fill="white"/>
+                                <path d="M12.5 12.1667C12.9602 12.1667 13.3333 11.7936 13.3333 11.3333C13.3333 10.8731 12.9602 10.5 12.5 10.5C12.0397 10.5 11.6666 10.8731 11.6666 11.3333C11.6666 11.7936 12.0397 12.1667 12.5 12.1667Z" fill="white"/>
+                                <path d="M15 9.69167C14.8013 8.52011 14.1945 7.45664 13.2871 6.68948C12.3796 5.92233 11.23 5.50098 10.0417 5.5C7.51668 5.5 4.80002 7.59167 5.01668 10.875C6.0445 10.4548 6.95227 9.78665 7.65897 8.93018C8.36567 8.07371 8.8493 7.05557 9.06668 5.96667C10.1583 8.15833 12.4 9.66667 15 9.69167Z" fill="white"/>
+                                <path d="M17.4916 10.5C17.4 6.025 13.9 3 9.99996 3C6.15829 3 2.62496 5.94167 2.50829 10.5H1.66663V15.5H4.16663V10.6583C4.16663 7.46667 6.62496 4.675 9.81663 4.58333C10.5978 4.55958 11.3757 4.69286 12.1044 4.97529C12.833 5.25771 13.4976 5.68353 14.0587 6.22751C14.6198 6.77149 15.0659 7.42256 15.3708 8.14215C15.6756 8.86173 15.8329 9.63518 15.8333 10.4167V16.3333H9.16663V18H17.5V15.5H18.3333V10.5H17.4916Z" fill="white"/>
+                                </svg>
+                                
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Support Management</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" 
+                [routerLink]="'/superAdmin/inquiry'"
+                   routerLinkActive="active"
+                   [routerLinkActiveOptions]="{exact: true}" >
+                    <span class="nav-link-icon">
+                        <i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Inquiry'">
+                            <svg width="20" height="21" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16.625 18C14.8889 18 13.1736 17.6217 11.4792 16.865C9.78472 16.1083 8.24306 15.0353 6.85417 13.6458C5.46528 12.2564 4.3925 10.7147 3.63583 9.02083C2.87917 7.32694 2.50056 5.61167 2.5 3.875C2.5 3.625 2.58333 3.41667 2.75 3.25C2.91667 3.08333 3.125 3 3.375 3H6.75C6.94444 3 7.11806 3.06611 7.27083 3.19833C7.42361 3.33056 7.51389 3.48667 7.54167 3.66667L8.08333 6.58333C8.11111 6.80556 8.10417 6.99306 8.0625 7.14583C8.02083 7.29861 7.94444 7.43056 7.83333 7.54167L5.8125 9.58333C6.09028 10.0972 6.42 10.5936 6.80167 11.0725C7.18333 11.5514 7.60361 12.0133 8.0625 12.4583C8.49306 12.8889 8.94444 13.2883 9.41667 13.6567C9.88889 14.025 10.3889 14.3617 10.9167 14.6667L12.875 12.7083C13 12.5833 13.1633 12.4897 13.365 12.4275C13.5667 12.3653 13.7644 12.3478 13.9583 12.375L16.8333 12.9583C17.0278 13.0139 17.1875 13.1147 17.3125 13.2608C17.4375 13.4069 17.5 13.57 17.5 13.75V17.125C17.5 17.375 17.4167 17.5833 17.25 17.75C17.0833 17.9167 16.875 18 16.625 18ZM5.02083 8L6.39583 6.625L6.04167 4.66667H4.1875C4.25694 5.23611 4.35417 5.79861 4.47917 6.35417C4.60417 6.90972 4.78472 7.45833 5.02083 8ZM12.4792 15.4583C13.0208 15.6944 13.5731 15.8819 14.1358 16.0208C14.6986 16.1597 15.2644 16.25 15.8333 16.2917V14.4583L13.875 14.0625L12.4792 15.4583Z" fill="white"/>
+                                </svg>
+                        </i>
+                    </span>
+                    <span class="nav-link-text">Inquiry</span>
                 </a>
             </li>
         </ul>
-    </div>
+    } @else {
+        <div *ngIf="Temppage !== '/change-password/temp-password'">
+            <ul *ngIf="loggedInUser?.userType !=='CANDIDATE'" class="nav flex-column sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" 
+                    [routerLink]="'/company/dashboard'"
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()">
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Dashboard'" class="pi pi-home" ></i></span>
+                        <span class="nav-link-text">Dashboard</span>
+                    </a>
+                </li>
+                <li *ngIf="!companySerice.getRoleManagementPrivilege(4,'No Access')" class="nav-item">
+                    <a class="nav-link" 
+                       routerLink="/company/job-seeker" 
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()">
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Job Seekers'" class="pi pi-user"></i></span>
+                        <span class="nav-link-text">Job Seekers</span>
+                    </a>
+                </li>
+                <li *ngIf="!companySerice.getRoleManagementPrivilege(5,'No Access')" class="nav-item">
+                    <a class="nav-link" 
+                       routerLink="/company/interviews" 
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()">
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Interviews'" class="pi pi-briefcase"></i></span>
+                        <span class="nav-link-text">Interviews</span>
+                    </a>
+                </li>
+                <li *ngIf="!companySerice.getRoleManagementPrivilege(8,'No Access')" class="nav-item">
+                    <a class="nav-link" 
+                       routerLink="/company/interviewers" 
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()">
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Interviewers'" class="pi pi-user"></i></span>
+                        <span class="nav-link-text">Interviewers</span>
+                    </a>
+                </li>
+                <li *ngIf="!companySerice.getRoleManagementPrivilege(6,'No Access')" class="nav-item">
+                    <a class="nav-link" 
+                       routerLink="/company/payments" 
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()">
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Payment'" class="pi pi-money-bill"></i></span>
+                        <span class="nav-link-text">Payment</span>
+                    </a>
+                </li>
+                <li *ngIf="loggedUser == 'COMPANY_ADMIN'" class="nav-item">
+                    <a class="nav-link" 
+                       routerLink="/company/role-management" 
+                       routerLinkActive="active"
+                       [routerLinkActiveOptions]="{exact: true}" 
+                       (click)="sidebarCollapse()" >
+                        <span class="nav-link-icon"><i [pTooltip]="(toggleSidebar$ | async) ? '' : 'Role Management'" class="pi pi-users"></i></span>
+                        <span class="nav-link-text">Role Management</span>
+                    </a>
+                </li>
+                <li *ngIf="!companySerice.getRoleManagementPrivilege(7, 'No Access')" class="nav-item">
+                    <a 
+                      class="nav-link" 
+                      routerLink="/superAdmin/company" 
+                      routerLinkActive="active" 
+                      [routerLinkActiveOptions]="{exact: true}" 
+                      (click)="sidebarCollapse()">
+                      <span class="nav-link-icon">
+                        <i 
+                          [pTooltip]="(toggleSidebar$ | async) ? '' : 'Company'" 
+                          class="pi pi-building"></i>
+                      </span>
+                      <span class="nav-link-text">Company</span>
+                    </a>
+                  </li>
+                  
+            </ul>
+        </div>
+    }
 </div>

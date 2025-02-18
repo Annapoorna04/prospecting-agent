@@ -1,12 +1,12 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { UserData, UserDetails, UserSkill, UserEmployment, UserJobPreferences, UserEducation, UserWorkPermit, UserLocationPreference, UserQualification, CandidatePayload } from '../../candidate/candidate';
 import { CandidateService } from '../../candidate/candidate.service';
 import { ActivatedRoute } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { CommonService } from '../../../shared/services/common.service';
 
 
 @Component({
@@ -15,6 +15,10 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   styleUrls: ['./candidate-profile.component.scss']
 })
 export class CandidateProfileViewComponent implements OnInit {
+  activeTabIndex = 0; 
+  @Input() candidateID!: any;
+  @Input() fromInnerTab = false
+
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   user!: UserData;
@@ -33,29 +37,93 @@ export class CandidateProfileViewComponent implements OnInit {
   receivedUserId: any;
   safePdfUrl!: SafeResourceUrl;
   showPdfDialog: boolean = false;
+  userImageUrl: any;
+  userType: string = '';
+  validImage = false;
+  images = {
+    dummy: `/assets/app-images/dummy-user.png`,
+    nodata: `/assets/app-images/nodata.png`,
+    user: `/assets/app-images/userimage-new.png`,
+  };
+
+  isExpiring: {
+    isExpiringSoon: boolean,
+    daysUntilExpiration: string
+  } = {
+    isExpiringSoon: false,
+    daysUntilExpiration: ''
+  };
+
   constructor(private toastService: MessageService, private candidateService: CandidateService,
-    private route: ActivatedRoute,
-    private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer) {
+    private route: ActivatedRoute, private spinnerService: LoadingSpinnerService, private sanitizer: DomSanitizer, private commonService: CommonService) {
+  }
+
+  checkExpiringSoon(idExpirationDate: any) {
+    const expirationDate: any = new Date(idExpirationDate);
+    const today: any = new Date();
+
+    // Calculate the difference in days
+    const timeDifference = expirationDate - today;
+    const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
+
+    // Check if it's expiring within a week
+    const isExpiringSoon = daysUntilExpiration <= 7;
+
+    return {
+        isExpiringSoon,
+        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+    };
   }
 
   ngOnInit(): void {
     this.spinnerService.showLoading();
+    const storedData = JSON.parse(localStorage.getItem('loginData')|| '{}')
+    this.userType = storedData.userType[0]|| [];
+
 
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
         this.receivedUserId = e.params.id
       }
     })
+    
+    if(this.fromInnerTab){
+      this.receivedUserId = this.candidateID 
+    }
 
     this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
         this.user = this.candidatePayload.data.user;
+        this.isExpiring = this.checkExpiringSoon(candidatePayload?.data?.interviewerIDVerification?.idExpirationDate)
+        if(candidatePayload.data.user.profilePhoto){
+          this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
+            next: (res: Blob) => {
+              const url = URL.createObjectURL(res);
+              const img = new Image();
+              img.src = url;
+              img.onload = () => {
+                this.userImageUrl = url;
+              };
+              this.validImage = true;
+              img.onerror = () => {
+                this.validImage = false;
+                URL.revokeObjectURL(url); 
+              };
+            },
+            error: (err) => {
+              this.validImage = false;
+              console.error('Error loading image', err);
+            }
+          });
+        } else {
+          this.validImage = false;
+        } 
+
         this.userDetails = this.candidatePayload.data.userDetails;
-        this.pdfUrl = candidatePayload.data?.user?.resume ? environment.companyProfileImg + candidatePayload.data?.user?.containerName + '/' + candidatePayload.data?.user?.resume : null
-        //console.log(this.pdfUrl);
-        
+        this.pdfUrl = candidatePayload.data?.user?.resume
         this.userSkills = this.candidatePayload.data.userSkills;
+        this.updateExperience();
         this.userEmployments = this.candidatePayload.data.userEmployments;
         this.currentCompanies = this.userEmployments.filter(employment => employment.isWorkingCurrently);
         this.userJobPreferences = this.candidatePayload.data.userJobPreferences;
@@ -66,7 +134,6 @@ export class CandidateProfileViewComponent implements OnInit {
         this.spinnerService.hideLoading();
       },
       error: (error: any) => {
-        console.error('An error occurred:', error);
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
@@ -106,30 +173,12 @@ export class CandidateProfileViewComponent implements OnInit {
       if (controls) {
         const controlValue1 = controls.get('phone')!.value;
         const controlValue2 = controls.get('dateOfBirth')!.value;
-
-        // if (controlValue1 !== controlValue2) {
-        //   //this is an error set for a specific control which you can use in a mat-error
-        //   controls.get('ConfirmPassword')?.setErrors({ not_the_same: true });
-        //   //this is the returned error for the form normally used to disable a submit button
-        //   return { mismatchedPassword: true }
-        // }
       }
       return null;
     }
   }
   editBasicDetailsModal() {
     this.showBasicDetailsModal = true;
-    this.setBasicDetailsObtained();
-  }
-
-  editSkillsModal() {
-
-  }
-
-  setBasicDetailsObtained() {
-    // if (this.candidate) {
-    //   this.basicDetailsForm.patchValue(this.candidate);
-    // }
   }
 
   shouldBasicDetailsDisable(): boolean {
@@ -141,21 +190,33 @@ export class CandidateProfileViewComponent implements OnInit {
   }
 
   pdfUrl!: any
+  pdf: any
   viewResume() {
     if (!this.pdfUrl) return;
-    this.safePdfUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfUrl);
+    this.commonService.getFiles(this.pdfUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        this.pdf = url;
+      }, error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to view resume.',
+        });
+      }
+    })
     this.showPdfDialog = true;
-
-    // window.open(this.pdfUrl, '_blank');
   }
 
   downloadDocument() {
+    if (typeof document !== 'undefined') {
     const link = document.createElement('a');
-    link.href = this.pdfUrl;
-    link.download = this.getFileNameFromUrl(this.pdfUrl);
+    link.href = this.pdf;
+    link.download = this.getFileNameFromUrl(this.pdf);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    }
   }
 
   getFileNameFromUrl(url: string): string {
@@ -174,4 +235,22 @@ export class CandidateProfileViewComponent implements OnInit {
   contentLoaded() {
     console.log('File loaded');
   }
+
+  updateExperience() {
+    this.userSkills.forEach(skill => {
+        const months = skill.yearsOfExperience; 
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+        
+        let result = '';
+        if (years > 0) {
+          result += `${years} yr${years !== 1 ? 's' : ''}`;
+        }
+        if (remainingMonths > 0) {
+          result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+        }
+        skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
+    });
+  }
+
 }

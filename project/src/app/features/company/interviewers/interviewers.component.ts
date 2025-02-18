@@ -1,8 +1,6 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { CandidateService } from '../services/candidate.service';
 import { PostJobService } from '../job-post/post-job.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IMasterData } from '../../../shared/models/master-data.model';
@@ -10,14 +8,15 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { environment } from '../../../../environments/environment';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
+import { isPlatformBrowser } from "@angular/common";
+import { Subscription } from 'rxjs'; 
 
 @Component({
   selector: 'hb-interviewers',
   templateUrl: './interviewers.component.html',
-  styleUrl: './interviewers.component.scss'
+  styleUrl: './interviewers.component.scss',
 })
 export class InterviewersComponent implements OnInit {
 
@@ -58,6 +57,9 @@ export class InterviewersComponent implements OnInit {
     { name: 'On Hold', value: 'On_Hold' },
     { name: 'Rejected', value: 'Rejected' },
   ]
+
+
+
   selectedStatus: any
   checkboxValue: any
 
@@ -88,7 +90,7 @@ export class InterviewersComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
 
   selectedDate: any = [
@@ -102,15 +104,14 @@ export class InterviewersComponent implements OnInit {
   ];
 
   interviewerStatus = [
-    { name: 'Applied', value: 'Applied' },
-    { name: 'Onhold', value: 'Onhold' },
-    { name: 'Reject', value: 'Reject' },
-    { name: 'Cancel', value: 'Cancel' },
-    { name: 'Scheduled', value: 'Scheduled' },
-    { name: 'Shortlisted', value: 'Shortlisted' },
-    { name: 'Not Shortlisted', value: 'NOTSHORTLISTED' },
-    { name: 'Re-Scheduled', value: 'Re-Scheduled' },
+    { name: 'AppShortlisted', value: 'AppShortlisted' },
+    { name: 'AppNotShortlisted', value: 'AppNotShortlisted' },
+    { name: 'Canceled', value: 'Canceled' },
+    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
+    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
   ]
+
 
   interviewerTypeList = [
     { name: 'All', value: 'all' },
@@ -121,23 +122,26 @@ export class InterviewersComponent implements OnInit {
   totalRecords: number = 0;
 
   loginData: any
-  selectDate: string = 'Last 12 months';
+  selectDate: string = '';
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
   experienceRange: any
+  currentPage: number = 1;
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
-    private store: Store<IAppState>) {
+    private store: Store<IAppState>,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private renderer: Renderer2, private el: ElementRef) {
   }
 
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData()
     this.experienceRange = [0, 100];
-
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
@@ -184,7 +188,37 @@ export class InterviewersComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("interviewers-filter");
+      if (filterForm) {
+        this.filterForm.setValue(JSON.parse(filterForm))
+        if(this.filterForm.value.minDate) {
+          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        }
+        if(this.filterForm.value.maxDate){
+          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        }
+        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({minDate: null});
+        }
+        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
+          this.filterForm.patchValue({maxDate: null});
+        }
+        this.experienceRange = [];
+        this.experienceRange.push(this.filterForm.value.minExp)
+        this.experienceRange.push(this.filterForm.value.maxExp)
+        this.displayMinExperience = this.filterForm.value.minExp;
+        this.displayMaxExperience = this.filterForm.value.maxExp;
+        this.first = this.filterForm.value.pageOffSet;
+      }
+    }
     this.fetchAllInterviewers()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.handleNavigation(event.url);
+      }
+    });
   }
 
   buildForm() {
@@ -195,13 +229,13 @@ export class InterviewersComponent implements OnInit {
       pageOffSet: [1],
       pageSize: [10],
       interviewerStatus: ['all'],
-      minDate: [new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate())],
-      maxDate: [new Date()],
+      minDate: [],
+      maxDate: [],
       sortBy: ['Experience_Asc'],
       companyID: [this.loginData.companyID]
     })
   }
-
+ vel = 1;
   ngAfterViewInit(): void {
     this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
@@ -228,10 +262,14 @@ export class InterviewersComponent implements OnInit {
     this.statusTemp = ''
     this.searchStatus('')
     this.fetchAllInterviewers()
+    this.experienceRange = [0, 100];
   }
 
   fetchAllInterviewers() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("interviewers-filter",JSON.stringify(this.filterForm.value));
+    }
     this.service.getAllInterviewers(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -250,7 +288,6 @@ export class InterviewersComponent implements OnInit {
         this.loader.hideLoading()
       },
       error: (err: any) => {
-        //console.log(err);
         this.loader.hideLoading()
       }
     })
@@ -258,10 +295,10 @@ export class InterviewersComponent implements OnInit {
 
   setValueCount(data: any) {
     if (data.length == 0) return
-    var temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('interviewerType')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
+        let indexTemp = this.interviewerType.findIndex((interviewer: any) => element.interviewerType === interviewer.value)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
           formObject[indexTemp].count = element.count
@@ -274,7 +311,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
-        var indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
           formObject[indexTemp].count = element.count
@@ -287,7 +324,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
-        var indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count
@@ -300,7 +337,7 @@ export class InterviewersComponent implements OnInit {
 
     if (temp.startsWith('interviewerStatus')) {
       data.forEach((element: any) => {
-        var indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
+        let indexTemp = this.interviewerType.findIndex((statusData: any) => element.interviewerStatus.toLowerCase() === statusData.name.toLowerCase())
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewerType))
           formObject[indexTemp].count = element.count
@@ -315,9 +352,7 @@ export class InterviewersComponent implements OnInit {
     this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
-
   }
-
 
   getTypeCount() {
     let count = 0
@@ -411,12 +446,12 @@ export class InterviewersComponent implements OnInit {
     }
     else if (event.value === 'Next 6 months') {
       const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6); 
+      maxDate.setMonth(new Date().getMonth() + 6);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
     else if (event.value === 'Next 12 months') {
       const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1); 
+      maxDate.setFullYear(new Date().getFullYear() + 1);
       this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
     }
   }
@@ -439,4 +474,34 @@ export class InterviewersComponent implements OnInit {
   redirectTo(data: any) {
     this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
   }
+
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any){
+    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllInterviewers()
+    }
+
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/interviewers',
+      '/company/interviewer-profile',
+      '/company/job-seeker-profile',
+      '/company/jobs/view-jobs',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('interviewers-filter');
+    }
+  }
+
 }

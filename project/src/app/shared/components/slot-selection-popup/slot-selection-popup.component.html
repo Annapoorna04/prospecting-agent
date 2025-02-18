@@ -1,0 +1,45 @@
+<main>
+   <div>
+
+      <div class="main_title">
+         Interview slots availability
+      </div>
+      <div class="main_sub mt-4">
+         Please select the slots for the candidate rescheduling interview
+      </div>
+      <hr>
+      <div class="main_slots">
+         <ng-container *ngIf="isGroupedByDateEmpty()">
+            <div style="font-size: large;">
+               Please set your availability.
+            </div>
+         </ng-container>
+         <ng-container *ngFor="let slot of groupedByDate | keyvalue; let lastChild = last">
+            <div class="row mt-4 align-items-center">
+               <div class="col-md-2">
+                  <label for="slot">{{slot.key | date: 'mediumDate' }}</label>
+               </div>
+               <div class="col-md-9 section-main-slots-time">
+                  <ng-container *ngFor="let time of slot.value">
+                     <div class="main_slots_time" (click)="onSlotClick(slot, time)"
+                        [ngClass]="{'main_slots_time_active': isActive(slot, time)}">
+                        {{ time.startTimeString }} - {{ time.endTimeString }}
+                     </div>
+                  </ng-container>
+               </div>
+            </div>
+            <hr *ngIf="!lastChild">
+         </ng-container>
+      </div>
+   </div>
+   <div>
+      <hr>
+      <div class="d-flex justify-content-end mb-2">
+         <button pButton type="button" label="Close" class="p-button-danger me-2" (click)="close()"></button>
+         @if(!isGroupedByDateEmpty()){
+         <button pButton type="button" label="Schedule an interview" class="p-button-primary me-2"
+            (click)="submit()"></button>
+         }
+      </div>
+   </div>
+</main>

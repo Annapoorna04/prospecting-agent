@@ -11,7 +11,7 @@ import {
   debounceTime,
   distinctUntilChanged,
 } from 'rxjs';
-import { JobPostService, TJobPostNewResponse } from './job-post.service';
+import { JobPostService } from './job-post.service';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import {
   IJobPostLocation,
@@ -19,7 +19,7 @@ import {
   ISkill,
 } from './models/job-post.model';
 import { skills } from './enum/job-masters-enum';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -36,17 +36,16 @@ export class JobPostComponent implements OnInit, OnDestroy {
     private jobPostService: JobPostService,
     private store: Store<IAppState>,
     private router: Router,
-    private route: ActivatedRoute,
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object
     ) {
-     if(isPlatformBrowser(this.platformId)){
-       if(this.route?.snapshot?.queryParams['isCreditSufficient']) {
-         this.isSufficientCreditJobModal = true;
-        }
-      }
+    //  if(isPlatformBrowser(this.platformId)){
+    //    if(this.route?.snapshot?.queryParams['isCreditSufficient']) {
+    //      this.isSufficientCreditJobModal = true;
+    //     }
+    //   }
      }
   items: any = [];
   gridColumns: any = [];
@@ -185,32 +184,33 @@ export class JobPostComponent implements OnInit, OnDestroy {
   public postJob():void {
 
     // this.router.navigate(['/company/jobs/post-job']);
-    const companyCode = this.loginData?.companyCode;
-    this.loadingService.showLoading();
-    this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{
-      this.loadingService.hideLoading();
-      if(res?.data)
-      {
-        this.router.navigate(['/company/jobs/post-job']);
-      }
-      else{
-        this.isSufficientCreditJobModal = true;
-        // this.toastService.add({
-        //   summary: 'POST JOB',
-        //   severity: 'error',
-        //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
-        // });
-      }
+    // const companyCode = this.loginData?.companyCode;
+    // this.loadingService.showLoading();
+    // this.jobPostService?.checkCreditSufficient(companyCode,'CREATEJOB')?.subscribe((res)=>{
+    //   this.loadingService.hideLoading();
+    //   if(res?.data)
+    //   {
+    //     this.router.navigate(['/company/jobs/post-job']);
+    //   }
+    //   else{
+    //     this.isSufficientCreditJobModal = true;
+    //     // this.toastService.add({
+    //     //   summary: 'POST JOB',
+    //     //   severity: 'error',
+    //     //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
+    //     // });
+    //   }
 
-    },
-    (err)=>{
-      this.loadingService.hideLoading();
-      this.toastService.add({
-        summary: 'Create Profile',
-        severity: 'error',
-        detail: `Error ${this.userService.getErrorMassage()}`,
-      });
-    })
+    // },
+    // (err)=>{
+    //   this.loadingService.hideLoading();
+    //   this.toastService.add({
+    //     summary: 'Create Profile',
+    //     severity: 'error',
+    //     detail: `Error ${this.userService.getErrorMassage()}`,
+    //   });
+    // })
+    this.router.navigate(['/company/jobs/post-job']);
   }
 
   public onSearchQueryInput(event: Event): void {
@@ -269,8 +269,6 @@ export class JobPostComponent implements OnInit, OnDestroy {
       
   }
 
-  inputdata() {}
-
   onFilterChange(selectedJobsFilter: string) {
     // if(selectedJobsFilter==='Hiring Manager')
     // this.activeJobPosts.filter((f:any)=>)
@@ -280,7 +278,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
     masterData: IMasterData,
     locations: IJobPostLocation[]
   ): string {
-    var locString = '';
+    let locString = '';
     locations.forEach((loc) => {
       const city =
         masterData?.cities?.find((d) => d.cityID === loc.cityID)?.cityName ??
@@ -306,7 +304,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
           skillID: index,
         } as ISkill;
       });
-    var skillString = '';
+    let skillString = '';
     jobPostSkills.forEach((js) => {
       const name =
         lstSkill.find((f) => Number(f.skillID) === js.skillID)?.skillName ?? '';
@@ -318,7 +316,7 @@ export class JobPostComponent implements OnInit, OnDestroy {
   handleActionEvents(event: any) {
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
-    } else if (event.action.toLowerCase() === 'view') {
+    } else if (event.action.toLowerCase() === 'View') {
       this.router.navigate([
         'company',
         'jobs',

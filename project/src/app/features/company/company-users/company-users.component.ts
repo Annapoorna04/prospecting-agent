@@ -1,24 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { ICompany } from '../../../core/interfaces/company';
 import { ICurrentUser } from '../../../core/interfaces/current-user';
-import { selectCurrentCompany } from '../../../core/store/company/company.selectors';
-import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { IAppState } from '../../../core/store/core.state';
-import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { roles, userRoles, userRoleConstants } from '../../../shared/constants/shared.constants';
 import { ICountry } from '../../../shared/models/master-data.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
-import { environment } from '../../../../environments/environment';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
+import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
+import { isPlatformBrowser } from "@angular/common";
 
 @Component({
   selector: 'hb-company-users',
@@ -28,22 +26,21 @@ import saveAs from 'file-saver';
 export class CompanyUsersComponent {
 
   loginData: any = localStorage.getItem('loginData')
-  userUploadTemplate: string = '';
 
   userListForm: FormGroup = new FormGroup({})
-
+  public routerSubscription: Subscription | undefined;
   constructor(
     public companyService: CompanyService,
-    private store: Store<IAppState>,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private router: Router,
     private fb: FormBuilder,
     private confirmationService: ConfirmationService,
-    private userService: UserService
+    private userService: UserService,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {
-    this.loginData = JSON.parse(this.loginData),
-      this.userUploadTemplate = environment.companyProfileImg + 'exceltemplate/bulk_upload_template.xlsx';
+    if (this.loginData)
+      this.loginData = JSON.parse(this.loginData);
 
     this.userListForm = this.fb.group({
       data: new FormArray([])
@@ -75,7 +72,6 @@ export class CompanyUsersComponent {
   showRoleError = false;
   displayActionModal: boolean = false;
 
-  // Edit User
   identityUserID: string | undefined = '';
   editUser: any | null = null;
   editUserModal: boolean = false;
@@ -130,13 +126,18 @@ export class CompanyUsersComponent {
       action: [null],
       companyID: [this.loginData?.companyID],
     })
+
+    if (isPlatformBrowser(this.platformId)) {
+      const searchForm = localStorage.getItem("company-users-filter");
+      if(searchForm){
+      this.searchForm.setValue(JSON.parse(searchForm))
+      }
+    }
     this.getCompanyUsers()
 
     this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
-        //console.log({ data: data });
-
         this.getCompanyUsers()
       });
 
@@ -151,7 +152,11 @@ export class CompanyUsersComponent {
         });
       }
     })
-
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
   allRoles: any
 
@@ -161,7 +166,6 @@ export class CompanyUsersComponent {
         role.checked = false;
       } else {
         role.checked = ev.target.checked;
-        //console.log('here', role)
         if (role.checked !== true) {
           this.showRoleError = true;
         } else {
@@ -172,31 +176,34 @@ export class CompanyUsersComponent {
 
   }
 
-  getCompanyUsers() {
+  getCompanyUsers() {  
     this.loadingService.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("company-users-filter",JSON.stringify(this.searchForm.value));
+    }
 
     let formObject = <any>{}
     formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
-    // formObject.searchParameter = null
-    // formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
-    formObject.accessLevel = null
+    formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
     formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
-    // formObject.action = null
     formObject.companyID = this.loginData?.companyID
     formObject.pageOffSet = this.currentPage
     formObject.pageSize = this.rowPerpage
     this.companyService.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
-      //console.log('Company Users Response:', response);
       this.users = response.data.companyUsers
       this.totalRecord = response.data.totalRecords
-      //console.log(this.users)
       this.loadingService.hideLoading()
-
-      // this.approvedUsers = response.filter((d: any) => d.isApproved);
-      // this.pendingUsers = response.filter((d: any) => !d.isApproved);
-      // //console.log('Pending Users List:', this.pendingUsers.length);
-      // this.updatePendingUsersCount();
-    });
+    },
+      (error: any) => {
+        let errorMessage:any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          detail: errorMessage,
+          summary: 'User list',
+          life: 3000
+        });
+        this.loadingService.hideLoading()
+      });
   }
 
   approveUser(index: any) {
@@ -244,7 +251,6 @@ export class CompanyUsersComponent {
 
   removeUser(index: any) {
     this.loadingService.showLoading()
-
     let formObject = <any>{}
     formObject.email = this.users[index].email
     formObject.userID = this.users[index].userID
@@ -254,7 +260,6 @@ export class CompanyUsersComponent {
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading()
-
         this.ngOnInit()
       },
       error: (err: any) => {
@@ -276,8 +281,6 @@ export class CompanyUsersComponent {
   }
 
   handleActionEvents(event: any) {
-    //console.log('Action Event from grid:', event);
-    //console.log('Current User:', this.currentUser);
     if (event.action === 'REJECT') {
       this.displayActionModal = true;
     }
@@ -304,11 +307,6 @@ export class CompanyUsersComponent {
         this.editUser = event.data;
         this.deleteUserModal = true;
       }
-
-      // if ( this.currentUser?.email !== event.data.email ) {
-      //   this.editUser = event.data;
-      //   this.deleteUserModal = true;
-      // }
     }
   }
 
@@ -326,7 +324,6 @@ export class CompanyUsersComponent {
     }
 
     this.companyService.updateCompanyUser(user).subscribe(response => {
-      //console.log('Update user response:', response);
       if (response.status === 'Success') {
         this.toggleEditUserModal();
         this.getCompanyUsers();
@@ -367,9 +364,6 @@ export class CompanyUsersComponent {
       }
     })
   }
-  customSort(event: any) {
-    //console.log(event);
-  }
 
   toggleEditUserModal() {
     this.editUser = null;
@@ -383,7 +377,6 @@ export class CompanyUsersComponent {
   }
 
   showAssignRolePopup(user: any) {
-    //console.log('here', user)
     this.assignRole = {
       userId: user.userID,
       userName: user.firstName + ' ' + user.lastName,
@@ -397,13 +390,12 @@ export class CompanyUsersComponent {
 
   updateRole() {
     this.assignRole.showPopup = false
-    // TODO call api to update role here
   }
 
   deleteUser(index: any, isAdmin: any, user: any) {
-    console.log(user)
     let message: string = '';
     let status: string = '';
+    let loginData:any = this.userService.getLoginData()
     if (isAdmin) {
       this.toastService.add({
         severity: 'error',
@@ -413,6 +405,17 @@ export class CompanyUsersComponent {
       });
       return
     }
+
+    if (loginData.email == user?.email) {
+      this.toastService.add({
+        severity: 'error',
+        detail: 'Cannot deactivate current logged user',
+        summary: 'User status change',
+        life: 3000
+      });
+      return
+    }
+
     if (user.isActive) {
       message = 'Do you want to deactivate this user?'
       status = 'inactive'
@@ -431,12 +434,9 @@ export class CompanyUsersComponent {
       reject: () => {
       }
     })
-    // this.toDeleteIndex = index
-    // this.deleteUserModal = true
   }
 
   onPageChange(e: any) {
-    //console.log(e)
     this.currentPage = e.page + 1
     this.rowPerpage = e.rows
     this.getCompanyUsers()
@@ -451,7 +451,6 @@ export class CompanyUsersComponent {
 
     this.companyService.changeUserStatus(formObject).subscribe({
       next: (data: any) => {
-        console.log(data)
         if (data.success) {
           this.loadingService.hideLoading();
           this.toastService.add({
@@ -499,7 +498,7 @@ export class CompanyUsersComponent {
     return new FormGroup({
       FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
       LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
-      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required] }),
+      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required,Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax] }),
       UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
       remarks: new FormControl(data?.remarks ? data?.remarks : ''),
       InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null),
@@ -515,20 +514,12 @@ export class CompanyUsersComponent {
     this.userListArray.removeAt(index)
   }
 
-
-
   async uploadClicked(dataSorted?: any) {
-
     this.loadingService.showLoading()
-
     if (!dataSorted) {
       this.showFileUpload = false;
       let temp = await this.readFile(this.selectedFile);
-      console.log(temp);
-
       this.finalResult = this.processExcelRetrievedData(temp)
-      console.log(this.finalResult);
-
     }
 
     if (this.finalResult.error) {
@@ -566,8 +557,6 @@ export class CompanyUsersComponent {
           });
 
           if (this.finalResult.successData.length > 0) {
-            // let file = this.convertJsonToFile(this.finalResult.successData, 'sortedData')
-            // this.companyService.bulkUpload(this.loginData.userID, this.finalResult.successData).subscribe({
             let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData))
             temp1 = temp1.map((e: any) => {
               let fo = { ...e }
@@ -576,27 +565,12 @@ export class CompanyUsersComponent {
             })
             this.companyService.bulkUploadNew(temp1).subscribe({
               next: (data: any) => {
-
-                // data.data.invitedUserList.forEach((e: any) => {
-                //   if (e.message !== 'User Invited successfully ') {
-                //     let fo = <any>{}
-                //     fo.FirstName = e?.invitedUser?.firstName
-                //     fo.LastName = e?.invitedUser?.lastName
-                //     fo.Email = e?.invitedUser?.email
-                //     fo.UserType = e?.invitedUser?.userType
-                //     fo.remarks = e?.message
-                //     this.finalResult.failureData.push(fo)
-                //   }
-                // })
-
                 if (this.finalResult.failureData.length > 0) {
                   this.showBulkErrorReportTrue = true
                   this.failureData = this.finalResult.failureData
                   this.failureData.forEach((e: any) => {
                     this.addKeyUserList(e)
                   })
-                  console.log(this.userListForm.value);
-
                 }
                 else {
                   this.ngOnInit();
@@ -608,7 +582,6 @@ export class CompanyUsersComponent {
                 });
                 this.loadingService.hideLoading()
               }, error: (err: any) => {
-                // console.log('error hit',err);
                 this.loadingService.hideLoading()
                 this.toastService.add({
                   severity: 'error',
@@ -656,7 +629,6 @@ export class CompanyUsersComponent {
   closeBulkUpload() {
     this.showFileUpload = false
     this.userListArray.clear();
-    console.log(this.userListArray);
   }
 
   failureData: any
@@ -671,7 +643,6 @@ export class CompanyUsersComponent {
         const sheetName = workbook.SheetNames[0];
         const worksheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true });
-        console.log('File data in JSON format:', jsonData);
         resolve(jsonData);
       };
       reader.onerror = (error) => {
@@ -708,7 +679,6 @@ export class CompanyUsersComponent {
   reUploadData() {
     this.userListForm.markAllAsTouched()
     if (this.userListForm.invalid) {
-
       this.toastService.add({
         severity: 'error',
         summary: 'Invalid data',
@@ -789,11 +759,22 @@ export class CompanyUsersComponent {
   getRoleId(data: any, type: any) {
     let temp = JSON.parse(JSON.stringify(this.allRoles));
     temp = temp.filter((e: any) => {
-      return type == 'id' ? e.companyRoleName == data : e.companyRoleID == data
+      return type == 'id' ? e.companyRoleName == data : e?.companyRoleID == data
     })
-    return type == 'id' ? temp[0].companyRoleID : temp[0].companyRoleName
+    return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName
   }
 
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/users',
+    ];
 
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
 
+    if (!isAllowed) {
+      localStorage.removeItem('company-users-filter');
+    }
+}
 }

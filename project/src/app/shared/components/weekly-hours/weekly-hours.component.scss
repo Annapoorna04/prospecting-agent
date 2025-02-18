@@ -22,4 +22,23 @@
 .dialog-content {
   max-height: 65vh; /* Adjust the max height as needed */
   overflow-y: auto;
+  padding-right: 14px;
+}
+
+.trash-btn {
+  width: 80px;
+  display: flex;
+  justify-content: end;
+}
+@media screen and (max-width: 573px) {
+  .trash-btn {
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+@media screen and (max-width: 270px) {
+  .time-schedule {
+    justify-content: center !important;
+  }
 }

@@ -4,8 +4,8 @@
 <form *ngIf="pageType != 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="signUp()" autocomplete="off"
   [attr.autocomplete]="'off'">
   <div class="row">
-    <div class="col-md-6">
-      <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
+    <div class="col-md-6 pt-2">
+      <hb-email style="text-align: start;" [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
         [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)"
         emailErrorMessage="Please enter valid Email">
         <span class="p-inputgroup-addon" leftIcon>
@@ -23,15 +23,15 @@
         </ng-container>
       </hb-email>
     </div>
-    <div class="col-md-6">
-      <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.countryID"
+    <div class="col-md-6 pt-2 country-showing">
+      <hb-dropdown style="text-align: start;"  label="Country" [options]="countries" [control]="signupForm.controls.countryID"
         optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
         [required]="true" requiredErrorMessage="Country can't be left blank." [showItemIcon]="false">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-envelope"></i>
         </span>
         <ng-container errorMessages>
-          <small class="block text-danger" *ngIf="signupForm.get('email')?.errors?.['required']">Please select your
+          <small class="block text-danger" *ngIf="signupForm.get('countryID')?.errors?.['required']">Please select your
             country.</small>
         </ng-container>
       </hb-dropdown>
@@ -39,7 +39,7 @@
   </div>
   <div class="row" *ngIf="pageType === pageTypes.company">
     <div class="col-md-12">
-      <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
+      <hb-textinput style="text-align: start;"  *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
         [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
         requiredErrorMessage="Please enter Company Name">
         <span class="p-inputgroup-addon" leftIcon>
@@ -58,9 +58,9 @@
     </div>
   </div>
 
-  <div class="row">
-    <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+  <div class="row" style="text-align: start;">
+    <div class="col-md-6 pt-2">
+      <hb-textinput style="text-align: start;"  [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
@@ -79,8 +79,8 @@
         </ng-container>
       </hb-textinput>
     </div>
-    <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
+    <div class="col-md-6 pt-2">
+      <hb-textinput style="text-align: start;"  [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="Last Name" [required]="true" requiredErrorMessage="Please enter Last Name">
         <span class="p-inputgroup-addon" leftIcon>
           <i class="pi pi-user"></i>
@@ -102,8 +102,8 @@
   </div>
 
   <div class="row">
-    <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
+    <div class="col-md-6 pt-2">
+      <hb-textinput style="text-align: start;"  [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
         placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
         <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
         <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
@@ -120,8 +120,8 @@
         </ng-container>
       </hb-textinput>
     </div>
-    <div class="col-md-6">
-      <hb-textinput [control]="signupForm.controls.confirmPassword" [isPassword]="showConfirmPassword"
+    <div class="col-md-6 pt-2">
+      <hb-textinput style="text-align: start;"  [control]="signupForm.controls.confirmPassword" [isPassword]="showConfirmPassword"
         [inputGroup]="true" placeholder="" [required]="true" label="Confirm Password"
         requiredErrorMessage="Please enter Confirm Password">
         <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
@@ -142,23 +142,18 @@
 
   <div class="d-flex justify-content-between mb-3">
     <div class="field-checkbox">
-      <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
-        formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+      <p-checkbox  [binary]="true" inputId="terms" [required]="true" class="align-text-top"
+        formControlName="terms" [ngStyle]="{'height': 'fit-content'}"></p-checkbox>
+      <label for="terms" class="tC" style="margin-bottom: 0px !important;text-align: start;line-height: 1.5;">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
 
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-12 mb-3">
-      <!-- <p-captcha [siteKey]="siteKey" (onResponse)="showResponse($event)" (onclick)="showResponse($event)"
-        (onExpire)="captchaChecked = false"></p-captcha> -->
-    </div>
-  </div>
+  
   <hb-spinner></hb-spinner>
   <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-6 pt-2">
       <!-- <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
         [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button> -->
       <button pButton type="submit" class="hb-btn p-button-primary" label="Create&nbsp;Account"
@@ -169,8 +164,8 @@
 
 <form *ngIf="pageType == 'candidate' " class="mt-4" [formGroup]="signupForm" (ngSubmit)="candidateSignUp()">
 
-  <div class="row">
-    <div class="col-md-6">
+  <div class="row width-full-wrap" style="text-align: start;">
+    <div class="col-lg-6 pt-2 width-full">
       <hb-textinput [control]="signupForm.controls.firstName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="First Name" [required]="true" requiredErrorMessage="Please enter First Name">
         <span class="p-inputgroup-addon" leftIcon>
@@ -190,7 +185,7 @@
         </ng-container>
       </hb-textinput>
     </div>
-    <div class="col-md-6">
+    <div class="col-lg-6 pt-2 width-full">
       <hb-textinput [control]="signupForm.controls.lastName" placeholder="" [onlyLetters]="true" [inputGroup]="true"
         label="Last Name" [required]="true" requiredErrorMessage="Please enter Last Name">
         <span class="p-inputgroup-addon" leftIcon>
@@ -210,10 +205,7 @@
         </ng-container>
       </hb-textinput>
     </div>
-  </div>
-
-  <div class="row">
-    <div class="col-md-12">
+    <div class="col-lg-12 width-full">
       <hb-email [control]="signupForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
         [inputGroup]="true" requiredErrorMessage="Please enter Email" (onChange)="validate($event)"
         emailErrorMessage="Please enter valid Email">
@@ -232,9 +224,7 @@
         </ng-container>
       </hb-email>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-md-6">
+    <div class="col-lg-6 pt-2 width-full">
       <hb-dropdown label="Country" [options]="countries" [control]="signupForm.controls.countryID"
         optionLabel="countryName" optionValue="countryID" placeholder="Select" [showClear]="true" [filter]="true"
         [required]="true" requiredErrorMessage="Country can't be left blank." [showItemIcon]="false">
@@ -248,14 +238,13 @@
       </hb-dropdown>
     </div>
 
-    <div class="col-md-6">
-      <label>Mobile Number <span style="color: red;">*</span></label>
-      <app-country-picker [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)"
-        [defaultCountry]="selectedCountry" [fromSignUp]="true" [showFlag]="false"></app-country-picker>
+    <div class="col-lg-6 pt-2 width-full" style="padding-bottom: 20px;">
+      <label for="mobile-num">Mobile Number <span style="color: red;">*</span></label>
+      <app-country-picker [isRequired]="true" [formControlTouched]="signupForm.get('mobile').touched" (updateValue)="updateValue($event)" [disabledCountryPicker]="true" [isCanada]="isCanada" [countries]="countries"
+        [defaultCountry]="selectedCountry" [fromSignUp]="true" [showFlag]="true"> </app-country-picker>
     </div>
-  </div>
-  <div class="row" *ngIf="pageType === pageTypes.company">
-    <div class="col-md-12">
+
+    <div class="col-lg-12 width-full" *ngIf="pageType === pageTypes.company">
       <hb-textinput *ngIf="pageType === pageTypes.company" [control]="signupForm.controls.companyName" placeholder=""
         [inputGroup]="true" label="Company Name" [required]="pageType === pageTypes.company"
         requiredErrorMessage="Please enter Company Name">
@@ -273,12 +262,8 @@
         </ng-container>
       </hb-textinput>
     </div>
-  </div>
 
-
-
-  <div class="row">
-    <div class="col-md-6">
+    <div class="col-lg-6 pt-2 width-full">
       <hb-textinput [control]="signupForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
         placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
         <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
@@ -296,7 +281,7 @@
         </ng-container>
       </hb-textinput>
     </div>
-    <div class="col-md-6">
+    <div class="col-lg-6 pt-2 width-full">
       <hb-textinput [control]="signupForm.controls.confirmPassword" [isPassword]="showConfirmPassword"
         [inputGroup]="true" placeholder="" [required]="true" label="Confirm Password"
         requiredErrorMessage="Please enter Confirm Password">
@@ -314,13 +299,15 @@
         </ng-container>
       </hb-textinput>
     </div>
+
   </div>
 
-  <div class="d-flex justify-content-between mb-3">
+
+  <div class="d-flex justify-content-between">
     <div class="field-checkbox">
       <p-checkbox [binary]="true" inputId="terms" [required]="true" class="align-text-top me-2"
         formControlName="terms"></p-checkbox>
-      <label for="terms" class="tC">Please confirm that you agree to our <a class="primary-clr-text"
+      <label for="terms" class="tC" style="margin-bottom: 0px;text-align: start;">Please confirm that you agree to our <a class="primary-clr-text"
           (click)="showDialog()">Terms &
           Conditions</a></label>
 
@@ -334,7 +321,7 @@
   </div>
   <hb-spinner></hb-spinner>
   <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-6 pt-2">
       <!-- <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
         [disabled]="signupForm.invalid || !signupForm.get('terms')?.value || !captchaChecked"></button> -->
       <button pButton type="submit" class="hb-btn p-button-primary" label="Create Account"
@@ -342,11 +329,12 @@
     </div>
   </div>
 
-  <div style="padding: 15px 0px; position: relative;">
-    <div class="line-through">
+  <!-- <div style="display: flex; gap: 10px;align-items: center;margin-top: 10px;">
+    <div class="line-through" style="flex: 1;">
     </div>
-    <span style="position: absolute;top: 15%;right: 35%;background: white;padding: 0px 35px;color: #627E9A;">or connect
-      with</span>
+    <span style="top: 15%;right: 35%;color: #627E9A;">or connect with</span>
+    <div class="line-through" style="flex: 1;">
+    </div>
   </div>
 
   <div style="display: flex; align-items: center;justify-content: center;padding-top: 10px;">
@@ -360,7 +348,7 @@
     </span>
 
 
-  </div>
+  </div> -->
 </form>
 
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">

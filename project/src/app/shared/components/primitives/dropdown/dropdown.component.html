@@ -1,5 +1,5 @@
 <div class="field" *ngIf="group; else withoutGroup" [class.hide]="hidden">
-    <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+    <label for="label" *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
     <p-dropdown [options]="options" [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }"
         [formControl]="control" [optionLabel]="optionLabel" [optionValue]="optionValue" [placeholder]="placeholder"
         [showClear]="showClear" [group]="group" [disabled]="disabled" [resetFilterOnHide]="true" [filter]="filter" [readonly]="readonly" [appendTo]="'body'"
@@ -13,15 +13,15 @@
 
 <ng-template #withoutGroup>
     <div class="field" [class.hide]="hidden">
-        <label *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
-        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel"
+        <label for="label" *ngIf="label" class="block">{{ label }} <span class="label-required" *ngIf="required">*</span></label>
+        <p-dropdown [options]="options" [formControl]="control" [placeholder]="placeholder" [optionLabel]="optionLabel" 
             [ngClass]="{ 'ng-dirty ng-invalid': control.invalid && control.touched }" [optionValue]="optionValue"
             [showClear]="showClear" [disabled]="disabled" [filter]="filter" [resetFilterOnHide]="true" [readonly]="readonly"
             (onChange)="onChangeEvent($event)" [appendTo]="'body'">
             <ng-content></ng-content>
             <ng-template let-option pTemplate="item" *ngIf="showItemIcon">
                 <div class="country-item">
-                    <img [src]="option.flags.png" style="height: 20px;padding-right: 10px;" />
+                    <img [src]="option.flags.png" style="height: 20px;padding-right: 10px;" alt="flag-icon"/>
                     <span>{{ option.name.common }}</span>
                 </div>
             </ng-template>

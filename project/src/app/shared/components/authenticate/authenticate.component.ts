@@ -8,8 +8,6 @@ import { ICurrentUser } from '../../../core/interfaces/current-user';
 import { IAppState } from '../../../core/store/core.state';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../../core/store/core.selectors';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
-import { environment } from '../../../../environments/environment';
-import { CompanyService } from '../../../features/company/services/company.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 
@@ -31,8 +29,7 @@ export class AuthenticateComponent implements AfterViewInit {
   constructor(private route: ActivatedRoute,
     private commonService: CommonService,
     private store: Store<IAppState>,
-    private companyService: CompanyService,
-    private router: Router,
+    private router: Router,  
     private renderer2: Renderer2,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -46,7 +43,6 @@ export class AuthenticateComponent implements AfterViewInit {
   }
 
   ngOnInit(): void {
-    // TODO: Move this call to master data effect.
     if (isPlatformBrowser(this.platformId)) {
 
       let data: any = localStorage.getItem('hiperbrains-state');
@@ -83,18 +79,14 @@ export class AuthenticateComponent implements AfterViewInit {
 
   changeTab(event: any) {
     event.index === 0 ? this.router.navigate(['login', this.pageType]) : this.router.navigate(['signup', this.pageType]);
+    
   }
   images = {
-    compbg: `${environment.imageSrc}/compnay-log-bg.png`,
-    jobseeker: `${environment.imageSrc}/jobseeker.png`,
-    interviewer: `${environment.imageSrc}/interviewer-icon.svg`,
-    interviewerimg: `${environment.imageSrc}/interviewer-image.png`,
-
-  }
-
-  ngOnDestroy() {
-    // this.removeScriptFromIndex();
-  }
+    compbg: `/assets/app-images/compnay-log-bg.png`,
+    jobseeker: `/assets/app-images/jobseeker.png`,
+    interviewer: `/assets/app-images/interviewer-icon.svg`,
+    interviewerimg: `/assets/app-images/interviewer-image.png`,
+  }  
 
   removeScriptFromIndex() {
     if (this.script && this.script.parentNode) {

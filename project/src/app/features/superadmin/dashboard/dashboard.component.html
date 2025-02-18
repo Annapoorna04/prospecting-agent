@@ -1,0 +1,105 @@
+
+<div style="height: 100%;width:100%">
+    <div class="page-content" style="overflow: unset;">
+       <hb-header-navbar feature="SUPER_ADMIN"></hb-header-navbar><div class="p-3 dashboard d-grid gap-5">
+        <div class="p-3 dashboard">
+          <!-- Row 1: Four sections -->
+          <div class="row g-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="tile text-center" [routerLink]="'/superAdmin/jobseekers'">
+                <div>
+                  <img src="../../../../assets/icons/job-seeker.svg" alt="Job Seekers" class="img-fluid">
+                </div>
+                <div class=" details d-flex justify-content-between gap-3 mt-2 align-items-center" style="width: 100%;">
+                  <span class="title">Job Seekers</span>
+                  <span class="count" style="color: #34C759;">200</span>
+                </div>
+              </div>
+            </div>
+        
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="tile text-center" (click)="navigateToCompanies()">
+                <div>
+                  <img src="../../../../assets/icons/Companies.svg" alt="Companies" class="img-fluid">
+                </div>
+                <div class=" details d-flex justify-content-between gap-3 mt-2 align-items-center" style="width: 100%;"  
+                [routerLink]="'/superAdmin/company'" >
+                  <span class="title">Companies</span>
+                  <span class="count" style="color:#FF9500;">200</span>
+                </div>
+              </div>
+            </div>
+        
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="tile text-center" [routerLink]="'/superAdmin/freelancers'">
+                <div>
+                  <img src="../../../../assets/icons/freelancer.svg" alt="Freelance Interviewers" class="img-fluid">
+                </div>
+                <div class=" d-flex details justify-content-between gap-3 mt-2 align-items-center"style="width: 100%;">
+                  <span class="title freelancer">Freelance Interviewers</span>
+                  <span class="count" style="color: #AF52DE">200</span>
+                </div>
+              </div>
+            </div>
+        
+            <div class="col-12 col-sm-6 col-lg-3">
+              <div class="tile text-center">
+                <div>
+                  <img src="../../../../assets/icons/Total-interview.svg" alt="Total Interview" class="img-fluid">
+                </div>
+                <div class="d-flex details justify-content-between gap-3 mt-2 align-items-center" style="width: 100%;">
+                  <span class="title">Total Interview</span>
+                  <span class="count" style="color: #0465CB">200</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        
+          <!-- Row 2: ID and Background Verification -->
+          <div class="row g-4 mt-4">
+            <!-- ID Verification -->
+            <div class="col-12 col-md-6">
+              <div class="tile p-3">
+                <div class="d-flex align-items-center">
+                  <img src="../../../../assets/icons/freelancer-interview.svg" alt="ID Verification" class="img-fluid me-2">
+                  <span class="title">ID Verification</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between mt-3" style="width: 100%; justify-content: space-between;">
+                  <div class="d-flex align-items-center gap-2" style="width: 49%; justify-content: space-between;">
+                    <span class="sub-title">Freelancer</span>
+                    <span class="count text-success fs-4 mb-3">2000</span>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="d-flex align-items-center gap-2" style="width: 43%;
+    justify-content: space-between;">
+                    <span class="sub-title">Jobseeker</span>
+                    <span class="count text-success fs-4 mb-3">2000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+        
+            <!-- Background Verification -->
+            <div class="col-12 col-md-6">
+              <div class="tile p-3">
+                <div class="d-flex align-items-center">
+                  <img src="../../../../assets/icons/background.svg" alt="Background Verification" class="img-fluid me-2">
+                  <span class="title">Background Verification</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between mt-3" style="width: 100%; justify-content: space-between;">
+                  <div class="d-flex align-items-center gap-2" style="width: 49%; justify-content: space-between;">
+                    <span class="sub-title">Freelancer</span>
+                    <span class="count text-verification fs-4 mb-3">2000</span>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="d-flex align-items-center gap-2" style="width: 43%;
+                    justify-content: space-between;">
+                    <span class="sub-title">Jobseeker</span>
+                    <span class="count text-verification fs-4 mb-3">2000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        

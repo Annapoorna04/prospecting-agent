@@ -11,9 +11,7 @@
 
 .line-through {
     position: relative;
-    /* Adjust the height of the line */
     background-color: #627E9A !important;
-    /* Change the line color as needed */
 }
 
 .line-through::before {
@@ -23,8 +21,6 @@
     left: 0;
     right: 0;
     height: 2px;
-    /* Adjust the height of the line */
     background-color: #627E9A;
-    /* Change the line color as needed */
     transform: translateY(-50%);
 }

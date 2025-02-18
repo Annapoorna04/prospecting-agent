@@ -1,5 +1,4 @@
-import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { ICandidateState } from "./candidate.state";
+import { createSelector } from "@ngrx/store";
 import { selectCoreState } from "../core.selectors";
 import { IAppState } from "../core.state";
 

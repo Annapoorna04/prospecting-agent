@@ -1,5 +1,5 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { InterviewerService } from '../interviewer.service';
 import { UserService } from '../../../shared/services/user.service';
 import { ActivatedRoute } from '@angular/router';
@@ -38,7 +38,6 @@ export class InterviewerViewFeedComponent implements OnInit {
     }  
     
     this.route.paramMap.subscribe((e: any) => {
-      console.log(e)
       if (e.params) {
         this.interviewId = e.params.id
       }
@@ -50,7 +49,6 @@ export class InterviewerViewFeedComponent implements OnInit {
       this.interviewerService.getinterviewerfeedback(this.interviewId, this.loginData?.user?.userID).subscribe({
         next: (res:any) => {
           this.feedbackDetails = res?.data;
-          console.log({ data: this.feedbackDetails})
           this.loadingService.hideLoading();
         },
         error: (err) => {

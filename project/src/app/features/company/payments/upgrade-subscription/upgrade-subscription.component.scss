@@ -1,119 +1,125 @@
 .upgradeSubscription__header {
     padding: 20px 35px;
 }
-.upgradeSubscription__home p{
+
+.upgradeSubscription__home p {
     color: #1BA80F;
-font-family: Inter;
-font-size: 16px;
-font-style: normal;
-font-weight: 400;
-line-height: normal;
-cursor: pointer;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    cursor: pointer;
 }
-.upgradeSubscription__title{
+
+.upgradeSubscription__title {
     color: #000;
-font-family: Inter;
-font-size: 22px;
-font-style: normal;
-font-weight: 600;
-line-height: normal;
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
 }
-.upgradeSubscription__content{
+
+.upgradeSubscription__content {
     background-color: white;
 }
-.upgradeSubscription__p{
-    color: #000;
 
-font-family: Inter;
-font-size: 18px;
-font-style: normal;
-font-weight: 500;
-line-height: normal;
-}
-.upgradeSubscription__h2{
+.upgradeSubscription__p {
     color: #000;
-margin-bottom: 30px;
-font-family: Inter;
-font-size: 26px;
-font-style: normal;
-font-weight: 500;
-line-height: normal;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
 }
-.upgradeSubscription__card{
+
+.upgradeSubscription__h2 {
+    color: #000;
+    margin-bottom: 30px;
+    font-size: 26px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+}
+
+.upgradeSubscription__card {
     border-radius: 14px;
     width: fit-content;
     background: #FFF;
     box-shadow: 0px 1px 19px 0px #AFD6FF;
-@media all and (max-width:920px){
-    width: 90%;
+
+    @media all and (max-width:920px) {
+        width: 90%;
+    }
 }
-}
-.upgradeSubscription__cardTitle{
+
+.upgradeSubscription__cardTitle {
     padding: 10px 20px;
     border-radius: 14px 14px 0px 0px;
     background: linear-gradient(180deg, #8BA2BB 0%, #B1C5DA 100%);
 }
-.upgradeSubscription__cardTitle p{
+
+.upgradeSubscription__cardTitle p {
     color: #FFF;
-    font-family: Inter;
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
 }
-.upgradeSubscription__cardContent{
+
+.upgradeSubscription__cardContent {
     padding: 16px 20px;
 }
-.upgradeSubscription__cost{
+
+.upgradeSubscription__cost {
     color: #627E9A;
-    font-family: Inter;
     font-size: 20px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;
 }
-.upgradeSubscription__month{
+
+.upgradeSubscription__month {
     color: #90A2B5;
-    font-family: Inter;
     font-size: 28px;
     font-style: normal;
     font-weight: 600;
     line-height: normal;
 }
-.upgradeSubscription__span{
+
+.upgradeSubscription__span {
     font-size: 20px;
 }
-.upgradeSubscription__subContent{
+
+.upgradeSubscription__subContent {
     padding: 14px 0px;
     border-top: 1px solid #627E9A;
 }
-.upgradeSubscription__button1{
+
+.upgradeSubscription__button1 {
     width: fit-content;
     padding: 12px 20px;
     color: #FFF;
-background-color: #1BA80F;
-border: none;
-border-radius: 5px;
-font-family: Inter;
-font-size: 18px;
-font-style: normal;
-font-weight: 500;
-line-height: normal;
+    background-color: #1BA80F;
+    border: none;
+    border-radius: 5px;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
 }
-.upgradeSubscription__button2{
+
+.upgradeSubscription__button2 {
     width: fit-content;
     padding: 12px 20px;
     color: #1BA80F;
     border: none;
     background-color: transparent;
-font-family: Inter;
-font-size: 18px;
-font-style: normal;
-font-weight: 500;
-line-height: normal;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
 }
 
 // card1
-.upgradeSubscription__card1{
+.upgradeSubscription__card1 {
     border-radius: 14px;
     width: fit-content;
     background: #FFF;
@@ -121,50 +127,55 @@ line-height: normal;
     position: relative;
     transition: ease-in-out;
     box-shadow: 0px 1px 19px 0px #AFD6FF;
-        @media all and (max-width:920px){
-            width: 90%;
-        }
-&:hover{
-    transform: scale(1.05);
-  }
+
+    @media all and (max-width:920px) {
+        width: 90%;
+    }
+
+    &:hover {
+        transform: scale(1.05);
+    }
 }
-.upgradeSubscription__cardTitle1{
+
+.upgradeSubscription__cardTitle1 {
     padding: 10px 20px;
     border-radius: 14px 14px 0px 0px;
 
     background: linear-gradient(180deg, #D6C105 0%, #C6870C 100%);
 }
-.upgradeSubscription__tick1{
+
+.upgradeSubscription__tick1 {
     position: absolute;
     top: -24px;
     right: -20px;
 }
-.upgradeSubscription__cardTitle1 p{
-    color: #FFF;
-    font-family: Inter;
+
+.upgradeSubscription__cardTitle1 p {
+    color: #FFF;    
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
 }
 
-.upgradeSubscription__month1{
+.upgradeSubscription__month1 {
     color: #C6870C;
-    font-family: Inter;
     font-size: 28px;
     font-style: normal;
     font-weight: 600;
     line-height: normal;
 }
-.upgradeSubscription__span1{
+
+.upgradeSubscription__span1 {
     font-size: 20px;
 }
-.upgradeSubscription__subContent{
+
+.upgradeSubscription__subContent {
     padding: 14px 0px;
     border-top: 1px solid #627E9A;
 }
 
 // card2
-.upgradeSubscription__card2{
+.upgradeSubscription__card2 {
     border-radius: 14px;
     width: fit-content;
     background: #FFF;
@@ -172,45 +183,255 @@ line-height: normal;
     position: relative;
     transition: ease-in-out;
     box-shadow: 0px 1px 19px 0px #AFD6FF;
-        @media all and (max-width:920px){
-            width: 90%;
-        }
-      &:hover{
+
+    @media all and (max-width:920px) {
+        width: 90%;
+    }
+
+    &:hover {
         transform: scale(1.05);
-      }
+    }
 }
-.upgradeSubscription__cardTitle2{
+
+.upgradeSubscription__cardTitle2 {
     padding: 10px 20px;
     border-radius: 14px 14px 0px 0px;
-  
+
     background: #1BA80F;
 }
-.upgradeSubscription__tick2{
+
+.upgradeSubscription__tick2 {
     position: absolute;
     top: -24px;
     right: -20px;
     z-index: 99;
 }
-.upgradeSubscription__cardTitle2 p{
+
+.upgradeSubscription__cardTitle2 p {
     color: #FFF;
-    font-family: Inter;
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
 }
 
-.upgradeSubscription__month2{
+.upgradeSubscription__month2 {
     color: #1BA80F;
-    font-family: Inter;
     font-size: 28px;
     font-style: normal;
     font-weight: 600;
     line-height: normal;
 }
-.upgradeSubscription__span2{
+
+.upgradeSubscription__span2 {
     font-size: 20px;
 }
-.upgradeSubscription__subContent{
+
+.upgradeSubscription__subContent {
     padding: 14px 0px;
     border-top: 1px solid #627E9A;
 }
+
+.wrapper-current {
+    grid-gap: 10px;
+    width: 100%;
+    display: grid;
+    min-height: 210px;
+    grid-template-columns: repeat(1, 1fr);
+    position: relative;
+}
+
+.wrapper {
+    grid-gap: 25px;
+    width: 100%;
+    display: grid;
+    min-height: 210px;
+}
+
+
+
+/* For small devices (less than 576px) */
+@media (max-width: 575.98px) {
+    .wrapper {
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    .wrapper-tile {
+        grid-template-columns: repeat(2, 1fr);
+
+    }
+
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 8px;
+
+    }
+
+    img{
+        width: 315px;
+    }
+}
+
+/* For medium devices (576px to 991px) */
+@media (min-width: 576px) and (max-width: 991.98px) {
+    .wrapper {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wrapper-tile {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 8px;
+    }
+}
+
+/* For large devices (992px to 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .wrapper {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .wrapper-tile {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .w2 .grid {
+        border-bottom: 1px dashed #627E9A !important;
+    }
+
+    .amount-section {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+/* For extra-large devices (1200px and above) */
+@media (min-width: 1200px) {
+    .wrapper {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .wrapper-tile {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .amount-section {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+
+
+.wrapper .grid {
+    position: relative;
+    min-height: 215px;
+}
+
+.grid-head {
+    background-color: var(--blue);
+    color: white;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    top: 0;
+    padding: 13px;
+    font-weight: 600;
+    font-family: 'Inter';
+    font-size: 17px;
+    height: 50px;
+    border-radius: 10px 10px 0px 0px;
+    text-align: center;
+}
+
+.card-title-2 {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 300;
+    font-size: 15px;
+    line-height: 16px;
+    color: #747474;
+    padding-top: 13px;
+}
+
+.grid-foot {
+    color: black;
+    position: absolute;
+    width: 100%;
+    left: 0;
+    bottom: 0;
+    padding: 13px;
+    font-weight: 700;
+    font-family: 'Inter';
+    font-size: 23px;
+    height: 55px;
+    border-top: 1px solid #e5dbdb;
+}
+
+.active-card {
+    position: absolute;
+    width: 100%;
+    top: -20px;
+}
+
+.new-rendered-div {
+    position: relative;
+}
+
+.old-div {
+    margin-bottom: 20px;
+}
+
+.wrapper h5 {
+    font-size: 18px;
+    margin-bottom: 2px;
+}
+
+.wrapper p {
+    font-size: 18px;
+}
+
+.border-0 {
+    border: none;
+}
+
+.active-grid {
+    position: absolute;
+    top: -15px;
+    right: 9px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: white;
+    padding: 8px;
+    z-index: 1;
+}
+
+.label {
+    color: #1ba80f;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.text-wrapper {
+    word-wrap: break-word;
+    overflow-wrap: 'anywhere';
+}
+
+:host ::ng-deep .p-dialog-header-close-icon{
+    color: white;
+  }

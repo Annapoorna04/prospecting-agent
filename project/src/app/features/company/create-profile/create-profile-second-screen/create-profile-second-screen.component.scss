@@ -140,3 +140,11 @@ hr{
   margin-top: -92px;
   margin-bottom: 70px;
 }
+
+:host ::ng-deep .p-dialog-header{
+  display: none;
+}
+
+:host ::ng-deep .p-inputtext{
+  padding: 10px !important;
+}

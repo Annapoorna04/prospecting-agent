@@ -32,7 +32,6 @@
 
 .inner-page-title{
     color: #000;
-font-family: Inter;
 font-size: 22px;
 font-style: normal;
 font-weight: 600;
@@ -40,7 +39,6 @@ line-height: normal;
 }
 .inner__page_subtitle{
     color: #1BA80F;
-font-family: Inter;
 font-size: 18px;
 font-style: normal;
 font-weight: 400;
@@ -86,9 +84,7 @@ line-height: normal;
 }
 .labelHead_text{
     color: #fff;
-
 text-align: center;
-font-family: Inter;
 font-size: 16px;
 font-style: normal;
 font-weight: 500;
@@ -138,4 +134,8 @@ td{
   
   input[type=file]::file-selector-button:hover {
     background: #0d45a5;
+  }
+
+  :host ::ng-deep .p-dialog-header-close-icon{
+    color: white;
   }

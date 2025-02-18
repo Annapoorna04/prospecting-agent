@@ -1,31 +1,48 @@
 <div style="width: 100%;">
-    <div style="position: relative; display: flex; flex-direction: row;gap: 4px;">
-        <!-- <div *ngIf="selectedCountry?.flags?.svg" style="position: absolute;left: 3%;top: 25%;z-index: 99888999997827123 !important;">
-            <img [src]="selectedCountry?.flags?.svg" style="width: 35px; height: 20px;" />
-        </div> -->
-        <ng-select #Selecter placeholder="Select Country" [disabled]="disableBothField" (search)="onSearch($event)"
-            style=" width: 45%;" [(ngModel)]="selectedCountry" (ngModelChange)="focusTextField()"
+    <div class="phone-main-section" style="justify-content: start;">
+        <ng-select style="flex: 1;flex-basis:256px;" #Selecter placeholder="Select Country" [disabled]="disableBothField || disabledCountryPicker" (search)="onSearch($event)"
+            class="country" [(ngModel)]="selectedCountry" (ngModelChange)="focusTextField()"
             (open)="openDropdown()" (clear)="handleClearEvent();" required>
             <ng-template ng-label-tmp let-item="item" *ngIf="!showFlag">
                 <span *ngIf="!selectedCountry">
-                    <img [src]="item?.flags?.svg" style="width: 35px; height: 20px;" />
+                    <img [src]="item?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon" />
                 </span>
                 {{item.dial_code}}
             </ng-template>
             <ng-option *ngFor="let country of filteredCountryList" [value]="country">
                 <span>
-                    <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" />
+                    <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon"/>
                 </span> ({{country.dial_code}})
                 <span style="display: none;">{{country.name.common}}</span> </ng-option>
         </ng-select>
-        <div style="width: 55%;">
-            <input [ngClass]="(elementBlurred && !valid) ? 'formInValid' : 'formValid' " #phoneNumberSection
-                class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText [(ngModel)]="textVal"
-                (keydown)="handleKeyDown($event)" (ngModelChange)="validateInput($event)" appNumbersOnly
-                [disabled]="!selectedCountry || disableBothField" />
+        <div class="phone-section" [formGroup]="fb">
+            <input [ngClass]="(isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' " #phoneNumberSection
+                class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
+                formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
+                appNumbersOnly
+                [ngStyle]="{'background':isRequired && (!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
+                [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
+                @if(verifybutton == 'verified'){
+                    <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
+                        verified
+                    </span>
+                    } @else if(verifybutton == 'notverified'){
+                    <span class="word-inside-input" (click)="verifyClick()">Verify</span>
+                    }
         </div>
     </div>
-    <div *ngIf=" (elementKeydownErrorShow && !valid)" style="font-size: 14px; color:red">
+    <div *ngIf=" ( (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired  && !valid)" style="font-size: 14px; color:red">
+        @if(fb.get('searchControl')?.errors?.['required'])
+        {
+            <span>Phone is required.</span>
+        }
+        @else {
+            <span>
+                Invalid phone number
+            </span>
+        }
+    </div>  
+    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:red">
         Invalid phone number
-    </div>
+    </div>  
 </div>

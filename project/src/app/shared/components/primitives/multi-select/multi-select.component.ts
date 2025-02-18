@@ -21,7 +21,8 @@ export class MultiSelectComponent {
   @Input() group: boolean = false;
   @Input() hidden: boolean = false;
   @Input() requiredErrorMessage = '';
-
+  @Input() appendTo: any = '';
+  
   @Output() onChange: EventEmitter<any> = new EventEmitter();
 
   onChangeEvent(event: any) {

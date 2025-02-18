@@ -1,13 +1,18 @@
-.tab-box, .p-tabview-panels {
+.tab-box,
+.p-tabview-panels {
     background: white;
     box-shadow: 0px 0px 28px #cddeee;
-    padding: 33px!important;
-    border-radius: 0 25px 25px 25px!important;
+    padding: 33px !important;
+    border-radius: 0 25px 25px 25px !important;
 }
-.tab-box h4, .p-tabview-panels h4 {
+
+.tab-box h4,
+.p-tabview-panels h4 {
     font-weight: 600;
 }
-.tab-box p, .p-tabview-panels p {
+
+.tab-box p,
+.p-tabview-panels p {
     font-size: 18px;
     font-weight: 400;
 }
@@ -35,9 +40,11 @@
     // color: #3F51B5;
     color: var(--blue);
 }
+
 .home-breadcrum {
     float: right;
 }
+
 .login-signup-box {
     margin: 10px 0px 50px 0px;
     width: 100%;
@@ -46,6 +53,36 @@
     display: flex;
     flex-direction: column;
 }
+
 .home-breadcrum a {
     color: #18b90a;
+}
+
+.main-title-superadmin {
+    color: #000;
+    font-family: Inter;
+    font-size: 41px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    width: 210px;
+    height: 37px;
+}
+
+.img {
+    width: 63px;
+    height: 63px;
+}
+
+
+
+.img-fluid-wave {
+    width: 45px;
+    height: 54px;
+    margin-top: -46px;
+    margin-left: -30px;
+}
+
+.text-secondary {
+    font-size: 20px;
 }

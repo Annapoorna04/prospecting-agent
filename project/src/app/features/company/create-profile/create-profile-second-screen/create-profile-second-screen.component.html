@@ -4,14 +4,10 @@
       <div class="row">
          <div class="company-second-screen mt-4">
             <div class="company-second-screen-left">
-               <!-- Welcome {{ loggedInUserName$ | async }} ! -->
-               <h2 class="inner-title mb-1">Create Your Company Profile</h2>
+               <h2 class="inner-title mb-1">Create Your Company User Profile</h2>
                <p>And find the best talent from anywhere in the world with a seamless experience that hiring teams and
                   developers adore.</p>
             </div>
-            <!-- <div class="company-second-screen-right">
-               <a routerLink="/"><i class="pi pi-home"></i> Home</a>
-            </div> -->
          </div>
 
          <div class="col-lg-12 mt-4">
@@ -31,9 +27,9 @@
                      <div class="tile mt-4">
                         <div class="row">
                            <div class="col-lg-2 col-md-4">
-                              <label>Profile Picture<span class="mandatory">*</span></label>
+                              <label for="profile-pic">Profile Picture<span class="mandatory">*</span></label>
                               <div class="comp-logo">
-                                 <img [src]="userUploadImage || images.dummy">
+                                 <img [src]="userUploadImage || images.dummy" alt="dummy">
                                  <div class="upload">
                                     <input type="file" hidden #userImage accept=".png, .jpg, .jpeg, .webp"
                                        (change)="handleFileUpload($event)">
@@ -58,24 +54,22 @@
                                  </div>
                               </div>
 
-                              <!-- <div class="max-file-upload">
-                                 <p style="text-align: center;"> [ Max : 2 MB ] Accepts File Formate JPG, PNG</p>
-                              </div> -->
-
-
                            </div>
                            <div class="col-lg-10 row">
                               <div class="col-lg-4 col-md-6">
-                                 <label>Phone number<span class="mandatory">*</span></label>
+
+                                 <label for="phone-no">Phone number<span class="mandatory">*</span></label>
+
                                  <div class="row">
                                     <div class="panel-group" id="accordion">
-                                       <!-- <intl-input-phone [ConfigurationOption]="configOption" [NumberTextValue]="NumberModel"
-                                       (OnIsRequiredChange)="requiredFlagChange($event)"
-                                       (OnNumberChange)="onNumberChange($event)"></intl-input-phone> -->
 
-                                       <app-country-picker
+                                       <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
+                                          [isCanada]="isCanada"
+                                          [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                                           [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
-                                          (updateValue)="updateValue($event)"></app-country-picker>
+                                          (updateValue)="updateValue($event)" 
+                                          [verifybutton]="this.isVerified"
+                                          (verify)="onVerifyClick()"></app-country-picker>
 
                                     </div>
                                  </div>
@@ -83,35 +77,66 @@
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown [control]="createCompanyUserForm.controls['industryRoleID']"
                                     optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
-                                    [showClear]="false" label="Designation" [required]="true" [options]="masterData?.industryRoles ?? []"
+                                    [showClear]="false" label="Designation" [required]="true"
+                                    [options]="masterData?.industryRoles ?? []"
                                     requiredErrorMessage="Please select Designation">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['departmentID']"
-                                    [showClear]="false" label="Department" [required]="true" [options]="masterData?.departments ?? []"
+                                    [showClear]="false" label="Department" [required]="true"
+                                    [options]="masterData?.departments ?? []"
                                     requiredErrorMessage="Please select Department.">
-                                 </hb-dropdown>
+                                 </hb-dropdown> 
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
                                     [control]="createCompanyUserForm.controls['gender']" [showClear]="false"
-                                    [required]="true" label="Gender" [options]="gender" requiredErrorMessage="Please select Gender.">
+                                    [required]="true" label="Gender" [options]="gender"
+                                    requiredErrorMessage="Please select Gender.">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <hb-calendar-input placeholder="Select Date of Birth" label="DOB" [required]="true"
-                                    [control]="createCompanyUserForm.controls['dateOfBirth']" [maxDate]="maxDate">
-                                    <ng-container errorMessages>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.controls.dateOfBirth?.errors?.['required']">Please
-                                          select DOB.</small>
-                                    </ng-container>
-                                 </hb-calendar-input>
+                                 <label for="dob">Date of Birth<span class="mandatory">*</span></label>
+                                 <p-calendar formControlName="dateOfBirth" [showIcon]="true"
+                                    placeholder="Select Date of Birth" [maxDate]="maxDate"
+                                    (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"></p-calendar>
+                                 <small class="block text-danger"
+                                    *ngIf="createCompanyUserForm.get('dateOfBirth')?.touched && createCompanyUserForm.get('dateOfBirth')?.errors?.['required']">Please
+                                    select DOB.</small>
                               </div>
+
+                              <div class="col-lg-8 col-md-6" style=" position: relative;">
+                                 <label for="street-address">Street Address<span class="mandatory">*</span></label>
+                                 <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
+                                    <input id="street-address" class="w-100" pInputText formControlName="address"
+                                       (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                                    <div style="height: 20px; display: flex;align-items: center;">
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['required'] && createCompanyUserForm.get('address')?.touched">Please
+                                          enter street address
+                                       </small>
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['maxlength'] && createCompanyUserForm.get('address')?.touched">
+                                          Street addressmust have atmost 250 characters.
+                                       </small>
+                                    </div>
+                                 </div>
+
+                                 <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
+                                         z-index: 99 !important;
+                                         overflow: auto;
+                                         border-radius: 8px;">
+                                    <div *ngFor="let data of locationSuggestionList"
+                                       style="padding:14px;cursor: pointer;" (click)="getPlaceDetails(data)">
+                                       {{data?.description}}
+                                    </div>
+                                 </div>
+                              </div>
+
                               <div class="col-lg-4 col-md-6">
-                                 <label>Country<span class="mandatory">*</span></label>
+                                 <label for="country">Country<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="countryName" optionValue="countryID" [filter]="filter"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['countryID']"
                                     [showClear]="false" [required]="true" [options]="masterData?.countries ?? []"
@@ -119,7 +144,7 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label>State<span class="mandatory">*</span></label>
+                                 <label for="state">State<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                                     [control]="createCompanyUserForm.controls.stateID" [options]="states ?? []"
                                     [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)"
@@ -128,7 +153,7 @@
                               </div>
 
                               <div class="col-lg-4 col-md-6">
-                                 <label>City<span class="mandatory">*</span></label>
+                                 <label for="city">City<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                     [control]="createCompanyUserForm.controls.cityID" [options]="cities ?? []"
                                     [showClear]="false" [filter]="filter" placeholder="select city"
@@ -153,16 +178,7 @@
                                     </ng-container>
                                  </hb-textinput>
                               </div>
-                              <div class="col-lg-8 col-md-6">
-                                 <hb-textinput ngDefaultControl [required]="true" label="Street Address"
-                                    [control]="createCompanyUserForm.controls.address">
-                                    <ng-container errorMessages>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.controls.address?.errors?.['required']">Please
-                                          enter Street Address.</small>
-                                    </ng-container>
-                                 </hb-textinput>
-                              </div>
+
                            </div>
 
                         </div>
@@ -187,7 +203,7 @@
                                     <div class="me-1">
                                        {{skill.skillID | idToNamePipe : "skillID" | async}}
                                        <span class="experience">
-                                          ({{skill.yearsOfExperience + 'Yrs'}})
+                                          ({{applyMonthsToYearAndMonths(skill.yearsOfExperience)}})
                                        </span>
                                     </div>
                                     <div pTooltip="Delete" tooltipPosition="bottom"
@@ -206,14 +222,18 @@
                                  requiredErrorMessage="Please select skills.">
                               </hb-dropdown>
                            </div>
-                           <div class="col-lg-4">
-                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="1" [required]="true"
-                                 [control]="createCompanyUserForm.controls['yearsOfExperience']"></hb-numeric>
+                           <div class="col-lg-3">
+                              <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
+                                 [control]="createCompanyUserForm.controls['yearsOfExperience']" [maxValue]="100"></hb-numeric>
+                           </div>
+                           <div class="col-lg-3">
+                              <hb-numeric [label]="'Overall Experience(In Months)'" [minValue]="0" [required]="false"
+                                 [control]="createCompanyUserForm.controls['monthsOfExperience']" [maxValue]="11"></hb-numeric>
                            </div>
                            <div class="col-lg-2 d-flex align-items-center">
                               <button pButton type="submit" class="p-button-primary p-button-rounded" icon="pi pi-plus"
                                  (click)="addSkills()"
-                                 [disabled]="createCompanyUserForm.controls['userSkills'].value == '' || createCompanyUserForm.controls['yearsOfExperience'].value == 0 ">
+                                 [disabled]="createCompanyUserForm.controls['userSkills'].value == '' || (createCompanyUserForm.controls['yearsOfExperience'].value == 0 && createCompanyUserForm.controls['monthsOfExperience'].value == 0 )">
                               </button>
                            </div>
                         </div>
@@ -239,3 +259,8 @@
    </div>
 </div>
 <hb-email-footer></hb-email-footer>
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }" [draggable]="false"
+   [resizable]="false" [modal]="true">
+   <hb-otp-verification [phone]="this.createCompanyUserForm.get('phoneNumber')?.value" [countryCode]="selectedCountry"
+      (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
+</p-dialog>

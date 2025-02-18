@@ -2,12 +2,17 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-4 col-md-6">
-                <h2 class="mtc"><a routerLink="/home"><img [src]="customStyle ? images.white_logo : images.logo" class="logo"></a></h2>
+                <div class="mtc"><a routerLink="/home"><img [src]="customStyle ? images.white_logo : images.logo" class="logo" alt="hiperbrains-logo"></a></div>
             </div>
-            <!-- {{showLogout$ | async}} -->
-            <div class="col-lg-8 col-md-6 text-right" *ngIf="showLogout$ | async">
-                <a class="breadcrump" routerLink="/home" (click)="logOut()">Logout</a>
-            </div>
+            @if(skipButton){
+                <div class="col-lg-8 col-md-6 text-right" *ngIf="showLogout$ | async">
+                    <a class="breadcrump" (click)="skip()">Skip</a>
+                </div>
+            } @else {
+                <div class="col-lg-8 col-md-6 text-right" *ngIf="showLogout$ | async">
+                    <a class="breadcrump" routerLink="/home" (click)="logOut()">Logout</a>
+                </div>
+            }
         </div>
     </div>
 </section>

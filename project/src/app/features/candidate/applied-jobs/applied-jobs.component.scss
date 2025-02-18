@@ -17,6 +17,10 @@
    font-weight: bold;
 }
 
+.p-dilalog .uploadresumeDialog{
+   height: 450px !important;
+}
+
 .orange {
    color: orange;
 }
@@ -55,3 +59,20 @@
 .save-job {
    cursor: pointer;
 }
+@media screen and (max-width: 460px) {
+   .dash-gayap {
+      display: none;
+   }
+}
+
+:host ::ng-deep .p-paginator{
+   background: transparent;
+ }
+ 
+ .p-dialog .p-dialog-header {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 1em !important;
+    text-align: center !important;
+ }

@@ -1,0 +1,18 @@
+<hb-email-header [skipButton]="true" [currentPlan]="currentPlan"></hb-email-header>
+<div class="coupon-body">
+   <h1>Early bird Special Offer</h1>
+   <h3>Please enter your coupon code to redeem</h3>
+   <div class="card-header">
+      <div class="card">
+         <img src="../../../../../assets/images/confeti.png">
+         <div class="card-bottom-content mb-5">
+            <h1 class="mb-4">Coupon Code</h1>
+            <label class="mb-3">Enter coupon code</label>
+            <input class="mb-5" pInputText type="text" [(ngModel)]="couponCode" />
+            <button pButton type="button" class="p-button p-button-primary" label="Submit" (click)="redeemCoupon()" [disabled]="!this.couponCode"></button>
+         </div>
+      </div>
+   </div>
+</div>
+<hb-spinner></hb-spinner>
+<p-toast></p-toast>

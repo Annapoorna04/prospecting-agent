@@ -1,4 +1,3 @@
-import { state } from '@angular/animations';
 import { createReducer, on } from '@ngrx/store';
 import { addCompanyBenefits, removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
 import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction, updateUserData } from './core.actions';
@@ -142,7 +141,7 @@ export const coreReducer = createReducer(
         }
     })),
     on(addCompanyBenefits, (state, props) => {
-        var benefits = state.companies.currentCompany?.benefits ?? [];
+        let benefits = state.companies.currentCompany?.benefits ?? [];
         benefits = benefits.concat(props.benefits);
         benefits = benefits.sort((a, b) => a.benefitID > b.benefitID ? 1 : -1)
         return {
@@ -157,7 +156,7 @@ export const coreReducer = createReducer(
         }
     }),
     on(updateCompanyBenefit, (state, props) => {
-        var benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefit.benefitID) ?? [];
+        let benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefit.benefitID) ?? [];
         benefits.push(props.benefit);
         benefits = benefits.sort((a, b) => a.benefitID > b.benefitID ? 1 : -1)
         return {
@@ -172,7 +171,7 @@ export const coreReducer = createReducer(
         }
     }),
     on(removeCompanyBenefit, (state, props) => {
-        var benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefitId) ?? [];
+        let benefits = state.companies.currentCompany?.benefits?.filter(f => f.benefitID !== props.benefitId) ?? [];
         return {
             ...state,
             companies: {

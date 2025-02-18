@@ -64,7 +64,22 @@ import { PdfJsViewerModule } from 'ng2-pdfjs-viewer';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { ViewInterviewComponent } from '../features/company/view-interview/view-interview.component';
 import { TooltipComponent } from './components/tooltip/tooltip.component';
-
+import { OtpVerificationComponent } from './components/otp-verification/otp-verification.component';
+import { NgOtpInputModule } from 'ng-otp-input';
+import { MultiFactorAuthenticationComponent } from '../core/components/multi-factor-authentication/multi-factor-authentication.component';
+import { MfAuthenticatorComponent } from '../core/components/mf-authenticator/mf-authenticator.component';
+import { QRCodeModule } from 'angularx-qrcode';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { SlotSelectionPopupComponent } from './components/slot-selection-popup/slot-selection-popup.component';
+import { TrimDialCodeDirective } from './directives/dialcodetrim.directive';
+import { TitlecasePipe } from './pipes/titlecase.pipe';
+import { NoConsecutiveDashesDirective } from './directives/no-consecutive-dashes.directive';
+import { NgxMaskDirective, provideNgxMask } from 'ngx-mask';
+import { InterviewerFeedbackComponent } from '../features/interviewer/interviewer-feedback/interviewer-feedback.component';
+import { CandidateProfileViewComponent } from '../features/company/candidate-profile/candidate-profile.component';
+import { InterviewerProfileComponent } from '../features/company/interviewer-profile/interviewer-profile.component';
+import { JobSeekerTabComponent } from '../features/company/job-seeker-tab/job-seeker-tab.component';
+import { InterviewsComponent } from '../features/company/interviews/interviews.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -115,7 +130,19 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     IfscValidationDirective,
     CalendarNewComponent,
     ViewInterviewComponent,
-    TooltipComponent
+    TooltipComponent,
+    OtpVerificationComponent,
+    MultiFactorAuthenticationComponent,
+    MfAuthenticatorComponent,
+    SlotSelectionPopupComponent,
+    TrimDialCodeDirective,
+    TitlecasePipe,
+    NoConsecutiveDashesDirective,
+    InterviewerFeedbackComponent,
+    CandidateProfileViewComponent,
+    InterviewerProfileComponent,
+    JobSeekerTabComponent,
+    InterviewsComponent,
   ],
   imports: [
     FullCalendarModule,
@@ -127,14 +154,19 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     //  HttpClientModule,
     ReactiveFormsModule,
     IntlInputPhoneModule,
+    QRCodeModule,
     PaginatorModule,
     QuillModule.forRoot(),
     MbscModule,
     PdfJsViewerModule,
-    NgxDocViewerModule
+    NgxDocViewerModule,
+    NgOtpInputModule,
+    AutoCompleteModule,
+    NgxMaskDirective
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], 
   exports: [
+    TrimDialCodeDirective,
     CalendarNewComponent,
     IfscValidationDirective,
     AlphanumericDirective,
@@ -148,10 +180,12 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     FormsModule,
     CommonModule,
     RouterModule,
+    QRCodeModule,
     PrimeNgModule,
     NumberRangeDirective,
     //  HttpClientModule,
     ReactiveFormsModule,
+    CandidateProfileViewComponent,
     MainLayoutComponent,
     EmailHeaderComponent,
     EmailFooterComponent,
@@ -195,8 +229,21 @@ import { TooltipComponent } from './components/tooltip/tooltip.component';
     PdfJsViewerModule,
     NgxDocViewerModule,
     ViewInterviewComponent,
-    TooltipComponent
+    TooltipComponent,
+    OtpVerificationComponent,
+    NgOtpInputModule,
+    MultiFactorAuthenticationComponent,
+    MfAuthenticatorComponent,
+    AutoCompleteModule,
+    SlotSelectionPopupComponent,
+    TitlecasePipe,
+    NoConsecutiveDashesDirective,
+    NgxMaskDirective,
+    InterviewerFeedbackComponent,
+    InterviewerProfileComponent,
+    JobSeekerTabComponent,
+    InterviewsComponent,
   ],
-  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe]
+  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })
 export class SharedModule { }

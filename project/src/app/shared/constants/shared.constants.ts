@@ -27,7 +27,8 @@ export const pageTypeConstants = {
     company: 'company',
     candidate: 'candidate',
     interviewer: 'interviewer',
-    admin: 'admin'
+    admin: 'admin',
+    superAdmin:'superAdmin'
 }
 
 export const invitationStatus = {

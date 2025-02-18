@@ -50,9 +50,9 @@
                         </ng-template>
                         <ng-template pTemplate="header">
                             <tr>
-                                <th pSortableColumn="date" style="min-width:174px">Date<p-sortIcon field="date"></p-sortIcon>    <p-columnFilter type="text" field="date" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="Description" style="min-width:174px">Description<p-sortIcon field="Description"></p-sortIcon>    <p-columnFilter type="text" field="Description" display="menu"></p-columnFilter></th>
-                                <th pSortableColumn="Amount" style="min-width:174px">Amount<p-sortIcon field="Amount"></p-sortIcon>    <p-columnFilter type="text" field="Amount" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="date" style="min-width:174px">Date<p-sortIcon field="date"></p-sortIcon>    <p-columnFilter type="text" field="date" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="Description" style="min-width:174px">Description<p-sortIcon field="Description"></p-sortIcon>    <p-columnFilter type="text" field="Description" display="menu"></p-columnFilter></th>
+                                <th scope="col" pSortableColumn="Amount" style="min-width:174px">Amount<p-sortIcon field="Amount"></p-sortIcon>    <p-columnFilter type="text" field="Amount" display="menu"></p-columnFilter></th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-invoice>

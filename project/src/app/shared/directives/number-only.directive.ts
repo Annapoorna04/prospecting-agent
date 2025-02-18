@@ -7,17 +7,16 @@ export class NumbersOnlyDirective {
 
   constructor(private el: ElementRef) {}
 
-  @HostListener('input', ['$event']) onInput(event: KeyboardEvent): void {
-    const initialValue: string = this.el.nativeElement.value;
-    const sanitizedValue: string = this.getSanitizedValue(initialValue);
-    if (initialValue !== sanitizedValue) {
-      this.el.nativeElement.value = sanitizedValue;
-      event.stopPropagation();
-    }
-  }
+  @HostListener('keydown', ['$event']) onKeyDown(event: KeyboardEvent) {
+    const allowedKeys = [
+      'Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete', 'Control', 'Meta'
+    ];
 
-  private getSanitizedValue(inputValue: string): string {
-    // Remove non-numeric characters except dot or minus sign
-    return inputValue.replace(/[^0-9.-]/g, '');
+    // Allow only numeric characters and the specified allowed keys
+    if (allowedKeys.includes(event.key) || /\d/.test(event.key)) {
+      return; // Allow the key to be pressed
+    } else {
+      event.preventDefault(); // Prevent the key from being pressed
+    }
   }
 }

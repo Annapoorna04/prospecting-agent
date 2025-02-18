@@ -44,7 +44,6 @@
   row-gap: 2px;
   word-break: break-word;
   hyphens: auto;
-  // text-transform: capitalize;
 
   .colon {
     margin-right: 12px;
@@ -53,7 +52,6 @@
 
 ::ng-deep {
   .p-tabview-title {
-    font-family: Inter;
     font-size: 18px;
     color: #627E9A;
   }
@@ -77,14 +75,12 @@
         background-color: #1BA80F;
         bottom: 0 !important;
         height: 2px !important;
-        background-color: var(--blue);
         top: unset !important;
       }
 
       li.p-highlight .p-tabview-nav-link {
         color: #18B50A;
         font-weight: 500;
-        font-family: Inter;
         font-size: 18px;
         box-shadow: none !important;
 
@@ -188,8 +184,7 @@
 }
 
 .p-component:disabled {
-  opacity: 0.7;
-  background: #e8e8e8;
+  background: #d7d7d7;
 }
 
 .list-records {
@@ -252,7 +247,6 @@
   justify-content: space-between;
   color: #1BA80F;
   font-weight: 500;
-  font-family: Inter;
   font-size: 18px;
   border-bottom: 1px solid #6C86A0;
 }
@@ -487,6 +481,7 @@ h3 {
 .skilllist li {
   display: inline-flex;
   margin-right: 10px;
+  margin-bottom: 3px;
   background: #effdef;
   padding: 4px 10px 6px 10px;
   border-radius: 20px;
@@ -498,6 +493,12 @@ h3 {
   margin-left: 5px;
   color: black;
   font-weight: 500;
+}
+
+.skilllist li i {
+  color: #ed4f45;
+  margin-top: 4px;
+  margin-left: 8px;
 }
 
 
@@ -519,22 +520,38 @@ h3 {
 }
 
 .radio-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  padding: 10px 10px 24px;
+  gap: 10px;
+  width: 100%;
+}
+
+@media screen and (max-width: 516px) {
+  .radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.rating-evaluation-criteria {
   display: flex;
-  padding-right: 20px;
+  flex-direction: row;
+  column-gap: 14px;
+  flex-wrap: wrap;
 }
 
 .field-radiobutton {
-  margin: 0 10px;
+  // margin: 0 10px;
   display: flex;
   line-height: 12px;
 }
 
 p-radiobutton {
   margin-right: 5px;
-}
-
-.radio-label {
-  width: 250px;
 }
 
 .radioLabel {
@@ -611,6 +628,10 @@ input:checked+.slider {
   background-color: #2ab934;
 }
 
+input:checked+.slider.disabled{
+  background-color: #8c938c !important;
+}
+
 input:focus+.slider {
   box-shadow: 0 0 1px #2196F3;
 }
@@ -664,8 +685,11 @@ input:checked+.slider .off {
   font-family: "inter", sans-serif;
 }
 
-.interview-rounds, .table{
-  td, th{
+.interview-rounds,
+.table {
+
+  td,
+  th {
     text-align: center;
   }
 }
@@ -711,5 +735,47 @@ input:checked+.slider .off {
   &:hover,
   &:focus {
     color: red !important;
+  }
+}
+
+.required-skill {
+  background: #5856D6;
+  color: white;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.desired-skill {
+  background: #F2F2F2;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.table-bg {
+  background: #627E9A;
+  color: white;
+}
+
+.responsoveDiv {
+  max-width: 100%;
+  width: 94vw !important;
+  overflow: scroll;
+}
+
+@media (max-width: 480px) {
+  .responsoveDiv {
+    width: 75vw !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 640px) {
+  .responsoveDiv {
+    width: 75 !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .responsoveDiv {
+    width: 80vw !important;
   }
 }

@@ -1,33 +1,26 @@
 <div class="page-container">
-    <!-- SIDEBAR SECTION -->
     <hb-sidebar></hb-sidebar>
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
         <div class="container-fluid" style="padding: 32px 32px 0 32px;">
             <div class=" pt-3">
                 <div class="company-breadcrum company__breadcrum row">
                     <div class="col-lg-3 col-12">
                         <h3 class="inner-title company__title mb-1">Profile</h3>
                     </div>
-                    <div class="col-lg-3 col-md-3 col-12 text-lg-end text-start">
+                    <div class="col-lg-3 col-md-2 col-12 text-lg-end text-start">
                         <a class="list-interview-backbtn " routerLink="/company/dashboard"><i class="pi pi-home pe-2
                                     "></i>Go to Dashboard</a>
                     </div>
                 </div>
             </div>
-
-
             <div class="row mt-3">
                 <div class="col-lg-12 head-banner">
 
                     <div style="padding: 10px;display: flex;
                     align-items: center;">
                         <div style="width: 100%;">
-                            <img src="assets/images/dummy-user.png"
+                            <img src="assets/images/dummy-user.png" alt="dummyuser"
                                 style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
                         </div>
                     </div>
@@ -36,8 +29,7 @@
                         <div style="display: flex;flex-direction: row; gap: 8px;">
                             <div style="display: flex;flex-direction: column;gap: 30px;">
                                 <div style="font-size: 24px;color: yellow;">
-                                    {{this.userData?.firstName |
-                                    titlecase}}&nbsp;&nbsp;{{this.userData?.lastName | titlecase}}
+                                    {{this.userData?.firstName | customtitlecase }}&nbsp;&nbsp;{{this.userData?.lastName | customtitlecase }}
                                 </div>
                                 <div style="color: white;">
                                     <span>
@@ -56,7 +48,7 @@
                             </div>
                         </div>
 
-                        <div>
+                        <!-- <div>
                             <div style="width: fit-content;padding:6px 8px; border-radius: 20px;"
                                 [style.background-color]="this.userData?.isVerified ? '#28FF14' : 'red'">
                                 <span>
@@ -76,7 +68,7 @@
                                     {{this.userData?.isVerified ? 'Verified' : 'Not Verified'}}
                                 </span>
                             </div>
-                        </div>
+                        </div> -->
 
                     </div>
 
@@ -98,86 +90,94 @@
                         Your Basic Details
                     </span>
                 </div>
-                    <div class="mt-2 p-4">
-    
-                        <div class="row align-items-center">
-                            <div class="col-md-3"><label>First Name</label></div>
-                            <div class="col-md-6">
-                                <input type="text" pInputText [(ngModel)]="this.userData.firstName"/>
-                            </div>
+                <div class="mt-2 p-4">
+
+                    <div class="row align-items-center">
+                        <div class="col-md-2"><label for="first-name">First Name</label></div>
+                        <div class="col-md-6">
+                            <input id="first-name" type="text" pInputText [(ngModel)]="this.userData.firstName" />
                         </div>
-    
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3"><label>Last Name</label></div>
-                            <div class="col-md-6">
-                                <input type="text" pInputText [(ngModel)]="this.userData.lastName"/>
-                            </div>
+                    </div>
+
+                    <div class="row align-items-center mt-3">
+                        <div class="col-md-2"><label for="last-name">Last Name</label></div>
+                        <div class="col-md-6">
+                            <input id="last-name" type="text" pInputText [(ngModel)]="this.userData.lastName" />
                         </div>
-    
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3"><label>Email Address</label></div>
-                            <div class="col-md-6">
-                                <input type="text" pInputText [ngModel]="this.userData?.email" readonly />
-                            </div>
+                    </div>
+
+                    <div class="row align-items-center mt-3">
+                        <div class="col-md-2"><label for="email-address">Email Address</label></div>
+                        <div class="col-md-6">
+                            <input id="email-address"  type="text" pInputText [ngModel]="this.userData?.email" readonly style="background-color: #D8DFE7;" />
                         </div>
-    
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3"><label>Status</label></div>
-                            <div class="col-md-6">
-                                <div class="flex flex-wrap gap-3"
-                                    style="display: flex;flex-direction: row;gap: 10px; align-items: center;">
-                                    <div class="flex align-items-center" style="display: flex;gap: 4px;">
-                                        <p-radioButton [value]="true" [(ngModel)]="this.userData.isActive"></p-radioButton>
-                                        <span for="ingredient1" class="ml-2">Active</span>
-                                    </div>
-    
-                                    <div class="flex align-items-center" style="display: flex;gap: 4px;">
-                                        <p-radioButton [value]="false" [(ngModel)]="this.userData.isActive"></p-radioButton>
-                                        <span for="ingredient2" class="ml-2">Inactive</span>
-                                    </div>
+                    </div>
+
+                    <div class="row align-items-center mt-3">
+                        <div class="col-md-2"><label for="status">Status</label></div>
+                        <div class="col-md-6">
+                            <div class="flex flex-wrap gap-3"
+                                style="display: flex;flex-direction: row;gap: 10px; align-items: center;">
+                                <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                    <p-radioButton [value]="true" [disabled]="!companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')" [(ngModel)]="this.userData.isActive"></p-radioButton>
+                                    <span for="ingredient1" class="ml-2">Active</span>
+                                </div>  
+
+                                <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                    <p-radioButton [value]="false" [disabled]="!companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')" [(ngModel)]="this.userData.isActive"></p-radioButton>
+                                    <span for="ingredient2" class="ml-2">Inactive</span>
                                 </div>
                             </div>
                         </div>
-    
-                        <div class="row mt-3 align-items-center">
-                            <div class="col-md-3"><label>Access Level</label></div>
-                            <div class="col-md-6">
-                                <div class="grid-container">
-                                    <div *ngFor="let role of allRoles"
+                    </div>
+
+                    <div class="row mt-3 align-items-center">
+                        <div class="col-md-2"><label for="access-level">Access Level</label></div>
+                        <div class="col-md-6">
+                            <div class="grid-container">
+                                <ng-container *ngFor="let role of allRoles">
+                                    <div *ngIf="showRoles(role)"
                                         style="display: flex;flex-direction: row; gap: 6px;align-items: center;">
-                                        <p-checkbox [value]="role.companyRoleID" [(ngModel)]="userData.companyUserRoleIDs"
+                                        <p-checkbox [value]="role.companyRoleID" [(ngModel)]="userData.companyUserRoles"
                                             inputId="ny" (click)="onRoleClick(role.companyRoleID)"></p-checkbox>
                                         <span for="ny">{{role.companyRoleName}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-    
-                        <div class="row mt-3">
-                            <div class="col-md-3 mt-3"><label>Activity</label></div>
-                            <div class="row col-md-9">
-                                <ng-container *ngFor="let companyFeatures of userData?.companyUserActivities">
-                                    <div class="row mt-3">
-                                        <div class="col-md-3 col-sm-2 flex items-center"><label>
-                                                {{this.getFeatureName(companyFeatures.featureID)}} :
-                                            </label></div>
-                                        <div class="col-md-4"><p-dropdown [options]="accessLabelValueList"
-                                                [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Role'"
-                                                [resetFilterOnHide]="true" [filter]="true" [(ngModel)]="companyFeatures.activity">
-                                            </p-dropdown></div>
                                     </div>
                                 </ng-container>
                             </div>
                         </div>
-    
-                        <div class="w-100"
-                            style="padding:10px 0px; display: flex;flex-direction: row;gap: 4px; justify-content: end;">
-                            <button pButton type="button" label="Update Profile" class="p-button-primary" (click)="onUpdateUser()"></button>
-    
-                            <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"
-                                routerLink="/company/users"></button>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-2 mt-3"><label for="activity">Activity</label></div>
+                        <div class="row col-md-9">
+                            <ng-container>
+                                <div class="row mt-3" *ngFor="let data of featuresList">
+                                    <div class="col-md-3 col-sm-6 flex items-center"><label for="feature-name">
+                                            {{data?.companyFeatureName}} :
+                                        </label></div>
+                                    <div class="col-md-4">
+                                        <p-multiSelect class="customDropdown" [options]="data?.featuresActivities"
+                                            [(ngModel)]="data.privilage" appendTo="body" [showToggleAll]="false"
+                                            (onChange)="checkNoAccessTableData($event,data)"
+                                            [optionLabel]="'companyActivityName'" [optionValue]="'companyActivityId'"
+                                            [placeholder]="'Role'" [resetFilterOnHide]="true" [filter]="true">
+                                        </p-multiSelect>
+
+                                    </div>
+                                </div>
+                            </ng-container>
                         </div>
                     </div>
+
+                    <div class="w-100"
+                        style="padding:10px 0px; display: flex;flex-direction: row;gap: 4px; justify-content: end;">
+                        <button pButton type="button" label="Update Profile" class="p-button-primary"
+                            (click)="onUpdateUser()"></button>
+
+                        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary"
+                            routerLink="/company/users"></button>
+                    </div>
+                </div>
             </div>
             <hb-email-footer></hb-email-footer>
         </div>

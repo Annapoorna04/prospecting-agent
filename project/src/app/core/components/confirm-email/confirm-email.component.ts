@@ -2,7 +2,6 @@ import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { map, delay } from 'rxjs';
-import { environment } from '../../../../environments/environment';
 import { CommonService } from '../../../shared/services/common.service';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
@@ -21,7 +20,7 @@ export class ConfirmEmailComponent {
   isBrowser: boolean = false;
 
   images = {
-    verify: `${environment.imageSrc}/verify-mail.png`,
+    verify: `/assets/app-images/verify-mail.png`,
   }
 
   constructor(private route: ActivatedRoute, private router: Router, private commonService: CommonService, private toastService: MessageService, private userService: UserService,
@@ -34,10 +33,6 @@ export class ConfirmEmailComponent {
     this.token = this.route.snapshot.queryParams['token'];
     this.email = this.route.snapshot.queryParams['email'];
     this.userType = this.route.snapshot.queryParams['User_Type'];
-    
-    //console.log('Email token:', decodeURI(this.token));
-    //console.log('Email:', this.email);
-    //console.log('User type:', this.userType);
 
     if (this.token) {
       this.token = this.token.replace(/ /g, '+');
@@ -45,7 +40,6 @@ export class ConfirmEmailComponent {
 
     this.commonService.verifyEmail(this.email, this.token).subscribe({
       next: response => {
-        //console.log('VerifyEmail response:', response);
         if ( response.statusCode === 200 ) {
           this.toastService.add({
             severity: 'success',
@@ -53,15 +47,6 @@ export class ConfirmEmailComponent {
             detail: `Email has been verified successfully.`
           });
           this.router.navigate(['verified'], {queryParams: {userType: this.userType}})
-
-          // if(this.userType == 'Company'){
-          //   this.router.navigateByUrl('/login/company');
-          // }else if(this.userType == 'Candidate'){
-          //   this.router.navigateByUrl('/login/candidate');
-          // }else{
-          //   this.router.navigateByUrl('/login/interviewer');
-          // }
-          // this.router.navigateByUrl('/');
         } else {
           this.toastService.add({
             severity: 'error',
@@ -73,12 +58,6 @@ export class ConfirmEmailComponent {
       error: error => {
         if(this.isBrowser){
           if(this.userService.getErrorMassage() === 'Email already verified. !!'){
-            // this.toastService.add({
-            //   severity: 'error',
-            //   summary: 'Email Verification',
-            //   detail: `Email already verified.`
-            // });
-            // this.router.navigate([`/login/${this.userType.toLowerCase()}`]);
             this.error = true;
           } else {
 

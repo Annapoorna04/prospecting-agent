@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Route, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { map, Observable, delay } from 'rxjs';
+import { map, delay } from 'rxjs';
 import { CommonService } from '../../../shared/services/common.service';
 import { environment } from '../../../../environments/environment';
 
@@ -52,11 +52,10 @@ export class VerifyEmailComponent implements OnInit {
 
   }
   images = {
-    verify: `${environment.imageSrc}/verify-mail.png`,
+    verify: `/assets/app-images/verify-mail.png`,
   }
 
   onCaptchaResponse(event: any) {
-    //console.log(event);
     this.captchaChecked = true;
   }
 }

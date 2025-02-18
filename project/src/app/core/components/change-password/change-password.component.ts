@@ -5,14 +5,11 @@ import { Observable } from 'rxjs';
 import { selectLoggedInUser, selectShowCurrentSession } from '../../store/core.selectors';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
-import { IChangePasswordFormGroup } from '../../../shared/models/shared.models';
-import { environment } from '../../../../environments/environment';
 import { ICurrentUser } from '../../interfaces/current-user';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { isPlatformBrowser } from '@angular/common';
-import { an } from '@fullcalendar/core/internal-common';
 import { UserService } from '../../../shared/services/user.service';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
@@ -28,11 +25,11 @@ export class ChangePasswordComponent {
   currentSession: string | null = null;
   temporaryPass: string | null = null;
   images = {
-    banner2: `${environment.imageSrc}/logo.png`,
-    companyDown: `${environment.imageSrc}/dwn-comp-icon.png`,   
-    jobDown: `${environment.imageSrc}/dwn-job-icon.png`, 
-    interviewerDown: `${environment.imageSrc}/dwn-inter-icon.png`, 
-    sucess: `${environment.imageSrc}/sucess-icon.png`,
+    banner2: `/assets/app-images/logo.png`,
+    companyDown: `/assets/app-images/dwn-comp-icon.png`,   
+    jobDown: `/assets/app-images/dwn-job-icon.png`, 
+    interviewerDown: `/assets/app-images/dwn-inter-icon.png`, 
+    sucess: `/assets/app-images/sucess-icon.png`,
   }
   currentUser$: Observable<ICurrentUser | null>;
   loggedInUser: ICurrentUser | null =null;
@@ -40,7 +37,7 @@ export class ChangePasswordComponent {
      private store: Store,
      private _store: Store<IAppState>, 
      private toastService: MessageService, 
-     private rotuer: Router,
+     private router: Router,
      private loadingService: LoadingSpinnerService,
      private userService: UserService,
      @Inject(PLATFORM_ID) private platformId: Object) {
@@ -57,6 +54,20 @@ export class ChangePasswordComponent {
     })
     const loggedEmail = this.userService.getLoginUser();
     this.changePasswordForm.get('email')?.setValue(loggedEmail);
+
+    this.changePasswordForm.get('confirmNewPassword')?.valueChanges.subscribe(() => {
+      this.checkPasswordMatch();
+    });
+
+    this.changePasswordForm.controls['newPassword'].valueChanges.subscribe((x: any) => {
+      this.changePasswordForm.get('newPassword')?.markAsTouched();
+      this.checkPasswordMatch();
+    })
+
+    this.changePasswordForm.controls['confirmNewPassword'].valueChanges.subscribe((x: any) => {
+      this.changePasswordForm.get('confirmNewPassword')?.markAsTouched();
+    })
+    
   }
 
   changePasswordForm = new FormGroup({
@@ -74,9 +85,10 @@ export class ChangePasswordComponent {
     }),
     confirmNewPassword: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]
-    })
-  }, [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
+      validators: [Validators.required]
+    })  
+  }, 
+  [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
 
   toggleOldPassword() {
     this.showOldPassword = !this.showOldPassword;
@@ -89,15 +101,22 @@ export class ChangePasswordComponent {
   toggleConfirmPassword() {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
+  
+  
+
+
 
   updatePassword() {
-    //console.log('Change Password Submit:', this.changePasswordForm.value);
+    // this.changePasswordForm.markAllAsTouched();
+    if (this.changePasswordForm.invalid) {
+      this.changePasswordForm.markAllAsTouched(); // Marks all fields as touched to show errors
+      return;
+    }
     if ( this.changePasswordForm.valid ) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
       this.commonService.changePassword(payload).subscribe({
         next: response => {
-          //console.log('Change password response:', response);
           if ( response.success ) {
             setTimeout(() => {
               this.loadingService.hideLoading();
@@ -112,8 +131,9 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
+            this.showDialog()
             this.userService.clearLoginUser();
-            // this.rotuer.navigateByUrl(`/${this.currentSession}/dashboard`);
+            this.router.navigateByUrl('/home')
           } else {
             this.toastService.add({
               severity: 'error',
@@ -140,6 +160,32 @@ export class ChangePasswordComponent {
   visible: boolean = false;
   showDialog() {
       this.visible = false;
-      this.rotuer.navigateByUrl(`/home`);
+      // this.router.navigateByUrl(`/home`);
+      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+      const userType = storedData.userType || [];
+      if (userType.includes('SUPER_ADMIN')) {
+        this.router.navigate(['/login/superAdmin']);
+      } else {
+        this.router.navigate(['/home']);
+      }
+  }
+
+  onCancel(){
+    window.history.back();
+  }
+  checkPasswordMatch() {
+    const oldPassword = this.changePasswordForm.get('oldPassword')?.value;
+    const newPassword = this.changePasswordForm.get('newPassword')?.value;
+    const confirmPassword = this.changePasswordForm.get('confirmNewPassword')?.value;
+
+    if (newPassword && confirmPassword && newPassword !== confirmPassword) {
+      this.changePasswordForm.get('confirmNewPassword')?.setErrors({ noMatch: true });
+    } else {
+      this.changePasswordForm.get('confirmNewPassword')?.setErrors(null);
+    }
+    if (oldPassword && newPassword && oldPassword === newPassword) {
+      this.changePasswordForm.get('newPassword')?.setErrors({ sameAsOld: true });
+    }
+  
   }
 }

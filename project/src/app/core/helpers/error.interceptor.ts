@@ -8,7 +8,7 @@ import {
   HTTP_INTERCEPTORS
 } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, retry } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { MessageService } from 'primeng/api';
 import { IErrorState, IError } from '../store/errors/error.reducer';
 import { Store } from '@ngrx/store';
@@ -38,7 +38,6 @@ export class ErrorInterceptor implements HttpInterceptor {
             this.router.navigate(['/login/company']);
             errorMessage = `Error: Invalid token`;
           }else if ( error.error instanceof ErrorEvent ) {
-            // client-side error
             const newError: IError = {
               name: error.name,
               message: error.message,
@@ -51,10 +50,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             this.store.dispatch(errorAction(newError));
             errorMessage = `Error: ${error.error.message}`;
             this.userService.setErrorMassage(errorMessage)
-            //console.log("pkpkp",errorMessage);
           } else {
-            //console.log('Error Obj:', error);
-            // server-side error
             const newError: IError = {
               name: error.name,
               message: error.message,
@@ -64,12 +60,10 @@ export class ErrorInterceptor implements HttpInterceptor {
               statusText: error.statusText,
               when: new Date()
             }
-            //console.log(newError,"=>>>>>pkpkp");
             this.store.dispatch(errorAction(newError));
             this.userService.setErrorMassage(error.error.message)
             errorMessage = `Error Status: ${error.status}\nMessage: ${error.message}`;
           }
-          //console.log(errorMessage);
           return throwError(errorMessage);
         })
       );

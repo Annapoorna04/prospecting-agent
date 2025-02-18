@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -10,8 +10,10 @@ import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
-import { environment } from '../../../../environments/environment';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
+import { CommonService } from '../../../shared/services/common.service';
+import { isPlatformBrowser } from '@angular/common';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-job-seeker-list',
@@ -93,14 +95,17 @@ export class JobSeekerListComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
 
   images = {
-    dummy: `${environment.imageSrc}/dummy-user.png`
+    dummy: `/assets/app-images/dummy-user.png`
   };
-
+  totalRecords: number = 0;
+  public routerSubscription: Subscription | undefined;
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
     private router: Router,
-    private store: Store<IAppState>) {
+    private commonService: CommonService,
+    private store: Store<IAppState>,
+    @Inject(PLATFORM_ID) private platformId: Object) {
   }
 
   ngOnInit(): void {
@@ -143,7 +148,19 @@ export class JobSeekerListComponent implements OnInit {
     })
 
     this.buildForm()
+    if (isPlatformBrowser(this.platformId)) {
+      const filterForm = localStorage.getItem("job-seeker-filter");
+      if(filterForm){
+        this.filterForm.setValue(JSON.parse(filterForm))
+      }
+    }
     this.fetchAllCandidate()
+
+    this.routerSubscription = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+      this.handleNavigation(event.url);
+      }
+    });
   }
 
   buildForm() {
@@ -195,10 +212,10 @@ export class JobSeekerListComponent implements OnInit {
     this.fetchAllCandidate()
   }
 
-  locationTemp:any
-  skillsTemp:any
-  departmentTemp:any
-  industryTemp:any
+  locationTemp: any
+  skillsTemp: any
+  departmentTemp: any
+  industryTemp: any
 
   onClearFilterClick() {
     this.buildForm()
@@ -216,6 +233,9 @@ export class JobSeekerListComponent implements OnInit {
 
   fetchAllCandidate() {
     this.loader.showLoading()
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("job-seeker-filter",JSON.stringify(this.filterForm.value));
+    }
     this.service.getJobSeeker(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -226,21 +246,30 @@ export class JobSeekerListComponent implements OnInit {
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.searchCandidatesDTO
+        this.totalRecords = data.data.totalRecords
         this.candidateList = this.candidateList.map((e: any) => {
           let formObject = { ...e }
-          if (formObject?.container && formObject?.profilePhoto) {
-            this.isImageValid(environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`).then((e: any) => {
-              //console.log(e);
-              if (e) {
-                formObject['profilePhoto'] = environment.companyProfileImg + `${formObject?.container}/${formObject?.profilePhoto}`
-              }
-              else {
-                formObject['profilePhoto'] = this.images.dummy
+          if (formObject?.profilePhoto) {
+            this.commonService.getFiles(formObject.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  formObject['profilePhoto'] = url
+                }
+
+                img.onerror = () => {
+                  URL.revokeObjectURL(url);
+                  formObject['profilePhoto'] = this.images.dummy;
+                }
+              },
+              error: (err) => {
+                formObject['profilePhoto'] = this.images.dummy;
               }
             })
-          }
-          else {
-            formObject['profilePhoto'] = this.images.dummy
+          } else {
+            formObject['profilePhoto'] = this.images.dummy;
           }
           return formObject
         })
@@ -259,10 +288,10 @@ export class JobSeekerListComponent implements OnInit {
 
   setValueCount(data: any) {
     if (data.length == 0) return
-    var temp = Object.keys(data[0])[0]
+    let temp = Object.keys(data[0])[0]
     if (temp.startsWith('department')) {
       data.forEach((element: any) => {
-        var indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
+        let indexTemp = this.departmentFilterList.findIndex((department: any) => element.departmentID === department.departmentID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.departmentFilterList))
           formObject[indexTemp].count = element.count
@@ -275,7 +304,7 @@ export class JobSeekerListComponent implements OnInit {
 
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
-        var indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
+        let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.IndustryFilterList))
           formObject[indexTemp].count = element.count
@@ -288,7 +317,7 @@ export class JobSeekerListComponent implements OnInit {
 
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
-        var indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
+        let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.locationFilterList))
           formObject[indexTemp].count = element.count
@@ -299,9 +328,9 @@ export class JobSeekerListComponent implements OnInit {
       });
     }
 
-    this.departmentFilterList.sort((a:any, b:any) => b?.count - a?.count);
-    this.locationFilterList.sort((a:any, b:any) => b?.count - a?.count);
-    this.IndustryFilterList.sort((a:any, b:any) => b?.count - a?.count);
+    this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
 
@@ -343,7 +372,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchLocation(e: any) {
     let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
-    if (e?.target?.value.length  >= 1) {
+    if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -395,7 +424,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchDepartment(e: any) {
     let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
-    if (e?.target?.value.length  >= 1) {
+    if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.departmentName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -447,7 +476,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
-    if (e?.target?.value.length  >= 1) {
+    if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.industryName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -479,7 +508,7 @@ export class JobSeekerListComponent implements OnInit {
 
   searchSkills(e: any) {
     let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
-    if (e?.target?.value.length  >= 1) {
+    if (e?.target?.value.length >= 1) {
       temp = temp.filter((item: any) => item.skillName.toLowerCase().includes(e.target.value.toLowerCase()))
       temp = temp.map((item: any) => {
         let formObject = { ...item }
@@ -517,7 +546,58 @@ export class JobSeekerListComponent implements OnInit {
   }
 
   redirectTo(data: any) {
-    this.router.navigateByUrl(`company/job-seeker-profile/${data.userID}`)
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
   }
 
+  showExtraLocation = false
+  showExtraSkills = false
+  showExtraDepartment = false
+  showExtraInductry = false
+
+  first: number = 1;
+  rows: number = 10;
+
+  onPageChange(event: any) {
+    console.log(event)
+    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+      this.filterForm.value.pageOffSet = event.page + 1;
+      this.filterForm.value.pageSize = event.rows;
+      this.fetchAllCandidate()
+    }
+
+  }
+
+  onCall(number: any) {
+    if (number) {
+      window.location.href = `tel:${number}`;
+    }
+  }
+
+  whatsApp(number: any) {
+    if (number) {
+      let formattedNumber = number.replace(/[+,-]/g, '');
+      window.open(`https://wa.me/${formattedNumber}`, '_blank');
+    }
+  }
+
+  mailTo(email: string) {
+    if (email) {
+      window.location.href = `mailto:${email}`;
+    }
+  }
+
+  handleNavigation(targetUrl: string): void {
+    const allowedRoutes = [
+      '/company/job-seeker',
+      '/company/job-seeker-profile',
+    ];
+
+    const isAllowed = allowedRoutes.some((route) =>
+      targetUrl.startsWith(route)
+    );
+
+    if (!isAllowed) {
+      localStorage.removeItem('job-seeker-filter');
+    }
+  }
 }

@@ -1,12 +1,11 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, NavigationEnd, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { CompanyService } from '../services/company.service';
 import { CandidateDetails, JobDetails } from '../models/company.model';
 import { UserService } from '../../../shared/services/user.service';
-import { filter } from 'rxjs';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-view-interview',
@@ -25,6 +24,8 @@ export class ViewInterviewComponent {
   userLoginType: string = '';
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
+  botResultPopup: boolean = false;
+  botResultData: any;
 
   constructor(
     private router: Router,
@@ -33,37 +34,19 @@ export class ViewInterviewComponent {
     private toastService: MessageService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
+    private availabilityService: AvailabilityService
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[1]
-     console.log(routerState)
   }
 
-  ngOnInit() {
-    
-    
+  ngOnInit() {    
     this.route.paramMap.subscribe((e: any) => {
-      console.log(e)
       if (e.params) {
         this.interviewId = e.params.id
       }
     })
     this.getInterviewDetails();
-  }
-
-  ngAfterViewInit() {
-
-    // this.route.queryParams.subscribe(params => {
-    //   const target = params['target'];
-    //   console.log(params);
-    //   if (target) {
-    //     setTimeout(() => {
-    //       console.log(this.initialComponent);
-    //       this.initialComponent.nativeElement.scrollIntoView({ behavior: 'instant', block: "start" });
-    //     }, 500)
-    //   }
-
-    // })
   }
 
   getInterviewDetails() {
@@ -75,17 +58,50 @@ export class ViewInterviewComponent {
         this.candidateDetails = data.data?.candidateDetails;
         this.jobDetails = data.data?.jobDetails;
         this.items = []
-        this.interviewRoundDetails = data?.data?.interviewRoundDetails[0]
+        data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
+        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
+        if(this.selectedStep < 0) this.selectedStep = 0
+        this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
+        let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+        this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
+        this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+        this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+        
+        if (this.interviewRoundDetails?.manualShortListDetail?.shortListedDate){
+          let utcTime = this.availabilityService.convertToUTCTime(this.interviewRoundDetails?.manualShortListDetail?.shortListedDate)
+          let manualPushutcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.manualShortListDetail?.shortListedDate, time: utcTime  })
+          this.interviewRoundDetails.manualShortListDetail.localDate = manualPushutcTime.date
+          this.interviewRoundDetails.manualShortListDetail.localTime = manualPushutcTime.time;
+        }
         data.data.interviewRoundDetails.forEach((item: any, index: number) => {
+
+          if (item.isSpecialRound) {
+            this.items.push({
+              label: `Special Round ${item.specialRound}`,
+              command: (event: any) => {
+                this.interviewRoundDetails = item
+                let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+                this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+                this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+                this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+              }
+            })
+
+          }else{
           this.items.push({
             label: `Round ${index + 1}`,
             command: (event: any) => {
-              console.log(event)
               this.interviewRoundDetails = item
-              console.log(this.interviewRoundDetails)
+              let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+              this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+              this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+              this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
             }
           })
+
+        }
         })
+        
         this.toastService.add({
           summary: 'Success - View Interview',
           severity: 'success',
@@ -130,20 +146,30 @@ export class ViewInterviewComponent {
   videoLinks: any;
   videoLink: string | null = null;
 
-  onClickInterviewVideo(){
+  onClickInterviewVideo(interviewScheduleID: number){
     this.spinnerService.showLoading();
-    this.companyService.getinterviewrecordingsaccesslink(this.interviewId).subscribe({
+    this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
       next: (res: any) => {
         if(res.success) {
           this.spinnerService.hideLoading();
           if (res.data.length > 1) {
+            this.videoLinks = null
             this.videoLinks = res.data;
             this.videoLink = null;
           } else if (res.data.length == 1) {
-            this.videoLink = res.data[0].accessLink;
+            this.videoLink = null
+            this.videoLink = res.data[0];
             this.videoLinks = null
           }
-          this.videoPopup = true;
+          if(this.videoLink){
+            this.videoPopup = true;
+          }else{
+            this.toastService.add({
+              summary: 'Error - View Recording',
+              severity: 'error',
+              detail: 'No recordings found!'
+            });
+          }
         }
       }, error: (err: Error) => {
         this.spinnerService.hideLoading();
@@ -158,10 +184,28 @@ export class ViewInterviewComponent {
   }
 
   onClickVideo(video: any) {
-    this.videoLink = video.accessLink;
+    this.videoLink = video;
   }
 
   onVideoBack(){
     this.videoLink = null;
+  }
+
+  viewInterviewScore(){
+    this.spinnerService.showLoading()
+    this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.spinnerService.hideLoading()
+        this.botResultPopup = true;
+        this.botResultData = res.data
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading()
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 }

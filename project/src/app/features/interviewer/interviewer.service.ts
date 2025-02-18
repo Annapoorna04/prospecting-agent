@@ -15,6 +15,31 @@ export class InterviewerService {
   constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object) {
     this.initializeVariables();
 }
+
+trimDialCode(value: string, dialCode: string | undefined): string {
+  if (dialCode) {
+    const cleanedDialCode = dialCode?.replace('+', '');
+    if (value?.startsWith(cleanedDialCode)) {
+      return value.substring(cleanedDialCode.length);
+    }
+  }
+  return value;
+}
+
+formatDateToUTC(date: Date) {
+  // Get individual components of the date in UTC
+  let year = date.getUTCFullYear();
+  let month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Months are zero-indexed
+  let day = String(date.getUTCDate()).padStart(2, '0');
+  let hours = String(date.getUTCHours()).padStart(2, '0');
+  let minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  let seconds = String(date.getUTCSeconds()).padStart(2, '0');
+
+  // Format the date string
+  let utcString = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}+00`;
+  return utcString;
+}
+
 initializeVariables() {
     if (isPlatformBrowser(this.platformId)) {
         let data = localStorage.getItem('loginData');
@@ -89,6 +114,30 @@ registerThroughInvite(interviewer: any) {
     return this.http.post(this.apiURL + `/Interviewer/createcandidatefeedback`, data);
   }
 
+  candidatefeedback(data: any) {
+    return this.http.post(this.apiURL + `/ScheduleInterview/interviewerfeedback`, data);
+  }
+  getinterviewerdashboardinterviewsdatasummary(interviewID: number, dateFrom?: Date | '', dateTo?: Date | '') {
+    let startDate = dateFrom ? dateFrom.toISOString() : ''
+    let endDate = dateTo ? dateTo.toISOString() : ''
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewerdashboardinterviewsdatasummary?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
+  }
+
+  getinterviewdashboardinterviewsection(interviewID: number, dateFrom?: Date | '', dateTo?: Date | '') {
+    let startDate = dateFrom ? dateFrom.toISOString() : ''
+    let endDate = dateTo ? dateTo.toISOString() : ''
+    return this.http.get(this.apiURL + `/Interviewer/getinterviewdashboardinterviewsection?externalInterviewerUserId=${interviewID}&startDate=${startDate}&endDate=${endDate}`);
+  }
+
+  cancelbyinterviewer(data: {interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number}) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbyinterviewer`,data)
+}
+
+  
+getcompletedinterviews(payload: {interviewerUserID: number, startDate: any, endDate: any, pageOffSet: number, pageSize: number}){
+  return this.http.post(`${environment.aggBaseUrl}/Interviewer/getcompletedinterviews`, payload)
+}
+  
 }
 
 export type interviewFeedPayload = {

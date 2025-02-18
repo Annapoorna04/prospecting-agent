@@ -7,11 +7,13 @@ export interface IJobPostFormGroup {
     joiningPeriod: FormControl<number | null>;
     industry: FormControl<number | null>;
     jobType: FormControl<number | null>;
+    currency: FormControl<string>;
     status: FormControl<string | null>;
     aboutCompany: FormControl<string | null>;
     jobTitle: FormControl<string | null>;
     modeOfWork: FormControl<number | null>;
     pointOfContact: FormControl<number | null>;
+    POCIDs: FormControl<Array<number> | null | []>;
     interviewRound: FormControl<number | null>;
     departmentID: FormControl<number | null>;
     compensation: FormControl<number | null>;
@@ -25,7 +27,11 @@ export interface IJobPostFormGroup {
     requiredSkills: FormControl<number | null>;
     requiredExperience: FormControl<number | null>;
     desiredExperience: FormControl<number | null>;
+    requiredExperienceMonths: FormControl<number | null>;
+    desiredExperienceMonths: FormControl<number | null>;
     desiredSkills: FormControl<number | null>;
+    IsVerifiedCandidate: FormControl<boolean | null>;
+    IsVerifiedExternalInterviewer: FormControl<boolean | null>;
 }
 
 export interface IJobPostLocationControls {
@@ -77,6 +83,7 @@ export interface IJobPost {
     industryID: number
     jobTypeID: number
     status: string
+    currency: string
     aboutCompany: string
     title: string
     userID: number
@@ -84,13 +91,14 @@ export interface IJobPost {
     maxPay: number
     modeOfWork: number
     poc: number
+    POCIDs: number[] | []
     rounds: number
 
     departmentID: number
     compensation: number
     expiryDate: Date
     isDraftJob: boolean
-    isAutomatic: boolean
+    isAutomatic?: boolean
     requirement: number
     companyCode: string
 
@@ -107,6 +115,9 @@ export interface IJobPost {
     modifiedDate: Date
     isActive: boolean
     isDeleted: boolean
+
+    IsVerifiedCandidate: boolean
+    IsVerifiedExternalInterviewer: boolean
 }
 
 export interface ICompanyJobPost {
@@ -234,10 +245,10 @@ export interface IEditJobPostQualification {
     specializationID: number
     status: string
 }
-
+  
 export interface ICreateJobPostParams {
     formGroup: FormGroup<IJobPostFormGroup>;
-    locations: IJobPostLocationControls[];
+    locations: any[];
     qualifications: IJobPostQualificationControls[];
     reqSkillSelectionList: ISkill[];
     desSkillSelectionList: ISkill[];
@@ -266,12 +277,13 @@ export interface IJobPostInterviewDetails {
     maxCandidatesAccept: number | null,
     includeExternalInterviewer: boolean | null,
     isAutomatic: boolean | null,
-
-    // botInterviewTopic: number,
-    // botInterviewLevel: number,
-    // botInterviewOptions: number,
-    // botInterviewTotalQuestion: number,
-    // botInterviewQualifyingMarks: number,
+    byPassSkillSet: boolean,
+    botInterviewTopic: number,
+    botInterviewLevel: number,
+    botInterviewOptions: number,
+    botInterviewTotalQuestion: number,  
+    botInterviewQualifyingMarks: number,
+    botInterviewTotalMarks:number,
 
     communication: number | null,
     technicalAbilty: number | null,
@@ -279,7 +291,11 @@ export interface IJobPostInterviewDetails {
     appearance: number | null,
     presentation: number | null,
 
-    interviewRoundSkills: IJobPostInterviewerSkills[]
+    interviewRoundSkills: IJobPostInterviewerSkills[],
+    jobPostBotInterviewRoundSkillDetails: [],
+    IsVerifiedExternalInterviewer: boolean | null,
+    internalInterviewerIds: number[] | null
+    hourlyRate: number | null,
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -291,8 +307,9 @@ export interface IJobPostInterviewDetailsControls {
     interviewerExperence: FormControl<number | null>,
     maxCandidatesAccept: FormControl<number | null>,
     includeExternalInterviewer: FormControl<boolean | null>,
+    internalInterviewerIds:FormControl<Array<number> | null | [] >;
     isAutomatic?: FormControl<boolean | null>;
-
+    byPassSkillSet?: FormControl<boolean | null>;
     // botInterviewTopic: FormControl<number | null>,
     // botInterviewLevel: FormControl<number | null>,
     // botInterviewOptions: FormControl<number | null>,
@@ -306,6 +323,10 @@ export interface IJobPostInterviewDetailsControls {
     presentation: FormControl<number | null>,
 
     interviewRoundSkills: any,
+    jobPostBotInterviewRoundSkillDetails: any,
+    jobPostInterviewDetailID: any,
+    IsVerifiedExternalInterviewer: FormControl<boolean | null>,
+    hourlyRate: FormControl<number | null>,
 }
 
 export interface IInterviewType {
@@ -365,7 +386,8 @@ export interface IJobPostIntTable {
     technicalAbilty: number,
     attitude: number,
     appearance: number,
-    presentation: number
+    presentation: number,
+    IsVerifiedExternalInterviewer: boolean,
 }
 
 export interface IJobPostInterviewerSkills {

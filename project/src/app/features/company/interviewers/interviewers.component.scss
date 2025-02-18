@@ -22,7 +22,7 @@
     justify-content: center;
     align-items: center;
     gap: 4px;
-    width: 25%;
+    // width: 25%;
 }
 
 .applied-jobs-head-details {
@@ -30,6 +30,21 @@
     flex-direction: row;
     gap: 4px;
 } 
+
+.filter-interviewer-head {
+    height: max-content;
+}
+
+.apply-clear-filter{
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  
+    >button {
+      padding: 14px !important;
+    }
+  }
 
 .applied-jobs-body-head {
     display: flex;
@@ -53,7 +68,7 @@
 }
 
 .material-symbols-outlined {
-    color: #1BA80F;
+    // color: #1BA80F;
 }
 
 .phone-display-button {
@@ -91,6 +106,13 @@
     }
 }
 
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
+}
+
 .pagination-button {
     padding: 10px;
     width: 40px; 
@@ -112,4 +134,36 @@
     .p-panel-content {
       padding: 0;
     }
+  }
+
+  .page-content .sticky-filter {
+    position: sticky; 
+    top: -300px;
+    z-index: 1001;
+  }
+  
+  @media screen and (max-width: 765px) {
+    .home-icon {
+      display: none;
+    }
+    .page-content .sticky-filter {
+      position: unset;
+    }
+    .page-content {
+      overflow: auto !important;
+    }
+  }  
+
+  @media screen and (min-width: 767px) and (max-width: 865px) {
+    .count-interviewtype {
+      flex-direction: column !important;
+      align-items: start !important;
+    }
+    .count-val {
+      margin-left: 25px !important;
+    }
+  }
+
+  :host ::ng-deep .p-paginator{
+    background: transparent;
   }

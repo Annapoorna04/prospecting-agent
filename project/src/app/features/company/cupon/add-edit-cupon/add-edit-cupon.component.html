@@ -28,7 +28,7 @@
                         </div>
 
                         <div class="col-lg-6">
-                            <label>Expiry Date<span class="mandatory">*</span></label>
+                            <label for="expiry-date">Expiry Date<span class="mandatory">*</span></label>
                             <p-calendar placeholder="Expiry date" formControlName="expirationDate"
                                 [minDate]="minimumDate"></p-calendar>
                             <ng-container
@@ -41,8 +41,8 @@
 
 
                         <div class="col-lg-6">
-                            <label>Max limit <span class="mandatory">*</span></label>
-                            <input type="number" formControlName="limit" pInputText [min]="0" [max]="100" />
+                            <label for="max-limit">Max limit <span class="mandatory">*</span></label>
+                            <input id="max-limit" type="number" formControlName="limit" pInputText [min]="0" [max]="100" />
                             <ng-container
                                 *ngIf="inviteUserForm.get('limit')?.errors?.['required'] && inviteUserForm.get('limit')?.touched ">
                                 <small class="block text-danger">Please
@@ -52,7 +52,7 @@
                         </div>
 
                         <div class="col-lg-6">
-                            <label>Reusable Interval</label>
+                            <label for="reusable-interval">Reusable Interval</label>
                             <hb-dropdown optionLabel="countryName" class="select-company-location"
                                 optionValue="countryID" placeholder="Select interval" [optionLabel]="'name'"
                                 [optionValue]="'value'" [control]="inviteUserForm.controls.reuseIntervalDays"
@@ -68,8 +68,8 @@
 
 
                         <div class="col-lg-6">
-                            <label>Reusable limit <span class="mandatory">*</span></label>
-                            <input type="number" formControlName="reuseLimit" pInputText [min]="0" [max]="100" />
+                            <label for="resuable-limit">Reusable limit <span class="mandatory">*</span></label>
+                            <input id="resuable-limit" type="number" formControlName="reuseLimit" pInputText [min]="0" [max]="100" />
                             <ng-container
                                 *ngIf="inviteUserForm.get('reuseLimit')?.errors?.['required'] && inviteUserForm.get('reuseLimit')?.touched ">
                                 <small class="block text-danger">Please
@@ -79,8 +79,8 @@
                         </div>
 
                         <div class="col-lg-6">
-                            <label>Credit or points <span class="mandatory">*</span></label>
-                            <input type="number" formControlName="points" pInputText [min]="0" [max]="100" />
+                            <label for="credit-or-points">Credit or points <span class="mandatory">*</span></label>
+                            <input id="credit-or-points" type="number" formControlName="points" pInputText [min]="0" [max]="100" />
                             <ng-container
                                 *ngIf="inviteUserForm.get('points')?.errors?.['required'] && inviteUserForm.get('points')?.touched ">
                                 <small class="block text-danger">Please

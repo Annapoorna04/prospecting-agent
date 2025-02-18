@@ -42,15 +42,8 @@ showDialog() {
 
   }];
   paymentData: any
-  
-  getCompanyUsers(){
-
-  }
-
-  // loadingService: any;
 
   constructor ( public paymentService :PaymentService,){
-  //  this.loadingService.showLoading();
    this.paymentService.getDataForPayment().subscribe((response:any)=>{
       
       this.paymentData= response.data;

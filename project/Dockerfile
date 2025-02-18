@@ -20,7 +20,7 @@ RUN npm install --force
 COPY . .
 
 # Build the Angular app
-RUN npm run build-uat
+RUN npm run build-qa
 
 # Stage 2: Serve the Angular app using NGINX
 FROM nginx:alpine
@@ -28,6 +28,7 @@ FROM nginx:alpine
 # Copy the built Angular app from the previous stage to NGINX's html directory
 COPY --from=build /app/dist/hiperbrains-ui/browser /usr/share/nginx/html
 
+COPY default.conf /etc/nginx/conf.d/default.conf
 # Expose port 80 to the outside world
 EXPOSE 80
 

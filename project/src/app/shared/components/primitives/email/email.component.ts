@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 @Component({
@@ -10,7 +10,7 @@ import { FormControl } from '@angular/forms';
   }
 `]
 })
-export class EmailComponent implements OnInit {
+export class EmailComponent {
 
   @Input() control: FormControl = new FormControl();
   @Input() label? = '';
@@ -25,10 +25,7 @@ export class EmailComponent implements OnInit {
 
   handleChange(event: any) {
     this.onChange.emit(event);
-  }
-
-  ngOnInit(): void {
-  }
+  }  
 
   handleBlur(event: any) {
     this.onBlur.emit(event);

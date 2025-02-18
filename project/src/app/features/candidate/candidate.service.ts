@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, lastValueFrom, map, mergeMap, of, take, throwError } from 'rxjs';
+import { Observable, catchError, map, mergeMap, take, throwError } from 'rxjs';
 import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -36,7 +36,6 @@ export class CandidateService {
         private userService: UserService) {
         this.initializeVariables();
         this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        //console.log({ tiem: this.currentTiemZone });
     }
     initializeVariables() {
         if (isPlatformBrowser(this.platformId)) {
@@ -52,12 +51,18 @@ export class CandidateService {
                 }
             }
         }
-        //console.log('constructed candidate service', this.masterData);
     }
     getCandidateData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
 
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
+        return this.http.get<CandidatePayload>(url);
+    }
+
+    getInterviewerData(companyID: number | null = null): Observable<CandidatePayload> {
+        this.loginData = this.userService.getLoginData()
+
+        const url = `${environment.aggBaseUrl}/Interviewer/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
 
@@ -76,7 +81,7 @@ export class CandidateService {
 
 
     getCountryID(): any {
-        return this.loginData.user.countryID;
+        return this.loginData?.user?.countryID;
     }
     getUserCity(): any {
         return this.loginData.userDetail.address;
@@ -101,7 +106,7 @@ export class CandidateService {
         return this.countries;
     }
     getUserID(): any {
-        return this.loginData.user.userID;
+        return this.loginData?.user?.userID;
     }
     getUserEmail(): any {
         return this.loginData.user.email;
@@ -111,9 +116,26 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/searchjobs`;
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
-    getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
-        const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
-        return this.http.get<SearchJobResponse>(url);
+
+    searchJobsClient(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/jobs`;
+        return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
+    searchjobswithparam(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/searchjobswithparam`;
+        return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
+    
+    // getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
+    //     const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;
+    //     return this.http.get<SearchJobResponse>(url);
+    // }
+
+    getAppliedJobs(payload: any): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs`;
+        return this.http.post<SearchJobResponse>(url, payload);
     }
 
     getSavedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
@@ -140,15 +162,12 @@ export class CandidateService {
 
 
     postCandidateSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/createskills`;
         return this.http.post(url, body);
     }
 
 
     postCandidateEmployment(body: any) {
-        //console.log(body);
-
         const url = `${environment.aggBaseUrl}/Candidate/createemployments`;
         return this.http.post(url, body);
     }
@@ -170,16 +189,61 @@ export class CandidateService {
 
 
     putCandidateSkills(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/updateskills`;
         return this.http.put(url, body);
     }
 
     putCandidatebasicDetails(body: any) {
-        // const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${candidateId}`;
         const url = `${environment.aggBaseUrl}/Candidate/update`;
         return this.http.put(url, body);
     }
+
+    putInterviewerbasicDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/update`;
+        return this.http.put(url, body);
+    }
+
+
+
+    postInterviewerSkills(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createskills`;
+        return this.http.post(url, body);
+    }
+
+
+    postInterviewerEmployment(body: any) {
+
+        const url = `${environment.aggBaseUrl}/Interviewer/createemployments`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createeducations`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createworkpermits`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createpreference`;
+        return this.http.post(url, body);
+    }
+
+    postInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/createbankdetails`;
+        return this.http.post(url, body);
+    }
+
+
+    putInterviewerSkills(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateskills`;
+        return this.http.put(url, body);
+    }
+
+
 
     updateCompanyUserProfile(user: any, userId: any): Observable<any> {
 
@@ -187,9 +251,6 @@ export class CandidateService {
         formData.append('file', user[0]);
         return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userId}`, formData);
     }
-
-
-
 
     putCandidateEmployment(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/updateemployments`;
@@ -211,6 +272,31 @@ export class CandidateService {
         return this.http.put(url, body);
     }
 
+    putInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updatebankdetails`;
+        return this.http.put(url, body);
+    }
+
+
+    putInterviewerEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateemployments`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerEducations(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateeducations`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updateworkpermit`;
+        return this.http.put(url, body);
+    }
+
+    putInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/updatepreference`;
+        return this.http.put(url, body);
+    }
 
     deleteCandidateSkills(body: any) {
         const url = `${environment.aggBaseUrl}/Candidate/deleteskill?userSkillID=${body}`;
@@ -238,6 +324,35 @@ export class CandidateService {
         return this.http.delete(url);
     }
 
+    deleteInterviewerSkills(body: any, userProfileID: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteskills`;
+        let params = new HttpParams()
+            .set('userSkillID', body)
+            .set('userProfileID', userProfileID.toString()); // Ensure params are strings
+
+        return this.http.delete(url, { params });
+    }
+
+    deleteInterviewerEmployment(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteintervieweremployment?userEmploymentID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerWorkpermits(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteworkpermit?userWorkPermitID=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerjobpreference(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deleteinterviewerpreference?interviewPreferenceId=${body}`;
+        return this.http.delete(url);
+    }
+
+    deleteInterviewerBankingDetails(body: any) {
+        const url = `${environment.aggBaseUrl}/Interviewer/deletebankdetails?interviewerBankDetailID=${body}`;
+        return this.http.delete(url);
+    }
+
     uploadCanddiateResume(userID: number, files: any) {
         const formData = new FormData();
         formData.append('file', files);
@@ -248,25 +363,30 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
         return this.http.get<any>(url).pipe(
             map(response => {
-                let result = this.getCurrentTimezoneDateTime(response)
-                let finalResult = { data: result }
+                let result = this.remove12Data(response)
+                let data12 = result.data12
+                result = this.getCurrentTimezoneDateTime(response)
+                let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
+                finalResult.data12 = data12
+                finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
                 return finalResult;
-                return response;
             })
         );
     }
 
     setAvailability(payload: ISetAvailability) {
-        let originalTemp = JSON.parse(JSON.stringify(payload))
-        let temp: any = this.ChangeToUTC(payload)
-        temp = { ...originalTemp, ...temp }
-        temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`
-        console.log(temp);
+        let temp: any
+        if (!payload?.dataChangedToUtc) {
+            let originalTemp = JSON.parse(JSON.stringify(payload))
+            temp = this.ChangeToUTC(payload)
+            temp = { ...originalTemp, ...temp }
+            temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`
+        } else {
+            payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`)
+        }
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-        // console.log(temp);
-        // return of({})
-        return this.http.post<any>(url, temp);
+        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
 
@@ -274,11 +394,7 @@ export class CandidateService {
         let originalTemp = JSON.parse(JSON.stringify(payload))
         let temp: any = this.ChangeToUTC(payload)
         temp = { ...originalTemp, ...temp }
-        console.log(temp);
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-        // console.log(temp);
-        // console.log(temp);
-        // return of({})
         return this.http.post<any>(url, temp);
     }
 
@@ -297,12 +413,16 @@ export class CandidateService {
 
     getCandidateAvailability(id?: any) {
         this.loginData = this.userService.getLoginData()
-        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${id ? id : this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${id ? id : this.loginData?.companyID ? this.loginData?.userID : this.loginData.user?.userID}`;
         return this.http.get(url).pipe(
             map(response => {
-                let result = this.getCurrentTimezoneDateTime(response)
-                let finalResult = { data: result }
+                let result = this.remove12Data(response)
+                let data12 = result.data12
+                result = this.getCurrentTimezoneDateTime(response)
+                let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
+                finalResult.data12 = data12
+                finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
                 return finalResult;
             })
         );
@@ -368,15 +488,16 @@ export class CandidateService {
 
     getInterviewerAndAvailability(payload: any) {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/GetUserAvailabilityFilter`;
-        console.log(payload);
 
         let params = new HttpParams()
             .set('start', this.formatDate(payload.start))
             .set('end', this.formatDate(payload.end))
             .set('JobPostID', (payload.JobPostID))
             .set('Round', (payload.Round))
+            .set('CompanyID', (payload.CompanyID))
             .set('PageOffSet', (payload.PageOffSet))
             .set('PageSize', (payload.PageSize))
+            .set('score', (payload.score ? payload.score : 0))
             .set('name', payload.name)
 
         return this.http.get(url, { params }).pipe(
@@ -386,13 +507,16 @@ export class CandidateService {
                 resolvedData.forEach((rdata: any, index: any) => {
                     let userProfile = rdata.userProfiles
                     let result: any = this.remove12Data({ data: rdata })
+                    let data12 = result.data12
                     result = this.getCurrentTimezoneDateTime(result)
                     let finalResult = { data: result }
                     let daataaa = this.mergeSameDateData(finalResult)
                     UpdatedData.push({
                         userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
                         userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
-                        userProfiles: userProfile
+                        userProfiles: userProfile,
+                        data12: data12,
+                        score: rdata.score
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
@@ -423,6 +547,7 @@ export class CandidateService {
     }
 
     remove12Data(data: any) {
+        let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -439,24 +564,28 @@ export class CandidateService {
             return e?.availabilityTimeDTO.length > 0
         })
 
+
         let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                    if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
+                        data12.push(JSON.parse(JSON.stringify(fo)))
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
                 return fo
             }
         })
+
         newData = newData.filter((e: any, index: any) => {
             return e?.availabilityTimeDTO.length > 0
         })
 
+
         temp.userAvailabilityDayTime = newDataWeek
         temp.userAvailabilityDateTime = newData
-        return { data: temp }
+        return { data: temp, data12: data12 }
     }
 
     mergeSameDateData(data: any) {
@@ -479,6 +608,7 @@ export class CandidateService {
             })
             temp.userAvailabilityDateTime.push(fo)
         })
+
 
         temp.userAvailabilityDateTime.forEach((e: any) => {
             e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
@@ -511,8 +641,6 @@ export class CandidateService {
 
         return filteredTimes;
     }
-
-
     groupObjectsByDate(array: any) {
         const grouped: any = {};
         array.forEach((obj: any) => {
@@ -527,7 +655,7 @@ export class CandidateService {
     }
 
     getCurrentTimezoneDateTime(data: any) {
-        let temp = data.data
+        let temp = data.data ? data.data : data
 
         let result: any = {
             userAvailabilityDateTime: [],
@@ -537,6 +665,8 @@ export class CandidateService {
         temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
             let fo: any = {}
             fo.date = e.date
+
+
             fo.availabilityTimeDTO = []
             e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
                 let convertedStartTime = null
@@ -550,7 +680,6 @@ export class CandidateService {
 
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-
                     innerFo.isInterviewScheduled = te?.isInterviewScheduled
                     innerFo.interviewScheduleID = te?.interviewScheduleID
                     innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
@@ -559,13 +688,26 @@ export class CandidateService {
                     innerFo.interviewType = te?.interviewType
                     innerFo.jobPostTitle = te?.jobPostTitle
 
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 PM"
+                    if (te?.endTime == '12:00 AM') {
+                        innerFo.endTime = convertedStartTime
                         let newFo: any = {}
                         const dateTime = DateTime.fromISO(e.date);
                         newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
                         newFo.availabilityTimeDTO = [
-                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDateTime.push(newFo)
+                        return
+                    }
+
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = convertedStartTime
+                        let newFo: any = {}
+                        const dateTime = DateTime.fromISO(e.date);
+                        newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
+                        newFo.availabilityTimeDTO = [
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
                         ]
                         result.userAvailabilityDateTime.push(newFo)
                     } else {
@@ -593,15 +735,26 @@ export class CandidateService {
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)
 
-
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 AM"
+
+                    if (te?.endTime == '12:00 AM') {
+                        innerFo.endTime = convertedStartTime
                         let newFo: any = {}
                         newFo.day = this.weekDays[dayIndex].name
                         newFo.availabilityTimeDTO = [
-                            { startTime: "12:00 AM", endTime: convertedEndTime }
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
+                        ]
+                        result.userAvailabilityDayTime.push(newFo)
+                        return
+                    }
+
+                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
+                        innerFo.endTime = convertedStartTime
+                        let newFo: any = {}
+                        newFo.day = this.weekDays[dayIndex].name
+                        newFo.availabilityTimeDTO = [
+                            { startTime: convertedStartTime, endTime: convertedEndTime }
                         ]
                         result.userAvailabilityDayTime.push(newFo)
                     } else {
@@ -612,11 +765,11 @@ export class CandidateService {
             })
             result.userAvailabilityDayTime.push(fo)
         })
-        console.log(result);
 
         return result
 
     }
+
 
     roundTime(time: string): string {
         const momentTime = moment(time, 'hh:mm A');
@@ -634,7 +787,6 @@ export class CandidateService {
             }
         }
         if (!timeUTC.isValid) {
-            //console.log('Invalid time format');
             return null;
         }
         let convertedTime = timeUTC.setZone(this.currentTiemZone).toFormat('h:mm a');
@@ -642,14 +794,14 @@ export class CandidateService {
     }
 
     checkTime(start: any, end: any) {
+        if (end.trim() === '12:00 AM') {
+            return false;
+        }
+        // Parse times using moment.js
         const startTime = moment(start, 'HH:mm A');
         const endTime = moment(end, 'HH:mm A');
+        // Check if startTime is after endTime (spans midnight)
         const spansMidnight = startTime.isAfter(endTime);
-
-        //console.log(startTime.toString());
-        //console.log(endTime.toString());
-        //console.log(spansMidnight);
-
 
         return spansMidnight;
     }
@@ -672,8 +824,10 @@ export class CandidateService {
         return times;
     }
 
+
     ChangeToUTC(data: any) {
         let temp = data
+
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
             fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
@@ -683,6 +837,88 @@ export class CandidateService {
         let finalResult: any = this.mergeSameDateDataSet(result)
         return finalResult
     }
+
+
+    cleanAndMergeAvailability(data: any): any {
+        let temp: any = JSON.parse(JSON.stringify(data));
+
+        // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDateTime
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.filter((entry: any) => {
+            return entry.availabilityTimeDTO.length > 0;
+        });
+
+        // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
+        temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
+            return entry.availabilityTimeDTO.length > 0;
+        });
+
+        // Merge availabilityTimeDTO arrays with the same day in userAvailabilityDayTime
+        let mergedDayTime: any = {};
+        temp.userAvailabilityDayTime.forEach((entry: any) => {
+            const day = entry.day;
+            if (!mergedDayTime[day]) {
+                mergedDayTime[day] = [];
+            }
+            mergedDayTime[day] = mergedDayTime[day].concat(entry.availabilityTimeDTO);
+        });
+
+        // Convert mergedDayTime back to array format and sort by day
+        temp.userAvailabilityDayTime = Object.keys(mergedDayTime).map((day) => {
+            return {
+                day: day,
+                availabilityTimeDTO: mergedDayTime[day].sort((a: any, b: any) => {
+                    return this.compareTime(a.startTime, b.startTime);
+                }),
+            };
+        }).sort((a: any, b: any) => {
+            if (a.day < b.day) return -1;
+            if (a.day > b.day) return 1;
+            return 0;
+        });
+
+        // Sort userAvailabilityDateTime by date
+        temp.userAvailabilityDateTime.sort((a: any, b: any) => {
+            return this.compareDates(a.date, b.date);
+        });
+
+        // Sort availabilityTimeDTO within userAvailabilityDateTime entries
+        temp.userAvailabilityDateTime.forEach((entry: any) => {
+            entry.availabilityTimeDTO.sort((a: any, b: any) => {
+                return this.compareTime(a.startTime, b.startTime);
+            });
+        });
+
+        return temp;
+    }
+
+    compareTime(timeA: string, timeB: string): number {
+        const [hoursA, minutesA] = this.parseTime(timeA);
+        const [hoursB, minutesB] = this.parseTime(timeB);
+
+        if (hoursA !== hoursB) {
+            return hoursA - hoursB;
+        } else {
+            return minutesA - minutesB;
+        }
+    }
+
+    parseTime(timeStr: string): [number, number] {
+        const [time, period] = timeStr.split(' ');
+        const [hours, minutes] = time.split(':').map(Number);
+        if (period === 'PM' && hours < 12) {
+            return [hours + 12, minutes];
+        } else if (period === 'AM' && hours === 12) {
+            return [0, minutes];
+        }
+        return [hours, minutes];
+    }
+
+    compareDates(dateA: string, dateB: string): number {
+        const parsedDateA = new Date(dateA).getTime();
+        const parsedDateB = new Date(dateB).getTime();
+        return parsedDateA - parsedDateB;
+    }
+
 
 
     mergeSameDateDataSet(data: any) {
@@ -705,12 +941,9 @@ export class CandidateService {
             })
             temp.userAvailabilityDateTime.push(fo)
         })
-        // temp.userAvailabilityDateTime.forEach((e: any) => {
-        //     e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
-        // })
+
         return temp
     }
-
 
     getCurrentTimezoneDateTimeset(data: any) {
         let temp = data
@@ -734,11 +967,17 @@ export class CandidateService {
                     convertedEndTime = this.roundTime(convertedEndTime)
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
+
+                    innerFo.isInterviewScheduled = te?.isInterviewScheduled
+                    innerFo.interviewScheduleID = te?.interviewScheduleID
+                    innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
+
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = "12:00 PM"
+                        innerFo.endTime = "12:00 AM"
                         let newFo: any = {}
                         const dateTime = DateTime.fromISO(e.date);
-                        newFo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+                        fo.date = dateTime.minus({ days: 1 }).toUTC().toString();
+                        newFo.date = e.date
                         newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
@@ -768,13 +1007,13 @@ export class CandidateService {
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)
 
-
                     let innerFo: any = {}
                     innerFo.startTime = convertedStartTime
                     if (this.checkTime(convertedStartTime, convertedEndTime)) {
                         innerFo.endTime = "12:00 AM"
                         let newFo: any = {}
-                        newFo.day = this.weekDays[dayIndex].name
+                        fo.day = this.weekDays[dayIndex].name
+                        newFo.day = e?.day
                         newFo.availabilityTimeDTO = [
                             { startTime: "12:00 AM", endTime: convertedEndTime }
                         ]
@@ -791,7 +1030,6 @@ export class CandidateService {
         return result
 
     }
-
 
     convertToTargetTimeZoneSet(time: string) {
         const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
@@ -817,4 +1055,91 @@ export class CandidateService {
     candidatefeedback(data: any) {
         return this.http.post(`${environment.aggBaseUrl}/Candidate/createinterviewerfeedback`, data);
     }
+
+    getCandidateApplicationCount(uId: number, dateFrom?: Date | '', dateTo?: Date | ''): Observable<DataResponseType<TUserDetail>> {
+        let payload = {
+            userId: uId,
+            startDate: dateFrom || null,
+            endDate: dateTo || null
+        }
+        // return this.http.get<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount?userId=${uId}`)
+        return this.http.post<DataResponseType<TUserDetail>>(`${environment.aggBaseUrl}/ScheduleInterview/getCandidateApplicationCount`, payload);
+    }
+
+    getJobSeekerInterviewSchedule(uId: number, dateFrom?: Date | "", dateTo?: Date | ''): Observable<DataResponseType<TJobSeekerInterviewSchedule>> {
+        let payload = {
+            userId: uId,
+            startDate: dateFrom || null,
+            endDate: dateTo || null
+        }
+        return this.http.post<DataResponseType<TJobSeekerInterviewSchedule>>(`${environment.aggBaseUrl}/ScheduleInterview/GetJobSeekerInterviewSchedule`, payload);
+    }
+
+    cancelinterviewbycandidate(data: { interviewScheduleID: number, userID: number, candidateUserID: number, interviewerUserID: number, jobPostID: number }) {
+        return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/cancelbycandidate`, data)
+    }
+
+    jobsuggestions(searchParam: string){
+        return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`)
+    }
+
+    getInterviewerSlots(interviewerEmail: string, jobId: string, nextRound: number) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityforinterview?email=${interviewerEmail}&jobPostID=${jobId}&round=${nextRound}`;
+
+        return this.http.get(url).pipe(
+            mergeMap(async (response: any) => {
+                let resolvedData = response.data
+                return resolvedData;
+                // let UpdatedData: any = []
+                // let userProfile = resolvedData.userProfiles
+                // let result: any = this.remove12Data({ data: resolvedData })
+                // let data12 = result.data12
+                // result = this.getCurrentTimezoneDateTime(result)
+                // let finalResult = { data: result }
+                // let daataaa = this.mergeSameDateData(finalResult)
+                // UpdatedData.push({
+                //     userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
+                //     userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
+                //     userProfiles: userProfile,
+                //     data12: data12,
+                //     score: resolvedData.score
+                // })
+                // return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
+            })
+        );
+    }
+    getRequestforavailability(userID: any, jobPostID: any) {
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/requestforavailability?userID=${userID}&jobPostID=${jobPostID}`;
+        return this.http.get<any>(url);
+    }
+}
+
+export type TUserDetail = {
+    jobApplyed: number | undefined,
+    profileViewers: number | undefined,
+    scheduledInterview: number | undefined
+}
+
+export type TJobSeekerInterviewSchedule = {
+    todayInterview: Array<
+        {
+            interviewscheduleID?: number,
+            jobRole?: string,
+            status?: string,
+            maxExp: number,
+            minExp: number
+        }
+    >,
+    upCommingInterview: Array<
+        {
+            interviewscheduleID?: number,
+            jobRole?: string,
+            scheduledDate?: Date,
+            startTime?: string,
+            profilePhoto?: string,
+            notProfilePhoto?: string
+            localDate?: string | null,
+            localTime?: string | null
+        }
+    >
 }

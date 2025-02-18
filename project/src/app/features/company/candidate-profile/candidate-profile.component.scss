@@ -5,6 +5,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between !important;
+    padding-bottom: 10px;
 }
 
 
@@ -126,16 +127,76 @@
 .grid-comp-resp {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-    gap: 1rem;
+    gap: .7rem;
 }
 
 .grid-title {
     color: #899fb5;
     font-size: 16px !important;
     font-family: "inter", sans-serif;
-    // min-width: max-content;
 }
 
 .fw-small {
     font-size: 14px;
 }
+
+.fw-medium{
+    font-weight: 400 !important;
+    font-size: 18px !important;
+}
+
+.left-padding-margin{
+    margin: 10px 0 -6px 0 !important; 
+    padding-left: 10px;
+}
+
+.margin-botton{
+    margin-bottom: 15px !important;
+}
+::ng-deep {
+    .p-tabview-title {
+      font-size: 18px;
+      color: #627E9A;
+    }
+  
+    .p-tabview-panels {
+      box-shadow: none !important;
+    }
+  
+    .p-tabview {
+      .p-tabview-nav-container .p-tabview-nav-content {
+  
+        ol,
+        ul {
+          padding-left: unset;
+        }
+      }
+  
+      .p-tabview-nav {
+        .p-tabview-ink-bar {
+          left: unset;
+          background-color: #1BA80F;
+          bottom: 0 !important;
+          height: 2px !important;
+          top: unset !important;
+        }
+  
+        li.p-highlight .p-tabview-nav-link {
+          color: #18B50A;
+          font-weight: 500;
+          
+          font-size: 18px;
+          box-shadow: none !important;
+  
+          .p-tabview-title {
+            color: #18B50A
+          }
+  
+          :focus {
+            box-shadow: none !important;
+            background-color: rgb(233 252 231);
+          }
+        }
+      }
+    }
+  }

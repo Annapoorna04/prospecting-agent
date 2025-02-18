@@ -6,6 +6,95 @@
   background: var(--blue) !important;
 }
 
+.apply-clear-filter{
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  >button {
+    padding: 14px !important;
+  }
+}
+
+.filterButton{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+
+.page-content .sticky-filter {
+  position: sticky; 
+  top: -700px;
+  z-index: 1002;
+}
+
+@media screen and (max-width: 490px) {
+  ::ng-deep .end-date .p-datepicker {
+    left: unset !important;
+    right: 0px;
+  }
+}
+
+@media screen and (max-width: 765px) {
+  .home-icon {
+    display: none;
+  }
+  .page-content .sticky-filter {
+    position: unset;
+  }
+  .page-content {
+    overflow: auto !important;
+  }
+}
+
+.posted-by-job {
+  width: 290px;
+  border-right: 1px solid #92929D;
+}
+
+.posted-on-job {
+  width:170px; 
+  border-right: 1px solid #92929D;
+}
+
+.location-on-job {
+  width: 170px;
+}
+
+.job-title-portion {
+  max-width: 200px;
+  font-size: 18px;
+  font-weight: 600; 
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fs-14 {
+  font-size: 14px;
+}
+
+@media screen and (max-width: 447px) {
+  .job-title-portion {
+    font-size: 16px;
+  }
+  .posted-by-job {
+    width: 212px;
+  }
+  
+  // .posted-on-job {
+  //   width:170px; 
+  // }  
+  
+  // .location-on-job {
+  //   width: 170px;
+  // }
+
+}
+
+
 ::ng-deep {
   .info-ok {
     .p-dialog .p-dialog-header {

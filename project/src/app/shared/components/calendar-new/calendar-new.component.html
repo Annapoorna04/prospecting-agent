@@ -14,9 +14,9 @@
               <span style="z-index: 10 !important;"> {{ filterAvail(arg?.event?.title) }}</span>
               <span *ngIf="checkInterview(arg?.event?.title)"
                 (mouseenter)=" checkInterview(arg?.event?.title) ? fetchPopupData(arg,arg?.event?.title,$event) : ''"
-                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg) : ''">
+                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg,arg?.event?.title) : ''">
                 View interview details
-                <div style="position: relative;" [id]="returnTipDate(arg)" #dynamicDiv >
+                <div style="position: relative;" [id]="returnTipDate(arg,arg?.event?.title)" #dynamicDiv>
                   <ng-container *ngIf="showTooltip">
                     <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
                   </ng-container>
@@ -34,13 +34,13 @@
 <p-dialog header="Title" header="Header" [(visible)]="showDateAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div *ngIf="showDateAvailability" class=" flex justify-content-center p-2">
-      <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple"
-        [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" (onSelect)="onChangeEndDate($event)"
-        [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
+      <p-calendar class="max-w-full weekPicker" [inline]="true" selectionMode="multiple" [maxDate]="maxDateSat"
+        [minDate]="minDateSat" [(ngModel)]="selectedDateCalendar" [ngModelOptions]="{standalone: true}"
+        (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"></p-calendar>
     </div>
 
 
@@ -105,7 +105,7 @@
 <p-dialog header="Title" header="Header" [(visible)]="showWeekAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
   <ng-template pTemplate="header">
-    <h2>{{'Add date specifc hours' | titlecase}}</h2>
+    <h2>{{'Add date specifc hours' | customtitlecase}}</h2>
   </ng-template>
   <div style="width: 100%;" class="dialog-content">
     <div class="d-flex flex-row gap-4" [formGroup]="weeklyHoursFormGroup">

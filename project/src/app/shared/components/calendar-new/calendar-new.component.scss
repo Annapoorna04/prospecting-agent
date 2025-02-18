@@ -40,3 +40,6 @@
   display: none; /* Hide the dropdown arrow */
 }
 
+::ng-deep .fc .fc-daygrid-day-bg .fc-highlight{
+  z-index: unset;
+}

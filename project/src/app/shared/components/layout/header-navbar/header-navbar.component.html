@@ -1,161 +1,348 @@
-<nav class="navbar sticky-top navbar-expand-lg topnavbar"
-    [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar) && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
-    <div
-        [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="pe-2" *ngIf="temporaryPass !== 'true'">
-            <div class="d-flex">
-                <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar; else nonCompany"
-                    (click)="sidebarCollapse()">
-                    <i class="pi pi-align-right" *ngIf="page !=='/home'"></i>
+<nav class="navbar sticky-top navbar-expand-lg topnavbar c-panel-overlay" style="z-index: 999; padding:10px 30px"
+    [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
+    [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar) && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN'}">
+    <div style="display: flex; justify-content: space-between; gap: 10px;   align-items: start; width: 100%;">
+        <div class="main-nav-wrapper" style="display: flex; gap: 10px;justify-content: space-between;width: 100%;">
+            <div style="display: flex;gap: 10px;align-items: center;">
+                <div
+                    [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}" style="gap: 10px;display: none">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" style="height: fit-content; padding: 7px;width: fit-content"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
                 </div>
-                <ng-template #nonCompany>
-                    <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
-                        <img [src]="images.logo" class="logo">
-                    </a>
-                </ng-template>
+                <div *ngIf="temporaryPass !== 'true'">
+                    <div class="d-flex">
+                        <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar || feature === 'SUPER_ADMIN' ; else nonCompany "
+                            (click)="sidebarCollapse()">
+                            <i class="pi pi-align-right" *ngIf="page !=='/home'"></i>
+                        </div>
+                        <ng-template #nonCompany>
+                            <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
+                                <img [src]="images.logo" class="logo" alt="hiperbrains-log">
+                            </a>
+                        </ng-template>
+                    </div>
+                </div>
+               
+            </div>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; flex-wrap: wrap;justify-content: space-between;">
+                <div class="nav-label-section" >
+                    <ul class="navbar-nav" *ngIf="Temppage !== '/change-password/temp-password'"
+                        style="display: flex; justify-content: center; align-items: center;gap: 15px;margin: 0;">
+                        <ng-container *ngFor="let data of getRoleBasedList(loggedInUser?.userType)" >
+                            <li class="nav-item" *ngIf="loggedInUser?.userType">
+                                <a class="nav-link" aria-current="page" routerLinkActive="activeRoute" [routerLink]="data.route">{{data.name}}</a>
+                            </li>
+                        </ng-container>
+                    </ul>
+                </div>
+                <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin' || (loggedInUser?.userType?.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))" routerLink="/company/credit-point">
+                    <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span><span class="label">Credit Balance</span>
+                </div>
+                <ul class="navbar-nav"
+                    style="display: flex; align-items: center;gap:14px;justify-content: center; flex-direction: row;margin: auto;">
+                    <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#"></a>
+                    </li>
+                    <!-- <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                        <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
+                    </li> -->
+                    <li *ngIf="temporaryPass !== 'true'" class="nav-item">
+                        <div class="navdropdown">
+                            <a class="nav-link" (click)="toggleNotofication()">
+                                <i pbadge="" value="2" pTooltip="Notifications" tooltipPosition="bottom"
+                                    class="p-element pi pi-bell p-text-secondary p-overlay-badge"><span
+                                        class="p-badge p-component p-badge-no-gutter p-badge-danger"
+                                        *ngIf="getNotificationCount(0) > 0" style="font-size: 11px;">
+                                        {{getNotificationCount(0)}}
+                                    </span></i>
+                            </a>
+                            <div class="notification-dropdown" *ngIf="openNotification">
+                                <ng-container *ngIf="allNotification.length == 0">
+                                    <div class="no-notification">
+                                        No Notifications
+                                    </div>
+                                </ng-container>
+                                <ng-container *ngFor="let notification of notificationData | keyvalue; let last = last">
+                                    <div class="row align-items-center">
+                                        <div class="col-lg-1">
+                                            @if(+notification.key == 1){
+                                            <span class="material-symbols-outlined interview">
+                                                list_alt
+                                            </span>
+                                            } @else if(+notification.key == 2){
+                                            <span class="material-symbols-outlined user">
+                                                person_add
+                                            </span>
+                                            } @else if(+notification.key == 3){
+                                            <span class="material-symbols-outlined job">
+                                                business_center
+                                            </span>
+                                            } @else {
+                                            <span class="material-symbols-outlined cards">
+                                                add_card
+                                            </span>
+                                            }
+                                        </div>
+                                        <div class="col-lg-8 ntf-mid">
+                                            <label for="noti">{{+notification.key | idToNamePipe : "notificationID" | async}}</label>
+                                            <p></p>
+                                        </div>
+                                        <div class="col-lg-3">
+                                            <div class="ntf-right" (click)="toggleMoreNotifications(+notification.key)">
+                                                <span>{{getNotificationCount(+notification.key)}} New</span>
+                                            </div>
+                                        </div>
+    
+                                    </div>
+                                    <ng-container *ngFor="let notiData of notification.value.slice(0, 5); let lastChild = last">
+                                        <div [@accordion]="+notification.key == 1 && cat1 ? 'expanded' : 'collapsed'">
+                                            <div class="row p-2 align-items-center pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
+                                                <div class="col-lg-10">
+                                                    <div>
+                                                            {{notiData.JobTitle}}
+                                                        </div>
+                                                        <div class="job-desc">
+                                                            {{notiData.Message}}
+                                                        </div>
+                                                    </div>
+                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2"> -->
+                                                    <div class="col-lg-2 timestamp">
+                                                        {{this.timeAgo(notiData.NotificationTime)}}
+                                                    </div>
+                                                </div>
+                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
+                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
+                                                </ng-container>
+                                            </div>
+                                            <div [@accordion]="+notification.key == 2 && cat2 ? 'expanded' : 'collapsed'">
+                                                <div class="row p-2 align-items-center profile-view pt-1"  [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)" >
+                                                    <div class="col-lg-10">
+                                                        <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
+                                                    </div>
+                                                    <div class="col-lg-2 timestamp">
+                                                        {{this.timeAgo(notiData.NotificationTime)}}
+                                                    </div>
+                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2"> -->
+                                                </div>
+                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
+                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
+                                                </ng-container>
+                                            </div>
+                                            
+                                            <div [@accordion]="+notification.key == 3 && cat3 ? 'expanded' : 'collapsed'">
+                                                <div class="row p-2 align-items-center pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
+                                                    <div class="col-lg-10">
+                                                        <div class="d-flex align-items-center">
+                                                            {{notiData.JobTitle}} <div class="company ms-2">{{notiData.CompanyName}}</div>
+                                                        </div>
+                                                        <div class="job-desc">
+                                                            {{notiData.Message}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-lg-2 timestamp">
+                                                        {{this.timeAgo(notiData.NotificationTime)}}
+                                                    </div>
+                                                </div>
+                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
+                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
+                                                </ng-container>
+                                            </div>
+                                           
+                                            <div [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'">
+                                                <div class="row p-2 align-items-center profile-view pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
+                                                    <div class="col-lg-10">
+                                                        {{notiData.Message}}
+                                                    </div>
+                                                    <div class="col-lg-2 timestamp">
+                                                        {{this.timeAgo(notiData.NotificationTime)}}
+                                                    </div>
+                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" > -->
+                                                </div>
+                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
+                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
+                                                </ng-container>
+                                            </div>
+                                            
+                                            
+                                    </ng-container>
+                                    <hr *ngIf="!last" class="mt-2 mx-auto mb-2">
+                                </ng-container>
+                            </div>
+                        </div>
+                    </li>
+                    <!-- <li *ngIf="temporaryPass !== 'true'" class="nav-item me-2">
+                        <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
+                    </li> -->
+                    <li class="nav-item">
+                        <div class="navdropdown-head">
+                            <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();" style="display: flex;
+                            align-items: center;cursor: pointer;"><img [src]="profileImage" class="user-img"
+                                    alt="dummy">
+                            </div>
+                            <p-overlayPanel #op1 [appendTo]="'body'" [style]="{background: '#f9f9f9'}"
+                                [baseZIndex]="10000">
+                                <div class="navdropdown-content-set" style=" color: var(--gray);">
+                                    <div class="tbr-body">
+                                        <ng-template
+                                            [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
+                                            <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i
+                                                    class="pi pi-desktop"></i>Dashboard</a>
+                                            <a *ngIf="companyService.getRoleManagementPrivilege(3,'View' )"
+                                                routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
+                                            <a *ngIf="loggedInUser.userType == 'COMPANY_ADMIN' "
+                                                routerLink="/company/view-profile"><i
+                                                    class="pi pi-user-edit"></i>View/Edit
+                                                Company
+                                                Profile</a>
+                                            <a *ngIf="loggedInUser.userType == 'COMPANY_USER' || loggedInUser.userType == 'COMPANY_ADMIN' "
+                                                routerLink="/company/view-user"><i class="pi pi-user-edit"></i>View/Edit
+                                                User
+                                                Profile</a>
+                                        </ng-template>
+                                        <ng-template
+                                            [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'EXTERNAL_INTERVIEWER'">
+                                            <a (click)="op1.toggle($event)"
+                                                [routerLink]=" loggedInUser?.userType === 'EXTERNAL_INTERVIEWER' ? '/interviewer/dashboard' : '/jobseeker/candidate-dashboard'"><i
+                                                    class="pi pi-desktop"></i>Dashboard</a>
+                                            <a (click)="op1.toggle($event)"
+                                                [routerLink]=" loggedInUser?.userType === 'EXTERNAL_INTERVIEWER' ? '/interviewer/view-profile' : '/jobseeker/view-profile'"><i
+                                                    class="pi pi-user-edit"></i>View/Edit
+                                                Profile</a>
+                                        </ng-template>
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
+                                            routerLink="/changepassword"><i class="pi pi-key"></i>Change Password</a>
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
+                                            routerLink="/multifactor-authentication">
+                                            <i class="pi pi-lock"></i>
+                                            <span>Two-factor authentication</span>
+                                        </a>
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="onContactUsClick(); op1.toggle($event)"><i class="pi pi-envelope"></i>Contact Us</a>
+                                        <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
+                                    </div>
+
+                            </div>
+                            </p-overlayPanel>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </div>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="Temppage !== '/change-password/temp-password'" style="display: flex;
-            justify-content: start;
-            align-items: center;
-            width: 100%;">
-
-                <li *ngFor="let data of getRoleBasedList(loggedInUser?.userType)" class="nav-item">
-                    <a class="nav-link" aria-current="page" [routerLink]="data.route">{{data.name}}</a>
-                </li>
-
-
-                <!-- <li class="nav-item">
-                    <a class="nav-link" aria-current="page" routerLink="/company/jobs">Jobs</a>
-                </li>
-                <li class="nav-item" *ngIf="loggedInUser?.userType === 'CANDIDATE'">
-                    <a class="nav-link" aria-current="page" routerLink="/coming-soon">My Jobs</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/coming-soon">Tests</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'CANDIDATE'"
-                        routerLink="/jobseeker/interviews">Interviews</a>
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN'"
-                        routerLink="/company/interviews">Interviews</a>
-                </li>
-                <li class="nav-item" *ngIf="loggedInUser?.userType !== 'CANDIDATE'">
-                    <a class="nav-link" aria-current="page" routerLink="/company/job-seeker">Job Seekers</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" routerLink="/coming-soon">Library</a>
-                </li>
-                <li  class="nav-item"
-                    *ngIf="loggedInUser?.userType !== 'CANDIDATE' || loggedInUser?.userType !== 'INTERVIEWER_INTERNAL' || loggedInUser?.userType !== 'EXTERNAL_INTERVIEWER'">
-                    <a class="nav-link" routerLink="/coming-soon">Pricing</a>
-                </li>
-                <li *ngIf="feature !== 'interviewer'" class="nav-item">
-                    <a class="nav-link" routerLink="/company/users">Users</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'CANDIDATE'"
-                        routerLink="/jobseeker/set-availability">Set Availability</a>
-                    <a class="nav-link" *ngIf="loggedInUser?.userType === 'COMPANY_ADMIN'"
-                        routerLink="/company/set-availability">Set Availability</a>
-                    <a class="nav-link" *ngIf="feature === 'interviewer'" routerLink="/interviewer/set-availability">Set
-                        Availability</a>
-                </li> -->
-            </ul>
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0" style="display: flex;
-            align-items: center;    width: 50%;
-    justify-content: end;">
-                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#"></a>
-                </li>
-                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                    <a class="nav-link" href="#"><i class="pi pi-question-circle"></i></a>
-                </li>
-                <li *ngIf="temporaryPass !== 'true'" class="nav-item">
-                    <div class="navdropdown">
-                        <a class="nav-link">
-                            <i pbadge="" value="2"
-                                class="p-element pi pi-bell mr-4 p-text-secondary p-overlay-badge"><span
-                                    class="p-badge p-component p-badge-no-gutter p-badge-danger">2</span></i>
-                        </a>
-                        <div class="navdropdown-content notification-dropdown">
-                            <div class="nfn-header">
-                                <p>2 New<span style="font-weight: 300;">&nbsp;Notifications</span><button pButton
-                                        class="nfn-btn" label="View All"></button></p>
-                            </div>
-                            <div class="nfn-body">
-                                <div class="nfn-item">
-                                    <div class="row">
-                                        <div class="col-lg-2 text-center"><i class="pi pi-verified"></i></div>
-                                        <div class="col-lg-10">
-                                            <h6>Email Verified<span>9:08 AM</span></h6>
-                                            <p>Your email has been verified</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="nfn-item">
-                                    <div class="row">
-                                        <div class="col-lg-2 text-center"><i class="pi pi-money-bill"></i></div>
-                                        <div class="col-lg-10">
-                                            <h6>Plan Activated<span>9:08 AM</span></h6>
-                                            <p>Your basic plan has been activated</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                </li>
-                <li *ngIf="temporaryPass !== 'true'" class="nav-item me-2">
-                    <a class="nav-link" routerLink="/coming-soon"><i class="pi pi-envelope"></i></a>
-                </li>
-                <li class="nav-item">
-                    <div class="navdropdown">
-                        <div class="usernav" style="display: flex;
-                        align-items: center;"><img [src]="images.dummy" class="user-img">
-                            <span>{{ firstName | titlecase }}&nbsp;{{lastName | titlecase}}</span>
-                        </div>
-                        <div class="navdropdown-content topbar-dropdown">
-                            <div class="tbr-body">
-                                <!-- <a [ngIf]="page === '/home'" routerLink="/company/dashboard"><i class="pi pi-key"></i>Dashboard</a> -->
-                                <ng-template
-                                    [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
-                                    <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i
-                                            class="pi pi-desktop"></i>Dashboard</a>
-                                    <a routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
-                                    <a routerLink="/company/view-profile"><i class="pi pi-user-edit"></i>View/Edit
-                                        Company
-                                        Profile</a>
-                                    <a routerLink="/company/view-user"><i class="pi pi-user-edit"></i>View/Edit User
-                                        Profile</a>
-                                </ng-template>
-                                <ng-template
-                                    [ngIf]="loggedInUser?.userType === 'CANDIDATE' || loggedInUser?.userType === 'INTERVIEWER'">
-                                    <a routerLink="/jobseeker/candidate-dashboard"><i
-                                            class="pi pi-desktop"></i>Dashboard</a>
-                                    <a routerLink="/jobseeker/view-profile"><i class="pi pi-user-edit"></i>View/Edit
-                                        Profile</a>
-                                </ng-template>
-                                <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/changepassword"><i
-                                        class="pi pi-key"></i>Change Password</a>
-                                <a *ngIf="Temppage !== '/change-password/temp-password'" routerLink="/contact-us"><i
-                                        class="pi pi-envelope"></i>Contact Us</a>
-                                <a (click)="logOut()"><i class="pi pi-power-off"></i>Logout</a>
-                            </div>
-
-                        </div>
-                    </div>
-                    <a class="nav-link p-0" href="#"> </a>
-                </li>
-            </ul>
-        </div>
     </div>
+
 </nav>
 <p-toast></p-toast>
+
+<p-dialog [(visible)]="showAllNotification" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}">
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center noti-popup-left">
+            @if(notificationCategory == 1){
+                <span class="material-symbols-outlined interview">
+                    list_alt
+                </span>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                } @else if(notificationCategory == 2){
+                <span class="material-symbols-outlined user">
+                    person_add
+                </span>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                } @else if(notificationCategory == 3){
+                <span class="material-symbols-outlined job">
+                    business_center
+                </span>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                } @else {
+                <span class="material-symbols-outlined cards">
+                    add_card
+                </span>
+                <label for="noti">{{notificationCategory | idToNamePipe : "notificationID" | async}}</label>
+                }
+        </div>
+        <div class="header-right d-flex align-items-center">
+            <label for="markas" class="me-2">Mark as</label>
+            <p-dropdown [(ngModel)]="selectedMaskasAction" [options]="markAs" [optionLabel]="'name'" [optionValue]="'name'" (onChange)="onCheckbox($event, notificationCategory)" placeholder="Select"></p-dropdown>
+            <div class="ntf-right ms-2" style="font-size: 14px; font-weight: 500; padding: 5px 15px;">
+                <span>{{getNotificationCount(notificationCategory)}} New</span>
+            </div>
+        </div>
+    </div>
+    <div class="select-all-container">
+        <p-checkbox inputId="selectAllNot" [(ngModel)]="isAllNotificationsSelected" [binary]="true" (onChange)="selectAllNotifications()"/>
+        <label class="selectAll" for="selectAllNot">Select All</label>
+    </div>
+    <div class="noti-popup-body mt-3">
+        <p-table [value]="this.notificationData[notificationCategory]" [paginator]="true" [rows]="10" [styleClass]="'p-datatable-sm'" [(selection)]="selectedNotifications"
+            [rowsPerPageOptions]="[5, 10, 15, 20]">
+            <ng-template pTemplate="body" let-notiData let-last>
+                <tr [ngClass]="{'bold-text': !notiData.IsSeen}" >
+                    <td>
+                        <p-tableCheckbox [value]="notiData"></p-tableCheckbox>
+                    </td>
+                    <td (click)="onNotificationClick(notiData)" style="cursor: pointer;">
+                        @if(notificationCategory == 1){
+                            <div style="font-weight: 500;">
+                                {{notiData.JobTitle}}
+                            </div>
+                            <div class="job-desc" style="font-size: 14px;">
+                                {{notiData.Message}}
+                            </div>
+                        } @else if(notificationCategory == 2) {
+                            <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
+                        } @else if(notificationCategory == 3) {
+                            <div class="d-flex align-items-center" style="font-weight: 500;">
+                                {{notiData.JobTitle}} <div class="company ms-2" style="font-size: 14px;">{{notiData.CompanyName}}</div>
+                            </div>
+                            <div class="job-desc" style="font-size: 14px;">
+                                {{notiData.Message}}
+                            </div>
+                        } @else {
+                            Received a payment of {{notiData.PaymentAmount}} from {{notiData.CompanyName}}.
+                        }
+                    </td>
+                    <td class="timestamp">{{this.timeAgo(notiData.NotificationTime)}}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+            
+    </div>
+
+</p-dialog>
+
+@if(contactUsPopup){
+    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" (visibleChange)="closeContactUsPopup()" [modal]="true">
+        <div [formGroup]="contactForm">
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="category" class="block">Category<Span class="mandatory">*</Span></label>
+                </div>
+                <div class="col-md-6"><p-dropdown [options]="categoryList" id="category"
+                    optionLabel="name" placeholder="Select category" formControlName="EnquiryCategoryID"
+                    optionValue="id" [showClear]="true"></p-dropdown></div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
+                </div>
+                <div class="col-md-6">
+                    <textarea rows="4" cols="30" pInputTextarea id="message" style="height: 140px"
+                            [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}"
+                            placeholder="" formControlName="enquiryMessage"></textarea>
+                        <span class="p-error block"
+                            *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
+                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the
+                                message</small>
+                            <small class="block text-danger"
+                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">Enquiry message should
+                                be upto 2000 characters.
+                            </small>
+                        </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 text-center mt-3">
+            <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send" [disabled]="!this.contactForm.valid"
+                iconPos="right" (click)="contactUsSubmit()"></button>
+        </div>
+    </p-dialog>
+}

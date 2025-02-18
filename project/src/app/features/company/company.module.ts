@@ -33,12 +33,18 @@ import { CandidateProfileViewComponent } from './candidate-profile/candidate-pro
 import { AddEditCuponComponent } from './cupon/add-edit-cupon/add-edit-cupon.component';
 import { CuponComponent } from './cupon/cupon.component';
 import { InterviewersComponent } from './interviewers/interviewers.component';
-import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
-// import { ViewInterviewComponent } from './view-interview/view-interview.component';
 import { ViewInterviewerFeedbackComponent } from './view-interviewer-feedback/view-interviewer-feedback.component';
 import { RoleManagementComponent } from './role-management/role-management.component';
 import { ScheduleInterviewComponent } from './job-post/schedule-interview/schedule-interview.component';
 import { PaymentComponent } from './payment/payment.component';
+import { NgxEchartsDirective } from 'ngx-echarts';
+import { CreditPointComponent } from './credit-point/credit-point.component';
+import { RoundWiseSummaryComponent } from "./round-wise-summary/round-wise-summary.component";
+import { InviteFreelancersComponent } from './invite-freelancers/invite-freelancers.component';
+import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.component';
+import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
+import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
+import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 
 
 @NgModule({
@@ -50,7 +56,7 @@ import { PaymentComponent } from './payment/payment.component';
     CreateProfileSecondScreenComponent,
     PaymentsComponent,
     UpgradeSubscriptionComponent,
-    InterviewsComponent,
+    //InterviewsComponent,
     InvoiceComponent,
     CompanyDashboardComponent,
     PaymentCheckoutComponent,
@@ -69,19 +75,24 @@ import { PaymentComponent } from './payment/payment.component';
     JobSeekerListComponent,
     CompanySetAvailabilityComponent,
     JobSeekerListComponent,
-    CandidateProfileViewComponent,
+    // CandidateProfileViewComponent,
     AddEditCuponComponent,
     CuponComponent,
     InterviewersComponent,
-    InterviewerProfileComponent,
-    // ViewInterviewComponent,
     ViewInterviewerFeedbackComponent,
     RoleManagementComponent,
     ScheduleInterviewComponent,
     PaymentComponent,
-    RoleManagementComponent
+    RoleManagementComponent,
+    CreditPointComponent,
+    RoundWiseSummaryComponent,
+    InviteFreelancersComponent,
+    CouponPageComponent,
+    InviteJobseekersComponent,
+    ReinitiateInterviewComponent,
+    InterviewsTabComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,

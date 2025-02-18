@@ -7981,7 +7981,6 @@ $mbsc-windows-dark-colors: map-merge(
   .mbsc-button {
     position: relative;
     z-index: 1;
-    display: inline-block;
     vertical-align: middle;
     display: inline-flex;
     justify-content: center;
@@ -8241,7 +8240,6 @@ $mbsc-windows-dark-colors: map-merge(
       height: 2.75em;
       padding: 0 1em;
       background: transparent;
-      height: 2.75em;
     }
 
     &.mbsc-textfield-has-icon-left {

@@ -1,265 +1,356 @@
 ::ng-deep .p-inputnumber-buttons-stacked .p-inputnumber-button-group {
-    height: 44px;
- }
- ::ng-deep .p-chips .p-chips-multiple-container{
-     padding: 9px 10px 8px 9px;
-     display: block;
-     height: 127px;
- }
- ::ng-deep .p-chips .p-chips-multiple-container .p-chips-token {
-   margin: 0px 5px 8px 0px;
- }
- .skilllist{
-     list-style: none;
-     padding-left: 0;
- }
- .skilllist li{
-     display: inline-flex;
-     margin-right: 10px;
-     background: #effdef;
-     padding: 4px 10px 6px 10px;
-     border-radius: 20px;
-     // border: 1px dashed green;
-     color: #066d06;
- }
- .skilllist li span{
-     margin-left: 5px;
-     color: black;
-     font-weight: 500;
- }
- .skilllist li i{
-     color: #ed4f45;
-     margin-top: 6px;
-     margin-left: 8px;
- }
- 
- .btn-skill-add {
-     margin-top: 8px;
- }
- 
- .btn-trash {
-     position: relative;
-     top: 30px;
-     margin-left: -15px;
- }
- 
- ::ng-deep .pi-trash {
-     font-size: 23px;
- }
+  height: 44px;
+}
 
- .communication{
-    display: flex;
-    flex-direction: row;
- }
+::ng-deep .p-chips .p-chips-multiple-container {
+  padding: 9px 10px 8px 9px;
+  display: block;
+  height: 127px;
+}
 
- .radio-row {
-    display: flex;
-    padding-right: 20px;
- }
+::ng-deep .p-chips .p-chips-multiple-container .p-chips-token {
+  margin: 0px 5px 8px 0px;
+}
 
- .field-radiobutton {
-    margin: 0 10px;
-    display: flex;
-    line-height: 12px;
- } 
+.skilllist {
+  list-style: none;
+  padding-left: 0;
+}
 
- p-radiobutton {
-    margin-right: 5px;
- }
+.skilllist li {
+  display: inline-flex;
+  margin-right: 10px;
+  margin-bottom: 3px;
+  background: #effdef;
+  padding: 4px 10px 6px 10px;
+  border-radius: 20px;
+  // border: 1px dashed green;
+  color: #066d06;
+}
 
- .radio-label {
-    width: 250px;
- }
+.skilllist li span {
+  margin-left: 5px;
+  color: black;
+  font-weight: 500;
+}
 
-.radioLabel{
-    margin-top: 5px;
+.skilllist li i {
+  color: #ed4f45;
+  margin-top: 6px;
+  margin-left: 8px;
+}
+
+.btn-skill-add {
+  margin-top: 8px;
+}
+
+.btn-trash {
+  position: relative;
+  top: 30px;
+  margin-left: -15px;
+}
+
+::ng-deep .pi-trash {
+  font-size: 23px;
+}
+
+.communication {
+  display: flex;
+  flex-direction: row;
+}
+
+.radio-row {
+  display: flex;
+  padding-right: 20px;
+}
+
+.field-radiobutton {
+  margin: 0 10px;
+  display: flex;
+  line-height: 12px;
+}
+
+p-radiobutton {
+  margin-right: 5px;
+}
+
+.radio-label {
+  width: 250px;
+}
+
+.radioLabel {
+  margin-top: 5px;
 }
 
 .card {
-    border: 0px !important;
+  border: 0px !important;
 }
 
-.p-dialog .p-dialog-header{
-    background: #1BA80F !important;
+.p-dialog .p-dialog-header {
+  background: #1BA80F !important;
 }
-	
+
 .no-location {
-    background: #f6fff5;
-    border: 1px solid #d0c5c5;
-    text-align: center;
-    padding: 20px;
-    margin-top: 34px;
+  background: #f6fff5;
+  border: 1px solid #d0c5c5;
+  text-align: center;
+  padding: 20px;
+  margin-top: 34px;
 }
 
 .field-checkbox label {
-    margin-bottom: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 .fieldCheckbox {
-    margin: 0 10px !important;
+  margin: 0 10px !important;
 }
 
-.add-rnd{
-    float: left !important;
+.add-rnd {
+  float: left !important;
 }
 
 ///////////////
 .switch {
-    position: relative;
-    display: inline-block;
-    width: 90px;
-    height: 34px;
-  }
-  
-  .switch input {display:none;}
-  
-  .slider {
-    position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: #ca2222;
-    -webkit-transition: .4s;
-    transition: .4s;
-  }
-  
-  .slider:before {
-    position: absolute;
-    content: "";
-    height: 26px;
-    width: 26px;
-    left: 4px;
-    bottom: 4px;
-    background-color: white;
-    -webkit-transition: .4s;
-    transition: .4s;
-  }
-  
-  input:checked + .slider {
-    background-color: #2ab934;
-  }
-  
-  input:focus + .slider {
-    box-shadow: 0 0 1px #2196F3;
-  }
-  
-  input:checked + .slider:before {
-    -webkit-transform: translateX(55px);
-    -ms-transform: translateX(55px);
-    transform: translateX(55px);
-  }
-  
-  /*------ ADDED CSS ---------*/
-  .on
-  {
-    display: none;
-  }
-  
-  .on, .off
-  {
-    color: white;
-    position: absolute;
-    transform: translate(-50%,-50%);
-    top: 50%;
-    left: 50%;
-    font-size: 10px;
-    font-family: Verdana, sans-serif;
-  }
-  
-  input:checked+ .slider .on
-  {display: block;}
-  
-  input:checked + .slider .off
-  {display: none;}
-  
-  /*--------- END --------*/
-  
-  /* Rounded sliders */
-  .slider.round {
-    border-radius: 34px;
-  }
-  
-  .slider.round:before {
-    border-radius: 50%;}
+  position: relative;
+  display: inline-block;
+  width: 90px;
+  height: 34px;
+}
 
-  ::ng-deep .add-more-btn:disabled span{
-    color:#1ba80f !important;
-  }  
-  .add-more-inactive {
-    color: #999 !important;
-    float: right;
+.switch input {
+  display: none;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ca2222;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked+.slider {
+  background-color: #2ab934;
+}
+
+input:checked+.slider.disabled{
+  background-color: #8c938c !important;
+}
+
+input:focus+.slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked+.slider:before {
+  -webkit-transform: translateX(55px);
+  -ms-transform: translateX(55px);
+  transform: translateX(55px);
+}
+
+/*------ ADDED CSS ---------*/
+.on {
+  display: none;
+}
+
+.on,
+.off {
+  color: white;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  left: 50%;
+  font-size: 10px;
+  font-family: Verdana, sans-serif;
+}
+
+input:checked+.slider .on {
+  display: block;
+}
+
+input:checked+.slider .off {
+  display: none;
+}
+
+/*--------- END --------*/
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+::ng-deep .add-more-btn:disabled span {
+  color: #1ba80f !important;
+}
+
+.add-more-inactive {
+  color: #999 !important;
+  float: right;
+}
+
+.add-more-inactive:hover {
+  color: #fff !important;
+}
+
+.quillText {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--gray);
+  font-family: "inter", sans-serif;
+}
+
+// .add-more-inactive span {
+//   color: #999 !important;
+// }
+
+.interview-rounds,
+.table {
+
+  td,
+  th {
+    text-align: center;
+  }
+}
+
+.hb-action-icon {
+  background: none;
+  color: var(--gray);
+  padding: 5px !important;
+  width: auto !important;
+
+  &:hover,
+  &:focus {
+    background: none !important;
+    color: var(--gray) !important;
   }
 
-  .add-more-inactive:hover {
-    color: #fff !important;
+  .pi {
+    font-size: 1.3rem;
   }
+}
 
-  .quillText {
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 400;
-    color: var(--gray);
-    font-family: "inter", sans-serif;
-  }
-  
-  // .add-more-inactive span {
-  //   color: #999 !important;
-  // }
+.hb-view-action {
+  color: #fd9702 !important;
 
-  .interview-rounds, .table{
-    td, th{
-      text-align: center;
-    }
-  }
-
-  .hb-action-icon {
-    background: none;
-    color: var(--gray);
-    padding: 5px !important;
-    width: auto !important;
-  
-    &:hover,
-    &:focus {
-      background: none !important;
-      color: var(--gray) !important;
-    }
-  
-    .pi {
-      font-size: 1.3rem;
-    }
-  }
-
-  .hb-view-action {
+  &:hover,
+  &:focus {
     color: #fd9702 !important;
-  
-    &:hover,
-    &:focus {
-      color: #fd9702 !important;
-    }
   }
-  
-  .hb-edit-action {
+}
+
+.hb-edit-action {
+  color: #1ba80f !important;
+
+  &:hover,
+  &:focus {
     color: #1ba80f !important;
-  
-    &:hover,
-    &:focus {
-      color: #1ba80f !important;
-    }
   }
+}
 
-  .hb-danger-action {
+.hb-danger-action {
+  color: red !important;
+
+  &:hover,
+  &:focus {
     color: red !important;
-  
-    &:hover,
-    &:focus {
-      color: red !important;
-    }
   }
+}
 
-  .field{
-    ::ng-deep .p-icon{
-      color: white;
-    }
+.field {
+  ::ng-deep .p-icon {
+    color: white;
   }
+}
+
+.communication {
+  display: flex;
+  flex-direction: row;
+}
+
+.radio-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 14px;
+  padding: 10px 10px 24px;
+  gap: 10px;
+  width: 100%;
+}
+
+@media screen and (max-width: 516px) {
+  .radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+.rating-evaluation-criteria {
+  display: flex;
+  flex-direction: row;
+  column-gap: 14px;
+  flex-wrap: wrap;
+}
+
+.required-skill {
+  background: #5856D6;
+  color: white;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.desired-skill {
+  background: #F2F2F2;
+  padding: 10px;
+  border-radius: 30px;
+}
+
+.table-bg {
+  background: #627E9A;
+  color: white;
+}
+
+.responsoveDiv {
+  max-width: 100%;
+  width: 94vw !important;
+  overflow: scroll;
+}
+
+@media (max-width: 480px) {
+  .responsoveDiv {
+    width: 75vw !important;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 640px) {
+  .responsoveDiv {
+    width: 75 !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 768px) {
+  .responsoveDiv {
+    width: 80vw !important;
+  }
+}

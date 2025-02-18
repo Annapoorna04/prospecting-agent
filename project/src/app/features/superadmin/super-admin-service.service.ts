@@ -1,0 +1,127 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Payload } from 'echarts';
+import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { RegisterCompany, sendReminderPayload, StatisticData, SubscribedSuperAdminPayload, SubscribedSuperAdminResponse, } from './super-admin-company/super-admin-company.component';
+import {paymentHistoryPayload }from './super-admin-company/transaction-history/transaction-history.component'
+import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
+import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
+import { enquiryPayload, sendEnquiry } from './inquiry/inquiry.component';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SuperAdminServiceService {
+  
+  
+  constructor(private httpClient: HttpClient) { 
+    
+  }
+  getSuperAdminProfile(subscribedSuperAdminPayload: SubscribedSuperAdminPayload|{}): Observable<SubscribedSuperAdminResponse> {
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/getSubscribedCompanyProfileForSuperAdmin`;
+    return this.httpClient.post<SubscribedSuperAdminResponse>(aggBaseUrl, subscribedSuperAdminPayload);
+    
+  }
+  getRegisterAdminProfile(registercomapany:RegisterCompany | {}): Observable <any>{
+    const aggeBaseUrl =`${environment.aggBaseUrl}/Company/getRegisterPendingCompanyProfileForSuperAdmin`
+    return this.httpClient.post<RegisterCompany>(aggeBaseUrl, registercomapany)
+  }
+  getStatisticsData(companyId:string | undefined):Observable<any>{
+    const aggeBaseUrl=`${environment.aggBaseUrl}/Company/getCompanyStatistics?companyID=${companyId}`;
+    return this.httpClient.get<StatisticData>(aggeBaseUrl)
+  }
+  getPaymentHistoryData(paymentHistoryPayload:paymentHistoryPayload|{}):Observable <any>{
+    const aggeBaseUrl =`${environment.aggBaseUrl}/Company/getcompanytransactionhistorysuperadmin`;
+    return this.httpClient.post<paymentHistoryPayload>(aggeBaseUrl, paymentHistoryPayload)
+  }
+  getDeactivateData (companyId :string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
+  activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Common/activatedeactivateusers`
+    return this.httpClient.post<activateDeactivatePayload>(aggBaseUrl,activateDeactivateUser)
+  }
+  getActivateData (companyId:string | undefined): Observable <any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/activateCompanyProfile?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
+  getAccountDetails(companyId:string | undefined):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcompanyaccountdetailssuperadmin?companyID=${companyId}`
+    return this.httpClient.get(aggBaseUrl)
+  }
+  
+  getJobseekersData(viewJobseeker:jobSeekersData| {}):Observable<jobSeekersData>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/getcandidatesbyfilter`
+    return this.httpClient.post<jobSeekersData>(aggBaseUrl,viewJobseeker)
+  }
+
+  getSendReminder(reminderPayload: sendReminderPayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Company/sendcompanyprofilereminderemail`
+    return this.httpClient.post<sendReminderPayload>(aggBaseUrl,reminderPayload)
+  }
+
+  getAllInterviewers(requestPayload: any) {
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancersuperadmin`;
+    return this.httpClient.post<any>(url, requestPayload);
+  }
+
+  getfreelancerinterviewsuperadmin(payload: IFilterPayload){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerinterviewsuperadmin`;
+    return this.httpClient.post<any>(url, payload); 
+  }
+
+  getfreelancerpaymenthistoryforsuperadmin(payload: IFilterPayload){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerpaymenthistoryforsuperadmin`;
+    return this.httpClient.post<any>(url, payload); 
+  }
+  getEnquirySuperadmin(payload:enquiryPayload):Observable<any>{
+    const aggBaseUrl = `${environment.aggBaseUrl}/Admin/getenquirysuperadmin`;
+    return this.httpClient.post<enquiryPayload>(aggBaseUrl,payload)
+  }
+  getSendenquirySuperadmin(payload:sendEnquiry):Observable<any>{
+    const aggBaseUrl =`${environment.aggBaseUrl}/Admin/sendenquiryresponsesuperadmin`;
+    return this.httpClient.post<sendEnquiry>(aggBaseUrl,payload)
+  }
+
+  getfreelancercardsuperadmin(){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancercardsuperadmin`;
+    return this.httpClient.get<any>(url); 
+  }
+
+  getfreelancerassociatedcompanies(userID: number){
+    const url = `${environment.aggBaseUrl}/interviewer/getfreelancerassociatedcompanies?userID=${userID}`;
+    return this.httpClient.get<any>(url); 
+  }
+
+  approveinterviewer(payload: any){
+    const url = `${environment.aggBaseUrl}/interviewer/approveinterviewer`;
+    return this.httpClient.put<any>(url, payload); 
+  }
+
+  rejectinterviewer(payload: any){
+    const url = `${environment.aggBaseUrl}/interviewer/rejectinterviewer`;
+    return this.httpClient.put<any>(url, payload); 
+  }
+
+
+}
+  
+
+export interface jobSeekersData{
+    searchParameter: string,
+    location: [],
+    skills:[],
+    minExp: number,
+    maxExp: number,
+    minSal: number,
+    maxSal: number,
+    currentCompany: string,
+    currentDesignation: string,
+    departmentAndRole: [],
+    industry: [ ],
+    pageOffSet: number,
+    pageSize: number,
+    sortBy: string
+}
