@@ -1721,6 +1721,19 @@ export class PostJobComponent implements OnInit {
         (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
       );
     }
+    if(this.jobPostFormGroup.controls.requiredExperience.value == null 
+      || this.jobPostFormGroup.controls.requiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
+        return;
+      } 
+
+    if(this.jobPostFormGroup.controls.desiredExperience.value == null 
+      || this.jobPostFormGroup.controls.desiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
+        return;
+    }
 
     if (skillID === null || Number.isNaN(experience)) return;
 
@@ -2884,5 +2897,27 @@ export class PostJobComponent implements OnInit {
 
       },
     });
+  }
+  doValidateRequiredExperience() {
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['requiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == null
+      || this.jobPostFormGroup.controls['requiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
+  }
+  doValidateDesiredExperience() {
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['desiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == null
+      || this.jobPostFormGroup.controls['desiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
   }
 }

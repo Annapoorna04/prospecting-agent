@@ -1,4 +1,4 @@
-<div class="page-container">
+\<div class="page-container">
   <!-- SIDEBAR SECTION -->
   <hb-sidebar></hb-sidebar>
   <!-- END OF SIDE BAR SECTION -->
@@ -476,7 +476,7 @@
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
                   (click)="addSkill('required')"
-                  [disabled]="(jobPostFormGroup.controls['requiredExperience'].value == 0 && jobPostFormGroup.controls['requiredExperienceMonths'].value == 0 )"></button>
+                  [disabled]="doValidateRequiredExperience()"></button>
               </div>
             </div>
           </div>
@@ -525,7 +525,7 @@
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
                   (click)="addSkill('desired')"
-                  [disabled]="(jobPostFormGroup.controls['desiredExperience'].value == 0 && jobPostFormGroup.controls['desiredExperienceMonths'].value == 0 )"></button>
+                  [disabled]="doValidateDesiredExperience()"></button>
               </div>
             </div>
           </div>
