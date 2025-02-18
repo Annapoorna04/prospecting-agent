@@ -465,7 +465,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.requiredExperience"
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true" [control]="jobPostFormGroup.controls.requiredExperience"
                   [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
@@ -475,7 +475,8 @@
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('required')"></button>
+                  (click)="addSkill('required')"
+                  [disabled]="doValidateRequiredExperience()"></button>
               </div>
             </div>
           </div>
@@ -513,7 +514,7 @@
                 </hb-dropdown>
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [control]="jobPostFormGroup.controls.desiredExperience"
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true"  [control]="jobPostFormGroup.controls.desiredExperience"
                   [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
@@ -523,7 +524,8 @@
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('desired')"></button>
+                  (click)="addSkill('desired')"
+                  [disabled]="doValidateDesiredExperience()"></button>
               </div>
             </div>
           </div>
@@ -667,59 +669,6 @@
             </div>
           }@else{
 
-              <div class="col-lg-4 col-md-6">
-                <div>
-                  <div>
-                    <label for="include-external-interviewer">Include External Interviewer</label>
-                  </div>
-                  <label class="switch">
-                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
-                      (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
-                    <div class="slider round">
-                      <span class="on">YES</span>
-                      <span class="off">NO</span>
-                    </div>
-                  </label>
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">This
-                      field cannot be left blank.</small>
-                  </ng-container>
-                </div>
-              </div>
-                <div class="col-lg-4 col-md-6" *ngIf="ExternalInterviewer">
-                  <div>
-                    <label for="ID-Verified-External-Interviewer">ID Verified External Interviewer</label>
-                  </div>
-                  <label class="switch">
-                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
-                      (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
-                    <div class="slider round">
-                      <span class="on">YES</span>
-                      <span class="off">NO</span>
-                    </div>
-                  </label>
-                </div>
-                <div class="col-lg-4 col-md-6" *ngIf="ExternalInterviewer">
-                  <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
-                  <input class="w-100" type="number" pInputText appNumberRange [min]="1"
-                      [max]="10000000" [range]="'salary'" step="0.01" [required]="true"
-                      [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
-                      formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
-                      (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
-                  
-                      />
-                  <ng-container errorMessages>
-                      <small class="block text-danger"
-                          *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
-                          Please enter the max accepted rate/hour for the interviewer.
-                      </small>
-                      <small class="block text-danger"
-                          *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
-                          The rate entered is invalid.
-                      </small>
-                  </ng-container>
-                </div>
               }
             }
               
@@ -764,13 +713,13 @@
                             </td>
                             <td style="padding: 10px;">
                               <p-inputNumber class="w-50" [showButtons]="true" [min]="1" [max]="100"
-                                formControlName="intRelExp">
+                                formControlName="intRelExp"  (onInput)="resetRateData()">
                               </p-inputNumber>
                             </td>
                             <td style="padding: 10px;">
                               <label class="switch">
                                 <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
-                                  (ngModelChange)="addInterviewerMandatory($event)">
+                                  (ngModelChange)="addInterviewerMandatory($event)" (change)="resetRateData()">
                                 <div class="slider round">
                                   <span class="on">YES</span>
                                   <span class="off">NO</span>
@@ -785,7 +734,62 @@
                   </div>
 
                 </div>
+                <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1">
+                  <div>
+                    <div>
+                      <label for="include-external-interviewer">Include External Interviewer</label>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
+                        (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
+                      <div class="slider round">
+                        <span class="on">YES</span>
+                        <span class="off">NO</span>
+                      </div>
+                    </label>
+                    <ng-container errorMessages>
+                      <small class="block text-danger"
+                        *ngIf="jobPostInterviewFormGroup.controls.includeExternalInterviewer?.errors?.['required']">This
+                        field cannot be left blank.</small>
+                    </ng-container>
+                  </div>
+                </div>
+                  <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
+                    <div>
+                      <label for="ID-Verified-External-Interviewer">ID Verified External Interviewer</label>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
+                        (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
+                      <div class="slider round">
+                        <span class="on">YES</span>
+                        <span class="off">NO</span>
+                      </div>
+                    </label>
+                  </div>
+                  <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
+                    <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
+                    <input class="w-100" type="number" pInputText appNumberRange [min]="1"
+                        [max]="10000000" [range]="'salary'" step="0.01" [required]="true"
+                        [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
+                        formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
+                        (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
+                    
+                        />
+                    <ng-container errorMessages>
+                        <small class="block text-danger"
+                            *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
+                            Please enter the max accepted rate/hour for the interviewer.
+                        </small>
+                        <small class="block text-danger"
+                            *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
+                            The rate entered is invalid.
+                        </small>
+                    </ng-container>
+                  </div>
+
               </div>
+
 
 
               <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>

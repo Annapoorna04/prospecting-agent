@@ -32,7 +32,7 @@
                         <label for="lastName" class="block">Last Name<Span class="mandatory">*</Span></label>
                         <input type="text"
                             [ngClass]="{'ng-invalid ng-dirty': contactForm.get('lastName')?.invalid && contactForm.get('lastName')?.touched}"
-                            pInputText placeholder="" formControlName="lastName" required />
+                            pInputText plafceholder="" formControlName="lastName" required />
                         <ng-container errorMessages>
                             <small class="block text-danger"
                                 *ngIf="contactForm.get('lastName')?.errors?.['required'] && contactForm.get('lastName')?.touched">Please
@@ -75,10 +75,10 @@
                             placeholder="" formControlName="enquiryMessage"></textarea>
                         <span class="p-error block"
                             *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
-                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the
+                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.[' ']">Please enter the
                                 message</small>
                             <small class="block text-danger"
-                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']"><I></I>nquiry message should
+                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']"><I></I>Inquiry message should
                                 be upto 160 characters.
                             </small>
                         </span>

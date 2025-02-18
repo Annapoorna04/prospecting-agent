@@ -3,7 +3,7 @@
     <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
         <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
         <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
-            <p-tabPanel header="All Interviews this page">
+            <p-tabPanel header="All Interviews">
                 <div *ngIf="activeTabIndex == 0">
                     <hb-interviews [fromInnerTab]="true" [isSpecial]="false" [companyID]="companyID"></hb-interviews>
                 </div>

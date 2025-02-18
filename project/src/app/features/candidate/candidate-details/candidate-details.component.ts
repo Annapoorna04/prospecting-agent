@@ -897,7 +897,7 @@ export class CandidateDetailsComponent implements OnInit {
         return skills.map((skill:any) => ({
           skillID: skill.skillID,
           userSkillID: skill.userSkillID,
-          userProfileID: skill.userProfileID,
+          userProfileID: skill.userProfileID !== null ? skill.userProfileID : 0,
           yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
           isPrimary: skill.isPrimary
         }));
@@ -1847,7 +1847,7 @@ export class CandidateDetailsComponent implements OnInit {
       console.log(formObject)
 
 
-      let formObject1: any = { 'userQualifications': null, 'userEmployments': [...this.experienceFormGroup.value.experienceData], 'userCareerBreak': [...this.careerBreakFormGroup.value.careerBreakData], 'userProjects': [...this.ProjectFormGroup.value.projectData], 'userEducation': [...this.educationalQualificationFormGroup.value.educationalArrayData], 'userWorkPermits': [...this.workPermitFromGroup.value.workPermitData], 'userJobPreferences': [...this.jobPreferanceFormGroup.value.jobPreferanceData] }
+      let formObject1: any = { 'userQualifications': null, 'userEmployments': [...this.experienceFormGroup.value.experienceData], 'userCareerBreak': [...this.careerBreakFormGroup.value.careerBreakData], 'userProjects': [...this.ProjectFormGroup.value.projectData], 'userEducation': [...this.educationalQualificationFormGroup.value.educationalArrayData], 'userWorkPermits': [...this.workPermitFromGroup.value.workPermitData], 'userJobPreferences': [...this.jobPreferanceFormGroup.value.jobPreferanceData], 'userSkills': [...this.keySkillsFormGroup.value.keySkillData] }
 
       Object.keys(formObject1).forEach((key: string) => {
         if (formObject1[key]) {
@@ -1893,9 +1893,6 @@ export class CandidateDetailsComponent implements OnInit {
         candidateProfile: formObject,
         candidateDetails: formObject1
       }
-
-      console.log(payload)
-      return;
       this.loadingService.showLoading()
       this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
         next: (res: any) => {

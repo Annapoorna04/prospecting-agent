@@ -451,6 +451,11 @@ export class CompanyService {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount?maxRate=${maxRate}`)
   }
 
+  getExtIntRateAndCountBySkillIdAndExp(body: any) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount`, body);
+  }
+
+
   updateCompanyprofile(companyDetails: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
   }

@@ -3068,6 +3068,20 @@ export class EditJobsComponent implements OnInit {
 
 
       });
+      selectedData.jobPostBotInterviewRoundSkillDetails.forEach((detail: any) => {
+        if (detail.beginner === 0) {
+            detail.beginner = null;
+        }
+        if (detail.intermediate === 0) {
+            detail.intermediate = null;
+        }
+        if (detail.expert === 0) {
+            detail.expert = null;
+        }
+        if (detail.passPercentage === 0) {
+          detail.passPercentage = null;
+      }
+    });
 
       this.desiredListSKills.forEach((desired: any) => {
         let ind = selectedData.jobPostBotInterviewRoundSkillDetails.findIndex(
@@ -4354,7 +4368,7 @@ export class EditJobsComponent implements OnInit {
           setTimeout(() => {
             if (formControl !== null) {
               if (formControl.value > 0) {
-                this.fetchExternalInterviewerRateAndCount(formControl.value)
+                this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value)
               }
               else {
                 this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
@@ -4371,9 +4385,22 @@ export class EditJobsComponent implements OnInit {
      this.interviewerRateResp=null;
   }
 
-  fetchExternalInterviewerRateAndCount(rate: number | null): void {
+  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null): void {
     this.loadingService.showLoading();
-    this.companyService.getInterviewersRateCount(rate).subscribe({
+    const skills = JSON.parse(
+      JSON.stringify(this.interviewRoundFromArray.value)
+    );
+    const requiredSkills = skills
+      .filter((skill: { isMandatory: any; }) => skill.isMandatory)
+      .map((skill: { skillID: any; intRelExp: any; }) => ({
+        skillID: skill.skillID,
+        intRelExp: skill.intRelExp
+      }));
+    let payload = {
+      maxRate: rate,
+      requiredSkills: [...requiredSkills],
+    }
+    this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
         if (this.interviewerRateResp.data === 0) {
@@ -4411,6 +4438,7 @@ export class EditJobsComponent implements OnInit {
           detail: 'Get external interviewer count rate failed...',
           life: 3000,
         });
+
       },
     });
   }

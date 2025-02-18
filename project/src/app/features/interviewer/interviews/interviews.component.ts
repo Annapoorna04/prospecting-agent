@@ -101,6 +101,8 @@ export class InterviewsInterviewerComponent implements OnInit {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
+    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'NoShow', value: 'NoShow' },
   ]
 
   interviewStatusForBulkActions = [
@@ -118,6 +120,8 @@ export class InterviewsInterviewerComponent implements OnInit {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
+    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'NoShow', value: 'NoShow' },
   ]
 
   getStatusDisplayName(statusName: any): string {
@@ -148,6 +152,10 @@ export class InterviewsInterviewerComponent implements OnInit {
         return 'Rejected';
       case 'OnHold':
         return 'On Hold';
+      case 'DecisionPending':
+        return 'Decision Pending';
+      case 'NoShow':
+        return 'No Show';
       default:
         return statusName;
     }

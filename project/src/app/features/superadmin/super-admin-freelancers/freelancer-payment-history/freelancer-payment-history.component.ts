@@ -28,9 +28,9 @@ export class FreelancerPaymentHistoryComponent {
 
   currentPlanDetails = {
     currentPlan: "Starter Hub",
-    userPointsInPercentage: 18, // Percentage of used points out of total
-    usedPoints: 450, // Points that have been used
-    remainingPoints: 2000, // Points remaining
+    userPointsInPercentage: 0, // Percentage of used points out of total
+    usedPoints: 0, // Points that have been used
+    remainingPoints: 0, // Points remaining
   };
 
   private readonly searchSubject = new Subject<string>();

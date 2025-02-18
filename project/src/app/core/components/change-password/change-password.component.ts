@@ -61,6 +61,7 @@ export class ChangePasswordComponent {
 
     this.changePasswordForm.controls['newPassword'].valueChanges.subscribe((x: any) => {
       this.changePasswordForm.get('newPassword')?.markAsTouched();
+      this.checkPasswordMatch();
     })
 
     this.changePasswordForm.controls['confirmNewPassword'].valueChanges.subscribe((x: any) => {
@@ -68,8 +69,6 @@ export class ChangePasswordComponent {
     })
     
   }
-  
-
 
   changePasswordForm = new FormGroup({
     email: new FormControl('', {
@@ -87,8 +86,9 @@ export class ChangePasswordComponent {
     confirmNewPassword: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required]
-    })
-  }, [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
+    })  
+  }, 
+  [RegisterValidators.match('newPassword', 'confirmNewPassword')]);
 
   toggleOldPassword() {
     this.showOldPassword = !this.showOldPassword;
@@ -102,6 +102,9 @@ export class ChangePasswordComponent {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
   
+  
+
+
 
   updatePassword() {
     // this.changePasswordForm.markAllAsTouched();
@@ -171,12 +174,17 @@ export class ChangePasswordComponent {
     window.history.back();
   }
   checkPasswordMatch() {
+    const oldPassword = this.changePasswordForm.get('oldPassword')?.value;
     const newPassword = this.changePasswordForm.get('newPassword')?.value;
     const confirmPassword = this.changePasswordForm.get('confirmNewPassword')?.value;
+
     if (newPassword && confirmPassword && newPassword !== confirmPassword) {
       this.changePasswordForm.get('confirmNewPassword')?.setErrors({ noMatch: true });
     } else {
       this.changePasswordForm.get('confirmNewPassword')?.setErrors(null);
+    }
+    if (oldPassword && newPassword && oldPassword === newPassword) {
+      this.changePasswordForm.get('newPassword')?.setErrors({ sameAsOld: true });
     }
   
   }

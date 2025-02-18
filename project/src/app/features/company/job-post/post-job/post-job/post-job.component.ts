@@ -789,6 +789,8 @@ export class PostJobComponent implements OnInit {
     );
   }
   addInterviewerMandatory(data: any) {
+    this.resetRateData()
+  
     // this.jobPostInterviewerSkillsData[data.index].isMandatory = data.isMandatory ?? false;
     // this.jobPostInterviewModel[data.index].interviewRoundSkills.find(x => x.isMandatory == data.isMandatory ?? false);
     // this.jobPostInterviewerSkillsData.map((val) => {
@@ -1718,6 +1720,19 @@ export class PostJobComponent implements OnInit {
       experience = Number(
         (this.jobPostFormGroup.controls.desiredExperience.value !== null ?  (this.jobPostFormGroup.controls.desiredExperience.value * 12) + (this.jobPostFormGroup.controls.desiredExperienceMonths.value !== null? this.jobPostFormGroup.controls.desiredExperienceMonths.value : 0) : 0) 
       );
+    }
+    if(this.jobPostFormGroup.controls.requiredExperience.value == null 
+      || this.jobPostFormGroup.controls.requiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.requiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
+        return;
+      } 
+
+    if(this.jobPostFormGroup.controls.desiredExperience.value == null 
+      || this.jobPostFormGroup.controls.desiredExperienceMonths.value == null){
+        this.jobPostFormGroup.controls.desiredExperience.setValue(0);
+        this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
+        return;
     }
 
     if (skillID === null || Number.isNaN(experience)) return;
@@ -2809,7 +2824,7 @@ export class PostJobComponent implements OnInit {
         setTimeout(() => {
           if (formControl !== null) {
             if (formControl.value > 0) {
-              this.fetchExternalInterviewerRateAndCount(formControl.value)
+              this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value)
             }
             else {
               this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
@@ -2826,48 +2841,83 @@ export class PostJobComponent implements OnInit {
        this.interviewerRateResp=null;
     }
 
-    fetchExternalInterviewerRateAndCount(rate: number | null): void {
-      this.loadingService.showLoading();
-      this.companyService.getInterviewersRateCount(rate).subscribe({
-        next: (res) => {
-          this.interviewerRateResp = res
-          if (this.interviewerRateResp.data === 0) {
-            this.loadingService.hideLoading();
-            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-            this.toastService.add({
-              summary: 'Job Interview Details',
-              severity: 'error',
-              detail: 'No interviewers available.Please update the max accepted rate',
-            });
-            this.resetRateData();
-            return;
-          }
-          if (this.interviewerRateResp.data < 3) {
-            this.loadingService.hideLoading();
-            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-            this.toastService.add({
-              summary: 'Job Interview Details',
-              severity: 'error',
-              detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
-            });
-            this.resetRateData();
-
-            return;
-          } else {
-            this.loadingService.hideLoading();
-            this.interviewerRateModelDisplay = true;
-          }
-        },
-        error: (err) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Get External Interviewers Count',
-            detail: 'Get external interviewer count rate failed...',
-            life: 3000,
-          });
-
-        },
-      });
+  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null): void {
+    this.loadingService.showLoading();
+    const skills = JSON.parse(
+      JSON.stringify(this.interviewRoundFromArray.value)
+    );
+    const requiredSkills = skills
+      .filter((skill: { isMandatory: any; }) => skill.isMandatory)
+      .map((skill: { skillID: any; intRelExp: any; }) => ({
+        skillID: skill.skillID,
+        intRelExp: skill.intRelExp
+      }));
+    let payload = {
+      maxRate: rate,
+      requiredSkills: [...requiredSkills],
     }
+    this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
+      next: (res) => {
+        this.interviewerRateResp = res
+        if (this.interviewerRateResp.data === 0) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'No interviewers available.Please update the max accepted rate',
+          });
+          this.resetRateData();
+          return;
+        }
+        if (this.interviewerRateResp.data < 3) {
+          this.loadingService.hideLoading();
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          this.toastService.add({
+            summary: 'Job Interview Details',
+            severity: 'error',
+            detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
+          });
+          this.resetRateData();
+
+          return;
+        } else {
+          this.loadingService.hideLoading();
+          this.interviewerRateModelDisplay = true;
+        }
+      },
+      error: (err) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Get External Interviewers Count',
+          detail: 'Get external interviewer count rate failed...',
+          life: 3000,
+        });
+
+      },
+    });
+  }
+  doValidateRequiredExperience() {
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['requiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['requiredExperience'].value == null
+      || this.jobPostFormGroup.controls['requiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
+  }
+  doValidateDesiredExperience() {
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == 0
+      && this.jobPostFormGroup.controls['desiredExperienceMonths'].value == 0) {
+      return true;
+    }
+    if (this.jobPostFormGroup.controls['desiredExperience'].value == null
+      || this.jobPostFormGroup.controls['desiredExperienceMonths'].value == null) {
+      return true;
+    }
+    return false;
+  }
 }

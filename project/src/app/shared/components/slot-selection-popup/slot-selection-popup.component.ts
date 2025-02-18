@@ -68,14 +68,16 @@ export class SlotSelectionPopupComponent {
   }
 
   onSlotClick(slot: any, time: any) {
-    const index = this.activeTimes.findIndex(active => active.slot === slot && active.time === time);
-    if (index === -1) {
-      this.activeTimes.push({ slot, time });
-      this.submitPayload.selectedSlotEmail.push(time);
-    } else {
-      this.activeTimes.splice(index, 1);
-      this.submitPayload.selectedSlotEmail.splice(index, 1);
-    }
+    this.activeTimes[0] = { slot, time };
+    this.submitPayload.selectedSlotEmail[0] = time;
+    // const index = this.activeTimes.findIndex(active => active.slot === slot && active.time === time);
+    // if (index === -1) {
+    //   this.activeTimes.push({ slot, time });
+    //   this.submitPayload.selectedSlotEmail.push(time);
+    // } else {
+    //   this.activeTimes.splice(index, 1);
+    //   this.submitPayload.selectedSlotEmail.splice(index, 1);
+    // }
   }
 
   isActive(slot: any, time: any): boolean {
