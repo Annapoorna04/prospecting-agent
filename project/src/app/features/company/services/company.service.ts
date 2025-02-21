@@ -63,7 +63,7 @@ export class CompanyService {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
-        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
+        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN' && featurename != 'No Access') {
           return true;
         }
         if (checkmail) {
