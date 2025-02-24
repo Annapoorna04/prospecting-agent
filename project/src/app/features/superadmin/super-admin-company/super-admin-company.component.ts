@@ -331,8 +331,9 @@ export class SuperAdminCompanyComponent implements OnInit {
       }
 
     } else {
-      this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}`);
+      this.router.navigateByUrl(`superAdmin/company/transaction-history?companyID=${data.id}&companyName=${data.name}`);
     }
+    console.log("check",data)
   }
 
   changeStatusRegister(label: string, data: any) {

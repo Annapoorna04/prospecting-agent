@@ -39,6 +39,7 @@ export class TransactionHistoryComponent {
   allStatuses = ['Pending', 'Completed', 'Failed', 'Cancelled']; // Replace with your actual status data
   rowPerpage = 10;
   totalRecord = 0;
+  companyName : any;
   first: number = 0;
   rows: number = 10;
   paymentHistory: any;
@@ -74,13 +75,18 @@ export class TransactionHistoryComponent {
     this.activatedRoute.queryParams.subscribe((params) => {
       console.log('params', params);
       this.companyID = +params['companyID'];
+      this.companyName = params['companyName']
       if (this.companyID) {
         this.buildFilterPayload(this.companyID);
         this.fetchPaymentHistoryData();
       } else {
         console.error('Company ID is missing in query parameters.');
       }
+      if (!this.companyName) {
+        console.warn('Company Name is missing in query parameters.');
+      }
     });
+
     this.obs = this.searchForm.controls['searchParameter'].valueChanges
               .pipe(debounceTime(500))
               .subscribe((data: any) => {

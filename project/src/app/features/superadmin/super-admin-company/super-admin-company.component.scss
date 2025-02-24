@@ -256,6 +256,11 @@ x
   width: 35%;
 }
 
+::ng-deep .p-menu-overlay {
+  position: absolute;
+  top: 24px !important;
+  left: -210px !important;
+}
 
 
 

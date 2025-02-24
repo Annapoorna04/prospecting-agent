@@ -31,7 +31,7 @@ import {
   ISpecialization,
   IState,
 } from '../../../../shared/models/master-data.model';
-import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { EditJobModalTypes } from '../constants/job-post-constants';
 import { MessageService } from 'primeng/api';
 import { selectCurrentCompany } from '../../../../core/store/company/company.selectors';
@@ -302,6 +302,7 @@ export class EditJobsComponent implements OnInit {
   desiredExperienceMonths: number = 0;
   IsVerifiedCandidate: boolean = false;
   IsVerifiedExternalInterviewer: boolean = false;
+
   constructor(
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
@@ -1336,7 +1337,7 @@ export class EditJobsComponent implements OnInit {
     });
     if (this.ExternalInterviewer) {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required])
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required, this.hourlyRateValidator.bind(this)])
     }
     else {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
@@ -4356,36 +4357,44 @@ export class EditJobsComponent implements OnInit {
     ];
   }
 
-      setValue(e: any, formControl: AbstractControl | null) {
-        const value = (e.target as HTMLInputElement).value;
-        if (!this.interviewerRateModelDisplay) {
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  setValue(e: any, formControl: AbstractControl | null) {
+    const value = (e.target as HTMLInputElement).value;
+    if (!this.interviewerRateModelDisplay) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    }
+    if (isNaN(Number(value))) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    } else {
+      formControl?.setValue(Number(value));
+      setTimeout(() => {
+        if (formControl !== null) {
+          if (formControl.value > 0) {
+            this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl)
+          }
+          else {
+            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          }
         }
-        if (isNaN(Number(value))) {
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-        } else {
-          formControl?.setValue(Number(value));
-          setTimeout(() => {
-            if (formControl !== null) {
-              if (formControl.value > 0) {
-                this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value)
-              }
-              else {
-                this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-              }
-            }
-          }, 100)
-        }
-     
-      }
-      
+      }, 500)
+    }
+
+  }
+    
+  updateRate(particularFormGroup?: FormGroup) {
+    if (this.interviewerRateResp.data < 3) {
+      this.resetRateData();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    }
+  }
+    
   resetRateData() {
     this.interviewerRateModelDisplay=false;
      this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
      this.interviewerRateResp=null;
   }
+  isHourlyRateValid: boolean = false;
 
-  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null): void {
+  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null,control: AbstractControl): void {
     this.loadingService.showLoading();
     const skills = JSON.parse(
       JSON.stringify(this.interviewRoundFromArray.value)
@@ -4403,35 +4412,20 @@ export class EditJobsComponent implements OnInit {
     this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
-        if (this.interviewerRateResp.data === 0) {
-          this.loadingService.hideLoading();
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          this.toastService.add({
-            summary: 'Job Interview Details',
-            severity: 'error',
-            detail: 'No interviewers available.Please update the max accepted rate',
-          });
-          this.resetRateData();
-          return;
+        if(this.interviewerRateResp?.data>=3)
+        {
+          this.isHourlyRateValid =true
+        }else{
+          this.isHourlyRateValid =false
         }
-        if (this.interviewerRateResp.data < 3) {
-          this.loadingService.hideLoading();
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          this.toastService.add({
-            summary: 'Job Interview Details',
-            severity: 'error',
-            detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
-          });
-          this.resetRateData();
-
-          return;
-        } else {
-          this.loadingService.hideLoading();
-          this.interviewerRateModelDisplay = true;
-        }
+        control.updateValueAndValidity();
+        this.interviewerRateModelDisplay = true;
+        this.loadingService.hideLoading();   
       },
       error: (err) => {
         this.loadingService.hideLoading();
+        this.isHourlyRateValid =false
+        control.updateValueAndValidity();
         this.toastService.add({
           severity: 'error',
           summary: 'Get External Interviewers Count',
@@ -4441,6 +4435,16 @@ export class EditJobsComponent implements OnInit {
 
       },
     });
+  }
+  resetValidRate(e: any, formControl: AbstractControl | null) {
+    this.isHourlyRateValid =false;
+  }
+
+  hourlyRateValidator(control: AbstractControl): ValidationErrors | null {
+    if (!this.isHourlyRateValid) {
+      return { isHourlyRateValid: true };
+    }
+    return null;
   }
 
 }

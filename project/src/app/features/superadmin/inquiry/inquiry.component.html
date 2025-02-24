@@ -33,24 +33,23 @@
             <td>{{ transaction?.lastName }}</td>
             <td>{{ transaction?.enquiryMessage }}</td>
             <td>
-              <button class="btn btn-link button">
-                <div class="ms-auto" style="position: relative " >
-                  <p-menu #menu [model]="items" [popup]="true" [appendTo]="block">
-                    <ng-template pTemplate="items" let-item>
-                      <div class="options" style="cursor: pointer;" (click)="viewStatus(transaction)">
-                        <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
-                        <div>
-                          {{ item.label }}
-                        </div>
+              <div class="btn">
+                <p-menu #menu [model]="items" [popup]="true" [appendTo]="'body'">
+                  <ng-template pTemplate="items" let-item>
+                    <div class="options" style="cursor: pointer;" (click)="viewStatus(transaction)">
+                      <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
+                      <div>
+                        {{ item.label }}
                       </div>
-                    </ng-template>
-                  </p-menu>
-                  <span class="material-symbols-outlined" style="cursor: pointer; color:#000"
-                    (click)="menu.toggle($event)">
+                    </div>
+                  </ng-template>
+                </p-menu>
+                <div (click)="menu.toggle($event)" style="cursor: pointer; border: none;">
+                  <span class="material-symbols-outlined">
                     more_vert
                   </span>
                 </div>
-              </button>
+              </div>
             </td>
           </tr>
         </ng-template>
