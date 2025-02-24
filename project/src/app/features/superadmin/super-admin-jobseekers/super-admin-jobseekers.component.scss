@@ -194,3 +194,9 @@ input:checked+.slider::before {
 .block{
   font-weight: 550;
 }
+
+:host :ng-deep .p-menu-overlay {
+  position: absolute;
+  top: 24px !important;
+  left: -210px !important;
+}
