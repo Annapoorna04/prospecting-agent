@@ -40,13 +40,14 @@ export const routes: Routes = [
       { path: 'support-management', component: SupportManagementComponent },
       { path: 'point-setup', component: PointSetupComponent },
       { path: 'inquiry', component: InquiryComponent },
-      {path: 'manage-service',component: ManageServiceComponent},
-      {path:'manage-service/add-manage-service', component : AddManageServiceComponent},
-      {path:'job-seeker-profile/:id', component:CandidateProfileViewComponent},
-      {path:'job-seeker-profile-tab/:id', component:JobSeekerTabComponent},
-      { path: 'freelancer-profile/:id', component: InterviewerProfileComponent},
-      { path:'enterprise-plansetup', component: EnterpricePlanSetupComponent},
-      {path:'enterprise-plansetup/add-enterprise',component:AddEnterpricePlanComponent}
+      { path: 'manage-service', component: ManageServiceComponent },
+      { path: 'manage-service/add-manage-service', component: AddManageServiceComponent },
+      { path: 'manage-service/edit-manage-service/:id', component: AddManageServiceComponent },
+      { path: 'job-seeker-profile/:id', component: CandidateProfileViewComponent },
+      { path: 'job-seeker-profile-tab/:id', component: JobSeekerTabComponent },
+      { path: 'freelancer-profile/:id', component: InterviewerProfileComponent },
+      { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
+      { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent }
     ],
   },
 ];

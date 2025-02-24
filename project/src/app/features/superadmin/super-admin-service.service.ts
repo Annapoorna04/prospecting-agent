@@ -105,6 +105,36 @@ export class SuperAdminServiceService {
     return this.httpClient.put<any>(url, payload); 
   }
 
+  getprovidedservices(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservices`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  activateanddeactivateservice(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activateanddeactivateservice`;
+    return this.httpClient.patch<any>(url, payload);
+  }
+
+  getservicecategory() {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getservicecategory`;
+    return this.httpClient.get<any>(url);
+  }
+
+  addnewprovidedservice(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addnewprovidedservice`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  getprovidedservicebyid(id: number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservicebyid?providedServiceID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
+
+  updateprovidedservice(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updateprovidedservice`;
+    return this.httpClient.put<any>(url, payload);
+  }
+
 
 }
   
