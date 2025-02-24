@@ -21,10 +21,10 @@
     padding: 12px 20px;
   }
   
-  .button {
-    // position: absolute;
-    // top: 119px;
-  }
+  // .button {
+  //   // position: absolute;
+  //   // top: 119px;
+  // }
   
   .options {
     display: flex;
@@ -78,4 +78,8 @@
   
   ::ng-deep .table .p-datatable-wrapper {
     padding-bottom: 58px !important;
+  }
+  ::ng-deep .btn{
+    border-color: none;
+    border: none;
   }

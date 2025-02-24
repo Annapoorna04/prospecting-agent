@@ -53,7 +53,7 @@
             <td>
               <button class="btn btn-link button">
                 <div class="ms-auto" style="position: relative">
-                  <p-menu #menu [model]="getMenuItems(transaction)" [popup]="true" [appendTo]="block">
+                  <p-menu #menu [model]="getMenuItems(transaction)" [popup]="true" [appendTo]="'body'">
                     <ng-template pTemplate="items" let-item>
                       <div class="options" style="cursor: pointer;;">
                         <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
