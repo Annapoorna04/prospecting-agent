@@ -1099,6 +1099,7 @@
                             [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
                             formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
                             (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
+                            (keydown)="resetValidRate($event, jobPostInterviewFormGroup.get('hourlyRate'))"
                         
                             />
                         <ng-container errorMessages>
@@ -1317,8 +1318,18 @@
 <p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}" 
 header="Title" header=" Interviewers Count "
           [(visible)]="interviewerRateModelDisplay" [modal]="true"
-[style]="{ width: '45vw'}">
-<form [formGroup]="jobPostInterviewFormGroup">
-Total {{this.interviewerRateResp?.data}} interviewers available.
-</form>
+          [style]="{ width: '45vw'}" (visibleChange)="updateRate(jobPostInterviewFormGroup)">
+  <form [formGroup]="jobPostInterviewFormGroup">
+    <ng-container errorMessages>
+      <small class="block text-danger" *ngIf="interviewerRateResp?.data === 0">
+        No interviewers available. Please update the max accepted rate.
+      </small>
+      <small class="block text-danger" *ngIf="interviewerRateResp?.data > 0 && interviewerRateResp?.data < 3">
+        Very few interviewers available within selected max rate. Please update the max accepted rate.
+      </small>
+    </ng-container>
+    <div *ngIf="interviewerRateResp?.data >= 3">
+      Total {{ interviewerRateResp?.data }} interviewers available.
+    </div>
+  </form>
 </p-dialog>

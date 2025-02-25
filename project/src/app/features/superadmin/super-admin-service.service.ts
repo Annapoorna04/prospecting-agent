@@ -105,6 +105,65 @@ export class SuperAdminServiceService {
     return this.httpClient.put<any>(url, payload); 
   }
 
+  getprovidedservices(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservices`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  activateanddeactivateservice(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activateanddeactivateservice`;
+    return this.httpClient.patch<any>(url, payload);
+  }
+
+  getservicecategory() {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getservicecategory`;
+    return this.httpClient.get<any>(url);
+  }
+
+  addnewprovidedservice(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addnewprovidedservice`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  getprovidedservicebyid(id: number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservicebyid?providedServiceID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
+
+  updateprovidedservice(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updateprovidedservice`;
+    return this.httpClient.put<any>(url, payload);
+  }
+
+  getcurrencypercountry(){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getcurrencypercountry`;
+    return this.httpClient.get<any>(url);
+  }
+
+  addcuurencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addcuurencypoints`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  updatecurrencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updatecurrencypoints`;
+    return this.httpClient.put<any>(url, payload);
+  }
+
+  activatedeactivatecurrencypoints(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activatedeactivatecurrencypoints`;
+    return this.httpClient.patch<any>(url, payload);
+  }
+
+  getcurrencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getcurrencypoints`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  getpointsbyid(id: number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getpointsbyid?currencyPointID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
 
 }
   

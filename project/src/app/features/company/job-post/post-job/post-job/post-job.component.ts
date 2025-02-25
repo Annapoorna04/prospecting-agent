@@ -19,6 +19,7 @@ import {
   FormBuilder,
   FormArray,
   AbstractControl,
+  ValidationErrors,
 } from '@angular/forms';
 import {
   ICatagories,
@@ -99,6 +100,7 @@ export class PostJobComponent implements OnInit {
   editCount: number = 0;
   isDraftJob: boolean = false;
   includeExternalInterviewer: boolean = false;
+  isHourlyRateValid: boolean = false;
   minDate: Date = new Date();
   pointOfContacts: any = [
     {
@@ -759,7 +761,7 @@ export class PostJobComponent implements OnInit {
     });
     if (this.ExternalInterviewer) {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset()
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required])
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.addValidators([Validators.required, this.hourlyRateValidator.bind(this)])
     }
     else {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.clearValidators();
@@ -2280,6 +2282,13 @@ export class PostJobComponent implements OnInit {
     this.locationFormGroup.reset();
   }
 
+  updateRate(particularFormGroup?: FormGroup) {
+    if (this.interviewerRateResp.data < 3) {
+      this.resetRateData();
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    }
+  }
+
   cancel(particularFormGroup?: FormGroup) {
     // particularFormGroup.reset();
     this.interviewModelDisplay = false;
@@ -2824,13 +2833,13 @@ export class PostJobComponent implements OnInit {
         setTimeout(() => {
           if (formControl !== null) {
             if (formControl.value > 0) {
-              this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value)
+              this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value,formControl)
             }
             else {
               this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
             }
           }
-        }, 100)
+        }, 500)
       }
    
     }
@@ -2840,8 +2849,11 @@ export class PostJobComponent implements OnInit {
        this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
        this.interviewerRateResp=null;
     }
-
-  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null): void {
+    resetValidRate(e: any, formControl: AbstractControl | null) {
+      this.isHourlyRateValid =false;
+    }
+    
+  getExtIntRateAndCountBySkillIdAndExperience(rate: number | null,control: AbstractControl): void {
     this.loadingService.showLoading();
     const skills = JSON.parse(
       JSON.stringify(this.interviewRoundFromArray.value)
@@ -2859,35 +2871,20 @@ export class PostJobComponent implements OnInit {
     this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
-        if (this.interviewerRateResp.data === 0) {
-          this.loadingService.hideLoading();
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          this.toastService.add({
-            summary: 'Job Interview Details',
-            severity: 'error',
-            detail: 'No interviewers available.Please update the max accepted rate',
-          });
-          this.resetRateData();
-          return;
+        if(this.interviewerRateResp?.data>=3)
+        {
+          this.isHourlyRateValid =true
+        }else{
+          this.isHourlyRateValid =false
         }
-        if (this.interviewerRateResp.data < 3) {
-          this.loadingService.hideLoading();
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          this.toastService.add({
-            summary: 'Job Interview Details',
-            severity: 'error',
-            detail: 'Very few interviewers available within selected max rate. Please update the max accepted rate',
-          });
-          this.resetRateData();
-
-          return;
-        } else {
-          this.loadingService.hideLoading();
-          this.interviewerRateModelDisplay = true;
-        }
+        control.updateValueAndValidity();
+        this.interviewerRateModelDisplay = true;
+        this.loadingService.hideLoading();   
       },
       error: (err) => {
         this.loadingService.hideLoading();
+        this.isHourlyRateValid =false
+        control.updateValueAndValidity();
         this.toastService.add({
           severity: 'error',
           summary: 'Get External Interviewers Count',
@@ -2920,4 +2917,11 @@ export class PostJobComponent implements OnInit {
     }
     return false;
   }
+  hourlyRateValidator(control: AbstractControl): ValidationErrors | null {
+    if (!this.isHourlyRateValid) {
+      return { isHourlyRateValid: true };
+    }
+    return null;
+  }
+ 
 }

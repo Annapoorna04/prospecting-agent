@@ -1142,6 +1142,11 @@ export class CompanyService {
     return this.http.get(url);
   }
 
+  exportExcelForJobSeekersApplied(jobPostID: number) {
+    const url = `${environment.aggBaseUrl}/Company/getappliedcandidateexcel?jobPostID=${jobPostID}`;
+    return this.http.get(url, { responseType: 'blob' })
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
