@@ -135,6 +135,35 @@ export class SuperAdminServiceService {
     return this.httpClient.put<any>(url, payload);
   }
 
+  getcurrencypercountry(){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getcurrencypercountry`;
+    return this.httpClient.get<any>(url);
+  }
+
+  addcuurencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addcuurencypoints`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  updatecurrencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updatecurrencypoints`;
+    return this.httpClient.put<any>(url, payload);
+  }
+
+  activatedeactivatecurrencypoints(payload: any) {
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activatedeactivatecurrencypoints`;
+    return this.httpClient.patch<any>(url, payload);
+  }
+
+  getcurrencypoints(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getcurrencypoints`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  getpointsbyid(id: number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getpointsbyid?currencyPointID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
 
 }
   
