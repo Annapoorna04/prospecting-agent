@@ -1655,8 +1655,12 @@ export class CandidateDetailsComponent implements OnInit {
     console.log(this.parserDetails)
 
     if(this.parserDetails?.basicDetails){
-      let cityID : any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID; 
-      let stateID : any = this.masterData?.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID; 
+      let stateID : any = this.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID; 
+      let cityID= null
+      if(stateID){
+        this.setCities(stateID)
+        cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID; 
+      }
       let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
       this.candidateFormGroup.patchValue({
         summary: this.parserDetails.basicDetails.professionalSummary,
@@ -1664,8 +1668,8 @@ export class CandidateDetailsComponent implements OnInit {
         isFresher: this.parserDetails.basicDetails.isFresher || false,
         address: this.parserDetails.basicDetails.streetAddress || '',
         postalCode: this.parserDetails.basicDetails.postalCode || '',
-        city: cityID || null,
-        state: stateID || null
+        stateID: stateID || null,
+        cityID: cityID || null,
       })
       this.autoFill = true;
     }
@@ -1696,37 +1700,44 @@ export class CandidateDetailsComponent implements OnInit {
       const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray
       keySkillsArrayData.clear();
 
-      // const flattenedUserSkills = this.parserDetails?.skills.flatMap((userSkill: any) =>
-      //   userSkill.skill.split(/[\s,]+/).map((skill: any) => skill.trim().toLowerCase())
-      // );
-
-      const flattenedUserSkills = this.parserDetails?.skills.flatMap((userSkill: any) =>
-        userSkill.skill
+      const flattenedUserSkills = this.parserDetails?.skills.map((userSkill: any) => ({
+        skill: userSkill.skill
           .replace(/[\(\)]/g, '') // Remove parentheses
           .split(/[\s,]+/) // Split by spaces or commas
-          .map((skill: any) => skill.trim().toLowerCase()) // Normalize case
-      );
-
-      // Filter skillsList to find matches, ensuring no duplicate skillIDs
+          .map((skill: any) => skill.trim().toLowerCase()), // Normalize case
+        yearsOfExperience: userSkill.yearsOfExperience
+      }));
+      
       const uniqueSkills = new Set();
-      const matchedSkills = this.masterData?.skills?.filter(skillItem => {
-        const isMatch = flattenedUserSkills?.includes(skillItem?.skillName?.toLowerCase());
-        if (isMatch && !uniqueSkills?.has(skillItem?.skillID)) {
-          uniqueSkills?.add(skillItem?.skillID);
+      let allSkills = JSON.parse(JSON.stringify(this.masterData?.skills));
+      const matchedSkills = allSkills?.filter((skillItem: any) => {
+        const skillName = skillItem?.skillName?.toLowerCase();
+      
+        // Find matching user skill entry
+        const matchingUserSkill = flattenedUserSkills?.find((userSkillEntry: any) =>
+          userSkillEntry.skill.some((userSkill: any) =>
+            skillName.includes(userSkill) || userSkill.includes(skillName)
+          )
+        );
+      
+        if (matchingUserSkill && !uniqueSkills.has(skillItem?.skillID)) {
+          uniqueSkills.add(skillItem?.skillID);
+          skillItem.yearsOfExperience = matchingUserSkill.yearsOfExperience; // Add experience to matched skill
           return true;
         }
         return false;
       });
-
+      
       matchedSkills?.forEach((skill: any) => {
         const newSkillFormGroup = this.createKeySkillFormArray();
         newSkillFormGroup.patchValue({
-          skillID: skill.skillID || null
-        })
-        keySkillsArrayData.push(newSkillFormGroup)
-      })
+          skillID: skill.skillID || null,
+          yearsOfExperience: skill.yearsOfExperience || null
+        });
+        keySkillsArrayData.push(newSkillFormGroup);
+      });
+      
 
-      console.log(this.keySkillsFormGroup.value.keySkillData.length)
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
           keySkillData: new FormArray([this.createKeySkillFormArray()])
@@ -1774,6 +1785,14 @@ export class CandidateDetailsComponent implements OnInit {
       this.parserDetails.experience.forEach((exp: any, index: number) => {
         const newFormGroup = this.createxperienceFormArray();
         let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
+        let noticePeriod: any = null;
+        if(exp.noticePeriod){
+          noticePeriod = exp.noticePeriod.split(' ');
+          newFormGroup.patchValue({
+            noticePeriod: noticePeriod[0] ? noticePeriod[0] : '',
+            noticeType: noticePeriod[1].toLowerCase() ? noticePeriod[1].toLowerCase() : '',
+          })
+        }
         newFormGroup.patchValue({
           companyName: exp?.companyName,
           jobDescription: exp?.jobDescription,
@@ -1782,28 +1801,29 @@ export class CandidateDetailsComponent implements OnInit {
           cityID: cityID,
           startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
           endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
+          employmentType: exp.employmentType,
         });
-        // if (exp?.userProjects) {
-        //   let projectFormGroup = newFormGroup.get('userProjects') as FormArray
-        //   projectFormGroup.clear();
-        //   const projectsArrayData = this.ProjectFormGroup.get('projectData') as FormArray;
-        //   projectsArrayData.clear();
-        //   exp.userProjects.forEach((proj: any) => {
-        //     const newUserProjectsFormGroup = this.createProjectArray()
-        //     if(proj.skills){
-        //       const validSkills: any = this.filterValidSkills(proj?.skills);
-        //       newUserProjectsFormGroup.patchValue({ skills: validSkills });
-        //     }
-        //     newUserProjectsFormGroup.patchValue({
-        //       userProfileID: this.loginData?.userDetail?.userProfileID,
-        //       projectTitle: proj?.projectTitle,
-        //       description: proj?.description,
-        //       duration: proj?.duration ? proj?.duration : '',
-        //       teamSize: proj?.teamSize ? proj?.teamSize : '',
-        //     })
-        //     projectFormGroup.push(newUserProjectsFormGroup);
-        //   })
-        // }
+        if (exp?.userProjects) {
+          let projectFormGroup = newFormGroup.get('userProjects') as FormArray
+          projectFormGroup.clear();
+          const projectsArrayData = this.ProjectFormGroup.get('projectData') as FormArray;
+          projectsArrayData.clear();
+          exp.userProjects.forEach((proj: any) => {
+            const newUserProjectsFormGroup = this.createProjectArray()
+            if(proj.skills){
+              const validSkills: any = this.filterValidSkills(proj?.skills);
+              newUserProjectsFormGroup.patchValue({ skills: validSkills });
+            }
+            newUserProjectsFormGroup.patchValue({
+              userProfileID: this.loginData?.userDetail?.userProfileID,
+              projectTitle: proj?.projectTitle,
+              description: proj?.description,
+              duration: proj?.duration ? proj?.duration : '',
+              teamSize: proj?.teamSize ? proj?.teamSize : '',
+            })
+            projectFormGroup.push(newUserProjectsFormGroup);
+          })
+        }
         experienceArrayData.push(newFormGroup);
       })
     }
@@ -1980,7 +2000,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-          console.log('lasakyo')
           this.buildThirdPageData();
           this.toastService.add({
             severity: 'success',
