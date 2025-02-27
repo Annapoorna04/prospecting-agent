@@ -8,6 +8,8 @@ import { LoadingSpinnerService } from '../../../../shared/services/loading-spinn
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SuperAdminServiceService } from '../../super-admin-service.service';
+import { UserService } from '../../../../shared/services/user.service';
+import { create } from 'domain';
 
 
 @Component({
@@ -18,12 +20,12 @@ import { SuperAdminServiceService } from '../../super-admin-service.service';
 export class AddManageServiceComponent {
 
   manageServiceFormGroup = new FormGroup({
-    providedServiceName: new FormControl('', Validators.required),
+    providedServiceName: new FormControl('', [Validators.required, Validators.maxLength(50)]),
     deductionPoints: new FormControl('', Validators.required),
     startDate: new FormControl('', Validators.required),
     endDate: new FormControl([], Validators.required),
     countryID: new FormControl([], Validators.required),
-    description: new FormControl('', Validators.required),
+    description: new FormControl('', [Validators.required, Validators.maxLength(350)]),
     serviceCategoryID: new FormControl('', Validators.required),
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
@@ -40,10 +42,14 @@ export class AddManageServiceComponent {
   isActive: boolean = false;
   serviceCatList: any[] = [];
   editPage: boolean = false;
+  loginData: any;
+  currentDate = new Date();
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private store: Store<IAppState>,
+    private userService: UserService,
     private toastService: MessageService,
     private activatedRoute: ActivatedRoute,
     private loadingService: LoadingSpinnerService,
@@ -57,7 +63,10 @@ export class AddManageServiceComponent {
     this.store.select(selectCountries).subscribe(countries => {
       this.countryTypes = countries
     })
-
+    this.loginData = this.userService.getLoginData();
+    this.manageServiceFormGroup.patchValue({
+      createdBy: this.loginData?.email
+    })
     this.getServiceCatList();
     this.activatedRoute.paramMap.subscribe((e: any) => {
       if (e.params.id) {
@@ -70,7 +79,7 @@ export class AddManageServiceComponent {
     })
   }
 
-  getDataForEdit(id: number){
+  getDataForEdit(id: number) {
     this.loadingService.showLoading();
     this.superAdminService.getprovidedservicebyid(id).subscribe({
       next: (res: any) => {
@@ -84,7 +93,7 @@ export class AddManageServiceComponent {
           description: res.data.description,
           serviceCategoryID: res.data.serviceCategoryID,
           isActive: res.data.isActive,
-          createdBy: res.data.createdBy,
+          createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
           providedServiceID: res.data.providedServiceID
         })
         this.isActive = res.data.isActive;
@@ -122,58 +131,69 @@ export class AddManageServiceComponent {
   submit() {
     console.log(this.manageServiceFormGroup.value)
     this.loadingService.showLoading();
-    if(this.editPage){
+    if (this.editPage) {
       this.editService();
     } else {
       this.addNewService();
     }
-    
+
   }
 
-  addNewService(){
+  isValid() {
+    return this.manageServiceFormGroup.invalid
+  }
+
+  addNewService() {
     this.superAdminService.addnewprovidedservice(this.manageServiceFormGroup.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
         setTimeout(() => {
-          this.toastService.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: res.message 
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
           });
         })
         this.router.navigateByUrl('/superAdmin/manage-service');
       }, error: (err) => {
         this.loadingService.hideLoading();
-        this.toastService.add({ 
-          severity: 'error', 
-          summary: 'Error', 
-          detail: err.error.message 
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.error.message
         });
       }
     })
   }
 
-  editService(){
+  editService() {
     this.superAdminService.updateprovidedservice(this.manageServiceFormGroup.value).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
         this.router.navigate(['/superAdmin/manage-service']);
         setTimeout(() => {
-          this.toastService.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: res.message 
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
           });
         })
       }, error: (err) => {
         this.loadingService.hideLoading();
-        this.toastService.add({ 
-          severity: 'error', 
-          summary: 'Error', 
-          detail: err.error.message 
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.error.message
         });
       }
     })
   }
+
+  minDateValidation() {
+    if (this.manageServiceFormGroup.value?.startDate) {
+      return this.manageServiceFormGroup.value?.startDate
+    } else return this.currentDate
+  }
+
 
 }

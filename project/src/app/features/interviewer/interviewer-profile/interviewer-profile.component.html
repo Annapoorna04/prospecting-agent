@@ -661,7 +661,7 @@
 
                                 <td style="padding: 10px;">
                                     <input type="number" formControlName="yearsOfExperience" pInputText appNumberRange
-                                        [range]="'extended'" [min]="0" [max]="1000"
+                                        [range]="'yearexperience'" [min]="0" [max]="1000"
                                         (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('yearsOfExperience'))" />
                                     <small
                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"
@@ -672,7 +672,7 @@
                                 </td>
                                 <td style="padding: 10px;">
                                     <input type="number" formControlName="monthsOfExperience" pInputText appNumberRange
-                                        [range]="'extended'" [min]="0" [max]="1000"
+                                        [range]="'monthexperience'" [min]="0" [max]="1000"
                                         (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('monthsOfExperience'))" />
                                 </td>
                                 <td style="padding: 10px;">
@@ -1229,6 +1229,11 @@
                                             *ngIf="interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.touched && interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.errors?.['required']">Please
                                             select expected salary.
                                         </small>
+                                        <small class="block text-danger"
+                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.value > 250
+                                                && interviewPreferanceArray.controls[pointIndex].get('currency')?.value == 1">Hourly
+                                            rate must not exceed $250.
+                                        </small>
                                     </ng-container>
                                 </div>
                                 <div class="col-lg-4">
@@ -1377,7 +1382,11 @@
             <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
                 style="color: #1ba80f" (click)="showModal = false" (click)="closeModal()"></button>
             <button pButton type="submit" class="p-button-primary "
-                [disabled]="modalType == 'skills' ? keySkillsFormGroup.invalid : modalType == 'Bank Details' ? bankDetailsFromGroup.invalid :  modalType == 'Employment' ? experienceFormGroup.invalid : modalType == 'Education Qualification' ? educationalQualificationFormGroup.invalid : modalType == 'Work Permit' ? workPermitFromGroup.invalid : false "
+                [disabled]="(modalType == 'skills' ? keySkillsFormGroup.invalid : modalType == 'Bank Details' ? bankDetailsFromGroup.invalid :  modalType == 'Employment' ? experienceFormGroup.invalid : modalType == 'Education Qualification' ? educationalQualificationFormGroup.invalid : modalType == 'Work Permit' ? workPermitFromGroup.invalid : false) 
+                || (!interviewPreferanceArray.controls[0]?.get('hourlyRate')?.value && 
+                interviewPreferanceArray.controls[0]?.get('currency')?.value == '1') || 
+                (interviewPreferanceArray.controls[0]?.get('hourlyRate')?.value > 250 && 
+                interviewPreferanceArray.controls[0]?.get('currency')?.value == '1') "
                 [label]=" modalFunctionality == 'add' ? 'Save': 'Update' " (click)="saveData(modalType)"></button>
         </div>
     </ng-template>
