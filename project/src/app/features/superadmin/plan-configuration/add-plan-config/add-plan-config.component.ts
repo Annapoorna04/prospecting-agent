@@ -1,5 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { selectCountries } from '../../../../core/store/master-data/master-data.selectors';
+import { IAppState } from '../../../../core/store/core.state';
+import { Store } from '@ngrx/store';
+import { ICountry } from '../../../../shared/models/master-data.model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
+import { SuperAdminServiceService } from '../../super-admin-service.service';
+import { UserService } from '../../../../shared/services/user.service';
+import { isPlatformBrowser } from '@angular/common';
 
 @Component({
   selector: 'hb-add-plan-config',
@@ -7,63 +17,188 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
   styleUrl: './add-plan-config.component.scss'
 })
 export class AddPlanConfigComponent {
-  planForm!:FormGroup
-  
-  ExternalInterviewer: boolean = false;
-  serviceOptions: { serviceId: number; serviceName: string }[] = [
-    { serviceId: 1, serviceName: 'Ebot - Video-Keystroke Monitoring' },
-    { serviceId: 2, serviceName: 'In-Person External Interview' },
-    { serviceId: 3, serviceName: 'Online Technical Assessment' }
-  ];
-  constructor(
-    private fb: FormBuilder
-  ){}
-  ngOnInit(): void {
-    this.planForm = this.fb.group({
-      planName: ['', Validators.required],
-      discount: ['', Validators.required],
-      planStartDate: ['', Validators.required],
-      planEndDate: ['', Validators.required],
-      description: ['', Validators.required],
-      services: [[], Validators.required],
-      inactive: [false]
-    });
-  }
+
   planFormGroup = new FormGroup({
-    planName: new FormControl('', Validators.required),
+    name: new FormControl('', Validators.required),
     discount: new FormControl('', Validators.required),
     startDate: new FormControl('', Validators.required),
     endDate: new FormControl('', Validators.required),
-    description: new FormControl('', Validators.required),
-    services: new FormControl([], Validators.required),
-  });
-  
-  // initializeForm() {
-  //   this.configFormGroup = new FormGroup({
-  //     planName: new FormControl('', Validators.required),
-  //     discount: new FormControl(0, [Validators.required, Validators.min(0), Validators.max(100)]),
-  //     planStartDate: new FormControl('', Validators.required),
-  //     planEndDate: new FormControl('', Validators.required),
-  //     description: new FormControl('', Validators.required),
-  //     services: new FormControl([], Validators.required),
-  //     isActive: new FormControl(true)
-  //   });
-  // }
-  // private setDummyData(): void {
-  //   const dummyData = {
-  //     planName: ['Sample Plan'],
-  //     discount: [10],
-  //     planStartDate: [new Date('2024-01-01')],
-  //     planEndDate: [new Date('2024-12-31')],
-  //     description: ['This is a sample plan description.'],
-  //     services: [1, 2], // IDs of selected services
-  //     isActive: ['true']
-  //   };
+    description: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(350)]),
+    countryID: new FormControl('', Validators.required),
+    providedServiceIDs: new FormControl([], Validators.required),
+    subscriptionCategoryID: new FormControl('', Validators.required),
+    isActive: new FormControl(false, Validators.required),
+    createdBy: new FormControl('', Validators.required),
+    subscriptionID: new FormControl(''),
+  }) as any;
 
-  //   this.configFormGroup.patchValue(dummyData);
-  // }
-  onBack(){ 
-   window.history.back();
+  countryTypes: ICountry[] | any = []
+  subCatList: any[] = [];
+  providedServiceList: any[] = [];
+  loginData: any;
+  isPlanActive: boolean = false;
+  editPage: boolean = false;
+  currentDate = new Date();
+
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private store: Store<IAppState>,
+    private userService: UserService,
+    private toastService: MessageService,
+    private activatedRoute: ActivatedRoute,
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private superAdminService: SuperAdminServiceService,
+  ) {
+
+  }
+
+
+  ngOnInit(): void {
+    this.store.select(selectCountries).subscribe(countries => {
+      this.countryTypes = countries;
+    })
+    this.loginData = this.userService.getLoginData();
+    this.getSubscribtionCategory();
+    this.getServices();
+    this.planFormGroup.patchValue({
+      createdBy: this.loginData?.email
+    })
+    this.activatedRoute.paramMap.subscribe((e: any) => {
+      if (e.params.id) {
+        this.editPage = true;
+        this.getDataForEdit(e.params.id)
+      } else {
+        this.editPage = false;
+      }
+    })
+  }
+
+  
+
+  getDataForEdit(id: number){
+    this.loadingService.showLoading();
+    this.superAdminService.getsuscriptionbyid(id).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading()
+        this.planFormGroup.patchValue({
+          name: res.data.name,
+          discount: res.data.discount,
+          startDate: new Date(res.data.startDate),
+          endDate: new Date(res.data.endDate),
+          description: res.data.description,
+          countryID: res.data.countryID,
+          providedServiceIDs: res.data.providedServiceIDs,
+          subscriptionCategoryID: res.data.subscriptionCategoryID,
+          isActive: res.data.isActive,
+          createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
+          subscriptionID: res.data.subscriptionID
+        })
+        this.isPlanActive = res.data.isActive;
+      }, error: (err) => {
+        this.loadingService.hideLoading();
+        if(isPlatformBrowser(this.platformId)) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: err.error.message
+          });
+        }
+      }
+    })
+  }
+
+  getSubscribtionCategory() {
+    this.superAdminService.getsucscriptioncategory().subscribe({
+      next: (res) => {
+        this.subCatList = res.data;
+      }
+    })
+  }
+
+  getServices() {
+    this.superAdminService.getprovidedservicesforplans().subscribe({
+      next: (res) => {
+        this.providedServiceList = res.data;
+      }
+    })
+  }
+
+  onBack() {
+    window.history.back();
+  }
+
+  onSubmit() {
+    console.log(this.planFormGroup.value);
+    this.loadingService.showLoading();
+    if (this.editPage) {
+      this.editPlan();
+    } else {
+      this.addNewPlan();
+    }
+  }
+
+  editPlan() {
+    this.superAdminService.updateplanconfigurationsa(this.planFormGroup.value).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.router.navigate(['/superAdmin/plan-configuration']);
+        setTimeout(() => {
+          this.toastService.add({ 
+            severity: 'success', 
+            summary: 'Success', 
+            detail: res.message 
+          });
+        })
+      }, error: (err) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({ 
+          severity: 'error', 
+          summary: 'Error', 
+          detail: err.error.message 
+        });
+      }
+    })
+  }
+
+  addNewPlan() {
+    this.superAdminService.addplanconfiguration(this.planFormGroup.value).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        setTimeout(() => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
+          });
+        })
+        this.router.navigateByUrl('/superAdmin/plan-configuration');
+      }, error: (err) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err.error.message
+        });
+      }
+    })
+  }
+
+  onStatusChange(event: boolean) {
+    this.planFormGroup.patchValue({
+      isActive: event
+    })
+  }
+
+  minDateValidation(){
+    if(this.planFormGroup.value?.startDate){
+      return this.planFormGroup.value?.startDate
+    } else return this.currentDate
+  }
+
+  disableSubmit(){
+    return this.planFormGroup.invalid
   }
 
 }
