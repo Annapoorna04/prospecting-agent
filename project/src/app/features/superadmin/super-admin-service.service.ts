@@ -135,6 +135,40 @@ export class SuperAdminServiceService {
     return this.httpClient.put<any>(url, payload);
   }
 
+  getplanconfiguration(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getplanconfiguration`;
+    return this.httpClient.post<any>(url, payload);
+  }
+
+  activatedeactivateplanconfiguration(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activatedeactivateplanconfiguration`;
+    return this.httpClient.patch<any>(url, payload);
+  }
+
+  updateplanconfigurationsa(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updateplanconfigurationsa`;
+    return this.httpClient.put<any>(url, payload);
+  }
+
+  getsuscriptionbyid(id: number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getsuscriptionbyid?suscriptionID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
+
+  getprovidedservicesforplans(){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservicesforplans`;
+    return this.httpClient.get<any>(url);
+  }
+
+  getsucscriptioncategory(){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getsucscriptioncategory`;
+    return this.httpClient.get<any>(url);
+  }
+
+  addplanconfiguration(payload: any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addplanconfiguration`;
+    return this.httpClient.post<any>(url, payload);
+  }
 
 }
   

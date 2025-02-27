@@ -4,11 +4,11 @@
     <span class="title-text">Plan Configuration</span>
   </div>
   <div class="planConfig__title mt-3">
-    <form [formGroup]="searchForm" class="companyUser__content">
+    <form class="companyUser__content">
       <div class="d-flex flex-wrap align-items-center justify-end " style="margin-top: 24px; gap:23px;">
         <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-3 mb-md-0">
           <label for="searchInput" class="m-0" style="color: black;">Search:</label>
-          <input id="searchInput" type="text" [formControlName]="'searchStr'"
+          <input id="searchInput" type="text" [(ngModel)]="searchStr" (ngModelChange)="onSearch($event)" [ngModelOptions]="{standalone:true}"
             placeholder="Search, Name, Services, Start date..." class="form-control"
             style="width: 100%; max-width: 300px;">
         </div>
@@ -22,7 +22,7 @@
     </form>
 
     <div class="card">
-      <p-table [value]="config" [paginator]="true" [rows]="10" [responsiveLayout]="'scroll'" class="table">
+      <p-table [value]="configData" [responsiveLayout]="'scroll'" class="table">
         <ng-template pTemplate="header">
           <tr>
             <th>SN</th>
@@ -36,29 +36,33 @@
             <th>Action</th>
           </tr>
         </ng-template>
-        <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
+        <ng-template pTemplate="body" let-data let-rowIndex="rowIndex">
           <tr>
             <td>{{ rowIndex + 1 }}</td>
-            <td>{{ transaction.planName }}</td>
-            <td>{{ transaction.description }}</td>
-            <td>{{ transaction.interviewServices }}</td>
-            <td>{{ transaction.planStartDate }}</td>
-            <td>{{ transaction.discount }}</td>
-            <td>{{ transaction.planEndDate }}</td>
+            <td>{{ data.name }}</td>
+            <td>{{ data.description }}</td>
+            <td>{{ data.suscribedServiceNames?.join(', ') }}</td>
+            <td>{{ data.startDate | date: 'mediumDate' }}</td>
+            <td>{{ data.discount }}</td>
+            <td>{{ data.endDate | date: 'mediumDate' }}</td>
             <td>
-              <span [ngStyle]="{color: transaction.status === 'Active' ? 'green' : 'red'}">
-                {{ transaction.status }}
+              <span [ngStyle]="{color: data.isActive ? 'green' : 'red'}">
+                {{ data.isActive ? 'Active' : 'Inactive' }}
               </span>
             </td>
             <td>
               <button class="btn btn-link button">
                 <div class="ms-auto" style="position: relative">
-                  <p-menu #menu [model]="getMenuItems(transaction)" [popup]="true" [appendTo]="'body'">
+                  <p-menu #menu [model]="getMenuItems()" [popup]="true" [appendTo]="'body'">
                     <ng-template pTemplate="items" let-item>
-                      <div class="options" style="cursor: pointer;;">
+                      <div class="options" style="cursor: pointer;" (click)="onMenuClick(item, data)">
                         <div [innerHTML]="getSvg(item.svg)" class="me-2"></div>
                         <div>
-                          {{ item.label }}
+                          @if(item.label == 'status'){
+                            {{getStatus(data.isActive)}}
+                            } @else {
+                            {{ item.label }}
+                            }
                         </div>
                       </div>
                     </ng-template>
@@ -73,6 +77,10 @@
           </tr>
         </ng-template>
       </p-table>
+      <div class="d-flex justify-content-center w-100 mt-2 mb-2">
+        <p-paginator (onPageChange)="pageChange($event)" [first]="0" [rows]="rows" [totalRecords]="totalRecords"
+          [rowsPerPageOptions]="[10,20,30]"></p-paginator>
+      </div>
     </div>
   </div>
 </div>
@@ -84,10 +92,11 @@
     <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
       style="width: 186px; height: 186px; margin-bottom: 20px;">
   </div>
-  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">Are you sure you want to
-    deactivate?</span>
+  <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">{{message}}</span>
   <p-footer class="dialog-footer">
     <button class="button-cancel" type="button" pButton label="Cancel" (click)="onCancel()"></button>
     <button class="button-save" type="button" pButton label="Yes" (click)="onConfirm()"></button>
   </p-footer>
 </p-dialog>
+
+<hb-spinner></hb-spinner>
