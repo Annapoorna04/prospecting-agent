@@ -1,6 +1,6 @@
 <nav class="navbar sticky-top navbar-expand-lg topnavbar c-panel-overlay" style="z-index: 999; padding:10px 30px"
     [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
-    [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar) && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN'}">
+    [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar || feature === 'SUPER_ADMIN') && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
     <div style="display: flex; justify-content: space-between; gap: 10px;   align-items: start; width: 100%;">
         <div class="main-nav-wrapper" style="display: flex; gap: 10px;justify-content: space-between;width: 100%;">
             <div style="display: flex;gap: 10px;align-items: center;">

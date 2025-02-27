@@ -20,12 +20,16 @@
         <!-- Plan Name -->
         <div class="col-lg-4 col-md-6 mt-2">
           <hb-textinput [label]="'Service'" [required]="true"
-            [control]="manageServiceFormGroup.controls.providedServiceName" [placeholder]="'Premium'"
+            [control]="manageServiceFormGroup.controls.providedServiceName" [placeholder]="'Enter Service'"
             requiredErrorMessage="This field cannot be left blank.">
             <ng-container errorMessages>
               <small class="block text-danger"
                 *ngIf="manageServiceFormGroup.controls.providedServiceName?.errors?.['required']">
                 This field cannot be left blank.
+              </small>
+              <small class="block text-danger"
+                *ngIf="manageServiceFormGroup.controls.providedServiceName?.errors?.['maxlength']">
+                Service name should not exceed 50 characters.
               </small>
             </ng-container>
           </hb-textinput>
@@ -34,7 +38,7 @@
 
         <!-- Start Date -->
         <div class="col-lg-4 col-md-6 mt-2">
-          <hb-calendar-input [label]="'Plan Start Date'" [control]="manageServiceFormGroup.controls.startDate"
+          <hb-calendar-input [label]="'Plan Start Date'" [control]="manageServiceFormGroup.controls.startDate" [minDate]="currentDate"
             [required]="true" [placeholder]="'Select Start Date'"
             requiredErrorMessage="This field cannot be left blank.">
             <ng-container errorMessages>
@@ -47,7 +51,7 @@
 
         <!-- End Date -->
         <div class="col-lg-4 col-md-6 mt-2">
-          <hb-calendar-input [label]="'Plan End Date'" [control]="manageServiceFormGroup.controls.endDate"
+          <hb-calendar-input [label]="'Plan End Date'" [control]="manageServiceFormGroup.controls.endDate" [minDate]="minDateValidation()"
             [required]="true" [placeholder]="'Select End Date'" requiredErrorMessage="This field cannot be left blank.">
             <ng-container errorMessages>
               <small class="block text-danger" *ngIf="manageServiceFormGroup.controls.endDate?.errors?.['required']">
@@ -55,6 +59,16 @@
               </small>
             </ng-container>
           </hb-calendar-input>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mt-2">
+          <hb-numeric [label]="'Deduction Points'" [control]="manageServiceFormGroup.controls.deductionPoints" [placeholder]="'Enter deduction points'" [required]="true" [minValue]="1">
+            <ng-container errorMessages>
+              <small class="block text-danger" *ngIf="manageServiceFormGroup.controls.deductionPoints?.errors?.['required']">
+                This field cannot be left blank.
+              </small>
+            </ng-container>
+          </hb-numeric>
         </div>
 
         <!-- Country -->
@@ -90,6 +104,10 @@
                 *ngIf="manageServiceFormGroup.controls.description?.errors?.['required']">
                 This field cannot be left blank.
               </small>
+              <small class="block text-danger"
+                *ngIf="manageServiceFormGroup.controls.description?.errors?.['maxlength']">
+                Description should not exceed 350 characters.
+              </small>
             </ng-container>
           </hb-textarea>
         </div>
@@ -114,7 +132,7 @@
         </div>
         <div class="col-lg-12 mt-2 d-flex  button ">
           <button class="button-cancel" type="button" pButton label="Cancel" (click)="onBack()"></button>
-          <button class="button-save" type="button" pButton label="Done" (click)="submit()"></button>
+          <button class="button-save" type="button" pButton label="Done" (click)="submit()" [disabled]="isValid()"></button>
         </div>
       </div>
     </div>
