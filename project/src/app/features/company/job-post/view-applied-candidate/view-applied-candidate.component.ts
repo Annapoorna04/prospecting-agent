@@ -16,7 +16,7 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { Subscription, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
-
+import { saveAs } from 'file-saver';
 
 @Component({
   selector: 'hb-view-applied-candidate',
@@ -1156,7 +1156,27 @@ isSameDay(date1: Date, date2: Date): boolean {
       }
     })
   }
-
+  exportExcel() {
+    this.loadingService.showLoading();
+    this.companyService.exportExcelForJobSeekersApplied(this.jobData.jobPostID).subscribe(
+      (data: any) => {
+        if (data) {
+          saveAs(data, 'job_seekers_applied.xlsx');
+        }
+        this.loadingService.hideLoading();
+      },
+      (error) => {
+        console.error('Error exporting Excel:', error);
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          detail: "Error processing exporting excel for Job Seekers Applied!",
+          summary: 'Export Excel',
+          life: 3000
+        });
+      }
+    );
+  }
 }
 
 

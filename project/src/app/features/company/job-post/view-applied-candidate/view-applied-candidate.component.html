@@ -267,67 +267,30 @@
     </div>
     <div class="col-lg-9">
         <div class="d-flex flex-row w-full tile tab-tile justify-content-between flex-wrap" style="gap: 20px;">
-            <!-- <div class="center-text" style="gap:10px">
-                <p-checkbox name="pizza" value="Cheese"
-                    [(ngModel)]="checkboxValue" [ngModelOptions]="{standalone: true}"></p-checkbox>
-                <span style="white-space: nowrap;">Select All</span>
-            </div>
-            <div class="d-flex flex-wrap justify-content-between mail-forward-down-del" style="gap:50px">
-                <div class="d-flex flex-row center-text">
-                    <p-menu class="candidate-menu" #menu [model]="items" [popup]="true">
-                    </p-menu>
-                    <span class="applied-jobs-body center-text" style="cursor: pointer;" (click)="menu.toggle($event)">
-                        <span class="material-symbols-outlined">
-                            mail
-                        </span>
-                        <span>Email</span>
-                    </span>
-                </div>
-                <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                    <span class="applied-jobs-body center-text">
-                        <span class="material-symbols-outlined">
-                            forward
-                        </span>
-                        <span>Forward</span>
-                    </span>
-                </div>
-                <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                    <span class="applied-jobs-body center-text">
-                        <span class="material-symbols-outlined">
-                            download_2
-                        </span>
-                        <span>Download</span>
-                    </span>
-                </div>
-                <div class="d-flex flex-row center-text" style="cursor: pointer;">
-                    <span class="applied-jobs-body center-text">
-                        <span class="material-symbols-outlined">
-                            delete
-                        </span>
-                        <span>Delete</span>
-                    </span>
-                </div>
-            </div> -->
             <div class="d-flex flex-wrap" style="gap: 30px;">
                 <div class="d-flex flex-row center-text">
                     <span class="applied-jobs-body center-text">
+                        <span>Show</span>
                         <span>
-                            Show
-                        </span>
-                        <span><p-dropdown [options]="pageSizeList" optionLabel="value"
+                            <p-dropdown [options]="pageSizeList" optionLabel="value"
                                 (onChange)="filterForm.get('pageOffSet')?.setValue(1)" formControlName="pageSize"
-                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
+                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown>
+                        </span>
                     </span>
                 </div>
                 <div class="d-flex flex-row center-text">
                     <span class="applied-jobs-body center-text">
+                        <span>Sort By</span>
                         <span>
-                            Sort By
+                            <p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy" optionValue="value"
+                                (onChange)="fetchAllCandidate()"></p-dropdown>
                         </span>
-                        <span><p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
-                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown></span>
                     </span>
                 </div>
+            </div>
+            <div class="d-flex align-items-center ml-auto">
+                <button pButton class="me-1" label="Excel Export" style="background: #1BA80F; border-radius: 4px;"
+                    [disabled]="!candidateList?.length" (click)="exportExcel()"></button>
             </div>
         </div>
         <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
