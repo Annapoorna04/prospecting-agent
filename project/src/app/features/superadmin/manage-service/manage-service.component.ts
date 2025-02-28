@@ -154,7 +154,7 @@ export class ManageServiceComponent {
     this.router.navigate(['/superAdmin/manage-service/add-manage-service']);
   }
 
-  getStatus(status: string) {
+   getStatus(status: string) {
     return status ? 'De-activate' : 'Activate';
   }
 

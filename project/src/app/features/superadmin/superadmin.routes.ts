@@ -47,7 +47,8 @@ export const routes: Routes = [
       { path: 'job-seeker-profile-tab/:id', component: JobSeekerTabComponent },
       { path: 'freelancer-profile/:id', component: InterviewerProfileComponent },
       { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
-      { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent }
+      { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
+      { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent }
     ],
   },
 ];

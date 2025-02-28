@@ -2,8 +2,16 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { debounceTime } from 'rxjs';
-
+import { debounceTime, Subject } from 'rxjs';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { SuperAdminServiceService } from '../super-admin-service.service';
+import { MessageService } from 'primeng/api'
+import { UserService } from '../../../shared/services/user.service';
+export interface enterpricePayload{
+  searchParameter: string, 
+  pageNumber: number, 
+  pageSize: number, 
+}
 @Component({
   selector: 'hb-enterprice-plan-setup',
   templateUrl: './enterprice-plan-setup.component.html',
@@ -13,13 +21,20 @@ export class EnterpricePlanSetupComponent {
   searchForm!: FormGroup;
   block: any
   dialogVisible: boolean = false
-  services = [
-    { sn: 1, planName: 'Abc', description: 'Lorem ipsum dolor tempor', planStartDate: '6-20-2024', planEndDate: '6-20-2023', rate: 2000, points: 10, country: 'Canada', status: 'Active' },
-    { sn: 2, planName: 'Def', description: 'Lorem ipsum dolor tempor', planStartDate: '6-25-2024', planEndDate: '6-25-2023', rate: 100, points: 12, country: 'Australia', status: 'Inactive' }
-  ];
+  enterprisePayload ={
+    searchParameter: '',
+    pageNumber: 1,
+    pageSize: 10
+  }
+  services: any []=[];
+  message: string = '';
+  searchStr: any;
+  totalRecords: number = 0;
+  rows: number = 10;
+  selectedEnterprise:any;
   items = [
     {
-      label: 'De-activate',
+      label: 'status',
       svg: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="26" viewBox="0 0 25 26" fill="none">
             <g clip-path="url(#clip0_14329_39439)">
             <path d="M5.83341 4.66666C6.27544 4.66666 6.69937 4.84225 7.01193 5.15481C7.32449 5.46737 7.50008 5.8913 7.50008 6.33332C7.50008 6.77535 7.32449 7.19927 7.01193 7.51183C6.69937 7.82439 6.27544 7.99999 5.83341 7.99999C5.39139 7.99999 4.96746 7.82439 4.6549 7.51183C4.34234 7.19927 4.16675 6.77535 4.16675 6.33332C4.16675 5.8913 4.34234 5.46737 4.6549 5.15481C4.96746 4.84225 5.39139 4.66666 5.83341 4.66666Z" stroke="#1BA80F" stroke-width="1.66667"/>
@@ -44,53 +59,124 @@ export class EnterpricePlanSetupComponent {
           </svg>
           `,
       command: (event: any) => {
-        this.router.navigate(['/superAdmin/enterprise-plansetup/add-enterprise']);
+        // this.router.navigate(['/superAdmin/enterprise-plansetup/add-enterprise']);
 
       }
     },
   ]
   obs: any;
+   private readonly searchSubject = new Subject<string>();
 
   constructor(
     private fb: FormBuilder,
     private sanitizer: DomSanitizer,
     private router: Router,
-  ) { }
+    private loadingService: LoadingSpinnerService,
+    private superAdminServiceService: SuperAdminServiceService,
+    private toastService: MessageService,
+    private userService: UserService,
+  ) { this.initializeSearch(); }
 
   ngOnInit(): void {
-    this.buildForm();
-    this.obs = this.searchForm.controls['searchStr'].valueChanges.pipe(debounceTime(500))
-              .subscribe((data: any) => {
-              });
+    this.fetchEnterprisePlan();
   }
 
-  buildForm(){
-    this.searchForm = this.fb.group({
-      searchStr: ['']
-    });
+  fetchEnterprisePlan (){
+    this.loadingService.showLoading()
+    this.superAdminServiceService.getEnterpriseService(this.enterprisePayload).subscribe({next:(res:any)=>{
+      this.loadingService.hideLoading()
+      this.services = res.data.planResponseDTOs;
+      this.totalRecords = res.data.totalCount;
+      
+    }})
+  }
+
+  onMenuClick(items: any, service: any): void {
+    if (items.label === 'status') {
+      this.message = service.isActive ? 'Are you sure you want to deactivate this enterprise plan?' : 'Are you sure you want to activate this enterprise plan?';
+      this.dialogVisible = true;
+      this.selectedEnterprise = service;
+    } else if (items.label === 'Edit') {
+      this.router.navigate([`/superAdmin/enterprise-plansetup/edit-enterprise/${service.subscriptionID}`]);
+    }
+  }
+
+  onSearch(event: any) {
+    this.searchSubject.next(event);
+  }
+
+  private initializeSearch(): void {
+    this.searchSubject
+      .pipe(debounceTime(500))
+      .subscribe((searchParameter: string) => {
+        this.enterprisePayload.searchParameter = searchParameter
+        this.fetchEnterprisePlan();
+      });
   }
 
   onAddPlanClick(): void {
     this.router.navigate(['/superAdmin/enterprise-plansetup/add-enterprise']);
   }
 
+  pageChange(event: any) {
+    this.enterprisePayload = {
+      searchParameter: '',
+      pageNumber: event.page + 1,
+      pageSize: event.rows
+    }
+    this.rows = event.rows;
+    this.fetchEnterprisePlan();
+  }
+  
+
   onActionClick(service: any): void {
     console.log('Action clicked', service);
   }
+
   getMenuItems(service: any) {
     return this.items.map((item) => ({
       ...item,
       // command: () => item.command(service),
     }));
   }
+
+  getStatus(status:string){
+    return status ? 'De-activate' : 'Activate';
+  }
+
   getSvg(svgContent: string): SafeHtml {
     return this.sanitizer.bypassSecurityTrustHtml(svgContent);
   }
+
   onCancel() {
     this.dialogVisible = false;
   }
+
   onConfirm() {
-    this.dialogVisible = false;
+    this.loadingService.showLoading();
+    let payload ={
+      subscriptionID: this.selectedEnterprise.subscriptionID,
+      isActive: !this.selectedEnterprise.isActive,
+      modifiedBy:this.selectedEnterprise.modifiedBy
+    }
+    this.superAdminServiceService.activateanddeactivateEnterprise(payload).subscribe({next:(res:any)=>{
+      this.loadingService.hideLoading();
+      this.fetchEnterprisePlan();
+      this.toastService.add({ 
+        severity: 'success', 
+        summary: 'Success', 
+        detail: res.message 
+      });
+      this.dialogVisible = false;
+    }, error: (err: Error) => {
+      this.loadingService.hideLoading();
+      this.toastService.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: this.userService.getErrorMassage() 
+      });
+    }
+    })
   } 
 }
 
