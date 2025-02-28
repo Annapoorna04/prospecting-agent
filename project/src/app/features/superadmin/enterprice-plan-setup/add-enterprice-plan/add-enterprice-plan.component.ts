@@ -5,6 +5,10 @@ import { ICountry } from '../../../../shared/models/master-data.model';
 import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { selectCountries } from '../../../../core/store/master-data/master-data.selectors';
+import { SuperAdminServiceService } from '../../super-admin-service.service';
+import { MessageService } from 'primeng/api';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Nullable } from 'primeng/ts-helpers';
 
 @Component({
   selector: 'hb-add-enterprice-plan',
@@ -15,63 +19,209 @@ export class AddEnterpricePlanComponent {
   countryTypes: ICountry[] | any = []
   showAddForm = false;
   addEnterpriseFormGroup!: FormGroup;
-  serviceOptions: { serviceId: number; serviceName: string }[] = [
-    { serviceId: 1, serviceName: 'Ebot - Video-Keystroke Monitoring' },
-    { serviceId: 2, serviceName: 'In-Person External Interview' },
-    { serviceId: 3, serviceName: 'Online Technical Assessment' }
-  ];
+  editPage: boolean = false;
+  serviceList :any[]=[];
+  isActive: boolean = false;
   ExternalInterviewer: boolean = false;
+  currentDate: Date = new Date();
+  selectDate: string | null = null;
+    constructor(
+      private loadingService: LoadingSpinnerService,
+      private store: Store<IAppState>,
+      private fb: FormBuilder,
+      private superAdminServiceService: SuperAdminServiceService,
+      private toastService: MessageService,
+      private router: Router,
+       private activatedRoute: ActivatedRoute,
+    ) { }
 
-  constructor(
-    private loadingService: LoadingSpinnerService,
-    private store: Store<IAppState>,
-    private fb: FormBuilder,
-  ) { }
+    ngOnInit() {
+      this.addEnterpriseFormGroup = this.fb.group({
+        servicesArray: this.fb.array([this.createServiceGroup()])
+      });
+      this.store.select(selectCountries).subscribe(countries => {
+        this.countryTypes = countries
+      })
+      this.currentDate = this.formatDate(new Date())
+      this.getServiceEnterprise();
+      // this.fetchAddEnterprisePlan();
+      this.activatedRoute.paramMap.subscribe((e: any) => {
+        if (e.params.id) {
+          // this.interviewId = e.params.id
+          this.editPage = true;
+          this.getDataForEdit(e.params.id)
+        } else {
+          this.editPage = false;
+        }
+      })
+    }
 
-  ngOnInit() {
-    this.addEnterpriseFormGroup = this.fb.group({
-      servicesArray: this.fb.array([this.createServiceGroup()])
-    });
-    this.store.select(selectCountries).subscribe(countries => {
-      this.countryTypes = countries
-    })
+  fetchAddEnterprisePlan(){
+    this.loadingService.showLoading();  
+    this.superAdminServiceService.getAddEnterpriseService(this.enterpriseFormGroup.value).subscribe({next:(res:any)=>{
+      this.loadingService.hideLoading()
+      setTimeout(() => {
+        this.toastService.add({ 
+          severity: 'success', 
+          summary: 'Success', 
+          detail: res.message 
+        });
+      })
+      this.router.navigateByUrl('superAdmin/enterprise-plansetup')
+    },error: (err) => {
+      this.loadingService.hideLoading();
+      this.toastService.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: err.error.message 
+      });
+    }
+  })
   }
 
-  get servicesArray(): FormArray {
-    return this.addEnterpriseFormGroup.get('servicesArray') as FormArray
+  editEnterprise(){
+    this.superAdminServiceService.getUpdateEnterprise(this.enterpriseFormGroup.value).subscribe({next:(res:any)=>{
+      this.router.navigateByUrl('superAdmin/enterprise-plansetup')
+      setTimeout(() => {
+        this.toastService.add({ 
+          severity: 'success', 
+          summary: 'Success', 
+          detail: res.message 
+        });
+      })
+    }, error: (err) => {
+      this.loadingService.hideLoading();
+      this.toastService.add({ 
+        severity: 'error', 
+        summary: 'Error', 
+        detail: err.error.message 
+      });
+    }
+  })
   }
+  
+  getDataForEdit(id:number){
+    this.loadingService.showLoading();
+    this.superAdminServiceService.getEnterpriseById(id).subscribe({next:(res:any)=>{
+      this.loadingService.hideLoading()
+      this.enterpriseFormGroup.patchValue({
+          name: res.data.name,
+          discount: res.data.discount,
+          startDate: res?.data?.startDate ? new Date(res.data.startDate) : '',
+          endDate: res?.data?.endDate ? new Date(res.data.endDate): '',
+          isActive: res.data.isActive,
+          countryID:res.data.countryID,
+          description:res.data.description,
+          subscriptionID:res.data.subscriptionID,
+      })
+      this.isActive= res.data.isActive;
+      if (res.data.providedServices && Array.isArray(res.data.providedServices)) {
+        const addServicesArray = this.enterpriseFormGroup.get('addServices') as FormArray;
+        addServicesArray.clear(); 
+        res.data.providedServices.forEach((service: any) => {
+          addServicesArray.push(this.createServiceFormGroup(service));
+        });
+      } 
+    },
+    error: (err) => {
+      this.loadingService.hideLoading();
+    }
+  });
 
+  }
+  getServiceEnterprise (){
+    this.superAdminServiceService.getServiceEnterprise().subscribe({next:(res:any)=>{
+      this.serviceList = res.data 
+    },
+  })
+  }
   createServiceGroup(): FormGroup {
     return this.fb.group({
-      service: [null, Validators.required],  
+      providedServiceID: [null, Validators.required],  
       discount: [0, [Validators.min(0), Validators.max(100)]], 
       point: [25, Validators.min(1)]
     });
   }
 
-  addService(): void {
-    this.servicesArray.push(this.createServiceGroup());
+  addService(data:any): void {
+    this.addServices.push(this.createServiceFormGroup());
   }
 
   removeService(index: number): void {
-    if (this.servicesArray.length > 1) {
-      this.servicesArray.removeAt(index);
+    if (this.addServices.length > 1) {
+      this.addServices.removeAt(index);
     }
   }
 
   enterpriseFormGroup = new FormGroup({
-    service: new FormControl('', Validators.required),
-    serviceStartDate: new FormControl('', Validators.required),
-    serviceEndDate: new FormControl('', Validators.required),
+    name: new FormControl('', Validators.required),
+    discount: new FormControl(0, Validators.required),
+    startDate: new FormControl('', Validators.required),
+    endDate: new FormControl('', Validators.required),
     description: new FormControl('', Validators.required),
-    country: new FormControl([], Validators.required),
-    discount: new FormControl([], Validators.required),
-    services: new FormControl([], Validators.required),
+    countryID: new FormControl(0, Validators.required),
+    isActive: new FormControl(false, Validators.required),
+    createdBy: new FormControl('', Validators.required),
+    addServices: this.fb.array([this.createServiceFormGroup()]),
+    subscriptionID: new FormControl (''),
+  }) as any;
 
-  })
+  get addServices(): FormArray {
+    return this.enterpriseFormGroup.get('addServices') as FormArray;
+  }
+
+   getFilteredServices(index: number) {
+    const selectedServices = this.addServices.value
+      .map((service: any) => service.providedServiceID)
+      .filter((id: any) => id !== null); // Remove null values
+
+    return this.serviceList.filter(service => !selectedServices.includes(service.providedServiceID));
+  }
+   createServiceFormGroup(service?:any): FormGroup {
+    return this.fb.group({
+      providedServiceID: [service?.providedServiceID || null, Validators.required], 
+    discount: [service?.discount || null, [Validators.required, Validators.min(0), Validators.max(100)]],
+    deductionPoints: [service?.deductionPoints || null, [Validators.required, Validators.min(1)]]
+    });
+  }
   
   onBack() {
     window.history.back();
+  }
+
+  formatDate(date: Date): Date {
+    return new Date(new Date(date).getTime() -
+      new Date(date).getTimezoneOffset() * 60000
+    )
+  }
+  
+  maxDateValidation(){
+    if(this.enterpriseFormGroup.value?.maxJoiningDate){
+      return this.enterpriseFormGroup.value?.maxJoiningDate
+    } else return this.currentDate
+  }
+
+  onDateChange(){
+    setTimeout(() => {
+      this.selectDate = null;
+      this.selectDate = '';
+    })
+  }
+
+  submit(){
+    this.loadingService.showLoading();
+    if(this.editPage){
+      this.editEnterprise();
+    } else {
+      this.fetchAddEnterprisePlan();
+    }
+  }
+
+  onStatusChange(event:boolean){
+    this.enterpriseFormGroup.patchValue({
+      isActive :event
+    })
+    console.log(event)
   }
 
 

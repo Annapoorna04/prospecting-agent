@@ -113,6 +113,10 @@ export class SuperAdminServiceService {
     const url = `${environment.aggBaseUrl}/SuperAdmin/activateanddeactivateservice`;
     return this.httpClient.patch<any>(url, payload);
   }
+  activateanddeactivateEnterprise(payload:any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/activatedeactivateenterpriseplan`;
+    return this.httpClient.patch<any>(url, payload);
+  }
 
   getservicecategory() {
     const url = `${environment.aggBaseUrl}/SuperAdmin/getservicecategory`;
@@ -134,6 +138,27 @@ export class SuperAdminServiceService {
     return this.httpClient.put<any>(url, payload);
   }
 
+  getEnterpriseService(payload:any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getenterpriseplan`;
+    return this.httpClient.post<any> (url,payload)
+  }
+  getAddEnterpriseService(payload:any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/addenterpriseplan`;
+    return this.httpClient.post<any> (url,payload)
+  }
+  getEnterpriseById(id:number){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getenterprisebyid?suscriptionID=${id}`;
+    return this.httpClient.get<any>(url);
+  }
+
+  getServiceEnterprise(){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/getprovidedservicesforenterprise`;
+    return this.httpClient.get<any>(url);
+  }
+  getUpdateEnterprise(payload:any){
+    const url = `${environment.aggBaseUrl}/SuperAdmin/updateenterpriseplansa`;
+    return this.httpClient.put<any>(url,payload);
+  }
   getplanconfiguration(payload: any){
     const url = `${environment.aggBaseUrl}/SuperAdmin/getplanconfiguration`;
     return this.httpClient.post<any>(url, payload);
