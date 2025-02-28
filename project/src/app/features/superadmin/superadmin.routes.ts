@@ -36,7 +36,7 @@ export const routes: Routes = [
       { path: 'company/transaction-history', component: TransactionHistoryComponent },
       { path: 'plan-configuration', component: PlanConfigurationComponent },
       { path: 'plan-configuration/add-plan-configuration', component: AddPlanConfigComponent },
-      { path: 'plan-configuration/edit-plan-configuration', component: AddPlanConfigComponent },
+      { path: 'plan-configuration/edit-plan-configuration/:id', component: AddPlanConfigComponent },
       { path: 'support-management', component: SupportManagementComponent },
       { path: 'point-setup', component: PointSetupComponent },
       { path: 'inquiry', component: InquiryComponent },
@@ -47,7 +47,8 @@ export const routes: Routes = [
       { path: 'job-seeker-profile-tab/:id', component: JobSeekerTabComponent },
       { path: 'freelancer-profile/:id', component: InterviewerProfileComponent },
       { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
-      { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent }
+      { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
+      { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent }
     ],
   },
 ];

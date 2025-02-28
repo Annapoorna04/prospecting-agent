@@ -1,8 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
+import { UserService } from '../../../shared/services/user.service';
+import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { SuperAdminServiceService } from '../super-admin-service.service';
+import { isPlatformBrowser } from '@angular/common';
+import { debounceTime, Subject } from 'rxjs';
 
 @Component({
   selector: 'hb-plan-configuration',
@@ -10,150 +15,12 @@ import { MessageService } from 'primeng/api';
   styleUrl: './plan-configuration.component.scss'
 })
 export class PlanConfigurationComponent {
-  searchForm! : FormGroup;
-  block:any;
-  config =  [
+  searchForm!: FormGroup;
+  block: any;
+  configData: any[] = []
+  items = [
     {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor sit tempor ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-20-2024',
-      discount: 12,
-      planEndDate: '6-20-2024',
-      status: 'Active'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Active'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-    {
-      planName: 'Pay as you go',
-      description: 'Lorem ipsum dolor ascv por ......',
-      interviewServices: 'Ebot Interview',
-      planStartDate: '6-25-2024',
-      discount: 13,
-      planEndDate: '6-25-2024',
-      status: 'Inactive'
-    },
-
-    
-  ];
-  items =[
-    {
-      label: 'De-activate',
+      label: 'status',
       svg: `<svg xmlns="http://www.w3.org/2000/svg" width="25" height="26" viewBox="0 0 25 26" fill="none">
           <g clip-path="url(#clip0_14329_39439)">
           <path d="M5.83341 4.66666C6.27544 4.66666 6.69937 4.84225 7.01193 5.15481C7.32449 5.46737 7.50008 5.8913 7.50008 6.33332C7.50008 6.77535 7.32449 7.19927 7.01193 7.51183C6.69937 7.82439 6.27544 7.99999 5.83341 7.99999C5.39139 7.99999 4.96746 7.82439 4.6549 7.51183C4.34234 7.19927 4.16675 6.77535 4.16675 6.33332C4.16675 5.8913 4.34234 5.46737 4.6549 5.15481C4.96746 4.84225 5.39139 4.66666 5.83341 4.66666Z" stroke="#1BA80F" stroke-width="1.66667"/>
@@ -166,57 +33,154 @@ export class PlanConfigurationComponent {
           </clipPath>
           </defs>
           </svg>`,
-      command: (event: any) => {
-        this.dialogVisible = true;
-      }
-
     },
     {
       label: 'Edit',
-       svg:`<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+      svg: `<svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M12 4.00019L15 7.00019M10 18.0002H18M2 14.0002L1 18.0002L5 17.0002L16.586 5.41419C16.9609 5.03913 17.1716 4.53051 17.1716 4.00019C17.1716 3.46986 16.9609 2.96124 16.586 2.58619L16.414 2.41419C16.0389 2.03924 15.5303 1.82861 15 1.82861C14.4697 1.82861 13.9611 2.03924 13.586 2.41419L2 14.0002Z" stroke="#0465CB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         `,
-      command: (event: any) => {
-        this.router.navigate(['/superAdmin/plan-configuration/edit-plan-configuration']);
-      }
     },
   ]
-  dialogVisible : boolean = false;
+  dialogVisible: boolean = false;
+  filterPayload: any;
+  loginData: any;
+  message: string = '';
+  selectedData: any;
+  totalRecords: number = 0;
+  rows: number = 10;
+  searchStr: any;
+  private readonly searchSubject = new Subject<string>();
+
   constructor(
-      private toastService: MessageService,
-      private router: Router,
-      private sanitizer: DomSanitizer
-  ){
-
+    private router: Router,
+    private sanitizer: DomSanitizer,
+    private userService: UserService,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private superAdminService: SuperAdminServiceService,
+  ) {
+    this.initializeSearch();
   }
 
-  onCancel(){
+  ngOnInit() {
+    this.loginData = this.userService.getLoginData();
+    this.resetPayload();
+    this.getPlanDetails();
+  }
+
+  onCancel() {
     this.dialogVisible = false;
   }
 
-  onConfirm(){
-    this.dialogVisible = false;
-
-  }
-   getSvg(svgContent: string): SafeHtml {
-      return this.sanitizer.bypassSecurityTrustHtml(svgContent);
+  onConfirm() {
+    this.loadingService.showLoading();
+    let payload = {
+      subscriptionID: this.selectedData.subscriptionID,
+      isActive: !this.selectedData.isActive,
+      modifiedBy: this.loginData?.email
     }
-    openMenu(menu: any, event: MouseEvent, rowIndex: number): void {
-      console.log('Menu opened for row:', rowIndex);
-      menu.toggle(event);
+    this.superAdminService.activatedeactivateplanconfiguration(payload).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        this.getPlanDetails();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: res.message
+        });
+        this.dialogVisible = false;
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
   }
 
-  getMenuItems(transaction: any) {
+  getSvg(svgContent: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(svgContent);
+  }
+
+  getMenuItems() {
     return this.items.map((item) => ({
       ...item,
-      // command: () => item.command(transaction),
     }));
   }
 
-  onAddPlanClick(){
+  onAddPlanClick() {
     this.router.navigate(['/superAdmin/plan-configuration/add-plan-configuration']);
   }
-  
+
+  resetPayload() {
+    this.filterPayload = {
+      searchParameter: '',
+      pageNumber: 1,
+      pageSize: 10
+    }
+  }
+
+  getPlanDetails() {
+    this.loadingService.showLoading();
+    this.superAdminService.getplanconfiguration(this.filterPayload).subscribe({
+      next: (res) => {
+        this.loadingService.hideLoading();
+        this.configData = res.data.planResponseDTOs;
+        this.totalRecords = res.data.totalCount;
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        if (isPlatformBrowser(this.platformId)) {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        }
+      }
+    })
+  }
+
+  getStatus(status: string) {
+    return status ? 'De-activate' : 'Activate';
+  }
+
+  onMenuClick(item: any, data: any) {
+    console.log({ item: item, transaction: data })
+    if (item.label == 'status') {
+      this.message = data.isActive ? 'Are you sure you want to deactivate this service?' : 'Are you sure you want to activate this service?';
+      this.dialogVisible = true;
+      this.selectedData = data;
+    } else if (item.label == 'Edit') {
+      this.router.navigate([`/superAdmin/plan-configuration/edit-plan-configuration/${data.subscriptionID}`]);
+    }
+  }
+
+  pageChange(event: any) {
+    console.log(event)
+    this.filterPayload = {
+      searchParameter: '',
+      pageNumber: event.page + 1,
+      pageSize: event.rows
+    }
+    this.rows = event.rows;
+    this.getPlanDetails();
+  }
+
+  onSearch(event: any) {
+    this.searchSubject.next(event);
+  }
+
+  private initializeSearch(): void {
+    this.searchSubject
+      .pipe(debounceTime(500))
+      .subscribe((searchParameter: string) => {
+        this.filterPayload.searchParameter = searchParameter
+        this.getPlanDetails();
+      });
+  }
 
 }

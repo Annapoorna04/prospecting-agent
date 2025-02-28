@@ -68,6 +68,7 @@ export class PointSetupComponent {
   rows: number = 10;
   totalRecords: number = 0;
   mode: string = 'Add';
+  first: number = 0;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -274,7 +275,7 @@ export class PointSetupComponent {
       points: 0,
       createdBy: ''
     }
-    this.selectedCurrency = {}
+    this.selectedCurrency = null
   }
 
   getcurrencypercountry() {
@@ -303,7 +304,7 @@ export class PointSetupComponent {
   }
 
   pageChange(event: any) {
-    console.log(event)
+    this.first = event.page * event.rows;
     this.filterPayload = {
       searchParameter: '',
       pageNumber: event.page + 1,
@@ -313,4 +314,15 @@ export class PointSetupComponent {
     this.getPointsData();
   }
 
+  isValid(): boolean {
+    if (!this.selectedCurrency) {
+      return true;
+    } else if (this.addCurrencyPayload.amount < 1) {
+      return true;
+    } else if (this.addCurrencyPayload.points < 1) {
+      return true
+    } else {
+      return false;
+    }
+  }
 }

@@ -591,7 +591,7 @@
 
                 <td style="padding: 10px">
                   <input type="number" formControlName="yearsOfExperience" pInputText appNumberRange
-                    [range]="'extended'" [min]="0" [max]="1000" (keypress)="
+                    [range]="'yearexperience'" [min]="0" [max]="1000" (keypress)="
                       setValue(
                         $event,
                         keySkillsFormGroup
@@ -607,7 +607,7 @@
                 </td>
                 <td style="padding: 10px">
                   <input type="number" formControlName="monthsOfExperience" pInputText appNumberRange
-                    [range]="'extended'" [min]="0" [max]="11" (keypress)="
+                    [range]="'monthexperience'" [min]="0" [max]="11" (keypress)="
                       setValue(
                         $event,
                         keySkillsFormGroup

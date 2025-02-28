@@ -76,8 +76,8 @@
     position: absolute;
     transform: translate(-50%, -50%);
     top: 50%;
-    left: 41%;
-    font-size: 10px;
+    left: 34%;
+    font-size: 12px;
     font-family: Verdana, sans-serif;
   }
   
@@ -93,9 +93,10 @@
     position: absolute;
     transform: translate(-50%, -50%);
     top: 50%;
-    left: 60%;
-    font-size: 7px;
+    left: 65%;
+    font-size: 12px;
     font-family: Verdana, sans-serif;
+    white-space: nowrap;
   }
   .button-cancel {
     color: #1BA80F;

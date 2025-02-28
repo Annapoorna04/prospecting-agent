@@ -5,7 +5,7 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
 })
 export class NumberRangeDirective {
 
-  @Input() range: 'normal' | 'extended' | 'percentage' | 'sacle10' | 'scale4' | 'salary' = 'normal';
+  @Input() range: 'normal' | 'extended' | 'yearexperience' | 'monthexperience' | 'percentage' | 'sacle10' | 'scale4' | 'salary' = 'normal';
  
   constructor(private el: ElementRef) { }
 
@@ -54,6 +54,16 @@ export class NumberRangeDirective {
 
     if(this.range === 'normal'){
       min = 1
+    }
+
+    if (this.range === 'monthexperience') {
+      min = 0;
+      max = 11;
+    }
+
+    if (this.range === 'yearexperience') {
+      min = 0;
+      max = 100;
     }
 
     if (isNaN(parsedVal) || parsedVal < min || parsedVal > max) {
