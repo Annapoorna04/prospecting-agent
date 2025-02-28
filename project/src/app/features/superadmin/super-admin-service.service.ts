@@ -7,6 +7,7 @@ import {paymentHistoryPayload }from './super-admin-company/transaction-history/t
 import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
 import { enquiryPayload, sendEnquiry } from './inquiry/inquiry.component';
+import { dashboardPayload } from './dashboard/dashboard.component';
 
 @Injectable({
   providedIn: 'root'
@@ -221,6 +222,11 @@ export class SuperAdminServiceService {
   getpointsbyid(id: number){
     const url = `${environment.aggBaseUrl}/SuperAdmin/getpointsbyid?currencyPointID=${id}`;
     return this.httpClient.get<any>(url);
+  }
+
+  getDashBoardData(payload:dashboardPayload){
+    const url =` ${environment.aggBaseUrl}/SuperAdmin/getsuperadmindashboard`
+    return this.httpClient.post<dashboardPayload>(url,payload)
   }
 
 }
