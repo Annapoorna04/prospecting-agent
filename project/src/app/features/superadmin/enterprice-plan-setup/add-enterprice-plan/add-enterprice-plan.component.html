@@ -32,7 +32,7 @@
             <div class="col-lg-4 col-md-6 mt-2">
               <hb-calendar-input [label]="'Plan Start Date'" [control]="enterpriseFormGroup.controls.startDate"
                 [required]="true" [placeholder]="'Select Start Date'" requiredErrorMessage="This field cannot be left blank."
-                 [readonlyInput]="false">
+                 [readonlyInput]="false" [minDate]="currentDate">
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="enterpriseFormGroup.controls.startDate?.errors?.['required']">
                     This field cannot be left blank.
@@ -57,7 +57,8 @@
             <!-- Discount -->
             <div class="col-lg-4 col-md-6 mt-2">
                 <hb-textinput [label]="'Discount (%)'" [required]="true" [control]="enterpriseFormGroup.controls.discount"
-                  [placeholder]="'12'" requiredErrorMessage="This field cannot be left blank.">
+                [onlyNumbers]="true"
+                  [placeholder]="'Enter Discount'" requiredErrorMessage="This field cannot be left blank.">
                   <ng-container errorMessages>
                     <small class="block text-danger" *ngIf="enterpriseFormGroup.controls.discount?.errors?.['required']">
                       This field cannot be left blank.
@@ -83,10 +84,14 @@
             <!-- Description -->
             <div class="col-lg-12 mt-2">
               <hb-textarea [label]="'Description'" [required]="true" [control]="enterpriseFormGroup.controls.description" 
-                [placeholder]="'Enter description'" rows="3" requiredErrorMessage="This field cannot be left blank.">
+              (input)="limitDescriptionLength()"
+                [placeholder]="'Enter description'" rows="3" requiredErrorMessage="This field cannot be left blank." maxlength="20">
                 <ng-container errorMessages>
                   <small class="block text-danger" *ngIf="enterpriseFormGroup.controls.description?.errors?.['required']">
                     This field cannot be left blank.
+                  </small>
+                  <small class="block text-danger" *ngIf="enterpriseFormGroup.get('description')?.errors?.['maxlength']">
+                    Description should not exceed 350 characters.
                   </small>
                 </ng-container>
               </hb-textarea>
@@ -114,13 +119,13 @@
           <!-- Discount Input -->
           <div class="col-lg-2">
             <label class="form-label">Discount (%) <span class="mandatory">*</span></label>
-            <input type="number" formControlName="discount" class="form-control">
+            <input type="text" formControlName="discount" hbFilterNumber  [onlyDiscount]="true" class="form-control">
           </div>
 
           <!-- Points Input -->
           <div class="col-lg-2">
             <label class="form-label">Point <span class="mandatory">*</span></label>
-            <input type="number" formControlName="deductionPoints" class="form-control">
+            <input type="number" formControlName="deductionPoints" hbFilterNumber [onlyNumbers]="true"  numberOnly  class="form-control">
           </div>
 
           <!-- Add/Remove Button -->

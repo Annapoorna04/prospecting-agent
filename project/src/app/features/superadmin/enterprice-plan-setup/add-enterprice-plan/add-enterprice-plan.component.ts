@@ -156,9 +156,9 @@ export class AddEnterpricePlanComponent {
   enterpriseFormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     discount: new FormControl(0, Validators.required),
-    startDate: new FormControl('', Validators.required),
+    startDate: new FormControl('', [Validators.required,Validators.pattern(/[^0-9%]/g)]),
     endDate: new FormControl('', Validators.required),
-    description: new FormControl('', Validators.required),
+    description: new FormControl('', [Validators.required, Validators.minLength(3),Validators.maxLength(350)]),
     countryID: new FormControl(0, Validators.required),
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
@@ -223,6 +223,20 @@ export class AddEnterpricePlanComponent {
     })
     console.log(event)
   }
+
+  limitDescriptionLength(){
+    const control  = this.enterpriseFormGroup.get('description');
+    if(control && control.value.length > 350){
+      control.setValue(control.value.substring(0,350))
+    }
+  }
+
+  // restrictDiscountInput() {
+  //   const control = this.enterpriseFormGroup.get('discount');
+  //   if (control) {
+  //     control.setValue(control.value.replace(/[^0-9%]/g, '')); // Allow only numbers and %
+  //   }
+  // }  
 
 
 

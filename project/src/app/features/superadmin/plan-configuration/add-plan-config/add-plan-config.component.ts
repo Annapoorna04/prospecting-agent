@@ -18,7 +18,7 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class AddPlanConfigComponent {
 
-  planFormGroup = new FormGroup({
+   planFormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     discount: new FormControl('', Validators.required),
     startDate: new FormControl('', Validators.required),
@@ -107,6 +107,13 @@ export class AddPlanConfigComponent {
         }
       }
     })
+  }
+
+  limitDescriptionLength() {
+    const control = this.planFormGroup.get('description');
+    if (control && control.value.length > 350) {
+      control.setValue(control.value.substring(0, 350)); 
+    }
   }
 
   getSubscribtionCategory() {
