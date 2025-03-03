@@ -44,7 +44,7 @@ export class SuperAdminJobseekersComponent {
     { value: 30 },
     { value: 40 }
   ]
-  sortByList = [{ name: 'Name', value: 'name' }, { name: 'Experience', value: 'experience' }];
+  sortByList = [{ name: 'Total experience asc', value: 'Experience_Asc' }, { name: 'Total experience desc', value: 'Experience_Dsc' }];
   selectAllChecked = false;
   numberModal = false
   showExtraLocation: boolean = false;
