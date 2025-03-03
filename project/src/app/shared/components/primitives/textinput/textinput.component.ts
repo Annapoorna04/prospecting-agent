@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { an } from '@fullcalendar/core/internal-common';
 
