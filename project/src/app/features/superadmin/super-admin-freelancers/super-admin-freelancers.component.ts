@@ -10,6 +10,8 @@ import { SuperAdminServiceService } from '../super-admin-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../company/services/payment.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import moment from "moment";
 
 interface IFreelancerCardData {
   paidAmount: number
@@ -171,7 +173,8 @@ export class SuperAdminFreelancersComponent {
     private router: Router,
     private paymentService: PaymentService,
     private commonService: CommonService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private availabilityService: AvailabilityService
   ){
     this.user = {
       isVerified : true
@@ -279,6 +282,14 @@ export class SuperAdminFreelancersComponent {
     this.service.getAllInterviewers(filterForm).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.freelancerList = res.data.freelancers.map((freelancer: any) => {
+          let formData = { ...freelancer };
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
+  
+          formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
+          formData.localTime = utcTime.time;
+          return formData;
+        });
         this.freelancerList = res.data.freelancers;
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
