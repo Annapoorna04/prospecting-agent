@@ -58,7 +58,7 @@ export class AddEnterpricePlanComponent {
 
   fetchAddEnterprisePlan(){
     this.loadingService.showLoading();  
-    this.superAdminServiceService.getAddEnterpriseService(this.enterpriseFormGroup.value).subscribe({next:(res:any)=>{
+    this.superAdminServiceService.getAddEnterpriseService({...this.enterpriseFormGroup.value,type:'ENTERPRISE'}).subscribe({next:(res:any)=>{
       this.loadingService.hideLoading()
       setTimeout(() => {
         this.toastService.add({ 
@@ -113,6 +113,9 @@ export class AddEnterpricePlanComponent {
           countryID:res.data.countryID,
           description:res.data.description,
           subscriptionID:res.data.subscriptionID,
+          pointAllocated:res.data.pointAllocated,
+          amount:res.data.amount
+
       })
       this.isActive= res.data.isActive;
       if (res.data.providedServices && Array.isArray(res.data.providedServices)) {
@@ -164,6 +167,8 @@ export class AddEnterpricePlanComponent {
     createdBy: new FormControl('', Validators.required),
     addServices: this.fb.array([this.createServiceFormGroup()]),
     subscriptionID: new FormControl (''),
+    amount : new FormControl ('',Validators.required),
+    pointAllocated: new FormControl ('',Validators.required),
   }) as any;
 
   get addServices(): FormArray {

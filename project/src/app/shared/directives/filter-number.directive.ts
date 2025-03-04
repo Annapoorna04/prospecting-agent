@@ -19,7 +19,6 @@ export class FilterNumberDirective {
         // Sanitize to allow only numbers and decimal point
         let sanitizedValue = inputValue.toString().replace(/[^0-9.]/g, '');
         
-        // Handle multiple decimal points (keep only the first one)
         const parts = sanitizedValue.split('.');
         if (parts.length > 2) {
           sanitizedValue = parts[0] + '.' + parts.slice(1).join('');
