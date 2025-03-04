@@ -32,7 +32,7 @@
   
           <!-- Discount -->
           <div class="col-lg-3 col-md-6 mt-2">
-            <hb-textinput [label]="'Discount (%)'" [required]="true" [control]="planFormGroup.controls.discount" appNumbersOnly hbMaxNumber=""
+            <hb-textinput [label]="'Discount (%)'" [required]="true" [control]="planFormGroup.controls.discount" hbMaxNumber="100.00"
               [placeholder]="'Enter Discount'" requiredErrorMessage="This field cannot be left blank.">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.discount?.errors?.['required']">
