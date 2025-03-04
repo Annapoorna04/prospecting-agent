@@ -87,6 +87,56 @@
             </ng-container>
           </hb-dropdown>
           </div>
+
+          <div class="col-lg-3 col-md-6 mt-2">
+            <hb-textinput [label]="'Top up discount'" [required]="true" [control]="planFormGroup.controls.topupDiscount" [onlyNumbers]="true"
+              [placeholder]="'Enter top up discount'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.topupDiscount?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+          </div>
+
+          <div class="col-lg-3 col-md-6 mt-2">
+            <hb-textinput [label]="'Amount'" [required]="true" [control]="planFormGroup.controls.amount" [onlyNumbers]="true"
+              [placeholder]="'Enter top up discount'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.amount?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+          </div>
+
+          <div class="col-lg-3 col-md-6 mt-2">
+            <hb-textinput [label]="'Point Allocated'" [required]="true" [control]="planFormGroup.controls.pointAllocated"
+            
+              [placeholder]="'Enter point allocated'" requiredErrorMessage="This field cannot be left blank.">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.pointAllocated?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+        </div>
+
+        
+        <div class="col-lg-3 col-md-6 mt-2">
+          <hb-dropdown [label]="'Type'" [required]="true" [control]="planFormGroup.controls.type"
+            optionValue="countryID" optionLabel="countryName" optionValue="value" optionLabel="label" [options]="planTypes" [placeholder]="'Select Country'"
+            [filter]="true" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
+              <small class="block text-danger"
+                *ngIf="planFormGroup.controls.type?.errors?.['required']">This field cannot be left
+                blank.</small>
+            </ng-container>
+          </hb-dropdown>
+        </div>
+
+        
+
+       
   
           <!-- Description -->
           <div class="col-lg-12 mt-2">

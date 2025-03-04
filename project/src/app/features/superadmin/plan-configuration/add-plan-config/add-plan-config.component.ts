@@ -30,9 +30,20 @@ export class AddPlanConfigComponent {
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
     subscriptionID: new FormControl(''),
+    topupDiscount :new FormControl ('',Validators.required),
+    amount: new FormControl ('',Validators.required),
+    pointAllocated: new FormControl('', Validators.required),
+    type: new FormControl('',Validators.required),
   }) as any;
 
-  countryTypes: ICountry[] | any = []
+  countryTypes: ICountry[] | any = [];
+  type = {
+
+  }
+  planTypes = [
+    { label: 'Monthly', value: 'MONTHLY' },
+    { label: 'Yearly', value: 'YEARLY' }
+  ];
   subCatList: any[] = [];
   providedServiceList: any[] = [];
   loginData: any;
@@ -93,7 +104,10 @@ export class AddPlanConfigComponent {
           subscriptionCategoryID: res.data.subscriptionCategoryID,
           isActive: res.data.isActive,
           createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
-          subscriptionID: res.data.subscriptionID
+          subscriptionID: res.data.subscriptionID,
+          topupDiscount:res.data.topupDiscount,
+          amount: res.data.amount,
+          pointAllocated:res.data.pointAllocated,
         })
         this.isPlanActive = res.data.isActive;
       }, error: (err) => {
@@ -176,7 +190,7 @@ export class AddPlanConfigComponent {
   }
 
   addNewPlan() {
-    this.superAdminService.addplanconfiguration(this.planFormGroup.value).subscribe({
+    this.superAdminService.addplanconfiguration({...this.planFormGroup.value,type:this.planFormGroup.value.type }).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
         setTimeout(() => {
