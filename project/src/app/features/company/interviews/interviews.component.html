@@ -1,5 +1,8 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
-   <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
+   <!-- <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar> -->
+   @if(this.userType != 'SUPER_ADMIN'){
+      <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
+  }
    <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
       <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
       <div [ngClass]="fromInnerTab ? '' : 'container-fluid'" style="height: 100%;">

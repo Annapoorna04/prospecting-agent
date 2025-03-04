@@ -496,16 +496,28 @@
 </div>
 <p-dialog header="Confirmation" [(visible)]="dialogVisible" [closable]="true" [modal]="true"
     [style]="{ width: '737px' }">
-    <div class="mt-2 d-flex justify-content-center">
-        <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
-            style="width: 186px; height: 186px; margin-bottom: 20px;">
-    </div>
-    <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
-        {{dialogMessage}}
-    </span>
+    @if(this.deactivationConfirmed && this.selectedId.isActive){
+        <div class="mt-3">
+          <span style="font-weight: 500;">Please give reason for deactivation.</span>
+        </div>
+        <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"></textarea>
+      } @else {
+            <div class="mt-2 d-flex justify-content-center">
+                <img src="assets/icons/questionmark.svg" alt="Confirmation Icon"
+                    style="width: 186px; height: 186px; margin-bottom: 20px;">
+            </div>
+            <span class="dialog-text" style="font-size: 16px; color: #333; margin-bottom: 30px;">
+                {{dialogMessage}}
+            </span>
+        }
     <p-footer class="dialog-footer">
         <button class="button-cancel p-button-outlined p-button-danger" type="button" pButton label="Cancel" (click)="onCancel()"></button>
-        <button class="button-save" type="button" pButton label="Yes"  (click)="onConfirm()"></button>
+        @if(this.deactivationConfirmed && this.selectedId.isActive){
+            <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactive" (click)="onConfirm()"></button>
+          } @else {
+            <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="deactivePopup()"></button>
+          }
+        <!-- <button class="button-save" type="button" pButton label="Yes"  (click)="onConfirm()"></button> -->
     </p-footer>
 </p-dialog>
 <hb-spinner></hb-spinner>

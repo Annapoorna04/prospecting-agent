@@ -20,6 +20,7 @@ export interface activateDeactivatePayload {
   status: string,
   userID: number,
   usersType: string,
+  deactivationReason?: string | null
 }
 @Component({
   selector: 'hb-super-admin-jobseekers',
@@ -44,7 +45,7 @@ export class SuperAdminJobseekersComponent {
     { value: 30 },
     { value: 40 }
   ]
-  sortByList = [{ name: 'Name', value: 'name' }, { name: 'Experience', value: 'experience' }];
+  sortByList = [{ name: 'Total experience asc', value: 'Experience_Asc' }, { name: 'Total experience desc', value: 'Experience_Dsc' }];
   selectAllChecked = false;
   numberModal = false
   showExtraLocation: boolean = false;
@@ -82,6 +83,8 @@ export class SuperAdminJobseekersComponent {
     dummy: `/assets/app-images/dummy-user.png`
   };
   jobPostInterviewFormGroup: any;
+  deactivationReason: string | null = null
+  deactivationConfirmed: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -594,6 +597,14 @@ export class SuperAdminJobseekersComponent {
     this.selectedId = appliedListData;
   }
 
+  deactivePopup(){
+    if(this.selectedId.isActive){
+      this.deactivationConfirmed = true;
+    } else {
+      this.onConfirm();
+    }
+  }
+
   redirectTo(data: any) {
     this.router.navigateByUrl(`superAdmin/job-seeker-profile/${data.userID}`)
   }
@@ -622,12 +633,14 @@ export class SuperAdminJobseekersComponent {
       this.selectedId.isActive = !this.selectedId.isActive;
       this.fetchBlockCandidate(this.selectedId, event);
     }
+    this.deactivationConfirmed = false;
     this.dialogVisible = false;
     this.selectedId = null;
   }
   
   onCancel() {
     this.dialogVisible = false;
+    this.deactivationConfirmed = false;
   }
 
 
@@ -638,6 +651,7 @@ export class SuperAdminJobseekersComponent {
       status: appliedListData.isActive ? 'Activate' : 'Deactivate',
       userID: appliedListData.userID,
       usersType: "CANDIDATE",
+      deactivationReason: this.deactivationReason
     };
 
     this.loadingService.showLoading()

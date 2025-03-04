@@ -9,7 +9,7 @@
           d="M11.4498 23.9509C11.5706 24.07 11.7141 24.1638 11.8716 24.2268C12.0292 24.2898 12.1978 24.3207 12.3675 24.3177C12.5371 24.3147 12.7045 24.2778 12.8597 24.2093C13.015 24.1407 13.155 24.0419 13.2715 23.9186C13.3881 23.7952 13.4788 23.6499 13.5385 23.491C13.5981 23.3321 13.6254 23.1629 13.6189 22.9934C13.6123 22.8238 13.5719 22.6573 13.5001 22.5035C13.4283 22.3497 13.3266 22.2118 13.2008 22.0979L4.29448 13.6744L25.9253 13.6744C26.2634 13.6744 26.5877 13.5401 26.8268 13.301C27.066 13.0619 27.2003 12.7376 27.2003 12.3994C27.2003 12.0613 27.066 11.737 26.8268 11.4978C26.5877 11.2587 26.2634 11.1244 25.9253 11.1244L4.29108 11.1244L13.2008 2.69751C13.3266 2.58358 13.4283 2.4457 13.5001 2.29193C13.5719 2.13817 13.6123 1.97162 13.6189 1.80205C13.6254 1.63248 13.5981 1.4633 13.5385 1.30443C13.4788 1.14556 13.3881 1.0002 13.2715 0.876856C13.155 0.753513 13.015 0.654678 12.8597 0.586145C12.7045 0.517614 12.5371 0.480762 12.3675 0.477749C12.1978 0.474737 12.0292 0.505625 11.8716 0.568604C11.7141 0.631582 11.5706 0.725386 11.4498 0.844511L0.53918 11.1635C0.26827 11.4196 0.089072 11.7577 0.0291797 12.1257C-0.0108423 12.3096 -0.00968103 12.5 0.0325799 12.6833C0.0943505 13.046 0.272115 13.3789 0.53918 13.6319L11.4498 23.9509Z"
           fill="black" />
       </svg>
-      Add Plan Configuration
+      {{editPage ? 'Edit' : 'Add'}} Plan Configuration
 
     </span>
   </div>
@@ -21,7 +21,7 @@
           <!-- Plan Name -->
           <div class="col-lg-3 col-md-6 mt-2">
             <hb-textinput [label]="'Plan Name'" [required]="true" [control]="planFormGroup.controls.name"
-              [placeholder]="'Enter Plan Name'" requiredErrorMessage="This field cannot be left blank.">
+              [placeholder]="'Enter Plan Name'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.name?.errors?.['required']">
                   This field cannot be left blank.
@@ -32,7 +32,7 @@
   
           <!-- Discount -->
           <div class="col-lg-3 col-md-6 mt-2">
-            <hb-textinput [label]="'Discount (%)'" [required]="true" [control]="planFormGroup.controls.discount"
+            <hb-textinput [label]="'Discount (%)'" [required]="true" [control]="planFormGroup.controls.discount" hbMaxNumber="100.00"
               [placeholder]="'Enter Discount'" requiredErrorMessage="This field cannot be left blank.">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.discount?.errors?.['required']">
@@ -45,7 +45,7 @@
           <!-- Start Date -->
           <div class="col-lg-3 col-md-6 mt-2">
             <hb-calendar-input [label]="'Plan Start Date'" [control]="planFormGroup.controls.startDate" [required]="true"
-              [placeholder]="'Select Start Date'" requiredErrorMessage="This field cannot be left blank." [readonlyInput]="true" [minDate]="currentDate">
+              [placeholder]="'Select Start Date'" requiredErrorMessage="This field cannot be left blank." [readonlyInput]="true" [minDate]="minDateValue">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.startDate?.errors?.['required']">
                   This field cannot be left blank.
@@ -91,6 +91,7 @@
           <!-- Description -->
           <div class="col-lg-12 mt-2">
             <hb-textarea [label]="'Description'" [required]="true" [control]="planFormGroup.controls.description"
+            (input)="limitDescriptionLength()"
               [placeholder]="'Enter description'" rows="3" requiredErrorMessage="This field cannot be left blank.">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.description?.errors?.['required']">
@@ -110,8 +111,8 @@
         <div class="row">
           <div class="col-lg-12 mt-2">
             <label for="services" class="form-label">Services <span class="mandatory">*</span></label>
-            <p-multiSelect [options]="providedServiceList" formControlName="providedServiceIDs"
-              [placeholder]="'Select Services'" [optionLabel]="'providedServiceName'" [optionValue]="'providedServiceID'" display="chip"
+            <p-multiSelect [options]="providedServiceList" formControlName="providedServiceIDs" [maxSelectedLabels]="8"
+              [placeholder]="'Select Services'" [optionLabel]="'providedServiceName'" [optionValue]="'providedServiceID'"
               [showHeader]="false" [showClear]="true">
             </p-multiSelect>
             <ng-container *ngIf="planFormGroup.controls.providedServiceIDs.touched">

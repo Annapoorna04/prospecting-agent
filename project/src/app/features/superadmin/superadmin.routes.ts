@@ -20,6 +20,7 @@ import { InterviewerProfileComponent } from '../company/interviewer-profile/inte
 import { JobSeekerTabComponent } from '../company/job-seeker-tab/job-seeker-tab.component';
 import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice-plan-setup.component';
 import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
+import { InterviewsComponent } from '../company/interviews/interviews.component';
 
 
 export const routes: Routes = [
@@ -48,7 +49,8 @@ export const routes: Routes = [
       { path: 'freelancer-profile/:id', component: InterviewerProfileComponent },
       { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
       { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
-      { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent }
+      { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent },
+      {path:'interviews', component:InterviewsComponent}
     ],
   },
 ];
