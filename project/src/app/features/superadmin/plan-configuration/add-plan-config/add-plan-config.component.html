@@ -113,7 +113,7 @@
             <label for="services" class="form-label">Services <span class="mandatory">*</span></label>
             <p-multiSelect [options]="providedServiceList" formControlName="providedServiceIDs" [maxSelectedLabels]="8"
               [placeholder]="'Select Services'" [optionLabel]="'providedServiceName'" [optionValue]="'providedServiceID'"
-              [showHeader]="false" [showClear]="true">
+              [showHeader]="true" [showClear]="true" display="chip">
             </p-multiSelect>
             <ng-container *ngIf="planFormGroup.controls.providedServiceIDs.touched">
               <small class="block text-danger" *ngIf="planFormGroup.controls.providedServiceIDs?.errors?.['required']">
