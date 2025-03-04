@@ -384,17 +384,28 @@
 <p-dialog [(visible)]="deactiveConfirmation" [breakpoints]="{ '960px': '65vw', '600px': '80vw' }" [style]="{ width: '40vw' }" header="Confirmation"
   [draggable]="false" [resizable]="false" [modal]="true">
   <div class="text-center">
-    <div class="mt-3">
-      <img src="assets/icons/fail.png" alt="fail">
-    </div>
-    <div style="font-size: 22px; font-weight: 500;" class="mt-4">
-      {{message}}
-    </div>
+    @if(this.deactivationConfirmed && this.selectedFreelancer.isActive){
+      <div class="mt-3">
+        <span style="font-weight: 500;">Please give reason for deactivation.</span>
+      </div>
+      <textarea class="mt-2" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="deactivationReason"></textarea>
+    } @else {
+      <div class="mt-3">
+        <img src="assets/icons/fail.png" alt="fail">
+      </div>
+      <div style="font-size: 22px; font-weight: 500;" class="mt-4">
+        {{message}}
+      </div>
+    }
   </div>
   <p-footer>
     <div class="mx-auto mt-3 mb-3" style="width: fit-content;">
-      <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="No" (click)="deactiveConfirmation = false"></button>
-      <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="deactive($event)"></button>
+      <button class="me-2 p-button-outlined p-button-danger" type="button" pButton icon="pi pi-times" label="Cancel" (click)="deactiveConfirmation = false; deactivationConfirmed=false"></button>
+      @if(this.deactivationConfirmed && this.selectedFreelancer.isActive){
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Deactive" (click)="deactive()"></button>
+      } @else {
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes" (click)="deactivePopup()"></button>
+      }
     </div>
   </p-footer>
 </p-dialog>
@@ -487,8 +498,12 @@
               </div>
           </div>
       </ng-container>
+      <div class="mt-3">
+        <label>Remarks<span class="mandatory">*</span></label>
+        <textarea class="mt-1" rows="5" cols="30" style="height: 150px;" pTextarea [(ngModel)]="payoutRemarks"></textarea>
+      </div>
       <div class="mt-4 mb-3">
-          <button pButton [disabled]="amount < 1" class="p-button-primary me-3" label="Pay Now"
+          <button pButton [disabled]="amount < 1 || !payoutRemarks" class="p-button-primary me-3" label="Pay Now"
               (click)="payout()"></button>
           <button pButton class="p-button-danger" label="Cancel" (click)="cancelCollect()"></button>
       </div>

@@ -85,8 +85,8 @@ export class AddPlanConfigComponent {
         this.planFormGroup.patchValue({
           name: res.data.name,
           discount: res.data.discount,
-          startDate: new Date(res.data.startDate),
-          endDate: new Date(res.data.endDate),
+          startDate: res.data.startDate ? new Date(res.data.startDate) : '',
+          endDate: res.data.endDate ? new Date(res.data.endDate) : '',
           description: res.data.description,
           countryID: res.data.countryID,
           providedServiceIDs: res.data.providedServiceIDs,
@@ -208,4 +208,7 @@ export class AddPlanConfigComponent {
     return this.planFormGroup.invalid
   }
 
+  get minDateValue(): Date {
+    return this.editPage ? new Date(0) : this.currentDate;
+  }
 }

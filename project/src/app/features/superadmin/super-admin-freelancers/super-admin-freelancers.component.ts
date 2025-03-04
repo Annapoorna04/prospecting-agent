@@ -34,6 +34,7 @@ export class SuperAdminFreelancersComponent {
   @ViewChild('toggleablePanel9') toggleablePanel9: Panel | any;
 
   user: any
+  deactivationConfirmed: boolean = false;
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   selectedDate: { label: string}[] = [
     { label: 'Last 7 days' },
@@ -131,6 +132,7 @@ export class SuperAdminFreelancersComponent {
     },
   ];
 
+  deactivationReason: string | null = null
   selectDate: string | null = null;
   freelancerList: any[] = [];
   first: number = 1;
@@ -147,6 +149,7 @@ export class SuperAdminFreelancersComponent {
   bankDetails: any;
   selectedBank: any;
   amount: number = 0;
+  payoutRemarks: string = ''
   pageSize: number = 10
   pageSizeList: {value: number}[] = [
     { value: 10 },
@@ -421,19 +424,29 @@ export class SuperAdminFreelancersComponent {
     });
   }
 
-  deactive(event: any) {
+  deactivePopup(){
+    if(this.selectedFreelancer.isActive){
+      this.deactivationConfirmed = true;
+    } else {
+      this.deactive();
+    }
+  }
+
+  deactive() {
     this.deactiveConfirmation = false;
     this.loadingService.showLoading();
     let payload: {
       status: string
       userID: number
       usersType: string
+      deactivationReason?: string | null
     } = {
       status: this.selectedFreelancer.isActive ? 'Deactivate' : 'Activate',
       userID: this.selectedFreelancer.userID,
-      usersType: 'EXTERNAL_INTERVIEWER'
+      usersType: 'EXTERNAL_INTERVIEWER',
+      deactivationReason : this.deactivationReason
     }
-
+    this.deactivationConfirmed = false;
     this.service.activateDeactivateUser(payload).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
@@ -701,7 +714,8 @@ export class SuperAdminFreelancersComponent {
       amount: this.amount,
       currency: 'usd',
       userID: this.selectedFreelancer.userID,
-      createdBy: this.selectedFreelancer.email
+      createdBy: this.selectedFreelancer.email,
+      remarks: this.payoutRemarks
     }
     this.paymentService.payout(payload).subscribe({
       next: (res: any) => {
