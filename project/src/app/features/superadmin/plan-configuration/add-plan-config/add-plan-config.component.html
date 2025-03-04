@@ -21,7 +21,7 @@
           <!-- Plan Name -->
           <div class="col-lg-3 col-md-6 mt-2">
             <hb-textinput [label]="'Plan Name'" [required]="true" [control]="planFormGroup.controls.name"
-              [placeholder]="'Enter Plan Name'" requiredErrorMessage="This field cannot be left blank.">
+              [placeholder]="'Enter Plan Name'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.name?.errors?.['required']">
                   This field cannot be left blank.
