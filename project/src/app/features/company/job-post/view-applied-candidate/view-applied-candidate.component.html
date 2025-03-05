@@ -341,7 +341,11 @@
                             <p-menu #menu [model]="candiateItems" [popup]="true" [appendTo]="block">
                                 <ng-template pTemplate="item" let-item>
                                     <div style="padding: 10px; cursor: pointer; background-color: #fff;"
-                              (click)="onActionClick(item.label, appliedListData)">
+                              (click)="onActionClick(item.label, appliedListData)"
+                              [pTooltip]="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
+                              || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
+                               && item?.label === 'Push to next round' ? pushToNextRoundTooltip: ''"
+                              tooltipPosition="top">
                               <div class="hover-div" >
                                 <span
                                     *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 

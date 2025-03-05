@@ -169,6 +169,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   reasonForSpecialRound: string ='';
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
+  pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -1085,12 +1086,6 @@ isSameDay(date1: Date, date2: Date): boolean {
         this.descModal = true
         this.manualScheduleData.currentRound = data.currentRound + 1;
       } else {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Invalid interview status',
-          detail: `Interview status should be in Rejected or Not Shortlisted for manual push to next round`,
-          life: 2500
-        });
         return
       }
     }

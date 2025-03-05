@@ -35,6 +35,7 @@ export class InterviewsComponent implements OnInit {
   @Input() isSpecial = false
   @Input() isJobSeekerProfileTab = false
   @Input() candidateID!: any;
+  userType: string = '';
 
   @ViewChild('toggleablePanel4') toggleablePanel4: Panel | any;
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
@@ -265,6 +266,8 @@ export class InterviewsComponent implements OnInit {
           this.companyID = this.loginData.companyID
         }
       }
+      const storedData = JSON.parse(localStorage.getItem('loginData')|| '{}')
+      this.userType = storedData.userType[0]|| [];
     }
 
     this.store.select(selectMasterData).subscribe(masterData => {

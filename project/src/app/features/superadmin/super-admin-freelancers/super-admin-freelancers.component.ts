@@ -10,6 +10,8 @@ import { SuperAdminServiceService } from '../super-admin-service.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaymentService } from '../../company/services/payment.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import moment from "moment";
 
 interface IFreelancerCardData {
   paidAmount: number
@@ -32,6 +34,7 @@ export class SuperAdminFreelancersComponent {
   @ViewChild('toggleablePanel9') toggleablePanel9: Panel | any;
 
   user: any
+  deactivationConfirmed: boolean = false;
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   selectedDate: { label: string}[] = [
     { label: 'Last 7 days' },
@@ -129,6 +132,7 @@ export class SuperAdminFreelancersComponent {
     },
   ];
 
+  deactivationReason: string | null = null
   selectDate: string | null = null;
   freelancerList: any[] = [];
   first: number = 1;
@@ -145,6 +149,7 @@ export class SuperAdminFreelancersComponent {
   bankDetails: any;
   selectedBank: any;
   amount: number = 0;
+  payoutRemarks: string = ''
   pageSize: number = 10
   pageSizeList: {value: number}[] = [
     { value: 10 },
@@ -171,7 +176,8 @@ export class SuperAdminFreelancersComponent {
     private router: Router,
     private paymentService: PaymentService,
     private commonService: CommonService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private availabilityService: AvailabilityService
   ){
     this.user = {
       isVerified : true
@@ -279,6 +285,14 @@ export class SuperAdminFreelancersComponent {
     this.service.getAllInterviewers(filterForm).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
+        this.freelancerList = res.data.freelancers.map((freelancer: any) => {
+          let formData = { ...freelancer };
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.lastLoginTime, time: formData?.lastLoginDate });
+  
+          formData.localDate = moment.utc(formData?.lastLoginTime).local().format();
+          formData.localTime = utcTime.time;
+          return formData;
+        });
         this.freelancerList = res.data.freelancers;
         this.totalRecords = res.data.totalCount;
         // this.rows = res.data.freelancers?.length;
@@ -410,19 +424,29 @@ export class SuperAdminFreelancersComponent {
     });
   }
 
-  deactive(event: any) {
+  deactivePopup(){
+    if(this.selectedFreelancer.isActive){
+      this.deactivationConfirmed = true;
+    } else {
+      this.deactive();
+    }
+  }
+
+  deactive() {
     this.deactiveConfirmation = false;
     this.loadingService.showLoading();
     let payload: {
       status: string
       userID: number
       usersType: string
+      deactivationReason?: string | null
     } = {
       status: this.selectedFreelancer.isActive ? 'Deactivate' : 'Activate',
       userID: this.selectedFreelancer.userID,
-      usersType: 'EXTERNAL_INTERVIEWER'
+      usersType: 'EXTERNAL_INTERVIEWER',
+      deactivationReason : this.deactivationReason
     }
-
+    this.deactivationConfirmed = false;
     this.service.activateDeactivateUser(payload).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
@@ -690,7 +714,8 @@ export class SuperAdminFreelancersComponent {
       amount: this.amount,
       currency: 'usd',
       userID: this.selectedFreelancer.userID,
-      createdBy: this.selectedFreelancer.email
+      createdBy: this.selectedFreelancer.email,
+      remarks: this.payoutRemarks
     }
     this.paymentService.payout(payload).subscribe({
       next: (res: any) => {

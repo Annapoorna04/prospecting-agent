@@ -53,7 +53,9 @@ export class JobSeekerListComponent implements OnInit {
   sortBy: any = 10
   sortByList = [
     { name: 'Total experience asc', value: 'Experience_Asc' },
-    { name: 'Total experience desc', value: 'Experience_Dsc' }
+    { name: 'Total experience desc', value: 'Experience_Dsc' },
+    { name: 'Registration date asc', value: 'Registration_Asc' },
+    { name: 'Registration date desc', value: 'Registration_Dsc' }
   ]
 
   jobStatus = [

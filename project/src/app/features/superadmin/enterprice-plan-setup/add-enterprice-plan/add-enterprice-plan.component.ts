@@ -58,7 +58,7 @@ export class AddEnterpricePlanComponent {
 
   fetchAddEnterprisePlan(){
     this.loadingService.showLoading();  
-    this.superAdminServiceService.getAddEnterpriseService(this.enterpriseFormGroup.value).subscribe({next:(res:any)=>{
+    this.superAdminServiceService.getAddEnterpriseService({...this.enterpriseFormGroup.value,type:'ENTERPRISE'}).subscribe({next:(res:any)=>{
       this.loadingService.hideLoading()
       setTimeout(() => {
         this.toastService.add({ 
@@ -113,6 +113,9 @@ export class AddEnterpricePlanComponent {
           countryID:res.data.countryID,
           description:res.data.description,
           subscriptionID:res.data.subscriptionID,
+          pointAllocated:res.data.pointAllocated,
+          amount:res.data.amount
+
       })
       this.isActive= res.data.isActive;
       if (res.data.providedServices && Array.isArray(res.data.providedServices)) {
@@ -156,14 +159,16 @@ export class AddEnterpricePlanComponent {
   enterpriseFormGroup = new FormGroup({
     name: new FormControl('', Validators.required),
     discount: new FormControl(0, Validators.required),
-    startDate: new FormControl('', Validators.required),
+    startDate: new FormControl('', [Validators.required,Validators.pattern(/[^0-9%]/g)]),
     endDate: new FormControl('', Validators.required),
-    description: new FormControl('', Validators.required),
+    description: new FormControl('', [Validators.required, Validators.minLength(3),Validators.maxLength(350)]),
     countryID: new FormControl(0, Validators.required),
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
     addServices: this.fb.array([this.createServiceFormGroup()]),
     subscriptionID: new FormControl (''),
+    amount : new FormControl ('',Validators.required),
+    pointAllocated: new FormControl ('',Validators.required),
   }) as any;
 
   get addServices(): FormArray {
@@ -223,6 +228,20 @@ export class AddEnterpricePlanComponent {
     })
     console.log(event)
   }
+
+  limitDescriptionLength(){
+    const control  = this.enterpriseFormGroup.get('description');
+    if(control && control.value.length > 350){
+      control.setValue(control.value.substring(0,350))
+    }
+  }
+
+  // restrictDiscountInput() {
+  //   const control = this.enterpriseFormGroup.get('discount');
+  //   if (control) {
+  //     control.setValue(control.value.replace(/[^0-9%]/g, '')); // Allow only numbers and %
+  //   }
+  // }  
 
 
 

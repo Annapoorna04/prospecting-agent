@@ -219,7 +219,14 @@ export class ChoosePlanComponent implements OnInit {
       return 'Pro Talent Hub'
     } else if (name.toLocaleLowerCase() == 'enterprise') {
       return ' Enterprise Talent Mastery'
-    } else return ''
+    }else if (name.toLocaleLowerCase() == 'free'){
+      return  'Free'
+    }else if (name.toLocaleLowerCase()== 'basic'){
+      return 'Basic'
+    }else if (name.toLocaleLowerCase()=='platinum'){
+      return 'Platinum' 
+    }
+     else return ''
   }
 
   getBackgroundColor(subscriptionID: number) {

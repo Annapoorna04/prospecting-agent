@@ -454,6 +454,12 @@
                                                 *ngIf="!(appliedListData?.educations[0]?.degreeID && appliedListData?.educations[0]?.school)">
                                                 N/A
                                             </div>
+
+                                            <div class="applied-jobs-body-head"> Registration Date</div>
+                                            <div class="applied-jobs-body-value">
+                                                {{appliedListData?.regDate | date:'mediumDate' }}
+                                            </div>
+
                                         </div>
 
                                     </div>

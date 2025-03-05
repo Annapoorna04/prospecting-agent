@@ -18,8 +18,8 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class AddPlanConfigComponent {
 
-  planFormGroup = new FormGroup({
-    name: new FormControl('', Validators.required),
+   planFormGroup = new FormGroup({
+    name: new FormControl('', [Validators.required,Validators.maxLength(25)]),
     discount: new FormControl('', Validators.required),
     startDate: new FormControl('', Validators.required),
     endDate: new FormControl('', Validators.required),
@@ -30,9 +30,20 @@ export class AddPlanConfigComponent {
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
     subscriptionID: new FormControl(''),
+    topupDiscount :new FormControl ('',Validators.required),
+    amount: new FormControl ('',Validators.required),
+    pointAllocated: new FormControl('', Validators.required),
+    type: new FormControl('',Validators.required),
   }) as any;
 
-  countryTypes: ICountry[] | any = []
+  countryTypes: ICountry[] | any = [];
+  type = {
+
+  }
+  planTypes = [
+    { label: 'Monthly', value: 'MONTHLY' },
+    { label: 'Yearly', value: 'YEARLY' }
+  ];
   subCatList: any[] = [];
   providedServiceList: any[] = [];
   loginData: any;
@@ -85,15 +96,18 @@ export class AddPlanConfigComponent {
         this.planFormGroup.patchValue({
           name: res.data.name,
           discount: res.data.discount,
-          startDate: new Date(res.data.startDate),
-          endDate: new Date(res.data.endDate),
+          startDate: res.data.startDate ? new Date(res.data.startDate) : '',
+          endDate: res.data.endDate ? new Date(res.data.endDate) : '',
           description: res.data.description,
           countryID: res.data.countryID,
           providedServiceIDs: res.data.providedServiceIDs,
           subscriptionCategoryID: res.data.subscriptionCategoryID,
           isActive: res.data.isActive,
           createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
-          subscriptionID: res.data.subscriptionID
+          subscriptionID: res.data.subscriptionID,
+          topupDiscount:res.data.topupDiscount,
+          amount: res.data.amount,
+          pointAllocated:res.data.pointAllocated,
         })
         this.isPlanActive = res.data.isActive;
       }, error: (err) => {
@@ -107,6 +121,19 @@ export class AddPlanConfigComponent {
         }
       }
     })
+  }
+
+  limitDescriptionLength() {
+    const control = this.planFormGroup.get('description');
+    if (control && control.value.length > 350) {
+      control.setValue(control.value.substring(0, 350)); 
+    }
+  }
+  limitPlanNameLength(){
+    const control =this.planFormGroup.get('name');
+      if(control && control.value.length > 25) {
+        control.setValue(control.value.substring(0, 25))
+      }
   }
 
   getSubscribtionCategory() {
@@ -163,7 +190,7 @@ export class AddPlanConfigComponent {
   }
 
   addNewPlan() {
-    this.superAdminService.addplanconfiguration(this.planFormGroup.value).subscribe({
+    this.superAdminService.addplanconfiguration({...this.planFormGroup.value,type:this.planFormGroup.value.type }).subscribe({
       next: (res: any) => {
         this.loadingService.hideLoading();
         setTimeout(() => {
@@ -201,4 +228,7 @@ export class AddPlanConfigComponent {
     return this.planFormGroup.invalid
   }
 
+  get minDateValue(): Date {
+    return this.editPage ? new Date(0) : this.currentDate;
+  }
 }
