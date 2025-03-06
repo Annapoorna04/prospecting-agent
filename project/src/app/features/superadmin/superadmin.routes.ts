@@ -21,6 +21,7 @@ import { JobSeekerTabComponent } from '../company/job-seeker-tab/job-seeker-tab.
 import { EnterpricePlanSetupComponent } from './enterprice-plan-setup/enterprice-plan-setup.component';
 import { AddEnterpricePlanComponent } from './enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component';
 import { InterviewsComponent } from '../company/interviews/interviews.component';
+import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
 
 
 export const routes: Routes = [
@@ -50,7 +51,8 @@ export const routes: Routes = [
       { path: 'enterprise-plansetup', component: EnterpricePlanSetupComponent },
       { path: 'enterprise-plansetup/add-enterprise', component: AddEnterpricePlanComponent },
       { path: 'enterprise-plansetup/edit-enterprise/:id', component: AddEnterpricePlanComponent },
-      {path:'interviews', component:InterviewsComponent}
+      { path: 'interviews', component:InterviewsComponent},
+      { path: 'chat', component:SuperAdminChatComponent}
     ],
   },
 ];

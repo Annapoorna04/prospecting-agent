@@ -81,6 +81,7 @@ import { InterviewerProfileComponent } from '../features/company/interviewer-pro
 import { JobSeekerTabComponent } from '../features/company/job-seeker-tab/job-seeker-tab.component';
 import { InterviewsComponent } from '../features/company/interviews/interviews.component';
 import { MaxNumberDirective } from './directives/max-number.directive';
+import { ChatComponent } from './components/chat/chat.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -144,7 +145,8 @@ import { MaxNumberDirective } from './directives/max-number.directive';
     InterviewerProfileComponent,
     JobSeekerTabComponent,
     InterviewsComponent,
-    MaxNumberDirective
+    MaxNumberDirective,
+    ChatComponent
   ],
   imports: [
     FullCalendarModule,
@@ -245,7 +247,8 @@ import { MaxNumberDirective } from './directives/max-number.directive';
     InterviewerProfileComponent,
     JobSeekerTabComponent,
     InterviewsComponent,
-    MaxNumberDirective
+    MaxNumberDirective,
+    ChatComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

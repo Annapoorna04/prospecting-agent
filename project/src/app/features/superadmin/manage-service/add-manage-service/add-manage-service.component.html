@@ -14,7 +14,7 @@
     </span>
   </div>
 
-  <div class="responsiveDiv">
+  <div class="responsiveDiv" [formGroup]="manageServiceFormGroup">
     <div class="tile mt-3">
       <div class="row">
         <!-- Plan Name -->
@@ -38,7 +38,7 @@
 
         <!-- Start Date -->
         <div class="col-lg-4 col-md-6 mt-2">
-          <hb-calendar-input [label]="'Plan Start Date'" [control]="manageServiceFormGroup.controls.startDate" [minDate]="currentDate"
+          <hb-calendar-input [label]="'Plan Start Date'" [control]="manageServiceFormGroup.controls.startDate" [minDate]="minDateValue"
             [required]="true" [placeholder]="'Select Start Date'"
             requiredErrorMessage="This field cannot be left blank.">
             <ng-container errorMessages>
@@ -92,6 +92,11 @@
                 blank.</small>
             </ng-container>
           </hb-dropdown>
+        </div>
+
+        <div class="col-lg-4 col-md-6 mt-2 mb-2">
+          <label class="me-2" style="margin-bottom: unset !important;">For Enterprise</label>
+          <p-checkbox formControlName="forEnterprise" [binary]="true" inputId="binary" />
         </div>
 
 
