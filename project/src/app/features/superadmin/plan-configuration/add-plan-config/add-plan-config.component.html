@@ -101,7 +101,7 @@
 
           <div class="col-lg-3 col-md-6 mt-2">
             <hb-textinput [label]="'Amount'" [required]="true" [control]="planFormGroup.controls.amount" [onlyNumbers]="true"
-              [placeholder]="'Enter top up discount'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
+              [placeholder]="'Enter Amount'" requiredErrorMessage="This field cannot be left blank." (input)="limitPlanNameLength()">
               <ng-container errorMessages>
                 <small class="block text-danger" *ngIf="planFormGroup.controls.amount?.errors?.['required']">
                   This field cannot be left blank.
