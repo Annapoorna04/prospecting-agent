@@ -125,7 +125,7 @@
         
         <div class="col-lg-3 col-md-6 mt-2">
           <hb-dropdown [label]="'Type'" [required]="true" [control]="planFormGroup.controls.type"
-            optionValue="countryID" optionLabel="countryName" optionValue="value" optionLabel="label" [options]="planTypes" [placeholder]="'Select Country'"
+            optionValue="countryID" optionLabel="countryName" optionValue="value" optionLabel="label" [options]="planTypes" [placeholder]="'Select Type'"
             [filter]="true" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
               <small class="block text-danger"
                 *ngIf="planFormGroup.controls.type?.errors?.['required']">This field cannot be left
