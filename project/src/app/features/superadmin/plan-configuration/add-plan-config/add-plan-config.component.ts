@@ -50,6 +50,7 @@ export class AddPlanConfigComponent {
   isPlanActive: boolean = false;
   editPage: boolean = false;
   currentDate = new Date();
+  
 
   constructor(
     private fb: FormBuilder,
@@ -75,6 +76,7 @@ export class AddPlanConfigComponent {
     this.getServices();
     this.planFormGroup.patchValue({
       createdBy: this.loginData?.email
+
     })
     this.activatedRoute.paramMap.subscribe((e: any) => {
       if (e.params.id) {
@@ -85,8 +87,6 @@ export class AddPlanConfigComponent {
       }
     })
   }
-
-  
 
   getDataForEdit(id: number){
     this.loadingService.showLoading();

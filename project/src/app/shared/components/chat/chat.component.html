@@ -1,9 +1,58 @@
-<div class="d-flex w-100 tile">
-    <div class="chat-left">
-        test
+<div class="chat-container">
+    <!-- Sidebar with Chat List -->
+    <div class="chat-sidebar">
+      <div class="chat-header">
+        <i class="pi pi-bars"></i>
+        <div class="p-input-icon-left" >
+          <i class="pi pi-search"></i>
+          <input type="text" pInputText placeholder="Search" [(ngModel)]="searchQuery" style="padding-left:35px; border: unset !important" />
+        </div>
+      </div>
+  
+      <div class="chat-list">
+        <div *ngFor="let chat of filteredChats()" class="chat-item" [class.active]="selectedChat?.id === chat.id" (click)="selectChat(chat)">
+          <img [src]="chat.avatar" class="chat-avatar" />
+          <div class="chat-info">
+            <div class="chat-header-list">
+              <span class="chat-name">{{ chat.name }}</span>
+              <span class="chat-time">{{ chat.time }}</span>
+            </div>
+            <div class="chat-message">{{ chat.lastMessage }}
+                <span *ngIf="chat.unread !== null" class="badge">{{ chat.unread }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="chat-right">
-        test2
+  
+    <!-- Chat Messages -->
+    <div class="chat-main">
+      <div class="chat-topbar">
+        <img *ngIf="selectedChat" [src]="selectedChat.avatar" class="chat-avatar" />
+        <div class="chat-details">
+          <span class="chat-name">{{ selectedChat?.name }}</span>
+          <span class="chat-status">last seen 5 mins ago</span>
+        </div>
+        <div class="chat-icons">
+          <i class="pi pi-search"></i>
+          <i class="pi pi-phone"></i>
+          <i class="pi pi-ellipsis-v"></i>
+        </div>
+      </div>
+  
+      <div class="chat-body">
+        <div class="chat-day">Today</div>
+        <div *ngFor="let message of selectedChat?.messages" [class.sent]="message.isSent" [class.received]="!message.isSent" class="chat-message">
+          <p class="text">{{ message.text }}</p>
+          <span class="chat-time" >{{ message.time }} <i *ngIf="message.isSent" class="pi pi-check"></i></span>
+        </div>
+      </div>
+  
+      <div class="chat-footer">
+        <i class="pi pi-smile"></i>
+        <input type="text" placeholder="Message" [(ngModel)]="newMessage" (keyup.enter)="sendMessage()" />
+        <i class="pi pi-send" (click)="sendMessage()"></i>
+      </div>
     </div>
-</div>
+  </div>
+  
