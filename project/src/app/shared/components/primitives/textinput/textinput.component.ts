@@ -26,6 +26,7 @@ export class TextinputComponent {
   @Input() disabled: boolean = false;
   @Input() readonly: boolean = false;
   @Input() mask: string = ''
+  @Input() isCanadaZip: boolean = false;
   @Output() onChange: EventEmitter<any> = new EventEmitter();
   @Output() onBlur: EventEmitter<any> = new EventEmitter();
   @Output() onKeyDown = new EventEmitter<boolean>();
