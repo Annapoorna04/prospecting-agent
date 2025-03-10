@@ -17,6 +17,7 @@ import { debounceTime, Subject } from 'rxjs';
 export class PlanConfigurationComponent {
   searchForm!: FormGroup;
   block: any;
+  first: number = 0;
   configData: any[] = []
   items = [
     {
@@ -161,6 +162,7 @@ export class PlanConfigurationComponent {
 
   pageChange(event: any) {
     console.log(event)
+    this.first = event.page * event.rows;
     this.filterPayload = {
       searchParameter: '',
       pageNumber: event.page + 1,
