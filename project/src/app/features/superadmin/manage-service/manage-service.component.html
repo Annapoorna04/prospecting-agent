@@ -22,6 +22,7 @@
     </form>
 
     <div class="card">
+   
       <p-table [value]="serviceList" [responsiveLayout]="'scroll'" class="table">
         <ng-template pTemplate="header">
           <tr>
@@ -66,7 +67,7 @@
                         }
                       </div>
                     </div>
-                  </ng-template>
+                  </ng-template>  
                 </p-menu>
                 <div (click)="menu.toggle($event)" style="cursor: pointer;">
                   <span class="material-symbols-outlined">
@@ -74,6 +75,13 @@
                   </span>
                 </div>
               </div>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="10" class="text-center" style="padding: 20px; font-weight: 500;">
+              No data found
             </td>
           </tr>
         </ng-template>
