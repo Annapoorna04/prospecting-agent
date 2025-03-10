@@ -8,6 +8,7 @@ import { IFilterPayload } from './super-admin-freelancers/freelancer-payment-his
 import { activateDeactivatePayload } from './super-admin-jobseekers/super-admin-jobseekers.component';
 import { enquiryPayload, sendEnquiry } from './inquiry/inquiry.component';
 import { dashboardPayload } from './dashboard/dashboard.component';
+import {deactivateCompanyPayload} from './super-admin-company/super-admin-company.component';
 
 @Injectable({
   providedIn: 'root'
@@ -34,11 +35,11 @@ export class SuperAdminServiceService {
   getPaymentHistoryData(paymentHistoryPayload:paymentHistoryPayload|{}):Observable <any>{
     const aggeBaseUrl =`${environment.aggBaseUrl}/Company/getcompanytransactionhistorysuperadmin`;
     return this.httpClient.post<paymentHistoryPayload>(aggeBaseUrl, paymentHistoryPayload)
-  }
-  getDeactivateData (companyId :string | undefined):Observable<any>{
-    const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile?companyID=${companyId}`
-    return this.httpClient.get(aggBaseUrl)
-  }
+    }
+    getDeactivateData (companyDeactivatePayload :deactivateCompanyPayload|{}):Observable<any>{
+      const aggBaseUrl = `${environment.aggBaseUrl}/Company/deactivateCompanyProfile`
+      return this.httpClient.post(aggBaseUrl,companyDeactivatePayload)
+    }
   activateDeactivateUser ( activateDeactivateUser : activateDeactivatePayload):Observable<any>{
     const aggBaseUrl = `${environment.aggBaseUrl}/Common/activatedeactivateusers`
     return this.httpClient.post<activateDeactivatePayload>(aggBaseUrl,activateDeactivateUser)
