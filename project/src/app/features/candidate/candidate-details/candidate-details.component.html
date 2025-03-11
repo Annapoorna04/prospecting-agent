@@ -191,7 +191,7 @@
                                     <div class="col-lg-4">
                                         <label for="postal">Zip/Postal Code<span class="mandatory">*</span></label>
                                         <hb-textinput ngDefaultControl
-                                            [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true"
+                                            [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true" [isCanadaZip]="isCanada"
                                             requiredErrorMessage="Please enter Zip/Postal Code">
                                             <ng-container errorMessages>
                                                 <small class="block text-danger"
@@ -1826,7 +1826,7 @@
                     <div class="col-lg-4">
                         <label for="postal">Zip/Postal Code<span class="mandatory">*</span></label>
                         <hb-textinput ngDefaultControl
-                            [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true"
+                            [control]="candidateFormGroup.controls.postalCode" [zipCodeValidator]="true" [isCanadaZip]="isCanada"
                             requiredErrorMessage="Please enter Zip/Postal Code">
                             <ng-container errorMessages>
                                 <small class="block text-danger"

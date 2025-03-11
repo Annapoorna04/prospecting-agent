@@ -116,3 +116,20 @@
   .button{
     width: unset;
   }
+
+  .responsiveDiv{
+    ::ng-deep .p-checkbox{
+      width: 29px;
+      height: 27px;
+    }
+
+    ::ng-deep .p-checkbox-box{
+      height: 100%;
+      width: 100%;
+    }
+
+    ::ng-deep .p-checkbox-icon{
+      width: 20px;
+      height: 20px;
+    }
+  }

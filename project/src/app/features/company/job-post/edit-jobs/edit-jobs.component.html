@@ -995,7 +995,7 @@
                     }
                 }
 
-                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1 && showByPass(jobPostInterviewFormGroup)">
+                    <div *ngIf="(jobPostInterviewFormGroup.get('interviewType')?.value == 1 || jobPostInterviewFormGroup.get('interviewType')?.value == 2) && showByPass(jobPostInterviewFormGroup)">
                         <div>
                           <label for="bypass-skill">Bypass Skill Set Match</label>
                         </div>

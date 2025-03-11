@@ -18,6 +18,7 @@ import { AddManageServiceComponent } from "./manage-service/add-manage-service/a
 import { FreelancerPaymentHistoryComponent } from './super-admin-freelancers/freelancer-payment-history/freelancer-payment-history.component';
 import { EnterpricePlanSetupComponent } from "./enterprice-plan-setup/enterprice-plan-setup.component";
 import { AddEnterpricePlanComponent } from "./enterprice-plan-setup/add-enterprice-plan/add-enterprice-plan.component";
+import { SuperAdminChatComponent } from './super-admin-chat/super-admin-chat.component';
 
 @NgModule({
     declarations: [
@@ -37,7 +38,8 @@ import { AddEnterpricePlanComponent } from "./enterprice-plan-setup/add-enterpri
         AddManageServiceComponent,
         FreelancerPaymentHistoryComponent,
         EnterpricePlanSetupComponent,
-        AddEnterpricePlanComponent
+        AddEnterpricePlanComponent,
+        SuperAdminChatComponent
     ],
     imports: [
         SharedModule,

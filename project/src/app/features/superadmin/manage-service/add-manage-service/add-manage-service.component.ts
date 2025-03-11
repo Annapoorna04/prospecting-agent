@@ -29,6 +29,7 @@ export class AddManageServiceComponent {
     serviceCategoryID: new FormControl('', Validators.required),
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
+    forEnterprise: new FormControl(false),
     providedServiceID: new FormControl('')
   }) as any;
 
@@ -44,6 +45,7 @@ export class AddManageServiceComponent {
   editPage: boolean = false;
   loginData: any;
   currentDate = new Date();
+  minDateValue = new Date();
 
   constructor(
     private fb: FormBuilder,
@@ -72,6 +74,7 @@ export class AddManageServiceComponent {
       if (e.params.id) {
         // this.interviewId = e.params.id
         this.editPage = true;
+        this.minDateValue = new Date(0);
         this.getDataForEdit(e.params.id)
       } else {
         this.editPage = false;
@@ -87,13 +90,14 @@ export class AddManageServiceComponent {
         this.manageServiceFormGroup.patchValue({
           providedServiceName: res.data.providedServiceName,
           deductionPoints: res.data.deductionPoints,
-          startDate: new Date(res.data.startDate),
-          endDate: new Date(res.data.endDate),
+          startDate: res.data.startDate ? new Date(res.data.startDate) : '',
+          endDate: res.data.endDate ? new Date(res.data.endDate) : '',
           countryID: res.data.countryID,
           description: res.data.description,
           serviceCategoryID: res.data.serviceCategoryID,
           isActive: res.data.isActive,
           createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
+          forEnterprise: res.data.forEnterprise ? res.data.forEnterprise : false,
           providedServiceID: res.data.providedServiceID
         })
         this.isActive = res.data.isActive;
@@ -195,5 +199,8 @@ export class AddManageServiceComponent {
     } else return this.currentDate
   }
 
+  // get minDateValue(): Date {
+  //   return this.editPage ? new Date(0) : this.currentDate;
+  // }
 
 }

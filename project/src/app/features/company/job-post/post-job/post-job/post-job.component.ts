@@ -733,6 +733,7 @@ export class PostJobComponent implements OnInit {
       this.message = 'Do you really want to delete this interview round?';
       this.deleteRoundData = event.data;
     }
+    this.byPassSkillToggle();
   }
 
   onDelete() {
@@ -778,7 +779,7 @@ export class PostJobComponent implements OnInit {
 
   byPassSkillToggle(){
     this.jobPostInterviewFormGroup.patchValue({
-      byPassSkillSet: this.byPassSkillSet,
+      byPassSkillSet: this.byPassSkillSet ,
     });
   }
 
@@ -1324,9 +1325,9 @@ export class PostJobComponent implements OnInit {
               selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails[0]
                 .expertTimeDuration,
           };
-          this.byPassSkillSet = selectedData.skillMedia.byPassSkillSet
+          
         }
-
+        this.byPassSkillSet = selectedData.skillMedia.byPassSkillSet
         if (
           selectedData.skillMedia?.jobPostBotInterviewRoundSkillDetails.length >
           0
