@@ -479,7 +479,9 @@
 
                     </div>
                     <div class="w-100 divider"></div>
+                    <div class="footer">
 
+                    
                     <div
                         style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
                         <div style="display: flex; flex-direction: row; gap: 10px; align-items: center; flex-wrap: wrap;">
@@ -498,47 +500,57 @@
                             </div>
                         </div>
 
-                        <div
-                            style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                            <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
-                                <div *ngIf="appliedListData.status == 'Shortlisted' ">
-                                    <button (click)="redirectToScheduler(appliedListData)"
-                                        style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
-                                        Schedule Interview
-                                    </button>
-                                </div>
-                            </ng-container> -->
-
-                            <ng-container *ngIf="appliedListData?.interviewType == 1 && ['pending', 'noshow'].includes(appliedListData.status.toLowerCase()) && this.jobData?.status == 'ACTIVE' ">
-                                <button pButton class="p-button-primary" label="Reinitiate Bot Interview" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
-                                        
-                                    </button>
-                            </ng-container>
-
-                            <div>
-                                <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
-                        label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
-                        (click)="postJob()"></button>  -->
-                        <!-- view-applied-candidate.component.html -->
-                        <button *ngIf="(['shortlisted', 'emailsent'].includes(appliedListData.status.toLowerCase()) 
-                        && appliedListData?.interviewType != 1) 
-                        || ['actionneeded'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
-                            label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="redirectToManualScheduler(appliedListData)">
-                            <!--  rescheduleInterview(indd)-->
-                        </button>
-
-                    
-                                <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                    [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
-                                    optionValue="value"></p-dropdown> -->
-                                <button   pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
-                                    
-                                </button>
-                            </div>
+                       
+                           
 
 
                         </div>
+                        <div
+                        style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
+                        <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
+                            <div *ngIf="appliedListData.status == 'Shortlisted' ">
+                                <button (click)="redirectToScheduler(appliedListData)"
+                                    style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
+                                    Schedule Interview
+                                </button>
+                            </div>
+                        </ng-container> -->
+                        <div>
+                            <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
+                    label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
+                    (click)="postJob()"></button>  -->
+                    <!-- view-applied-candidate.component.html -->
+                    <button *ngIf="(['shortlisted', 'emailsent'].includes(appliedListData.status.toLowerCase()) 
+                    && appliedListData?.interviewType != 1) 
+                    || ['actionneeded'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
+                        label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="redirectToManualScheduler(appliedListData)">
+                        <!--  rescheduleInterview(indd)-->
+                    </button>
+
+                
+                            <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
+                                [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
+                                optionValue="value"></p-dropdown> -->
+                            <button   pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
+                                
+                            </button>
+                        </div>
+
+                        <ng-container *ngIf="appliedListData?.interviewType == 1 && ['pending', 'noshow'].includes(appliedListData.status.toLowerCase()) && this.jobData?.status == 'ACTIVE' ">
+                            <button pButton class="p-button-primary" label="Reinitiate Bot Interview" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
+                                    
+                                </button>
+                        </ng-container>
+
+                        <ng-container *ngIf="appliedListData?.interviewType =='1' && !appliedListData.isAutomatic">
+                            <button pButton class="p-button-primary" label="Schedule Bot Interview Manually" (click)="scheduleBotInterviewManually(appliedListData)">
+                            </button>
+                        </ng-container>
+                         
+
                     </div>
+                    </div>
+                </div>
 
                 </div>
             </div>
@@ -691,7 +703,6 @@
             </div>
         </ng-container>
         
-        </div>
         </div>
 
 
