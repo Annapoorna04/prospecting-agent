@@ -1142,6 +1142,11 @@ export class CompanyService {
     return this.http.get(url);
   }
 
+  botManualSchedule(interviewData:any){
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/schedulebotinterview`;
+    return this.http.post(url, interviewData);
+  }
+
   exportExcelForJobSeekersApplied(jobPostID: number) {
     const url = `${environment.aggBaseUrl}/Company/getappliedcandidateexcel?jobPostID=${jobPostID}`;
     return this.http.get(url, { responseType: 'blob' })

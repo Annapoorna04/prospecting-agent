@@ -303,6 +303,11 @@ export class CreditPointComponent {
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          })
         }
       })
 

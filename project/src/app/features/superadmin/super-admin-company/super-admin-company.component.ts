@@ -24,6 +24,10 @@ interface FilterParametersComapnyDashboard {
   companyID: number;
 
 }
+export interface deactivateCompanyPayload{
+  companyID: number;
+  deactivationReason:string
+}
 interface FilterParametersRegisteredComapnyDashboard {
   searchParameter: string;
   startDate: Date | any;
@@ -161,6 +165,9 @@ export class SuperAdminCompanyComponent implements OnInit {
   companyStatusCount: any[] = [];
   dialogVisible: boolean = false;
   reminderVisible: boolean = false;
+  deactiveConfirmation: boolean = false;
+  deactivationConfirmed: boolean = false;
+  deactivationReason: string =''
   pageSizeOption: any[] = [
     { name: '10', value: 10 },
     { name: '20', value: 20 },
@@ -180,6 +187,7 @@ export class SuperAdminCompanyComponent implements OnInit {
   firstRegistration: number = 0;
   rowsRegistration: number = 10;
   confirmationMessage = '';
+  message: string = '';
   block: any;
   selectedCompany: any
   items = [
@@ -298,6 +306,8 @@ export class SuperAdminCompanyComponent implements OnInit {
   typesTemp: any;
   userImageUrl: any;
   filterParamsRegister!: FilterParametersRegisteredComapnyDashboard;
+  companyDeactivatePayload!:deactivateCompanyPayload;
+
   companyResponse: any;
 
   constructor(
@@ -318,7 +328,7 @@ export class SuperAdminCompanyComponent implements OnInit {
 
   changeStatus(status: string, data: any) {
     if (status == 'status') {
-      this.dialogVisible = true;
+      this.deactiveConfirmation = true;
       this.selectedCompany = data;
       if (this.activeIndex === 0) {
         if (data.status === 'Active') {
@@ -572,14 +582,19 @@ export class SuperAdminCompanyComponent implements OnInit {
     })
   }
 
-  fetchDeactivateData(companyId: string): void {
+  fetchDeactivateData(): void {
     this.loadingService.showLoading()
-    this.superAdminServiceService.getDeactivateData(companyId).subscribe({
+    this.companyDeactivatePayload ={
+      companyID:this.selectedCompany.id,
+      deactivationReason :this.deactivationReason
+    }
+    this.deactivationConfirmed = false;
+    this.superAdminServiceService.getDeactivateData(this.companyDeactivatePayload).subscribe({
       next: (response: any) => {
         this.toastService.add({
           summary: 'Success',
           severity: 'success',
-          detail: 'Deactivate Data Fetched Successfully',
+          detail:this.selectedCompany.status? 'Deactivate Data Fetched Successfully':'Activate Data Fetched Successfully',
         });
         this.fetchCompanyData();
         // this.ngOnInit()
@@ -1029,13 +1044,21 @@ export class SuperAdminCompanyComponent implements OnInit {
   }
 
   onConfirm(): void {
-    this.dialogVisible = false;
     if (this.selectedCompany.status?.toLowerCase() === 'active') {
-      this.fetchDeactivateData(this.selectedCompany.id);
+      this.deactiveConfirmation = false
+      this.fetchDeactivateData()
     } else if (this.selectedCompany?.status?.toLowerCase() === 'inactive') {
+      this.deactiveConfirmation = false
       this.fetchActivateData(this.selectedCompany.id);
     }
 
+  }
+  deactivePopup(): void {
+    if (this.selectedCompany?.status?.toLowerCase() === 'active') {
+      this.deactivationConfirmed = true;
+    } else {
+      this.onConfirm(); 
+    }
   }
 
   getStatus(status: string) {

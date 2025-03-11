@@ -934,6 +934,9 @@ export class JobSeekerInterviewsComponent implements OnInit {
   }
 
   rescheduleInterviewSlotSelection(interviewData: InterviewSchedule) {
+    if(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')){
+      return;
+    }
     this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
       next: (res: any) => {
         if (res.data) {

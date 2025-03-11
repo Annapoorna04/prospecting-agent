@@ -1,4 +1,4 @@
-import { Directive, ElementRef, HostListener, Input } from '@angular/core';
+import { Directive, Input, HostListener } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
@@ -6,34 +6,35 @@ import { NgControl } from '@angular/forms';
 })
 export class ZipCodeValidatorDirective {
   @Input() zipCodeValidator: boolean = false;
-  private hyphenEntered = false;
+  @Input() isCanadaZip: boolean = false; // New input to allow alphabets if true
+
   constructor(private ngControl: NgControl) {}
 
   @HostListener('input', ['$event.target.value'])
   onInput(value: string): void {
-    if (!this.zipCodeValidator) {
+    if (!this.zipCodeValidator || value === undefined) {
       return;
     }
-    // Validating the input value
-    if (value === undefined) return;
 
-    // Allow only numbers and at most one hyphen
-    const transformedInput = value.replace(/[^\d-]/g, ''); // Allow only digits and hyphen
-    const hyphenIndex = transformedInput.indexOf('-');
+    let transformedInput: string;
 
-    if (hyphenIndex !== -1) {
-      // Hyphen is present, allow only if it's the last character
-      const afterHyphen = transformedInput.substring(hyphenIndex + 1);
-
-      if (afterHyphen.includes('-')) {
-        // If more than one hyphen, remove the last character (the entered hyphen)
-        this.ngControl.control?.setValue(transformedInput.slice(0, -1));
-      } else {
-        // Only one hyphen is allowed, keep the input as is
-        this.ngControl.control?.setValue(transformedInput);
-      }
+    if (this.isCanadaZip) {
+      // Allow letters (A-Z, a-z), numbers (0-9), and at most one hyphen
+      transformedInput = value.replace(/[^A-Za-z0-9-]/g, '');
     } else {
-      this.ngControl.control?.setValue(transformedInput);
+      // Allow only numbers and at most one hyphen
+      transformedInput = value.replace(/[^\d-]/g, '');
     }
+
+    const hyphenIndex = transformedInput.indexOf('-');
+    if (hyphenIndex !== -1) {
+      const afterHyphen = transformedInput.substring(hyphenIndex + 1);
+      if (afterHyphen.includes('-')) {
+        // If more than one hyphen, remove the last entered character
+        transformedInput = transformedInput.slice(0, -1);
+      }
+    }
+
+    this.ngControl.control?.setValue(transformedInput);
   }
 }

@@ -102,7 +102,6 @@ export class CandidateJobsComponent {
     this.experienceRange = [0, 100];
     this.countries = this.candidateService.getCountries();
 
-    this.selectedCountry = this.clientPage ? null : this.candidateService.getCountryID();
     this.jobSearcherPayload = {
       jobTitle: null,
       cityID: [],
@@ -418,5 +417,13 @@ export class CandidateJobsComponent {
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
     }
 }
+
+  ngOnDestroy(): void {
+    if(isPlatformBrowser(this.platformId)){
+      localStorage.removeItem('candidate-jobs-filter');
+      localStorage.removeItem('candidate-jobs-salaryRange-filter');
+    }
+  }
+
 }
 
