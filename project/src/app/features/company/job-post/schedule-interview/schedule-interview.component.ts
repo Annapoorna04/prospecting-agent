@@ -130,6 +130,7 @@ export class ScheduleInterviewComponent implements OnInit {
   selectedCanddiateAvailibility: any
   initialCandidateAvailibility: any
   filteredCanddiateAvailibility: any
+  availabilityForAddSlots: any;
   slectedSlotCheckbox: any
   selectedSlotRadio: any = 0
   newlyGenerateTimeSlots: any = null
@@ -138,6 +139,8 @@ export class ScheduleInterviewComponent implements OnInit {
   inititalSlotpopupSelectedDate: any
   selectedSlotDateInitialAvailableAvailability = <any>{ inititalData: [] }
   candidaeAvailabilityToogleFull = false
+  addSlotsToogleFull = false
+  showSlotPopupAdd: boolean = false
 
   userSkills = [
     { skillID: 1, yearsOfExperience: 10 }
@@ -855,6 +858,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
     this.filteredCanddiateAvailibility = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.selectedCanddiateAvailibility)))
     this.filteredCanddiateAvailibility = this.excludeScheduledInterviewsForCandidate(this.filteredCanddiateAvailibility)
+    
     if (this.filteredCanddiateAvailibility.length == 0) {
       this.canddiateItems = [
         {
@@ -892,6 +896,7 @@ export class ScheduleInterviewComponent implements OnInit {
     if(this.isSpecialRound){
       this.markMatchingSlotWithInterviewer()
     }
+    this.availabilityForAddSlots = JSON.parse(JSON.stringify(this.filteredCanddiateAvailibility))
     this.loader.hideLoading();
   }
 
@@ -1663,7 +1668,6 @@ export class ScheduleInterviewComponent implements OnInit {
       formObject.userAvailabilityDateTime = finalResult?.userAvailabilityDateTime
       formObject.userAvailabilityDayTime = []
       formObject.dataChangedToUtc = true
-
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {
           //this.ngOnInit()
@@ -1950,6 +1954,92 @@ export class ScheduleInterviewComponent implements OnInit {
 
     
     
+  }
+
+  activeSots:any[] =[]
+
+  selectedAddSlotTime(dateData: any, timeSlot: any){
+
+    const index = this.activeSots.findIndex((active: any) => active.dateData === dateData && active.timeSlot === timeSlot);
+    if (index === -1) {
+      this.activeSots.push({ dateData, timeSlot });
+    } else {
+      this.activeSots.splice(index, 1);
+    }
+  }
+
+  isActive(dateData: any, timeSlot: any): boolean {
+    return this.activeSots.some((active: any) => active.dateData === dateData && active.timeSlot === timeSlot);
+  }
+
+  onSaveAddSlots(){
+ 
+
+    let groupedData = this.activeSots.reduce((acc, item) => {
+      let date = item.dateData.date;
+      let timeSlot = { 
+          startTime: item.timeSlot.startTime, 
+          endTime: item.timeSlot.endTime 
+      };
+  
+      let existingDateEntry = acc.find((entry: any) => entry.date === date);
+      if (existingDateEntry) {
+          existingDateEntry.availabilityTimeDTO.push(timeSlot);
+      } else {
+          acc.push({ date: date, availabilityTimeDTO: [timeSlot] });
+      }
+  
+      return acc;
+    }, [] as any)
+  
+    console.log(groupedData);
+    const initialData = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
+    }
+
+    const finalData = {
+      userAvailabilityDateTime: groupedData,
+      userAvailabilityDayTime: []
+    }
+
+    const finalPayload = this.finalPayload(finalData, initialData)
+
+    let formObject = <any>{}
+      formObject.userAvailabilityDateTime = []
+      formObject.userAvailabilityDayTime = []
+      formObject.createdDate = new Date()
+      formObject.userId = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.userID;
+      formObject.createdBy = this.loginData?.email
+
+      formObject.userAvailabilityDateTime = finalPayload?.userAvailabilityDateTime
+      formObject.userAvailabilityDayTime = []
+      formObject.dataChangedToUtc = true
+    console.log(formObject)
+    this.loader.showLoading()
+    this.availabilityServuce.setAvailability(formObject).subscribe({
+      next: (data: any) => {
+        this.showSlotPopupAdd = false;
+        this.ngOnInit()
+        // this.fetchInterviewerandAvailability()
+        //this.markMatchingSlotWithInterviewer()
+        this.loader.hideLoading();
+      },
+      error: (err: any) => {
+        let errormessage: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errormessage,
+          life: 2500
+        });
+        this.loader.hideLoading();
+      }})
+  }
+
+  closeSlotPopupForAdd(){
+    this.showSlotPopupAdd = false
+    this.activeSots = [];
   }
 
   addInterviewerFetchUserDetails(){
@@ -2499,7 +2589,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Add slots',
               command: (data: any) => {
-                this.showSlotPopup = true
+                this.showSlotPopupAdd = true
                 if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true

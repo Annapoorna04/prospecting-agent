@@ -549,6 +549,75 @@
     </p-dialog>
 </div>
 
+<!-- @if(showSlotPopupAdd){ -->
+    <p-dialog [(visible)]="showSlotPopupAdd" [modal]="true" header="Add/Update availability"
+    [breakpoints]="{ '960px': '100vw' }" [closable]="true"
+    [style]="{ width: '75vw', height: '500px', overflow: 'auto' }" 
+    class="reset-password" (onHide)="closeSlotPopupForAdd()">
+
+    <div class="flex flex-col gap-2" style="flex: 1;padding-left: 60px;">
+        <ng-container *ngIf="availabilityForAddSlots?.length == 0">
+            No Availibility available. Kindly request for availability.
+        </ng-container>
+        <ng-container *ngIf="availabilityForAddSlots?.length > 0">
+            <ng-container *ngFor="let data of availabilityForAddSlots;let index=  index">
+                <ng-container
+                    *ngIf="addSlotsToogleFull ? index < availabilityForAddSlots?.length : index < 2">
+                    <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
+                        [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
+    
+                        <div class="flex items-top"
+                            style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
+                            {{data.date | date:'mediumDate'}}
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div *ngFor="let innerData of data.availabilityTimeDTO"
+                                class="flex flex-row"
+                                (click)="selectedAddSlotTime(data,innerData)">
+                                <div class="py-2 px-2 rounded-pill"
+                                    style="cursor: pointer;border: 1px solid #1BA80F;"
+                                    [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
+                                    <div class=" d-flex justify-content-center"
+                                        style="min-width: 70px;">
+                                        <span class="exp">{{innerData?.startTime}}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center" style="color: #1BA80F">
+                                    --
+                                </div>
+                                <div class="py-2 px-2 rounded-pill"
+                                    style="cursor: pointer;border: 1px solid #1BA80F;"
+                                    [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
+                                    <div class=" d-flex justify-content-center"
+                                        style="min-width: 70px;">
+                                        <span class="exp">{{innerData?.endTime}}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+            </ng-container>
+        </ng-container>
+    </div>
+    <div *ngIf="availabilityForAddSlots?.length > 2"
+        class="flex flex-row gap-2 justify-center items-center"
+        (click)="addSlotsToogleFull = !addSlotsToogleFull">
+        {{addSlotsToogleFull ? 'Hide' : 'See more' }} <span
+            class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
+            {{addSlotsToogleFull ? 'expand_circle_up' : 'expand_circle_right' }}
+        </span>
+    </div>
+    <button 
+                    [disabled]="activeSots.length == 0" 
+                    (click)="onSaveAddSlots()"
+                    pButton 
+                    type="button" 
+                    label="Save"
+                    class="p-button-primary mt-2 me-2 mb-4"></button>
+    </p-dialog>
+<!-- } -->
+
 <div class="card flex text-center">
     <p-dialog [(visible)]="showRoundPopup" [modal]="true" header="Details" [breakpoints]="{ '960px': '80vw' }"
         [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false" class="reset-password">
