@@ -267,9 +267,9 @@ export class AppComponent implements OnInit {
             }
             break;
 
-          case loginData.userProfileID == 0 &&
+          case loginData.userProfileID === 0 &&
             loginData.companyID > 0 &&
-            loginData.userType[0] == 'COMPANY_USER':
+            ['COMPANY_USER', 'COMPANY_ADMIN'].includes(loginData.userType[0]):
             this.navigateTo('/company/create-user');
             break;
 
