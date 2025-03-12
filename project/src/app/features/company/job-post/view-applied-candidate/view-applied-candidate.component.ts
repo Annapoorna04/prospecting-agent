@@ -909,34 +909,38 @@ reinitiateBot(interviewID: number){
   })
 }
 
-scheduleBotInterviewManually(appliedListData:any){
-  this.loader.showLoading();
-  const interviewData = {
-    userID: appliedListData.userID, 
-    jobPostID: this.jobId,
-    round: appliedListData.currentRound,
-    createdBY: this.loginData.email
-  }
-  this.companySerice.botManualSchedule(interviewData).subscribe({next:(response)=>{
-    this.loader.hideLoading();
-    this.toastService.add({
-      severity: 'success', 
-      summary: 'Success',
-       detail: 'Bot Interview Scheduled Manually'
+  scheduleBotInterviewManually(appliedListData: any) {
+    this.loader.showLoading();
+    const interviewData = {
+      userID: appliedListData.userID,
+      jobPostID: this.jobId,
+      round: appliedListData.currentRound,
+      createdBY: this.loginData.email
     }
-  )
-  },error:(err:any)=>{
-    this.loader.hideLoading();
-    this.toastService.add({
-       severity: 'error',
-        summary: 'Error', 
-        detail: 'Failed to Schedule Bot Interview'
+    this.companySerice.botManualSchedule(interviewData).subscribe({
+      next: (response) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Bot Interview Scheduled Manually'
+        });
+        this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
+      }, error: (err: any) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to Schedule Bot Interview'
+        })
+      }
     })
-  }
-})
-console.log("checking the payload",interviewData)  
+    console.log("checking the payload", interviewData)
 
-}
+  }
+
 
 
 fetchAllInterviewers(event: any) {
