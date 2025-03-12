@@ -40,6 +40,7 @@ export class AppComponent implements OnInit {
   companyyCode: string = '';
   isSufficientCreditJobModal = false;
   message$: Observable<any> = new Observable();
+  isNewCompany = false;
 
   constructor(
     private router: Router,
@@ -257,6 +258,7 @@ export class AppComponent implements OnInit {
 
           case this.userService.hasCompanyProfile() == 0:
             this.navigateTo('/company/profile');
+            this.isNewCompany = true;
             break;
 
           case !this.userService.isPaymentDone():
@@ -270,7 +272,9 @@ export class AppComponent implements OnInit {
           case loginData.userProfileID === 0 &&
             loginData.companyID > 0 &&
             ['COMPANY_USER', 'COMPANY_ADMIN'].includes(loginData.userType[0]):
-            this.navigateTo('/company/create-user');
+            if (!(this.isNewCompany && loginData.userType[0] === 'COMPANY_ADMIN')) {
+              this.navigateTo('/company/create-user');
+            }
             break;
 
           default:
