@@ -1055,6 +1055,43 @@ isSameDay(date1: Date, date2: Date): boolean {
       this.departmentFilterList = this.departmentFilterListMaster;
     }
   }
+
+  onManualShortlistForApplied(appliedData: any){
+    let payload = {
+      userID: appliedData.userID,
+      round: 1,
+      reason: '',
+      jobPostID: this.jobId,
+      shortlistedBy: this.loginData.email,
+    }
+    this.companyService.manualShortlist(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Update Interview Details',
+          detail: 'Interview details updated successfully.',
+          life: 3000
+        });
+        this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
+      },
+      error: (error) => {
+        let errorMessage = error?.error?.message?.trim();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Update Interview Details',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+
+      },
+    });
+
+
+
+  }
    onManualShortlist(input: any) {
     let request: any = { ...input }
     request.reason = this.reason
