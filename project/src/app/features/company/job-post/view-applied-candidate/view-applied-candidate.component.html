@@ -542,7 +542,7 @@
                                 </button>
                         </ng-container>
 
-                        <ng-container *ngIf="appliedListData?.interviewType =='1' && !appliedListData.isAutomatic">
+                        <ng-container *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
                             <button pButton class="p-button-primary" label="Schedule Bot Interview Manually" (click)="scheduleBotInterviewManually(appliedListData)">
                             </button>
                         </ng-container>
