@@ -322,7 +322,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.loadingService.showLoading();
       this.otpVerificationService
         .sendotp(
-          `+${this.selectedCountry}-${this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value}`
+          `+${this.selectedCountry}-${this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value}`,
+          this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? ''
         )
         .subscribe(
           (res) => {

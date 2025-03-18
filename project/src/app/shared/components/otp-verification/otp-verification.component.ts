@@ -4,6 +4,8 @@ import { OtpVerificationService } from './otp-verification.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { UserService } from '../../services/user.service';
+import { IMasterData } from '../../../shared/models/master-data.model';
+import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 
 @Component({
   selector: 'hb-otp-verification',
@@ -21,13 +23,16 @@ export class OtpVerificationComponent implements OnInit {
   isOtpValid: boolean = false
   otpError: string = '';
   @Output() cancellation: EventEmitter<boolean> = new EventEmitter<boolean>();
+  masterData: IMasterData = getDefaultMasterData();
+  loginData: any;
 
   constructor(private otpVerificationService: OtpVerificationService, 
     private loadingService: LoadingSpinnerService,private toastService: MessageService,private userService: UserService){
   }
 
   ngOnInit(): void {
-    console.log(this.countryCode)
+    console.log(this.countryCode);
+    this.loginData = this.userService.getLoginData();
   }
 
   isOtpVerified() {
@@ -59,7 +64,7 @@ export class OtpVerificationComponent implements OnInit {
 
   onResendOtp() {
     this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.countryCode}-${this.phone}`).subscribe(res =>{
+    this.otpVerificationService.sendotp(`+${this.countryCode}-${this.phone}`, this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res =>{
         this.toastService.add({
           severity: 'success',
           summary: 'Send OTP',
