@@ -45,6 +45,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./candidate-profile.component.scss'],
 })
 export class CandidateProfileComponent implements OnInit {
+  isWorkingCurrently: boolean = false;
   isVerified = '';
   otpPopup: boolean = false;
   selectedCountry: any;
@@ -446,7 +447,8 @@ export class CandidateProfileComponent implements OnInit {
       this.otpVerificationService
         .sendotp(
           `${this.candidateFormGroup?.get('mobileISDCode').value}-${this.candidateFormGroup?.get('mobile').value
-          }`
+          }`,
+          this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? ''
         )
         .subscribe(
           (res) => {

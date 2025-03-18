@@ -1517,7 +1517,8 @@ export class CandidateDetailsComponent implements OnInit {
   onVerifyClick() {
     if (this.candidateFormGroup?.value?.mobile) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`).subscribe(res => {
+      let countryName: any = this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`, countryName).subscribe(res => {
         this.otpPopup = true;
         this.loadingService.hideLoading();
       }, (error) => {
