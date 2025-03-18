@@ -196,7 +196,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   onVerifyClick() {
     if (this.createCompanyUserForm.get('phoneNumber')) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`).subscribe(res => {
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`, this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
         
         this.otpPopup = true;
         // this.toastService.add({
