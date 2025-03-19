@@ -1,7 +1,9 @@
 export const environment = {
   production: false,
-  apiUrl: 'https://identitydev.hiperbraindemo.com/api',
-  aggBaseUrl: 'https://aggregatordev.hiperbraindemo.com/api',
+  //apiUrl: 'https://localhost:7013/api', //'https://aggregatorqa.hiperbraindemo.com/api',
+  //aggBaseUrl: 'https://localhost:7193/api', //'https://aggregatorqa.hiperbraindemo.com/api',
+  apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
+  aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
