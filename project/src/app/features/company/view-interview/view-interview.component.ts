@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, signal, ViewChild, WritableSignal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -26,6 +26,9 @@ export class ViewInterviewComponent {
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
   botResultData: any;
+  selectedVideoOption: number | null = 0;
+
+  @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef;
 
   constructor(
     private router: Router,
@@ -143,35 +146,35 @@ export class ViewInterviewComponent {
     window.history.back();
   }
 
-  videoLinks: any;
-  videoLink: string | null = null;
+  videoLinks: [] | null = null;
+  videoLink: WritableSignal<string> = signal<string>('');
 
-  onClickInterviewVideo(interviewScheduleID: number){
+  onClickInterviewVideo(interviewScheduleID: number) {
     this.spinnerService.showLoading();
+   
     this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
       next: (res: any) => {
-        if(res.success) {
-          this.spinnerService.hideLoading();
+        this.spinnerService.hideLoading();
+ 
+        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
           if (res.data.length > 1) {
-            this.videoLinks = null
             this.videoLinks = res.data;
-            this.videoLink = null;
-          } else if (res.data.length == 1) {
-            this.videoLink = null
-            this.videoLink = res.data[0];
-            this.videoLinks = null
+            this.videoLink.set(res.data[0]);
+          } else {
+            this.videoLink.set(res.data[0])
           }
-          if(this.videoLink){
-            this.videoPopup = true;
-          }else{
-            this.toastService.add({
-              summary: 'Error - View Recording',
-              severity: 'error',
-              detail: 'No recordings found!'
-            });
-          }
+ 
+          this.videoPopup = true;
+ 
+        } else {
+          this.toastService.add({
+            summary: 'Error - View Recording',
+            severity: 'error',
+            detail: 'No recordings found!'
+          });
         }
-      }, error: (err: Error) => {
+      },
+      error: (err: Error) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           summary: 'Error - View Recording',
@@ -179,16 +182,53 @@ export class ViewInterviewComponent {
           detail: this.userService.getErrorMassage()
         });
       }
-
-    })
+    });
   }
 
-  onClickVideo(video: any) {
-    this.videoLink = video;
+  // onClickInterviewVideo(interviewScheduleID: number){
+  //   this.spinnerService.showLoading();
+  //   this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
+  //     next: (res: any) => {
+  //       if(res.success) {
+  //         this.spinnerService.hideLoading();
+  //         if (res.data.length > 1) {
+  //           this.videoLinks = null
+  //           this.videoLinks = res.data;
+  //           this.videoLink = this.videoLinks? res.data[0] : null;
+  //           this.videoPopup = true;
+  //         } else if (res.data.length == 1) {
+  //           this.videoLink = null
+  //           this.videoLink = res.data[0];
+  //           this.videoLinks = null
+  //           this.videoPopup = true;
+  //         }else{
+  //           this.toastService.add({
+  //             summary: 'Error - View Recording',
+  //             severity: 'error',
+  //             detail: 'No recordings found!'
+  //           });
+  //         }
+  //       }
+  //     }, error: (err: Error) => {
+  //       this.spinnerService.hideLoading();
+  //       this.toastService.add({
+  //         summary: 'Error - View Recording',
+  //         severity: 'error',
+  //         detail: this.userService.getErrorMassage()
+  //       });
+  //     }
+
+  //   })
+  // }
+
+  onClickVideo(video: any, index: number) {
+    this.selectedVideoOption = index;
+    this.videoLink.set(video);
+    this.interviewVideo.nativeElement.load();
   }
 
   onVideoBack(){
-    this.videoLink = null;
+    this.videoLink.set('');
   }
 
   viewInterviewScore(){
