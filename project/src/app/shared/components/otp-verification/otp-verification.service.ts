@@ -21,12 +21,13 @@ export class OtpVerificationService {
     return this.http.get<DataResponseType<boolean>>(url);
 }
 
-sendotp(mobile: string):Observable<DataResponseType<boolean>>{
+sendotp(mobile: string, countryName: string):Observable<DataResponseType<boolean>>{
   this.loginData = this.userService.getLoginData();
   const url = `${environment.aggBaseUrl}/Common/sendotp`;
   let payload = {
     userID: this.loginData?.user?.userID || this.loginData?.userID || null,
-    phoneNumber: mobile
+    phoneNumber: mobile,
+    country: countryName
   }
   return this.http.post<DataResponseType<boolean>>(url,payload);
 } 
