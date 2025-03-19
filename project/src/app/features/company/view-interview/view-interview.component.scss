@@ -96,6 +96,7 @@ p {
 .thumbnail {
   cursor: pointer;
 }
+
 .p-dialog .p-dialog-header {
   background: white !important;
 }
@@ -146,6 +147,7 @@ p {
   font-weight: 400;
   color: #5f5d5d;
   margin-bottom: 18px;
+
   span {
     color: #1ba80f;
     font-weight: 600;
@@ -171,6 +173,30 @@ p {
   border-radius: var(--Radius-200, 8px);
   border: 2.973px solid var(--Neutral-Gray-100, #edf2f7);
   background: var(--Neutral-Gray-50, #f7fafc);
+}
+
+.parent {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr;
+  grid-column-gap: 2px;
+  grid-row-gap: 0px;
+}
+
+.left-video {
+  grid-area: 1 / 1 / 2 / 2;
+}
+
+.right-video {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+.selectedVideo {
+  background-color: rgb(210, 214, 244);
+  font-weight: bold;
+  color: red !important;
+  font-size: 1.2em;
+  font-style: italic;
 }
 
 :host ::ng-deep .p-dialog-header-icon {

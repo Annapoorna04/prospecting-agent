@@ -126,7 +126,7 @@
             @if(this.userLoginType === 'company'){
             <div class="tile mt-2">
                @if(this.items.length){
-               <p-steps class="steps" [model]="items" [(activeIndex)]="selectedStep" [readonly]="false" />           
+               <p-steps class="steps" [model]="items" [(activeIndex)]="selectedStep" [readonly]="false" />
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
@@ -173,7 +173,7 @@
                                  {{this.interviewRoundDetails?.interviewDetails?.status
                                  || 'N/A'}}
                                  @if(this.interviewRoundDetails.manualShortListDetail != null){
-                                    (Manually pushed to next round)
+                                 (Manually pushed to next round)
                                  }
                               </div>
                            </div>
@@ -181,7 +181,7 @@
                      </div>
                   </p-tabPanel>
                </p-tabView>
-               @if(this.interviewRoundDetails.manualShortListDetail != null){         
+               @if(this.interviewRoundDetails.manualShortListDetail != null){
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
@@ -202,7 +202,7 @@
                                  'N/A'}}</div>
                            </div>
 
-                  
+
                         </div>
                         <div class="row">
                            <div class="row col-md-6 mt-3">
@@ -220,12 +220,12 @@
                      </div>
                   </p-tabPanel>
                </p-tabView>
-            }
-            @if(this.items[selectedStep].label.includes('Special Round')){
+               }
+               @if(this.items[selectedStep].label.includes('Special Round')){
                <p-tabView>
                   <p-tabPanel>
                      <ng-template pTemplate="header">
-                        Special Round Details 
+                        Special Round Details
                      </ng-template>
                      <div>
                         <div class="row">
@@ -239,13 +239,13 @@
                               <div class="col-md-6 label-text">:
                                  {{this.interviewRoundDetails?.specialRoundDetail?.reason ||
                                  'N/A'}}</div>
-                           </div>                   
+                           </div>
                         </div>
-                    
+
                      </div>
                   </p-tabPanel>
                </p-tabView>
-            }
+               }
                @for(interviewerDetails of this.interviewRoundDetails?.interviewerDetails; track
                interviewerDetails.userID){
 
@@ -331,7 +331,7 @@
                   </p-tabPanel>
                </p-tabView>
                }
-            
+
                } @else {
                <p>No Interview Details</p>
                }
@@ -365,21 +365,21 @@
                }
 
                @if(this.interviewRoundDetails?.interviewDetails?.interviewType != 1){
-                  <p-tabView>
-                     <p-tabPanel>
-                        <ng-template pTemplate="header">
-                           Interview Recording Link
-                        </ng-template>
-                        <div class="d-flex align-items-center">
-                           <span class="material-symbols-outlined" style="width: 28px">
-                              play_circle
-                           </span>
-                           <div class="label" style="cursor: pointer;"
-                              (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
-                              Click here to view interview video</div>
-                        </div>
-                     </p-tabPanel>
-                  </p-tabView>
+               <p-tabView>
+                  <p-tabPanel>
+                     <ng-template pTemplate="header">
+                        Interview Recording Link
+                     </ng-template>
+                     <div class="d-flex align-items-center">
+                        <span class="material-symbols-outlined" style="width: 28px">
+                           play_circle
+                        </span>
+                        <div class="label" style="cursor: pointer;"
+                           (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
+                           Click here to view interview video</div>
+                     </div>
+                  </p-tabPanel>
+               </p-tabView>
                }
             </div>
             }
@@ -390,9 +390,44 @@
    </div>
 </div>
 
-@if(videoPopup){
-<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }" [contentStyle]="{'overflow':'auto'}"
-   [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false" cl>
+@if (videoPopup) {
+
+<p-dialog class="p-4" header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '85vw' }"
+   [contentStyle]="{'overflow':'auto'}" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
+   [resizable]="false" cl>
+
+   <div class="parent">
+      <div class="left-video">
+         <video #interviewVideo class="w-100 thumbnail" controls autoplay>
+            <source [src]='this.videoLink()'>
+         </video>
+      </div>
+      <div class="right-video">
+         <div class="gap-4" style="display: grid; grid-template-columns: 1fr">
+            <ng-container>
+               <div *ngFor="let video of this.videoLinks; let i=index" class="d-flex flex-col align-items-center"
+                  style="width: 50%">
+                  <div class="w-10 text-center" [class.selectedVideo]="selectedVideoOption === i">
+                     <video class="w-5 thumbnail pt-4" (click)="onClickVideo(video, i)">
+                        <source [src]='video'>
+                     </video>
+                     <br>
+                     <label class="mt-2 w-20 thumbnail" (click)="onClickVideo(video, i)" for="recording">Recording
+                        {{i+1}}</label>
+                     <br>
+                  </div>
+               </div>
+            </ng-container>
+         </div>
+      </div>
+   </div>
+</p-dialog>
+}
+
+<!-- @if(videoPopup){
+<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }"
+   [contentStyle]="{'overflow':'auto'}" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
+   [resizable]="false" cl>
    @if( !this.videoLink){
    <div class="gap-4" style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
       <ng-container *ngFor="let video of this.videoLinks; let i=index">
@@ -413,7 +448,7 @@
    <button *ngIf="this.videoLinks" type="button" class="p-button-link mt-2" (click)="onVideoBack()">Back</button>
    }
 </p-dialog>
-}
+} -->
 
 
 @if(botResultPopup){
@@ -429,7 +464,7 @@
       </div>
       <div class="col-md-6">
          <div class="d-flex flex-col align-items-center totalscore">
-            <div class="score">
+            <div class="score">`
                <span>{{this.botResultData.score}}/</span>
                {{this.botResultData.totalScore}}
             </div>
