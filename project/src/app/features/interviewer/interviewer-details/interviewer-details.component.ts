@@ -1054,7 +1054,8 @@ export class InterviewerDetailsComponent implements OnInit {
     const interviewerMbl = this.interviewerFormGroup?.get('mobile')?.value?.trim();
     if (interviewerMbl) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl}`).subscribe(res => {
+      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl}`,
+        this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
         
         this.otpPopup = true;
         // this.toastService.add({

@@ -282,8 +282,8 @@
                     <span class="applied-jobs-body center-text">
                         <span>Sort By</span>
                         <span>
-                            <p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy" optionValue="value"
-                                (onChange)="fetchAllCandidate()"></p-dropdown>
+                            <p-dropdown [options]="sortByList" optionLabel="name" formControlName="sortBy"
+                                optionValue="value" (onChange)="fetchAllCandidate()"></p-dropdown>
                         </span>
                     </span>
                 </div>
@@ -297,78 +297,77 @@
             <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
                 No Data Found.
 
-                
-             </div>
-            <div *ngFor="let appliedListData of candidateList; let indd = index;" class="tile tab-tile d-flex flex-row w-full gap-2">
+
+            </div>
+            <div *ngFor="let appliedListData of candidateList; let indd = index;"
+                class="tile tab-tile d-flex flex-row w-full gap-2">
                 <div class="">
                     <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
                         [ngModelOptions]="{standalone: true}"></p-checkbox> -->
                 </div>
                 <div style="flex: 1;">
                     <div class="applied-jobs-head-group">
-                        
+
                         <div class="applied-jobs-head-img">
                             <img [src]="appliedListData?.profilePhoto" alt="profile"
                                 style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
                         </div>
-                        
+
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
                                 <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
                                     (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
-                                        customtitlecase}}</span>
+                                    customtitlecase}}</span>
                                 <div class="d-flex flex-wrap" style="gap: 10px;">
                                     <span class="center-text"><span class="material-symbols-outlined">
                                             business_center
                                         </span> {{appliedListData?.experience | yearsAndMonths}} </span>
-                                    <span class="center-text" *ngIf="appliedListData?.expectedSalary && appliedListData?.expectedSalary > 0"><span class="material-symbols-outlined">
-                                        attach_money
+                                    <span class="center-text"
+                                        *ngIf="appliedListData?.expectedSalary && appliedListData?.expectedSalary > 0"><span
+                                            class="material-symbols-outlined">
+                                            attach_money
                                         </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
                                 </div>
                             </div>
                             <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
                             <div style="font-size: 14px;display: flex;gap: 10px;flex-wrap:wrap;">
-                                <span> Applied on:</span>
+                                <span>   on:</span>
                                 <span>{{appliedListData?.appliedDate |
                                     date:'mediumDate'}}</span>
                             </div>
 
                             <!-- added button  -->
-                            
+
                         </div>
 
-                        <div   #block style= "position: absolute;right: 2%;">          
+                        <div #block style="position: absolute;right: 2%;">
                             <p-menu #menu [model]="candiateItems" [popup]="true" [appendTo]="block">
                                 <ng-template pTemplate="item" let-item>
                                     <div style="padding: 10px; cursor: pointer; background-color: #fff;"
-                              (click)="onActionClick(item.label, appliedListData)"
-                              [pTooltip]="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
+                                        (click)="onActionClick(item.label, appliedListData)" [pTooltip]="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
                               || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
                                && item?.label === 'Push to next round' ? pushToNextRoundTooltip: ''"
-                              tooltipPosition="top">
-                              <div class="hover-div" >
-                                <span
-                                    *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
+                                        tooltipPosition="top">
+                                        <div class="hover-div">
+                                            <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
                                         || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
                                          && item?.label === 'Push to next round';
-                                        else normalLabel"
-                                    style="opacity: 0.5;pointer-events: none;"> {{ item?.label}}
-                                </span>
-                                 <ng-template #normalLabel  >
-                                    <span > {{ item?.label }}</span>
+                                        else normalLabel" style="opacity: 0.5;pointer-events: none;"> {{ item?.label}}
+                                            </span>
+                                            <ng-template #normalLabel>
+                                                <span> {{ item?.label }}</span>
 
-                                </ng-template>
-                              </div>
-                           </div>
+                                            </ng-template>
+                                        </div>
+                                    </div>
                                 </ng-template>
                             </p-menu>
-                            <div (click)="menu.toggle($event)" 
-                                style="cursor: pointer;">
+                            <div (click)="menu.toggle($event)" style="cursor: pointer;">
                                 <span class="material-symbols-outlined">
                                     more_vert
                                 </span>
                             </div>
-                            
+
                         </div>
 
                     </div>
@@ -481,33 +480,36 @@
                     <div class="w-100 divider"></div>
                     <div class="footer">
 
-                    
-                    <div
-                        style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
-                        <div style="display: flex; flex-direction: row; gap: 10px; align-items: center; flex-wrap: wrap;">
-                            <div>
-                                <span style="font-weight: 600; color: #686b70;">Total rounds:</span>
-                                {{ appliedListData?.totalRounds }} |
-                            </div>
-                            <div>
-                                <span style="font-weight: 600; color: #686b70;">Current round:</span>
-                                <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled'; else specialRound">
-                                    <span style="font-weight: 600; color: #686b70;"> Special</span>
-                                </span>
-                                <ng-template #specialRound>
-                                    <span style="font-weight: 600; color: #686b70;"> {{ appliedListData?.currentRound }}</span>
-                                </ng-template>
-                            </div>
-                        </div>
 
-                       
-                           
+                        <div
+                            style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
+                            <div
+                                style="display: flex; flex-direction: row; gap: 10px; align-items: center; flex-wrap: wrap;">
+                                <div>
+                                    <span style="font-weight: 600; color: #686b70;">Total rounds:</span>
+                                    {{ appliedListData?.totalRounds }} |
+                                </div>
+                                <div>
+                                    <span style="font-weight: 600; color: #686b70;">Current round:</span>
+                                    <span
+                                        *ngIf="appliedListData?.status === 'SpecialInterviewScheduled'; else specialRound">
+                                        <span style="font-weight: 600; color: #686b70;"> Special</span>
+                                    </span>
+                                    <ng-template #specialRound>
+                                        <span style="font-weight: 600; color: #686b70;"> {{
+                                            appliedListData?.currentRound }}</span>
+                                    </ng-template>
+                                </div>
+                            </div>
+
+
+
 
 
                         </div>
                         <div
-                        style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                        <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
+                            style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
+                            <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
                             <div *ngIf="appliedListData.status == 'Shortlisted' ">
                                 <button (click)="redirectToScheduler(appliedListData)"
                                     style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
@@ -515,123 +517,134 @@
                                 </button>
                             </div>
                         </ng-container> -->
-                        <div>
-                            <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
+                            <div>
+                                <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
                     label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
                     (click)="postJob()"></button>  -->
-                    <!-- view-applied-candidate.component.html -->
-                    <button *ngIf="(['shortlisted', 'emailsent'].includes(appliedListData.status.toLowerCase()) 
-                    && appliedListData?.interviewType != 1) 
-                    || ['actionneeded'].includes(appliedListData.status.toLowerCase())" pButton class="me-1"
-                        label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;" (click)="redirectToManualScheduler(appliedListData)">
-                        <!--  rescheduleInterview(indd)-->
-                    </button>
+                                <!-- view-applied-candidate.component.html -->
+                                <button *ngIf="((appliedListData.status.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic) 
+                    || appliedListData.status.toLowerCase() === 'emailsent')
+    && appliedListData?.interviewType != 1
+                    || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
+                                    label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;"
+                                    (click)="redirectToManualScheduler(appliedListData)">
+                                </button>
 
-                
-                            <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
+
+                                <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
                                 [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
                                 optionValue="value"></p-dropdown> -->
-                            <button   pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
-                                
-                            </button>
-                        </div>
+                                <button pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
 
-                        <ng-container *ngIf="appliedListData?.interviewType == 1 && ['pending', 'noshow'].includes(appliedListData.status.toLowerCase()) && this.jobData?.status == 'ACTIVE' ">
-                            <button pButton class="p-button-primary" label="Reinitiate Bot Interview" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
-                                    
                                 </button>
-                        </ng-container>
+                            </div>
 
-                        <ng-container *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
-                            <button pButton class="p-button-primary" label="Schedule Bot Interview Manually" (click)="scheduleBotInterviewManually(appliedListData)">
+                            <ng-container
+                                *ngIf="appliedListData?.interviewType == 1 && ['pending', 'noshow'].includes(appliedListData.status.toLowerCase()) && this.jobData?.status == 'ACTIVE' ">
+                                <button pButton class="p-button-primary" label="Reinitiate Bot Interview"
+                                    (click)="reinitiateBot(appliedListData.interviewScheduleID)">
+
+                                </button>
+                            </ng-container>
+
+                            <ng-container
+                                *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
+                                <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
+                                    (click)="scheduleBotInterviewManually(appliedListData)">
+                                </button>
+                            </ng-container>
+                            
+                            <ng-container
+                            *ngIf="['applied'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
+                            <button pButton class="p-button-primary" label="Shortlist Manually"
+                                (click)="onManualShortlistForApplied(appliedListData)">
                             </button>
                         </ng-container>
-                         
 
-                    </div>
+
+                        </div>
                     </div>
                 </div>
 
-                </div>
             </div>
-
         </div>
-        <p-dialog header="Manual Schedule Interview" [(visible)]="visible" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
-            [style]="{ width: '65vw', minHeight: '55vh' }" [modal]="true" [draggable]="false" [resizable]="false"
-            [contentStyle]="{'overflow':'auto'}">
-            <div class="mt-2 p-4">
-                <form [formGroup]="interviewForm" (submit)="onReinitiateInterview()">
-                    <div class="row align-items-center mt-3">
-                        <div class="container d-flex justify-content-center align-items-center">
-                            <div class="col-md-8" style="margin-left:30%">
-                                <div class="row align-items-center mt-3">
-                                    <div class="col-md-3" style="
+
+    </div>
+    <p-dialog header="Manual Schedule Interview" [(visible)]="visible"
+        [breakpoints]="{'960px': '75vw', '640px': '85vw' }" [style]="{ width: '65vw', minHeight: '55vh' }"
+        [modal]="true" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}">
+        <div class="mt-2 p-4">
+            <form [formGroup]="interviewForm" (submit)="onReinitiateInterview()">
+                <div class="row align-items-center mt-3">
+                    <div class="container d-flex justify-content-center align-items-center">
+                        <div class="col-md-8" style="margin-left:30%">
+                            <div class="row align-items-center mt-3">
+                                <div class="col-md-3" style="
                                     padding: unset;
                                     width: 19%;
                                 ">
-                                        <label for="job-post-code">Job Post Code </label>
-                                    </div>
-                                    
-                                    <div class="col-md-5">
-                                        <div id="jobPostCode" class="form-control-plaintext">
-                                            <span
-                                            class="colon">:</span>
-                                            {{ this.jobData.jobPostCode || 'Not Available' }}
-                                        </div>
+                                    <label for="job-post-code">Job Post Code </label>
+                                </div>
+
+                                <div class="col-md-5">
+                                    <div id="jobPostCode" class="form-control-plaintext">
+                                        <span class="colon">:</span>
+                                        {{ this.jobData.jobPostCode || 'Not Available' }}
                                     </div>
                                 </div>
-                        
-                                <div class="row align-items-center mt-3">
-                                    <div class="col-md-3" style="
+                            </div>
+
+                            <div class="row align-items-center mt-3">
+                                <div class="col-md-3" style="
                                     padding: unset;
                                     width: 19%;
                                 ">
-                                        <label for="candidate-email">Candidate Email </label>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div id="candidateEmail" class="form-control-plaintext">
-                                            <span
-                                            class="colon">:</span>
-                                            {{ interviewForm.get('candidateEmail')?.value || 'Not Available' }}
-                                        </div>
+                                    <label for="candidate-email">Candidate Email </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <div id="candidateEmail" class="form-control-plaintext">
+                                        <span class="colon">:</span>
+                                        {{ interviewForm.get('candidateEmail')?.value || 'Not Available' }}
                                     </div>
                                 </div>
-                        
-                                <div class="row align-items-center mt-3">
-                                    <div class="col-md-3" style="
+                            </div>
+
+                            <div class="row align-items-center mt-3">
+                                <div class="col-md-3" style="
                                     padding: unset;
                                     width: 19%;
                                 ">
-                                        <label for="round">Round </label>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div id="round" class="form-control-plaintext">
-                                            <span
-                                            class="colon">:</span>
-                                            {{ interviewForm.get('round')?.value || 'Not Available' }}
-                                        </div>
+                                    <label for="round">Round </label>
+                                </div>
+                                <div class="col-md-6">
+                                    <div id="round" class="form-control-plaintext">
+                                        <span class="colon">:</span>
+                                        {{ interviewForm.get('round')?.value || 'Not Available' }}
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
+                    </div>
+
                     <div class="row mt-3">
                         <div class="col-md-6">
                             <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
-                            <p-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
-                                placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)"></p-dropdown>
+                            <p-dropdown id="interviewerType" [options]="interviewerTypes"
+                                formControlName="interviewerType" placeholder="Select interviewer type"
+                                (onChange)="fetchAllInterviewers($event)"></p-dropdown>
                             <small
                                 *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
                                 class="text-danger">
                                 Interviewer Type is required.
                             </small>
                         </div>
-        
+
                         <div class="col-md-6">
                             <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
                             <p-dropdown id="interviewerEmail" formControlName="interviewerEmail" appendTo="body"
                                 [options]="filteredInterviewers" optionLabel="label" optionValue="value" filter="true"
-                                [virtualScroll]="true" [virtualScrollItemSize]="20" placeholder="Select interviewer's email"></p-dropdown>
+                                [virtualScroll]="true" [virtualScrollItemSize]="20"
+                                placeholder="Select interviewer's email"></p-dropdown>
                             <small
                                 *ngIf="interviewForm.get('interviewerEmail')?.invalid && interviewForm.get('interviewerEmail')?.touched"
                                 class="text-danger">
@@ -639,134 +652,126 @@
                             </small>
                         </div>
                     </div>
-        
+
                     <!-- Second Row: Start Time and Duration -->
-                        <div class="row mt-3">
-                            <div class="col-md-4">
-                                <label for="start-time">Date <span class="text-danger">*</span></label>
-                                <p-calendar id="startTime" formControlName="startTime"  [hourFormat]="'24'"
-                                    [minDate]="minDateTime" placeholder="Select start time" [disabled]="false" [appendTo]="'body'">
-                                </p-calendar>
-                                <small *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched"
-                                    class="text-danger">
-                                    Start Time is required.
-                                </small>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="templatedisplay">Start Time <span class="text-danger">*</span></label>
-                                <p-calendar 
-                                    formControlName="date3" 
-                                    [iconDisplay]="'input'" 
-                                    [showIcon]="true" 
-                                    [timeOnly]="true" 
-                                    appendTo="body"
-                                    [minDate]="minSelectableTime"
-                                    inputId="templatedisplay"
-                                    (onSelect)="onChangeTime($event)"
-                                    (onBlur)="onChangeTime($event)"
-                                    [hourFormat]="hourFormat">
-                                    <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack"
-                                    >
-                                        <i 
-                                            class="pi pi-clock pointer-events-none" 
-                                            (click)="clickCallBack($event)"></i>
-                                    </ng-template>
-                                </p-calendar>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="duration">Duration (in minutes) <span class="text-danger">*</span></label>
-                                <input id="duration" type="number" class="form-control" formControlName="duration"
-                                    placeholder="Enter duration in minutes" required />
-                                <small *ngIf="interviewForm.get('duration')?.invalid && interviewForm.get('duration')?.touched"
-                                    class="text-danger">
-                                    Duration is required.
-                                </small>
-                            </div>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <label for="start-time">Date <span class="text-danger">*</span></label>
+                            <p-calendar id="startTime" formControlName="startTime" [hourFormat]="'24'"
+                                [minDate]="minDateTime" placeholder="Select start time" [disabled]="false"
+                                [appendTo]="'body'">
+                            </p-calendar>
+                            <small
+                                *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched"
+                                class="text-danger">
+                                Start Time is required.
+                            </small>
                         </div>
+                        <div class="col-md-4">
+                            <label for="templatedisplay">Start Time <span class="text-danger">*</span></label>
+                            <p-calendar formControlName="date3" [iconDisplay]="'input'" [showIcon]="true"
+                                [timeOnly]="true" appendTo="body" [minDate]="minSelectableTime"
+                                inputId="templatedisplay" (onSelect)="onChangeTime($event)"
+                                (onBlur)="onChangeTime($event)" [hourFormat]="hourFormat">
+                                <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                                    <i class="pi pi-clock pointer-events-none" (click)="clickCallBack($event)"></i>
+                                </ng-template>
+                            </p-calendar>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="duration">Duration (in minutes) <span class="text-danger">*</span></label>
+                            <input id="duration" type="number" class="form-control" formControlName="duration"
+                                placeholder="Enter duration in minutes" required />
+                            <small
+                                *ngIf="interviewForm.get('duration')?.invalid && interviewForm.get('duration')?.touched"
+                                class="text-danger">
+                                Duration is required.
+                            </small>
+                        </div>
+                    </div>
                     <div class="w-100 mt-4" style="display: flex; gap: 4px; justify-content: end;">
-                        <button type="submit" pButton label="Submit" class="p-button-primary" [disabled]="this.interviewForm.invalid"></button>
+                        <button type="submit" pButton label="Submit" class="p-button-primary"
+                            [disabled]="this.interviewForm.invalid"></button>
                         <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
                             (click)="cancelManualSchedule()"></button>
                     </div>
                 </div>
-                </form>
-            </div>
-        </p-dialog>
-        
-        <ng-container *ngIf="paginationArray.length > 0">
-            <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
-                <div *ngFor="let i of paginationArray" class="pagination-button"
-                    (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
-                    [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#D8DFE7' : '#1BA80F','color': filterForm.value.pageOffSet == i ? 'black' : 'white'}">
-                    {{i}}
-                </div>
-            </div>
-        </ng-container>
-        
+            </form>
         </div>
+    </p-dialog>
+
+    <ng-container *ngIf="paginationArray.length > 0">
+        <div class="d-flex flex-row gap-4 mt-4 w-100 justify-content-center">
+            <div *ngFor="let i of paginationArray" class="pagination-button"
+                (click)="filterForm.value.pageOffSet == i ? '': paginateList(i)"
+                [ngStyle]="{'background-color': filterForm.value.pageOffSet == i ? '#D8DFE7' : '#1BA80F','color': filterForm.value.pageOffSet == i ? 'black' : 'white'}">
+                {{i}}
+            </div>
+        </div>
+    </ng-container>
+
+</div>
 
 
 @if(this.rescheduleBotPopup){
-    <p-dialog header="Reinitiate Bot Interview" [(visible)]="rescheduleBotPopup" [modal]="true" [breakpoints]=" {'900px': '55vw','600px': '70vw'}"
-       [style]="{width: '35vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
-      <div class="mt-4">
+<p-dialog header="Reinitiate Bot Interview" [(visible)]="rescheduleBotPopup" [modal]="true"
+    [breakpoints]=" {'900px': '55vw','600px': '70vw'}" [style]="{width: '35vw'}" [baseZIndex]="10000"
+    [draggable]="false" [resizable]="true">
+    <div class="mt-4">
         Ebot interview is re-triggered for this candidate. The link will be valid for next 72 hours.
     </div>
     <ng-template pTemplate="footer">
-       <button pButton class="p-button-primary" type="button" label="Okay"
-       (click)="rescheduleBotPopup=false"></button>
+        <button pButton class="p-button-primary" type="button" label="Okay" (click)="rescheduleBotPopup=false"></button>
     </ng-template>
-    </p-dialog>
- }
+</p-dialog>
+}
 
- <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
+<p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
     <ng-template pTemplate="header">
-       <h2>Confirmation</h2>
+        <h2>Confirmation</h2>
     </ng-template>
     <ng-template pTemplate="footer">
-       <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
-          (click)="cd.reject()"></button>
-       <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
-          (click)="cd.accept()"></button>
+        <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+            (click)="cd.reject()"></button>
+        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+            (click)="cd.accept()"></button>
     </ng-template>
- </p-confirmDialog>
+</p-confirmDialog>
 
- <p-dialog header="Manual Shortlist" [(visible)]="descModal"
- [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
- [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false"
- [resizable]="false" [contentStyle]="{'overflow':'auto'}">
- <ng-template pTemplate="body">
-    
-     <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
-         <div class="jobs-apply-post-detail">
-             <span class="applied-jobs-body-head">Candidate Name</span>
-             <span class="applied-jobs-body-value">{{manualScheduleData?.name |
-                 customtitlecase}}
-             </span>
-             <span class="applied-jobs-body-head">Email</span>
-             <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
-                 manualScheduleData?.email : 'N/A'}}
-             </span>
-             <span class="applied-jobs-body-head">Shortlisting round</span>
-             <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}
-             </span>
+<p-dialog header="Manual Shortlist" [(visible)]="descModal" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+    [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false" [resizable]="false"
+    [contentStyle]="{'overflow':'auto'}">
+    <ng-template pTemplate="body">
 
-         </div>
-         
+        <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
+            <div class="jobs-apply-post-detail">
+                <span class="applied-jobs-body-head">Candidate Name</span>
+                <span class="applied-jobs-body-value">{{manualScheduleData?.name |
+                    customtitlecase}}
+                </span>
+                <span class="applied-jobs-body-head">Email</span>
+                <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
+                    manualScheduleData?.email : 'N/A'}}
+                </span>
+                <span class="applied-jobs-body-head">Shortlisting round</span>
+                <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}
+                </span>
 
-     </div>
-     
-     <div class="w-100 divider"></div>
-     <span class="applied-jobs-body-head">Reason</span>
-     <textarea placeholder="Please enter the reason here..."
-         [style]="{ width: '28vw', minHeight: '10vh' }" rows="3" [(ngModel)]="reason"
-         [ngModelOptions]="{standalone: true}">  </textarea>
-     <div class="w-100 divider"></div>
-          <button class="me-2 p-button-primary" type="button" pButton icon="pi pi-check" label="Submit"
-          (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
-      <button type="button" pButton class= "p-button-danger" icon="pi pi-times" label="Cancel"
-           (click)="descModal=false"></button>
- </ng-template>
+            </div>
+
+
+        </div>
+
+        <div class="w-100 divider"></div>
+        <span class="applied-jobs-body-head">Reason</span>
+        <textarea placeholder="Please enter the reason here..." [style]="{ width: '28vw', minHeight: '10vh' }" rows="3"
+            [(ngModel)]="reason" [ngModelOptions]="{standalone: true}">  </textarea>
+        <div class="w-100 divider"></div>
+        <button class="me-2 p-button-primary" type="button" pButton icon="pi pi-check" label="Submit"
+            (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
+        <button type="button" pButton class="p-button-danger" icon="pi pi-times" label="Cancel"
+            (click)="descModal=false"></button>
+    </ng-template>
 
 </p-dialog>
 
@@ -775,10 +780,11 @@
         [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
         (onHide)="closesReasonForSpecialRoundPopup()">
         <div class="flex flex-col gap-4">
-                <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px" (ngModelChange)="validateInput()"></textarea>
+            <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px"
+                (ngModelChange)="validateInput()"></textarea>
             <div class="flex justify-end">
-                <button  (click)="addReasonForSpecialRound()"
-                    pButton type="button" label="Add Reason" class="p-button-primary mb-3" [disabled]="isInvalid"></button>
+                <button (click)="addReasonForSpecialRound()" pButton type="button" label="Add Reason"
+                    class="p-button-primary mb-3" [disabled]="isInvalid"></button>
             </div>
         </div>
     </p-dialog>

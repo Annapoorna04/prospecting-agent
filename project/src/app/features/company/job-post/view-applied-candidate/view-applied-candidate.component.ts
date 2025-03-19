@@ -909,34 +909,38 @@ reinitiateBot(interviewID: number){
   })
 }
 
-scheduleBotInterviewManually(appliedListData:any){
-  this.loader.showLoading();
-  const interviewData = {
-    userID: appliedListData.userID, 
-    jobPostID: this.jobId,
-    round: appliedListData.currentRound,
-    createdBY: this.loginData.email
-  }
-  this.companySerice.botManualSchedule(interviewData).subscribe({next:(response)=>{
-    this.loader.hideLoading();
-    this.toastService.add({
-      severity: 'success', 
-      summary: 'Success',
-       detail: 'Bot Interview Scheduled Manually'
+  scheduleBotInterviewManually(appliedListData: any) {
+    this.loader.showLoading();
+    const interviewData = {
+      userID: appliedListData.userID,
+      jobPostID: this.jobId,
+      round: appliedListData.currentRound,
+      createdBY: this.loginData.email
     }
-  )
-  },error:(err:any)=>{
-    this.loader.hideLoading();
-    this.toastService.add({
-       severity: 'error',
-        summary: 'Error', 
-        detail: 'Failed to Schedule Bot Interview'
+    this.companySerice.botManualSchedule(interviewData).subscribe({
+      next: (response) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Bot Interview Scheduled Manually'
+        });
+        this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
+      }, error: (err: any) => {
+        this.loader.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to Schedule Bot Interview'
+        })
+      }
     })
-  }
-})
-console.log("checking the payload",interviewData)  
+    console.log("checking the payload", interviewData)
 
-}
+  }
+
 
 
 fetchAllInterviewers(event: any) {
@@ -1054,6 +1058,43 @@ isSameDay(date1: Date, date2: Date): boolean {
     }else{
       this.departmentFilterList = this.departmentFilterListMaster;
     }
+  }
+
+  onManualShortlistForApplied(appliedData: any){
+    let payload = {
+      userID: appliedData.userID,
+      round: 1,
+      reason: '',
+      jobPostID: this.jobId,
+      shortlistedBy: this.loginData.email,
+    }
+    this.companyService.manualShortlist(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Update Interview Details',
+          detail: 'Interview details updated successfully.',
+          life: 3000
+        });
+        this.interviewForm.reset();
+        this.fetchAllCandidate();
+        this.visible = false
+      },
+      error: (error) => {
+        let errorMessage = error?.error?.message?.trim();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Update Interview Details',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+
+      },
+    });
+
+
+
   }
    onManualShortlist(input: any) {
     let request: any = { ...input }
