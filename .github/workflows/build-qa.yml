@@ -1,0 +1,30 @@
+name: Build Hiperbrains UI
+on:
+  workflow_dispatch:
+  push:
+    branches:
+    - QA
+
+jobs:
+  build:
+    runs-on: qa
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build docker image and deploy container
+        env:
+          GIT_REPO: ${{ github.repository }}
+          GIT_BRANCH: ${GITHUB_REF#refs/heads/}
+          GIT_SHA: $(git rev-parse --short $GITHUB_SHA)
+
+        run: |
+         cd project/
+         echo "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}"
+         docker build --rm --no-cache -t "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}" .
+         echo "Build - Complete"
+         echo "Stopping Existing container!"
+         docker stop "hiperbrains-ui-${{ env.GIT_BRANCH }}" 2> /dev/null || true
+         docker rm -f "hiperbrains-ui-${{ env.GIT_BRANCH }}" 2> /dev/null || true
+         echo "Starting New container!"
+         docker run -d --name="hiperbrains-ui-${{ env.GIT_BRANCH }}" -p 8010:80 "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}"
+         echo "System and image cleanup!"
+         docker system prune -a -f
