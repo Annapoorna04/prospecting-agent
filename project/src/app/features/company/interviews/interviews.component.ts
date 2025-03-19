@@ -970,29 +970,22 @@ export class InterviewsComponent implements OnInit {
     if(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' ||interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2  || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')){
       return
     }
-    this.commonService.GetPreferredSlotsForReschedulePopup(interviewData.jobPostID, interviewData.candidateID, interviewData.interviewerID, true).subscribe({
-      next: (res: any) => {
-        if (res.data) {
-          if (res.success) {
-            this.slotData = res.data;
-            this.interviewData = interviewData;
-            if(this.slotData.length === 0){
-              this.getInterviewDetails(interviewData)
-            }else{
-              this.slotSelectionPopup = true;
-            }
-          }
-        }
-      }, error: (err: Error) => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error - Reschedule Interview',
-          detail: this.userService.getErrorMassage()
-        })
-      }
+
+    let manual = interviewData.isSpecialRound ? 'special' : 'manual';
+    
+    this.router.navigate([`/company/jobs/schedule-interview`], {
+      queryParams: {
+        userID: interviewData.candidateID,
+        jobId: interviewData.jobPostID,
+        jobPostCode: interviewData.jobPostCode,
+        interviewScheduleID: interviewData.interviewScheduleID,
+        scheduleRound: manual,
+        currentRound: interviewData.currentRound,
+        totalRounds: interviewData.currentRound
+      },
     })
   }
-
+  
   closePopup(){
     this.slotSelectionPopup = false;
   }

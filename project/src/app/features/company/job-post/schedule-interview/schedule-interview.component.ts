@@ -257,6 +257,8 @@ export class ScheduleInterviewComponent implements OnInit {
   isSlotSelectedForNewInterviewer: boolean = false;
   candidateScheduledDateTime: any[] = [];
   interviewerScheduledDateTime: any[] = [];
+  interviewScheduleID: number = 0;
+  
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -290,6 +292,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
         if (params?.params) {
           this.selectedCandidateId = params?.params?.userID
+          this.interviewScheduleID = params?.params?.interviewScheduleID;
           this.selectedJobId = params?.params?.jobId
           if (params?.params?.scheduleRound && params?.params?.scheduleRound === 'special') {
             this.isSpecialRound = true;
@@ -701,7 +704,9 @@ export class ScheduleInterviewComponent implements OnInit {
         "isforceSchedule": true,
         "isSpecialRound": this.isSpecialRound,
         "specialRoundReason": this.reasonForSpecialRound,
-        "createdBy": this.loginData?.email
+        "createdBy": this.loginData?.email,
+        "isReschedule": this.interviewScheduleID > 0 ? true : false,
+        "rescheduleInterviewID": this.interviewScheduleID,
       }
       this.jobPostService.scheduleSpecialInterview(payload).subscribe({
         next: (data: any) => {
