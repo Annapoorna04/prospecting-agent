@@ -50,6 +50,7 @@ export class ManageServiceComponent {
   loginData: any;
   totalRecords: number = 0;
   rows: number = 10;
+  first: number = 0;
   private readonly searchSubject = new Subject<string>();
 
   filterPayload = {
@@ -160,6 +161,7 @@ export class ManageServiceComponent {
 
   pageChange(event: any) {
     console.log(event)
+    this.first = event.page * event.rows;
     this.filterPayload = {
       searchParameter: '',
       pageNumber: event.page + 1,
