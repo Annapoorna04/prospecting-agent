@@ -433,7 +433,7 @@ export class InterviewsComponent implements OnInit {
         this.interviewList = this.interviewList.map((interviewData: any) => {
           let formData = { ...interviewData }
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-          formData.localDate = moment.utc(formData?.inteviewDate).local().format();
+          formData.localDate = utcTime.date
           formData.localTime = utcTime.time
           return formData
         })
