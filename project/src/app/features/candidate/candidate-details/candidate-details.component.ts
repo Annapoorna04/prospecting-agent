@@ -206,6 +206,7 @@ export class CandidateDetailsComponent implements OnInit {
     { label: 'Months', value: 'months' }
   ];
   isFresher:boolean = false;
+  changedCountryCode: string = '';
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -376,13 +377,13 @@ export class CandidateDetailsComponent implements OnInit {
 
       let temp = result?.result
       let countryListTemp: any = this.masterData?.countries
-      let selectedCountry: any
+      let selectedCountryTemp: any
       temp.address_components.forEach((e: any) => {
         if (e?.types?.includes("country")) {
-          selectedCountry = countryListTemp.filter((daat: any) => {
+          selectedCountryTemp = countryListTemp.filter((daat: any) => {
             return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
           })
-          if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
+          if (selectedCountryTemp[0].countryID != this.loginData?.user.countryID) {
 
             let originalCountry = countryListTemp.filter((daat: any) => {
               return daat.countryID == this.loginData?.user.countryID
@@ -399,12 +400,12 @@ export class CandidateDetailsComponent implements OnInit {
               life: 3000
             });
             this.candidateFormGroup.get('address')?.setValue('')
-            selectedCountry[0].countryID = this.loginData?.user.countryID
+            selectedCountryTemp[0].countryID = this.loginData?.user.countryID
             return
           }
-          if (selectedCountry.length > 0) {
-            this.candidateFormGroup.get('countryID')?.setValue(selectedCountry[0]?.countryID)
-            this.setStates(selectedCountry[0]?.countryID)
+          if (selectedCountryTemp.length > 0) {
+            this.candidateFormGroup.get('countryID')?.setValue(selectedCountryTemp[0]?.countryID)
+            this.setStates(selectedCountryTemp[0]?.countryID)
           }
         }
       })
@@ -413,7 +414,7 @@ export class CandidateDetailsComponent implements OnInit {
 
 
       let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-        return dat?.countryID == selectedCountry[0]?.countryID
+        return dat?.countryID == selectedCountryTemp[0]?.countryID
       })
 
       let selectedState: any
@@ -1123,6 +1124,7 @@ export class CandidateDetailsComponent implements OnInit {
   updateMobileValue(e: any) {
     if (!e.validNumber)
       this.isVerified = '';
+    this.changedCountryCode = e.countryCode;
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
@@ -1517,8 +1519,14 @@ export class CandidateDetailsComponent implements OnInit {
   onVerifyClick() {
     if (this.candidateFormGroup?.value?.mobile) {
       this.loadingService.showLoading();
-      let countryName: any = this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`, countryName).subscribe(res => {
+     
+      console.log("==================");
+ 
+      console.dir(this.selectedCountry);
+     
+      console.log("==============");
+ 
+      this.otpVerificationService.sendotp(`+${this.changedCountryCode}-${this.candidateFormGroup.value.mobile}`, this.selectedCountry?.name).subscribe(res => {
         this.otpPopup = true;
         this.loadingService.hideLoading();
       }, (error) => {
