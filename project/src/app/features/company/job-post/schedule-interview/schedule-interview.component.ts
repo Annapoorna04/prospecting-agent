@@ -2650,7 +2650,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   markMatchingSlotWithInterviewer() {
-    if (!this.filteredCanddiateAvailibility) return;
+    if (!this.filteredCanddiateAvailibility || this.filteredCanddiateAvailibility?.length < 1) return;
 
     const candidateDateSet = new Set<string>();
 
