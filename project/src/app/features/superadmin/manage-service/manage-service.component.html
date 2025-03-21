@@ -40,7 +40,7 @@
         </ng-template>
         <ng-template pTemplate="body" let-transaction let-rowIndex="rowIndex">
           <tr>
-            <td>{{ rowIndex + 1 }}</td>
+            <td>{{ first +rowIndex + 1 }}</td>
             <td>{{ transaction.providedServiceName }}</td>
             <td>{{ transaction.description }}</td>
             <td>{{ transaction.startDate | date: 'mediumDate' }}</td>
