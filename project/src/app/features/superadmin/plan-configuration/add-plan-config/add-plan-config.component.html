@@ -77,7 +77,7 @@
             </hb-dropdown>
           </div>
 
-          <div class="col-lg-3 col-md-6 mt-2">
+          <!-- <div class="col-lg-3 col-md-6 mt-2">
             <hb-dropdown [label]="'Subscription List'" [required]="true" [control]="planFormGroup.controls.subscriptionCategoryID"
             optionValue="subscriptionCategoryID" optionLabel="subscriptionCategoryName" [options]="subCatList" [placeholder]="'Select Subscription'"
             [filter]="true" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
@@ -86,7 +86,7 @@
                 blank.</small>
             </ng-container>
           </hb-dropdown>
-          </div>
+          </div> -->
 
           <div class="col-lg-3 col-md-6 mt-2">
             <hb-textinput [label]="'Top up discount'" [required]="true" [control]="planFormGroup.controls.topupDiscount" [onlyNumbers]="true"
@@ -110,7 +110,7 @@
             </hb-textinput>
           </div>
 
-          <div class="col-lg-3 col-md-6 mt-2">
+          <!-- <div class="col-lg-3 col-md-6 mt-2">
             <hb-textinput [label]="'Point Allocated'" [required]="true" [control]="planFormGroup.controls.pointAllocated"
             
               [placeholder]="'Enter point allocated'" requiredErrorMessage="This field cannot be left blank.">
@@ -120,12 +120,11 @@
                 </small>
               </ng-container>
             </hb-textinput>
-        </div>
+        </div> -->
 
         
         <div class="col-lg-3 col-md-6 mt-2">
-          <hb-dropdown [label]="'Type'" [required]="true" [control]="planFormGroup.controls.type"
-            optionValue="countryID" optionLabel="countryName" optionValue="value" optionLabel="label" [options]="planTypes" [placeholder]="'Select Type'"
+          <hb-dropdown [label]="'Type'" [required]="true" [control]="planFormGroup.controls.type" optionValue="value" optionLabel="label" [options]="planTypes" [placeholder]="'Select Type'"
             [filter]="true" requiredErrorMessage="This field cannot be left blank."><ng-container errorMessages>
               <small class="block text-danger"
                 *ngIf="planFormGroup.controls.type?.errors?.['required']">This field cannot be left
@@ -134,6 +133,49 @@
           </hb-dropdown>
         </div>
 
+        <div class="col-lg-3 col-md-6 mt-2">
+          <hb-textinput [label]="'Yearly Amount'" [required]="true" [control]="planFormGroup.controls.yearlyAmount" [onlyNumbers]="true"
+              [placeholder]="'Enter yearly amount'" requiredErrorMessage="This field cannot be left blank.">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.yearlyAmount?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mt-2">
+          <hb-textinput [label]="'Monthly Amount'" [required]="true" [control]="planFormGroup.controls.monthlyAmount" [onlyNumbers]="true"
+              [placeholder]="'Enter monthly amount'" requiredErrorMessage="This field cannot be left blank.">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.monthlyAmount?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mt-2">
+          <hb-textinput [label]="'Yearly Points'" [required]="true" [control]="planFormGroup.controls.yearlyPoints" [onlyNumbers]="true"
+              [placeholder]="'Enter yearly points'" requiredErrorMessage="This field cannot be left blank.">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.yearlyPoints?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mt-2">
+          <hb-textinput [label]="'Monthly Points'" [required]="true" [control]="planFormGroup.controls.monthlyPoints" [onlyNumbers]="true"
+              [placeholder]="'Enter monthly points'" requiredErrorMessage="This field cannot be left blank.">
+              <ng-container errorMessages>
+                <small class="block text-danger" *ngIf="planFormGroup.controls.monthlyPoints?.errors?.['required']">
+                  This field cannot be left blank.
+                </small>
+              </ng-container>
+            </hb-textinput>
+        </div>
         
 
        
@@ -161,9 +203,9 @@
         <div class="row">
           <div class="col-lg-12 mt-2">
             <label for="services" class="form-label">Services <span class="mandatory">*</span></label>
-            <p-multiSelect [options]="providedServiceList" formControlName="providedServiceIDs" [maxSelectedLabels]="8"
+            <p-multiSelect [options]="providedServiceList" formControlName="providedServiceIDs" [maxSelectedLabels]="9"
               [placeholder]="'Select Services'" [optionLabel]="'providedServiceName'" [optionValue]="'providedServiceID'"
-              [showHeader]="true" [showClear]="true" display="chip">
+              [showHeader]="true" [showClear]="true">
             </p-multiSelect>
             <ng-container *ngIf="planFormGroup.controls.providedServiceIDs.touched">
               <small class="block text-danger" *ngIf="planFormGroup.controls.providedServiceIDs?.errors?.['required']">
