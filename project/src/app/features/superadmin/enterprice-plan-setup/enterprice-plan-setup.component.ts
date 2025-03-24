@@ -120,7 +120,7 @@ export class EnterpricePlanSetupComponent {
   }
 
   pageChange(event: any) {
-    this.first = event.page* event.rows;
+    this.first = (event.page * event.rows)+1;
     this.enterprisePayload = {
       searchParameter: '',
       pageNumber: event.page + 1,
