@@ -210,6 +210,8 @@ export class InterviewerProfileComponent implements OnInit {
     daysUntilExpiration: ''
   };
 
+  selectedCountryName: string = '';
+
   constructor(private toastService: MessageService,
     private userService: UserService, private candidateService: CandidateService,
     private store: Store<IAppState>,
@@ -499,11 +501,13 @@ export class InterviewerProfileComponent implements OnInit {
     }
   }
 
-  isMobileValid = false
+  isMobileValid = false;
+
   updateMobileValue(e: any) {
     if(!e.validNumber){
       this.isVerified = '';
     }
+    this.selectedCountryName = e?.countryName ? e.countryName : this.masterData?.countries?.find((c: any) => c.countryID === this.interviewerFormGroup?.get('countryID')?.value)?.countryName ?? '';
     const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
