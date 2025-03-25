@@ -136,6 +136,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     companyLogoFileType: 'png',
   };
 
+  selectedCountryName: string = '';
+
   constructor(
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -320,10 +322,12 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         ?.value
     ) {
       this.loadingService.showLoading();
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+      
       this.otpVerificationService
         .sendotp(
           `+${this.selectedCountry}-${this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value}`,
-          this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? ''
+          countryName
         )
         .subscribe(
           (res) => {
@@ -1000,6 +1004,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName ?? '';
     const checkPrevSetMobile =
       this.editCompanyProfileForm?.controls?.basicDetails?.get(
         'phoneNumber'

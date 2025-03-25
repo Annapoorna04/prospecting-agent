@@ -469,13 +469,6 @@ export class CandidateProfileComponent implements OnInit {
     if (this.candidateFormGroup?.get('mobile')?.value) {
       this.spinnerService.showLoading();
 
-      console.log("==================");
- 
-      console.dir(this.selectedCountry);
-      console.log(`countryname is: `);
-      console.dir(this.selectedCountryName);
-     
-      console.log("==============");
       let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
       this.otpVerificationService
         .sendotp(
@@ -513,12 +506,6 @@ export class CandidateProfileComponent implements OnInit {
       this.isVerified = '';
     }
     this.selectedCountryName = e?.countryName;
-    console.log('===================================================');
-    
-    console.log(`Selected Country Name:`);
-    console.dir(this.selectedCountryName);
-
-    console.log('===================================================');
 
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);

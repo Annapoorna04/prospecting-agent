@@ -525,7 +525,14 @@ export class InterviewerProfileComponent implements OnInit {
   onVerifyClick() {
     if (this.interviewerFormGroup?.get('mobile')?.value) {
       this.spinnerService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.interviewerFormGroup?.get('mobileISDCode').value}-${this.interviewerFormGroup?.get('mobile').value}`, this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
+
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+
+      this.otpVerificationService
+      .sendotp(
+        `+${this.interviewerFormGroup?.get('mobileISDCode').value}-${this.interviewerFormGroup?.get('mobile').value}`, 
+        countryName
+      ).subscribe(res => {
         this.otpPopup = true;
         // this.toastService.add({
         //   severity: 'success',
@@ -553,6 +560,7 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName ?? '';
     if (!e.validNumber)
       this.isVerified = '';
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
