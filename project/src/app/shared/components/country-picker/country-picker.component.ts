@@ -1618,18 +1618,23 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   focusTextField() {
     this.verifybutton = '';
     if (!this.selectedCountry) {
+      console.log('=====================');
+      console.log('Selected Country in Country Picker Componennt');
+      console.log(this.selectedCountry);
+      console.log('=====================');
       this.valid = false;
       this.filteredCountryList = [...this.countryList];
       this.updateValue.emit({
         countryCode: null,
         number: null,
         validNumber: this.valid,
-        countryDetail: null,
+        countryDetail: null
       });
     }
     else {
       this.updateValue.emit({
         countryCode: this.selectedCountry?.dial_code,
+        countryName: this.selectedCountry?.name,
         number: null,
         validNumber: this.valid,
         countryDetail: null,
@@ -1655,6 +1660,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         if (this.valid) {
           this.updateValue.emit({
             countryCode: this.selectedCountry.dial_code,
+            countryName: this.selectedCountry?.name.common,
             number: this.fb.get('searchControl')?.value,
             validNumber: this.valid,
             countryDetail: this.selectedCountry,
@@ -1667,6 +1673,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       }
       this.updateValue.emit({
         countryCode: this.selectedCountry.dial_code,
+        countryName: this.selectedCountry?.name.common,
         number: this.fb.get('searchControl')?.value,
         validNumber: this.valid,
         countryDetail: this.selectedCountry,

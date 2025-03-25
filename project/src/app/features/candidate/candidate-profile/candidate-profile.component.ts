@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, inject, InjectionToken, OnInit, ViewChild } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -38,6 +38,21 @@ import { CommonService } from '../../../shared/services/common.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+
+
+// #region Window Object
+export const WINDOW = new InjectionToken<Window>('Window', {
+  factory: () => {
+    const { defaultView } = inject(DOCUMENT);
+    if (!defaultView) {
+      throw new Error('window is not defined');
+    }
+    return defaultView;
+  },
+});
+// #endregion
+
 
 @Component({
   selector: 'hb-candidate-profile',
@@ -45,6 +60,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./candidate-profile.component.scss'],
 })
 export class CandidateProfileComponent implements OnInit {
+  private window = inject(WINDOW);;
   isWorkingCurrently: boolean = false;
   isVerified = '';
   otpPopup: boolean = false;
@@ -54,7 +70,7 @@ export class CandidateProfileComponent implements OnInit {
   number: string = '';
   isPhoneValid = false;
 
-  isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
+  isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false;
   modalType: any = null;
@@ -238,6 +254,7 @@ export class CandidateProfileComponent implements OnInit {
   deleteModal = false;
   message = "You wont't be able to revert this.";
   containerName: any;
+  selectedCountryName: string = '';
 
   constructor(
     private toastService: MessageService,
@@ -420,9 +437,16 @@ export class CandidateProfileComponent implements OnInit {
       const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value
         }`;
       const phoneNumber = encodeURIComponent(phoneno);
+      
+      console.log('===============================');
+      console.log(`phoneNumber is: ${phoneno}`);
+      console.log(`phoneNumber is: ${phoneNumber}`);
+      console.log('===============================');
+
       this.otpVerificationService.ismobileverified(phoneNumber).subscribe(
         (res) => {
           if (res.data) {
+            console.log(`IsMobileVerified: ${res.data}`);
             this.isVerified = 'verified';
             this.loginData['user']['mobile'] = phoneno;
             localStorage.setItem('loginData', JSON.stringify(this.loginData));
@@ -444,11 +468,20 @@ export class CandidateProfileComponent implements OnInit {
   onVerifyClick() {
     if (this.candidateFormGroup?.get('mobile')?.value) {
       this.spinnerService.showLoading();
+
+      console.log("==================");
+ 
+      console.dir(this.selectedCountry);
+      console.log(`countryname is: `);
+      console.dir(this.selectedCountryName);
+     
+      console.log("==============");
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
       this.otpVerificationService
         .sendotp(
           `${this.candidateFormGroup?.get('mobileISDCode').value}-${this.candidateFormGroup?.get('mobile').value
           }`,
-          this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? ''
+          countryName
         )
         .subscribe(
           (res) => {
@@ -479,6 +512,14 @@ export class CandidateProfileComponent implements OnInit {
     if(!e.validNumber){
       this.isVerified = '';
     }
+    this.selectedCountryName = e?.countryName;
+    console.log('===================================================');
+    
+    console.log(`Selected Country Name:`);
+    console.dir(this.selectedCountryName);
+
+    console.log('===================================================');
+
     const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
     this.candidateFormGroup?.get('mobile')?.setValue(e.number);
     this.candidateFormGroup
