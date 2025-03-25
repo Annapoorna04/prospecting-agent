@@ -663,5 +663,9 @@ export class PostJobService {
     const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
     return this.http.get<any>(url);
   }
+  getAddSkill(payload:any){
+    const url = `${environment.aggBaseUrl}/Admin/addskills`;
+    return this.http.post<any>(url,payload);
+  }
 
 }

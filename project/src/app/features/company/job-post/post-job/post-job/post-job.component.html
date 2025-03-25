@@ -459,10 +459,19 @@
             </div>
             <div class="row mt-1">
               <div class="col-lg-4">
-                <hb-dropdown [label]="'Skill'" [required]="true" [control]="jobPostFormGroup.controls.requiredSkills"
+                <label class="form-label required-label">
+                  Skill <span class="text-danger">*</span>
+                </label>
+                <p-dropdown label="'Skill'" [required]="true" formControlName="requiredSkills"
                   optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true"
-                  placeholder="Select Skill" [filter]="true" requiredErrorMessage="This field cannot be left blank.">
-                </hb-dropdown>
+                  placeholder="Select Skill" [filter]="true" (onFilter)="onFilter($event)" appendTo="body" >
+                  <ng-template pTemplate="emptyfilter">
+                    <div class="no-results">
+                    <p>No skills found.</p>
+                    <button pButton label="Add New Skill" class="p-button-primary" icon="pi pi-plus" (click)="addNewSkill()"></button>
+                    </div>
+                    </ng-template>
+                </p-dropdown>
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [required]="true" [control]="jobPostFormGroup.controls.requiredExperience"
@@ -508,10 +517,20 @@
             </div>
             <div class="row mt-1">
               <div class="col-lg-4">
-                <hb-dropdown [label]="'Skill'" [control]="jobPostFormGroup.controls.desiredSkills" [required]="true"
+                <label class="form-label required-label">
+                  Skill <span class="text-danger">*</span>
+                </label>
+                <p-dropdown label="'Skill'" formControlName="desiredSkills" [required]="true"
                   optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
-                  placeholder="Select Skill" [filter]="true" requiredErrorMessage="This field cannot be left blank.">
-                </hb-dropdown>
+                  placeholder="Select Skill" [filter]="true" appendTo="body"  (onFilter)="onFilter($event)">
+                  <ng-template pTemplate="emptyfilter">
+                    <div class="no-results">
+                    <p>No skills found.</p>
+                    <button pButton label="Add New Skill" class="p-button-primary" icon="pi pi-plus" (click)="addNewSkill()"></button>
+                    </div>
+                    </ng-template>
+                </p-dropdown>
+            
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [required]="true"  [control]="jobPostFormGroup.controls.desiredExperience"
