@@ -25,6 +25,7 @@ export class OtpVerificationComponent implements OnInit {
   @Output() cancellation: EventEmitter<boolean> = new EventEmitter<boolean>();
   masterData: IMasterData = getDefaultMasterData();
   loginData: any;
+  selectedCountryName: string = '';
 
   constructor(private otpVerificationService: OtpVerificationService, 
     private loadingService: LoadingSpinnerService,private toastService: MessageService,private userService: UserService){
@@ -39,8 +40,12 @@ export class OtpVerificationComponent implements OnInit {
     if(this.userEnteredOtp)
       {
         this.loadingService.showLoading();
-        const phoneNumber = `+${this.countryCode}-${this.phone}`
-        this.otpVerificationService.verifyotp(phoneNumber,this.userEnteredOtp).subscribe(res =>{
+        const phoneNumber = `${this.countryCode}-${this.phone}`
+        this.otpVerificationService
+        .verifyotp(
+          phoneNumber,
+          this.selectedCountryName
+        ).subscribe(res =>{
           this.success = res.success;
           this.loadingService.hideLoading();
           if(!this.success)
@@ -64,7 +69,14 @@ export class OtpVerificationComponent implements OnInit {
 
   onResendOtp() {
     this.loadingService.showLoading();
-    this.otpVerificationService.sendotp(`+${this.countryCode}-${this.phone}`, this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res =>{
+
+    let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+
+    this.otpVerificationService
+    .sendotp(
+      `${this.countryCode}-${this.phone}`, 
+      countryName
+    ).subscribe(res =>{
         this.toastService.add({
           severity: 'success',
           summary: 'Send OTP',
@@ -82,6 +94,7 @@ export class OtpVerificationComponent implements OnInit {
   }
 
   onOtpChange(event: any){
+    this.selectedCountryName = event?.countryName ?? '';
     this.userEnteredOtp = event;
     if(this.userEnteredOtp?.length === 6) {
       this.isOtpValid = true;

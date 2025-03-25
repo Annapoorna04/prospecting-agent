@@ -128,6 +128,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
   previewMode = false
   initialMonthsOfExperience: number = 0;
   initialYearsOfExperience: number = 1;
+  selectedCountryName: string = '';
+  
   constructor(
     private store: Store<IAppState>,
     private service: CompanyService,
@@ -253,8 +255,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
   onVerifyClick() {
     if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`
-        , this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
+
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+
+      this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`,
+        countryName
+      ).subscribe(res => {
 
         this.otpPopup = true;
         // this.toastService.add({
@@ -563,6 +569,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName ?? '';
     if (!e.validNumber)
       this.isVerified = '';
     const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
