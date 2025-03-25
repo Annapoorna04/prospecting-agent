@@ -201,6 +201,8 @@ export class InterviewerDetailsComponent implements OnInit {
   isCanada = false
   serviceCharge: number = 0;
   interviewTypes!: IInterviewType[];
+  selectedCountryName: string = '';
+
 
   constructor(private userService: UserService,
     private commonService: CommonService,
@@ -1044,7 +1046,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
   updateTelValue(e: any) {
-    
+    this.selectedCountryName = e?.countryName ?? '';
     this.interviewerFormGroup?.get('phone')?.setValue(e.number)
     this.interviewerFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber;
@@ -1054,8 +1056,14 @@ export class InterviewerDetailsComponent implements OnInit {
     const interviewerMbl = this.interviewerFormGroup?.get('mobile')?.value?.trim();
     if (interviewerMbl) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${interviewerMbl}`,
-        this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
+
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+
+      this.otpVerificationService
+      .sendotp(
+        `+${this.selectedCountry}-${interviewerMbl}`,
+        countryName
+      ).subscribe(res => {
         
         this.otpPopup = true;
         // this.toastService.add({

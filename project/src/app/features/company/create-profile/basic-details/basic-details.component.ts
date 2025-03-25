@@ -177,6 +177,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   IsRequired: boolean = false;
   IsPhoneHit: boolean = false;
   selectedCountry: any;
+  selectedCountryName: string = '';
   obs: Subscription = new Subscription();
   isCanada = false;
 
@@ -405,18 +406,20 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.companyProfileForm?.controls?.additionalDetails?.get('phoneNumber')
     ) {
       this.loadingService.showLoading();
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+      
       this.otpVerificationService
         .sendotp(
-          `+${
+          `${
             this.companyProfileForm.controls.additionalDetails.get(
               'phoneISDCode'
             )?.value
-          }-${
+            }-${
             this.companyProfileForm.controls.additionalDetails.get(
               'phoneNumber'
             )?.value
           }`,
-          this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? ''
+          countryName,
         )
         .subscribe(
           (res) => {
@@ -501,6 +504,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName;
     const checkPrevSetMobile =
       this.companyProfileForm?.controls?.additionalDetails?.get(
         'phoneNumber'

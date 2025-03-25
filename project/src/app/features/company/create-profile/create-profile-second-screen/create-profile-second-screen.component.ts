@@ -85,6 +85,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   isPhoneValid = false;
   loginData: any;
   otpPopup: boolean = false;
+  selectedCountryName: string = '';
 
   constructor(
     private router: Router,
@@ -196,8 +197,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   onVerifyClick() {
     if (this.createCompanyUserForm.get('phoneNumber')) {
       this.loadingService.showLoading();
-      this.otpVerificationService.sendotp(`+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`,
-        this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '').subscribe(res => {
+
+      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
+      
+      this.otpVerificationService
+        .sendotp(
+          `${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`,
+          countryName
+        ).subscribe(res => {
         
         this.otpPopup = true;
         // this.toastService.add({
@@ -354,6 +361,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName;
     if (!e.validNumber)
       this.isVerified = '';
     const checkPrevSetMobile = this.createCompanyUserForm?.get('phoneNumber')?.value;
@@ -457,7 +465,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
     let temp = result?.result
     let countryListTemp: any = this.masterData?.countries
-    let selectedCountry: any
+    let selectedCountry: any;
+  
     temp.address_components.forEach((e: any) => {
       if (e?.types?.includes("country")) {
         selectedCountry = countryListTemp.filter((daat: any) => {
