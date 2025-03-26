@@ -580,9 +580,11 @@ export class InterviewerDetailsComponent implements OnInit {
       if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
         this.experienceFormArray.controls[index].get('endDate')?.disable()
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+        this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
       } else {
         this.experienceFormArray.controls[index].get('endDate')?.enable()
         this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+        this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
       }
     })
 
@@ -666,9 +668,11 @@ export class InterviewerDetailsComponent implements OnInit {
     if (event.checked) {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
     } else {
       this.experienceFormArray.controls[index].get('endDate')?.enable()
       this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
     }
 
   }
