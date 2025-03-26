@@ -90,7 +90,7 @@ export class LoginComponent {
   fetchPublicKey() {
     this.userService.getPublicKey().subscribe({
       next: (response) => {
-        this.publicKey = response.publicKey;
+        this.publicKey = response.data.publicKey;
       },
       error: (error) => {
         

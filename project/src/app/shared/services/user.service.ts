@@ -356,8 +356,8 @@ export class UserService {
     return this.http.post<any>(url, payload);
   }
 /** public key */
-  getPublicKey(): Observable<{ publicKey: string; keyGuid: string }> {
-    return this.http.get<{ publicKey: string; keyGuid: string }>(`${this.baseUrl}/common/generatepublickey`);
+  getPublicKey(): Observable<{ data: any; message: string; statusCode: number; success: boolean }> {
+    return this.http.get<{data: any[]; message: string; statusCode: number; success: boolean }>(`${this.baseUrl}/common/generatepublickey`);
   }
 
   /**
