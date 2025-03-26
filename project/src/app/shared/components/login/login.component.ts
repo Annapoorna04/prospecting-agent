@@ -24,6 +24,7 @@ import * as forge from 'node-forge';
 export class LoginComponent {
   errorMassage: string = '';
   publicKey :string ='';
+  guid: string = '';
   constructor(
     private router: Router,
     private userService: UserService,
@@ -91,6 +92,8 @@ export class LoginComponent {
     this.userService.getPublicKey().subscribe({
       next: (response) => {
         this.publicKey = response.data.publicKey;
+        this.guid = response.data.keyGuid;
+
       },
       error: (error) => {
         
@@ -131,7 +134,7 @@ export class LoginComponent {
       console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')  
-      const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken };
+      const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
       console.log('Final Payload:', loginPayload);
       this.userService.loginPayload.next({email,userType});
       this.loadingService.showLoading();
