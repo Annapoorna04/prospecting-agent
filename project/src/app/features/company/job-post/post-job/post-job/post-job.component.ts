@@ -89,7 +89,7 @@ export class PostJobComponent implements OnInit {
   jobPostInterviewDetails: IJobPostInterviewDetailsControls[] = [];
   jobPostInterviewFormGroup!: FormGroup<IJobPostInterviewDetailsControls>;
   interviewRoundFormGroup!: any;
-
+  
   jobPostInterviewModel: IJobPostInterviewDetails[] = [];
   remoteLocationId = RemoteLocationId;
   filter: boolean = false;
@@ -102,6 +102,7 @@ export class PostJobComponent implements OnInit {
   includeExternalInterviewer: boolean = false;
   isHourlyRateValid: boolean = false;
   minDate: Date = new Date();
+  searchTerm: string = '';
   pointOfContacts: any = [
     {
       pointOfContactName: 'HR',
@@ -169,6 +170,7 @@ export class PostJobComponent implements OnInit {
   masterMapData: any = {};
   intData: any[] = [];
   quillValue: any = '';
+  allSkills: any[] = []; 
   quillConfig = {
     //toolbar: '.toolbar',
     toolbar: {
@@ -740,6 +742,42 @@ export class PostJobComponent implements OnInit {
     this.removeInterviewDetails(this.deleteRoundData);
     this.deleteRoundData = '';
     this.deleteModal = false;
+  }
+
+  addNewSkill() {
+    this.loadingService.showLoading();
+    const searchedSkill = this.searchTerm?.trim(); 
+    const payload ={
+      skillName: searchedSkill,
+      skillCategoryID: 0,
+      createdBy: this.loginData.email ,
+    }
+    this.jobPostService.getAddSkill(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Skill added successfully!',
+        });
+        this.reqSkillSelectionList = [...this.reqSkillSelectionList, { skillName: searchedSkill, experience: 0 }];
+
+      },
+      error: (error) => {
+        this.loadingService.hideLoading()
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.error?.message,
+        });
+        this.reqSkillSelectionList = [...this.reqSkillSelectionList, { skillName: searchedSkill, experience: 0 }];
+      }
+    });
+  
+    
+  }
+  onFilter(event: any) {
+    this.searchTerm = event?.filter || ''; // Capture the search input
   }
 
   bindMasterDataToMap(
@@ -2924,5 +2962,4 @@ export class PostJobComponent implements OnInit {
     }
     return null;
   }
- 
 }

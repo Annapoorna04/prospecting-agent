@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, PLATFORM_ID } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -50,6 +50,7 @@ export class ManageServiceComponent {
   loginData: any;
   totalRecords: number = 0;
   rows: number = 10;
+  first: number = 0;
   private readonly searchSubject = new Subject<string>();
 
   filterPayload = {
@@ -66,6 +67,7 @@ export class ManageServiceComponent {
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private superAdminService: SuperAdminServiceService,
+    private cdr: ChangeDetectorRef
   ) {
     this.initializeSearch();
   }
@@ -160,13 +162,16 @@ export class ManageServiceComponent {
 
   pageChange(event: any) {
     console.log(event)
+    this.first = (event.page * event.rows) + 1;
+    this.rows = event.rows;
     this.filterPayload = {
       searchParameter: '',
       pageNumber: event.page + 1,
       pageSize: event.rows
     }
-    this.rows = event.rows;
+    console.log("Updated First:", this.first);
     this.getManageServicesData();
+    this.cdr.detectChanges();
   }
 
   onSearch(event: any) {

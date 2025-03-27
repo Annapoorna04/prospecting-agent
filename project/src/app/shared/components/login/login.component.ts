@@ -15,6 +15,7 @@ import { setCurrentSessionAction } from '../../../core/store/core.actions';
 import { setCurrentCandidateAction } from '../../../core/store/candidate/candidate.actions';
 import { CandidateService } from "../../../features/candidate/candidate.service";
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
+import * as forge from 'node-forge';
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -22,6 +23,8 @@ import { InterviewerService } from '../../../features/interviewer/interviewer.se
 })
 export class LoginComponent {
   errorMassage: string = '';
+  publicKey :string ='';
+  guid: string = '';
   constructor(
     private router: Router,
     private userService: UserService,
@@ -52,6 +55,7 @@ export class LoginComponent {
         setCurrentSessionAction({ session: this.pageType })
       );
     }
+    this.fetchPublicKey();
 
   }
 
@@ -84,14 +88,54 @@ export class LoginComponent {
   }
 
   companyFeature: any
+  fetchPublicKey() {
+    this.userService.getPublicKey().subscribe({
+      next: (response) => {
+        this.publicKey = response.data.publicKey;
+        this.guid = response.data.keyGuid;
+
+      },
+      error: (error) => {
+        
+      }
+    })
+  }
+  encryptPassword(password: string): string {
+    if (!this.publicKey) {
+      console.error('Public key not available');
+      
+    }
+
+    try {
+      let encryptedData =  '';
+      const cleanedPublicKey = this.publicKey
+      ?.replace('-----BEGIN PUBLIC KEY-----', '')
+      ?.replace('-----END PUBLIC KEY-----', '')
+      ?.replace(/\n/g, '')
+      ?.replace(/\r/g, '');
+      const publicKeyAsn1 = forge.util.decode64(cleanedPublicKey);
+      const publicKeyForge = forge.pki.publicKeyFromAsn1(forge.asn1.fromDer(publicKeyAsn1));
+      const encryptedBytes = publicKeyForge.encrypt(password, 'RSA-OAEP', {
+        md: forge.md.sha256.create(), // Use SHA-256 for hashing
+      });
+      encryptedData = forge.util.encode64(encryptedBytes);
+      return encryptedData;
+    } catch (error) {
+      console.error('Encryption error:', error);
+      return password;
+    }
+  }
+
   login() {
     if (this.loginForm.valid) {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
+      const encryptedPassword = this.encryptPassword(password);
       console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')  
-      const loginPayload: ILoginRequestPayload = { email, password, userType, fCMToken };
+      const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
+      console.log('Final Payload:', loginPayload);
       this.userService.loginPayload.next({email,userType});
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({

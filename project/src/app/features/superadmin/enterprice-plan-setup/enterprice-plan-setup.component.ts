@@ -31,6 +31,7 @@ export class EnterpricePlanSetupComponent {
   searchStr: any;
   totalRecords: number = 0;
   rows: number = 10;
+  first: number  =0;
   selectedEnterprise:any;
   items = [
     {
@@ -119,6 +120,7 @@ export class EnterpricePlanSetupComponent {
   }
 
   pageChange(event: any) {
+    this.first = (event.page * event.rows)+1;
     this.enterprisePayload = {
       searchParameter: '',
       pageNumber: event.page + 1,

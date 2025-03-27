@@ -44,7 +44,7 @@ export class OtpVerificationComponent implements OnInit {
         this.otpVerificationService
         .verifyotp(
           phoneNumber,
-          this.selectedCountryName
+          this.userEnteredOtp
         ).subscribe(res =>{
           this.success = res.success;
           this.loadingService.hideLoading();

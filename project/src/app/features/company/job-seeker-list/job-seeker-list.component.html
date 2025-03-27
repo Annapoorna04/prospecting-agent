@@ -9,17 +9,15 @@
 
         <!-- <button (click)="redirectTo({id:6})">test</button> -->
 
-        <div style="margin-top: 20px;">
-            <div style="padding: 20px" class="d-flex flex-row justify-content-between">
-                <span style="font-size: 24px;font-weight: 500;">Candidate List</span>
-                <div class="d-flex justify-content-end">
+        <div>
+                <div class="d-flex justify-content-end pe-4">
                     <div class="home-breadcrum">
                         <a routerLink="/"><i class="pi pi-home"></i> DASHBOARD</a>
                     </div>
                 </div>
-            </div>
             <div class="container-fluid row mt-4" style="height: 100%;" [formGroup]="filterForm">
                 <div class="col-lg-3 ">
+                    <h2 style="font-size: 20px;font-weight: 500;" class="mb-4">Candidates List</h2>
                     <div class="tile filter-panel sticky-filter">
                         <div class="d-flex">
                             <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
@@ -290,6 +288,7 @@
                     </div>
                 </div>
                 <div class="col-lg-9">
+                    <h2 style="font-size: 20px;font-weight: 500;" class="mb-4">All Candidates ({{this.totalRecords}})</h2>
                     <div class="d-flex flex-wrap flex-row w-full tile tab-tile justify-content-between"
                         style="gap: 20px;">
 
@@ -328,7 +327,7 @@
 
                     </div>
 
-                    <div *ngIf="candidateList?.length  == 0" style="text-align: center">
+                    <div *ngIf="candidateList?.length  == 0" class="nodata mt-4">
                         No Data Found.
                     </div>
                     <div *ngIf="candidateList.length > 0"

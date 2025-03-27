@@ -69,7 +69,7 @@ export interface IWorkplace {
 }
 
 export interface ISkill {
-    skillID: number,
+    skillID?: number,
     skillName: string,
     experience: number
 }

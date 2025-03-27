@@ -355,6 +355,10 @@ export class UserService {
     // return this.http.post<any>(url, payload,{ headers,withCredentials: true});
     return this.http.post<any>(url, payload);
   }
+/** public key */
+  getPublicKey(): Observable<{ data: any; message: string; statusCode: number; success: boolean }> {
+    return this.http.get<{data: any[]; message: string; statusCode: number; success: boolean }>(`${this.baseUrl}/common/generatepublickey`);
+  }
 
   /**
    * Token Storage

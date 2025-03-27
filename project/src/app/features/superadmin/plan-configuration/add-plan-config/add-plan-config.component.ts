@@ -26,14 +26,18 @@ export class AddPlanConfigComponent {
     description: new FormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(350)]),
     countryID: new FormControl('', Validators.required),
     providedServiceIDs: new FormControl([], Validators.required),
-    subscriptionCategoryID: new FormControl('', Validators.required),
+    // subscriptionCategoryID: new FormControl('', Validators.required),
     isActive: new FormControl(false, Validators.required),
     createdBy: new FormControl('', Validators.required),
     subscriptionID: new FormControl(''),
     topupDiscount :new FormControl ('',Validators.required),
     amount: new FormControl ('',Validators.required),
-    pointAllocated: new FormControl('', Validators.required),
+    // pointAllocated: new FormControl('', Validators.required),
     type: new FormControl('',Validators.required),
+    yearlyAmount: new FormControl('',Validators.required),
+    monthlyAmount: new FormControl('',Validators.required),
+    yearlyPoints: new FormControl('',Validators.required),
+    monthlyPoints: new FormControl('',Validators.required),
   }) as any;
 
   countryTypes: ICountry[] | any = [];
@@ -101,13 +105,17 @@ export class AddPlanConfigComponent {
           description: res.data.description,
           countryID: res.data.countryID,
           providedServiceIDs: res.data.providedServiceIDs,
-          subscriptionCategoryID: res.data.subscriptionCategoryID,
+          // subscriptionCategoryID: res.data.subscriptionCategoryID,
           isActive: res.data.isActive,
           createdBy: res.data.createdBy ? res.data.createdBy : this.loginData?.email,
           subscriptionID: res.data.subscriptionID,
           topupDiscount:res.data.topupDiscount,
           amount: res.data.amount,
-          pointAllocated:res.data.pointAllocated,
+          // pointAllocated:res.data.pointAllocated,
+          yearlyAmount: res.data.yearlyAmount,
+          monthlyAmount: res.data.monthlyAmount,
+          yearlyPoints: res.data.yearlyPoints,
+          monthlyPoints: res.data.monthlyPoints
         })
         this.isPlanActive = res.data.isActive;
       }, error: (err) => {
