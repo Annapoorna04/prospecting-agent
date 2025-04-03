@@ -20,14 +20,15 @@
                 class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
-                [ngStyle]="{'background':isRequired && (!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
-                [readOnly]="!selectedCountry || disableBothField || (verifybutton === 'verified' && !notDisableForVerifiedToo)" />
-                @if(verifybutton == 'verified'){
+                [ngStyle]="{'background':isRequired && (!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
+                [readOnly]="!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo)" />
+                @if(buttonverify() === 'verified'){
                     <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
                         verified
                     </span>
-                    } @else if(verifybutton == 'notverified'){
-                    <span class="word-inside-input" (click)="verifyClick()">Verify</span>
+                    } @else if(buttonverify() === 'notverified'){
+                        <span class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
+
                     }
         </div>
     </div>
@@ -46,3 +47,13 @@
         Invalid phone number
     </div>  
 </div>
+
+<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }"
+  [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
+  <hb-otp-verification
+    [phone]="fb.get('searchControl')?.value"
+    [countryCode]="selectedCountry?.dial_code?.replace('+', '')"
+    (cancellation)="handleOtpClosure($event)">
+  </hb-otp-verification>
+</p-dialog>
+

@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-    apiUrl: 'https://aggregatordev.hiperbrains.com/api',
+  apiUrl: 'https://aggregatordev.hiperbrains.com/api',
   aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',

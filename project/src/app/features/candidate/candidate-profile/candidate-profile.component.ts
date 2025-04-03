@@ -31,7 +31,6 @@ import { ICompany, getDefaultCompany } from '../../../core/interfaces/company';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { environment } from '../../../../environments/environment';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { CommonService } from '../../../shared/services/common.service';
@@ -63,7 +62,6 @@ export class CandidateProfileComponent implements OnInit {
   private window = inject(WINDOW);;
   isWorkingCurrently: boolean = false;
   isVerified = '';
-  otpPopup: boolean = false;
   selectedCountry: any;
   isCanada: boolean = false;
   visible: boolean = false;
@@ -261,7 +259,6 @@ export class CandidateProfileComponent implements OnInit {
     private userService: UserService,
     private candidateService: CandidateService,
     private store: Store<IAppState>,
-    private otpVerificationService: OtpVerificationService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
     private commonService: CommonService,
@@ -293,7 +290,7 @@ export class CandidateProfileComponent implements OnInit {
       else {
         this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
       }
-      this.checkMobileVerified();
+      
     }
   }
 
@@ -429,78 +426,6 @@ export class CandidateProfileComponent implements OnInit {
     });
   }
 
-  checkMobileVerified() {
-    if (
-      this.candidateFormGroup?.get('mobile').value &&
-      (this.candidateFormGroup?.get('mobile').value || '').length > 3
-    ) {
-      const phoneno = `+${this.selectedCountry}-${this.candidateFormGroup?.get('mobile')?.value
-        }`;
-      const phoneNumber = encodeURIComponent(phoneno);
-      
-      console.log('===============================');
-      console.log(`phoneNumber is: ${phoneno}`);
-      console.log(`phoneNumber is: ${phoneNumber}`);
-      console.log('===============================');
-
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(
-        (res) => {
-          if (res.data) {
-            console.log(`IsMobileVerified: ${res.data}`);
-            this.isVerified = 'verified';
-            this.loginData['user']['mobile'] = phoneno;
-            localStorage.setItem('loginData', JSON.stringify(this.loginData));
-          } else {
-            this.isVerified = 'notverified';
-          }
-        },
-        (error) => {
-          this.toastService.add({
-            summary: 'Mobile Verification',
-            severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
-          });
-        }
-      );
-    }
-  }
-
-  onVerifyClick() {
-    if (this.candidateFormGroup?.get('mobile')?.value) {
-      this.spinnerService.showLoading();
-
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find(c => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-      this.otpVerificationService
-        .sendotp(
-          `${this.candidateFormGroup?.get('mobileISDCode').value}-${this.candidateFormGroup?.get('mobile').value
-          }`,
-          countryName
-        )
-        .subscribe(
-          (res) => {
-            this.otpPopup = true;
-            this.spinnerService.hideLoading();
-          },
-          (error) => {
-            this.spinnerService.hideLoading();
-            // this.otpPopup = true;
-            this.toastService.add({
-              summary: 'Send OTP',
-              severity: 'error',
-              detail: `Error ${error.message}`,
-            });
-          }
-        );
-    }
-  }
-
-  closingOtpPopup(event: boolean) {
-    this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
-  }
-
   updateValue(e: any) {
     if(!e.validNumber){
       this.isVerified = '';
@@ -517,12 +442,7 @@ export class CandidateProfileComponent implements OnInit {
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
-    } else {
-    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      // uncomment
-      this.checkMobileVerified();
     }
-  }
   }
 
   @HostListener('window:resize', ['$event'])

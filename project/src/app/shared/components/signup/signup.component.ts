@@ -142,6 +142,7 @@ export class SignupComponent implements OnInit {
     this.signupForm?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isPhoneValid = e.validNumber
   }
+
   signUp(): void {
     this.loadingService.showLoading();
     if (this.signupForm.valid) {

@@ -11,7 +11,6 @@ import { UserService } from '../../../../shared/services/user.service';
 import { CompanyService } from '../../services/company.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
-import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 import { CommonService } from '../../../../shared/services/common.service';
 
 @Component({
@@ -84,7 +83,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   userSkills: any[] = [];
   isPhoneValid = false;
   loginData: any;
-  otpPopup: boolean = false;
   selectedCountryName: string = '';
 
   constructor(
@@ -94,8 +92,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private companyService: CompanyService,
     private toastService: MessageService,
     private commonService: CommonService,
-    private loadingService: LoadingSpinnerService,
-    private otpVerificationService: OtpVerificationService
+    private loadingService: LoadingSpinnerService
   ) { }
   ngAfterViewInit(): void {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
@@ -162,74 +159,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.createCompanyUserForm.controls.userSkills.reset();
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
     this.createCompanyUserForm.controls.monthsOfExperience.setValue(0);
-  }
-
-  checkMobileVerified() {
-
-    if (this.createCompanyUserForm.get('phoneNumber')?.value && (this.createCompanyUserForm.get('phoneNumber')?.value || "").length > 3) {
-      // this.loadingService.showLoading();
-      const phoneno = `+${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`
-      const phoneNumber = encodeURIComponent(phoneno);
-
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
-        if (res.data) {
-          this.isVerified = 'verified';
-          this.loginData["mobile"] = phoneno;
-          localStorage.setItem("loginData", JSON.stringify(this.loginData));
-        }
-        else {
-          this.isVerified = 'notverified';
-        }
-        // this.loadingService.hideLoading();
-      }, (error) => {
-        // this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'Mobile Verification',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
-      });
-    }
-    // this.isVerified = 'verified';
-    // this.interviewerservice.isPhoneVerified.next('notverified');
-  }
-
-  onVerifyClick() {
-    if (this.createCompanyUserForm.get('phoneNumber')) {
-      this.loadingService.showLoading();
-
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-      
-      this.otpVerificationService
-        .sendotp(
-          `${this.selectedCountry}-${this.createCompanyUserForm.get('phoneNumber')?.value}`,
-          countryName
-        ).subscribe(res => {
-        
-        this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
-        // this.otpPopup = true;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${error.message}`,
-        })
-      })
-    }
-  }
-
-  closingOtpPopup(event: boolean) {
-    this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
   }
 
   removeSkill(skill: any) {
@@ -372,12 +301,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
-    } else {
-    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      //uncomment
-      this.checkMobileVerified();
     }
-  }
   }
 
   handleFileUpload(event: any) {
@@ -579,6 +503,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       return result || '0 yrs 0 months';
     }
     return year;
+  }
+
+  onMobileVerified(status: boolean) {
+    this.isVerified = status ? 'verified' : 'notverified';
   }
 
 }
