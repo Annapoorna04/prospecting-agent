@@ -181,6 +181,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         validNumber: this.valid,
         countryDetail: null,
       });
+      this.buttonverify.set('notverified'); // Reset Verify button state
     }
     this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
