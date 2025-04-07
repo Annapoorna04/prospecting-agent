@@ -2124,7 +2124,7 @@ resetFormFields(): void {
       return false;
     }
 
-    if (!this.jobPostFormGroup.valid) return false;
+    if (!this.jobPostFormGroup.valid) return true;
 
     if (
       !this.reqSkillSelectionList.length ||
