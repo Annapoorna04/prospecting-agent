@@ -474,7 +474,7 @@
                     (updateValue)="updateValue($event)"
                     [notDisableForVerifiedToo]="true"
                     [verifybutton]="this.isVerified"
-                    (verify)="onVerifyClick()"
+                    (mobileVerifiedStatus)="onMobileVerified($event)"
                   ></app-country-picker>
                 </div>
               </div>
@@ -1136,24 +1136,6 @@
       (click)="deleteModal = false"
     ></button>
   </ng-template>
-</p-dialog>
-
-<p-dialog
-  [(visible)]="otpPopup"
-  [breakpoints]="{ '960px': '75vw', '600px': '90vw' }"
-  [style]="{ width: '55vw' }"
-  [draggable]="false"
-  [resizable]="false"
-  [modal]="true"
->
-  <hb-otp-verification
-    [phone]="
-      this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber
-        ?.value || ''
-    "
-    [countryCode]="selectedCountry"
-    (cancellation)="closingOtpPopup($event)"
-  ></hb-otp-verification>
 </p-dialog>
 
 <hb-spinner></hb-spinner>

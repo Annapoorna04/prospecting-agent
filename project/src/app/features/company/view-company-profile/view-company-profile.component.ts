@@ -46,7 +46,6 @@ import {
   NavigationStart,
   Router,
 } from '@angular/router';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
@@ -57,7 +56,6 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
-  otpPopup: boolean = false;
   selectedCountry: any;
   isCanada: boolean = false;
   visible: boolean = false;
@@ -145,7 +143,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private loadingService: LoadingSpinnerService,
     private userService: UserService,
     private router: Router,
-    private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private CommonService: CommonService
   ) {
@@ -283,83 +280,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     });
   }
 
-  checkMobileVerified() {
-    if (
-      this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber
-        ?.value &&
-      (
-        this.editCompanyProfileForm?.controls?.basicDetails?.controls
-          ?.phoneNumber?.value || ''
-      ).length > 3
-    ) {
-      const phoneno = `+${this.selectedCountry}-${this.editCompanyProfileForm.controls.basicDetails.controls.phoneNumber.value}`;
-      const phoneNumber = encodeURIComponent(phoneno);
-
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(
-        (res) => {
-          if (res.data) {
-            this.isVerified = 'verified';
-            this.loginData['mobile'] = phoneno;
-            localStorage.setItem('loginData', JSON.stringify(this.loginData));
-          } else {
-            this.isVerified = 'notverified';
-          }
-        },
-        (error) => {
-          this.toastService.add({
-            summary: 'Mobile Verification',
-            severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
-          });
-        }
-      );
-    }
-  }
-
-  onVerifyClick() {
-    if (
-      this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber
-        ?.value
-    ) {
-      this.loadingService.showLoading();
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-      
-      this.otpVerificationService
-        .sendotp(
-          `+${this.selectedCountry}-${this.editCompanyProfileForm?.controls?.basicDetails?.controls?.phoneNumber?.value}`,
-          countryName
-        )
-        .subscribe(
-          (res) => {
-            // console.log(res);
-            this.otpPopup = true;
-            // this.toastService.add({
-            //   severity: 'success',
-            //   summary: 'Send OTP',
-            //   detail: `OTP has been send successfully.`
-            // });
-            this.loadingService.hideLoading();
-          },
-          (error) => {
-            this.loadingService.hideLoading();
-            // this.otpPopup = true;
-            this.toastService.add({
-              summary: 'Send OTP',
-              severity: 'error',
-              detail: `Error ${error.message}`,
-            });
-          }
-        );
-    }
-  }
-
-  closingOtpPopup(event: boolean) {
-    this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
-  }
-
   setPhoneNumber() {
     let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
     if (match) {
@@ -387,7 +307,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         phoneNumber: mblno,
         phoneISDCode: isdcode,
       });
-      this.checkMobileVerified();
     }
   }
 
@@ -1024,11 +943,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
-    } else {
-      if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-        //uncomment
-        this.checkMobileVerified();
-      }
     }
     // this.isPhoneValid = e.validNumber
     // //console.log(this.companyProfileForm)
@@ -1187,5 +1101,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
+  }
+
+  onMobileVerified(status: boolean) {
+    this.isVerified = status ? 'verified' : 'notverified';
   }
 }

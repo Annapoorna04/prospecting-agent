@@ -50,7 +50,7 @@
                       field cannot be left blank.</small>
                   </ng-container>
                 </hb-dropdown>
-            </div>
+              </div>
               <div class="col-lg-2 col-md-6 mt-2">
                 <hb-numeric [label]="'Compensation'" [required]="false" [showIncrementButtons]="true"
                   [allowDecimals]="true" [control]="jobPostFormGroup.controls.compensation"
@@ -103,12 +103,12 @@
                 <hb-multi-select [options]="companyUsers" [control]="jobPostFormGroup.controls.POCIDs"
                 [required]="true" optionLabel="poc" optionValue="userID" placeholder="Select Point Of Contact"
                 [label]="'Point of Contact'" appendTo="body"  requiredErrorMessage="This field cannot be left blank.">
-                <ng-container errorMessages>
-                  <small class="block text-danger"
-                    *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
-                    blank.</small>
-                </ng-container>
-              </hb-multi-select>
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
+                      blank.</small>
+                  </ng-container>
+                </hb-multi-select>
                 <!-- <hb-dropdown [label]="'Point of Contact'" [required]="true"
                   [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
                   [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
@@ -312,7 +312,7 @@
                           </small>
                         </div>
                       </div>
-                      
+
                       @if(locationFormGroup.controls.streetAddress.value){
                       <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" class="w-full" style="background-color: white;height: 20vh;position: absolute;top: 88%; right: 2%;left: 1%;
                       z-index: 99 !important;
@@ -323,7 +323,7 @@
                           {{data?.description}}
                         </div>
                       </div>
-                    }
+                      }
 
                     </div>
 
@@ -440,7 +440,7 @@
                 <label for="req-skill" class="primary-clr-text">Required Skills</label>
                 <span class="block text-danger mx-1">*</span>
                 <small class="block text-danger mx-3" *ngIf="!reqSkillSelectionList.length
-                ">This field cannot be empty</small>
+                        ">This field cannot be empty</small>
               </div>
             </div>
             <div class="row mt-3" *ngIf="reqSkillSelectionList.length">
@@ -462,20 +462,19 @@
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" [required]="true" formControlName="requiredSkills"
-                  optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true"
-                  placeholder="Select Skill" [filter]="true" (onFilter)="onFilter($event)" appendTo="body" >
+                <p-dropdown label="'Skill'" [required]="true" formControlName="requiredSkills" optionValue="skillID"
+                  optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true" [placeholder]="placeholderRequired"
+                  (onFilter)="onFilter($event)" appendTo="body">
                   <ng-template pTemplate="emptyfilter">
                     <div class="no-results">
-                    <p>No skills found.</p>
-                    <button pButton label="Add New Skill" class="p-button-primary" icon="pi pi-plus" (click)="addNewSkill()"></button>
+                      <p>No skills found.</p>
                     </div>
-                    </ng-template>
+                  </ng-template>
                 </p-dropdown>
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [required]="true" [control]="jobPostFormGroup.controls.requiredExperience"
-                  [minValue]="0" [maxValue]="100"></hb-numeric>
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true"
+                  [control]="jobPostFormGroup.controls.requiredExperience" [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Months)'" [control]="jobPostFormGroup.controls.requiredExperienceMonths"
@@ -483,8 +482,7 @@
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
-                  class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('required')"
+                  class="float-left p-button-primary p-button-rounded btn-skill-add" (click)="addSkill('required')"
                   [disabled]="doValidateRequiredExperience()"></button>
               </div>
             </div>
@@ -498,7 +496,7 @@
                 <label class="primary-clr-text" for="desire-skills">Desired Skills</label>
                 <span class="block text-danger mx-1">*</span>
                 <small class="block text-danger mx-3" *ngIf="!desSkillSelectionList.length
-                ">This field cannot be empty</small>
+                        ">This field cannot be empty</small>
               </div>
             </div>
             <div class="row mt-3" *ngIf="desSkillSelectionList.length">
@@ -520,21 +518,19 @@
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" formControlName="desiredSkills" [required]="true"
-                  optionValue="skillID" optionLabel="skillName" [options]="filteredSkillsDesired"
-                  placeholder="Select Skill" [filter]="true" appendTo="body"  (onFilter)="onFilter($event)">
+                <p-dropdown label="'Skill'" formControlName="desiredSkills" optionValue="skillID" optionLabel="skillName"
+                  [options]="filteredSkillsDesired" [filter]="true" [placeholder]="placeholderDesired"
+                  (onFilter)="onFilterDesired($event)" appendTo="body">
                   <ng-template pTemplate="emptyfilter">
                     <div class="no-results">
-                    <p>No skills found.</p>
-                    <button pButton label="Add New Skill" class="p-button-primary" icon="pi pi-plus" (click)="addNewSkill()"></button>
+                      <p>No skills found.</p>
                     </div>
-                    </ng-template>
+                  </ng-template>
                 </p-dropdown>
-            
               </div>
               <div class="col-lg-2">
-                <hb-numeric [label]="'Experience(Yrs)'" [required]="true"  [control]="jobPostFormGroup.controls.desiredExperience"
-                  [minValue]="0" [maxValue]="100"></hb-numeric>
+                <hb-numeric [label]="'Experience(Yrs)'" [required]="true"
+                  [control]="jobPostFormGroup.controls.desiredExperience" [minValue]="0" [maxValue]="100"></hb-numeric>
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Months)'" [control]="jobPostFormGroup.controls.desiredExperienceMonths"
@@ -542,8 +538,7 @@
               </div>
               <div class="col-lg-2 mt-4">
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
-                  class="float-left p-button-primary p-button-rounded btn-skill-add"
-                  (click)="addSkill('desired')"
+                  class="float-left p-button-primary p-button-rounded btn-skill-add" (click)="addSkill('desired')"
                   [disabled]="doValidateDesiredExperience()"></button>
               </div>
             </div>
@@ -642,7 +637,7 @@
                         " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
                 </hb-numeric>
               </div>
-            }
+              }
               }
               <div class="col-lg-4 col-md-6">
                 <hb-numeric [label]="'Max Candidates To Interview'" [control]="
@@ -685,12 +680,12 @@
                   </small>
                 </ng-container>
                 }
-            </div>
-          }@else{
+              </div>
+              }@else{
 
               }
-            }
-              
+              }
+
               <div class="col-lg-4 col-md-6" style="display: flex; align-items: center;" *ngIf="(jobPostInterviewFormGroup.get('interviewType')?.value == 1 || jobPostInterviewFormGroup.get('interviewType')?.value == 2) && showByPass(jobPostInterviewFormGroup)">
                 <div>
                   <label for="bypass-skill" class="me-3">Bypass Skill Set Match</label>
@@ -773,40 +768,40 @@
                     </ng-container>
                   </div>
                 </div>
-                  <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
-                    <div>
-                      <label for="ID-Verified-External-Interviewer">ID Verified External Interviewer</label>
-                    </div>
-                    <label class="switch">
-                      <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
-                        (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
-                      <div class="slider round">
-                        <span class="on">YES</span>
-                        <span class="off">NO</span>
-                      </div>
-                    </label>
+                <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
+                  <div>
+                    <label for="ID-Verified-External-Interviewer">ID Verified External Interviewer</label>
                   </div>
-                  <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
-                    <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
+                  <label class="switch">
+                    <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
+                      (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
+                    <div class="slider round">
+                      <span class="on">YES</span>
+                      <span class="off">NO</span>
+                    </div>
+                  </label>
+                </div>
+                <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
+                  <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
                     <input class="w-100" type="number" pInputText appNumberRange [min]="1"
                         [max]="10000000" [range]="'salary'" step="0.01" [required]="true"
-                        [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
-                        formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
-                        (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))" 
+                    [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
+                    formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'"
+                    (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
                         (keydown)="resetValidRate($event, jobPostInterviewFormGroup.get('hourlyRate'))"
 
                         />
-                    <ng-container errorMessages>
-                        <small class="block text-danger"
-                            *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
-                            Please enter the max accepted rate/hour for the interviewer.
-                        </small>
-                        <small class="block text-danger"
-                            *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
-                            The rate entered is invalid.
-                        </small>
-                    </ng-container>
-                  </div>
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
+                      Please enter the max accepted rate/hour for the interviewer.
+                    </small>
+                    <small class="block text-danger"
+                      *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
+                      The rate entered is invalid.
+                    </small>
+                  </ng-container>
+                </div>
 
               </div>
 
@@ -1078,10 +1073,10 @@
 
 <p-dialog [(visible)]="isSufficientCreditJobModal" (onHide)="balanceOK()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Job Post" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
   <div class="text-center pe-4 ps-4">
-     <div class="mb-3">
+    <div class="mb-3">
       <img src="assets/icons/fail.png" alt="fail">
-     </div>
-      You do not have enough balance to post the job. The job will be saved as draft job.
+    </div>
+    You do not have enough balance to post the job. The job will be saved as draft job.
   </div>
   <div class="mt-4 mb-3 text-center ">
       <button pButton  class="p-button-primary me-3" label="Ok"

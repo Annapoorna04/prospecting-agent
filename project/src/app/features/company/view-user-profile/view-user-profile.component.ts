@@ -31,7 +31,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
 
   isVerified = '';
-  otpPopup: boolean = false;
   selectedCountry: any;
   isCanada: boolean = false;
   masterData: any;
@@ -128,7 +127,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
   previewMode = false
   initialMonthsOfExperience: number = 0;
   initialYearsOfExperience: number = 1;
-  selectedCountryName: string = '';
   
   constructor(
     private store: Store<IAppState>,
@@ -182,12 +180,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
       if (!!this.loginData?.mobile) {
-        const codenmobile = this.loginData?.mobile?.split("-");
-        const mblno = codenmobile?.[1];
-        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-        this.selectedCountry = isdcode;
-        this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
+        this.phoneNumAndISDCode();
       }
+
     });
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData?.interviewTypes))
 
@@ -210,11 +205,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.fetchAllInterviews();
     this.interviewRounds = this.generateArray();
     if (!!this.loginData?.mobile) {
-      const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile?.[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-      this.selectedCountry = isdcode;
-      this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
+      this.phoneNumAndISDCode();
     }
   }
 
@@ -222,72 +213,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
   cancelModalEdit() {
     this.visible = false;
     if (!!this.loginData?.mobile) {
-      const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile?.[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-      this.selectedCountry = isdcode;
-      this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
+      this.phoneNumAndISDCode();
     }
   }
-  checkMobileVerified() {
-    if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value && (this.basicDetailsFormGroup?.controls?.phoneNumber?.value || "").length > 3) {
-      const phoneno = `+${this.selectedCountry}-${this.basicDetailsFormGroup.controls.phoneNumber.value}`
-      const phoneNumber = encodeURIComponent(phoneno);
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res => {
-        if (res.data) {
-          this.isVerified = 'verified';
-          this.loginData["mobile"] = phoneno;
-          localStorage.setItem("loginData", JSON.stringify(this.loginData));
-        }
-        else {
-          this.isVerified = 'notverified';
-        }
-      }, (error) => {
-        this.toastService.add({
-          summary: 'Mobile Verification',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
-      });
-    }
+  
+  onMobileVerified(status: boolean) {
+    this.isVerified = status ? 'verified' : 'notverified';
   }
-
-  onVerifyClick() {
-    if (this.basicDetailsFormGroup?.controls?.phoneNumber?.value) {
-      this.loadingService.showLoading();
-
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-
-      this.otpVerificationService.sendotp(`+${this.basicDetailsFormGroup?.controls?.phoneISDCode?.value}-${this.basicDetailsFormGroup?.controls?.phoneNumber?.value}`,
-        countryName
-      ).subscribe(res => {
-
-        this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
-        // this.otpPopup = true;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${error.message}`,
-        })
-      })
-    }
-  }
-
-  closingOtpPopup(event: boolean) {
-    this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
-  }
-
+  
   fetchUserData(userId?: any) {
     this.loadingService.showLoading();
     this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
@@ -340,11 +273,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         this.setCities(this.fetchedData?.stateID);
         this.setPhoneNumber();
         this.loginData.mobile = this.fetchedData?.mobile;
-        const codenmobile = this.loginData?.mobile?.split("-");
-        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-        const mblno = this.fetchedData?.mobile?.split("-")[1];
-        this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
-        this.selectedCountry = isdcode;
+        this.phoneNumAndISDCode();
         if(this.selectedCountry === ""){
           this.selectedCountry = this.getIsdCodeByCountryId(this.fetchedData?.countryID)
         }
@@ -360,12 +289,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.visible = true;
     this.setPhoneNumber();
     if (!!this.loginData?.mobile) {
-      const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile?.[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-      this.selectedCountry = isdcode;
-      this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
-      this.checkMobileVerified();
+      this.phoneNumAndISDCode();
     }
     setTimeout(()=>{this.ngAfterViewInit()},200)
   }
@@ -374,7 +298,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   onUpdate() {
     // this.visible = false;
     //uncomment
-    if (this.isVerified == 'notverified') {
+    if (this.isVerified === 'notverified') {
       this.toastService.add({
         severity: 'error',
         summary: 'Verification',
@@ -569,25 +493,21 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   updateValue(e: any) {
-    this.selectedCountryName = e?.countryName ?? '';
-    if (!e.validNumber)
-      this.isVerified = '';
-    const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
-    this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
-    this.basicDetailsFormGroup
-      ?.get('phoneISDCode')
-      ?.setValue(e.countryCode.substring(1));
-    this.selectedCountry = e.countryCode.substring(1);
-    this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
-      this.isVerified = ''
-    } else {
-    if (this.isPhoneValid && checkPrevSetMobile !== e.number) {
-      //uncomment
-      this.checkMobileVerified();
+      if (!e.validNumber)
+        this.isVerified = '';
+      const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
+      this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
+      this.basicDetailsFormGroup
+        ?.get('phoneISDCode')
+        ?.setValue(e.countryCode.substring(1));
+      this.selectedCountry = e.countryCode.substring(1);
+      this.number = e.countryCode + '-' + e.number;
+      this.isPhoneValid = e.validNumber;
+      if(e.countryCode == '+91'){
+        this.isVerified = ''
+      } else {
+
     }
-  }
   }
 
   preparePayload() {
@@ -950,5 +870,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
     getIsdCodeByCountryId(countryId: number): string | null {
       const country = this.masterData.countries.find((c:any) => c.countryID === countryId);
       return country ? country.isdCode : "";
+    }
+    
+    phoneNumAndISDCode() {
+      const codenmobile = this.loginData?.mobile?.split("-");
+      const mblno = codenmobile?.[1];
+      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
+      this.selectedCountry = isdcode;
+      this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
     }
 }

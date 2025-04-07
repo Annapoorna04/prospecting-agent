@@ -76,10 +76,15 @@
 
                         <div class="col-lg-4 pt-2 width-full" style="padding-bottom: 20px;">
                             <label for="mobile-num">Mobile Number <span style="color: red;">*</span></label>
-                            <app-country-picker [isRequired]="true"
+                            <app-country-picker 
+                                [isRequired]="true"
                                 [formControlTouched]="inviteJobseekersForm.get('mobile')?.touched"
-                                (updateValue)="updateValue($event)" [disabledCountryPicker]="true" [isCanada]="isCanada"
-                                [countries]="countries" [defaultCountry]="selectedCountry" [fromSignUp]="true"
+                                (updateValue)="updateValue($event)" 
+                                [disabledCountryPicker]="true" 
+                                [isCanada]="isCanada"
+                                [countries]="countries" 
+                                [defaultCountry]="selectedCountry" 
+                                [fromSignUp]="true"
                                 [showFlag]="true"> </app-country-picker>
                         </div>
                     </div>

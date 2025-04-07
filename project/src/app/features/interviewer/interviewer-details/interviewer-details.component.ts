@@ -18,7 +18,6 @@ import { InterviewerService } from '../interviewer.service';
 import { isPlatformBrowser } from '@angular/common';
 import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
 
@@ -42,7 +41,6 @@ import { PaymentService } from '../../company/services/payment.service';
 export class InterviewerDetailsComponent implements OnInit {
 
   isVerified: string = ''
-  otpPopup: boolean = false;
   @ViewChild('mymenu') mymenu!: Menu;
   @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
 
@@ -215,7 +213,6 @@ export class InterviewerDetailsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private paymentService: PaymentService,
-    private otpVerificationService: OtpVerificationService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
     this.items = [{
@@ -311,7 +308,6 @@ export class InterviewerDetailsComponent implements OnInit {
             const isdcode = this.loginData?.user?.mobile?.split("-")[0].slice(1);
             this.selectedCountry = isdcode;
             this.interviewerFormGroup?.controls?.additionalDetails?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode});
-            this.checkMobileVerified();
           }
         }
         else if (this.activeSection == 2) {
@@ -347,46 +343,6 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   currentSelectedLocation: any
-
-
-
-  checkMobileVerified() {
-    if(!!this.interviewerFormGroup?.value?.mobile && this.interviewerFormGroup?.value?.mobile.length > 3 )
-      {
-      // this.loadingService.showLoading();
-      const phone = `+${this.selectedCountry}-${this.interviewerFormGroup.value.mobile}`;
-      const phoneNumber = encodeURIComponent(phone);
-      
-      this.otpVerificationService.ismobileverified(phoneNumber).subscribe(res =>{
-        if(res.data)
-          {
-            this.isVerified = 'verified';
-            this.loginData.user.mobile = phone;
-            localStorage.setItem("loginData",JSON.stringify(this.loginData));       
-          }
-          else {
-            this.isVerified = 'notverified';
-          }
-        // this.loadingService.hideLoading();
-      },(error) => {
-        // this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'Mobile Verification',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
-      });
-    }
-    // this.isVerified = 'verified';
-    // this.interviewerservice.isPhoneVerified.next('notverified');
-  }
-
-  closingOtpPopup(event: boolean) {
-    this.otpPopup = false;
-    if (event) {
-      this.checkMobileVerified();
-    }
-  }
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
@@ -1035,11 +991,7 @@ export class InterviewerDetailsComponent implements OnInit {
     this.isMobileValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
-    } else {
-    if (this.isMobileValid && checkPrevSetMobile !== e.number) {
-      this.checkMobileVerified();
     }
-  }
   }
 
   updateRefrenceValue(e: any, index: any) {
@@ -1054,38 +1006,6 @@ export class InterviewerDetailsComponent implements OnInit {
     this.interviewerFormGroup?.get('phone')?.setValue(e.number)
     this.interviewerFormGroup?.get('phoneISDCode')?.setValue(e.countryCode)
     this.isTelValid = e.validNumber;
-  }
-
-  onVerifyClick() {
-    const interviewerMbl = this.interviewerFormGroup?.get('mobile')?.value?.trim();
-    if (interviewerMbl) {
-      this.loadingService.showLoading();
-
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-
-      this.otpVerificationService
-      .sendotp(
-        `+${this.selectedCountry}-${interviewerMbl}`,
-        countryName
-      ).subscribe(res => {
-        
-        this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
-        // this.otpPopup = true;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: this.userService.getErrorMassage(),
-        })
-      })
-    }
   }
 
   setStates(countryId: any): void {
@@ -1695,5 +1615,8 @@ export class InterviewerDetailsComponent implements OnInit {
     })
   }
 
+  onMobileVerified(status: boolean) {
+    this.isVerified = status ? 'verified' : 'notverified';
+  }
 }
 
