@@ -44,7 +44,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   isSubmitting = false;
   minSelectableTime: Date |null = new Date();
   hourFormat: string = '12'
-  
+  showConfirmationDialog: boolean = false;
+  selectedApplicantData: any;
+  scheduledDateTime: Date | null = null;
+  dateTimeError: boolean = false;
+  minDate: Date = new Date();
   interviewForm!: FormGroup;
 
   pageSize: any = 10
@@ -259,15 +263,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
     console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
+    this.confirmSchedule();
   }
   
-// showManualButton(){
-//   if(this.appliedCandidates.some(
-//     (candidate) => candidate?.status?.toLowerCase() === 'emailsent' || candidate?.status?.toLowerCase() === 'shortlisted'
-//   )){
-//     return true;
-//   }
-// }
   buildForm() {
     this.filterForm = this.fb.group({
       searchParameter: [this.candidateName],
@@ -909,14 +907,44 @@ reinitiateBot(interviewID: number){
   })
 }
 
-  scheduleBotInterviewManually(appliedListData: any) {
-    this.loader.showLoading();
-    const interviewData = {
-      userID: appliedListData.userID,
-      jobPostID: this.jobId,
-      round: appliedListData.currentRound,
-      createdBY: this.loginData.email
+  onDateSelected(event: Date) {
+    this.scheduledDateTime = event;  
+  }
+  
+  openConfirmationDialog(appliedListData: any) {
+    this.selectedApplicantData = appliedListData;
+    this.scheduledDateTime = new Date();
+    this.dateTimeError = false;
+    this.showConfirmationDialog = true;
+  }
+
+  confirmSchedule() {
+    debugger
+    if (!this.scheduledDateTime) {
+      this.dateTimeError = true;
+      return;
     }
+
+    this.dateTimeError = false;
+
+    const utcDate = new Date(this.scheduledDateTime.toISOString());
+
+    const interviewData = {
+      userID: this.selectedApplicantData.userID,
+      jobPostID: this.jobId,
+      round: this.selectedApplicantData.currentRound,
+      createdBY: this.loginData.email,
+      startTime: utcDate.toISOString()
+    };
+
+    this.scheduleBotInterviewManually(interviewData);
+    this.showConfirmationDialog = false;
+    console.log('Final Selected DateTime:', this.scheduledDateTime);
+  }
+
+  scheduleBotInterviewManually(interviewData: any) {
+    debugger
+    this.loader.showLoading();
     this.companySerice.botManualSchedule(interviewData).subscribe({
       next: (response) => {
         this.loader.hideLoading();
@@ -925,22 +953,18 @@ reinitiateBot(interviewID: number){
           summary: 'Success',
           detail: 'Bot Interview Scheduled Manually'
         });
-        this.interviewForm.reset();
         this.fetchAllCandidate();
-        this.visible = false
-      }, error: (err: any) => {
+      },
+      error: (err) => {
         this.loader.hideLoading();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
           detail: 'Failed to Schedule Bot Interview'
-        })
+        });
       }
-    })
-    console.log("checking the payload", interviewData)
-
+    });
   }
-
 
 
 fetchAllInterviewers(event: any) {
