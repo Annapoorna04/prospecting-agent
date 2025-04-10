@@ -29,6 +29,16 @@
   <!-- roshan -->
   <!-- <script src="https://www.paypal.com/sdk/js?client-id=AVuMAlMnL3nObce02DIhrNrtJ_Qr5mw5x6w-Gr7_vk6lFo_4CaQydqvo1Se7qyVL9GVV95k8qQx-p9sJ"></script> -->
   <!-- scadea -->
+  <script>
+    $(document).ready(function () {
+      $('body').click(function() {
+        console.log('body clicked');
+      });
+
+      $('body').trigger('click');
+    });
+
+  </script>
 </body>
 
 </html>
