@@ -1,8 +1,8 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { Observable, catchError, map, mergeMap, take, throwError } from 'rxjs';
-import { CandidatePayload, CandidateInvitationResponse, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
+import { CandidatePayload, JobSearcher, JobStatus, SearchJobResponse } from './candidate';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { ISetAvailability } from '../company/models/company.model';
 import { DateTime } from 'luxon';
@@ -1112,12 +1112,6 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/requestforavailability?userID=${userID}&jobPostID=${jobPostID}`;
         return this.http.get<any>(url);
     }
-
-    postCandidateInvitation(payload: any): Observable<CandidateInvitationResponse> {
-        const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume`;
-        return this.http.post<CandidateInvitationResponse>(url, payload);
-    }
-      
 }
 
 export type TUserDetail = {
