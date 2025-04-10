@@ -553,34 +553,39 @@
                                         (click)="scheduleBotInterviewManually(appliedListData)">
                                     </button> -->
                                
-                                <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
-                                    (click)="openConfirmationDialog(appliedListData)">
-                                </button>
+                                    <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
+                                        (click)="openConfirmationDialog(appliedListData)">
+                                    </button>
 
-                                <p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog"
-                                    [modal]="true" [closable]="false" [style]="{width: '30vw'}">
+                                    <p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog"
+                                        [modal]="true" [closable]="false" [style]="{width: '36vw'}">
 
-                                    <div class="p-fluid">
-                                        <label for="scheduleDateTime">Schedule bot interview on:</label>
-                                        <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)"
-                                            [showTime]="true" [hourFormat]="'12'" [showIcon]="true"
-                                            inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
-                                        </p-calendar>
-                                        <small *ngIf="dateTimeError" class="p-error">Please select a valid date and
-                                            time.</small>
-                                    </div>
+                                        <div class="p-fluid">
+                                            <label for="scheduleDateTime">Schedule bot interview on:</label>
+                                            <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)"
+                                                [showTime]="true" [hourFormat]="'12'" [showIcon]="true"
+                                                inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
+                                            </p-calendar>
+                                            <small *ngIf="dateTimeError" class="p-error">Please select a valid date and
+                                                time.</small>
+                                        </div>
 
-                                    <div *ngIf="scheduledDateTime" class="mt-3">
-                                        <p><strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'medium'
-                                            }}</p>
-                                    </div>
+                                        <div *ngIf="scheduledDateTime" class="mt-3">
+                                            <p style="font-weight: 500;">
+                                                <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d, y, h:mm a' }}
+                                            </p>
+                                            <div style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
+                                                <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
+                                                <small>The Ebot interview link is valid for 72 hours from the scheduled time.</small>
+                                            </div>
+                                        </div>                                                                               
 
-                                    <div class="p-dialog-footer">
-                                        <button pButton label="Confirm" icon="pi pi-check"(click)="confirmSchedule()"></button>
-                                        <button pButton label="Cancel" icon="pi pi-times" class="p-button-secondary"
-                                            (click)="showConfirmationDialog = false"></button>
-                                    </div>
-                                </p-dialog>
+                                        <div class="p-dialog-footer">
+                                            <button pButton label="Confirm" class="confirm" icon="pi pi-check"(click)="confirmSchedule()"></button>
+                                            <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times" class="p-button-secondary"
+                                                (click)="showConfirmationDialog = false"></button>
+                                        </div>
+                                    </p-dialog>
                             </ng-container>
 
                             <ng-container
@@ -589,7 +594,6 @@
                                     (click)="onManualShortlistForApplied(appliedListData)">
                                 </button>
                             </ng-container>
-
 
                         </div>
                     </div>
