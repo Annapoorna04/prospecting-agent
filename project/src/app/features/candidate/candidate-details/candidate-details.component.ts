@@ -1653,39 +1653,46 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
+    
     if (this.parserDetails?.skills) {
-      const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray
+      const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       keySkillsArrayData.clear();
-
-      const flattenedUserSkills = this.parserDetails?.skills.map((userSkill: any) => ({
-        skill: userSkill.skill
-          .replace(/[\(\)]/g, '') // Remove parentheses
-          .split(/[\s,]+/) // Split by spaces or commas
-          .map((skill: any) => skill.trim().toLowerCase()), // Normalize case
-        yearsOfExperience: userSkill.yearsOfExperience
-      }));
-
+    
+      const stopWords = new Set(['and', 'or', 'the', 'with', 'of', 'in', 'on', 'for']);
+    
+      const flattenedUserSkills = this.parserDetails.skills.map((userSkill: any) => {
+        const skillWords = userSkill.skill
+          .replace(/[\(\)]/g, '')
+          .split(/[\s,]+/)
+          .map((word: string) => word.trim().toLowerCase())
+          .filter((word:any) => word && !stopWords.has(word));
+        return {
+          skillWords,
+          yearsOfExperience: userSkill.yearsOfExperience
+        };
+      });
+    
       const uniqueSkills = new Set();
-      let allSkills = JSON.parse(JSON.stringify(this.masterData?.skills));
-      const matchedSkills = allSkills?.filter((skillItem: any) => {
-        const skillName = skillItem?.skillName?.toLowerCase();
-
+      const allSkills = JSON.parse(JSON.stringify(this.masterData?.skills));
+      const matchedSkills = allSkills.filter((skillItem: any) => {
+        const skillName = skillItem.skillName?.toLowerCase()?.trim();
+    
         // Find matching user skill entry
-        const matchingUserSkill = flattenedUserSkills?.find((userSkillEntry: any) =>
-          userSkillEntry.skill.some((userSkill: any) =>
-            skillName.includes(userSkill) || userSkill.includes(skillName)
-          )
+        const matchingUserSkill = flattenedUserSkills.find((userSkillEntry:any) =>
+          userSkillEntry.skillWords.some((userWord:any) => skillName.includes(userWord))
         );
-
-        if (matchingUserSkill && !uniqueSkills.has(skillItem?.skillID)) {
-          uniqueSkills.add(skillItem?.skillID);
-          skillItem.yearsOfExperience = matchingUserSkill.yearsOfExperience; // Add experience to matched skill
+    
+        if (matchingUserSkill && !uniqueSkills.has(skillItem.skillID)) {
+          uniqueSkills.add(skillItem.skillID);
+    
+          // Attach correct yearsOfExperience from the matched user skill
+          skillItem.yearsOfExperience = matchingUserSkill.yearsOfExperience;
           return true;
         }
         return false;
       });
-
-      matchedSkills?.forEach((skill: any) => {
+    
+      matchedSkills.forEach((skill: any) => {
         const newSkillFormGroup = this.createKeySkillFormArray();
         newSkillFormGroup.patchValue({
           skillID: skill.skillID || null,
@@ -1693,14 +1700,13 @@ export class CandidateDetailsComponent implements OnInit {
         });
         keySkillsArrayData.push(newSkillFormGroup);
       });
-
-
+    
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
           keySkillData: new FormArray([this.createKeySkillFormArray()])
-        })
+        });
       }
-    }
+    }  
   }
 
   setPageTwoValuesFromParser() {
