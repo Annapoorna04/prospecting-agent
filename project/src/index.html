@@ -31,11 +31,14 @@
   <!-- scadea -->
   <script>
     $(document).ready(function () {
-      $('body').click(function() {
+      $('body').click(function () {
         console.log('body clicked');
       });
+      setTimeout(function () {
 
-      $('body').trigger('click');
+        $('body').trigger('click');
+      }, 2000); // 1000 milliseconds = 1 second
+
     });
 
   </script>
