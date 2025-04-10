@@ -919,7 +919,6 @@ reinitiateBot(interviewID: number){
   }
 
   confirmSchedule() {
-    debugger
     if (!this.scheduledDateTime) {
       this.dateTimeError = true;
       return;
@@ -943,7 +942,6 @@ reinitiateBot(interviewID: number){
   }
 
   scheduleBotInterviewManually(interviewData: any) {
-    debugger
     this.loader.showLoading();
     this.companySerice.botManualSchedule(interviewData).subscribe({
       next: (response) => {
