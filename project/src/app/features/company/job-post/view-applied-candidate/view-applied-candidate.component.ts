@@ -17,10 +17,10 @@ import { Subscription, debounceTime, lastValueFrom, takeUntil } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
-import { CandidateService } from 'd:/HyperBrains/hiperbrains-ui/project/src/app/features/candidate/candidate.service';
 import { CandidateSharedService } from '../../../../shared/services/candidate.service';
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
+import { CandidateService } from '../../../candidate/candidate.service';
 
 @Component({
   selector: 'hb-view-applied-candidate',
