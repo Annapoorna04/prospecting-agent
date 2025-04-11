@@ -28,8 +28,7 @@
                     </span>
                     }
                      @else if(buttonverify() === 'notverified'){
-                        <span  *ngIf="!fromSignUp"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
-
+                        <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
                     }
         </div>
     </div>

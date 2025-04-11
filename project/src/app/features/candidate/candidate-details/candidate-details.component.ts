@@ -655,10 +655,12 @@ export class CandidateDetailsComponent implements OnInit {
       this.experienceFormArray.controls[index].get('endDate')?.disable()
       this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
       this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+      this.experienceFormArray.controls[index].get('noticeType')?.enable()
     } else {
       this.experienceFormArray.controls[index].get('endDate')?.enable()
       this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
       this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+      this.experienceFormArray.controls[index].get('noticeType')?.disable()
     }
 
   }
@@ -1750,11 +1752,20 @@ export class CandidateDetailsComponent implements OnInit {
         let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
         let noticePeriod: any = null;
         if (exp.noticePeriod) {
+
+          newFormGroup.get('endDate')?.disable();
           noticePeriod = exp.noticePeriod.split(' ');
           newFormGroup.patchValue({
             noticePeriod: noticePeriod[0] ? noticePeriod[0] : '',
             noticeType: noticePeriod[1].toLowerCase() ? noticePeriod[1].toLowerCase() : '',
           })
+        }else {
+          const noticeControl = newFormGroup.get('noticePeriod');
+          const noticeTypeControl = newFormGroup.get('noticeType');
+          if (noticeControl) {
+            noticeControl.disable(); // Disable if no notice period from parser
+            noticeTypeControl?.disable();
+          }
         }
         newFormGroup.patchValue({
           companyName: exp?.companyName,
