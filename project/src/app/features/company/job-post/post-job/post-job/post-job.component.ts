@@ -1924,6 +1924,15 @@ export class PostJobComponent implements OnInit {
         );
       }
     }
+    const newSkillFormGroup = new FormGroup({
+      skillID: new FormControl(skillID),
+      candRelExperience: new FormControl(experience),
+      intRelExp: new FormControl(0), // Default interviewer experience
+      isMandatory: new FormControl(isRequiredSkillType)
+    });
+  
+    // Add to FormArray
+    this.interviewRoundFromArray.push(newSkillFormGroup);
     this.resetFormFields();
   }
 
