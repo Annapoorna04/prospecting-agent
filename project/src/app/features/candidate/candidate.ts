@@ -295,3 +295,42 @@ export interface CandidateFeedback {
     question: string,
     token: string
 }
+
+export interface CandidateInvitationResponse {
+    userProfileID: 0;
+    userSkillID: 0; 
+    countryID: number;
+    mobile: string;
+    companyID: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    overallExperience: number;
+    gender: string;
+    language: string;
+    address: string;
+    stateID: number;
+    cityID: number;
+    postalCode: string;
+    professionalSummary: string;
+    invitationFrom: number;
+    jobPostID: number;
+    maritalStatus: string;
+    dateOfBirth: string; 
+    userSkills: UserSkill[];
+  }
+
+  export interface UserSkill {
+    userSkillID: number;
+    skillID: number;
+    userProfileID: number;
+    yearsOfExperience: number;
+    isPrimary: boolean;
+    createdBy: string;
+    createdDate: string; 
+    modifiedBy: string;
+    modifiedDate: string; 
+    isActive: boolean;
+    isDeleted: boolean;
+  }
+  
