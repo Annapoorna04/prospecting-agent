@@ -424,11 +424,6 @@ export class PostJobComponent implements OnInit {
               };
             }
           );
-              
-          this.jobPostFormGroup.patchValue({
-            requiredSkills: null,
-            desiredSkills: null,
-          });
 
           this.jobPostFormGroup.patchValue({
             requiredSkills: null,
@@ -771,10 +766,8 @@ export class PostJobComponent implements OnInit {
       : this.desSkillSelectionList
     ).some(skill => skill.skillID === skillID);
 
-
     if (!isAlreadyAdded) {
       control.setValue(null);
-
     }
   }
 
@@ -791,6 +784,7 @@ export class PostJobComponent implements OnInit {
 
       this.loadingService.showLoading();
 
+
       const payload = {
         skillName: searchedSkill,
         skillCategoryID: 0,
@@ -803,7 +797,6 @@ export class PostJobComponent implements OnInit {
 
           const lastSkill = this.skillOptions[this.skillOptions.length - 1];
           const lastSkillID = lastSkill?.skillID;
-
           const newSkillID = lastSkillID + 1;
 
           const newSkillOption = {
@@ -823,16 +816,13 @@ export class PostJobComponent implements OnInit {
 
           if (skillType === 'required') {
             this.filteredSkillsRequired = [...this.filteredSkillsRequired, newSkillOption];
-
             this.placeholderRequired = 'Select Skill';
             this.searchTerm = '';
           } else {
             this.filteredSkillsDesired = [...this.filteredSkillsDesired, newSkillOption];
-
             this.placeholderDesired = 'Select Skill';
             this.searchTermDesired = '';
           }
-
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -883,7 +873,6 @@ export class PostJobComponent implements OnInit {
   }
 
 
-
   onFilterRequired(event: any) {
     this.searchTerm = event.filter.trim();
   }
@@ -894,7 +883,6 @@ export class PostJobComponent implements OnInit {
 
   onFilter(event: any) {
     this.searchTerm = event?.filter || '';
-
   }
 
   bindMasterDataToMap(
@@ -1948,19 +1936,6 @@ export class PostJobComponent implements OnInit {
     this.jobPostFormGroup.controls.desiredExperience.setValue(1);
     this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
   }
-  this.resetFormFields();
-}
-
-resetFormFields(): void {
-  this.jobPostFormGroup.controls.requiredSkills.setValue(null);
-  this.jobPostFormGroup.controls.requiredExperience.setValue(1);
-  this.jobPostFormGroup.controls.requiredExperienceMonths.setValue(0);
-
-  this.jobPostFormGroup.controls.desiredSkills.setValue(null);
-  this.jobPostFormGroup.controls.desiredExperience.setValue(1);
-  this.jobPostFormGroup.controls.desiredExperienceMonths.setValue(0);
-}
-
 
 
   updateInterviewRoundArray(data: any, isRequired: any) {
@@ -2003,9 +1978,10 @@ resetFormFields(): void {
         (f) => f.skillID !== skill.skillID
       );
     }
-  
+
     if (this.jobInterviewRounds.length >= 1) {
       this.updateJobInterviewRonds(skill, type);
+
       this.jobInterviewRounds.forEach((round: any) => {
         const details = round.jobPostBotInterviewRoundSkillDetails;
         if (details?.length > 0) {
@@ -2022,21 +1998,21 @@ resetFormFields(): void {
         }
       });
     }
-  
+
     if (this.interviewRoundFromArray.value.length >= 1) {
       const index = this.interviewRoundFromArray.value.findIndex(
         (item: any) => item.skillID === skill.skillID
       );
       if (index !== -1) this.interviewRoundFromArray.removeAt(index);
     }
-  
+
     if (this.jobPostInterviewerSkillsData.length >= 1) {
       const index = this.jobPostInterviewerSkillsData.findIndex(
         (item: any) => item.skillID === skill.skillID
       );
       if (index !== -1) this.jobPostInterviewerSkillsData.splice(index, 1);
     }
-  
+
     this.updateFiterSkill();
     this.resetBotArray();
 
@@ -2050,7 +2026,6 @@ resetFormFields(): void {
       this.searchTermDesired = '';
     }
   }
-  
 
 
   updateJobInterviewRonds(skill: any, type: any) {
