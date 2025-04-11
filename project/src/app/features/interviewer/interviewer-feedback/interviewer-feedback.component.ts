@@ -113,7 +113,7 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
     let localInterviewData = localStorage.getItem('interviewFeedDefaultValue');
       if (localInterviewData) {
         this.localStorageInterviewData = JSON.parse(localInterviewData);
-        this.isSpecRound = this.localStorageInterviewData?.IsSpecialRound || false;
+        this.isSpecRound = this.localStorageInterviewData?.isSpecialRound || false;
       }
     this.feedFormInterview.patchValue({
       evaluator: this.localStorageInterviewData.interviewer || '',

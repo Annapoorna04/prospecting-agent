@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import { addCompanyBenefits, removeCompanyBenefit, setAllCompaniesAction, setAssociatedCompaniesAction, setCurrentCompanyAction, updateCompanyBenefit } from './company/company.actions';
 import { coreActions, logOutUserAction, setCurrentSessionAction, setLoginUserAction, updateUserData } from './core.actions';
 import { IAppState } from './core.state';
-import { loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
+import { addSkillsAction, loadCountriesAction, loadDepartmentsAction, loadIndustriesAction, loadMasterDataAction } from './master-data/master-data.actions';
 import { setCurrentCandidateAction, setCurrentCandidateEmploymentsAction, updateCandidateAction } from './candidate/candidate.actions';
 import { setCurrentInterviewerAction } from './interviewer/interviewer.actions';
 import { getDefaultCompany } from '../interfaces/company';
@@ -183,4 +183,12 @@ export const coreReducer = createReducer(
             }
         }
     }),
+
+    on(addSkillsAction, (state, props) => ({
+        ...state,
+        masterData: {
+            ...state.masterData,
+            skills: props.skills
+        }
+    })),
 );

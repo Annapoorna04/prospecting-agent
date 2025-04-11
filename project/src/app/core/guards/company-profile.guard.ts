@@ -7,22 +7,32 @@ import { UserService } from '../../shared/services/user.service';
   providedIn: 'root'
 })
 export class CompanyProfileGuard implements CanActivate {
-
+  loginData: any;
   constructor(private userService: UserService, private router: Router) { }
 
   canActivate(
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
       if (typeof window !== "undefined") {
-    let loginData: any = localStorage.getItem('loginData');
-    loginData = JSON.parse(loginData);
+    let storageLoginData: any = localStorage.getItem('loginData');
+    this.loginData = JSON.parse(storageLoginData);
 
-     if (loginData?.companyID > 0 && (this.userService.isPaymentDone())) {
+     if (this.loginData?.companyID > 0 && (this.userService.isPaymentDone())) {
       this.router.navigateByUrl("/company/payment-Plan");
       return false;
     }
   }
     return true;
     
+  }
+  canLoad( route: ActivatedRouteSnapshot,
+    state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
+    // canLoad is not used in this guard but can be implemented if needed
+    // This method is typically used for lazy loading modules
+    // For now, we will just return true to allow loading
+    if (this.loginData?.companyID > 0 && (this.userService.isPaymentDone())) {
+      return false;
+    }
+    return true;
   }
 }

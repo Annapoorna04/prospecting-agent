@@ -38,6 +38,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { RatingModule } from 'primeng/rating';
 import { TagModule } from 'primeng/tag';
 import { AccordionModule } from 'primeng/accordion';
+import { FormsModule } from '@angular/forms';
 @NgModule({
   declarations: [],
   imports: [
@@ -78,7 +79,8 @@ import { AccordionModule } from 'primeng/accordion';
     ConfirmDialogModule,
     RatingModule,
     TagModule,
-    AccordionModule
+    AccordionModule,
+    FormsModule
   ],
   exports: [
     InputTextModule,
@@ -117,7 +119,8 @@ import { AccordionModule } from 'primeng/accordion';
     ConfirmDialogModule,
     RatingModule,
     TagModule,
-    AccordionModule
+    AccordionModule,
+    FormsModule
   ],
   providers: [MessageService, ConfirmationService]
 })

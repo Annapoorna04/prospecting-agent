@@ -381,7 +381,8 @@
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
                            [verifybutton]="this.isVerified"
-                           (verify)="onVerifyClick()"></app-country-picker>
+                           (mobileVerifiedStatus)="onMobileVerified($event)">
+                        </app-country-picker>
                      </div>
                   </div>
                </div>
@@ -569,9 +570,9 @@
    </div>
 </div>
 
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }" [draggable]="false"
+<!-- <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }" [draggable]="false"
    [resizable]="false" [modal]="true">
    <hb-otp-verification [phone]="this.basicDetailsFormGroup.controls.phoneNumber.value"
       [countryCode]="this.basicDetailsFormGroup.controls.phoneISDCode.value"
       (cancellation)="closingOtpPopup($event)"></hb-otp-verification>
-</p-dialog>
+</p-dialog> -->

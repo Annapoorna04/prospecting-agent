@@ -303,7 +303,7 @@
                 class="tile tab-tile d-flex flex-row w-full gap-2">
                 <div class="">
                     <!-- <p-checkbox name="pizza" value="Cheese" [(ngModel)]="checkboxValue"
-                        [ngModelOptions]="{standalone: true}"></p-checkbox> -->
+                            [ngModelOptions]="{standalone: true}"></p-checkbox> -->
                 </div>
                 <div style="flex: 1;">
                     <div class="applied-jobs-head-group">
@@ -345,13 +345,13 @@
                                 <ng-template pTemplate="item" let-item>
                                     <div style="padding: 10px; cursor: pointer; background-color: #fff;"
                                         (click)="onActionClick(item.label, appliedListData)" [pTooltip]="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
-                              || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
-                               && item?.label === 'Push to next round' ? pushToNextRoundTooltip: ''"
+                                || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
+                                && item?.label === 'Push to next round' ? pushToNextRoundTooltip: ''"
                                         tooltipPosition="top">
                                         <div class="hover-div">
                                             <span *ngIf="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round' 
-                                        || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
-                                         && item?.label === 'Push to next round';
+                                            || !['rejected', 'notshortlisted'].includes(appliedListData.status.toLowerCase()) 
+                                            && item?.label === 'Push to next round';
                                         else normalLabel" style="opacity: 0.5;pointer-events: none;"> {{ item?.label}}
                                             </span>
                                             <ng-template #normalLabel>
@@ -510,30 +510,30 @@
                         <div
                             style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
                             <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
-                            <div *ngIf="appliedListData.status == 'Shortlisted' ">
-                                <button (click)="redirectToScheduler(appliedListData)"
-                                    style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
-                                    Schedule Interview
-                                </button>
-                            </div>
-                        </ng-container> -->
+                                <div *ngIf="appliedListData.status == 'Shortlisted' ">
+                                    <button (click)="redirectToScheduler(appliedListData)"
+                                        style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
+                                        Schedule Interview
+                                    </button>
+                                </div>
+                            </ng-container> -->
                             <div>
                                 <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
-                    label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
-                    (click)="postJob()"></button>  -->
+                        label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
+                        (click)="postJob()"></button>  -->
                                 <!-- view-applied-candidate.component.html -->
                                 <button *ngIf="((appliedListData.status.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic) 
-                    || appliedListData.status.toLowerCase() === 'emailsent')
-    && appliedListData?.interviewType != 1
-                    || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
+                        || appliedListData.status.toLowerCase() === 'emailsent')
+        && appliedListData?.interviewType != 1
+                        || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
                                     label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;"
                                     (click)="redirectToManualScheduler(appliedListData)">
                                 </button>
 
 
                                 <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
-                                optionValue="value"></p-dropdown> -->
+                                    [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
+                                    optionValue="value"></p-dropdown> -->
                                 <button pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
 
                                 </button>
@@ -549,18 +549,51 @@
 
                             <ng-container
                                 *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
-                                <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
-                                    (click)="scheduleBotInterviewManually(appliedListData)">
+                                <!-- <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
+                                        (click)="scheduleBotInterviewManually(appliedListData)">
+                                    </button> -->
+                               
+                                    <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
+                                        (click)="openConfirmationDialog(appliedListData)">
+                                    </button>
+
+                                    <p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog"
+                                        [modal]="true" [closable]="false" [style]="{width: '36vw'}">
+
+                                        <div class="p-fluid">
+                                            <label for="scheduleDateTime">Schedule bot interview on:</label>
+                                            <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)"
+                                                [showTime]="true" [hourFormat]="'12'" [showIcon]="true"
+                                                inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
+                                            </p-calendar>
+                                            <small *ngIf="dateTimeError" class="p-error">Please select a valid date and
+                                                time.</small>
+                                        </div>
+
+                                        <div *ngIf="scheduledDateTime" class="mt-3">
+                                            <p style="font-weight: 500;">
+                                                <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d, y, h:mm a' }}
+                                            </p>
+                                            <div style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
+                                                <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
+                                                <small>The Ebot interview link is valid for 72 hours from the scheduled time.</small>
+                                            </div>
+                                        </div>                                                                               
+
+                                        <div class="p-dialog-footer">
+                                            <button pButton label="Confirm" class="confirm" icon="pi pi-check"(click)="confirmSchedule()"></button>
+                                            <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times" class="p-button-secondary"
+                                                (click)="showConfirmationDialog = false"></button>
+                                        </div>
+                                    </p-dialog>
+                            </ng-container>
+
+                            <ng-container
+                                *ngIf="['applied'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
+                                <button pButton class="p-button-primary" label="Shortlist Manually"
+                                    (click)="onManualShortlistForApplied(appliedListData)">
                                 </button>
                             </ng-container>
-                            
-                            <ng-container
-                            *ngIf="['applied'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
-                            <button pButton class="p-button-primary" label="Shortlist Manually"
-                                (click)="onManualShortlistForApplied(appliedListData)">
-                            </button>
-                        </ng-container>
-
 
                         </div>
                     </div>
@@ -580,9 +613,9 @@
                         <div class="col-md-8" style="margin-left:30%">
                             <div class="row align-items-center mt-3">
                                 <div class="col-md-3" style="
-                                    padding: unset;
-                                    width: 19%;
-                                ">
+                                        padding: unset;
+                                        width: 19%;
+                                    ">
                                     <label for="job-post-code">Job Post Code </label>
                                 </div>
 
@@ -596,9 +629,9 @@
 
                             <div class="row align-items-center mt-3">
                                 <div class="col-md-3" style="
-                                    padding: unset;
-                                    width: 19%;
-                                ">
+                                        padding: unset;
+                                        width: 19%;
+                                    ">
                                     <label for="candidate-email">Candidate Email </label>
                                 </div>
                                 <div class="col-md-6">
@@ -611,9 +644,9 @@
 
                             <div class="row align-items-center mt-3">
                                 <div class="col-md-3" style="
-                                    padding: unset;
-                                    width: 19%;
-                                ">
+                                        padding: unset;
+                                        width: 19%;
+                                    ">
                                     <label for="round">Round </label>
                                 </div>
                                 <div class="col-md-6">
