@@ -26,8 +26,11 @@
                     <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
                         verified
                     </span>
-                    } @else if(buttonverify() === 'notverified'){
-                        <span class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
+
+                    }
+                     @else if(buttonverify() === 'notverified'){
+                        <span  *ngIf="!fromSignUp"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
+
 
                     }
         </div>

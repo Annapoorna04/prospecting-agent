@@ -136,3 +136,18 @@ h3{
   flex-direction: row;
   column-gap: 14px;
 }
+.manual-entry-btn {
+  height: 60px;
+  width: 200px;
+  border-radius: 100px !important;
+  background-color: #FFFFFF;
+  border: 1px solid #1BA80F;
+  color: #1BA80F;
+  transition: background-color 0.3s ease;
+}
+
+.manual-entry-btn:hover {
+  background-color: #F7F8FC !important;
+  border: 1px solid #1BA80F !important;
+  box-shadow: none !important;
+}

@@ -83,254 +83,278 @@
 
             </div>
 
-            <div class="flex flex-col gap-4" style="padding-top: 30px;">
-                <div class="flex flex-row items-center" style="font-weight: 600; font-size: large; min-width: 200px;">
-                    Interviewers&nbsp;availability:
-                </div>
-                <div class="flex flex-row gap-4 items-center justify-end">
-                    <div class="flex flex-row gap-2 items-center">
-                        <label for="date">Date</label>
-                        <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
-                            [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
+            <div class="row">
+                <div class="col-12 col-md-4">
+                    <div class="flex flex-row gap-4 items-center" style="padding-top: 51px;padding-bottom: 20px;">
+                        <div style="font-weight: 600;font-size: large;min-width: 250px;">
+                            Candidate&nbsp;availability:
+                        </div>
                     </div>
-                    <div class="flex flex-row gap-2">
-                        <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
-                            (ngModelChange)="fetchInterviewerandAvailability()" [appendTo]="'body'"></p-calendar>
-                        <p-calendar placeholder="End Date" [appendTo]="'body'" [(ngModel)]="filterParams.maxDate"
-                            (ngModelChange)="fetchInterviewerandAvailability()"></p-calendar>
-                    </div>
-                    <div class="flex flex-row gap-2 items-center">
-                        <label for="score">Score</label>
-                        <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
-                            optionLabel="value" [(ngModel)]="filterParams.score" [ngModelOptions]="{standalone: true}"
-                            (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value"
-                            [style]="{ width: '100px'}"></p-dropdown>
-                    </div>
-                    <div class="p-input-icon-right" style="max-width: 250px;">
-                        <i class="pi pi-search"></i>
-                        <input pInputText type="text" placeholder="Search Interviewer" style="padding-right: 35px;"
-                            [(ngModel)]="filterParams.searchParameter" (ngModelChange)="searchStrChanged($event)" />
-                    </div>
-                    <div *ngIf="isSpecialRound || isManualScheduleRound">
-                        <button pButton type="button" class="p-button-primary me-2" (click)="addInterviewer()"
-                            label="Add Interviewer"></button>
-                    </div>
-                </div>
-            </div>
 
-            <div class="flex flex-col gap-4 items-center " style="padding-top: 10px;">
+                    <div class="flex flex-col gap-4 items-center " style="padding-top: 10px;">
 
-                <div class="tile tab-tile w-full">
+                        <div class="tile tab-tile w-full">
 
-                    <ng-container *ngFor="let mainData of newInterviewAndAvailabilityModel;let index = index">
-                        <div class=" flex flex-row gap-6 w-full" style="padding: 10px 0px;">
-
-                            <div class="flex flex-col gap-1">
-                                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;"
-                                    [pTooltip]="showTooltip((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase))">
-                                    {{ trimName((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase)) }}
+                            <!-- <div class=" flex flex-row gap-3 w-full"> -->
+                            <div>
+                                <div class="flex flex-col gap-1">
+                                    <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;">
+                                        {{selectedCandidateDetails?.user?.firstName |
+                                        customtitlecase}}&nbsp;{{selectedCandidateDetails?.user?.lastname |
+                                        customtitlecase}}
+                                    </div>
                                 </div>
-                                <div class="text-lg flex flex-row gap-2 items-center"
-                                    style="font-size: 12px;color: #787b7d;">
-                                    Total Score <span
-                                        style="color: white;padding: 0px 20px;border-radius: 20px;background-color: #17A1FA;height: 20px;"
-                                        class="flex items-center justify-center">{{mainData.score}}</span>
-                                </div>
-                            </div>
 
-                            <div class="flex flex-col gap-2" style="flex: 1;padding-left: 60px;">
-                                <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length == 0">
-                                    No Availibility available. Kindly request for availability.
-                                </ng-container>
-                                <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length > 0">
-                                    <ng-container
-                                        *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
-                                        <div
-                                            *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
-                                            <div class="flex flex-row gap-4" style="padding: 20px 0px;"
-                                                [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
+                                <div class="flex flex-col gap-2" style="flex: 1;padding-left: 20px;">
+                                    <ng-container *ngIf="filteredCanddiateAvailibility?.length == 0">
+                                        No Availibility available. Kindly request for availability.
+                                    </ng-container>
+                                    <ng-container *ngIf="filteredCanddiateAvailibility?.length > 0">
+                                        <ng-container
+                                            *ngFor="let data of filteredCanddiateAvailibility;let index=  index">
+                                            <ng-container
+                                                *ngIf="candidaeAvailabilityToogleFull ? index < filteredCanddiateAvailibility?.length : index < 2">
+                                                <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
+                                                    [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
 
-                                                <div class="flex items-top"
-                                                    style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
-                                                    {{innerData.date | date:'mediumDate'}}
-                                                </div>
-                                                <div class="grid grid-cols-3 gap-3">
-                                                    <div *ngFor="let nestedInnerData of innerData.availabilityTimeDTO"
-                                                        class="flex flex-row "
-                                                        (click)="selectInterviewerAvailability(mainData,innerData,nestedInnerData)">
-                                                        <div class="py-2 px-2 rounded-pill"
-                                                            style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                            [ngStyle]="(
-                                                                selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
-                                                                selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
-                                                                selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
-                                                                seelctedInterviewerInterviewDate == innerData.date
-                                                            ) ? {'background-color': '#1BA80F', 'color': 'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
-                                                            [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''" tooltipPosition="bottom">
-                                                            <div class=" d-flex justify-content-center"
-                                                                style="min-width: 70px;">
-                                                                <span class="exp">{{nestedInnerData?.startTime}}</span>
+                                                    <div class="flex items-top"
+                                                        style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
+                                                        {{data.date | date:'mediumDate'}}
+                                                    </div>
+                                                    <div class="grid grid-cols-2 gap-3">
+                                                        <div *ngFor="let innerData of data.availabilityTimeDTO"
+                                                            class="flex flex-row"
+                                                            (click)="selectCanddiateAvailability(data,innerData)">
+                                                            <div class="py-2 px-2 rounded-pill"
+                                                                style="cursor: pointer;border: 1px solid #1BA80F;"
+                                                                [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                <div class=" d-flex justify-content-center"
+                                                                    style="min-width: 70px;">
+                                                                    <span class="exp">{{innerData?.startTime}}</span>
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="flex items-center" style="color: #1BA80F">
-                                                            --
-                                                        </div>
-                                                        <div class="py-2 px-2 rounded-pill"
-                                                            style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
-                                                            [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''" tooltipPosition="bottom">
-                                                            <div class=" d-flex justify-content-center"
-                                                                style="min-width: 70px;">
-                                                                <span class="exp">{{nestedInnerData?.endTime}}</span>
+                                                            <div class="flex items-center" style="color: #1BA80F">
+                                                                --
+                                                            </div>
+                                                            <div class="py-2 px-2 rounded-pill"
+                                                                style="cursor: pointer;border: 1px solid #1BA80F;"
+                                                                [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                <div class=" d-flex justify-content-center"
+                                                                    style="min-width: 70px;">
+                                                                    <span class="exp">{{innerData?.endTime}}</span>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
+                                            </ng-container>
+                                        </ng-container>
                                     </ng-container>
-                                </ng-container>
-                            </div>
+                                </div>
 
-                            <div class="flex flex-col gap-1 justify-between items-end">
-                                <p-menu #menu1 [model]="mainData.interviewerMenuItems" [popup]="true">
-                                    <ng-template pTemplate="item" let-item>
-                                        <div style="padding: 10px; cursor: pointer; background-color: #fff;">
-                                            <div class="hover-div">
-                                                <span>{{ item?.label }}</span>
+                                <div class="flex flex-col gap-1 justify-between items-end">
+                                    <p-menu #menu1 [model]="canddiateItems" [popup]="true">
+                                        <ng-template pTemplate="item" let-item>
+                                            <div style="padding: 10px; cursor: pointer; background-color: #fff;">
+                                                <div class="hover-div">
+                                                    <span>{{ item?.label }}</span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </ng-template>
-                                </p-menu>
-                                <div (click)="menu1.toggle($event)" style="cursor: pointer;">
-                                    <span class="material-symbols-outlined">
-                                        more_vert
-                                    </span>
+                                        </ng-template>
+                                    </p-menu>
+                                    <div (click)="menu1.toggle($event)" style="cursor: pointer;">
+                                        <span class="material-symbols-outlined">
+                                            more_vert
+                                        </span>
+                                    </div>
+
+                                    <div *ngIf="filteredCanddiateAvailibility?.length > 2"
+                                        class="flex flex-row gap-2 justify-center items-center"
+                                        (click)="candidaeAvailabilityToogleFull = !candidaeAvailabilityToogleFull">
+                                        {{candidaeAvailabilityToogleFull ? 'Hide' : 'See more' }} <span
+                                            class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
+                                            {{candidaeAvailabilityToogleFull ? 'expand_circle_up' :
+                                            'expand_circle_right' }}
+                                        </span>
+                                    </div>
                                 </div>
 
-                                <div *ngIf="mainData.filteredInterviewerAvailability?.length > 2"
-                                    class="flex flex-row gap-2 justify-center items-center"
-                                    (click)="mainData.selectedInterviewerAvailabilityToogleFull = !mainData.selectedInterviewerAvailabilityToogleFull">
-                                    {{mainData.selectedInterviewerAvailabilityToogleFull ? 'Hide' : 'See more' }} <span
-                                        class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
-                                        {{mainData.selectedInterviewerAvailabilityToogleFull ? 'expand_circle_up' :
-                                        'expand_circle_right' }}
-                                    </span>
-                                </div>
                             </div>
-
                         </div>
-                    </ng-container>
-                    @if(newInterviewAndAvailabilityModel.length == 0){
-                    <div>No Interviewer Available</div>
-                    }
 
-                    <div style="width: 100%;display: flex;justify-content: end;align-items: end;padding-top: 10px;">
-                        <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
-                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[1,2,10,20,30]"></p-paginator>
+
                     </div>
                 </div>
 
-            </div>
-
-
-
-
-            <div class="flex flex-row gap-4 items-center" style="padding-top: 30px;">
-
-                <div style="font-weight: 600;font-size: large;min-width: 250px;">
-                    Candidate&nbsp;availability:
-                </div>
-            </div>
-
-            <div class="flex flex-col gap-4 items-center " style="padding-top: 10px;">
-
-                <div class="tile tab-tile w-full">
-
-                    <div class=" flex flex-row gap-6 w-full">
-
-                        <div class="flex flex-col gap-1">
-                            <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;">
-                                {{selectedCandidateDetails?.user?.firstName | customtitlecase}}&nbsp;{{selectedCandidateDetails?.user?.lastname | customtitlecase}}
+                <div class="col-12 col-md-8">
+                    <div style="padding-top: 30px;display: flex;">
+                        <div class="flex flex-row items-center"
+                            style="font-weight: 600; font-size: large; min-width: 200px;margin-right: 20px;">
+                            Interviewers&nbsp;availability:
+                        </div>
+                        <div class="flex flex-row gap-2 items-center justify-end">
+                            <div class="flex flex-row gap-2 items-center">
+                                <label style="margin-bottom: 0px !important;" for="date">Date</label>
+                                <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                                    [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
+                            </div>
+                            <div class="flex flex-row gap-2">
+                                <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
+                                    (ngModelChange)="fetchInterviewerandAvailability()"
+                                    [appendTo]="'body'"></p-calendar>
+                                <p-calendar placeholder="End Date" [appendTo]="'body'"
+                                    [(ngModel)]="filterParams.maxDate"
+                                    (ngModelChange)="fetchInterviewerandAvailability()"></p-calendar>
+                            </div>
+                            <div class="flex flex-row gap-2 items-center">
+                                <label for="score">Score</label>
+                                <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
+                                    optionLabel="value" [(ngModel)]="filterParams.score"
+                                    [ngModelOptions]="{standalone: true}"
+                                    (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value"
+                                    [style]="{ width: '100px'}"></p-dropdown>
+                            </div>
+                            <div class="p-input-icon-right" style="max-width: 250px;">
+                                <i class="pi pi-search"></i>
+                                <input pInputText type="text" placeholder="Search Interviewer"
+                                    style="padding-right: 35px;" [(ngModel)]="filterParams.searchParameter"
+                                    (ngModelChange)="searchStrChanged($event)" />
+                            </div>
+                            <div *ngIf="isSpecialRound || isManualScheduleRound">
+                                <button pButton type="button" class="p-button-primary me-2" (click)="addInterviewer()"
+                                    label="Add Interviewer"></button>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="flex flex-col gap-2" style="flex: 1;padding-left: 60px;">
-                            <ng-container *ngIf="filteredCanddiateAvailibility?.length == 0">
-                                No Availibility available. Kindly request for availability.
-                            </ng-container>
-                            <ng-container *ngIf="filteredCanddiateAvailibility?.length > 0">
-                                <ng-container *ngFor="let data of filteredCanddiateAvailibility;let index=  index">
-                                    <ng-container
-                                        *ngIf="candidaeAvailabilityToogleFull ? index < filteredCanddiateAvailibility?.length : index < 2">
-                                        <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
-                                            [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
+                    <div class="flex flex-col gap-4 items-center " style="padding-top: 10px;">
 
-                                            <div class="flex items-top"
-                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
-                                                {{data.date | date:'mediumDate'}}
+                        <div class="tile tab-tile w-full" style="height: 635px;overflow: auto;">
+
+                            <ng-container *ngFor="let mainData of newInterviewAndAvailabilityModel;let index = index">
+                                <div class=" flex flex-row gap-3 w-full" style="padding: 10px 0px;">
+                                    <div class="gap-3 w-full" style="padding: 10px 0px;">
+                                        <div class="flex flex-col gap-1">
+                                            <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;"
+                                                [pTooltip]="showTooltip((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase))">
+                                                {{ (mainData?.selectedInterviewerDetails.user?.firstName |
+                                                customtitlecase) + ' ' +
+                                                (mainData?.selectedInterviewerDetails?.user?.lastname |
+                                                customtitlecase) }}
                                             </div>
-                                            <div class="grid grid-cols-3 gap-3">
-                                                <div *ngFor="let innerData of data.availabilityTimeDTO"
-                                                    class="flex flex-row"
-                                                    (click)="selectCanddiateAvailability(data,innerData)">
-                                                    <div class="py-2 px-2 rounded-pill"
-                                                        style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                        [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
-                                                        <div class=" d-flex justify-content-center"
-                                                            style="min-width: 70px;">
-                                                            <span class="exp">{{innerData?.startTime}}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div class="flex items-center" style="color: #1BA80F">
-                                                        --
-                                                    </div>
-                                                    <div class="py-2 px-2 rounded-pill"
-                                                        style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                        [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
-                                                        <div class=" d-flex justify-content-center"
-                                                            style="min-width: 70px;">
-                                                            <span class="exp">{{innerData?.endTime}}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                            <div class="text-lg flex flex-row gap-2 items-center"
+                                                style="font-size: 12px;color: #787b7d;">
+                                                Total Score <span
+                                                    style="color: white;padding: 0px 20px;border-radius: 20px;background-color: #17A1FA;height: 20px;"
+                                                    class="flex items-center justify-center">{{mainData.score}}</span>
                                             </div>
                                         </div>
-                                    </ng-container>
-                                </ng-container>
-                            </ng-container>
-                        </div>
 
-                        <div class="flex flex-col gap-1 justify-between items-end">
-                            <p-menu #menu1 [model]="canddiateItems" [popup]="true">
-                                <ng-template pTemplate="item" let-item>
-                                    <div style="padding: 10px; cursor: pointer; background-color: #fff;">
-                                        <div class="hover-div">
-                                            <span>{{ item?.label }}</span>
+                                        <div class="flex flex-col gap-2" style="flex: 1;">
+                                            <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length == 0">
+                                                <div  style="flex: 1;padding: 20px;text-align: center;">
+                                                    No interview slots available at the moment. Kindly request for availability.
+                                                </div>
+                                            </ng-container>
+                                            <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length > 0">
+                                                <ng-container
+                                                    *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
+                                                    <div
+                                                        *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
+                                                        <div class="flex flex-row gap-4" style="padding: 20px"
+                                                            [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
+
+                                                            <div class="flex items-top"
+                                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
+                                                                {{innerData.date | date:'mediumDate'}}
+                                                            </div>
+                                                            <div class="grid grid-cols-4 gap-3">
+                                                                <div *ngFor="let nestedInnerData of innerData.availabilityTimeDTO"
+                                                                    class="flex flex-row "
+                                                                    (click)="selectInterviewerAvailability(mainData,innerData,nestedInnerData)">
+                                                                    <div class="py-2 px-2 rounded-pill"
+                                                                        style="cursor: pointer;border: 1px solid #1BA80F;"
+                                                                        [ngStyle]="(
+                                                                    selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
+                                                                    selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
+                                                                    selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
+                                                                    seelctedInterviewerInterviewDate == innerData.date
+                                                                ) ? {'background-color': '#1BA80F', 'color': 'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
+                                                                        [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''"
+                                                                        tooltipPosition="bottom">
+                                                                        <div class=" d-flex justify-content-center"
+                                                                            style="min-width: 70px;">
+                                                                            <span
+                                                                                class="exp">{{nestedInnerData?.startTime}}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="flex items-center" style="color: #1BA80F">
+                                                                        --
+                                                                    </div>
+                                                                    <div class="py-2 px-2 rounded-pill"
+                                                                        style="cursor: pointer;border: 1px solid #1BA80F;"
+                                                                        [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&      selectedInterviewerAvailability.startTime == nestedInnerData.startTime && selectedInterviewerAvailability.endTime == nestedInnerData.endTime && seelctedInterviewerInterviewDate == innerData.date  ) ? {'background-color': '#1BA80F' , 'color':'white'} : (nestedInnerData?.isMatchingDate ? {'background-color': '#e9f0ed', 'color': 'black'} : {'background-color': 'white', 'color': '#1BA80F'})"
+                                                                        [pTooltip]="nestedInnerData?.isMatchingDate ? 'This slot aligns with the candidate!' : ''"
+                                                                        tooltipPosition="bottom">
+                                                                        <div class=" d-flex justify-content-center"
+                                                                            style="min-width: 70px;">
+                                                                            <span
+                                                                                class="exp">{{nestedInnerData?.endTime}}</span>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </ng-container>
+                                            </ng-container>
                                         </div>
                                     </div>
-                                </ng-template>
-                            </p-menu>
-                            <div (click)="menu1.toggle($event)" style="cursor: pointer;">
-                                <span class="material-symbols-outlined">
-                                    more_vert
-                                </span>
-                            </div>
+                                    <div class="flex flex-col gap-1 justify-between items-end">
+                                        <p-menu #menu1 [model]="mainData.interviewerMenuItems" [popup]="true">
+                                            <ng-template pTemplate="item" let-item>
+                                                <div style="padding: 10px; cursor: pointer; background-color: #fff;">
+                                                    <div class="hover-div">
+                                                        <span>{{ item?.label }}</span>
+                                                    </div>
+                                                </div>
+                                            </ng-template>
+                                        </p-menu>
+                                        <div (click)="menu1.toggle($event)" style="cursor: pointer;">
+                                            <span class="material-symbols-outlined">
+                                                more_vert
+                                            </span>
+                                        </div>
 
-                            <div *ngIf="filteredCanddiateAvailibility?.length > 2"
-                                class="flex flex-row gap-2 justify-center items-center"
-                                (click)="candidaeAvailabilityToogleFull = !candidaeAvailabilityToogleFull">
-                                {{candidaeAvailabilityToogleFull ? 'Hide' : 'See more' }} <span
-                                    class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
-                                    {{candidaeAvailabilityToogleFull ? 'expand_circle_up' : 'expand_circle_right' }}
-                                </span>
+                                        <div *ngIf="mainData.filteredInterviewerAvailability?.length > 2"
+                                            class="flex flex-row gap-2 justify-center items-center"
+                                            (click)="mainData.selectedInterviewerAvailabilityToogleFull = !mainData.selectedInterviewerAvailabilityToogleFull">
+                                            {{mainData.selectedInterviewerAvailabilityToogleFull ? 'Hide' : 'See more'
+                                            }}
+                                            <span class="material-symbols-outlined"
+                                                style="color: #1BA80F;cursor: pointer;">
+                                                {{mainData.selectedInterviewerAvailabilityToogleFull ?
+                                                'expand_circle_up' :
+                                                'expand_circle_right' }}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </ng-container>
+                            @if(newInterviewAndAvailabilityModel.length == 0){
+                            <div>No Interviewer Available</div>
+                            }
+
+                            <div
+                                style="width: 100%;display: flex;justify-content: end;align-items: end;padding-top: 10px;">
+                                <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
+                                    [totalRecords]="totalRecord" [rowsPerPageOptions]="[1,2,10,20,30]"></p-paginator>
                             </div>
                         </div>
 
                     </div>
                 </div>
-
-
             </div>
 
             <div class="flex flex-row justify-between" style="padding-top: 10px;">
