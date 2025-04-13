@@ -239,7 +239,7 @@
                         <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
                            class="job-code fs-14">(Job Code:
                            {{data?.jobPostCode}})</div>
-                        <div style="color: #92929D;"
+                        <div style="color: #92929D;cursor: pointer;"
                            (click)="companySerice.getRoleManagementPrivilege(2,'Job Interview Details') ? data?.candidatesAppliedCount >= 0 ? candidateAppliedClick(data) : '' : ''">
                            Candidate Applied: <span
                               style="padding: 2px 4px; background: #1BA80F;border-radius: 10px;color: white;"

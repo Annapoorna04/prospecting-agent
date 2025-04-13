@@ -10,30 +10,23 @@
             <div style="padding: 20px;" class="tile gap-6">
                 <div class="flex flex-row gap-4">
                     <div *ngIf="isSpecialRound && !isManualScheduleRound; else elseRound">
-                        <div class="py-2 px-4 flex justify-center items-center" 
-                        [ngClass]="'active-round'">
+                        <div class="py-2 px-4 flex justify-center items-center" [ngClass]="'active-round'">
                             Special Round
                         </div>
                     </div>
-                    
+
                     <ng-template #elseRound>
                         <div *ngFor="let data of selectedJobDetails?.jobPostInterviewDetails"
-                            class="py-2 px-4 flex justify-center items-center" 
+                            class="py-2 px-4 flex justify-center items-center"
                             [ngClass]="data?.round === currentActiveRound ? 'active-round' : 'inactive-round'">
                             Round {{data?.round}}
                         </div>
-                    
-                        <!-- <div class="py-2 px-4 " style="cursor: pointer; border: 1px solid #D6363E;">
-                            <div class="d-flex justify-content-center">
-                                <span class="exp" style="color: #D6363E;">Reject Round</span>
-                            </div>
-                        </div> -->
                     </ng-template>
-                    
+
                 </div>
-                    <div *ngIf="isSpecialRound && !isManualScheduleRound" style="padding-top: 10px;">
-                        <b> Reason:  </b> {{reasonForSpecialRound}}
-                    </div>
+                <div *ngIf="isSpecialRound && !isManualScheduleRound" style="padding-top: 10px;">
+                    <b> Reason: </b> {{reasonForSpecialRound}}
+                </div>
             </div>
 
             <div class="tile flex flex-row gap-6" *ngIf="isManualScheduleRound">
@@ -46,15 +39,14 @@
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Interview Round Type:</div>
-                        <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
-
+                        <div>
+                            {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
                         </div>
                     </div>
                     <div class="flex flex-row gap-4">
                         <div>Overall Interviewer Experience:</div>
                         <div>
                             {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewerExperence}}
-
                             Years</div>
                     </div>
                 </div>
@@ -72,7 +64,8 @@
                                 <div>
                                     {{skillData.skillID | idToNamePipe : 'skillID' | async }} <span
                                         style="font-size: small;color: #787b7d;">
-                                        ({{applyMonthsToYearAndMonths(skillData?.candidateRelativeExperience)}} of experience)
+                                        ({{applyMonthsToYearAndMonths(skillData?.candidateRelativeExperience)}} of
+                                        experience)
                                     </span>
                                 </div>
                             </div>
@@ -223,11 +216,18 @@
 
                     <div class="flex flex-col gap-4 items-center " style="padding-top: 10px;">
                         <div class="tile tab-tile w-full" style="height: 635px;overflow: auto;">
+
+                            <div
+                                style="display: flex;align-items: center;color: #007ad9;justify-content: center;font-size: 17.5px;">
+                                <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
+                                <small>The time slots below are aligned with the candidate's availability.</small>
+                            </div>
                             <ng-container *ngFor="let mainData of newInterviewAndAvailabilityModel;let index = index">
                                 <div class=" flex flex-row gap-3 w-full" style="padding: 10px 0px;">
                                     <div class="gap-3 w-full" style="padding: 10px 0px;">
                                         <div class="flex flex-col gap-1">
-                                            <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;"
+                                            <div class="text-lg"
+                                                style="font-weight: 600;font-size: 18px;cursor: pointer;"
                                                 [pTooltip]="showTooltip((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase))">
                                                 {{ (mainData?.selectedInterviewerDetails.user?.firstName |
                                                 customtitlecase) + ' ' +
@@ -244,78 +244,86 @@
 
                                         <div class="flex flex-col gap-2" style="flex: 1;">
                                             <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length == 0">
-                                                <div  style="flex: 1;padding: 20px;text-align: center;">
-                                                    No interview slots available at the moment. Kindly request for availability.
+                                                <div style="flex: 1;padding: 20px;text-align: center;">
+                                                    No interview slots available at the moment. Kindly request for
+                                                    availability.
                                                 </div>
                                             </ng-container>
                                             <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length > 0">
-                                                <ng-container *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
+                                                <ng-container
+                                                    *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
                                                     <div
                                                         *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
                                                         <div class="flex flex-row gap-4" style="padding: 20px"
                                                             [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
-                                            
-                                                            <div class="flex items-top" style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
+
+                                                            <div class="flex items-top"
+                                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
                                                                 {{innerData.date | date:'mediumDate'}}
                                                             </div>
                                                             <div class="grid grid-cols-4 gap-3">
-                                                                <ng-container *ngFor="let nestedInnerData of innerData.availabilityTimeDTO">
-                                                                  <ng-container *ngIf="nestedInnerData?.isMatchingDate">
-                                                                    <div class="flex flex-row"
-                                                                         (click)="selectInterviewerAvailability(mainData, innerData, nestedInnerData)">
-                                                              
-                                                                        <!-- Start Time -->
-                                                                        <div class="py-2 px-2 rounded-pill"
-                                                                            style="cursor: pointer; border: 1px solid #1BA80F;"
-                                                                            [ngClass]="{
-                                                                            blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
-                                                                                        !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
-                                                                                        selectedInterviewerAvailability.startTime == nestedInnerData.startTime &&
-                                                                                        selectedInterviewerAvailability.endTime == nestedInnerData.endTime &&
-                                                                                        seelctedInterviewerInterviewDate == innerData.date)
-                                                                            }"
-                                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
-                                                                                        selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
-                                                                                        selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
-                                                                                        seelctedInterviewerInterviewDate == innerData.date)
-                                                                                        ? {'background-color': '#1BA80F', 'color': 'white'} 
-                                                                                        : isMatchingWithCandidate(nestedInnerData, innerData.date)
-                                                                                        ? {'background-color': '#FFD700'} 
-                                                                                        : {'background-color': '#e9f0ed', 'color': 'black'}"
-                                                                            [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
-                                                                        <div class="d-flex justify-content-center" style="min-width: 70px;">
-                                                                            <span class="exp">{{ nestedInnerData?.startTime }}</span>
-                                                                        </div>
-                                                                        </div>
+                                                                <ng-container
+                                                                    *ngFor="let nestedInnerData of innerData.availabilityTimeDTO">
+                                                                    <ng-container
+                                                                        *ngIf="nestedInnerData?.isMatchingDate">
+                                                                        <div class="flex flex-row"
+                                                                            (click)="selectInterviewerAvailability(mainData, innerData, nestedInnerData)">
 
-                                                                        <!-- End Time -->
-                                                                        <div class="py-2 px-2 rounded-pill"
-                                                                            style="cursor: pointer; border: 1px solid #1BA80F;"
-                                                                            [ngClass]="{
-                                                                            blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
-                                                                                        !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
+                                                                            <div class="py-2 px-2 rounded-pill"
+                                                                                style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                                [ngClass]="{blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
+                                                                                       !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
+                                                                                         selectedInterviewerAvailability.startTime == nestedInnerData.startTime &&
+                                                                                         selectedInterviewerAvailability.endTime == nestedInnerData.endTime &&
+                                                                                         seelctedInterviewerInterviewDate == innerData.date)}"
+                                                                                [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
+                                                                                     selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
+                                                                                     selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
+                                                                                     seelctedInterviewerInterviewDate == innerData.date)
+                                                                                     ? {'background-color': '#1BA80F', 'color': 'white'} 
+                                                                                     : isMatchingWithCandidate(nestedInnerData, innerData.date)
+                                                                                       ? {'background-color': 'rgb(20 253 0 / 39%)', 'color': 'black'} 
+                                                                                       : {'background-color': '#e9f0ed', 'color': 'black'}"
+                                                                                [pTooltip]="'This slot aligns with the candidate!'"
+                                                                                tooltipPosition="bottom">
+                                                                                <div class="d-flex justify-content-center"
+                                                                                    style="min-width: 70px;">
+                                                                                    <span class="exp">{{
+                                                                                        nestedInnerData?.startTime
+                                                                                        }}</span>
+                                                                                </div>
+                                                                            </div>
+
+
+                                                                            <div class="py-2 px-2 rounded-pill"
+                                                                                style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                                [ngClass]="{blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
+                                                                                      !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
                                                                                         selectedInterviewerAvailability.startTime == nestedInnerData.startTime &&
                                                                                         selectedInterviewerAvailability.endTime == nestedInnerData.endTime &&
-                                                                                        seelctedInterviewerInterviewDate == innerData.date)
-                                                                            }"
-                                                                            [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
-                                                                                        selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
-                                                                                        selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
-                                                                                        seelctedInterviewerInterviewDate == innerData.date)
-                                                                                        ? {'background-color': '#1BA80F', 'color': 'white'} 
-                                                                                        : isMatchingWithCandidate(nestedInnerData, innerData.date)
-                                                                                        ? {'background-color': '#FFD700'} 
-                                                                                        : {'background-color': '#e9f0ed', 'color': 'black'}"
-                                                                            [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
-                                                                        <div class="d-flex justify-content-center" style="min-width: 70px;">
-                                                                            <span class="exp">{{ nestedInnerData?.endTime }}</span>
+                                                                                        seelctedInterviewerInterviewDate == innerData.date)}"
+                                                                                [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
+                                                                                    selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
+                                                                                    selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
+                                                                                    seelctedInterviewerInterviewDate == innerData.date)
+                                                                                    ? {'background-color': '#1BA80F', 'color': 'white'} 
+                                                                                    : isMatchingWithCandidate(nestedInnerData, innerData.date)
+                                                                                      ? {'background-color': 'rgb(20 253 0 / 39%)', 'color': 'black'} 
+                                                                                      : {'background-color': '#e9f0ed', 'color': 'black'}"
+                                                                                [pTooltip]="'This slot aligns with the candidate!'"
+                                                                                tooltipPosition="bottom">
+                                                                                <div class="d-flex justify-content-center"
+                                                                                    style="min-width: 70px;">
+                                                                                    <span class="exp">{{
+                                                                                        nestedInnerData?.endTime
+                                                                                        }}</span>
+                                                                                </div>
+                                                                            </div>
+
                                                                         </div>
-                                                                        </div>
-                                                              
-                                                                    </div>
-                                                                  </ng-container>
+                                                                    </ng-container>
                                                                 </ng-container>
-                                                              </div>                                                              
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </ng-container>
@@ -369,8 +377,7 @@
             </div>
 
             <div class="flex flex-row justify-between" style="padding-top: 10px;">
-                <div class="text-lg"
-                    style="font-weight: 600;font-size: 18px;cursor: pointer;color: #1BA80F;"
+                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;color: #1BA80F;"
                     (click)="back()">
                     Back
                 </div>
@@ -388,7 +395,8 @@
 <hb-spinner></hb-spinner>
 <p-dialog [breakpoints]="{ '960px': '80vw' }" [style]="{ width: '80vw' }" [draggable]="false"
     header="Interviewer profile" [(visible)]="showInterviewPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
-    [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false" (onHide)="hideInterviewPopup()">
+    [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false"
+    (onHide)="hideInterviewPopup()">
     <ng-template pTemplate="body">
         <div class="head-banner">
             <div class="d-flex justify-content-center flex-wrap">
@@ -459,17 +467,7 @@
                     <h2 style="color: #1BA80F;">&nbsp;Key Skills</h2>
                 </div>
                 <div>
-                    <!-- <button pButton pRipple style="border-radius: 30px;" type="button"
-                        class="mt-1 me-4 p-button-outlined p-button-success">
-                        <svg width="25" height="31" viewBox="0 0 25 31" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M2.80188 6.03003L3.74688 10.055L2.80188 14.0625L6.31938 16.2325L8.47188 19.75L12.4969 18.805L16.5219 19.75L18.6744 16.2325L22.1919 14.0625L21.2469 10.055L22.1919 6.03003L18.6919 3.86003L16.5219 0.342529L12.4969 1.30503L8.48938 0.360029L6.30188 3.86003L2.80188 6.03003ZM12.5144 17.125C10.6579 17.125 8.87738 16.3875 7.56463 15.0748C6.25187 13.762 5.51438 11.9815 5.51438 10.125C5.51438 8.26851 6.25187 6.48804 7.56463 5.17528C8.87738 3.86253 10.6579 3.12503 12.5144 3.12503C16.3644 3.12503 19.4969 6.25753 19.4969 10.1075C19.4969 13.9925 16.3644 17.125 12.5144 17.125ZM12.4794 15.375C9.57438 15.375 7.24688 13.03 7.24688 10.125C7.24688 7.23753 9.57438 4.87503 12.4794 4.87503C15.3844 4.87503 17.7469 7.23753 17.7469 10.125C17.7469 13.03 15.3844 15.375 12.4794 15.375ZM19.1994 17.3L16.9594 21.22L13.3194 20.3975L17.7469 30.6L20.1969 26.75H24.5719L19.1994 17.3ZM5.72438 17.4225L7.91188 21.36L11.6394 20.4675L7.24688 30.6L4.79688 26.75H0.421875L5.72438 17.4225Z"
-                                fill="#1BB50C" />
-                        </svg><i>Badges earned</i>
-                        <b class="ms-1">- {{userQualifications.length}}</b>
-                    </button> -->
                 </div>
-
             </div>
             <div class="pt-3 grid-title">
                 Skill sets with experience
@@ -487,8 +485,7 @@
                                 <p class="fw-bold"><span style="color:black;">
                                         {{userSkill.skillID | idToNamePipe : "skillID" | async
                                         }}</span>&nbsp;<i class="fw-small">({{userSkill.yearsOfExperience}}&nbsp; months
-                                        of
-                                        Experience)</i>
+                                        of Experience)</i>
                                 </p>
                             </span>
                         </div>
@@ -516,10 +513,8 @@
 
 <div class="card flex text-center">
     <p-dialog [(visible)]="showSlotPopup" [modal]="true" header="Add/Update availability"
-        [breakpoints]="{ '960px': '100vw' }" 
-        [style]="{ width: '40vw', height: '500px', overflow: 'auto' }" 
-        [draggable]="false" [resizable]="false"
-        class="reset-password" (onHide)="closeSlotPopup()">
+        [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw', height: '500px', overflow: 'auto' }"
+        [draggable]="false" [resizable]="false" class="reset-password" (onHide)="closeSlotPopup()">
 
         <div [formGroup]="availabilityFormGroup" class="flex flex-col gap-4">
             <div class="flex justify-between">
@@ -545,7 +540,8 @@
                                 (onChange)="checkFromTime(pointIndex)" (onChange)="validateTime(pointIndex,'endTime')"
                                 placeholder="Select end time" optionLabel="name" optionValue="name" [appendTo]="'body'"
                                 [showClear]="false"></p-dropdown>
-                            <div *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
+                            <div
+                                *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
                                 <svg pTooltip="Remove key skill" (click)="removeArrayData( pointIndex)"
                                     style="cursor:pointer;width: 50px !important;" width="25" height="25"
                                     viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -561,34 +557,23 @@
 
 
             <div class="flex justify-end w-full">
-                <div *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
-                    <button 
-                        pButton 
-                        type="button" 
-                        icon="pi pi-plus" 
-                        iconPos="left" 
-                        label="Add time slot"
-                        class="p-button-primary mt-2 me-2 mb-4"
-                        (click)="addData()"></button>
+                <div
+                    *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
+                    <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add time slot"
+                        class="p-button-primary mt-2 me-2 mb-4" (click)="addData()"></button>
                 </div>
 
-                <button 
-                    [disabled]="getDateArray.invalid || getDateArray.value.length == 0" 
-                    (click)="updateSlot()"
-                    pButton 
-                    type="button" 
-                    label="Save"
-                    class="p-button-primary mt-2 me-2 mb-4"></button>
+                <button [disabled]="getDateArray.invalid || getDateArray.value.length == 0" (click)="updateSlot()"
+                    pButton type="button" label="Save" class="p-button-primary mt-2 me-2 mb-4"></button>
             </div>
         </div>
     </p-dialog>
 </div>
 
-<!-- @if(showSlotPopupAdd){ -->
-    <p-dialog [(visible)]="showSlotPopupAdd" [modal]="true" header="Add/Update availability"
+<p-dialog [(visible)]="showSlotPopupAdd" [modal]="true" header="Add/Update availability"
     [breakpoints]="{ '960px': '100vw' }" [closable]="true"
-    [style]="{ width: '75vw', height: '500px', overflow: 'auto' }" 
-    class="reset-password" (onHide)="closeSlotPopupForAdd()">
+    [style]="{ width: '75vw', height: '500px', overflow: 'auto' }" class="reset-password"
+    (onHide)="closeSlotPopupForAdd()">
 
     <div class="flex flex-col gap-2" style="flex: 1;padding-left: 60px;">
         <ng-container *ngIf="availabilityForAddSlots?.length == 0">
@@ -596,35 +581,29 @@
         </ng-container>
         <ng-container *ngIf="availabilityForAddSlots?.length > 0">
             <ng-container *ngFor="let data of availabilityForAddSlots;let index=  index">
-                <ng-container
-                    *ngIf="addSlotsToogleFull ? index < availabilityForAddSlots?.length : index < 2">
+                <ng-container *ngIf="addSlotsToogleFull ? index < availabilityForAddSlots?.length : index < 2">
                     <div class="flex flex-row gap-2" style="padding: 20px 0px ;"
                         [ngStyle]="{'background-color': index % 2 == 0 ? 'white' : '#EBEFF8'}">
-    
+
                         <div class="flex items-top"
                             style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 90px;">
                             {{data.date | date:'mediumDate'}}
                         </div>
                         <div class="grid grid-cols-3 gap-3">
-                            <div *ngFor="let innerData of data.availabilityTimeDTO"
-                                class="flex flex-row"
+                            <div *ngFor="let innerData of data.availabilityTimeDTO" class="flex flex-row"
                                 (click)="selectedAddSlotTime(data,innerData)">
-                                <div class="py-2 px-2 rounded-pill"
-                                    style="cursor: pointer;border: 1px solid #1BA80F;"
+                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #1BA80F;"
                                     [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
-                                    <div class=" d-flex justify-content-center"
-                                        style="min-width: 70px;">
+                                    <div class=" d-flex justify-content-center" style="min-width: 70px;">
                                         <span class="exp">{{innerData?.startTime}}</span>
                                     </div>
                                 </div>
                                 <div class="flex items-center" style="color: #1BA80F">
                                     --
                                 </div>
-                                <div class="py-2 px-2 rounded-pill"
-                                    style="cursor: pointer;border: 1px solid #1BA80F;"
+                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #1BA80F;"
                                     [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
-                                    <div class=" d-flex justify-content-center"
-                                        style="min-width: 70px;">
+                                    <div class=" d-flex justify-content-center" style="min-width: 70px;">
                                         <span class="exp">{{innerData?.endTime}}</span>
                                     </div>
                                 </div>
@@ -635,23 +614,16 @@
             </ng-container>
         </ng-container>
     </div>
-    <div *ngIf="availabilityForAddSlots?.length > 2"
-        class="flex flex-row gap-2 justify-center items-center"
+    <div *ngIf="availabilityForAddSlots?.length > 2" class="flex flex-row gap-2 justify-center items-center"
         (click)="addSlotsToogleFull = !addSlotsToogleFull">
-        {{addSlotsToogleFull ? 'Hide' : 'See more' }} <span
-            class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
+        {{addSlotsToogleFull ? 'Hide' : 'See more' }} <span class="material-symbols-outlined"
+            style="color: #1BA80F;cursor: pointer;">
             {{addSlotsToogleFull ? 'expand_circle_up' : 'expand_circle_right' }}
         </span>
     </div>
-    <button 
-                    [disabled]="activeSots.length == 0" 
-                    (click)="onSaveAddSlots()"
-                    pButton 
-                    type="button" 
-                    label="Save"
-                    class="p-button-primary mt-2 me-2 mb-4"></button>
-    </p-dialog>
-<!-- } -->
+    <button [disabled]="activeSots.length == 0" (click)="onSaveAddSlots()" pButton type="button" label="Save"
+        class="p-button-primary mt-2 me-2 mb-4"></button>
+</p-dialog>
 
 <div class="card flex text-center">
     <p-dialog [(visible)]="showRoundPopup" [modal]="true" header="Details" [breakpoints]="{ '960px': '80vw' }"
@@ -703,13 +675,13 @@
                     <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
                     <p-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
                         placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)" appendTo="body">
-                        </p-dropdown>
+                    </p-dropdown>
                     <small
                         *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
                         class="text-danger">
                         Interviewer Type is required.
                     </small>
-                    </div>
+                </div>
 
                 <div class="col-md-6" *ngIf="selectedInterviewerType !== 'newinterviewer'">
                     <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
@@ -722,7 +694,7 @@
                         class="text-danger">
                         Interviewer Email is required.
                     </small>
-                    </div>
+                </div>
                 <div class="col-md-6" *ngIf="selectedInterviewerType === 'newinterviewer'">
                     <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
                     <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
@@ -732,7 +704,7 @@
                                 *ngIf="interviewForm.get('newInterviewerEmail')?.errors?.['required'] && interviewForm.get('newInterviewerEmail')?.touched">
                                 Interviewer Email is required.
                             </small>
-                    </div>
+                        </div>
                     </div>
                 </div>
             </div>
