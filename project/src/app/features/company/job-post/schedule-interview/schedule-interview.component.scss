@@ -172,11 +172,11 @@
 
 @keyframes blinker {
     50% {
-      opacity: 0.5;
+        opacity: 0.5;
     }
-  }
-  
-  .blinking {
+}
+
+.blinking {
     animation: blinker 1s linear infinite;
-  }
-  
+    background-color: rgb(20 253 0 / 39%) !important;
+}

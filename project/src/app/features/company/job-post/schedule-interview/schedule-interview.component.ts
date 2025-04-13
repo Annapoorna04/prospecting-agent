@@ -39,13 +39,13 @@ interface UserAvailability {
 }
 
 interface CandidateScheduledDateTime {
-  date: string; 
+  date: string;
   availabilityTimeDTO: AvailabilityTimeDTO[];
 }
 
 interface InterviewerScheduledDateTime {
   userId: number;
-  date: string; 
+  date: string;
   startTime: string;
   endTime: string;
 }
@@ -173,7 +173,7 @@ export class ScheduleInterviewComponent implements OnInit {
     {
       label: 'Request for availability',
       command: (data: any) => {
-        
+
       },
     },
     {
@@ -195,7 +195,7 @@ export class ScheduleInterviewComponent implements OnInit {
     {
       label: 'Request for availability',
       command: (data: any) => {
-        
+
       },
     },
   ];
@@ -234,7 +234,7 @@ export class ScheduleInterviewComponent implements OnInit {
   isSpecialRound: boolean = false;
   interviewForm!: FormGroup;
   filteredInterviewers: { label: string; value: string }[] = [];
-  showAddInterviewer:boolean = false;
+  showAddInterviewer: boolean = false;
   interviewerTypes = [
     { label: 'Internal', value: 'internal' },
     { label: 'External', value: 'external' },
@@ -244,15 +244,16 @@ export class ScheduleInterviewComponent implements OnInit {
   public routerSubscription: Subscription | undefined;
   selectedInteviewerEmail: string = '';
   jobPostCode: string = '';
-  isNewInterviewer:boolean = false;
-  isManualScheduleRound:boolean = false;
-  isScheduleInterviewButtonDisabled:boolean = false
+  isNewInterviewer: boolean = false;
+  isManualScheduleRound: boolean = false;
+  isScheduleInterviewButtonDisabled: boolean = false
   isComanyHasCreditBalance: boolean = true;
   isSlotSelectedForNewInterviewer: boolean = false;
   candidateScheduledDateTime: any[] = [];
   interviewerScheduledDateTime: any[] = [];
   interviewScheduleID: number = 0;
-  
+  activeSots: any[] = []
+
   constructor(
     private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -293,7 +294,7 @@ export class ScheduleInterviewComponent implements OnInit {
             let currentRound = +params?.params?.currentRound || 0
             if (currentRound !== 0) {
               this.currentActiveRound = currentRound;
-            } else if(currentRound === 0){
+            } else if (currentRound === 0) {
               this.currentActiveRound = 1
             }
             this.currentRoundToSchedule = currentRound
@@ -305,7 +306,7 @@ export class ScheduleInterviewComponent implements OnInit {
             if (currentRound !== 0) {
               this.currentActiveRound = currentRound;
 
-            } else if(currentRound === 0){
+            } else if (currentRound === 0) {
               this.currentActiveRound = 1
             }
             this.currentRoundToSchedule = currentRound
@@ -343,7 +344,7 @@ export class ScheduleInterviewComponent implements OnInit {
           this.handleNavigation(event.url);
         }
       });
-  
+
       this.interviewForm = this.fb.group({
         interviewerEmail: [{ value: null, disabled: true }, [Validators.required]],
         newInterviewerEmail: [{ value: null, disabled: true }, [Validators.required]],
@@ -356,15 +357,15 @@ export class ScheduleInterviewComponent implements OnInit {
     return (control: AbstractControl): Observable<ValidationErrors | null> => {
       const interviewerEmail = control.get('interviewerEmail')?.value;
       const email = control.get('newInterviewerEmail')?.value;
-  
+
       const emailPattern = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
       const isValidEmail = email ? emailPattern.test(email) : true;
-  
+
       const valid = !!interviewerEmail || isValidEmail;
       return valid ? of(null) : of({ atLeastOneEmailRequired: true });
     };
   }
-  
+
   public yrsStr: string = '';
   private searchSubject: Subject<string> = new Subject();
   private searchSubscription: any;
@@ -404,7 +405,7 @@ export class ScheduleInterviewComponent implements OnInit {
       if (i !== index) {
         const existingStart = temp[i].startTime;
         const existingEnd = temp[i].endTime;
-        
+
 
         if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
 
@@ -482,11 +483,9 @@ export class ScheduleInterviewComponent implements OnInit {
     if (secondTime.trim() === '12:00 AM') {
       return false;
     }
-
     // Create Date objects for comparison
     const firstDate = new Date('2000-01-01 ' + firstTime);
     const secondDate = new Date('2000-01-01 ' + secondTime);
-
     // Compare the times
     return firstDate.getTime() >= secondDate.getTime();
   }
@@ -495,17 +494,6 @@ export class ScheduleInterviewComponent implements OnInit {
   onChangeSelectDate(event: any) {
     this.filterParams.maxDate = new Date();
     this.filterParams.minDate = new Date();
-    // if (event.value === 'Last 7 days') {
-    //   this.filterParams.minDate.setDate(new Date().getDate() - 6);
-    // } else if (event.value === 'Last 30 days') {
-    //   this.filterParams.minDate.setMonth(new Date().getMonth() - 1);
-    // } else if (event.value === 'Last 3 months') {
-    //   this.filterParams.minDate.setMonth(new Date().getMonth() - 3);
-    // } else if (event.value === 'Last 6 months') {
-    //   this.filterParams.minDate.setMonth(new Date().getMonth() - 6);
-    // } else if (event.value === 'Last 12 months') {
-    //   this.filterParams.minDate.setFullYear(new Date().getFullYear() - 1);
-    // }
     if (event.value === 'Next 1 month') {
       this.filterParams.maxDate.setMonth(new Date().getMonth() + 1);
     } else if (event.value === 'Next 7 days') {
@@ -557,13 +545,13 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   scheduleInterview() {
-    if(!this.isComanyHasCreditBalance){
+    if (!this.isComanyHasCreditBalance) {
       this.toastService.add({
         severity: 'error',
         summary: 'Credit Balance',
         detail: `Please have sufficient credit points to schedule an interview!`,
-        life:3000
-      });  
+        life: 3000
+      });
       return
     }
     this.isScheduleInterviewButtonDisabled = true
@@ -620,13 +608,6 @@ export class ScheduleInterviewComponent implements OnInit {
 
     let formObject = <any>{}
 
-    // formObject.selectedCandidateAvailability = this.selectedCandidateAvailability
-    // formObject.seelctedCandidateInterviewDate = this.seelctedCandidateInterviewDate
-    // formObject.selectedInterviewerAvailability = this.selectedInterviewerAvailability
-    // formObject.selectedInteviewer = this.selectedInteviewer
-    // formObject.seelctedInterviewerInterviewDate = this.seelctedInterviewerInterviewDate
-    // formObject.jobDetail = this.selectedJobDetails
-
     formObject.interviewScheduleID = 0
     formObject.scheduleID = 0
     formObject.interviewType = this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType
@@ -677,7 +658,7 @@ export class ScheduleInterviewComponent implements OnInit {
     let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${formObject.startTime} UTC`).toISOString();
 
     if (this.isSpecialRound || this.isManualScheduleRound) {
-      if(this.isManualScheduleRound){
+      if (this.isManualScheduleRound) {
         this.isSpecialRound = false;
       }
       let duration = this.calculateDuration(this.selectedCandidateAvailability.startTime, this.selectedCandidateAvailability.endTime);
@@ -706,7 +687,7 @@ export class ScheduleInterviewComponent implements OnInit {
           });
           setTimeout(() => {
             window.history.back();
-          }, 2500); 
+          }, 2500);
           this.loader.hideLoading()
         },
         error: (err: any) => {
@@ -732,7 +713,7 @@ export class ScheduleInterviewComponent implements OnInit {
           });
           setTimeout(() => {
             window.history.back();
-          }, 2500); 
+          }, 2500);
           this.loader.hideLoading()
         },
         error: (err: any) => {
@@ -794,7 +775,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateAvailibility() {
-    
+
     this.filteredCanddiateAvailibility = []
     this.loader.showLoading();
     this.sliceCandidateSlotTime()
@@ -826,7 +807,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
     this.filteredCanddiateAvailibility = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.selectedCanddiateAvailibility)))
     this.filteredCanddiateAvailibility = this.excludeScheduledInterviewsForCandidate(this.filteredCanddiateAvailibility)
-    
+
     if (this.filteredCanddiateAvailibility.length == 0) {
       this.canddiateItems = [
         {
@@ -839,7 +820,7 @@ export class ScheduleInterviewComponent implements OnInit {
         {
           label: 'Request for availability',
           command: (data: any) => {
-            this.requestForAvailability('candidate' , 0)
+            this.requestForAvailability('candidate', 0)
           },
         },
       ];
@@ -861,7 +842,7 @@ export class ScheduleInterviewComponent implements OnInit {
         },
       ];
     }
-    if(this.isSpecialRound){
+    if (this.isSpecialRound) {
       this.markMatchingSlotWithInterviewer()
     }
     this.availabilityForAddSlots = JSON.parse(JSON.stringify(this.filteredCanddiateAvailibility))
@@ -895,13 +876,6 @@ export class ScheduleInterviewComponent implements OnInit {
     return mergedArray;
   }
 
-  isMatchingWithCandidate(nestedInnerData: any, interviewerDate: string): boolean {
-    const formattedDate = this.formatDate(interviewerDate);
-    return this.seelctedCandidateInterviewDate === formattedDate &&
-           this.selectedCandidateAvailability?.startTime === nestedInnerData.startTime &&
-           this.selectedCandidateAvailability?.endTime === nestedInnerData.endTime;
-  }  
-  
   getCandidateTimeRanges(): { date: string; startTime: string; endTime: string }[] {
     const result: { date: string; startTime: string; endTime: string }[] = [];
     for (const item of this.filteredCanddiateAvailibility || []) {
@@ -918,14 +892,14 @@ export class ScheduleInterviewComponent implements OnInit {
 
   applyCandidateAvailabilityFilter() {
     const candidateTimeSlots = this.getCandidateTimeRanges();
-  
+
     this.newInterviewAndAvailabilityModel.forEach((model: any, index: number) => {
       let filteredAvailability = model.filteredInterviewerAvailability;
-  
+
       filteredAvailability = filteredAvailability.map((day: any) => {
         const formattedDate = this.formatDate(day.date);
         day.date = formattedDate;
-  
+
         day.availabilityTimeDTO = day.availabilityTimeDTO.filter((slot: any) => {
           return candidateTimeSlots.some(candidateSlot =>
             candidateSlot.date === formattedDate &&
@@ -933,64 +907,64 @@ export class ScheduleInterviewComponent implements OnInit {
             candidateSlot.endTime.trim() === slot.endTime.trim()
           );
         });
-  
+
         return day;
       }).filter((day: any) => day.availabilityTimeDTO.length > 0);
-  
+
       this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.mergeAvailabilityTimes(filteredAvailability);
-  
+
       this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = filteredAvailability.length === 0
         ? [
-            {
-              label: 'Update slots',
-              command: (data: any) => {
-                this.showSlotPopup = true;
-                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
-                  this.fetchSlotsAlowedDate('newInterviewer', index);
-                  this.isNewInterviewer = true;
-                } else {
-                  this.fetchSlotsAlowedDate('interviewer', index);
-                }
-              },
-            },
-            {
-              label: 'Request for availability',
-              command: (data: any) => {
-                this.requestForAvailability('interviewer', index);
-              },
-            },
-            {
-              label: 'Interviewer Details',
-              command: () => {
-                this.selectedInterviewerIndex = index;
-                this.showInterviewPopup = true;
-              },
-            }
-          ]
-        : [
-            {
-              label: 'Update slots',
-              command: (data: any) => {
-                this.showSlotPopup = true;
+          {
+            label: 'Update slots',
+            command: (data: any) => {
+              this.showSlotPopup = true;
+              if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
+                this.fetchSlotsAlowedDate('newInterviewer', index);
+                this.isNewInterviewer = true;
+              } else {
                 this.fetchSlotsAlowedDate('interviewer', index);
-              },
+              }
             },
-            {
-              label: 'Request for availability',
-              command: (data: any) => {
-                this.requestForAvailability('interviewer', index);
-              },
+          },
+          {
+            label: 'Request for availability',
+            command: (data: any) => {
+              this.requestForAvailability('interviewer', index);
             },
-            {
-              label: 'Interviewer Details',
-              command: () => {
-                this.selectedInterviewerIndex = index;
-                this.showInterviewPopup = true;
-              },
-            }
-          ];
+          },
+          {
+            label: 'Interviewer Details',
+            command: () => {
+              this.selectedInterviewerIndex = index;
+              this.showInterviewPopup = true;
+            },
+          }
+        ]
+        : [
+          {
+            label: 'Update slots',
+            command: (data: any) => {
+              this.showSlotPopup = true;
+              this.fetchSlotsAlowedDate('interviewer', index);
+            },
+          },
+          {
+            label: 'Request for availability',
+            command: (data: any) => {
+              this.requestForAvailability('interviewer', index);
+            },
+          },
+          {
+            label: 'Interviewer Details',
+            command: () => {
+              this.selectedInterviewerIndex = index;
+              this.showInterviewPopup = true;
+            },
+          }
+        ];
     });
-  }  
+  }
 
   fetchCandidateAvailability() {
     debugger
@@ -999,10 +973,10 @@ export class ScheduleInterviewComponent implements OnInit {
       next: (data: any) => {
         this.selectedCanddiateAvailibility = data.data;
         this.initialCandidateAvailibility = data.data;
-  
+
         this.updateAvailibility();
-        this.applyCandidateAvailabilityFilter();        
-  
+        this.applyCandidateAvailabilityFilter();
+
         this.loader.hideLoading();
       },
       error: (err: any) => {
@@ -1016,7 +990,7 @@ export class ScheduleInterviewComponent implements OnInit {
         this.loader.hideLoading();
       }
     });
-  } 
+  }
 
   fetchInterviewerandAvailability() {
     this.selectedCandidateAvailability = null
@@ -1024,9 +998,9 @@ export class ScheduleInterviewComponent implements OnInit {
     this.selectedInterviewerAvailability = null
     this.selectedInteviewer = null
     this.seelctedInterviewerInterviewDate = null
-  
+
     this.loader.showLoading()
-  
+
     let formObject = <any>{}
     formObject.start = this.filterParams.minDate
     formObject.end = this.filterParams.maxDate
@@ -1037,14 +1011,14 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.Round = this.currentActiveRound
     formObject.PageOffSet = this.filterParams.pageOffSet
     formObject.PageSize = this.filterParams.pageSize
-  
+
     this.candidateService.getInterviewerAndAvailability(formObject).subscribe({
       next: (data: any) => {
-  
+
         this.totalRecord = data.totalPage
         this.interviewerAndAvailability = data.data;
         this.newInterviewAndAvailabilityModel = []
-  
+
         let temp = JSON.parse(JSON.stringify(this.interviewerAndAvailability))
         temp.forEach((daataaa: any) => {
           this.newInterviewAndAvailabilityModel.push(
@@ -1088,7 +1062,7 @@ export class ScheduleInterviewComponent implements OnInit {
             }
           )
         })
-  
+
         this.newInterviewAndAvailabilityModel.forEach((dat: any, index: any) => {
           if (this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime) {
             this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
@@ -1109,21 +1083,21 @@ export class ScheduleInterviewComponent implements OnInit {
               return e?.availabilityTimeDTO?.length > 0
             })
           }
-  
+
           if (this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDayTime) {
             this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability.userAvailabilityDayTime = this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDayTime.filter((e: any) => {
               return e?.availabilityTimeDTO?.length > 0
             })
           }
-  
+
           if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
             this.isSlotSelectedForNewInterviewer = true;
           }
-  
-          let filteredAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)));    
+
+          let filteredAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)));
           filteredAvailability = filteredAvailability.filter((day: any) => day.availabilityTimeDTO?.length > 0);
           this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = filteredAvailability;
-  
+
           if (filteredAvailability.length == 0) {
             this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
               {
@@ -1178,9 +1152,9 @@ export class ScheduleInterviewComponent implements OnInit {
             ];
           }
         });
-  
+
         this.fetchCandidateAvailability()
-  
+
         if (this.isSpecialRound) {
           this.addNewInterviewerIfExists()
           this.sliceInterviewerSlotTime()
@@ -1197,7 +1171,7 @@ export class ScheduleInterviewComponent implements OnInit {
         this.loader.hideLoading();
       }
     });
-  }  
+  }
 
   dayMap: any = {
     'Sunday': RRule.SU,
@@ -1275,7 +1249,7 @@ export class ScheduleInterviewComponent implements OnInit {
       const currentDate = new Date();
       if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
         availibilityRange.push(data);
-      }else if(this.formatDate(currentDate.toISOString()) === this.formatDate(itemDate.toISOString())){
+      } else if (this.formatDate(currentDate.toISOString()) === this.formatDate(itemDate.toISOString())) {
         availibilityRange.push(data);
         this.isSlotSelectedForNewInterviewer = false;
       }
@@ -1312,7 +1286,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     this.inititalSlotpopupSelectedDate = new Date(this.selectedPopupAvailableData[0].date)
     this.inititalSlotpopupSelectedDate = new Date(this.inititalSlotpopupSelectedDate.getFullYear(), this.inititalSlotpopupSelectedDate.getMonth(), this.inititalSlotpopupSelectedDate.getDate(), 0, 0, 0, 0);
-      
+
     // this.inititalSlotpopupSelectedDate = new Date(this.allowedDateObjects[0]);
     // this.updateDisabledDates(this.inititalSlotpopupSelectedDate.getMonth() + 1, this.inititalSlotpopupSelectedDate.getFullYear())
 
@@ -1320,7 +1294,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateFormArray(date: any) {
-    
+
     this.getDateArray.clear()
     const year = date.getFullYear();
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -1336,19 +1310,19 @@ export class ScheduleInterviewComponent implements OnInit {
       availTimeSlot.forEach((dat: any) => {
         this.addData(dat)
       })
-    }else{
+    } else {
       this.addData(
-        {startTime:'',endTime:''}
+        { startTime: '', endTime: '' }
       )
     }
-    console.log("this.getDateArray::"+JSON.stringify(this.getDateArray.value))
+    console.log("this.getDateArray::" + JSON.stringify(this.getDateArray.value))
   }
 
   generateAvailabilityData() {
     const currentDate = new Date();
     const formattedDate = currentDate.toISOString().split('T')[0];
     const formattedStartTime = this.formatTime(currentDate);
-  
+
     return [{
       date: formattedDate,
       availabilityTimeDTO: [{
@@ -1359,7 +1333,7 @@ export class ScheduleInterviewComponent implements OnInit {
       }]
     }];
   }
-  
+
   calculateEndTime(startTime: string) {
     const [time, modifier] = startTime.split(' ');
     const [hours, minutes] = time.split(':').map(Number);
@@ -1369,16 +1343,16 @@ export class ScheduleInterviewComponent implements OnInit {
     start.setHours(start.getHours() + 1); // Add 1 hour
     return this.formatTime(start);
   }
-  
+
   formatTime(date: Date) {
     let hours = date.getHours();
     const minutes = date.getMinutes();
     const modifier = hours >= 12 ? 'PM' : 'AM';
-  
+
     hours = hours % 12; // Convert to 12-hour format
     hours = hours ? hours : 12; // Adjust for 0 hours
     const formattedMinutes = minutes < 10 ? `0${minutes}` : minutes;
-  
+
     return `${hours}:${formattedMinutes} ${modifier}`;
   }
 
@@ -1390,12 +1364,12 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateDisabledDates(month: number, year: number): void {
-    
+
     const startDate = new Date(year, month - 1, 1); // Correct month adjustment for start date
     const endDate = new Date(year, month, 0); // Correct month adjustment for end date
     const disabledDates: Date[] = [];
-    
-    
+
+
     for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
       if (!this.allowedDateObjects.some(allowedDate =>
         allowedDate.toDateString() === d.toDateString())) {
@@ -1404,7 +1378,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     this.disabledDates = disabledDates;
     this.prepareRange(this.addSlotType)
-    
+
   }
 
   prepareRange(type: any) {
@@ -1443,7 +1417,7 @@ export class ScheduleInterviewComponent implements OnInit {
     this.slectedSlotCheckbox = null
     this.newlyGenerateTimeSlots = null
     this.selectedSlotRadio = 0
-    
+
   }
 
   closeSlotPopup() {
@@ -1465,14 +1439,6 @@ export class ScheduleInterviewComponent implements OnInit {
       return fo
     })
 
-    // Object.keys(initialDateData.userAvailabilityDayTime).forEach((val: any) => {
-    //   if (!val.startsWith('avail')) {
-    //     let innerFormObject = <any>{}
-    //     innerFormObject.availabilityTimeDTO = initialDateData.userAvailabilityDayTime[val]
-    //     innerFormObject.day = val
-    //     initialData.userAvailabilityDayTime.push(innerFormObject)
-    //   }
-    // })
 
     finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
       let fo = { ...e }
@@ -1480,14 +1446,6 @@ export class ScheduleInterviewComponent implements OnInit {
       return fo
     })
 
-    // Object.keys(newDayData).forEach((val: any) => {
-    //   if (!val.startsWith('avail')) {
-    //     let innerFormObject = <any>{}
-    //     innerFormObject.availabilityTimeDTO = newDayData[val]
-    //     innerFormObject.day = val
-    //     finlaData.userAvailabilityDayTime.push(innerFormObject)
-    //   }
-    // })
 
     let finalUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(finlaData))
     let initialUtc = this.availabilityServuce.mergeSameDateDataSet(this.availabilityServuce.getCurrentTimezoneDateTimeset(initialData))
@@ -1517,7 +1475,7 @@ export class ScheduleInterviewComponent implements OnInit {
       fo.date = this.convertToDateISOString(e?.date)
       return fo
     })
-    
+
     return filteredData
   }
 
@@ -1541,8 +1499,8 @@ export class ScheduleInterviewComponent implements OnInit {
   updateSlot() {
 
     this.loader.showLoading();
-    if (this.addSlotType == 'candidate') {  
-    
+    if (this.addSlotType == 'candidate') {
+
       let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
       let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
       let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
@@ -1575,7 +1533,7 @@ export class ScheduleInterviewComponent implements OnInit {
       formObject.userId = this.selectedCandidateId;
       formObject.createdBy = loginData?.email
       formObject.dataChangedToUtc = true
-      
+
       // return
       this.availabilityServuce.setAvailability(formObject).subscribe({
         next: (data: any) => {
@@ -1597,7 +1555,7 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
     else if (this.addSlotType == 'interviewer') {
-      
+
       let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
       let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability))
       let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
@@ -1624,14 +1582,14 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
             if (e?.availabilityTimeDTO) {
               const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+              if (filteredData.length > 0) {
+                const formattedData = filteredData.map((item: any) => ({
+                  ...item,
+                  date: e.date,
+                  userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+                }));
+                this.interviewerScheduledDateTime.push(...formattedData);
+              }
               e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
             }
           });
@@ -1645,7 +1603,7 @@ export class ScheduleInterviewComponent implements OnInit {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-        if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+        if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
@@ -1656,10 +1614,10 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Add slots',
               command: (data: any) => {
                 this.showSlotPopup = true
-                if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true
-                }else{
+                } else {
                   this.fetchSlotsAlowedDate('interviewer', index)
                 }
               },
@@ -1668,7 +1626,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -1686,10 +1644,10 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Update slots',
               command: (data: any) => {
                 this.showSlotPopup = true
-                if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true
-                }else{
+                } else {
                   this.fetchSlotsAlowedDate('interviewer', index)
                 }
               },
@@ -1698,7 +1656,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -1711,7 +1669,7 @@ export class ScheduleInterviewComponent implements OnInit {
           ];
         }
       })
-      if(this.selectedInterviewerIndex === 0){
+      if (this.selectedInterviewerIndex === 0) {
         let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
         newInterviewAndAvailabilityModelTemp.push(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex]);
         localStorage.setItem('specialRound-newInterviewer', JSON.stringify(newInterviewAndAvailabilityModelTemp));
@@ -1793,14 +1751,14 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
             if (e?.availabilityTimeDTO) {
               const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+              if (filteredData.length > 0) {
+                const formattedData = filteredData.map((item: any) => ({
+                  ...item,
+                  date: e.date,
+                  userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+                }));
+                this.interviewerScheduledDateTime.push(...formattedData);
+              }
               e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
             }
           });
@@ -1814,7 +1772,7 @@ export class ScheduleInterviewComponent implements OnInit {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-        if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+        if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
@@ -1825,10 +1783,10 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Add slots',
               command: (data: any) => {
                 this.showSlotPopup = true
-                if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true
-                }else{
+                } else {
                   this.fetchSlotsAlowedDate('interviewer', index)
                 }
               },
@@ -1837,7 +1795,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -1855,10 +1813,10 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Update slots',
               command: (data: any) => {
                 this.showSlotPopup = true
-                if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true
-                }else{
+                } else {
                   this.fetchSlotsAlowedDate('interviewer', index)
                 }
               },
@@ -1867,7 +1825,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -1880,7 +1838,7 @@ export class ScheduleInterviewComponent implements OnInit {
           ];
         }
       })
-      if(this.selectedInterviewerIndex === 0){
+      if (this.selectedInterviewerIndex === 0) {
         let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
         newInterviewAndAvailabilityModelTemp.push(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex]);
         localStorage.setItem('specialRound-newInterviewer', JSON.stringify(newInterviewAndAvailabilityModelTemp));
@@ -1941,6 +1899,7 @@ export class ScheduleInterviewComponent implements OnInit {
       }
     }
     this.closeSlotPopup()
+    this.fetchInterviewerandAvailability();
   }
 
   convertDate(dateString: any) {
@@ -1953,16 +1912,16 @@ export class ScheduleInterviewComponent implements OnInit {
     let minutes = "00";
     let seconds = "00";
     let isoString = `${year}-${month}-${day}T${hours}:${minutes}:${seconds}Z`;
-    
+
     return isoString;
   }
 
   selectedTimeSlot(index: any) {
-    
-    
+
+
     const startTime = this.selectedSlotDateInitialAvailableAvailability?.inititalData[index].startTime;
     const endTime = this.selectedSlotDateInitialAvailableAvailability?.inititalData[index].endTime;
-    
+
     if (this.slectedSlotCheckbox && this.slectedSlotCheckbox.length > 0) {
       const timeSlots = this.availabilityServuce.createTimeSlots(startTime, endTime, this.slectedSlotCheckbox);
       this.newlyGenerateTimeSlots = timeSlots
@@ -1970,7 +1929,7 @@ export class ScheduleInterviewComponent implements OnInit {
     else {
       this.newlyGenerateTimeSlots = null
     }
-    
+
   }
 
   expandSelectedSlorRadioSection() {
@@ -1978,34 +1937,13 @@ export class ScheduleInterviewComponent implements OnInit {
     this.newlyGenerateTimeSlots = null
   }
 
-  selectCanddiateAvailability(dateData: any, timeSlot: any) {
-    this.selectedCandidateAvailability = timeSlot;
-    this.seelctedCandidateInterviewDate = dateData.date;
-  
-    const selectedStartTime = timeSlot.startTime;
-    const selectedEndTime = timeSlot.endTime;
-    const selectedDate = this.formatDate(this.seelctedCandidateInterviewDate);
-  
-    for (const mainData of this.newInterviewAndAvailabilityModel) {
-      for (const availability of mainData.filteredInterviewerAvailability) {
-        if (availability.date === selectedDate) {
-          for (const interviewerSlot of availability.availabilityTimeDTO) {
-            if (
-              interviewerSlot.startTime === selectedStartTime &&
-              interviewerSlot.endTime === selectedEndTime
-            ) {
-              this.selectedInterviewerAvailability = interviewerSlot;
-              this.selectedInteviewer = mainData.selectedInterviewerDetails.userID;
-              this.selectedInteviewerEmail = mainData.selectedInterviewerDetails.user.email;
-              this.seelctedInterviewerInterviewDate = availability.date;
-              return;
-            }
-          }
-        }
-      }
-    }
+  isMatchingWithCandidate(nestedInnerData: any, interviewerDate: string): boolean {
+    const formattedDate = this.formatDate(interviewerDate);
+    return this.seelctedCandidateInterviewDate === formattedDate &&
+      this.selectedCandidateAvailability?.startTime === nestedInnerData.startTime &&
+      this.selectedCandidateAvailability?.endTime === nestedInnerData.endTime;
   }
-  
+
   selectInterviewerAvailability(mainData: any, dateData: any, timeSlot: any) {
     this.selectedInterviewerAvailability = timeSlot;
     this.selectedInteviewer = mainData.selectedInterviewerDetails.userID;
@@ -2013,9 +1951,16 @@ export class ScheduleInterviewComponent implements OnInit {
     this.seelctedInterviewerInterviewDate = dateData.date;
   }
 
-  activeSots:any[] =[]
+  selectCanddiateAvailability(dateData: any, timeSlot: any) {
+    this.selectedCandidateAvailability = timeSlot;
+    this.seelctedCandidateInterviewDate = dateData.date;
+    this.selectedInterviewerAvailability = null;
+    this.selectedInteviewer = null;
+    this.selectedInteviewerEmail = '';
+    this.seelctedInterviewerInterviewDate = null;
+  }
 
-  selectedAddSlotTime(dateData: any, timeSlot: any){
+  selectedAddSlotTime(dateData: any, timeSlot: any) {
 
     const index = this.activeSots.findIndex((active: any) => active.dateData === dateData && active.timeSlot === timeSlot);
     if (index === -1) {
@@ -2029,25 +1974,25 @@ export class ScheduleInterviewComponent implements OnInit {
     return this.activeSots.some((active: any) => active.dateData === dateData && active.timeSlot === timeSlot);
   }
 
-  onSaveAddSlots(){
- 
+  onSaveAddSlots() {
+
     let groupedData = this.activeSots.reduce((acc, item) => {
       let date = item.dateData.date;
-      let timeSlot = { 
-          startTime: item.timeSlot.startTime, 
-          endTime: item.timeSlot.endTime 
+      let timeSlot = {
+        startTime: item.timeSlot.startTime,
+        endTime: item.timeSlot.endTime
       };
-  
+
       let existingDateEntry = acc.find((entry: any) => entry.date === date);
       if (existingDateEntry) {
-          existingDateEntry.availabilityTimeDTO.push(timeSlot);
+        existingDateEntry.availabilityTimeDTO.push(timeSlot);
       } else {
-          acc.push({ date: date, availabilityTimeDTO: [timeSlot] });
+        acc.push({ date: date, availabilityTimeDTO: [timeSlot] });
       }
-  
+
       return acc;
     }, [] as any)
-  
+
     console.log(groupedData);
     const initialData = {
       userAvailabilityDateTime: [],
@@ -2062,15 +2007,15 @@ export class ScheduleInterviewComponent implements OnInit {
     const finalPayload = this.finalPayload(finalData, initialData)
 
     let formObject = <any>{}
-      formObject.userAvailabilityDateTime = []
-      formObject.userAvailabilityDayTime = []
-      formObject.createdDate = new Date()
-      formObject.userId = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.userID;
-      formObject.createdBy = this.loginData?.email
+    formObject.userAvailabilityDateTime = []
+    formObject.userAvailabilityDayTime = []
+    formObject.createdDate = new Date()
+    formObject.userId = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.userID;
+    formObject.createdBy = this.loginData?.email
 
-      formObject.userAvailabilityDateTime = finalPayload?.userAvailabilityDateTime
-      formObject.userAvailabilityDayTime = []
-      formObject.dataChangedToUtc = true
+    formObject.userAvailabilityDateTime = finalPayload?.userAvailabilityDateTime
+    formObject.userAvailabilityDayTime = []
+    formObject.dataChangedToUtc = true
     console.log(formObject)
     this.loader.showLoading()
     this.availabilityServuce.setAvailability(formObject).subscribe({
@@ -2090,18 +2035,19 @@ export class ScheduleInterviewComponent implements OnInit {
           life: 2500
         });
         this.loader.hideLoading();
-      }})
+      }
+    })
   }
 
-  closeSlotPopupForAdd(){
+  closeSlotPopupForAdd() {
     this.showSlotPopupAdd = false
     this.activeSots = [];
   }
 
-  addInterviewerFetchUserDetails(){
+  addInterviewerFetchUserDetails() {
     this.interviewerAndAvailability = []//data.data;
     this.newInterviewAndAvailabilityModel = []
-    
+
     let temp = JSON.parse(JSON.stringify(this.interviewerAndAvailability))
     temp.forEach((daataaa: any) => {
       this.newInterviewAndAvailabilityModel.push(
@@ -2124,7 +2070,7 @@ export class ScheduleInterviewComponent implements OnInit {
             {
               label: 'Request for availability',
               command: (data: any) => {
-                
+
               },
             },
             {
@@ -2151,14 +2097,14 @@ export class ScheduleInterviewComponent implements OnInit {
         this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
           if (e?.availabilityTimeDTO) {
             const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+            if (filteredData.length > 0) {
+              const formattedData = filteredData.map((item: any) => ({
+                ...item,
+                date: e.date,
+                userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+              }));
+              this.interviewerScheduledDateTime.push(...formattedData);
+            }
             e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
           }
         });
@@ -2172,7 +2118,7 @@ export class ScheduleInterviewComponent implements OnInit {
           return e?.availabilityTimeDTO?.length > 0
         })
       }
-      if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+      if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
         this.isSlotSelectedForNewInterviewer = true;
       }
       this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
@@ -2183,10 +2129,10 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Add slots',
             command: (data: any) => {
               this.showSlotPopup = true
-              if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+              if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                 this.fetchSlotsAlowedDate('newInterviewer', index)
                 this.isNewInterviewer = true
-              }else{
+              } else {
                 this.fetchSlotsAlowedDate('interviewer', index)
               }
             },
@@ -2195,7 +2141,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              
+
             },
           },
           {
@@ -2220,7 +2166,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              
+
             },
           },
           {
@@ -2233,20 +2179,20 @@ export class ScheduleInterviewComponent implements OnInit {
         ];
       }
     })
-    
+
     this.fetchCandidateAvailability()
   }
 
-  hideInterviewPopup(){
+  hideInterviewPopup() {
     this.showInterviewPopup = false;
   }
 
-  addInterviewer(){
+  addInterviewer() {
     this.showAddInterviewer = true;
   }
 
   addInterviewerDetails(newInterviewerEmail: string) {
-   
+
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
     this.removeNewInterviewer();
     newInterviewAndAvailabilityModelTemp.push(...this.newInterviewAndAvailabilityModel);
@@ -2276,7 +2222,7 @@ export class ScheduleInterviewComponent implements OnInit {
           label: 'Request for availability',
           command: (data: any) => {
             this.requestForAvailability('interviewer', 0)
-            
+
           },
         },
         {
@@ -2315,7 +2261,7 @@ export class ScheduleInterviewComponent implements OnInit {
       this.companyService.getInterviewers(isInternal, email, this.loginData.companyID).subscribe({
         next: (res: any) => {
           this.loadingService.hideLoading();
-  
+
           /*Remove interviewers from filteredInterviewers who are listed in newInterviewAndAvailabilityModel*/
           let filteredInterviewerstemp: { label: string; value: string }[] = [];
           filteredInterviewerstemp = res.data.map((email: string) => ({
@@ -2354,24 +2300,27 @@ export class ScheduleInterviewComponent implements OnInit {
     }
   }
 
-  cancelAddInterviewer(){
+  cancelAddInterviewer() {
     this.showAddInterviewer = false;
   }
 
   onAddInterviewer() {
-    this.showAddInterviewer = false;
-    const formData = this.interviewForm.value;
     const { interviewerEmail, newInterviewerEmail } = this.interviewForm.value;
+
     if (this.selectedInterviewerType !== 'newinterviewer') {
       this.interviewForm.get('newInterviewerEmail')?.setValue('');
       this.getInterviewerSlots(interviewerEmail);
     } else if (this.selectedInterviewerType === 'newinterviewer') {
       this.addInterviewerDetails(newInterviewerEmail);
     }
-  }  
+
+    this.interviewForm.reset();
+    this.selectedInterviewerType = '';
+    this.showAddInterviewer = false;
+  }
 
   getInterviewerSlots(interviewerEmail: string) {
-    this.candidateService.getInterviewerSlots(interviewerEmail,this.selectedJobId,this.currentActiveRound).subscribe({
+    this.candidateService.getInterviewerSlots(interviewerEmail, this.selectedJobId, this.currentActiveRound).subscribe({
       next: (data: any) => {
         this.addInterviewerToList(data)
       },
@@ -2388,9 +2337,9 @@ export class ScheduleInterviewComponent implements OnInit {
     });
   }
 
-  addInterviewerToList(daataaa: any){
+  addInterviewerToList(daataaa: any) {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
-    if(daataaa){
+    if (daataaa) {
       this.removeNewInterviewer();
       newInterviewAndAvailabilityModelTemp.push(...this.newInterviewAndAvailabilityModel);
       this.newInterviewAndAvailabilityModel = [];
@@ -2408,7 +2357,7 @@ export class ScheduleInterviewComponent implements OnInit {
           interviewerMenuItems: [
             {
               label: 'Update slots',
-                command: (data: any) => {
+              command: (data: any) => {
                 this.showSlotPopup = true
                 this.fetchSlotsAlowedDate('interviewer', 0)
               },
@@ -2417,7 +2366,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', 0)
-                
+
               },
             },
             {
@@ -2443,14 +2392,14 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
             if (e?.availabilityTimeDTO) {
               const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+              if (filteredData.length > 0) {
+                const formattedData = filteredData.map((item: any) => ({
+                  ...item,
+                  date: e.date,
+                  userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+                }));
+                this.interviewerScheduledDateTime.push(...formattedData);
+              }
               e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
             }
           });
@@ -2458,31 +2407,31 @@ export class ScheduleInterviewComponent implements OnInit {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-  
+
         if (this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDayTime) {
           this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability.userAvailabilityDayTime = this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDayTime.filter((e: any) => {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-        if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+        if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
-  
+
         if (this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.length == 0) {
           this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
             {
               label: 'Add slots',
               command: (data: any) => {
                 this.showSlotPopup = true
-                  this.fetchSlotsAlowedDate('interviewer', index)
+                this.fetchSlotsAlowedDate('interviewer', index)
               },
             },
             {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -2498,7 +2447,7 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
             {
               label: 'Update slots',
-                command: (data: any) => {
+              command: (data: any) => {
                 this.showSlotPopup = true
                 this.fetchSlotsAlowedDate('interviewer', index)
               },
@@ -2507,7 +2456,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -2536,10 +2485,10 @@ export class ScheduleInterviewComponent implements OnInit {
     return userName;
   }
 
-  addNewInterviewerIfExists(){
+  addNewInterviewerIfExists() {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
     const newInterviewAndAvailabilityModelFromLocalStorage = localStorage.getItem('specialRound-newInterviewer');
-    if(newInterviewAndAvailabilityModelFromLocalStorage){
+    if (newInterviewAndAvailabilityModelFromLocalStorage) {
       newInterviewAndAvailabilityModelTemp.push(...this.newInterviewAndAvailabilityModel);
       this.newInterviewAndAvailabilityModel = JSON.parse(newInterviewAndAvailabilityModelFromLocalStorage);
       this.newInterviewAndAvailabilityModel.push(...newInterviewAndAvailabilityModelTemp);
@@ -2554,14 +2503,14 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
             if (e?.availabilityTimeDTO) {
               const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+              if (filteredData.length > 0) {
+                const formattedData = filteredData.map((item: any) => ({
+                  ...item,
+                  date: e.date,
+                  userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+                }));
+                this.interviewerScheduledDateTime.push(...formattedData);
+              }
               e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
             }
           });
@@ -2575,7 +2524,7 @@ export class ScheduleInterviewComponent implements OnInit {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-        if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+        if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
@@ -2597,7 +2546,7 @@ export class ScheduleInterviewComponent implements OnInit {
             label: 'Request for availability',
             command: (data: any) => {
               this.requestForAvailability('interviewer', index)
-              ;
+                ;
             },
           },
           {
@@ -2613,14 +2562,14 @@ export class ScheduleInterviewComponent implements OnInit {
           this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerAvailability.userAvailabilityDateTime.forEach((e: any) => {
             if (e?.availabilityTimeDTO) {
               const filteredData = e.availabilityTimeDTO.filter((dat: any) => dat.isInterviewScheduled);
-                if (filteredData.length > 0) {
-                  const formattedData = filteredData.map((item: any) => ({
-                    ...item,
-                    date: e.date,
-                    userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
-                  }));
-                  this.interviewerScheduledDateTime.push(...formattedData);
-                }
+              if (filteredData.length > 0) {
+                const formattedData = filteredData.map((item: any) => ({
+                  ...item,
+                  date: e.date,
+                  userId: this.newInterviewAndAvailabilityModel[index]?.selectedInterviewerDetails.userID,
+                }));
+                this.interviewerScheduledDateTime.push(...formattedData);
+              }
               e.availabilityTimeDTO = e.availabilityTimeDTO.filter((dat: any) => !dat.isInterviewScheduled);
             }
           });
@@ -2634,22 +2583,22 @@ export class ScheduleInterviewComponent implements OnInit {
             return e?.availabilityTimeDTO?.length > 0
           })
         }
-        if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001){
+        if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
         this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[index].selectedInterviewerAvailability)))
-        this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability  = this.excludeScheduledInterviewsForInterviewer(this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability);
-        this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.filter((item:any) => item.availabilityTimeDTO.length > 0);
+        this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.excludeScheduledInterviewsForInterviewer(this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability);
+        this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.filter((item: any) => item.availabilityTimeDTO.length > 0);
         if (this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability.length == 0) {
           this.newInterviewAndAvailabilityModel[index].interviewerMenuItems = [
             {
               label: 'Add slots',
               command: (data: any) => {
                 this.showSlotPopupAdd = true
-                if(this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer){
+                if (this.newInterviewAndAvailabilityModel[index].selectedInterviewerDetails?.user?.isNewInterviewer) {
                   this.fetchSlotsAlowedDate('newInterviewer', index)
                   this.isNewInterviewer = true
-                }else{
+                } else {
                   this.fetchSlotsAlowedDate('interviewer', index)
                 }
               },
@@ -2658,7 +2607,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -2683,7 +2632,7 @@ export class ScheduleInterviewComponent implements OnInit {
               label: 'Request for availability',
               command: (data: any) => {
                 this.requestForAvailability('interviewer', index)
-                
+
               },
             },
             {
@@ -2750,7 +2699,7 @@ export class ScheduleInterviewComponent implements OnInit {
   sliceInterviewerSlotTime() {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
     this.newInterviewAndAvailabilityModel.forEach(entry => {
-      entry.selectedInterviewerAvailability = this.generateHourlyAvailability(entry.selectedInterviewerDetails.userID ,entry.selectedInterviewerAvailability, 'Interviewer');
+      entry.selectedInterviewerAvailability = this.generateHourlyAvailability(entry.selectedInterviewerDetails.userID, entry.selectedInterviewerAvailability, 'Interviewer');
       newInterviewAndAvailabilityModelTemp.push(entry);
     })
     this.newInterviewAndAvailabilityModel = [];
@@ -2758,16 +2707,16 @@ export class ScheduleInterviewComponent implements OnInit {
     this.initializeInterviewerMenuItems()
   }
 
-  sliceCandidateSlotTime(){
-    this.selectedCanddiateAvailibility = this.generateHourlyAvailability(0,this.selectedCanddiateAvailibility, 'Candidate')
+  sliceCandidateSlotTime() {
+    this.selectedCanddiateAvailibility = this.generateHourlyAvailability(0, this.selectedCanddiateAvailibility, 'Candidate')
   }
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0'); 
+    const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
-    
+
     return `${year}-${month}-${day}`;
   }
 
@@ -2787,13 +2736,10 @@ export class ScheduleInterviewComponent implements OnInit {
     const durationInMs = end.getTime() - start.getTime();
 
     const totalMinutes = Math.floor(durationInMs / (1000 * 60));
-    //const hours = Math.floor(totalMinutes / 60);
-    //const minutes = totalMinutes % 60;
-
     return totalMinutes;
   }
 
-  
+
 
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
@@ -3017,8 +2963,6 @@ export class ScheduleInterviewComponent implements OnInit {
           )
         };
       }
-
-      // Return the slot unchanged if there are no scheduled interviews
       return slot;
     });
   }
