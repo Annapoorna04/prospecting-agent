@@ -1752,6 +1752,7 @@ export class CandidateDetailsComponent implements OnInit {
         let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
         let noticePeriod: any = null;
         if (exp.noticePeriod) {
+
           newFormGroup.get('endDate')?.disable();
           noticePeriod = exp.noticePeriod.split(' ');
           newFormGroup.patchValue({
