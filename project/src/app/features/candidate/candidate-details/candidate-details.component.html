@@ -2302,16 +2302,21 @@
                                 <input type="number" id="notice" formControlName="noticePeriod" pInputText
                                     appNumberRange [range]="'extended'" [min]="1" [max]="12" />
                             </div>
+                          
                             <div class="col-lg-2">
                                 <label>&nbsp;</label>
-                                <div class="field-radiobutton-order">
-                                    <div class="field-radiobutton" *ngFor="let notice of noticeTypeData">
-                                        <p-radioButton [value]="notice.value" formControlName="noticeType">
-                                        </p-radioButton>
-                                        <label class="radioLabel" [for]="notice.value">{{ notice.label }}</label>
-                                    </div>
+                                <div class="field-radiobutton-order" style="display: flex; flex-direction: column;">
+                                  <div class="field-radiobutton d-flex align-items-center mb-2" *ngFor="let notice of noticeTypeData">
+                                    <p-radioButton
+                                      [inputId]="notice.value"
+                                      [value]="notice.value"
+                                      name="noticeType"
+                                      formControlName="noticeType">
+                                    </p-radioButton>
+                                    <label class="radioLabel ms-2 mb-0" [for]="notice.value">{{ notice.label }}</label>
+                                  </div>
                                 </div>
-                            </div>
+                              </div>
                         </div>
 
                         <div class="row mt-2">
