@@ -1,10 +1,12 @@
 import {
   ChangeDetectorRef,
   Component,
+  ElementRef,
   HostListener,
   Inject,
   OnInit,
   PLATFORM_ID,
+  ViewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PostJobService } from '../../post-job.service';
@@ -160,6 +162,7 @@ export class PostJobComponent implements OnInit {
   gridActions: any = [];
   intColumns: any = [];
   intActions: any = [];
+  dropdownOpen = false;
   // Test Table
   products: any[] = [];
   jobPostInterviewerSkillsData: IJobPostInterviewerSkills[] = [];
@@ -286,7 +289,8 @@ export class PostJobComponent implements OnInit {
     ]),
   });
   idEditLoadedFirst = true;
-
+  @ViewChild('requiredDropdown', { read: ElementRef }) requiredDropdownRef!: ElementRef;
+  @ViewChild('desiredDropdown', { read: ElementRef }) desiredDropdownRef!: ElementRef;
   ngOnInit() {
     this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
       .pipe(debounceTime(500))
@@ -771,9 +775,18 @@ export class PostJobComponent implements OnInit {
     }
   }
 
+  onDropdownOpen() {
+    this.dropdownOpen = true;
+  }
+  
+  onDropdownClose() {
+    this.dropdownOpen = false;
+  }
+
   addNewSkill(skillType: 'required' | 'desired', searchedSkill: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      if (!searchedSkill) return resolve();
+      if (!searchedSkill || !searchedSkill.trim()) return resolve();
+    
 
       const lowerSearched = searchedSkill.toLowerCase();
 
@@ -794,7 +807,6 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response) => {
           this.loadingService.hideLoading();
-
           const lastSkill = this.skillOptions[this.skillOptions.length - 1];
           const lastSkillID = lastSkill?.skillID;
           const newSkillID = lastSkillID + 1;
@@ -843,16 +855,21 @@ export class PostJobComponent implements OnInit {
     });
   }
 
+ 
   @HostListener('document:click', ['$event'])
   async onOutsideClick(event: Event) {
+    if (!this.dropdownOpen) return;
     const targetElement = event.target as HTMLElement;
-    const isInsideDropdown = targetElement.closest('.p-dropdown');
+    const clickedInsideDropdown =
+    this.requiredDropdownRef?.nativeElement.contains(targetElement) ||
+    this.desiredDropdownRef?.nativeElement.contains(targetElement) ||
+    targetElement.closest('.p-dropdown-panel');
 
-    if (!isInsideDropdown) {
+    if (!clickedInsideDropdown) {
       const trimmedRequired = this.searchTerm?.trim();
       const trimmedDesired = this.searchTermDesired?.trim();
-
-      if (
+      if( !this.requiredListSkills.length || !this.desiredListSKills.length){
+        if (
         trimmedRequired &&
         !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
           skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
@@ -869,6 +886,8 @@ export class PostJobComponent implements OnInit {
       ) {
         await this.addNewSkill('desired', trimmedDesired);
       }
+      return;
+    }      
     }
   }
 

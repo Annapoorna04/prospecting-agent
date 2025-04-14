@@ -433,8 +433,8 @@
           </div>
         </div>
         <!--required skills====================================================================== -->
-        <div class="responsoveDiv">
-          <div class="tile mt-3">
+        <div class="responsoveDiv" >
+          <div class="tile mt-3 ">
             <div class="row">
               <div class="col-lg-6 d-flex">
                 <label for="req-skill" class="primary-clr-text">Required Skills</label>
@@ -443,7 +443,7 @@
                         ">This field cannot be empty</small>
               </div>
             </div>
-            <div class="row mt-3" *ngIf="reqSkillSelectionList.length">
+            <div class="row mt-3 " *ngIf="reqSkillSelectionList.length">
               <div class="col-md-12">
                 <ul class="skilllist">
                   <span *ngFor="let skill of reqSkillSelectionList">
@@ -457,20 +457,21 @@
                 </ul>
               </div>
             </div>
-            <div class="row mt-1">
+            <div class="row mt-1 ">
               <div class="col-lg-4">
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" [required]="true" formControlName="requiredSkills" optionValue="skillID"
+                <p-dropdown  #requiredDropdown  class="required-dropdown" (onShow)="onDropdownOpen()"
+                (onHide)="onDropdownClose()"label="'Skill'"[required]="true"  formControlName="requiredSkills" optionValue="skillID"
                   optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true" [placeholder]="placeholderRequired"
-                  (onFilter)="onFilter($event)" appendTo="body">
+                  (onFilter)="onFilterRequired($event)"  appendTo="body" >
                   <ng-template pTemplate="emptyfilter">
                     <div class="no-results">
                       <p>No skills found.</p>
                     </div>
                   </ng-template>
-                </p-dropdown>
+                </p-dropdown>           
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [required]="true"
@@ -490,7 +491,7 @@
         </div>
         <!--Desired Skills====================================================================== -->
         <div class="responsoveDiv">
-          <div class="tile mt-3">
+          <div class="tile mt-3 ">
             <div class="row">
               <div class="col-lg-6 d-flex">
                 <label class="primary-clr-text" for="desire-skills">Desired Skills</label>
@@ -518,7 +519,8 @@
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" formControlName="desiredSkills" optionValue="skillID" optionLabel="skillName"
+                <p-dropdown label="'Skill'"  #desiredDropdown  class="desired-dropdown" (onShow)="onDropdownOpen()"
+                (onHide)="onDropdownClose()" formControlName="desiredSkills" optionValue="skillID" optionLabel="skillName"
                   [options]="filteredSkillsDesired" [filter]="true" [placeholder]="placeholderDesired"
                   (onFilter)="onFilterDesired($event)" appendTo="body">
                   <ng-template pTemplate="emptyfilter">
