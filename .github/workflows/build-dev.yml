@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
   push:
     branches:
-    - QA
+    - DEV
 
 jobs:
   build:
-    runs-on: qa
+    runs-on: dev
     steps:
       - uses: actions/checkout@v3
       - name: Build docker image and deploy container
