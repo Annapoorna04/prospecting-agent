@@ -9,7 +9,7 @@ import { ICity, IMasterData, IState } from '../../../../shared/models/master-dat
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
 import { isPlatformBrowser } from '@angular/common';
-import { NavigationStart, Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
@@ -353,6 +353,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     private confirmationService: ConfirmationService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
+    private route: ActivatedRoute,
     private jobPostService: JobPostService) {
       this.minDateTime = new Date();
   }
@@ -371,6 +372,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         
       });    
     }
+    this.route.paramMap.subscribe(params => {
+      this.selectedJobPostID = Number(params.get('jobpost_id'));   
+    });
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
