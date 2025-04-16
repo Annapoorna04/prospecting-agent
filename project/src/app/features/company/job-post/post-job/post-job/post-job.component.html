@@ -462,9 +462,9 @@
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" [required]="true" formControlName="requiredSkills" optionValue="skillID"
+                <p-dropdown label="'Skill'"  #requiredDropdown  class="required-dropdown" (onShow)="onDropdownOpen()"  (onHide)="onDropdownClose()"[required]="true" formControlName="requiredSkills" optionValue="skillID"
                   optionLabel="skillName" [options]="filteredSkillsRequired" [filter]="true" [placeholder]="placeholderRequired"
-                  (onFilter)="onFilter($event)" appendTo="body">
+                  (onFilter)="onFilterRequired($event)" appendTo="body">
                   <ng-template pTemplate="emptyfilter">
                     <div class="no-results">
                       <p>No skills found.</p>
@@ -518,7 +518,7 @@
                 <label class="form-label required-label">
                   Skill <span class="text-danger">*</span>
                 </label>
-                <p-dropdown label="'Skill'" formControlName="desiredSkills" optionValue="skillID" optionLabel="skillName"
+                <p-dropdown label="'Skill'"  #desiredDropdown  class="desired-dropdown" (onShow)="onDropdownOpen()"  (onHide)="onDropdownClose()" formControlName="desiredSkills" optionValue="skillID" optionLabel="skillName"
                   [options]="filteredSkillsDesired" [filter]="true" [placeholder]="placeholderDesired"
                   (onFilter)="onFilterDesired($event)" appendTo="body">
                   <ng-template pTemplate="emptyfilter">
