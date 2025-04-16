@@ -381,7 +381,7 @@
                            [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
                            [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
                            [verifybutton]="this.isVerified"
-                           (mobileVerifiedStatus)="onMobileVerified($event)">
+                           (mobileVerifiedStatus)="onMobileVerified($event)" [hideVerifyForIndia]="true">
                         </app-country-picker>
                      </div>
                   </div>
