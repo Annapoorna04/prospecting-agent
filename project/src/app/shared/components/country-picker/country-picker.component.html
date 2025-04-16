@@ -28,7 +28,14 @@
                     </span>
                     }
                      @else if(buttonverify() === 'notverified'){
-                        <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
+                        <!-- <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
+                        <!-- <span  *ngIf="!fromSignUp || fromResumeUpload && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
+                        <span 
+                        *ngIf="!(fromSignUp || fromResumeUpload) && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')" 
+                        class="word-inside-input" 
+                        (click)="onVerifyClickInternal()">
+                        Verify
+                      </span>
                     }
         </div>
     </div>

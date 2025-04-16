@@ -65,7 +65,8 @@ import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
-import { addSkillsAction } from '../../../../../core/store/master-data/master-data.actions';
+import {  loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
+import { CommonService } from '../../../../../shared/services/common.service';
 
 @Component({
   selector: 'hb-post-job',
@@ -235,7 +236,7 @@ export class PostJobComponent implements OnInit {
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
     private toastService: MessageService,
-    private router: Router,
+    private router: Router, private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
     private userService: UserService,
@@ -786,24 +787,20 @@ export class PostJobComponent implements OnInit {
   addNewSkill(skillType: 'required' | 'desired', searchedSkill: string): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!searchedSkill || !searchedSkill.trim()) return resolve();
-    
-
       const lowerSearched = searchedSkill.toLowerCase();
-
       const alreadyExists = this.skillOptions.some(
-        (skill: { skillName: string; }) => skill.skillName.toLowerCase() === lowerSearched
+        (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
       );
       if (alreadyExists) return resolve();
-
+  
       this.loadingService.showLoading();
-
-
+  
       const payload = {
         skillName: searchedSkill,
         skillCategoryID: 0,
         createdBy: this.loginData.email,
       };
-
+  
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response) => {
           this.loadingService.hideLoading();
@@ -831,16 +828,14 @@ export class PostJobComponent implements OnInit {
             this.placeholderRequired = 'Select Skill';
             this.searchTerm = '';
           } else {
-            this.filteredSkillsDesired = [...this.filteredSkillsDesired, newSkillOption];
-            this.placeholderDesired = 'Select Skill';
-            this.searchTermDesired = '';
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Add skill failed.',
+            });
+            reject();
           }
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: `${skillType === 'required' ? 'Required' : 'Desired'} skill added successfully!`,
-          });
-          resolve();
         },
         error: (error) => {
           this.loadingService.hideLoading();
@@ -850,12 +845,11 @@ export class PostJobComponent implements OnInit {
             detail: error?.error?.message || 'Failed to add skill.',
           });
           reject();
-        }
+        },
       });
     });
   }
 
- 
   @HostListener('document:click', ['$event'])
   async onOutsideClick(event: Event) {
     if (!this.dropdownOpen) return;
@@ -1898,25 +1892,24 @@ export class PostJobComponent implements OnInit {
     let skillID: number | null = 0;
     let experience = this.getExperience(skillType);
     const isRequiredSkillType = skillType === 'required';
-
+    
     if (isRequiredSkillType) {
-      skillID = this.jobPostFormGroup.controls.requiredSkills.value;
+      skillID = Number(this.jobPostFormGroup.controls.requiredSkills.value); 
     } else {
-      skillID = this.jobPostFormGroup.controls.desiredSkills.value;
+      skillID = Number(this.jobPostFormGroup.controls.desiredSkills.value);
     }
 
-    if (skillID === null || Number.isNaN(experience)) return;
 
     const existingData = isRequiredSkillType
-      ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
-      : this.desSkillSelectionList.find((f) => f.skillID === skillID);
+    ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
+    : this.desSkillSelectionList.find((f) => f.skillID === skillID);
 
     if (existingData) {
       existingData.experience = experience;
     } else {
       const newSkill: ISkill = {
         skillID,
-        skillName: this.skillOptions.find((f: any) => f.skillID === skillID)?.skillName || '',
+        skillName: this.skillOptions.find((f: any) => f.skillID === Number(skillID))?.skillName || '',
         experience,
       };
 
@@ -1949,7 +1942,7 @@ export class PostJobComponent implements OnInit {
       intRelExp: new FormControl(0), // Default interviewer experience
       isMandatory: new FormControl(isRequiredSkillType)
     });
-  
+
     // Add to FormArray
     this.interviewRoundFromArray.push(newSkillFormGroup);
     this.resetFormFields();

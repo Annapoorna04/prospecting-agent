@@ -40,7 +40,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() formControlTouched: any = false;
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
-  @Input() placeHolder: any = 'Enter the phone number'
+  // @Input() placeHolder: any = 'Enter the phone number'
+  @Input() placeHolder: any = 'Phone No.'
   @Input() fromSignUp: boolean = false
   @Input() fromResumeUpload: boolean = false
   @Input() isCanada: boolean = false
@@ -53,6 +54,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() verifybutton: string = '';
   @Input() disabledCountryPicker: boolean = false;
   @Input() countries?: any;
+  @Input() hideVerifyForIndia: boolean = false;
   
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({

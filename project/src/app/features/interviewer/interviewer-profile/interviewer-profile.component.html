@@ -1469,12 +1469,12 @@
                                         [formControlTouched]="interviewerFormGroup?.get('mobile')?.touched"
                                         [defaultCountry]="selectedCountry" 
                                         [isRequired]="true"
-                                        [placeHolder]="'Enter mobile number'" 
+                                        [placeHolder]="'Phone No.'" 
                                         [isCanada]="isCanada"
                                         [defaultNumber]="interviewerFormGroup.value.mobile"
                                         [verifybutton]="this.isVerified" 
                                         (updateValue)="updateMobileValue($event)"
-                                        (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
+                                        (mobileVerifiedStatus)="onMobileVerified($event)"  [hideVerifyForIndia]="true"></app-country-picker>
                                 </div>
                             </div>
                         </div>

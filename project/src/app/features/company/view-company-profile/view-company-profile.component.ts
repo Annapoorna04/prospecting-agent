@@ -943,6 +943,11 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
+      this.isCanada = false;
+    }else if(this.selectedCountryName !== "United States"){
+      this.isCanada = true;
+    }else{
+      this.isCanada = false;
     }
     // this.isPhoneValid = e.validNumber
     // //console.log(this.companyProfileForm)
