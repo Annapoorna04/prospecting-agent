@@ -377,6 +377,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
+      this.languages = this.masterData.languages
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
       this.departmentFilterList = this.departmentFilterList.map((department: any) => {
         let temp = { ...department }
@@ -443,6 +444,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
     this.confirmSchedule();
+    this.addressDropdown();
   }
   
   buildForm() {
@@ -656,12 +658,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray;
         keySkillsArrayData.clear();
         const stopWords = new Set(['and', 'or', 'the', 'with', 'of', 'in', 'on', 'for']);
+        const validSkillNames = new Set(
+          this.masterData?.skills?.map((s: any) => s.skillName.toLowerCase().trim())
+        );
         const flattenedUserSkills = this.parserDetails.skills.map((userSkill: any) => {
           const skillWords = userSkill.skill
             .replace(/[\(\)]/g, '')
             .split(/[\s,]+/)
             .map((word: string) => word.trim().toLowerCase())
-            .filter((word:any) => word && !stopWords.has(word));
+            .filter((word:any) => word && !stopWords.has(word) && !/\d/.test(word) &&
+            validSkillNames.has(word));
           return {
             originalSkill: userSkill.skill?.toLowerCase()?.trim(),
             skillWords,
@@ -888,6 +894,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           detail: 'Candidate info submitted successfully!'
         });
         console.log('API Response:', response);
+        this.onClose();
       },
       error: (error: any) => {
         this.toastService.add({
