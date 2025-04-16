@@ -33,6 +33,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   isVerified = '';
   selectedCountry: any;
   isCanada: boolean = false;
+  selectedCountryName: string = '';
   masterData: any;
   visible: boolean = false;
   gender = [
@@ -493,6 +494,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName ?? '';
       if (!e.validNumber)
         this.isVerified = '';
       const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
@@ -505,10 +507,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
       this.isPhoneValid = e.validNumber;
       if(e.countryCode == '+91'){
         this.isVerified = ''
-      } else {
-
+        this.isCanada = false;
+      }else if(this.selectedCountryName !== "United States"){
+        this.isCanada = true;
+      }else{
+        this.isCanada = false;
+      }
     }
-  }
 
   preparePayload() {
 

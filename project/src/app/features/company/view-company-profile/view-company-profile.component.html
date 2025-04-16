@@ -470,7 +470,7 @@
                       fgBasicDetails.controls.phoneISDCode.value
                     "
                     [isRequired]="true"
-                    [defaultNumber]="fgBasicDetails.controls.phoneNumber.value"
+                    [defaultNumber]="fgBasicDetails.controls.phoneNumber.value" [isCanada]="isCanada"
                     (updateValue)="updateValue($event)"
                     [notDisableForVerifiedToo]="true"
                     [verifybutton]="this.isVerified"
