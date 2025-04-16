@@ -163,7 +163,6 @@ export class PostJobComponent implements OnInit {
   gridActions: any = [];
   intColumns: any = [];
   intActions: any = [];
-  dropdownOpen = false;
   // Test Table
   products: any[] = [];
   jobPostInterviewerSkillsData: IJobPostInterviewerSkills[] = [];
@@ -290,8 +289,10 @@ export class PostJobComponent implements OnInit {
     ]),
   });
   idEditLoadedFirst = true;
+
   @ViewChild('requiredDropdown', { read: ElementRef }) requiredDropdownRef!: ElementRef;
   @ViewChild('desiredDropdown', { read: ElementRef }) desiredDropdownRef!: ElementRef;
+
   ngOnInit() {
     this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
       .pipe(debounceTime(500))
@@ -776,14 +777,6 @@ export class PostJobComponent implements OnInit {
     }
   }
 
-  onDropdownOpen() {
-    this.dropdownOpen = true;
-  }
-  
-  onDropdownClose() {
-    this.dropdownOpen = false;
-  }
-
   addNewSkill(skillType: 'required' | 'desired', searchedSkill: string): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!searchedSkill || !searchedSkill.trim()) return resolve();
@@ -803,30 +796,82 @@ export class PostJobComponent implements OnInit {
   
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response) => {
-          this.loadingService.hideLoading();
-          const lastSkill = this.skillOptions[this.skillOptions.length - 1];
-          const lastSkillID = lastSkill?.skillID;
-          const newSkillID = lastSkillID + 1;
-
-          const newSkillOption = {
-            skillID: newSkillID,
-            skillName: response.skillName || searchedSkill
-          };
-
-          this.skillOptions = [...this.skillOptions, newSkillOption];
-          this.store.dispatch(
-            addSkillsAction({ skills: this.skillOptions })
-          );
-          const formControl = skillType === 'required'
-            ? this.jobPostFormGroup.controls.requiredSkills
-            : this.jobPostFormGroup.controls.desiredSkills;
-
-          formControl.setValue(newSkillOption.skillID);
-
-          if (skillType === 'required') {
-            this.filteredSkillsRequired = [...this.filteredSkillsRequired, newSkillOption];
-            this.placeholderRequired = 'Select Skill';
-            this.searchTerm = '';
+          if (response?.success) {
+            this.commonService.getMasterData().subscribe({
+              next: (masterData) => {
+                this.store.dispatch(loadMasterDataAction({ masterData }));
+                this.loadingService.hideLoading();
+                setTimeout(() => {
+                  let localState: any = localStorage.getItem('hiperbrains-state');
+                  if (localState) {
+                    localState = JSON.parse(localState);
+                  }
+  
+                  const updatedSkills = localState?.core?.masterData?.skills || [];
+                 
+                  const matchedSkill = updatedSkills.find(
+                    (e: any) =>
+                      e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                  );
+  
+                  if (!matchedSkill) {
+                    this.toastService.add({
+                      severity: 'error',
+                      summary: 'Error',
+                      detail: 'Skill not found in updated master data.',
+                    });
+                    return reject();
+                  }
+  
+                  const newSkillOption = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                  };
+  
+                  const formControl =
+                    skillType === 'required'
+                      ? this.jobPostFormGroup.controls.requiredSkills
+                      : this.jobPostFormGroup.controls.desiredSkills;
+  
+                  formControl.setValue(matchedSkill.skillID);
+  
+                  if (skillType === 'required') {
+                    this.filteredSkillsRequired = [
+                      ...this.filteredSkillsRequired,
+                      newSkillOption,
+                    ];
+                    this.placeholderRequired = 'Select Skill';
+                    this.searchTerm = '';
+                  } else {
+                    this.filteredSkillsDesired = [
+                      ...this.filteredSkillsDesired,
+                      newSkillOption,
+                    ];
+                    this.placeholderDesired = 'Select Skill';
+                    this.searchTermDesired = '';
+                  }
+  
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: `${
+                      skillType === 'required' ? 'Required' : 'Desired'
+                    } skill added successfully!`,
+                  });
+                  this.skillOptions = updatedSkills;
+                  resolve();
+                }, 300);
+              },
+              error: () => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error',
+                  detail: 'Failed to refresh master data.',
+                });
+                reject();
+              },
+            });
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
@@ -850,38 +895,45 @@ export class PostJobComponent implements OnInit {
     });
   }
 
+
+  dropdownOpen = false;
+  onDropdownOpen() {
+    this.dropdownOpen = true;
+  }
+
+  onDropdownClose() {
+    this.dropdownOpen = false;
+  }
   @HostListener('document:click', ['$event'])
   async onOutsideClick(event: Event) {
     if (!this.dropdownOpen) return;
     const targetElement = event.target as HTMLElement;
     const clickedInsideDropdown =
-    this.requiredDropdownRef?.nativeElement.contains(targetElement) ||
-    this.desiredDropdownRef?.nativeElement.contains(targetElement) ||
-    targetElement.closest('.p-dropdown-panel');
+      this.requiredDropdownRef?.nativeElement.contains(targetElement) ||
+      this.desiredDropdownRef?.nativeElement.contains(targetElement) ||
+      targetElement.closest('.p-dropdown-panel');
 
     if (!clickedInsideDropdown) {
       const trimmedRequired = this.searchTerm?.trim();
       const trimmedDesired = this.searchTermDesired?.trim();
-      if( !this.requiredListSkills.length || !this.desiredListSKills.length){
         if (
-        trimmedRequired &&
-        !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
-          skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
-        )
-      ) {
-        await this.addNewSkill('required', trimmedRequired);
-      }
+          trimmedRequired &&
+          !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
+            skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
+          )
+        ) {
+          await this.addNewSkill('required', trimmedRequired);
+        }
 
-      if (
-        trimmedDesired &&
-        !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
-          skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
-        )
-      ) {
-        await this.addNewSkill('desired', trimmedDesired);
-      }
-      return;
-    }      
+        if (
+          trimmedDesired &&
+          !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
+            skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
+          )
+        ) {
+          await this.addNewSkill('desired', trimmedDesired);
+        }
+        return;
     }
   }
 
