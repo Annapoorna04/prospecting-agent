@@ -86,8 +86,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   obs: Subscription = new Subscription
   currentSelectedLocation: any
   locationSuggestionList: any = []
-  firstName: any
-  lastName: any
   gender: any[] = [
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
@@ -532,8 +530,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
-      firstname: new FormControl(''),
-      lastname: new FormControl(''),
+      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
       address: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -621,14 +619,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID;
         }
         let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
-        const fullName = this.parserDetails.basicDetails?.name?.trim() || 
-                    `${this.parserDetails.basicDetails?.FirstName || ''} ${this.parserDetails.basicDetails?.LastName || ''}`.trim();
-        const nameParts = fullName.split(/\s+/);
-        const firstName = this.parserDetails.basicDetails.FirstName || '';
-        const lastName = this.parserDetails.basicDetails.LastName || '';
         this.candidateFormGroup.patchValue({
-          firstname: firstName, 
-          lastname: lastName,
+          firstName: this.parserDetails.basicDetails.firstName || '',
+          lastName: this.parserDetails.basicDetails.lastName || '',
           email: this.parserDetails.basicDetails.email || '',
           mobile: this.parserDetails.basicDetails.mobile || '',
           countryID: countryID || null,
@@ -867,9 +860,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       countryID: this.candidateFormGroup?.value?.countryID || 0,
       mobile: this.candidateFormGroup?.value?.mobile || '',
       companyID: this.parserDetails?.basicDetails?.companyID || 0,
-      firstName: parsed?.FirstName.split(' ')?.[0] || '',
-      lastName: parsed?.LastName || '',
-      email: parsed?.email,
+      firstName: this.candidateFormGroup?.value?.firstName || '',
+      lastName: this.candidateFormGroup?.value?.lastName || '',
+      email: parsed?.email || this.candidateFormGroup?.value?.email || '',
       overallExperience: parseInt(parsed?.overallExperience) || 0,
       gender: this.professionalDetailsFormGroup?.value?.gender || '',
       language: (this.professionalDetailsFormGroup?.value?.language || []).join(','),
@@ -906,6 +899,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         });
         console.log('API Response:', response);
         this.onClose();
+        this.fetchAllCandidate();
       },
       error: (error: any) => {
         this.toastService.add({
@@ -1343,27 +1337,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    const userId = data?.userID || this.candidateFormGroup?.get('userID')?.value;
     this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
-  }
-
-  getDisplayName(data: any): string {
-    // Existing candidate with name
-    if (data?.name?.trim()) return data.name;
-  
-    // Resume-uploaded candidate
-    if (!data?.userID) {
-      const parsedFirstName = this.parserDetails?.basicDetails?.FirstName || '';
-      const parsedLastName = this.parserDetails?.basicDetails?.LastName || '';
-      const formFirstName = this.candidateFormGroup?.get('firstname')?.value || '';
-      const formLastName = this.candidateFormGroup?.get('lastname')?.value || '';
-      
-      const fullName = `${parsedFirstName || formFirstName} ${parsedLastName || formLastName}`.trim();
-      return fullName || 'Candidate Name'; // Final fallback here
-    }
-  
-    // Fallback for existing candidates without name
-    return 'Candidate Name';
   }
 
   redirectToScheduler() {

@@ -318,7 +318,39 @@
                     </div>
                     <div class="row gap-maintain-sm">
                         <div class="col-lg-4">
-                            <hb-email class="email" [label]="'Email Address'"
+                            <label>First Name<span class="mandatory">*</span></label>
+                          <hb-textinput [control]="candidateFormGroup.controls.firstName" ngDefaultControl
+                            requiredErrorMessage="Please enter your first name">
+                            <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="candidateFormGroup.get('firstName')?.errors?.['required']">
+                                Please enter your first name.
+                              </small>
+                              <small class="block text-danger" *ngIf="candidateFormGroup.get('firstName')?.errors?.['minlength']">
+                                First name should be at least 2 characters long.
+                              </small>
+                            </ng-container>
+                          </hb-textinput>
+                        </div>
+                      
+                        <div class="col-lg-4">
+                            <label>Last Name<span class="mandatory">*</span></label>
+                          <hb-textinput [control]="candidateFormGroup.controls.lastName" ngDefaultControl
+                            requiredErrorMessage="Please enter your last name">
+                            <ng-container errorMessages>
+                              <small class="block text-danger" *ngIf="candidateFormGroup.get('lastName')?.errors?.['required']">
+                                Please enter your last name.
+                              </small>
+                              <small class="block text-danger" *ngIf="candidateFormGroup.get('lastName')?.errors?.['minlength']">
+                                Last name should be at least 2 characters long.
+                              </small>
+                            </ng-container>
+                          </hb-textinput>
+                        </div>
+                    </div>
+                    <div class="row gap-maintain-sm">
+                        <div class="col-lg-4">
+                            <label>Email Address<span class="mandatory">*</span></label>
+                            <hb-email class="email" 
                                 [control]="candidateFormGroup.controls.email" ngDefaultControl [readonly]="false"
                                 requiredErrorMessage="Please enter Email">
                                 <ng-container errorMessages>
@@ -332,7 +364,7 @@
                             </hb-email>
                         </div>
                         <div class="col-lg-4">
-                            <label for="number">Mobile Number</label>
+                            <label for="number">Mobile Number<span class="mandatory">*</span></label>
                             <div class="row">
                                 <div class="panel-group" id="accordion">
                                     <app-country-picker [isRequired]="true"
@@ -648,15 +680,9 @@
 
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
-                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)">
-                                    {{
-                                        getDisplayName(appliedListData) | customtitlecase
-                                    }}
-                                    </span>
-                            
-                                <!-- <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)">
-                                    {{appliedListData?.name |
-                                    customtitlecase}}</span> -->
+                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
+                                    (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
+                                    customtitlecase}}</span>
                                 <div class="d-flex flex-wrap" style="gap: 10px;">
                                     <span class="center-text"><span class="material-symbols-outlined">
                                             business_center
