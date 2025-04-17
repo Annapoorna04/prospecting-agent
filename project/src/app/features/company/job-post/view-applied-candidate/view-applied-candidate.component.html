@@ -648,9 +648,15 @@
 
                         <div class="applied-jobs-head-details">
                             <div class="applied-jobs-head">
-                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;"
-                                    (click)="redirectTo(appliedListData)"> {{appliedListData?.name |
-                                    customtitlecase}}</span>
+                                <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)">
+                                    {{
+                                        getDisplayName(appliedListData) | customtitlecase
+                                    }}
+                                    </span>
+                            
+                                <!-- <span style="font-weight: 600;font-size: 24px;cursor: pointer;" (click)="redirectTo(appliedListData)">
+                                    {{appliedListData?.name |
+                                    customtitlecase}}</span> -->
                                 <div class="d-flex flex-wrap" style="gap: 10px;">
                                     <span class="center-text"><span class="material-symbols-outlined">
                                             business_center
