@@ -575,16 +575,20 @@
               ">
               <tr [formGroupName]="pointIndex">
                 <td style="padding: 10px">
-                  <p-dropdown [appendTo]="'body'" [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
-                    [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'"
-                    [showClear]="false" [resetFilterOnHide]="true" [filter]="true">
+                  <p-dropdown [appendTo]="'body'" #newskilladded [attr.data-index]="pointIndex" (onShow)="onDropdownOpen(pointIndex)"
+                    (onHide)="onDropdownClose(pointIndex)" [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
+                    [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="false"
+                    [resetFilterOnHide]="true" [filter]="true" (onFilter)="onFilter($event)">
+                    <ng-template pTemplate="emptyfilter">
+                      <div class="no-results">
+                        <p>No skills found.</p>
+                      </div>
+                    </ng-template>
                   </p-dropdown>
                   <small class="block text-danger" *ngIf="
-                      keySkillsFormArray.controls[pointIndex].get('skillID')
-                        ?.invalid &&
-                      keySkillsFormArray.controls[pointIndex].get('skillID')
-                        ?.touched
-                    ">
+                                      keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid &&
+                                      keySkillsFormArray.controls[pointIndex].get('skillID')?.touched
+                                    ">
                     Please select skill.
                   </small>
                 </td>
@@ -1536,7 +1540,7 @@
                     [isCanada]="isCanada"
                     [notDisableForVerifiedToo]="true" 
                     (updateValue)="updateValue($event)"
-                    [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"
+                    [verifybutton]="this.isVerified"
                     ></app-country-picker>
                 </div>
               </div>
