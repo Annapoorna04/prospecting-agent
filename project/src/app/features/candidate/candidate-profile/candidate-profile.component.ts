@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, InjectionToken, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, inject, InjectionToken, OnInit, ViewChild } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -24,6 +24,7 @@ import { Store } from '@ngrx/store';
 import {
   ICity,
   IMasterData,
+  ISkill,
   IState,
 } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
@@ -38,6 +39,9 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DOCUMENT } from '@angular/common';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { PostJobService } from '../../company/job-post/post-job.service';
+
 
 
 // #region Window Object
@@ -67,7 +71,8 @@ export class CandidateProfileComponent implements OnInit {
   visible: boolean = false;
   number: string = '';
   isPhoneValid = false;
-
+  dropdownOpen = false;
+  currentIndex: number | null = null;
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false;
@@ -97,6 +102,8 @@ export class CandidateProfileComponent implements OnInit {
   masterData: IMasterData = getDefaultMasterData();
   currentCompany: ICompany | null = getDefaultCompany();
   imageData: any;
+  searchTerm: string = '';
+ @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   userProfile = {
     userProfile: 'dGVzdA==',
     userProfileFileType: 'png',
@@ -257,6 +264,7 @@ export class CandidateProfileComponent implements OnInit {
   constructor(
     private toastService: MessageService,
     private userService: UserService,
+     private loadingService: LoadingSpinnerService,
     private candidateService: CandidateService,
     private store: Store<IAppState>,
     private companyService: CompanyService,
@@ -265,7 +273,8 @@ export class CandidateProfileComponent implements OnInit {
     private paymentService: PaymentService,
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
-    private router: Router                                                                                                                                      
+    private router: Router ,
+  private jobPostService: PostJobService                                                                                                                                     
   ) { }
 
   openBasicUpdateModal() {
@@ -496,7 +505,156 @@ export class CandidateProfileComponent implements OnInit {
     this.showBasicDetailsModal = false;
     this.basicDetailsForm.reset();
   }
+ 
+  onDropdownOpen(index: number): void {
+    this.dropdownOpen = true;
+    this.currentIndex = index;
+  }
 
+  onFilter(event: any) {
+    this.searchTerm = event.filter.trim();
+  }
+  
+
+@HostListener('document:click', ['$event'])
+async onOutsideClick(event: Event) {
+  const targetElement = event.target as HTMLElement;
+
+  const isInsideDropdown =
+    this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+    !!targetElement.closest('.p-dropdown-panel');
+
+    if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+      this.dropdownOpen = false;
+      await this.onDropdownClose(this.currentIndex);
+      this.currentIndex = null;
+    }
+}
+
+onDropdownClose(index: number): void {
+  const search = (this.searchTerm || '').trim();
+
+  if (!search) return;
+
+  const alreadyExists = this.masterData.skills?.some(
+    (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+  );
+
+  if (!alreadyExists) {
+    this.addNewSkill(search, index).then(() => {
+      this.searchTerm = ''; // Clear search
+    }).catch(() => {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to add skill.',
+        life: 3000
+      });
+    });
+  }
+}
+
+
+addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!searchedSkill?.trim()) return resolve();
+    const payload = {
+      skillName: searchedSkill,
+      skillCategoryID: 0,
+      createdBy: this.loginData?.email || 'system',
+    };
+    this.loadingService.showLoading();
+    this.jobPostService.getAddSkill(payload).subscribe({
+      next: (response) => {
+        if (response?.success) {
+          this.commonService.getMasterData().subscribe({
+            next: (masterData) => {
+              this.store.dispatch(loadMasterDataAction({ masterData }));
+              this.loadingService.hideLoading();
+              setTimeout(() => {
+                let localState: any = localStorage.getItem('hiperbrains-state');
+                if (localState) {
+                  localState = JSON.parse(localState);
+                }
+
+                const updatedSkills = localState?.core?.masterData?.skills || [];
+               
+                const matchedSkill = updatedSkills.find(
+                  (e: any) =>
+                    e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                );
+
+                if (!matchedSkill) {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'Skill not found in updated master data.',
+                  });
+                  return reject();
+                }
+                const newSkill: ISkill = {
+                  skillID: matchedSkill.skillID,
+                  skillName: matchedSkill.skillName,
+                  createdBy: this.loginData?.email || 'system',
+                  createdDate: new Date().toISOString(),
+                  modifiedBy: this.loginData?.email || 'system',
+                  modifiedDate: new Date().toISOString(),
+                  isActive: true,
+                  isDeleted: false,
+                };
+                
+                const formGroup = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+                const formControlGroup = formGroup.at(formIndex) as FormGroup;
+
+                if (formControlGroup) {
+                  formControlGroup.get('skillID')?.setValue(newSkill.skillID);
+                  formControlGroup.get('userSkillID')?.setValue(0);
+                  formControlGroup.get('userProfileID')?.setValue(this.loginData?.userDetail?.userProfileID);
+                  formControlGroup.get('isPrimary')?.setValue(true);
+                
+                }
+                this.toastService.add({
+                  severity: 'success',
+                  summary: 'Skill Added',
+                  detail: `"${newSkill.skillName}" added successfully.`,
+                  life: 2500,
+                });
+                resolve();
+              }, 300);
+            },
+            error: () => {
+              this.loadingService.hideLoading();
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to refresh master data.',
+              });
+              reject();
+            },
+          });
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Add skill failed.',
+          });
+          reject();
+        }
+      },
+      error: (error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.error?.message || 'Failed to add skill.',
+        });
+        reject();
+      },
+    });  
+    resolve();
+  });
+}
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
 
   fetchState(): Promise<IState[]> {
@@ -1114,48 +1272,46 @@ export class CandidateProfileComponent implements OnInit {
   saveData(type: any) {
     this.spinnerService.showLoading();
 
-    if (type == 'skills') {
-      let updateObject: any = [];
-      let createObject: any = [];
-
+    if (type === 'skills') {
+      let payload: any[] = [];
+    
       this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
         const totalYears = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
-        skill.yearsOfExperience = totalYears;
 
-        if (skill.userSkillID == 0) {
-          createObject.push(skill);
-        } else {
-          updateObject.push(skill);
-        }
-      });    
-
-      if (this.modalFunctionality == 'add') {
-        this.candidateService
-          .postCandidateSkills(this.keySkillsFormGroup.value.keySkillData)
-          .subscribe({
-            next: (data: any) => {
-              this.spinnerService.hideLoading();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Skills added',
-                detail: data.message,
-                life: 2500,
-              });
-              this.showModal = false;
-              this.ngOnInit()
-              // window.location.reload();
-            },
-            error: (error: any) => {
-              this.spinnerService.hideLoading();
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error adding skills',
-                detail: error.error.message,
-                life: 2500,
-              });
-            },
-          });
-      } else {
+        payload.push({
+          skillId: skill.skillID,
+          userProfileId: this.loginData?.userDetail?.userProfileID || 0,
+          yearsOfExperience: totalYears,
+          createdBy: this.loginData?.email,
+          createdDate: new Date().toISOString(),
+          isActive: true
+        });
+      });
+    
+      if (this.modalFunctionality === 'add') {
+        this.candidateService.postCandidateSkills(payload).subscribe({
+          next: (data: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Skills added',
+              detail: data.message,
+              life: 2500,
+            });
+            this.showModal = false;
+            this.ngOnInit();
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error adding skills',
+              detail: error.error.message,
+              life: 2500,
+            });
+          },
+        });
+      }  else {
         this.candidateService
           .putCandidateSkills(this.keySkillsFormGroup.value.keySkillData)
           .subscribe({
@@ -2147,13 +2303,17 @@ export class CandidateProfileComponent implements OnInit {
     const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     const totalSkills = [...new Set([...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID)])];
+
     let uniqueSkills: any;
     if (this.modalFunctionality == 'add') {
-      uniqueSkills = totalSkills
+      uniqueSkills = totalSkills;
     } else {
-      uniqueSkills = selectedSkills
+      uniqueSkills = selectedSkills;
     }
-    return this.masterData?.skills?.filter(skill => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+
+    return this.masterData?.skills?.filter(
+      (skill: ISkill) => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID
+    );
   }
 
   updateExperience() {

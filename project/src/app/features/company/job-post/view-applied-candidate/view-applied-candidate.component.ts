@@ -377,6 +377,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
+      this.languages = this.masterData.languages
       this.departmentFilterList = JSON.parse(JSON.stringify(this.masterData.departments))
       this.departmentFilterList = this.departmentFilterList.map((department: any) => {
         let temp = { ...department }
@@ -443,6 +444,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
     this.confirmSchedule();
+    this.addressDropdown();
   }
   
   buildForm() {
@@ -528,6 +530,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
+      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
+      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
       address: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -616,6 +620,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         }
         let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
         this.candidateFormGroup.patchValue({
+          firstName: this.parserDetails.basicDetails.firstName || '',
+          lastName: this.parserDetails.basicDetails.lastName || '',
           email: this.parserDetails.basicDetails.email || '',
           mobile: this.parserDetails.basicDetails.mobile || '',
           countryID: countryID || null,
@@ -656,12 +662,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray;
         keySkillsArrayData.clear();
         const stopWords = new Set(['and', 'or', 'the', 'with', 'of', 'in', 'on', 'for']);
+        const validSkillNames = new Set(
+          this.masterData?.skills?.map((s: any) => s.skillName.toLowerCase().trim())
+        );
         const flattenedUserSkills = this.parserDetails.skills.map((userSkill: any) => {
           const skillWords = userSkill.skill
             .replace(/[\(\)]/g, '')
             .split(/[\s,]+/)
             .map((word: string) => word.trim().toLowerCase())
-            .filter((word:any) => word && !stopWords.has(word));
+            .filter((word:any) => word && !stopWords.has(word) && !/\d/.test(word) &&
+            validSkillNames.has(word));
           return {
             originalSkill: userSkill.skill?.toLowerCase()?.trim(),
             skillWords,
@@ -850,8 +860,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       countryID: this.candidateFormGroup?.value?.countryID || 0,
       mobile: this.candidateFormGroup?.value?.mobile || '',
       companyID: this.parserDetails?.basicDetails?.companyID || 0,
-      firstName: parsed?.firstName || parsed?.name?.split(' ')?.[0] || '',
-      lastName: parsed?.lastName || parsed?.name?.split(' ')?.slice(1)?.join(' ') || '',
+      firstName: this.candidateFormGroup?.value?.firstName || '',
+      lastName: this.candidateFormGroup?.value?.lastName || '',
       email: parsed?.email || this.candidateFormGroup?.value?.email || '',
       overallExperience: parseInt(parsed?.overallExperience) || 0,
       gender: this.professionalDetailsFormGroup?.value?.gender || '',
@@ -888,6 +898,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           detail: 'Candidate info submitted successfully!'
         });
         console.log('API Response:', response);
+        this.onClose();
+        this.fetchAllCandidate();
       },
       error: (error: any) => {
         this.toastService.add({
@@ -1327,8 +1339,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
     this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
   }
-
-  
 
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));

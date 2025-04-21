@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -19,6 +19,12 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  ISkill
+  
+} from '../../../shared/models/master-data.model';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -41,6 +47,10 @@ export class InterviewerProfileComponent implements OnInit {
   modalFunctionality: any = null
   user!: UserData;
   userDetails!: any;
+  dropdownOpen = false;
+  searchTerm: string = '';
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  currentIndex: number | null = null;
   userSkills: any = [];
   userEmployments!: any
   userBankingDetails!: any
@@ -219,7 +229,9 @@ export class InterviewerProfileComponent implements OnInit {
     private spinnerService: LoadingSpinnerService,
     private paymentService: PaymentService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private loadingService: LoadingSpinnerService,
+    private jobPostService: PostJobService
   ) {
   }
 
@@ -712,6 +724,160 @@ export class InterviewerProfileComponent implements OnInit {
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
+  
+   onDropdownOpen(index: number): void {
+     this.dropdownOpen = true;
+     this.currentIndex = index; 
+   }
+ 
+   onFilter(event: any) {
+     this.searchTerm = event.filter.trim();
+   }
+   
+ 
+ @HostListener('document:click', ['$event'])
+ async onOutsideClick(event: Event) {
+   const targetElement = event.target as HTMLElement;
+ 
+   const isInsideDropdown =
+     this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+     !!targetElement.closest('.p-dropdown-panel');
+ 
+     if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+       this.dropdownOpen = false;
+       await this.onDropdownClose(this.currentIndex);
+       this.currentIndex = null;
+     }
+ }
+ 
+ onDropdownClose(index: number): void {
+   const search = (this.searchTerm || '').trim();
+ 
+   if (!search) return;
+ 
+   const alreadyExists = this.masterData.skills?.some(
+     (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+   );
+ 
+   if (!alreadyExists) {
+     this.newSkillAdd(search, index).then(() => {
+       this.searchTerm = ''; // Clear search
+     }).catch(() => {
+       this.toastService.add({
+         severity: 'error',
+         summary: 'Error',
+         detail: 'Failed to add skill.',
+         life: 3000
+       });
+     });
+   }
+ }
+ 
+ 
+ newSkillAdd(searchedSkill: string, formIndex: number): Promise<void> {
+   return new Promise((resolve, reject) => {
+     if (!searchedSkill?.trim()) return resolve();
+     const payload = {
+       skillName: searchedSkill,
+       skillCategoryID: 0,
+       createdBy: this.loginData?.email || 'system',
+     };
+     this.loadingService.showLoading();
+     this.jobPostService.getAddSkill(payload).subscribe({
+       next: (response) => {
+         if (response?.success) {
+           this.commonService.getMasterData().subscribe({
+             next: (masterData) => {
+               this.store.dispatch(loadMasterDataAction({ masterData }));
+               this.loadingService.hideLoading();
+               setTimeout(() => {
+                 let localState: any = localStorage.getItem('hiperbrains-state');
+                 if (localState) {
+                   localState = JSON.parse(localState);
+                 }
+ 
+                 const updatedSkills = localState?.core?.masterData?.skills || [];
+                
+                 const matchedSkill = updatedSkills.find(
+                   (e: any) =>
+                     e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                 );
+ 
+                 if (!matchedSkill) {
+                   this.toastService.add({
+                     severity: 'error',
+                     summary: 'Error',
+                     detail: 'Skill not found in updated master data.',
+                   });
+                   return reject();
+                 }
+                 const newSkill: ISkill = {
+                   skillID: matchedSkill.skillID,
+                   skillName: matchedSkill.skillName,
+                   createdBy: this.loginData?.email || 'system',
+                   createdDate: new Date().toISOString(),
+                   modifiedBy: this.loginData?.email || 'system',
+                   modifiedDate: new Date().toISOString(),
+                   isActive: true,
+                   isDeleted: false,
+                 };
+                
+                 
+                 const formGroup = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+                 const formControlGroup = formGroup.at(formIndex) as FormGroup;
+ 
+                 if (formControlGroup) {
+                   formControlGroup.get('skillID')?.setValue(newSkill.skillID);
+                   formControlGroup.get('userSkillID')?.setValue(0);
+                   formControlGroup.get('userProfileID')?.setValue(this.loginData?.userDetail?.userProfileID);
+                   formControlGroup.get('isPrimary')?.setValue(true);
+                  
+                 }
+                 this.toastService.add({
+                   severity: 'success',
+                   summary: 'Skill Added',
+                   detail: `"${newSkill.skillName}" added successfully.`,
+                   life: 2500,
+                 });
+                 resolve();
+               }, 300);
+             },
+             error: () => {
+               this.loadingService.hideLoading();
+               this.toastService.add({
+                 severity: 'error',
+                 summary: 'Error',
+                 detail: 'Failed to refresh master data.',
+               });
+               reject();
+             },
+           });
+         } else {
+           this.loadingService.hideLoading();
+           this.toastService.add({
+             severity: 'error',
+             summary: 'Error',
+             detail: 'Add skill failed.',
+           });
+           reject();
+         }
+       },
+       error: (error) => {
+         this.loadingService.hideLoading();
+         this.toastService.add({
+           severity: 'error',
+           summary: 'Error',
+           detail: error?.error?.message || 'Failed to add skill.',
+         });
+         reject();
+       },
+     });  
+     resolve();
+   });
+ }
+ 
+  
+ 
   ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
 
 
@@ -1699,16 +1865,20 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value?.map((skill: any) => skill?.skillID);
+    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     const totalSkills = [...new Set([...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID)])];
+
     let uniqueSkills: any;
     if (this.modalFunctionality == 'add') {
-      uniqueSkills = totalSkills
+      uniqueSkills = totalSkills;
     } else {
-      uniqueSkills = selectedSkills
+      uniqueSkills = selectedSkills;
     }
-    return this.masterData.skills.filter(skill => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+
+    return this.masterData?.skills?.filter(
+      (skill: ISkill) => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID
+    );
   }
 
   updateExperience() {
