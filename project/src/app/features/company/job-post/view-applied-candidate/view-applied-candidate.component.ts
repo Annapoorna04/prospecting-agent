@@ -83,8 +83,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   changedCountryCode: string = '';
   isMobileValid = false
   showSuggestionDropdown = false
-  obs: Subscription = new Subscription
-  currentSelectedLocation: any
   locationSuggestionList: any = []
   gender: any[] = [
     { name: 'Male', value: 'male' },
@@ -107,112 +105,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   };
   selectedJobPostID: number | undefined;
-  async serachLocations(data: any) {
-    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    this.showSuggestionDropdown = true
-    this.locationSuggestionList = result.predictions
-  }
-  async getPlaceDetails(data: any) {
-    this.currentSelectedLocation = data
-    this.candidateFormGroup.get('countryID')?.setValue(this.parserDetails?.basicDetails.countryID)
-    this.candidateFormGroup.get('stateID')?.setValue(null)
-    this.candidateFormGroup.get('cityID')?.setValue(null)
-    this.candidateFormGroup.get('postalCode')?.setValue(null)
-    this.loadingService.showLoading()
-    try {
-      let result = await lastValueFrom(
-        this.companyService.getPlaceDetailLocal(
-          this.currentSelectedLocation.place_id
-        )
-      );
-      this.showSuggestionDropdown = false
-      this.currentSelectedLocation = result?.result
-      this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
-
-      let temp = result?.result
-      let countryListTemp: any = this.masterData?.countries
-      let selectedCountryTemp: any
-      temp.address_components.forEach((e: any) => {
-        if (e?.types?.includes("country")) {
-          selectedCountryTemp = countryListTemp.filter((daat: any) => {
-            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
-          })
-          if (selectedCountryTemp[0].countryID != this.parserDetails?.basicDetails.countryID) {
-
-            let originalCountry = countryListTemp.filter((daat: any) => {
-              return daat.countryID == this.parserDetails?.basicDetails.countryID
-            })
-            this.candidateFormGroup.get('countryID')?.setValue(this.parserDetails?.basicDetails.countryID)
-            this.candidateFormGroup.get('stateID')?.setValue(null)
-            this.candidateFormGroup.get('cityID')?.setValue(null)
-            this.candidateFormGroup.get('postalCode')?.setValue(null)
-
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Location',
-              detail: `Please select address inside ${originalCountry[0].countryName}`,
-              life: 3000
-            });
-            this.candidateFormGroup.get('address')?.setValue('')
-            selectedCountryTemp[0].countryID = this.parserDetails?.basicDetails.countryID
-            return
-          }
-          if (selectedCountryTemp.length > 0) {
-            this.candidateFormGroup.get('countryID')?.setValue(selectedCountryTemp[0]?.countryID)
-            this.setStates(selectedCountryTemp[0]?.countryID)
-          }
-        }
-      })
-
-
-
-
-      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-        return dat?.countryID == selectedCountryTemp[0]?.countryID
-      })
-
-      let selectedState: any
-      temp.address_components.forEach((e: any) => {
-        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
-          selectedState = stateListTemp.filter((daat: any) => {
-            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
-          })
-          if (selectedState.length > 0) {
-            this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
-            this.setCities(selectedState[0].stateID)
-          }
-        }
-      })
-
-      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-        return dat?.stateID == selectedState[0]?.stateID
-      })
-
-      let selectedCity: any
-      for (const e of temp.address_components) {
-        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
-          selectedCity = cityList.filter((data: any) => {
-            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-          });
-          if (selectedCity.length > 0) {
-            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
-            break; // Exit the loop once the condition is met
-          }
-        }
-      }
-
-      temp.address_components.forEach((e: any) => {
-        if (e?.types && e?.types?.includes("postal_code")) {
-          this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
-        }
-      })
-    } catch {
-
-    } finally {
-      this.loadingService.hideLoading()
-    }
-  }
-
   currentCompany: ICompany | null = getDefaultCompany();
 
   pageSize: any = 10
@@ -433,6 +325,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.setFilterLocation();
       }
     }
+    this.addressDropdown();
     this.fetchAllCandidate()
     this.sortCheckedSkillsToTop();
 
@@ -444,7 +337,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
     this.confirmSchedule();
-    this.addressDropdown();
   }
   
   buildForm() {
@@ -476,6 +368,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   onFileUpload() {
     this.createInitialForms();
+    this.addressDropdown();
     console.log("uploaded file", this.file)
     this.loadingService.showLoading()
     const fileSize = this.file?.size;
@@ -573,27 +466,136 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   addressDropdown() {
-      this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
-        .pipe(debounceTime(500))
-        .subscribe((data: any) => {
-          if (this.currentSelectedLocation?.name === data) {
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
+        if (this.currentSelectedLocation?.name === data) {
+
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        if (!this.autoFill) {
+          this.serachLocations(temp)
+        } else {
+          this.autoFill = false;
+        }
+      });
+  }
   
-            this.showSuggestionDropdown = false
+
+  currentSelectedLocation: any
+
+  async getPlaceDetails(data: any) {
+    this.currentSelectedLocation = data
+    this.candidateFormGroup.get('countryID')?.setValue(this.parserDetails.basicDetails.countryID)
+    this.candidateFormGroup.get('stateID')?.setValue(this.parserDetails.basicDetails.stateID)
+    this.candidateFormGroup.get('cityID')?.setValue(this.parserDetails.basicDetails.cityID)
+    this.candidateFormGroup.get('postalCode')?.setValue(this.parserDetails.basicDetails.postalCode)
+    this.loadingService.showLoading()
+    try {
+      let result = await lastValueFrom(
+        this.companyService.getPlaceDetailLocal(
+          this.currentSelectedLocation.place_id
+        )
+      );
+      this.showSuggestionDropdown = false
+      this.currentSelectedLocation = result?.result
+      this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
+
+      let temp = result?.result
+      let countryListTemp: any = this.masterData?.countries
+      let selectedCountryTemp: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types?.includes("country")) {
+          selectedCountryTemp = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedCountryTemp[0].countryID != this.loginData?.user.countryID) {
+
+            let originalCountry = countryListTemp.filter((daat: any) => {
+              return daat.countryID == this.loginData?.user.countryID
+            })
+            this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
+            this.candidateFormGroup.get('stateID')?.setValue(null)
+            this.candidateFormGroup.get('cityID')?.setValue(null)
+            this.candidateFormGroup.get('postalCode')?.setValue(null)
+
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Location',
+              detail: `Please select address inside ${originalCountry[0].countryName}`,
+              life: 3000
+            });
+            this.candidateFormGroup.get('address')?.setValue('')
+            selectedCountryTemp[0].countryID = this.loginData?.user.countryID
             return
           }
-          let temp = data
-          if (!this.autoFill) {
-            this.serachLocations(temp)
-          } else {
-            this.autoFill = false;
+          if (selectedCountryTemp.length > 0) {
+            this.candidateFormGroup.get('countryID')?.setValue(selectedCountryTemp[0]?.countryID)
+            this.setStates(selectedCountryTemp[0]?.countryID)
           }
-        });
+        }
+      })
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountryTemp[0]?.countryID
+      })
+
+      let selectedState: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedState.length > 0) {
+            this.candidateFormGroup.get('stateID')?.setValue(selectedState[0].stateID)
+            this.setCities(selectedState[0].stateID)
+          }
+        }
+      })
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID
+      })
+
+      let selectedCity: any
+      for (const e of temp.address_components) {
+        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCity.length > 0) {
+            this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
+        }
+      }
+
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("postal_code")) {
+          this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
+        }
+      })
+    } catch {
+
+    } finally {
+      this.loadingService.hideLoading()
+    }
   }
+
+  async serachLocations(data: any) {
+    let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
+    this.showSuggestionDropdown = true
+    this.locationSuggestionList = result.predictions
+  }
+
+  obs: Subscription = new Subscription
 
   hideDropdown() {
     setTimeout(() => {
-      this.showSuggestionDropdown = false
-    }, 200)
+      this.showSuggestionDropdown = false;
+    }, 300); 
   }
 
   clearPostalCode() {
