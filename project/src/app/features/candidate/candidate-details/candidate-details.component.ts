@@ -307,17 +307,17 @@ export class CandidateDetailsComponent implements OnInit {
 
     if (this.activeSection == 2) {
 
-      this.experienceFormArray.controls.forEach((data, index) => {
-        if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-          this.experienceFormArray.controls[index].get('endDate')?.disable()
-          this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-        } else {
-          this.experienceFormArray.controls[index].get('endDate')?.enable()
-          this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-        }
-      })
+      // this.experienceFormArray.controls.forEach((data, index) => {
+      //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+      //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+      //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+      //   } else {
+      //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+      //   }
+      // })
     }
     // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
     //   .pipe(debounceTime(500))
@@ -650,20 +650,20 @@ export class CandidateDetailsComponent implements OnInit {
     this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.disable()
   }
 
-  experienceWorkingToggled(event: any, index: any) {
-    if (event.checked) {
-      this.experienceFormArray.controls[index].get('endDate')?.disable()
-      this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-      this.experienceFormArray.controls[index].get('noticeType')?.enable()
-    } else {
-      this.experienceFormArray.controls[index].get('endDate')?.enable()
-      this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-      this.experienceFormArray.controls[index].get('noticeType')?.disable()
-    }
+  // experienceWorkingToggled(event: any, index: any) {
+  //   if (event.checked) {
+  //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+  //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.enable()
+  //   } else {
+  //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.disable()
+  //   }
 
-  }
+  // }
 
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
@@ -929,17 +929,17 @@ export class CandidateDetailsComponent implements OnInit {
           this.router.navigateByUrl('/jobseeker/jobseeker-registration/2');
           this.loadingService.hideLoading()
           this.buildSecondPageData()
-          this.experienceFormArray.controls.forEach((data, index) => {
-            if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-              this.experienceFormArray.controls[index].get('endDate')?.disable()
-              this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-            } else {
-              this.experienceFormArray.controls[index].get('endDate')?.enable()
-              this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-            }
-          })
+          // this.experienceFormArray.controls.forEach((data, index) => {
+          //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+          //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+          //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+          //   } else {
+          //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+          //   }
+          // })
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -1762,17 +1762,17 @@ export class CandidateDetailsComponent implements OnInit {
         }else {
           const noticeControl = newFormGroup.get('noticePeriod');
           const noticeTypeControl = newFormGroup.get('noticeType');
-          if (noticeControl) {
-            noticeControl.disable(); // Disable if no notice period from parser
-            noticeTypeControl?.disable();
-          }
+          // if (noticeControl) {
+          //   noticeControl.disable(); // Disable if no notice period from parser
+          //   noticeTypeControl?.disable();
+          // }
         }
         newFormGroup.patchValue({
           companyName: exp?.companyName,
           jobDescription: exp?.jobDescription,
           jobTitle: exp?.jobTitle,
           isWorkingCurrently: exp?.isWorkingCurrently,
-          cityID: cityID,
+          cityID: cityID || null,
           startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
           endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
           employmentType: exp.employmentType,

@@ -634,7 +634,7 @@
 
 
                                                 <div class="col-lg-4">
-                                                    <label for="loc">Location<span class="mandatory">*</span></label>
+                                                    <label for="loc">Location</label>
                                                     <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
@@ -645,9 +645,9 @@
 
                                                 <div class="col-lg-4"
                                                     style="display: flex; align-items: center; gap: 10px;margin-top: 2px;">
-                                                    <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
-                                                        (onChange)="experienceWorkingToggled($event,pointIndex)"
+                                                    <p-checkbox formControlName="isWorkingCurrently" [binary]="true"                                                        
                                                         inputId="binary"></p-checkbox>
+                                                        <!-- (onChange)="experienceWorkingToggled($event,pointIndex)" -->
                                                     <label for="workLabel" style="margin-bottom: 0px !important;">I am
                                                         currently working
                                                         for this company.</label>
@@ -2245,7 +2245,7 @@
 
 
                             <div class="col-lg-4">
-                                <label for="loc">Location<span class="mandatory">*</span></label>
+                                <label for="loc">Location</label>
                                 <p-dropdown [options]="formattedCity" formControlName="cityID" [optionLabel]="'name'"
                                     [optionValue]="'id'" [placeholder]="'Location'" [showClear]="true"
                                     [resetFilterOnHide]="true" [filter]="filter" [virtualScroll]="true"
@@ -2256,8 +2256,8 @@
                             <div class="col-lg-4"
                                 style="display: flex; align-items: center; gap: 10px;margin-top: 2px;">
                                 <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
-                                    (onChange)="experienceWorkingToggled($event,pointIndex)"
                                     inputId="binary"></p-checkbox>
+                                    <!-- (onChange)="experienceWorkingToggled($event,pointIndex)" -->
                                 <label for="workLabel" style="margin-bottom: 0px !important;">I am currently working
                                     for this company.</label>
                             </div>
