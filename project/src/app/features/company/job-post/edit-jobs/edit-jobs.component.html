@@ -248,6 +248,7 @@
                                           <ul class="skilllist">
                                             <span *ngFor="let skill of requiredListSkills">
                                               <li>
+                                                <strong>{{ skill.skillName }}</strong>&nbsp;
                                                 <strong>{{masterMapData['skills'][skill.skillID]}}</strong>&nbsp;
                                                 <span class="exp">({{ applyMonthsToYearAndMonths(skill.yearsOfExperience) }})</span>
                                                     <!-- <i class="pi pi-times-circle"
@@ -299,6 +300,7 @@
                                       <ul class="skilllist">
                                         <span *ngFor="let desSkill of desiredListSKills">
                                           <li>
+                                            <strong>{{ desSkill.skillName }}</strong>&nbsp;
                                             <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;                                                  &nbsp;
                                             <span class="exp">({{ applyMonthsToYearAndMonths(desSkill.yearsOfExperience) }})</span>
                                                 <!-- <i class="pi pi-times-circle"
@@ -790,11 +792,17 @@
                                     [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
                                     <div class="row">
                                         <div>
-                                            <hb-dropdown [label]="'Skill'" [required]="true"
-                                                [control]="jobPostFormGroup.controls.requiredSkills"
-                                                optionValue="skillID" optionLabel="skillName" [filter]="true"
-                                                [options]="filteredSkillsRequired" placeholder="Select Skill">
-                                            </hb-dropdown>
+                                            <label for="requiredSkills" class="block mb-1">Skill<span class="text-danger">*</span></label>
+                                            <p-dropdown inputId="requiredSkills" #requiredDropdown (onShow)="onDropdownOpen()" (onHide)="onDropdownClose()"
+                                                [formControl]="jobPostFormGroup.controls.requiredSkills" optionValue="skillID" optionLabel="skillName"
+                                                [filter]="true" [options]="filteredSkillsRequired" placeholder="Select Skill" (onFilter)="onFilterRequired($event)">
+                                                <ng-template pTemplate="emptyfilter">
+                                                    <div class="no-results">
+                                                        <p>No skills found.</p>
+                                                    </div>
+                                                </ng-template>
+                                            </p-dropdown>
+
                                         </div>
                                         <div>
                                             <hb-numeric [label]="'Experience(Yrs)'"
@@ -832,11 +840,16 @@
                                     [contentStyle]="{'overflow':'visible'}" (onHide)="onModalHide()">
                                     <div class="row">
                                         <div class="col-lg-6 col-md-6">
-                                            <hb-dropdown [label]="'Skill'" [filter]="true"
-                                                [control]="jobPostFormGroup.controls.desiredSkills"
-                                                optionValue="skillID" optionLabel="skillName"
-                                                [options]="filteredSkillsDesired" placeholder="Select Skill">
-                                            </hb-dropdown>
+                                            <label for="desiredSkills" class="block mb-1">Skill<span class="text-danger">*</span></label>
+                                            <p-dropdown inputId="desiredSkills" #desiredDropdown (onShow)="onDropdownOpen()" (onHide)="onDropdownClose()"
+                                                [formControl]="jobPostFormGroup.controls.desiredSkills" optionValue="skillID" optionLabel="skillName"
+                                                [filter]="true" [options]="filteredSkillsDesired" placeholder="Select Skill" (onFilter)="onFilterDesired($event)">
+                                                <ng-template pTemplate="emptyfilter">
+                                                    <div class="no-results">
+                                                        <p>No skills found.</p>
+                                                    </div>
+                                                </ng-template>
+                                            </p-dropdown>
                                         </div>
                                         <div class="col-lg-6 col-md-6">
                                             <hb-numeric [label]="'Experience(Yrs)'"

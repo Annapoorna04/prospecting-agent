@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Inject, OnInit, Output, PLATFORM_ID, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -57,7 +57,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { ICompanyUser } from '../../models/company.model';
 import { RemoteLocationId } from '../job-post-constants';
 import { json } from 'node:stream/consumers';
-
+import { CommonService } from '../../../../shared/services/common.service';
+import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 @Component({
   selector: 'hb-edit-jobs',
   templateUrl: './edit-jobs.component.html',
@@ -119,8 +120,18 @@ export class EditJobsComponent implements OnInit {
   latestValueofParticularSection: any;
   updatedHeaderParts: any;
   clonedBasicDetailParts: any;
+  placeholderRequired: string = 'Select Skill';
+  placeholderDesired: string = 'Select Skill';
   updatedBasicDetailParts: any;
   jobPostInterviewFormGroup!: FormGroup<IJobPostInterviewDetailsControls>;
+  @ViewChild('requiredDropdown', { read: ElementRef }) requiredDropdownRef!: ElementRef;
+  @ViewChild('desiredDropdown', { read: ElementRef }) desiredDropdownRef!: ElementRef;
+   dropdownOpen = true;
+   searchTerm: string = '';
+   searchTermDesired: string = '';
+   noSkillFoundRequired = false;
+   noSkillFoundDesired = false;
+   @Output() onFilter = new EventEmitter<any>();
   masterMapData: any = {};
   masterData!: IMasterData;
   loginData: any;
@@ -302,16 +313,19 @@ export class EditJobsComponent implements OnInit {
   desiredExperienceMonths: number = 0;
   IsVerifiedCandidate: boolean = false;
   IsVerifiedExternalInterviewer: boolean = false;
+  skillName: any;
 
   constructor(
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
     private activatedRoute: ActivatedRoute,
     private jobPostService: JobPostService,
+    private PostJobService: PostJobService,
     private postJobService: PostJobService,
     private toastService: MessageService,
     private router: Router,
     private companyService: CompanyService,
+    private commonService: CommonService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -4446,5 +4460,184 @@ export class EditJobsComponent implements OnInit {
     }
     return null;
   }
+ 
+  onFilterRequired(event: any) {
+    console.log('Filter input received:', event);  // should log { originalEvent: ..., filter: 'Testing for new 67' }
+    this.searchTerm = event.filter.trim();
+  
+    const search = this.searchTerm.toLowerCase();
+    this.noSkillFoundRequired = !this.filteredSkillsRequired?.some((skill: { skillName: string }) =>
+      skill.skillName.toLowerCase().includes(search)
+    );
+  }
+
+  onFilterDesired(event: any) {
+    this.searchTermDesired = event.filter.trim();
+  
+    const search = this.searchTermDesired.toLowerCase();
+    this.noSkillFoundDesired = !this.filteredSkillsDesired?.some((skill: { skillName: string }) =>
+      skill.skillName.toLowerCase().includes(search)
+    );
+  }
+  
+   
+      onDropdownOpen() {
+        this.dropdownOpen = true;
+      }
+    
+      onDropdownClose() {
+        this.dropdownOpen = false;
+      }
+      @HostListener('document:click', ['$event'])
+      async onOutsideClick(event: Event) {
+        if (!this.dropdownOpen) return;
+        const targetElement = event.target as HTMLElement;
+        const clickedInsideDropdown =
+          this.requiredDropdownRef?.nativeElement.contains(targetElement) ||
+          this.desiredDropdownRef?.nativeElement.contains(targetElement) ||
+          targetElement.closest('.p-dropdown');
+    
+        if (!clickedInsideDropdown) {
+          const trimmedRequired = this.searchTerm?.trim();
+          const trimmedDesired = this.searchTermDesired?.trim();
+            if (trimmedRequired && this.noSkillFoundRequired) {
+              await this.addNewSkill('required', trimmedRequired);
+            }
+    
+            if (trimmedDesired && this.noSkillFoundDesired) {
+              await this.addNewSkill('desired', trimmedDesired);
+            }
+            return;
+        }
+      }
+
+  addNewSkill(skillType: 'required' | 'desired', searchedSkill: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!searchedSkill || !searchedSkill.trim()) return resolve();
+  
+      const lowerSearched = searchedSkill.toLowerCase();
+      const alreadyExists = this.skillOptions.some(
+        (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
+      );
+      if (alreadyExists) return resolve();
+  
+      this.loadingService.showLoading();
+  
+      const payload = {
+        skillName: searchedSkill,
+        skillCategoryID: 0,
+        createdBy: this.loginData.email,
+      };
+  
+      this.PostJobService.getAddSkill(payload).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.commonService.getMasterData().subscribe({
+              next: (masterData) => {
+                this.store.dispatch(loadMasterDataAction({ masterData }));
+                this.loadingService.hideLoading();
+  
+                setTimeout(() => {
+                  let localState: any = localStorage.getItem('hiperbrains-state');
+                  if (localState) {
+                    localState = JSON.parse(localState);
+                  }
+  
+                  const updatedSkills = localState?.core?.masterData?.skills || [];
+  
+                  const matchedSkill = updatedSkills.find(
+                    (e: any) =>
+                      e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                  );
+  
+                  if (!matchedSkill) {
+                    this.toastService.add({
+                      severity: 'error',
+                      summary: 'Error',
+                      detail: 'Skill not found in updated master data.',
+                    });
+                    return reject();
+                  }
+  
+                  const newSkillOption = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                  };
+  
+                  const formControl =
+                    skillType === 'required'
+                      ? this.jobPostFormGroup.controls.requiredSkills
+                      : this.jobPostFormGroup.controls.desiredSkills;
+  
+                  formControl.setValue(matchedSkill.skillID);
+  
+
+                  if (skillType === 'required') {
+                    this.filteredSkillsRequired = [...this.filteredSkillsRequired, newSkillOption];
+                    this.placeholderRequired = 'Select Skill';
+                    this.searchTerm = '';
+                  } else {
+                    this.filteredSkillsDesired = [...this.filteredSkillsDesired, newSkillOption];
+                    this.placeholderDesired = 'Select Skill';
+                    this.searchTermDesired = '';
+                  }
+  
+  
+                  const newSkillEntry = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName
+                  };
+  
+                  if (skillType === 'required') {
+                    this.requiredListSkills = [...this.requiredListSkills, newSkillEntry];
+                  } else {
+                    this.desiredListSKills = [...this.desiredListSKills, newSkillEntry];
+                  }
+  
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: `${
+                      skillType === 'required' ? 'Required' : 'Desired'
+                    } skill added successfully!`,
+                  });
+
+                  resolve();
+                }, 300);
+              },
+              error: () => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error',
+                  detail: 'Failed to refresh master data.',
+                });
+                reject();
+              },
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Add skill failed.',
+            });
+            reject();
+          }
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.message || 'Failed to add skill.',
+          });
+          reject();
+        },
+      });
+    });
+  }
+  
+  
 
 }
