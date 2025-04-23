@@ -421,20 +421,22 @@
                         </div>
         
                         <div class="col-lg-4 col-md-4">
-                            <label for="country">Country</label>
-                            <hb-dropdown optionLabel="countryName" class="select-company-location disabled-dropdown"
-                                optionValue="countryID" placeholder="select country"
-                                [control]="candidateFormGroup.controls.countryID" [options]="masterData.countries"
-                                [showClear]="false" [disabled]="true" [readonly]="true" [filter]="filter"
-                                (onChange)="setStates($event.value); clearPostalCode()">
-                                <ng-container errorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please
-                                        select country.
-                                    </small>
-                                </ng-container>
-                            </hb-dropdown>
+                            <label for="country" class="block">Country<span class="mandatory">*</span></label>
+                            <div class="position-relative">
+                                <hb-dropdown optionLabel="countryName" class="select-company-location enabled-dropdown w-100"
+                                    optionValue="countryID" placeholder="Select country" [control]="candidateFormGroup.controls.countryID"
+                                    [options]="masterData.countries" [showClear]="false" [filter]="filter"
+                                    [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('countryID')?.invalid && candidateFormGroup.get('countryID')?.touched }"
+                                    (onChange)="setStates($event.value); clearPostalCode()">
+                                </hb-dropdown>
+                                <small class="block text-danger mt-1 position-absolute" style="top: 100%; left: 0;"
+                                    *ngIf="candidateFormGroup.get('countryID')?.errors?.['required'] && candidateFormGroup.get('countryID')?.touched">
+                                    Please select Country.
+                                </small>
+                            </div>
                         </div>
+                          
+                                                
         
                     </div>
         

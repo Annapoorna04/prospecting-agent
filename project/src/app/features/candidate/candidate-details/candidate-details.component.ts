@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
@@ -8,7 +8,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
-import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
+import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
@@ -20,6 +20,8 @@ import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { PaymentService } from '../../company/services/payment.service';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 
 
 @Component({
@@ -49,7 +51,10 @@ export class CandidateDetailsComponent implements OnInit {
   fileUpload: ElementRef<any> = new ElementRef<any>(document.createElement('div'));
   file: any
   inputFileName: string = '';
-
+  searchTerm: string = '';
+  dropdownOpen = false;
+  currentIndex: number | null = null;
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   isOtpSuccess: boolean = false;
   maskValue: any = ''
   isVerified: string = ''
@@ -219,6 +224,7 @@ export class CandidateDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private otpVerificationService: OtpVerificationService,
     private paymentService: PaymentService,
+    private jobPostService: PostJobService ,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -307,17 +313,17 @@ export class CandidateDetailsComponent implements OnInit {
 
     if (this.activeSection == 2) {
 
-      this.experienceFormArray.controls.forEach((data, index) => {
-        if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-          this.experienceFormArray.controls[index].get('endDate')?.disable()
-          this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-        } else {
-          this.experienceFormArray.controls[index].get('endDate')?.enable()
-          this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-        }
-      })
+      // this.experienceFormArray.controls.forEach((data, index) => {
+      //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+      //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+      //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+      //   } else {
+      //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+      //   }
+      // })
     }
     // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
     //   .pipe(debounceTime(500))
@@ -650,20 +656,20 @@ export class CandidateDetailsComponent implements OnInit {
     this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.disable()
   }
 
-  experienceWorkingToggled(event: any, index: any) {
-    if (event.checked) {
-      this.experienceFormArray.controls[index].get('endDate')?.disable()
-      this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-      this.experienceFormArray.controls[index].get('noticeType')?.enable()
-    } else {
-      this.experienceFormArray.controls[index].get('endDate')?.enable()
-      this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-      this.experienceFormArray.controls[index].get('noticeType')?.disable()
-    }
+  // experienceWorkingToggled(event: any, index: any) {
+  //   if (event.checked) {
+  //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+  //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.enable()
+  //   } else {
+  //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.disable()
+  //   }
 
-  }
+  // }
 
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
@@ -929,17 +935,17 @@ export class CandidateDetailsComponent implements OnInit {
           this.router.navigateByUrl('/jobseeker/jobseeker-registration/2');
           this.loadingService.hideLoading()
           this.buildSecondPageData()
-          this.experienceFormArray.controls.forEach((data, index) => {
-            if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-              this.experienceFormArray.controls[index].get('endDate')?.disable()
-              this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-            } else {
-              this.experienceFormArray.controls[index].get('endDate')?.enable()
-              this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-            }
-          })
+          // this.experienceFormArray.controls.forEach((data, index) => {
+          //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+          //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+          //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+          //   } else {
+          //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+          //   }
+          // })
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -1762,17 +1768,17 @@ export class CandidateDetailsComponent implements OnInit {
         }else {
           const noticeControl = newFormGroup.get('noticePeriod');
           const noticeTypeControl = newFormGroup.get('noticeType');
-          if (noticeControl) {
-            noticeControl.disable(); // Disable if no notice period from parser
-            noticeTypeControl?.disable();
-          }
+          // if (noticeControl) {
+          //   noticeControl.disable(); // Disable if no notice period from parser
+          //   noticeTypeControl?.disable();
+          // }
         }
         newFormGroup.patchValue({
           companyName: exp?.companyName,
           jobDescription: exp?.jobDescription,
           jobTitle: exp?.jobTitle,
           isWorkingCurrently: exp?.isWorkingCurrently,
-          cityID: cityID,
+          cityID: cityID || null,
           startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
           endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
           employmentType: exp.employmentType,
@@ -1997,5 +2003,156 @@ export class CandidateDetailsComponent implements OnInit {
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
+  ///////////////////////////////////////////////////////////Add New skills functionality////////////////////////////////////////////////////////////////////////
+    onDropdownOpen(index: number): void {
+      this.dropdownOpen = true;
+      this.currentIndex = index;
+    }
+  
+    onFilter(event: any) {
+      this.searchTerm = event.filter.trim();
+    }
+    
+  
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+  
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('.p-dropdown-panel');
+  
+      if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+        this.dropdownOpen = false;
+        await this.onDropdownClose(this.currentIndex);
+        this.currentIndex = null;
+      }
+  }
+  
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+  
+    if (!search) return;
+  
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
+  
+    if (!alreadyExists) {
+      this.addNewSkill(search, index).then(() => {
+        this.searchTerm = '';
+      }).catch(() => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to add skill.',
+          life: 3000
+        });
+      });
+    }
+  }
+  
+  
+  addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!searchedSkill?.trim()) return resolve();
+      const payload = {
+        skillName: searchedSkill,
+        skillCategoryID: 0,
+        createdBy: this.loginData?.email || 'system',
+      };
+      this.loadingService.showLoading();
+      this.jobPostService.getAddSkill(payload).subscribe({
+        next: (response) => {
+          if (response?.success) {
+            this.commonService.getMasterData().subscribe({
+              next: (masterData) => {
+                this.store.dispatch(loadMasterDataAction({ masterData }));
+                this.loadingService.hideLoading();
+                setTimeout(() => {
+                  let localState: any = localStorage.getItem('hiperbrains-state');
+                  if (localState) {
+                    localState = JSON.parse(localState);
+                  }
+  
+                  const updatedSkills = localState?.core?.masterData?.skills || [];
+                 
+                  const matchedSkill = updatedSkills.find(
+                    (e: any) =>
+                      e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                  );
+  
+                  if (!matchedSkill) {
+                    this.toastService.add({
+                      severity: 'error',
+                      summary: 'Error',
+                      detail: 'Skill not found in updated master data.',
+                    });
+                    return reject();
+                  }
+                  const newSkill: ISkill = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                    createdBy: this.loginData?.email || 'system',
+                    createdDate: new Date().toISOString(),
+                    modifiedBy: this.loginData?.email || 'system',
+                    modifiedDate: new Date().toISOString(),
+                    isActive: true,
+                    isDeleted: false,
+                  };
+                  
+                  const formGroup = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+                  const formControlGroup = formGroup.at(formIndex) as FormGroup;
+  
+                  if (formControlGroup) {
+                    formControlGroup.get('skillID')?.setValue(newSkill.skillID);
+                    formControlGroup.get('userSkillID')?.setValue(0);
+                    formControlGroup.get('userProfileID')?.setValue(this.loginData?.userDetail?.userProfileID);
+                    formControlGroup.get('isPrimary')?.setValue(true);
+                  
+                  }
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Skill Added',
+                    detail: `"${newSkill.skillName}" added successfully.`,
+                    life: 2500,
+                  });
+                  resolve();
+                }, 300);
+              },
+              error: () => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error',
+                  detail: 'Failed to refresh master data.',
+                });
+                reject();
+              },
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Add skill failed.',
+            });
+            reject();
+          }
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.message || 'Failed to add skill.',
+          });
+          reject();
+        },
+      });  
+      resolve();
+    });
+  }
+  
 }
 
