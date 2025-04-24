@@ -249,6 +249,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     private jobPostService: JobPostService) {
       this.minDateTime = new Date();
   }
+
+  focusStreet(){
+    this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
+      .pipe( 
+        debounceTime(500))
+      .subscribe((data: any) => {
+
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        this.serachLocations(temp)
+      });
+  }
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
             this.loginData = this.userService.getLoginData();
@@ -475,11 +490,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           return
         }
         let temp = data
-        if (!this.autoFill) {
-          this.serachLocations(temp)
-        } else {
-          this.autoFill = false;
-        }
+        this.serachLocations(temp)
       });
   }
   
@@ -511,26 +522,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           selectedCountryTemp = countryListTemp.filter((daat: any) => {
             return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
           })
-          if (selectedCountryTemp[0].countryID != this.loginData?.user.countryID) {
-
-            let originalCountry = countryListTemp.filter((daat: any) => {
-              return daat.countryID == this.loginData?.user.countryID
-            })
-            this.candidateFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
-            this.candidateFormGroup.get('stateID')?.setValue(null)
-            this.candidateFormGroup.get('cityID')?.setValue(null)
-            this.candidateFormGroup.get('postalCode')?.setValue(null)
-
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Location',
-              detail: `Please select address inside ${originalCountry[0].countryName}`,
-              life: 3000
-            });
-            this.candidateFormGroup.get('address')?.setValue('')
-            selectedCountryTemp[0].countryID = this.loginData?.user.countryID
-            return
-          }
           if (selectedCountryTemp.length > 0) {
             this.candidateFormGroup.get('countryID')?.setValue(selectedCountryTemp[0]?.countryID)
             this.setStates(selectedCountryTemp[0]?.countryID)
@@ -585,6 +576,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   async serachLocations(data: any) {
+    if (!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
@@ -595,7 +587,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   hideDropdown() {
     setTimeout(() => {
       this.showSuggestionDropdown = false;
-    }, 300); 
+      this.obs?.unsubscribe();
+    }, 200); 
   }
 
   clearPostalCode() {
@@ -622,10 +615,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         }
         let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
         this.candidateFormGroup.patchValue({
-          firstName: this.parserDetails.basicDetails.firstName || '',
-          lastName: this.parserDetails.basicDetails.lastName || '',
+          firstName: this.parserDetails.basicDetails.FirstName || '',
+          lastName: this.parserDetails.basicDetails.LastName || '',
           email: this.parserDetails.basicDetails.email || '',
-          mobile: this.parserDetails.basicDetails.mobile || '',
+          mobile: this.parserDetails.basicDetails.Mobile || '',
           countryID: countryID || null,
           summary: this.parserDetails.basicDetails.professionalSummary,
           overallExperience: overAllExp || '',
@@ -783,6 +776,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === stateId)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+  }
+
+  onCountryChange() {
+    this.candidateFormGroup.controls.zipCode.setValue('');
+    this.candidateFormGroup.controls.postalCode.setValue('');
+    this.candidateFormGroup.controls.cityID.setValue(null);
+    this.cities = [];
   }
 
   setStates(countryId: any): void {
