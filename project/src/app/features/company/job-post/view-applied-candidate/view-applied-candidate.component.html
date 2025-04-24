@@ -393,7 +393,7 @@
                             <label for="streetadd">Street Address<span class="mandatory">*</span></label>
                             <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
                                 <input class="w-100" pInputText formControlName="address"
-                                    (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                                    (focus)="showSuggestionDropdown = true; focusStreet()" (blur)="hideDropdown()" />
                                 <div style="height: 20px; display: flex;align-items: st;"
                                     *ngIf="(candidateFormGroup.get('address')?.touched) && ((candidateFormGroup.get('address')?.errors?.['required']) || (candidateFormGroup.get('address')?.errors?.['maxlength'])) ">
                                     <small class="block text-danger"
@@ -423,11 +423,10 @@
                         <div class="col-lg-4 col-md-4">
                             <label for="country" class="block">Country<span class="mandatory">*</span></label>
                             <div class="position-relative">
-                                <hb-dropdown optionLabel="countryName" class="select-company-location enabled-dropdown w-100"
-                                    optionValue="countryID" placeholder="Select country" [control]="candidateFormGroup.controls.countryID"
-                                    [options]="masterData.countries" [showClear]="false" [filter]="filter"
-                                    [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('countryID')?.invalid && candidateFormGroup.get('countryID')?.touched }"
-                                    (onChange)="setStates($event.value); clearPostalCode()">
+                                <hb-dropdown optionLabel="countryName"
+                                    optionValue="countryID" placeholder="Select country" [control]="candidateFormGroup.controls['countryID']"
+                                    [options]="masterData?.countries ?? []" [showClear]="false" [filter]="filter" [required]="true"
+                                    (onChange)="setStates($event.value); onCountryChange()">
                                 </hb-dropdown>
                                 <small class="block text-danger mt-1 position-absolute" style="top: 100%; left: 0;"
                                     *ngIf="candidateFormGroup.get('countryID')?.errors?.['required'] && candidateFormGroup.get('countryID')?.touched">
@@ -445,37 +444,20 @@
                         <div class="col-lg-4">
         
                             <label for="state" class="block">State<span class="mandatory">*</span></label>
-                            <p-dropdown [options]="states ?? []"
-                                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched }"
-                                formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'"
-                                [placeholder]="'Select a state'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
-                                (onChange)="setCities($event.value)">
-                                <ng-content></ng-content>
-                            </p-dropdown>
-                            <ng-container
-                                *ngIf="candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched">
-                                <small class="block text-danger">Please
-                                    select State.
-                                </small>
-                            </ng-container>
+                            <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
+                            [control]="candidateFormGroup.controls.stateID" [options]="states ?? []" [showClear]="false"
+                            [filter]="filter" (onChange)="setCities($event.value)" requiredErrorMessage="Please select State.">
+                            </hb-dropdown>
         
                         </div>
         
                         <div class="col-lg-4">
         
                             <label for="city" class="block">City<span class="mandatory">*</span></label>
-                            <p-dropdown [options]="cities ?? []"
-                                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched }"
-                                formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
-                                [placeholder]="'Select a city'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
-                                <ng-content></ng-content>
-                            </p-dropdown>
-                            <ng-container
-                                *ngIf="candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched">
-                                <small class="block text-danger">Please
-                                    select city.
-                                </small>
-                            </ng-container>
+                            <hb-dropdown optionLabel="cityName" optionValue="cityID"
+                            [control]="candidateFormGroup.controls.cityID" [options]="cities ?? []" [showClear]="false"
+                            [filter]="filter" placeholder="select city" requiredErrorMessage="Please select City.">
+                            </hb-dropdown>
                         </div>
         
         

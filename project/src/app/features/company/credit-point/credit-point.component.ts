@@ -20,17 +20,21 @@ export class CreditPointComponent {
   viewPlanPopup: boolean = false;
   renewPopup: boolean = false;
   topupDropdown: any[] = [{
-    label: 100,
-    amount: 100,
+    label: 10,
+    amount: 10,
     value: 1
   }, {
-    label: 500,
-    amount: 500,
+    label: 20,
+    amount: 20,
     value: 2
   }, {
-    label: 1000,
-    amount: 1000,
+    label: 50,
+    amount: 50,
     value: 3
+  },{
+    label: 100,
+    amount: 100,
+    value: 4
   }
   ]
 
