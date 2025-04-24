@@ -21,6 +21,8 @@ import { SlotSelectionComponent } from './components/slot-selection/slot-selecti
 import { SetPassword } from './components/setPassword/set-password.component';
 import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
 import { ScreenRecorderService } from '../shared/services/screen-recording.service';
+import { ViewRecordingComponent } from '../features/company/view-recording/view-recording.component';
+
 
 
 @NgModule({
@@ -40,7 +42,8 @@ import { ScreenRecorderService } from '../shared/services/screen-recording.servi
     RedirectedSetAvailability,
     SlotSelectionComponent,
     SetPassword,
-    BotInterviewComponent
+    BotInterviewComponent,
+    ViewRecordingComponent
   ],
   imports: [
     SharedModule,

@@ -378,8 +378,40 @@
                         </span>
                         <div class="label" style="cursor: pointer;"
                            (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
-                           Click here to view interview video</div>
+                           Click here to view interview video
+                        </div>
+                        <!-- <button  pButton class=" ml-5"
+                        label="Share" icon="pi pi-share-alt" style="background: #1BA80F;border-radius: 4px;"
+                        ></button> -->
+                        <div class="btn-group ml-5">
+                           <button type="button" class="btn btn-danger dropdown-toggle ml-5" data-bs-toggle="dropdown" aria-expanded="false" style="border : none ; background: #1BA80F;border-radius: 4px;">
+                              <i class="pi pi-share-alt"></i>&nbsp; Share
+                           </button>
+                           <ul class="dropdown-menu">
+                              <a class="dropdown-item" href="#" (click)="confirmBeforeShare(); $event.preventDefault()">
+                                 <i class="pi pi-clone me-2"></i> Copy Link...
+                               </a>
+                           </ul>
+                         </div>
                      </div>
+                     <p-dialog 
+                     header="Share Link" 
+                     [(visible)]="showShareDialog" 
+                     [modal]="true" 
+                     [closable]="true" 
+                     [style]="{ width: '400px' }">
+                   
+                     <p style="font-size: 14px;">
+                        A sharing link to the file is copied to the clipboard can be pasted where you choose.
+                     </p>
+                   
+                     <div class="d-flex justify-content-end gap-2 mt-3">
+                       <button pButton type="button" label="Cancel" class="p-button-secondary" (click)="showShareDialog = false"></button>
+                       <button pButton type="button" label="Copy" (click)="copyLinkOnly()"></button>
+                     </div>
+                   </p-dialog>
+                    
+
                   </p-tabPanel>
                </p-tabView>
                }
