@@ -375,7 +375,6 @@ export class CandidateProfileComponent implements OnInit {
         this.candidatePayload = candidatePayload;
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
-
         this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.updateExperience();
@@ -713,10 +712,8 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
           ],
         }
       ),
-      summary: new FormControl(
-        this.userDetails?.summary
-          ? this.userDetails?.summary
-          : ''
+      professionalSummary: new FormControl(
+        this.userDetails?.professionalSummary || ''
       ),
       email: new FormControl(
         this.userDetails?.email
@@ -2043,8 +2040,7 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
   showBasicUpdateData = false;
 
   updateBasicDetails() {
-    //uncomment
-    if (this.isVerified == 'notverified') {
+    if (this.isVerified === 'notverified') {
       this.toastService.add({
         severity: 'error',
         summary: 'Verification',
@@ -2053,77 +2049,65 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
       });
       return;
     }
+  
     this.spinnerService.showLoading();
-
-    let formObject = {
+  
+    const formObject = {
       ...this.candidateFormGroup.value,
-      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
       ...this.professionalDetailsFormGroup.value,
+      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      language: this.professionalDetailsFormGroup.value.language?.toString(),
     };
-    formObject.language = formObject?.language?.toString();
+  
     if (this.imageData) {
       this.candidateService
         .updateCompanyUserProfile(this.imageData, formObject.userID)
-        .subscribe((data: any) => {
-          formObject.profilePhoto = data.data;
-          let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
-          userData.user.profilePhoto = data.data;
-          localStorage.setItem('loginData', JSON.stringify(userData));
-          this.candidateService.putCandidatebasicDetails(formObject).subscribe({
-            next: (data: any) => {
-              this.spinnerService.hideLoading();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Basic details update',
-                detail: 'Basic details successfully!',
-                life: 2500,
-              });
-              // setTimeout(() => {
-                //   this.ngOnInit();
-                // })
-              this.showBasicUpdateData = false
-              this.ngOnInit();
-            },
-            error: (error: any) => {
-              this.spinnerService.hideLoading();
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error basic details',
-                detail: error.error.message,
-                life: 2500,
-              });
-            },
-          });
-        }, error => {
-          this.spinnerService.hideLoading();
+        .subscribe({
+          next: (data: any) => {
+            formObject.profilePhoto = data.data;
+  
+            const userData = JSON.parse(localStorage.getItem('loginData') || '{}');
+            userData.user.profilePhoto = data.data;
+            localStorage.setItem('loginData', JSON.stringify(userData));
+  
+            this.submitBasicDetails(formObject);
+          },
+          error: () => {
+            this.spinnerService.hideLoading();
+          },
         });
     } else {
-      this.candidateService.putCandidatebasicDetails(formObject).subscribe({
-        next: (data: any) => {
-          this.spinnerService.hideLoading();
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Basic details update',
-            detail: 'Basic details updated successfully!',
-            life: 2500,
-          });
-          setTimeout(() => {
-            this.showBasicUpdateData = false
-            this.ngOnInit();
-          })
-        },
-        error: (error: any) => {
-          this.spinnerService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error basic details',
-            detail: error.error.message,
-            life: 2500,
-          });
-        },
-      });
+      this.submitBasicDetails(formObject);
     }
   }
+  
+
+  submitBasicDetails(formObject: any) {
+    this.candidateService.putCandidatebasicDetails(formObject).subscribe({
+      next: (data: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Basic details update',
+          detail: 'Basic details updated successfully!',
+          life: 2500,
+        });
+        this.showBasicUpdateData = false;
+        this.ngOnInit();
+      },
+      error: (error: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error updating details',
+          detail: error.error.message,
+          life: 2500,
+        });
+      },
+    });
+  }
+  
+  
 
   pdfUrl!: any;
 
