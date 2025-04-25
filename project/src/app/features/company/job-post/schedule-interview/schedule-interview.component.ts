@@ -70,6 +70,8 @@ interface InterviewerModal {
   filteredInterviewerAvailability: any;
   interviewerMenuItems: any,
   score: any,
+  hourlyRate :any,
+  isExternalInterviewer :boolean;
   selectedInterviewerSlotCheckbox: any;
   selectedInterviewerSlotRadio: any;
   newlyGenerateInterviewerTimeSlots: any
@@ -1035,6 +1037,8 @@ export class ScheduleInterviewComponent implements OnInit {
               },
               filteredInterviewerAvailability: [],
               score: daataaa.score,
+              hourlyRate: daataaa.hourlyRate, 
+              isExternalInterviewer: daataaa.isExternalInterviewer, 
               interviewerMenuItems: [
                 {
                   label: 'Update slots',
@@ -1953,6 +1957,8 @@ export class ScheduleInterviewComponent implements OnInit {
           },
           filteredInterviewerAvailability: [],
           score: daataaa.score,
+          hourlyRate: daataaa.hourlyRate, 
+          isExternalInterviewer: daataaa.isExternalInterviewer, 
           interviewerMenuItems: [
             {
               label: 'Update slots',
@@ -2102,6 +2108,8 @@ export class ScheduleInterviewComponent implements OnInit {
       },
       filteredInterviewerAvailability: [],
       score: 0,
+      hourlyRate: 0,
+      isExternalInterviewer: true, 
       interviewerMenuItems: [
         {
           label: 'Add slots',
@@ -2247,6 +2255,8 @@ addInterviewerToList(daataaa: any) {
       },
       filteredInterviewerAvailability: [],
       score: daataaa.score,
+      hourlyRate: daataaa.hourlyRate,
+      isExternalInterviewer: daataaa.isExternalInterviewer,  
       interviewerMenuItems: [],
       selectedInterviewerSlotCheckbox: null,
       selectedInterviewerSlotRadio: null,
