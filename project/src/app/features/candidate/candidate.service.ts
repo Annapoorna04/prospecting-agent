@@ -516,7 +516,9 @@ export class CandidateService {
                         userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
                         userProfiles: userProfile,
                         data12: data12,
-                        score: rdata.score
+                        score: rdata.score,
+                        hourlyRate: rdata.hourlyRate,
+                        isExternalInterviewer: rdata.isExternalInterviewer,  
                     })
                 })
                 return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };

@@ -93,6 +93,7 @@
                                         customtitlecase}}&nbsp;{{selectedCandidateDetails?.user?.lastname |
                                         customtitlecase}}
                                     </div>
+
                                 </div>
                                 <div class="flex flex-col gap-2" style="flex: 1;padding-left: 20px;">
                                     <ng-container *ngIf="filteredCanddiateAvailibility?.length == 0">
@@ -231,8 +232,12 @@
                                                 [pTooltip]="showTooltip((mainData?.selectedInterviewerDetails.user?.firstName | customtitlecase) + ' ' + (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase))">
                                                 {{ (mainData?.selectedInterviewerDetails.user?.firstName |
                                                 customtitlecase) + ' ' +
-                                                (mainData?.selectedInterviewerDetails?.user?.lastname |
-                                                customtitlecase) }}
+                                                (mainData?.selectedInterviewerDetails?.user?.lastname | customtitlecase)
+                                                }}
+                                                <span *ngIf="mainData.isExternalInterviewer"
+                                                    style=" font-style: italic; font-size: 0.85em; font-weight: normal;  margin-left: 5px;">
+                                                    ${{ mainData.hourlyRate }}/hr
+                                                </span>
                                             </div>
                                             <div class="text-lg flex flex-row gap-2 items-center"
                                                 style="font-size: 12px;color: #787b7d;">
@@ -240,6 +245,7 @@
                                                     style="color: white;padding: 0px 20px;border-radius: 20px;background-color: #17A1FA;height: 20px;"
                                                     class="flex items-center justify-center">{{mainData.score}}</span>
                                             </div>
+
                                         </div>
 
                                         <div class="flex flex-col gap-2" style="flex: 1;">
