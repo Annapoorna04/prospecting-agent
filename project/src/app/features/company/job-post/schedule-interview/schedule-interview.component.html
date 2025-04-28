@@ -93,7 +93,6 @@
                                         customtitlecase}}&nbsp;{{selectedCandidateDetails?.user?.lastname |
                                         customtitlecase}}
                                     </div>
-
                                 </div>
                                 <div class="flex flex-col gap-2" style="flex: 1;padding-left: 20px;">
                                     <ng-container *ngIf="filteredCanddiateAvailibility?.length == 0">
@@ -256,76 +255,39 @@
                                                 </div>
                                             </ng-container>
                                             <ng-container *ngIf="mainData.filteredInterviewerAvailability?.length > 0">
-                                                <ng-container
-                                                    *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
+                                                <ng-container *ngFor="let innerData of mainData.filteredInterviewerAvailability;let innerIndex =  index">
                                                     <div
                                                         *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
                                                         <div class="flex flex-row gap-4" style="padding: 20px"
                                                             [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
-
-                                                            <div class="flex items-top"
-                                                                style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
+                                            
+                                                            <div class="flex items-top" style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
                                                                 {{innerData.date | date:'mediumDate'}}
                                                             </div>
                                                             <div class="grid grid-cols-4 gap-3">
-                                                                <ng-container
-                                                                    *ngFor="let nestedInnerData of innerData.availabilityTimeDTO">
-                                                                    <ng-container
-                                                                        *ngIf="nestedInnerData?.isMatchingDate">
+                                                                <ng-container *ngFor="let nestedInnerData of innerData.availabilityTimeDTO">
+                                                                    <ng-container *ngIf="nestedInnerData?.isMatchingDate">
                                                                         <div class="flex flex-row"
                                                                             (click)="selectInterviewerAvailability(mainData, innerData, nestedInnerData)">
-
-                                                                            <div class="py-2 px-2 rounded-pill"
-                                                                                style="cursor: pointer; border: 1px solid #1BA80F;"
-                                                                                [ngClass]="{blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
-                                                                                       !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
-                                                                                         selectedInterviewerAvailability.startTime == nestedInnerData.startTime &&
-                                                                                         selectedInterviewerAvailability.endTime == nestedInnerData.endTime &&
-                                                                                         seelctedInterviewerInterviewDate == innerData.date)}"
-                                                                                [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
-                                                                                     selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
-                                                                                     selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
-                                                                                     seelctedInterviewerInterviewDate == innerData.date)
-                                                                                     ? {'background-color': '#1BA80F', 'color': 'white'} 
-                                                                                     : isMatchingWithCandidate(nestedInnerData, innerData.date)
-                                                                                       ? {'background-color': 'rgb(20 253 0 / 39%)', 'color': 'black'} 
-                                                                                       : {'background-color': '#e9f0ed', 'color': 'black'}"
-                                                                                [pTooltip]="'This slot aligns with the candidate!'"
-                                                                                tooltipPosition="bottom">
-                                                                                <div class="d-flex justify-content-center"
-                                                                                    style="min-width: 70px;">
-                                                                                    <span class="exp">{{
-                                                                                        nestedInnerData?.startTime
-                                                                                        }}</span>
+                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                                [ngClass]="getSlotClass(mainData, nestedInnerData, innerData)"
+                                                                                [ngStyle]="getSlotStyle(mainData, nestedInnerData, innerData)"
+                                                                                [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
+                                                                                <div class="d-flex justify-content-center" style="min-width: 70px;">
+                                                                                    <span class="exp">{{ nestedInnerData?.startTime }}</span>
                                                                                 </div>
                                                                             </div>
-
-
-                                                                            <div class="py-2 px-2 rounded-pill"
-                                                                                style="cursor: pointer; border: 1px solid #1BA80F;"
-                                                                                [ngClass]="{blinking: isMatchingWithCandidate(nestedInnerData, innerData.date) &&
-                                                                                      !(selectedInteviewer == mainData.selectedInterviewerDetails.userID &&
-                                                                                        selectedInterviewerAvailability.startTime == nestedInnerData.startTime &&
-                                                                                        selectedInterviewerAvailability.endTime == nestedInnerData.endTime &&
-                                                                                        seelctedInterviewerInterviewDate == innerData.date)}"
-                                                                                [ngStyle]="(selectedInteviewer == mainData.selectedInterviewerDetails.userID && 
-                                                                                    selectedInterviewerAvailability.startTime == nestedInnerData.startTime && 
-                                                                                    selectedInterviewerAvailability.endTime == nestedInnerData.endTime && 
-                                                                                    seelctedInterviewerInterviewDate == innerData.date)
-                                                                                    ? {'background-color': '#1BA80F', 'color': 'white'} 
-                                                                                    : isMatchingWithCandidate(nestedInnerData, innerData.date)
-                                                                                      ? {'background-color': 'rgb(20 253 0 / 39%)', 'color': 'black'} 
-                                                                                      : {'background-color': '#e9f0ed', 'color': 'black'}"
-                                                                                [pTooltip]="'This slot aligns with the candidate!'"
-                                                                                tooltipPosition="bottom">
-                                                                                <div class="d-flex justify-content-center"
-                                                                                    style="min-width: 70px;">
-                                                                                    <span class="exp">{{
-                                                                                        nestedInnerData?.endTime
-                                                                                        }}</span>
+                                                                            <div class="flex items-center" style="color: #1BA80F">
+                                                                                --
+                                                                            </div>
+                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                                [ngClass]="getSlotClass(mainData, nestedInnerData, innerData)"
+                                                                                [ngStyle]="getSlotStyle(mainData, nestedInnerData, innerData)"
+                                                                                [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
+                                                                                <div class="d-flex justify-content-center" style="min-width: 70px;">
+                                                                                    <span class="exp">{{ nestedInnerData?.endTime }}</span>
                                                                                 </div>
                                                                             </div>
-
                                                                         </div>
                                                                     </ng-container>
                                                                 </ng-container>
