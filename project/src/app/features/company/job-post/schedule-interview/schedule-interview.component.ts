@@ -95,7 +95,7 @@ export class ScheduleInterviewComponent implements OnInit {
   seelctedInterviewerInterviewDate: any
   selectedCandidateAvailability: any
   seelctedCandidateInterviewDate: any
-
+  selectedInteviewerEmail: string = '';
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
@@ -240,11 +240,10 @@ export class ScheduleInterviewComponent implements OnInit {
   interviewerTypes = [
     { label: 'Internal', value: 'internal' },
     { label: 'External', value: 'external' },
-    { label: 'New Interviewer', value: 'newinterviewer' }
+    { label: 'Client', value: 'newinterviewer' }
   ];
   selectedInterviewerType: string = '';
   public routerSubscription: Subscription | undefined;
-  selectedInteviewerEmail: string = '';
   jobPostCode: string = '';
   isNewInterviewer: boolean = false;
   isManualScheduleRound: boolean = false;
@@ -554,10 +553,30 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please have sufficient credit points to schedule an interview!`,
         life: 3000
       });
-      return
+      return;
     }
-    this.isScheduleInterviewButtonDisabled = true
-    this.loader.showLoading()
+  
+    // Extract selected interviewer and slot
+    const selectedInterviewerUserID = Object.keys(this.interviewerSelections)[0];
+    const selectedInterviewerData = this.interviewerSelections[selectedInterviewerUserID];
+  
+    if (!selectedInterviewerUserID || !selectedInterviewerData) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Availability error',
+        detail: `Please select appropriate interviewer slot.`,
+        life: 2500
+      });
+      return;
+    }
+  
+    this.selectedInteviewer = Number(selectedInterviewerUserID);
+    this.selectedInterviewerAvailability = selectedInterviewerData?.slot;
+    this.seelctedInterviewerInterviewDate = selectedInterviewerData?.date;
+  
+    this.isScheduleInterviewButtonDisabled = true;
+    this.loader.showLoading();
+  
     if (
       this.selectedCandidateAvailability == null ||
       this.seelctedCandidateInterviewDate == null ||
@@ -571,11 +590,11 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please select appropriate time slot.`,
         life: 2500
       });
-      this.isScheduleInterviewButtonDisabled = false
-      this.loader.hideLoading()
-      return
+      this.isScheduleInterviewButtonDisabled = false;
+      this.loader.hideLoading();
+      return;
     }
-
+  
     if (this.seelctedCandidateInterviewDate != this.formatDate(this.seelctedInterviewerInterviewDate)) {
       this.toastService.add({
         severity: 'error',
@@ -583,52 +602,66 @@ export class ScheduleInterviewComponent implements OnInit {
         detail: `Please select same date to schedule the interview for both interviewer and candidate.`,
         life: 2500
       });
-      this.isScheduleInterviewButtonDisabled = false
-      this.loader.hideLoading()
-      return
+      this.isScheduleInterviewButtonDisabled = false;
+      this.loader.hideLoading();
+      return;
     }
-
-    if (this.selectedInterviewerAvailability.startTime != this.selectedCandidateAvailability.startTime ||
-      this.selectedInterviewerAvailability.endTime != this.selectedCandidateAvailability.endTime) {
+  
+    if (
+      this.selectedInterviewerAvailability.startTime != this.selectedCandidateAvailability.startTime ||
+      this.selectedInterviewerAvailability.endTime != this.selectedCandidateAvailability.endTime
+    ) {
       this.toastService.add({
         severity: 'error',
         summary: 'Availability error',
         detail: `Please select same time slot to schedule the interview for both interviewer and candidate.`,
         life: 2500
       });
-      this.isScheduleInterviewButtonDisabled = false
-      this.loader.hideLoading()
-      return
+      this.isScheduleInterviewButtonDisabled = false;
+      this.loader.hideLoading();
+      return;
     }
-
-    let temp: any
+  
+    let temp: any;
     if (isPlatformBrowser(this.platformId)) {
-      temp = localStorage.getItem('loginData')
-      if (temp)
-        temp = JSON.parse(temp)
+      temp = localStorage.getItem('loginData');
+      if (temp) temp = JSON.parse(temp);
     }
-
-    let formObject = <any>{}
-
-    formObject.interviewScheduleID = 0
-    formObject.scheduleID = 0
-    formObject.interviewType = this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType
-    formObject.title = `${this.selectedJobDetails?.title} interview for round ${this.currentActiveRound + 1}`
-    formObject.cityID = this.selectedJobDetails?.jobPostLocations[0]?.cityID
-    formObject.startTime = this.candidateService.convertToTargetTimeZoneSet(this.selectedCandidateAvailability.startTime)
-    formObject.endTime = this.candidateService.convertToTargetTimeZoneSet(this.selectedCandidateAvailability.endTime)
-    formObject.candidateUserID = this.selectedCandidateDetails.userID
-    formObject.interviewerUserID = this.selectedInteviewer
-    formObject.timeZoneID = 1
-    formObject.status = "InterviewScheduled"
-    formObject.InteviewDate = new Date(this.seelctedCandidateInterviewDate)
+  
+    let formObject = <any>{};
+  
+    formObject.interviewScheduleID = 0;
+    formObject.scheduleID = 0;
+    formObject.interviewType = this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType;
+    formObject.title = `${this.selectedJobDetails?.title} interview for round ${this.currentActiveRound + 1}`;
+    formObject.cityID = this.selectedJobDetails?.jobPostLocations[0]?.cityID;
+    formObject.startTime = this.candidateService.convertToTargetTimeZoneSet(this.selectedCandidateAvailability.startTime);
+    formObject.endTime = this.candidateService.convertToTargetTimeZoneSet(this.selectedCandidateAvailability.endTime);
+    formObject.candidateUserID = this.selectedCandidateDetails.userID;
+    formObject.interviewerUserID = this.selectedInteviewer;
+    formObject.timeZoneID = 1;
+    formObject.status = "InterviewScheduled";
+    formObject.InteviewDate = new Date(this.seelctedCandidateInterviewDate);
+  
     this.candidateService.getValue(this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType, 'interviewTypeID').subscribe((e: any) => {
-      formObject.interviewLocationType = e
-    })
-
-    formObject.jobPostID = Number(this.selectedJobId)
-    formObject.currentRound = this.currentActiveRound + 1
-    formObject.roomDetails = ""
+      formObject.interviewLocationType = e;
+    });
+  
+    formObject.jobPostID = Number(this.selectedJobId);
+    formObject.currentRound = this.currentActiveRound + 1;
+    formObject.roomDetails = "";
+  
+    // Construct the interviewer emails from the selections
+    let interviewerEmailList: string[] = [];
+    Object.keys(this.interviewerSelections).forEach(userID => {
+      // Assuming interviewers have their email in their data.
+      const interviewerData = this.interviewerSelections[userID];
+      const interviewerEmail = interviewerData?.email; // Ensure email is available
+      if (interviewerEmail) {
+        interviewerEmailList.push(interviewerEmail);
+      }
+    });
+  
     formObject.interviewParticipants = [
       {
         "interviewParticipantID": 0,
@@ -648,40 +681,45 @@ export class ScheduleInterviewComponent implements OnInit {
         "interviewScheduleID": 0,
         "scheduleID": 0
       }
-    ]
-    formObject.createdBy = temp.email
-    formObject.createdDate = new Date(Date.now())
-    formObject.modifiedBy = temp.email
-    formObject.modifiedDate = new Date(Date.now())
-
-    formObject.isActive = true
-    formObject.isDeleted = false
-
+    ];
+  
+    formObject.createdBy = temp.email;
+    formObject.createdDate = new Date(Date.now());
+    formObject.modifiedBy = temp.email;
+    formObject.modifiedDate = new Date(Date.now());
+  
+    formObject.isActive = true;
+    formObject.isDeleted = false;
+  
     let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${formObject.startTime} UTC`).toISOString();
-
+  
+    // Send interviewer email list in the payload
+    let payload: any = {
+      "jobPostCode": this.jobPostCode,
+      "startTime": startTimeUTC,
+      "round": this.currentRoundToSchedule,
+      "candidateEmail": this.selectedCandidateDetails?.user?.email,
+      "interviewerEmailList": interviewerEmailList, // Pass the email list here
+      "clientInterviewerList": [],
+      "duration": this.calculateDuration(
+        this.selectedCandidateAvailability.startTime,
+        this.selectedCandidateAvailability.endTime
+      ),
+      "isforceSchedule": true,
+      "isSpecialRound": this.isSpecialRound,
+      "specialRoundReason": this.reasonForSpecialRound,
+      "createdBy": this.loginData?.email,
+      "isReschedule": this.interviewScheduleID > 0 ? true : false,
+      "rescheduleInterviewID": this.interviewScheduleID,
+    };
+  
     if (this.isSpecialRound || this.isManualScheduleRound) {
       if (this.isManualScheduleRound) {
         this.isSpecialRound = false;
       }
-      let duration = this.calculateDuration(this.selectedCandidateAvailability.startTime, this.selectedCandidateAvailability.endTime);
-      let payload: any = {
-        "jobPostCode": this.jobPostCode,
-        "startTime": startTimeUTC,
-        "round": this.currentRoundToSchedule,
-        "candidateEmail": this.selectedCandidateDetails?.user?.email,
-        "interviewerEmailList": [this.selectedInteviewerEmail],
-        "clientInterviewerList": [],
-        "duration": duration,
-        "isforceSchedule": true,
-        "isSpecialRound": this.isSpecialRound,
-        "specialRoundReason": this.reasonForSpecialRound,
-        "createdBy": this.loginData?.email,
-        "isReschedule": this.interviewScheduleID > 0 ? true : false,
-        "rescheduleInterviewID": this.interviewScheduleID,
-      }
       this.jobPostService.scheduleSpecialInterview(payload).subscribe({
         next: (data: any) => {
-          this.isScheduleInterviewButtonDisabled = true
+          this.isScheduleInterviewButtonDisabled = true;
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -691,23 +729,23 @@ export class ScheduleInterviewComponent implements OnInit {
           setTimeout(() => {
             window.history.back();
           }, 2500);
-          this.loader.hideLoading()
+          this.loader.hideLoading();
         },
         error: (err: any) => {
-          let errormessage: any = sessionStorage.getItem('errorMassage')
+          let errormessage: any = sessionStorage.getItem('errorMassage');
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
             detail: errormessage,
             life: 2500
           });
-          this.loader.hideLoading()
+          this.loader.hideLoading();
         }
-      })
+      });
     } else {
       this.jobPostService.scheduleInterview(formObject).subscribe({
         next: (data: any) => {
-          this.isScheduleInterviewButtonDisabled = true
+          this.isScheduleInterviewButtonDisabled = true;
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -717,22 +755,22 @@ export class ScheduleInterviewComponent implements OnInit {
           setTimeout(() => {
             window.history.back();
           }, 2500);
-          this.loader.hideLoading()
+          this.loader.hideLoading();
         },
         error: (err: any) => {
-          let errormessage: any = sessionStorage.getItem('errorMassage')
+          let errormessage: any = sessionStorage.getItem('errorMassage');
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
             detail: errormessage,
             life: 2500
           });
-          this.loader.hideLoading()
+          this.loader.hideLoading();
         }
-      })
+      });
     }
   }
-
+  
   fetchJobDetails() {
     this.loader.showLoading()
     this.jobPostService.getJobPostByJobPostId(this.selectedJobId).subscribe({
@@ -1833,7 +1871,41 @@ export class ScheduleInterviewComponent implements OnInit {
     this.slectedSlotCheckbox = null
     this.newlyGenerateTimeSlots = null
   }
+  
+  getSlotStyle(mainData: any, nestedInnerData: any, innerData: any): { [key: string]: string } {
+    const userID = mainData.selectedInterviewerDetails.userID;
+    const selected = this.interviewerSelections[userID];
+  
+    const isSelected = selected &&
+      selected.slot.startTime === nestedInnerData.startTime &&
+      selected.slot.endTime === nestedInnerData.endTime &&
+      selected.date === innerData.date;
+  
+    if (isSelected) {
+      return { 'background-color': '#1BA80F', 'color': 'white' };
+    }
+  
+    if (this.isMatchingWithCandidate(nestedInnerData, innerData.date)) {
+      return { 'background-color': 'rgb(20 253 0 / 39%)', 'color': 'black' };
+    }
+  
+    return { 'background-color': '#e9f0ed', 'color': 'black' };
+  }
 
+  getSlotClass(mainData: any, nestedInnerData: any, innerData: any): string {
+    const userID = mainData.selectedInterviewerDetails.userID;
+    const selected = this.interviewerSelections[userID];
+  
+    const isSelected = selected &&
+      selected.slot.startTime === nestedInnerData.startTime &&
+      selected.slot.endTime === nestedInnerData.endTime &&
+      selected.date === innerData.date;
+  
+    const isMatching = this.isMatchingWithCandidate(nestedInnerData, innerData.date);
+  
+    return isMatching && !isSelected ? 'blinking' : '';
+  }
+  
   isMatchingWithCandidate(nestedInnerData: any, interviewerDate: string): boolean {
     const formattedDate = this.formatDate(interviewerDate);
     return this.seelctedCandidateInterviewDate === formattedDate &&
@@ -1841,12 +1913,28 @@ export class ScheduleInterviewComponent implements OnInit {
       this.selectedCandidateAvailability?.endTime === nestedInnerData.endTime;
   }
 
+  interviewerSelections: { [userID: string]: { date: string; slot: any; email: string } } = {};
+
   selectInterviewerAvailability(mainData: any, dateData: any, timeSlot: any) {
-    this.selectedInterviewerAvailability = timeSlot;
-    this.selectedInteviewer = mainData.selectedInterviewerDetails.userID;
-    this.selectedInteviewerEmail = mainData.selectedInterviewerDetails.user.email;
-    this.seelctedInterviewerInterviewDate = dateData.date;
-  }
+    const userID = mainData.selectedInterviewerDetails.userID;
+    const email = mainData.selectedInterviewerDetails.user?.email || ''; // assuming it's in this path
+    const currentSelection = this.interviewerSelections[userID];
+  
+    const isAlreadySelected = currentSelection &&
+      currentSelection.slot.startTime === timeSlot.startTime &&
+      currentSelection.slot.endTime === timeSlot.endTime &&
+      currentSelection.date === dateData.date;
+  
+    if (isAlreadySelected) {
+      delete this.interviewerSelections[userID];
+    } else {
+      this.interviewerSelections[userID] = {
+        date: dateData.date,
+        slot: timeSlot,
+        email: email // <-- added email here
+      };
+    }
+  }  
 
   selectCanddiateAvailability(dateData: any, timeSlot: any) {
     this.selectedCandidateAvailability = timeSlot;

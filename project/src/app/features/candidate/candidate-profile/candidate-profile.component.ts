@@ -375,6 +375,9 @@ export class CandidateProfileComponent implements OnInit {
         this.candidatePayload = candidatePayload;
         this.user = this.candidatePayload.data.user;
         this.userDetails = this.candidatePayload.data.userDetails;
+        if (!this.userDetails?.professionalSummary && this.userDetails?.executiveSummary) {
+          this.userDetails.professionalSummary = this.userDetails.executiveSummary;
+        }
         this.userProjects = this.candidatePayload.data.userProjects;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.updateExperience();
