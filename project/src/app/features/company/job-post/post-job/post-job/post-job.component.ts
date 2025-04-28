@@ -106,6 +106,7 @@ export class PostJobComponent implements OnInit {
   isDraftJob: boolean = false;
   includeExternalInterviewer: boolean = false;
   isHourlyRateValid: boolean = false;
+  showRateMessage = false;
   minDate: Date = new Date();
   searchTerm: string = '';
   searchTermDesired: string = '';
@@ -2999,6 +3000,12 @@ export class PostJobComponent implements OnInit {
       ...this.companyUsers.filter(user => !selectedIds.includes(user.userID ? user.userID : 0))
     ];
   }
+
+  checkForValue(event: any) {
+    const value = event.target.value;
+    this.showRateMessage = !!value; 
+  }
+
   setValue(e: any, formControl: AbstractControl | null) {
     const value = (e.target as HTMLInputElement).value;
     if (!this.interviewerRateModelDisplay) {
@@ -3008,6 +3015,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     } else {
       formControl?.setValue(Number(value));
+      this.showRateMessage = !!value; 
       setTimeout(() => {
         if (formControl !== null) {
           if (formControl.value > 0) {
