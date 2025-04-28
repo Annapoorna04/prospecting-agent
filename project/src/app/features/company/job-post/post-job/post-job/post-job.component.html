@@ -790,7 +790,9 @@
                     (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate')); showRateMessage=false"
                     (input)="checkForValue($event)"
                         (keydown)="resetValidRate($event, jobPostInterviewFormGroup.get('hourlyRate'))"
-
+                        [pTooltip]="jobPostInterviewFormGroup.get('hourlyRate')?.value ? 'Click outside to save the rate' : ''"
+                        tooltipPosition="top"
+                        tooltipStyleClass="single-line-tooltip"
                         />
                         <div *ngIf="showRateMessage && jobPostInterviewFormGroup.get('hourlyRate')?.value" style="color: #666; font-size: 0.8rem; margin-top: 4px;">
                           Click outside to save the rate
