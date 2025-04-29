@@ -260,7 +260,7 @@
                                                         *ngIf="mainData.selectedInterviewerAvailabilityToogleFull ? innerIndex < mainData.filteredInterviewerAvailability?.length : innerIndex < 2">
                                                         <div class="flex flex-row gap-4" style="padding: 20px"
                                                             [ngStyle]="{'background-color': innerIndex % 2 == 0 ? 'white' : '#EBEFF8'  }">
-                                            
+
                                                             <div class="flex items-top" style="font-weight: 400;font-size: 14px;cursor: pointer;min-width: 10px;">
                                                                 {{innerData.date | date:'mediumDate'}}
                                                             </div>
@@ -341,6 +341,32 @@
                         </div>
 
                     </div>
+
+                    <div *ngIf="addedClients.length > 0">
+                        <div
+                            style="font-weight: 600; font-size: large; min-width: 200px; margin-right: 20px; padding: 30px 0;">
+                            Client&nbsp;Interviewers:
+                        </div>
+                        <div class="tile tab-tile w-full" style="height: 250px; overflow: auto;">
+                            <div class="flex justify-between items-center text-lg"
+                                style="font-weight: 600; cursor: pointer; padding: 10px 0;"
+                                *ngFor="let client of addedClients; let i = index">
+
+                                <div>
+                                    {{ (client.clientFirstName | customtitlecase) + ' ' + (client.clientLastName |
+                                    customtitlecase) }}
+                                    ({{ client.clientEmail }})
+                                </div>
+
+                                <button type="button" (click)="removeClient(i)"
+                                    style="margin-left: 10px; color: #ff4d4f; background: none; border: none; font-size: 18px; font-weight: bold; cursor: pointer;">
+                                    ✖
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -538,7 +564,7 @@
     </p-dialog>
 </div>
 
-<p-dialog [(visible)]="showSlotPopupAdd" [modal]="true" header="Add/Update availability"
+<!-- <p-dialog [(visible)]="showSlotPopupAdd" [modal]="true" header="Add/Update availability"
     [breakpoints]="{ '960px': '100vw' }" [closable]="true"
     [style]="{ width: '75vw', height: '500px', overflow: 'auto' }" class="reset-password"
     (onHide)="closeSlotPopupForAdd()">
@@ -591,7 +617,7 @@
     </div>
     <button [disabled]="activeSots.length == 0" (click)="onSaveAddSlots()" pButton type="button" label="Save"
         class="p-button-primary mt-2 me-2 mb-4"></button>
-</p-dialog>
+</p-dialog> -->
 
 <div class="card flex text-center">
     <p-dialog [(visible)]="showRoundPopup" [modal]="true" header="Details" [breakpoints]="{ '960px': '80vw' }"
@@ -651,7 +677,7 @@
                     </small>
                 </div>
 
-                <div class="col-md-6" *ngIf="selectedInterviewerType !== 'newinterviewer'">
+                <div class="col-md-6" *ngIf="selectedInterviewerType !== 'client'">
                     <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
                     <p-dropdown id="interviewerEmail" formControlName="interviewerEmail" appendTo="body"
                         [options]="filteredInterviewers" optionLabel="label" optionValue="value" filter="true"
@@ -663,16 +689,39 @@
                         Interviewer Email is required.
                     </small>
                 </div>
-                <div class="col-md-6" *ngIf="selectedInterviewerType === 'newinterviewer'">
-                    <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
-                    <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
-                        <input class="w-100" pInputText formControlName="newInterviewerEmail" />
-                        <div style="height: 20px; display: flex;align-items: center;">
+                <div class="col-md-6" *ngIf="selectedInterviewerType === 'client'">
+                    <label for="client-email">Client Email <span class="text-danger">*</span></label>
+                    <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px;">
+                        <input class="w-100" pInputText formControlName="clientEmail" />
+                        <div style="height: 20px; display: flex; align-items: center;">
                             <small class="block text-danger"
-                                *ngIf="interviewForm.get('newInterviewerEmail')?.errors?.['required'] && interviewForm.get('newInterviewerEmail')?.touched">
-                                Interviewer Email is required.
+                                *ngIf="interviewForm.get('clientEmail')?.errors?.['required'] && interviewForm.get('clientEmail')?.touched">
+                                Client Email is required.
                             </small>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-3" *ngIf="selectedInterviewerType === 'client'">
+                <div class="col-md-6">
+                    <label for="client-firstname">First Name <span class="text-danger">*</span></label>
+                    <input class="w-100" pInputText formControlName="clientFirstName" />
+                    <div style="height: 20px; display: flex; align-items: center;">
+                        <small class="block text-danger"
+                            *ngIf="interviewForm.get('clientFirstName')?.errors?.['required'] && interviewForm.get('clientFirstName')?.touched">
+                            First Name is required.
+                        </small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="client-lastname">Last Name <span class="text-danger">*</span></label>
+                    <input class="w-100" pInputText formControlName="clientLastName" />
+                    <div style="height: 20px; display: flex; align-items: center;">
+                        <small class="block text-danger"
+                            *ngIf="interviewForm.get('clientLastName')?.errors?.['required'] && interviewForm.get('clientLastName')?.touched">
+                            Last Name is required.
+                        </small>
                     </div>
                 </div>
             </div>
