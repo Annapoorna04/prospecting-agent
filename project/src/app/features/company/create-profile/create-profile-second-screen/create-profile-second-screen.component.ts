@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit  } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild  } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -6,12 +6,15 @@ import { IAppState } from '../../../../core/store/core.state';
 import { selectLoggedInUserName } from '../../../../core/store/core.selectors';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ICity, IState } from '../../../../shared/models/master-data.model';
+import { ICity, ISkill, IState } from '../../../../shared/models/master-data.model';
 import { UserService } from '../../../../shared/services/user.service';
 import { CompanyService } from '../../services/company.service';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { Router } from '@angular/router';
 import { CommonService } from '../../../../shared/services/common.service';
+import { PostJobService } from '../../job-post/post-job.service';
+import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
@@ -84,6 +87,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   isPhoneValid = false;
   loginData: any;
   selectedCountryName: string = '';
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  dropdownOpen = false;
+  searchTerm: string = '';
 
   constructor(
     private router: Router,
@@ -92,6 +98,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private companyService: CompanyService,
     private toastService: MessageService,
     private commonService: CommonService,
+    private jobPostService: PostJobService,
+    private newSkillUtilService: NewSkillUtilService,
     private loadingService: LoadingSpinnerService
   ) { }
   ngAfterViewInit(): void {
@@ -513,5 +521,134 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
+  
+   onDropdownOpen(): void {
+        setTimeout(() => {
+          this.dropdownOpen = true;
+        }, 0);
+      }
+  
+      onFilter(event: any): void {
+        this.searchTerm = event?.filter || '';
+      }
+    
+  
+      @HostListener('document:click', ['$event'])
+      async onOutsideClick(event: MouseEvent): Promise<void> {
+        const targetElement = event.target as HTMLElement;
+      
+        const isInsideDropdown =
+          this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+          !!targetElement.closest('p-dropdown');            
+  
+        if (!isInsideDropdown && this.dropdownOpen) {
+          this.dropdownOpen = false;
+          await this.onDropdownClose(this.createCompanyUserForm);
+        }
+      }
+      
+      onDropdownClose(targetFormGroup: FormGroup): void {
+        const search = (this.searchTerm || '').trim();
+        if (!search) return;
+      
+        const alreadyExists = this.masterData.skills?.some(
+          (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+        );
+      
+        if (!alreadyExists) {
+          this.addNewSkill(search, targetFormGroup).then(() => {
+            this.searchTerm = '';
+          }).catch(() => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to add skill.',
+              life: 3000
+            });
+          });
+        }
+      }
+
+      
+      
+      addNewSkill(searchedSkill: string, targetFormGroup: FormGroup): Promise<void> {
+        return new Promise((resolve, reject) => {
+          if (!searchedSkill || !searchedSkill.trim()) return resolve();
+      
+          const lowerSearched = searchedSkill.trim().toLowerCase();
+          const alreadyExists = this.masterData?.skills?.some(
+            (skill: ISkill) => skill.skillName.trim().toLowerCase() === lowerSearched
+          );
+      
+          if (alreadyExists) return resolve();
+      
+          this.loadingService.showLoading();
+      
+          const payload = {
+            skillName: searchedSkill,
+            skillCategoryID: 0,
+            createdBy: this.loginData?.email || 'system',
+          };
+      
+          this.jobPostService.getAddSkill(payload).subscribe({
+            next: (response) => {
+              if (response?.success) {
+                this.commonService.getMasterData().subscribe({
+                  next: (masterData: any) => {
+                    this.store.dispatch(loadMasterDataAction({ masterData }));
+                    this.loadingService.hideLoading();
+      
+                    setTimeout(() => {
+                      const matchedSkill = masterData?.skills?.find(
+                        (e: any) =>
+                          e.skillName.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
+                      );
+      
+                      if (!matchedSkill) {
+                        this.toastService.add({
+                          severity: 'error',
+                          summary: 'Error',
+                          detail: 'Skill not found in updated master data.',
+                        });
+                        return reject();
+                      }
+      
+                      targetFormGroup.get('userSkills')?.setValue(matchedSkill.skillID);
+      
+                      resolve();
+                    }, 300);
+                  },
+                  error: () => {
+                    this.loadingService.hideLoading();
+                    this.toastService.add({
+                      severity: 'error',
+                      summary: 'Error',
+                      detail: 'Failed to refresh master data.',
+                    });
+                    reject();
+                  },
+                });
+              } else {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error',
+                  detail: response?.message || 'Add skill failed.',
+                });
+                reject();
+              }
+            },
+            error: (error) => {
+              this.loadingService.hideLoading();
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: error?.error?.message || 'Failed to add skill.',
+              });
+              reject();
+            },
+          });
+        });
+      }
 
 }

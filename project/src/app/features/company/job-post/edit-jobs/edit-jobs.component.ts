@@ -59,6 +59,7 @@ import { RemoteLocationId } from '../job-post-constants';
 import { json } from 'node:stream/consumers';
 import { CommonService } from '../../../../shared/services/common.service';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 @Component({
   selector: 'hb-edit-jobs',
   templateUrl: './edit-jobs.component.html',
@@ -324,6 +325,7 @@ export class EditJobsComponent implements OnInit {
     private postJobService: PostJobService,
     private toastService: MessageService,
     private router: Router,
+    private newSkillUtilService: NewSkillUtilService,
     private companyService: CompanyService,
     private commonService: CommonService,
     private userService: UserService,
@@ -4501,156 +4503,56 @@ export class EditJobsComponent implements OnInit {
       onDropdownClose() {
         this.dropdownOpen = false;
       }
+      
       @HostListener('document:click', ['$event'])
       async onOutsideClick(event: Event) {
-        if (!this.dropdownOpen) return;
+        if (!this.dropdownOpen) return;  
         const targetElement = event.target as HTMLElement;
         const clickedInsideDropdown =
           this.requiredDropdownRef?.nativeElement.contains(targetElement) ||
           this.desiredDropdownRef?.nativeElement.contains(targetElement) ||
           targetElement.closest('.p-dropdown');
-    
+      
         if (!clickedInsideDropdown) {
           const trimmedRequired = this.searchTerm?.trim();
           const trimmedDesired = this.searchTermDesired?.trim();
-            if (trimmedRequired && this.noSkillFoundRequired) {
-              await this.addNewSkill('required', trimmedRequired);
+      
+          if (trimmedRequired && this.noSkillFoundRequired) {
+            const newSkill = await this.newSkillUtilService.addNewSkillToForm(
+              'required',
+              trimmedRequired,
+              this.skillOptions,
+              this.loginData,
+              this.jobPostFormGroup
+            );
+      
+            if (newSkill) {
+              this.filteredSkillsRequired = [...this.filteredSkillsRequired, newSkill];
+              this.requiredListSkills = [...this.requiredListSkills, newSkill];
+              this.placeholderRequired = 'Select Skill';
+              this.searchTerm = '';
             }
-    
-            if (trimmedDesired && this.noSkillFoundDesired) {
-              await this.addNewSkill('desired', trimmedDesired);
-            }
-            return;
-        }
-      }
-
-  addNewSkill(skillType: 'required' | 'desired', searchedSkill: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (!searchedSkill || !searchedSkill.trim()) return resolve();
-  
-      const lowerSearched = searchedSkill.toLowerCase();
-      const alreadyExists = this.skillOptions.some(
-        (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
-      );
-      if (alreadyExists) return resolve();
-  
-      this.loadingService.showLoading();
-  
-      const payload = {
-        skillName: searchedSkill,
-        skillCategoryID: 0,
-        createdBy: this.loginData.email,
-      };
-  
-      this.PostJobService.getAddSkill(payload).subscribe({
-        next: (response) => {
-          if (response?.success) {
-            this.commonService.getMasterData().subscribe({
-              next: (masterData) => {
-                this.store.dispatch(loadMasterDataAction({ masterData }));
-                this.loadingService.hideLoading();
-  
-                setTimeout(() => {
-                  let localState: any = localStorage.getItem('hiperbrains-state');
-                  if (localState) {
-                    localState = JSON.parse(localState);
-                  }
-  
-                  const updatedSkills = localState?.core?.masterData?.skills || [];
-  
-                  const matchedSkill = updatedSkills.find(
-                    (e: any) =>
-                      e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
-                  );
-  
-                  if (!matchedSkill) {
-                    this.toastService.add({
-                      severity: 'error',
-                      summary: 'Error',
-                      detail: 'Skill not found in updated master data.',
-                    });
-                    return reject();
-                  }
-  
-                  const newSkillOption = {
-                    skillID: matchedSkill.skillID,
-                    skillName: matchedSkill.skillName,
-                  };
-  
-                  const formControl =
-                    skillType === 'required'
-                      ? this.jobPostFormGroup.controls.requiredSkills
-                      : this.jobPostFormGroup.controls.desiredSkills;
-  
-                  formControl.setValue(matchedSkill.skillID);
-  
-
-                  if (skillType === 'required') {
-                    this.filteredSkillsRequired = [...this.filteredSkillsRequired, newSkillOption];
-                    this.placeholderRequired = 'Select Skill';
-                    this.searchTerm = '';
-                  } else {
-                    this.filteredSkillsDesired = [...this.filteredSkillsDesired, newSkillOption];
-                    this.placeholderDesired = 'Select Skill';
-                    this.searchTermDesired = '';
-                  }
-  
-  
-                  const newSkillEntry = {
-                    skillID: matchedSkill.skillID,
-                    skillName: matchedSkill.skillName
-                  };
-  
-                  if (skillType === 'required') {
-                    this.requiredListSkills = [...this.requiredListSkills, newSkillEntry];
-                  } else {
-                    this.desiredListSKills = [...this.desiredListSKills, newSkillEntry];
-                  }
-  
-                  // this.toastService.add({
-                  //   severity: 'success',
-                  //   summary: 'Success',
-                  //   detail: `${
-                  //     skillType === 'required' ? 'Required' : 'Desired'
-                  //   } skill added successfully!`,
-                  // });
-
-                  resolve();
-                }, 300);
-              },
-              error: () => {
-                this.loadingService.hideLoading();
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'Error',
-                  detail: 'Failed to refresh master data.',
-                });
-                reject();
-              },
-            });
-          } else {
-            this.loadingService.hideLoading();
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: 'Add skill failed.',
-            });
-            reject();
           }
-        },
-        error: (error) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error?.error?.message || 'Failed to add skill.',
-          });
-          reject();
-        },
-      });
-    });
-  }
-  
-  
+      
+          if (trimmedDesired && this.noSkillFoundDesired) {
+            const newSkill = await this.newSkillUtilService.addNewSkillToForm(
+              'desired',
+              trimmedDesired,
+              this.skillOptions,
+              this.loginData,
+              this.jobPostFormGroup
+            );
+      
+            if (newSkill) {
+              this.filteredSkillsDesired = [...this.filteredSkillsDesired, newSkill];
+              this.desiredListSKills = [...this.desiredListSKills, newSkill];
+              this.placeholderDesired = 'Select Skill';
+              this.searchTermDesired = '';
+            }
+          }
+      
+          this.dropdownOpen = false;
+        }
+      } 
 
 }

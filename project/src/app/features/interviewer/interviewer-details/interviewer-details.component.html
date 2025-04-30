@@ -296,7 +296,7 @@
                                     <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1" style="width:100%" class="table">
                                         <thead>
                                             <tr>
-                                                <th scope="col" style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
+                                              <th scope="col" style="padding: 10px;">Skill Set<span class="mandatory">*</span></th>
                                                 <th scope="col" style="padding: 10px;">Years of Experience<span
                                                         class="mandatory">*</span></th>
                                                 <th scope="col" style="padding: 10px;">Month of Experience</th>
@@ -311,11 +311,15 @@
     
     
                                                     <td style="padding: 10px;">
-                                                        <p-dropdown [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
-                                                            [optionLabel]="'skillName'" [optionValue]="'skillID'"
-                                                            [placeholder]="'Skill type'" [showClear]="true"
-                                                            appendTo="body"
-                                                            [resetFilterOnHide]="true" [filter]="true">
+                                                        <p-dropdown #newskilladded [options]="getFilteredSkills(pointIndex)" formControlName="skillID" [optionLabel]="'skillName'"
+                                                            [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="true" [appendTo]="'body'"
+                                                            [resetFilterOnHide]="true" [filter]="true" (onShow)="onDropdownOpen(pointIndex)"
+                                                            (onHide)="onDropdownClose(pointIndex)" (onFilter)="onFilter($event)">
+                                                            <ng-template pTemplate="emptyfilter">
+                                                                <div class="no-results">
+                                                                    <p>No skills found.</p>
+                                                                </div>
+                                                            </ng-template>
                                                         </p-dropdown>
                                                         <small class="block text-danger"
                                                             *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
