@@ -68,7 +68,7 @@
                                           [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                                           [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
                                           (updateValue)="updateValue($event)" 
-                                          [verifybutton]="this.isVerified"
+                                          [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"
                                           (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
 
                                     </div>

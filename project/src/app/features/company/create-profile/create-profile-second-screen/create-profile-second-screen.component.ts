@@ -301,6 +301,11 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
+      this.isCanada = false;
+    }else if(this.selectedCountryName !== "United States"){
+      this.isCanada = true;
+    }else{
+      this.isCanada = false;
     }
   }
 

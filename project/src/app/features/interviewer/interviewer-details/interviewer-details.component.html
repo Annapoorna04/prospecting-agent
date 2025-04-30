@@ -70,7 +70,7 @@
                                             <div class="panel-group" id="accordion">
                                                 <app-country-picker
                                                     [formControlTouched]="interviewerFormGroup?.get('phone')?.touched"
-                                                    [placeHolder]="'Enter telephone number'"
+                                                    [placeHolder]="'Enter telephone number'" [hideVerifyForIndia]="true"
                                                     (updateValue)="updateTelValue($event)"></app-country-picker>
                                             </div>
                                         </div>
