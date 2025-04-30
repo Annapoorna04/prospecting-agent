@@ -986,12 +986,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
     
                     targetFormGroup.get('userSkills')?.setValue(matchedSkill.skillID);
     
-                    this.toastService.add({
-                      severity: 'success',
-                      summary: 'Skill Added',
-                      detail: `"${matchedSkill.skillName}" added successfully.`,
-                      life: 2500,
-                    });
+                    // this.toastService.add({
+                    //   severity: 'success',
+                    //   summary: 'Skill Added',
+                    //   detail: `"${matchedSkill.skillName}" added successfully.`,
+                    //   life: 2500,
+                    // });
     
                     resolve();
                   }, 300);

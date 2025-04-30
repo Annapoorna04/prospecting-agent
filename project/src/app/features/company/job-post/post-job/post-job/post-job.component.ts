@@ -852,13 +852,13 @@ export class PostJobComponent implements OnInit {
                     this.searchTermDesired = '';
                   }
   
-                  this.toastService.add({
-                    severity: 'success',
-                    summary: 'Success',
-                    detail: `${
-                      skillType === 'required' ? 'Required' : 'Desired'
-                    } skill added successfully!`,
-                  });
+                  // this.toastService.add({
+                  //   severity: 'success',
+                  //   summary: 'Success',
+                  //   detail: `${
+                  //     skillType === 'required' ? 'Required' : 'Desired'
+                  //   } skill added successfully!`,
+                  // });
                   this.skillOptions = updatedSkills;
                   resolve();
                 }, 300);
