@@ -208,7 +208,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
                     
           this.updateValue.emit({
             countryCode: this.selectedCountry.dial_code,
-            countryName: this.selectedCountry?.name.common,
+            countryName: this.selectedCountry.name.common,
             number: this.fb.get('searchControl')?.value,
             validNumber: this.valid,
             countryDetail: this.selectedCountry,
