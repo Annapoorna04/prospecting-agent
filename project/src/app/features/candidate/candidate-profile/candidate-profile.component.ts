@@ -63,6 +63,7 @@ export const WINDOW = new InjectionToken<Window>('Window', {
   styleUrls: ['./candidate-profile.component.scss'],
 })
 export class CandidateProfileComponent implements OnInit {
+  verificationStatus: string = '';
   private window = inject(WINDOW);;
   isWorkingCurrently: boolean = false;
   isVerified = '';
@@ -304,7 +305,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    
+    this.checkVerificationStatus();
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData();
 
@@ -2435,6 +2436,8 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
+          this.verificationStatus = 'success';
+        this.user.isIDVerified = true;
             setTimeout(() => {
                 this.toastService.add({
                   severity: 'success',
@@ -2497,6 +2500,30 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
         this.spinnerService.hideLoading()
       }
     })
+  }
+
+  checkVerificationStatus() {
+    this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID)
+      .subscribe({
+        next: (data: any) => {
+          if (data.data && data.status === 'success') {
+            this.user.isIDVerified = true;
+            // Update local storage if needed
+            let userDetailObject = { 
+              ...this.loginData, 
+              user: {
+                ...this.loginData.user,
+                isIDVerified: true
+              }
+            };
+            localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+            this.loginData = userDetailObject;
+          }
+        },
+        error: (err) => {
+          console.error('Error checking verification status:', err);
+        }
+      });
   }
 
   checkExpiringSoon(idExpirationDate: any) {
