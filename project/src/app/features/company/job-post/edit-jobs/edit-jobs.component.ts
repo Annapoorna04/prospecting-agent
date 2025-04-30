@@ -4607,13 +4607,13 @@ export class EditJobsComponent implements OnInit {
                     this.desiredListSKills = [...this.desiredListSKills, newSkillEntry];
                   }
   
-                  this.toastService.add({
-                    severity: 'success',
-                    summary: 'Success',
-                    detail: `${
-                      skillType === 'required' ? 'Required' : 'Desired'
-                    } skill added successfully!`,
-                  });
+                  // this.toastService.add({
+                  //   severity: 'success',
+                  //   summary: 'Success',
+                  //   detail: `${
+                  //     skillType === 'required' ? 'Required' : 'Desired'
+                  //   } skill added successfully!`,
+                  // });
 
                   resolve();
                 }, 300);

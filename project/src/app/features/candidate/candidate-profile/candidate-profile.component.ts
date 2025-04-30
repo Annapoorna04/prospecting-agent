@@ -615,12 +615,12 @@ addNewSkill(searchedSkill: string, formIndex: number): Promise<void> {
                   formControlGroup.get('isPrimary')?.setValue(true);
                 
                 }
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'Skill Added',
-                  detail: `"${newSkill.skillName}" added successfully.`,
-                  life: 2500,
-                });
+                // this.toastService.add({
+                //   severity: 'success',
+                //   summary: 'Skill Added',
+                //   detail: `"${newSkill.skillName}" added successfully.`,
+                //   life: 2500,
+                // });
                 resolve();
               }, 300);
             },
