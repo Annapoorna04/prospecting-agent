@@ -1176,12 +1176,12 @@ onDropdownClose(index: number): void {
       let payload: any[] = [];
     
       this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
-        const totalYears = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
+        const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
 
         payload.push({
           skillId: skill.skillID,
           userProfileId: this.loginData?.userDetail?.userProfileID || 0,
-          yearsOfExperience: totalYears,
+          yearsOfExperience: totalExperienceInMonths,
           createdBy: this.loginData?.email,
           createdDate: new Date().toISOString(),
           isActive: true
@@ -1211,9 +1211,10 @@ onDropdownClose(index: number): void {
             });
           },
         });
+        
       }  else {
         this.candidateService
-          .putCandidateSkills(this.keySkillsFormGroup.value.keySkillData)
+          .putCandidateSkills(payload)
           .subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();
@@ -1225,42 +1226,7 @@ onDropdownClose(index: number): void {
               });
               this.showModal = false;
               this.ngOnInit();
-              // if (createObject.length > 0) {
-              //   this.candidateService
-              //     .postCandidateSkills(createObject)
-              //     .subscribe({
-              //       next: (data: any) => {
-              //         this.spinnerService.hideLoading();
-              //         this.toastService.add({
-              //           severity: 'success',
-              //           summary: 'Skills added',
-              //           detail: data.message,
-              //           life: 2500,
-              //         });
-              //         // window.location.reload();
-              //         this.ngOnInit()
-              //       },
-              //       error: (error: any) => {
-              //         this.spinnerService.hideLoading();
-              //         this.toastService.add({
-              //           severity: 'error',
-              //           summary: 'Error adding skills',
-              //           detail: error.error.message,
-              //           life: 2500,
-              //         });
-              //       },
-              //     });
-              // } else {
-              //   this.spinnerService.hideLoading();
-              //   this.toastService.add({
-              //     severity: 'success',
-              //     summary: 'Skills update',
-              //     detail: data.message,
-              //     life: 2500,
-              //   });
-              // }
-
-              // window.location.reload();
+              
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -2205,8 +2171,8 @@ onDropdownClose(index: number): void {
 
   updateExperience() {
     this.userSkills.forEach(skill => {
-        const months = skill.yearsOfExperience; 
-        const years = Math.floor(months / 12);
+        const months = skill.yearsOfExperience;
+        const years = Math.floor(months/12);
         const remainingMonths = months % 12;
         
         let result = '';
@@ -2219,15 +2185,6 @@ onDropdownClose(index: number): void {
         skill.yearsOfExperience = years;
         skill.monthsOfExperience = remainingMonths;
         skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
-    });
-  }
-
-  updateExperiencToSave() {
-    this.userSkills.forEach(skill => {
-        const months = skill.monthsOfExperience; 
-        const years = skill.yearsOfExperience;
-        const totalYears = (years * 12) + months;
-        skill.yearsOfExperience = totalYears;
     });
   }
 
