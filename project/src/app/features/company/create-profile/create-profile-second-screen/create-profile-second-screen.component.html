@@ -195,7 +195,7 @@
                            </div>
                            <div class="row ms-1 row-cols-6 gap-2 text-center">
                               <ng-container *ngIf="!userSkills?.length">
-                                 <span class="pl-1">No SKills Added</span>
+                                 <span class="pl-1">No Skills Added</span>
                               </ng-container>
                               <ng-container *ngFor="let skill of userSkills">
                                  <div class="col py-2 px-2 border border-success rounded-pill d-flex align-items-center"
@@ -216,11 +216,16 @@
                         </div>
                         <div class="row col-lg-12 mt-4">
                            <div class="col-lg-4">
-                              <hb-dropdown optionLabel="skillName" optionValue="skillID" label="Skill" [filter]=true
-                                 placeholder="Select" [control]="createCompanyUserForm.controls['userSkills']"
-                                 [showClear]="false" [required]="true" [options]="masterData?.skills ?? []"
-                                 requiredErrorMessage="Please select skills.">
-                              </hb-dropdown>
+                              <p-dropdown appendTo="body" [formControl]="createCompanyUserForm.controls['userSkills']"
+                              (onShow)="onDropdownOpen()" (onHide)="onDropdownClose(createCompanyUserForm)" (onFilter)="onFilter($event)"
+                              optionLabel="skillName" optionValue="skillID" label="Skill" [filter]="true" placeholder="Select" [showClear]="false"
+                              [options]="masterData?.skills ?? []">
+                              <ng-template pTemplate="emptyfilter">
+                                 <div class="no-results">
+                                    <p>No skill found.</p>
+                                 </div>
+                              </ng-template>
+                           </p-dropdown>
                            </div>
                            <div class="col-lg-3">
                               <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
