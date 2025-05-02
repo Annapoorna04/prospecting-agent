@@ -25,6 +25,7 @@ import {
 } from '../../../shared/models/master-data.model';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -231,6 +232,7 @@ export class InterviewerProfileComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private loadingService: LoadingSpinnerService,
+    private newSkillUtilService: NewSkillUtilService,
     private jobPostService: PostJobService
   ) {
   }
@@ -760,123 +762,16 @@ export class InterviewerProfileComponent implements OnInit {
    );
  
    if (!alreadyExists) {
-     this.newSkillAdd(search, index).then(() => {
-       this.searchTerm = ''; // Clear search
-     }).catch(() => {
-       this.toastService.add({
-         severity: 'error',
-         summary: 'Error',
-         detail: 'Failed to add skill.',
-         life: 3000
-       });
-     });
-   }
+    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+
+    this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+      .then(() => {
+        this.searchTerm = '';
+      })
+      .catch(() => {
+      });
+  }
  }
- 
- 
- newSkillAdd(searchedSkill: string, formIndex: number): Promise<void> {
-   return new Promise((resolve, reject) => {
-     if (!searchedSkill?.trim()) return resolve();
-     const payload = {
-       skillName: searchedSkill,
-       skillCategoryID: 0,
-       createdBy: this.loginData?.email || 'system',
-     };
-     this.loadingService.showLoading();
-     this.jobPostService.getAddSkill(payload).subscribe({
-       next: (response) => {
-         if (response?.success) {
-           this.commonService.getMasterData().subscribe({
-             next: (masterData) => {
-               this.store.dispatch(loadMasterDataAction({ masterData }));
-               this.loadingService.hideLoading();
-               setTimeout(() => {
-                 let localState: any = localStorage.getItem('hiperbrains-state');
-                 if (localState) {
-                   localState = JSON.parse(localState);
-                 }
- 
-                 const updatedSkills = localState?.core?.masterData?.skills || [];
-                
-                 const matchedSkill = updatedSkills.find(
-                   (e: any) =>
-                     e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
-                 );
- 
-                 if (!matchedSkill) {
-                   this.toastService.add({
-                     severity: 'error',
-                     summary: 'Error',
-                     detail: 'Skill not found in updated master data.',
-                   });
-                   return reject();
-                 }
-                 const newSkill: ISkill = {
-                   skillID: matchedSkill.skillID,
-                   skillName: matchedSkill.skillName,
-                   createdBy: this.loginData?.email || 'system',
-                   createdDate: new Date().toISOString(),
-                   modifiedBy: this.loginData?.email || 'system',
-                   modifiedDate: new Date().toISOString(),
-                   isActive: true,
-                   isDeleted: false,
-                 };
-                
-                 
-                 const formGroup = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-                 const formControlGroup = formGroup.at(formIndex) as FormGroup;
- 
-                 if (formControlGroup) {
-                   formControlGroup.get('skillID')?.setValue(newSkill.skillID);
-                   formControlGroup.get('userSkillID')?.setValue(0);
-                   formControlGroup.get('userProfileID')?.setValue(this.loginData?.userDetail?.userProfileID);
-                   formControlGroup.get('isPrimary')?.setValue(true);
-                  
-                 }
-                 this.toastService.add({
-                   severity: 'success',
-                   summary: 'Skill Added',
-                   detail: `"${newSkill.skillName}" added successfully.`,
-                   life: 2500,
-                 });
-                 resolve();
-               }, 300);
-             },
-             error: () => {
-               this.loadingService.hideLoading();
-               this.toastService.add({
-                 severity: 'error',
-                 summary: 'Error',
-                 detail: 'Failed to refresh master data.',
-               });
-               reject();
-             },
-           });
-         } else {
-           this.loadingService.hideLoading();
-           this.toastService.add({
-             severity: 'error',
-             summary: 'Error',
-             detail: 'Add skill failed.',
-           });
-           reject();
-         }
-       },
-       error: (error) => {
-         this.loadingService.hideLoading();
-         this.toastService.add({
-           severity: 'error',
-           summary: 'Error',
-           detail: error?.error?.message || 'Failed to add skill.',
-         });
-         reject();
-       },
-     });  
-     resolve();
-   });
- }
- 
-  
  
   ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
 

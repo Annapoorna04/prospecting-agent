@@ -65,7 +65,7 @@ import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser } from '../../../models/company.model';
-import {  loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
+import { loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../../../shared/services/common.service';
 
 @Component({
@@ -851,14 +851,15 @@ export class PostJobComponent implements OnInit {
                     this.placeholderDesired = 'Select Skill';
                     this.searchTermDesired = '';
                   }
+
   
                   this.toastService.add({
                     severity: 'success',
                     summary: 'Success',
-                    detail: `${
-                      skillType === 'required' ? 'Required' : 'Desired'
+                    detail: `${skillType === 'required' ? 'Required' : 'Desired'
                     } skill added successfully!`,
                   });
+
                   this.skillOptions = updatedSkills;
                   resolve();
                 }, 300);
@@ -2207,18 +2208,13 @@ export class PostJobComponent implements OnInit {
       return false;
     }
 
-    if (!this.jobPostFormGroup.valid) return true;
-
-    if (
-      !this.reqSkillSelectionList.length ||
-      !this.desSkillSelectionList.length
-    ) {
-      return false;
-    }
-
-    if (!this.jobInterviewRounds?.length) {
-      return false;
-    }
+  if(!this.reqSkillSelectionList.length ||
+      !this.desSkillSelectionList.length  || !this.jobInterviewRounds?.length|| !this.jobPostFormGroup.value.jobType ||
+      !this.jobPostFormGroup.value.jobTitle || !this.jobPostFormGroup.value.industry || !this.jobPostFormGroup.value.payScalePeriod || 
+      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.pointOfContact || !this.jobPostFormGroup.value.expiryDate || 
+      !this.jobPostFormGroup.value.requirement || !this.jobPostFormGroup.value.jobDescription || !this.jobPostFormGroup.value.currency){
+        return false;
+  }
     return isValid;
   }
 
@@ -2462,7 +2458,7 @@ export class PostJobComponent implements OnInit {
   }
 
   updateRate(particularFormGroup?: FormGroup) {
-    if (this.interviewerRateResp.data < 3) {
+    if (this.interviewerRateResp.data < 1) {
       this.resetRateData();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     }
@@ -3057,7 +3053,7 @@ export class PostJobComponent implements OnInit {
     this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
-        if (this.interviewerRateResp?.data >= 3) {
+        if (this.interviewerRateResp?.data >= 1) {
           this.isHourlyRateValid = true
         } else {
           this.isHourlyRateValid = false
