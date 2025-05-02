@@ -199,13 +199,14 @@ export class FinanceComponent {
   }
 
   createStripeAccount() {
+    console.log(this.loginData);
     this.confirmationService.confirm({
       message: 'You have not created stripe account yet. Do you want to create now?',
       accept: () => {
         this.loadingService.showLoading();
         let payload = {
           email: this.loginData.user.email,
-          countryCode: 'US',
+          countryCode: 'IN',
           userID: this.loginData.user.userID,
           createdBy: this.loginData.user.email
         }
