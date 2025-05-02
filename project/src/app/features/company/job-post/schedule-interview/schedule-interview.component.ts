@@ -700,32 +700,29 @@ export class ScheduleInterviewComponent implements OnInit {
 
     let startTimeUTC = new Date(`${this.seelctedCandidateInterviewDate} ${formObject.startTime} UTC`).toISOString();
 
-    let payload: any = {
-      "jobPostCode": this.jobPostCode,
-      "startTime": startTimeUTC,
-      "round": this.currentRoundToSchedule,
-      "candidateEmail": this.selectedCandidateDetails?.user?.email,
-      "interviewerEmailList": interviewerEmailList,
-      "clientInterviewerList": this.addedClients.map(client => ({
-        clientEmail: client.clientEmail,
-        clientFirstName: client.clientFirstName,
-        clientLastName: client.clientLastName
-      })),
-      "duration": this.calculateDuration(
-        this.selectedCandidateAvailability.startTime,
-        this.selectedCandidateAvailability.endTime
-      ),
-      "isforceSchedule": true,
-      "isSpecialRound": this.isSpecialRound,
-      "specialRoundReason": this.reasonForSpecialRound,
-      "createdBy": this.loginData?.email,
-      "isReschedule": this.interviewScheduleID > 0 ? true : false,
-      "rescheduleInterviewID": this.interviewScheduleID,
-    };
-
     if (this.isSpecialRound || this.isManualScheduleRound) {
       if (this.isManualScheduleRound) {
         this.isSpecialRound = false;
+      }
+      let duration = this.calculateDuration(this.selectedCandidateAvailability.startTime, this.selectedCandidateAvailability.endTime);
+      let payload: any = {
+        "jobPostCode": this.jobPostCode,
+        "startTime": startTimeUTC,
+        "round": this.currentRoundToSchedule,
+        "candidateEmail": this.selectedCandidateDetails?.user?.email,
+        "interviewerEmailList": interviewerEmailList,
+        "clientInterviewerList": this.addedClients.map(client => ({
+          clientEmail: client.clientEmail,
+          clientFirstName: client.clientFirstName,
+          clientLastName: client.clientLastName
+        })),
+        "duration": duration,
+        "isforceSchedule": true,
+        "isSpecialRound": this.isSpecialRound,
+        "specialRoundReason": this.reasonForSpecialRound,
+        "createdBy": this.loginData?.email,
+        "isReschedule": this.interviewScheduleID > 0 ? true : false,
+        "rescheduleInterviewID": this.interviewScheduleID,
       }
       this.jobPostService.scheduleSpecialInterview(payload).subscribe({
         next: (data: any) => {
