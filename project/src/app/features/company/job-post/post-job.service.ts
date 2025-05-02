@@ -38,7 +38,7 @@ export class PostJobService {
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData?.poc : 0, disabled: false }, { nonNullable: true, validators: [] }),
       POCIDs: new FormControl({ value: jobPostData ? jobPostData?.POCIDs : [], disabled: false }, { nonNullable: true, validators: [] }),
       departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
-      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators: [] }),
+      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),

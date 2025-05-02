@@ -786,15 +786,15 @@ export class PostJobComponent implements OnInit {
         (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
       );
       if (alreadyExists) return resolve();
-
+  
       this.loadingService.showLoading();
-
+  
       const payload = {
         skillName: searchedSkill,
         skillCategoryID: 0,
         createdBy: this.loginData.email,
       };
-
+  
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response) => {
           if (response?.success) {
@@ -807,14 +807,14 @@ export class PostJobComponent implements OnInit {
                   if (localState) {
                     localState = JSON.parse(localState);
                   }
-
+  
                   const updatedSkills = localState?.core?.masterData?.skills || [];
-
+                 
                   const matchedSkill = updatedSkills.find(
                     (e: any) =>
                       e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
                   );
-
+  
                   if (!matchedSkill) {
                     this.toastService.add({
                       severity: 'error',
@@ -823,19 +823,19 @@ export class PostJobComponent implements OnInit {
                     });
                     return reject();
                   }
-
+  
                   const newSkillOption = {
                     skillID: matchedSkill.skillID,
                     skillName: matchedSkill.skillName,
                   };
-
+  
                   const formControl =
                     skillType === 'required'
                       ? this.jobPostFormGroup.controls.requiredSkills
                       : this.jobPostFormGroup.controls.desiredSkills;
-
+  
                   formControl.setValue(matchedSkill.skillID);
-
+  
                   if (skillType === 'required') {
                     this.filteredSkillsRequired = [
                       ...this.filteredSkillsRequired,
@@ -852,12 +852,12 @@ export class PostJobComponent implements OnInit {
                     this.searchTermDesired = '';
                   }
 
-
+  
                   this.toastService.add({
                     severity: 'success',
                     summary: 'Success',
                     detail: `${skillType === 'required' ? 'Required' : 'Desired'
-                      } skill added successfully!`,
+                    } skill added successfully!`,
                   });
 
                   this.skillOptions = updatedSkills;
@@ -918,24 +918,24 @@ export class PostJobComponent implements OnInit {
     if (!clickedInsideDropdown) {
       const trimmedRequired = this.searchTerm?.trim();
       const trimmedDesired = this.searchTermDesired?.trim();
-      if (
-        trimmedRequired &&
-        !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
-          skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
-        )
-      ) {
-        await this.addNewSkill('required', trimmedRequired);
-      }
+        if (
+          trimmedRequired &&
+          !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
+            skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
+          )
+        ) {
+          await this.addNewSkill('required', trimmedRequired);
+        }
 
-      if (
-        trimmedDesired &&
-        !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
-          skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
-        )
-      ) {
-        await this.addNewSkill('desired', trimmedDesired);
-      }
-      return;
+        if (
+          trimmedDesired &&
+          !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
+            skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
+          )
+        ) {
+          await this.addNewSkill('desired', trimmedDesired);
+        }
+        return;
     }
   }
 
@@ -1946,17 +1946,17 @@ export class PostJobComponent implements OnInit {
     let skillID: number | null = 0;
     let experience = this.getExperience(skillType);
     const isRequiredSkillType = skillType === 'required';
-
+    
     if (isRequiredSkillType) {
-      skillID = Number(this.jobPostFormGroup.controls.requiredSkills.value);
+      skillID = Number(this.jobPostFormGroup.controls.requiredSkills.value); 
     } else {
       skillID = Number(this.jobPostFormGroup.controls.desiredSkills.value);
     }
 
 
     const existingData = isRequiredSkillType
-      ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
-      : this.desSkillSelectionList.find((f) => f.skillID === skillID);
+    ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
+    : this.desSkillSelectionList.find((f) => f.skillID === skillID);
 
     if (existingData) {
       existingData.experience = experience;
@@ -2208,18 +2208,13 @@ export class PostJobComponent implements OnInit {
       return false;
     }
 
-    if (!this.jobPostFormGroup.valid) return true;
-
-    if (
-      !this.reqSkillSelectionList.length ||
-      !this.desSkillSelectionList.length
-    ) {
-      return false;
-    }
-
-    if (!this.jobInterviewRounds?.length) {
-      return false;
-    }
+  if(!this.reqSkillSelectionList.length ||
+      !this.desSkillSelectionList.length  || !this.jobInterviewRounds?.length|| !this.jobPostFormGroup.value.jobType ||
+      !this.jobPostFormGroup.value.jobTitle || !this.jobPostFormGroup.value.industry || !this.jobPostFormGroup.value.payScalePeriod || 
+      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.pointOfContact || !this.jobPostFormGroup.value.expiryDate || 
+      !this.jobPostFormGroup.value.requirement || !this.jobPostFormGroup.value.jobDescription || !this.jobPostFormGroup.value.currency){
+        return false;
+  }
     return isValid;
   }
 
@@ -3004,7 +2999,7 @@ export class PostJobComponent implements OnInit {
 
   checkForValue(event: any) {
     const value = event.target.value;
-    this.showRateMessage = !!value;
+    this.showRateMessage = !!value; 
   }
 
   setValue(e: any, formControl: AbstractControl | null) {
@@ -3016,7 +3011,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     } else {
       formControl?.setValue(Number(value));
-      this.showRateMessage = !!value;
+      this.showRateMessage = !!value; 
       setTimeout(() => {
         if (formControl !== null) {
           if (formControl.value > 0) {
