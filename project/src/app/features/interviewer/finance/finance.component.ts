@@ -158,7 +158,7 @@ export class FinanceComponent {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to fetch platform fee'
+          detail: this.userService.getErrorMassage()
         });
       }
     });
