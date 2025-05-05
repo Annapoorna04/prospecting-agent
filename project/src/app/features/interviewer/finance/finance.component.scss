@@ -861,3 +861,29 @@
     border: 1px solid black !important;
     text-align: center;
   }
+
+  ::ng-deep .custom-tooltip {
+    background-color: rgba(0, 0, 0, 0.55) !important;
+    color: white;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    max-width: 260px;
+  }
+  
+  ::ng-deep .custom-tooltip div {
+    background: none !important;
+  }
+  
+  ::ng-deep .custom-tooltip .label {
+    color: white;
+    display: inline-block;
+    min-width: 130px;
+  }
+  
+  ::ng-deep .custom-tooltip .value {
+    font-weight: 600;
+    color: white;
+  }
+  
+  
