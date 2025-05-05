@@ -1491,7 +1491,7 @@
                                     <app-country-picker
                                         [formControlTouched]="interviewerFormGroup?.get('phone')?.touched"
                                         [placeHolder]="'Enter telephone number'"
-                                        (updateValue)="updateTelValue($event)">
+                                        (updateValue)="updateTelValue($event)" [hideVerifyForIndia]="true">
                                     </app-country-picker>
                                 </div>
                             </div>

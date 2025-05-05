@@ -60,7 +60,7 @@
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
                                                     [disableBothField]="true" [verifybutton]="this.isVerified"
-                                                    (updateValue)="updateMobileValue($event)"
+                                                    (updateValue)="updateMobileValue($event)" [hideVerifyForIndia]="true"
                                                     (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
                                             </div>
                                         </div>
