@@ -206,6 +206,7 @@ export interface IGetAvailability {
 
 export interface InterviewSchedule {
   interviewScheduleID: number;
+  interviewerFeedbackID: number;
   interviewType: number;
   cityID: number;
   jobPostID: number;
