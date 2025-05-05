@@ -137,6 +137,10 @@ registerThroughInvite(interviewer: any) {
 getcompletedinterviews(payload: {interviewerUserID: number, startDate: any, endDate: any, pageOffSet: number, pageSize: number}){
   return this.http.post(`${environment.aggBaseUrl}/Interviewer/getcompletedinterviews`, payload)
 }
+
+getPlatformFee() {
+  return this.http.get<any>(`${environment.aggBaseUrl}/Common/getservicechargeforinterview`);
+}
   
 }
 

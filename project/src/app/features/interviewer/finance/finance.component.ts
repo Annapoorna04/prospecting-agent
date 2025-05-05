@@ -107,32 +107,73 @@ export class FinanceComponent {
     this.fetchAllData();
   }
 
-  fetchAllData(){
+  fetchAllData() {
     this.loadingService.showLoading();
     let searchParameter = this.filterForm?.controls?.['searchParameter']?.value.trim();
-    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter)
-    this.interviewerService.getcompletedinterviews(this.filterForm.value).subscribe({
-      next: (res: any) => {
-        this.loadingService.hideLoading()
-        this.avilableBalance = res.data.avilableBalance;
-        this.interviewResponse = res.data.interviewResponse;
-        this.totalInterviews = res.data.totalCount;
-        this.interviewResponse.forEach((x: any) => {
-          let utcStartTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime })
-            x.startTime = utcStartTime.time
-            let utcEndTime  = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime })
-            x.endTime = utcEndTime.time
-        })
-      }, error: (err: Error) => {
+    this.filterForm?.controls?.['searchParameter']?.setValue(searchParameter);
+  
+    this.interviewerService.getPlatformFee().subscribe({
+      next: (feeRes: any) => {
+        const platformFeePercent = feeRes.data;  // API gives percentage
+  
+        this.interviewerService.getcompletedinterviews(this.filterForm.value).subscribe({
+          next: (res: any) => {
+            this.loadingService.hideLoading();
+            this.avilableBalance = res.data.avilableBalance;
+            this.interviewResponse = res.data.interviewResponse;
+            this.totalInterviews = res.data.totalCount;
+  
+            this.interviewResponse.forEach((x: any) => {
+              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              x.startTime = utcStartTime.time;
+  
+              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.endTime = utcEndTime.time;
+  
+              const start = this.parseTimeToDate(x.startTime);
+              const end = this.parseTimeToDate(x.endTime);
+              let diff = (end.getTime() - start.getTime()) / (1000 * 60);
+              if (diff < 0) diff += 24 * 60;
+              x.interviewDuration = diff;
+  
+              x.interviewEarnings = +(x.rate * (x.interviewDuration / 60)).toFixed(2);
+              x.platformFeeAmount = +(x.interviewEarnings * (platformFeePercent / 100)).toFixed(2);
+              x.netEarnings = +(x.interviewEarnings - x.platformFeeAmount).toFixed(2);
+              x.platformFeePercent = platformFeePercent;  // store for tooltip
+            });
+          },
+          error: (err: Error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        });
+  
+      },
+      error: (err: Error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
-          detail: this.userService.getErrorMassage()
+          detail: 'Failed to fetch platform fee'
         });
       }
-    })
+    });
   }
+
+  parseTimeToDate(timeStr: string): Date {
+    const [time, modifier] = timeStr.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+  
+    if (modifier === 'PM' && hours < 12) hours += 12;
+    if (modifier === 'AM' && hours === 12) hours = 0;
+  
+    return new Date(0, 0, 0, hours, minutes, 0);
+  }
+  
 
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1)
