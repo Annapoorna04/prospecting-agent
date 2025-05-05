@@ -46,7 +46,8 @@ export class InterviewerViewFeedComponent implements OnInit {
 
     if (this.interviewId) {
       this.loadingService.showLoading();
-      this.interviewerService.getinterviewerfeedback(this.interviewId, this.loginData?.user?.userID).subscribe({
+      const userID = this.loginData?.user?.userID ?? this.localStorageInterviewData?.interviewerID;
+      this.interviewerService.getinterviewerfeedback(this.interviewId, userID).subscribe({
         next: (res:any) => {
           this.feedbackDetails = res?.data;
           this.loadingService.hideLoading();

@@ -38,6 +38,8 @@ import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { JobSeekerTabComponent } from './job-seeker-tab/job-seeker-tab.component';
+import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedback/interviewer-feedback.component';
+import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -84,7 +86,15 @@ const routes: Routes = [
   { path: 'credit-point', component: CreditPointComponent, canActivate: [AuthGuard], data: { roles: roles.company }},
   {
     path:'schedule-manual-interview',component:ReinitiateInterviewComponent
-  }
+  },
+  {
+    path: 'interviewer-feedback/:id',
+    component: InterviewerFeedbackComponent
+  },
+  {
+    path: 'view-interviewer-feedback/:id',
+    component: InterviewerViewFeedComponent
+  },
 ];
 
 @NgModule({
