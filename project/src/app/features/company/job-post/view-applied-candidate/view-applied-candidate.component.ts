@@ -384,24 +384,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onFileUpload() {
     this.createInitialForms();
     this.addressDropdown();
-    console.log("uploaded file", this.file)
-    this.loadingService.showLoading()
+    console.log("uploaded file", this.file);
+    this.loadingService.showLoading();
+  
     const fileSize = this.file?.size;
     const mime = this.file?.type;
+  
     if (fileSize && fileSize > 5 * 1024 * 1024) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
         detail: 'Resume file size should be less than 5MB.',
       });
-      this.loadingService.hideLoading()
-    } else if (mime !== 'application/pdf') {
+      this.loadingService.hideLoading();
+    } else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
-        detail: 'Only PDF files are allowed.',
+        detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
-      this.loadingService.hideLoading()
+      this.loadingService.hideLoading();
     } else {
       this.candidateService.parseResume(this.file).subscribe({
         next: (res: any) => {
@@ -410,31 +412,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           if (!this.loginData.userDetail) {
             this.loginData.userDetail = {};
           }
-          this.loginData.userDetail.userProfileID = 0
+          this.loginData.userDetail.userProfileID = 0;
           this.setPageOneValuesFromParser();
           this.resumeParserPopup = false;
           this.filledFormPopup = true;
-          // this.hideManualEntry = true;
           setTimeout(() => {
             this.toastService.add({
               severity: 'success',
               summary: 'Success',
               detail: 'Resume uploaded successfully!'
             });
-          })
-          console.log(res)
-        }, error: (err: Error) => {
+          });
+          console.log(res);
+        },
+        error: (err: Error) => {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
             detail: this.userService.getErrorMassage()
           });
           this.loadingService.hideLoading();
-
         }
-      })
+      });
     }
-  }
+  }  
 
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
