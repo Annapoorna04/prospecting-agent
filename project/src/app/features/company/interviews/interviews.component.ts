@@ -331,7 +331,6 @@ export class InterviewsComponent implements OnInit {
         this.handleNavigation(event.url);
       }
     });
-
   }
 
 
@@ -727,6 +726,15 @@ export class InterviewsComponent implements OnInit {
 
   redirectToInterviewer(data: any) {
     this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
+  }
+  onAddFeedback(data: any) {
+    
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`company/interviewer-feedback/${data.interviewScheduleID}`)
+  }
+  onViewFeedBack(data: any) {
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`company/view-interviewer-feedback/${data.interviewScheduleID}`)
   }
   onChangeDate() {
     this.selectDate = '';

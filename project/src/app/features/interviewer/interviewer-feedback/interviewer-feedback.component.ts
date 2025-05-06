@@ -83,54 +83,64 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
       })
    }
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.loginData = this.userService.getLoginData();
   
+   
+    this.route.paramMap.subscribe((params: any) => {
+      if (params?.params?.id) {
+        this.interviewId = params.params.id;
+      }
+    });
+  
+    
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       if (this.token) {
-        this.isSpecRound = params['IsSpecialRound'] === 'true' ? true : false
+        this.isSpecRound = params['IsSpecialRound'] === 'true';
         this.feedFormInterview.patchValue({
           evaluator: params['InterviewerName'] || '',
           jobseekerName: params['CandidateName'] || '',
-          createdDate: new Date() || '',
-          modifiedBy:'',
+          createdDate: new Date(),
+          modifiedBy: '',
           interviewerID: Number(params['InterviewerID']) || 0,
-          candidateID : Number(params['CandidateID']) || 0,
-          interviewScheduleID : Number(params['InterviewScheduleID']) || 0,
-          token : this.token
-
-        })
+          candidateID: Number(params['CandidateID']) || 0,
+          interviewScheduleID: Number(params['InterviewScheduleID']) || 0,
+          token: this.token
+        });
       }
     });
-    this.route.paramMap.subscribe((e: any) => {
-      console.log(e)
-      if (e.params) {
-        this.interviewId = e.params.id
-      }
-    })
-    this.loginData = this.userService.getLoginData();
     if (isPlatformBrowser(this.platformId)) {
-    let localInterviewData = localStorage.getItem('interviewFeedDefaultValue');
-      if (localInterviewData) {
-        this.localStorageInterviewData = JSON.parse(localInterviewData);
+      const localDataRaw = localStorage.getItem('interviewFeedDefaultValue');
+      if (localDataRaw) {
+        this.localStorageInterviewData = JSON.parse(localDataRaw);
+  
+        
         this.isSpecRound = this.localStorageInterviewData?.isSpecialRound || false;
+        this.feedFormInterview.patchValue({
+          evaluator: this.localStorageInterviewData.interviewer || '',
+          jobseekerName: this.localStorageInterviewData.candidate || '',
+          createdDate: new Date(this.localStorageInterviewData.inteviewDate) || '',
+          modifiedBy: this.loginData?.user?.email || '',
+          interviewerID: this.localStorageInterviewData.interviewerID || '',
+          candidateID: this.localStorageInterviewData.candidateID || '',
+          interviewScheduleID: this.localStorageInterviewData.interviewScheduleID || ''
+        });
       }
-    this.feedFormInterview.patchValue({
-      evaluator: this.localStorageInterviewData.interviewer || '',
-      jobseekerName: this.localStorageInterviewData.candidate || '',
-      createdDate: new Date(this.localStorageInterviewData.inteviewDate) || '',
-      modifiedBy: this.loginData.user.email || '',
-      interviewerID: this.localStorageInterviewData?.interviewerID || '',
-      candidateID : this.localStorageInterviewData?.candidateID || '',
-      interviewScheduleID: this.localStorageInterviewData?.interviewScheduleID
-    })
+    }
   }
-
+  
+  onBack() {
+    const firstPathSegment = this.router.url.split('/')[1]; // 'company' or 'interviewer'
+  
+    if (firstPathSegment === 'interviewer') {
+      this.router.navigateByUrl('interviewer/interviews');
+    } else {
+      this.router.navigateByUrl('company/interviews');
+    }
   }
-
-  onBack(){
-    this.router.navigateByUrl(`interviewer/interviews`)
-  }
+  
+  
 
   agree(event: any) {
     this.feedFormInterview.patchValue({
