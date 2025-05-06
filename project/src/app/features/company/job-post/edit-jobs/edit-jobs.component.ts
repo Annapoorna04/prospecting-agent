@@ -3432,17 +3432,24 @@ export class EditJobsComponent implements OnInit {
       skills.forEach((skill: any, index: number) => {
         if (
           mandatory[index] &&
-          exp[index] !== 'null yrs' &&
-          exp[index] !== 'undefined yrs'
+          exp[index] != 'null yrs' &&
+          exp[index] != 'undefined yrs'
         ) {
           let skillName =
             this.masterData?.skills?.find((c) => c.skillID === skills[index])
               ?.skillName ?? '';
   
-          let expInMonths = this.extractMonths(exp[index]);
-          let experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(expInMonths);
+          let experienceWithYrAndMonth: string;
   
-          temp.push(`${skillName}(${experienceWithYrAndMonth})`);
+          if (interviewType === 2 && typeof exp[index] === 'number') {
+            experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index] * 12);
+          } else if (typeof exp[index] === 'string') {
+            experienceWithYrAndMonth = exp[index];
+          } else {
+            experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(Number(exp[index]) * 12);
+          }
+  
+          temp.push(`${skillName} (${experienceWithYrAndMonth})`);
         }
       });
     }
@@ -3450,20 +3457,6 @@ export class EditJobsComponent implements OnInit {
     return temp.join(', ');
   }
   
-  // Add this helper method:
-  extractMonths(expStr: string): number {
-    if (!expStr || typeof expStr !== 'string') return 0;
-  
-    const yearMatch = expStr.match(/(\d+)\s*yrs?/);
-    const monthMatch = expStr.match(/(\d+)\s*months?/);
-  
-    const years = yearMatch ? parseInt(yearMatch[1], 10) : 0;
-    const months = monthMatch ? parseInt(monthMatch[1], 10) : 0;
-  
-    return years * 12 + months;
-  }
-  
-
   onChangeInterviewRound(event: any) {
 
     if (this.jobPostInterviewFormGroup.get('interviewingType')?.value === 'Non-Technical') {

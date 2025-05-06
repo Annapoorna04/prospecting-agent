@@ -38,6 +38,7 @@ export class ViewJobsComponent implements OnInit {
   @Input() clientPage: boolean = false;
   showResumePopup = false
 
+  isJobExpired: boolean = false;
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
@@ -240,7 +241,8 @@ export class ViewJobsComponent implements OnInit {
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
             
-              if (this.hasExpiryTimePassed(this.jobPostData?.expiryDate)) {
+              this.isJobExpired = this.hasExpiryTimePassed(this.jobPostData?.expiryDate);
+              if (this.isJobExpired) {
                 this.isAutomatic = false;
               }
 
