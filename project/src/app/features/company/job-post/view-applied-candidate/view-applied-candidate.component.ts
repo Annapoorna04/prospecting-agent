@@ -36,6 +36,7 @@ import { CandidateService } from '../../../candidate/candidate.service';
 })
 export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
+  @Input() isJobExpired: boolean = false;
   @Input() jobId!: any;
   @Input() jobData!: any;
   @Input() jobPostCode!: any;

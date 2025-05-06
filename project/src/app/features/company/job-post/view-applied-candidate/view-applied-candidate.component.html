@@ -290,14 +290,14 @@
                     </span>
                 </div>
                 <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
-                <button pButton type="submit" style="display: flex; align-items: center; gap: 8px;
-                                 background-color: #28a745; color: white; border: none;
-                                 border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: 500;"
-                    (click)="userResume.click()">
-                    <span class="material-symbols-outlined" style="color: white;">
-                        upload_file
-                    </span>
-                    Upload Resume
+                <button pButton type="submit"
+                  [disabled]="isJobExpired"
+                  style="display: flex; align-items: center; gap: 8px;
+                         background-color: #28a745; color: white; border: none;
+                         border-radius: 6px; padding: 8px 16px; font-size: 14px; font-weight: 500;"
+                  (click)="userResume.click()">
+                  <span class="material-symbols-outlined" style="color: white;">upload_file</span>
+                  Upload Resume
                 </button>
             </div>
     
