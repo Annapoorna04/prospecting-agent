@@ -2,7 +2,7 @@ import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../shared/services/user.service';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../shared/services/common.service';
 import { PaymentService } from '../company/services/payment.service';
 import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
@@ -31,6 +31,9 @@ export class IdVerificationComponent implements OnInit {
     private toastService: MessageService,
     private paymentService: PaymentService,
     private loadingService: LoadingSpinnerService,
+    private spinnerService: LoadingSpinnerService,
+    private confirmationService: ConfirmationService,
+    
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
 
@@ -39,6 +42,7 @@ export class IdVerificationComponent implements OnInit {
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData();
     if (isPlatformBrowser(this.platformId)) {
+      this.spinnerService.hideLoading();
       this.openDialog = true;
 
       this.route.queryParamMap.subscribe((e: any) => {
@@ -75,6 +79,7 @@ export class IdVerificationComponent implements OnInit {
   }
 
   goToStripePayment() {
+    
     this.loadingService.showLoading();
     if (isPlatformBrowser(this.platformId)) {
       let payload = {
@@ -105,60 +110,26 @@ export class IdVerificationComponent implements OnInit {
   handleSuccess() {
     console.log('success', this.paymentId)
     this.loadingService.showLoading();
-    let payload = {
+    const payload = {
       paymentID: this.paymentId,
       userID: this.loginData?.user.userID,
       currency: 'usd',
       createdBy: this.loginData?.user.email,
       domain: window.location.origin
     }
+  
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-          setTimeout(() => {
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: res.message
-            });
-          })
-          let payload = {
-            userID: this.loginData?.user?.userID,
-            selfieImage: '',
-            documentImage: '',
-            createdBy: this.loginData?.user.email,
-            userReferences: '',
-          };
-          this.commonService.getPlaidVerificationLink(payload).subscribe({
-            next: (response: any) => {
-              this.loadingService.hideLoading();
-              this.toastService.add({
-                severity: 'success',
-                summary: 'KYC verification',
-                detail: response?.message,
-                life: 3000
-              });
-              let userDetailObject = { ...this.loginData }
-              localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-              this.loginData = userDetailObject
-              this.navigateToDashboard();
-              window.open(response.data.shareable_url, '_blank');
-              this.loadingService.hideLoading()
-            }, error: (err: any) => {
-              this.error = true;
-              let error: any = sessionStorage.getItem('errorMassage')
-              this.errorMessage = error;
-              this.toastService.add({
-                severity: 'error',
-                summary: 'KYC verification error',
-                detail: error,
-                life: 3000
-              });
-              this.loadingService.hideLoading()
-            }
-          })
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message
+          });
+          this.checkPayment(); 
         }
-      }, error: (err: Error) => {
+      },
+      error: () => {
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -166,11 +137,104 @@ export class IdVerificationComponent implements OnInit {
         });
         this.loadingService.hideLoading();
       }
-    })
+    });
   }
+  
 
   handleError() {
     this.loadingService.hideLoading()
+  }
+  goToPayment(){
+    this.spinnerService.showLoading();
+    let payload = {
+      paymentID: 0,
+      userID: this.loginData?.user.userID,
+      currency: 'usd',
+      createdBy: this.loginData?.user.email,
+      domain: window.location.origin,
+      returnURL: window.location.origin + '/jobseeker/view-profile'
+  }
+    this.paymentService.idVerificationPayment(payload).subscribe({
+        next: (res: any) => {
+          this.spinnerService.hideLoading();
+            window.location.href = res.data;
+        }, error: (err: Error) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: this.userService.getErrorMassage()
+            });
+        }
+    })
+  }
+
+  getPlaidURL(){
+    let payload = {
+      userID: this.loginData?.user?.userID,
+      selfieImage: '',
+      documentImage: '',
+      createdBy: this.loginData?.user.email,
+      userReferences: '',
+    };
+    this.commonService.getPlaidVerificationLink(payload).subscribe({
+      next: (response: any) => {
+          this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'KYC verification',
+          detail: response?.message,
+          life: 3000
+        });
+        let userDetailObject = { ...this.loginData }
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+        this.loginData = userDetailObject
+        // window.open(response.data.shareable_url, '_blank');
+        window.location.href = response.data.shareable_url
+        // this.spinnerService.hideLoading()
+      }, error: (err: any) => {
+        let error: any = sessionStorage.getItem('errorMassage')
+        this.toastService.add({
+          severity: 'error',
+          summary: 'KYC verification error',
+          detail: error,
+          life: 3000
+        });
+        this.spinnerService.hideLoading()
+      }
+    })
+  }
+
+  checkPayment(){
+    this.commonService.getPaymentStatus(this.loginData.user.userID).subscribe({
+      next: (data: any) => {
+        if(!data.data.allowForIDVerification){
+          this.spinnerService.hideLoading();
+          this.confirmationService.confirm({
+            message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration. To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
+            header: 'ID Verification',
+            icon: 'pi pi-info-circle',
+            accept: () => {
+              this.goToPayment()
+             
+            },
+            reject: () => {}
+            })
+        } else {
+          this.spinnerService.hideLoading();
+          this.getPlaidURL();
+        }
+      },
+      error: (error: any) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error verifying profile',
+          detail: error.error.message,
+          life: 2500
+        });
+      }
+    })
   }
 
   // resetRoute() {

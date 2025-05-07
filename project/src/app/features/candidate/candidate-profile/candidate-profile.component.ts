@@ -2203,7 +2203,8 @@ onDropdownClose(index: number): void {
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
         if(data.data){
-          this.checkPayment();
+          this.router.navigate(['/id-verification']);
+          // this.checkPayment();
         } else {
           this.spinnerService.hideLoading();
           let userDetailObject = { ...this.loginData, isKYC: false }
@@ -2343,7 +2344,8 @@ onDropdownClose(index: number): void {
         let userDetailObject = { ...this.loginData }
         localStorage.setItem('loginData', JSON.stringify(userDetailObject))
         this.loginData = userDetailObject
-        window.open(response.data.shareable_url, '_blank');
+        // window.open(response.data.shareable_url, '_blank');
+        window.location.href = response.data.shareable_url
         this.spinnerService.hideLoading()
       }, error: (err: any) => {
         let error: any = sessionStorage.getItem('errorMassage')
@@ -2364,7 +2366,6 @@ onDropdownClose(index: number): void {
         next: (data: any) => {
           if (data.data && data.status === 'success') {
             this.user.isIDVerified = true;
-            // Update local storage if needed
             let userDetailObject = { 
               ...this.loginData, 
               user: {
@@ -2386,11 +2387,9 @@ onDropdownClose(index: number): void {
     const expirationDate: any = new Date(idExpirationDate);
     const today: any = new Date();
 
-    // Calculate the difference in days
     const timeDifference = expirationDate - today;
     const daysUntilExpiration = Math.ceil(timeDifference / (1000 * 60 * 60 * 24));
 
-    // Check if it's expiring within a week
     const isExpiringSoon = daysUntilExpiration <= 7;
 
     return {
