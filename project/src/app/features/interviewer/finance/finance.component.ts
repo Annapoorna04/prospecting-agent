@@ -246,7 +246,7 @@ export class FinanceComponent {
         this.loadingService.showLoading();
         let payload = {
           email: this.loginData.user.email,
-          countryCode: 'US',
+          countryCode: this.loginData.countryShortCode,
           userID: this.loginData.user.userID,
           createdBy: this.loginData.user.email
         }
