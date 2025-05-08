@@ -9,14 +9,25 @@ export class NumbersOnlyDirective {
 
   @HostListener('keydown', ['$event']) onKeyDown(event: KeyboardEvent) {
     const allowedKeys = [
-      'Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete', 'Control', 'Meta'
+      'Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete'
     ];
 
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v') {
+      return;
+    }
+
     // Allow only numeric characters and the specified allowed keys
-    if (allowedKeys.includes(event.key) || /\d/.test(event.key)) {
-      return; // Allow the key to be pressed
+    if (allowedKeys.includes(event.key) || /^\d$/.test(event.key)) {
+      return;
     } else {
-      event.preventDefault(); // Prevent the key from being pressed
+      event.preventDefault();
+    }
+  }
+
+  @HostListener('paste', ['$event']) onPaste(event: ClipboardEvent) {
+    const pastedInput: string = event.clipboardData?.getData('text') || '';
+    if (!/^\d+$/.test(pastedInput)) {
+      event.preventDefault();
     }
   }
 }
