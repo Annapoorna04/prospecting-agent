@@ -407,6 +407,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   fetchAllInterviews() {
+    debugger
     this.loader.showLoading()
     if(this.isSpecial){
       this.filterForm.value.IsSpecialRound = true
