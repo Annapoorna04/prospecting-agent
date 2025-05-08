@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../services/payment.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -8,6 +8,8 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { CommonService } from '../../../shared/services/common.service';
 import { FormControl, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
+import { saveAs } from 'file-saver';
+import { Calendar } from 'primeng/calendar';
 
 @Component({
   selector: 'hb-credit-point',
@@ -47,6 +49,19 @@ export class CreditPointComponent {
   topUpDetails: any;
   providedServices: any;
   paymentDetails: any;
+  selectedDateRange: Date[] = [];
+
+  quickSelectOptions = [
+    { label: 'Last 7 Days', value: 'last7' },
+    { label: 'Last 15 Days', value: 'last15' },
+    { label: 'Last 30 Days', value: 'last30' },
+    { label: 'Custom Date', value: 'custom' }
+  ];
+
+  selectedQuickOption: string | null = null;
+  @ViewChild('calendarRef') calendarRef!: Calendar;
+  dateRange: [Date, Date] | null = null;
+  showDateError = false;
 
   images = {
     credit: `/assets/app-images/credit.png`,
@@ -137,6 +152,94 @@ export class CreditPointComponent {
     this.router.navigateByUrl('/company/change-subscription')
   }
 
+  excelExport() {
+    if (!this.selectedDateRange || !this.selectedDateRange[0] || !this.selectedDateRange[1]) {
+      this.showDateError = true;
+      return;
+    }
+    this.showDateError = false;
+    const [startDate, endDate] = this.selectedDateRange;
+    let dateToSend: string[];
+
+    if (startDate && endDate) {
+        const startString = this.convertToDateISOString(startDate);
+        const endString = this.convertToDateISOString(endDate);
+        dateToSend = [startString, endString];
+    } else {
+        const todayString = this.convertToDateISOString(new Date());
+        dateToSend = [todayString, todayString];
+    }
+
+    this.loadingService.showLoading();
+    this.companyService.exportBillingReportExcel(dateToSend).subscribe(
+        (data: any) => {
+            if (data) {
+                saveAs(data, 'Company_Billing_Report.xlsx');
+            }
+            this.loadingService.hideLoading();
+        },
+        (error) => {
+            console.error('Error exporting Company Billing Report:', error);
+            this.loadingService.hideLoading();
+            this.toastService.add({
+                severity: 'error',
+                detail: 'Error processing Company Billing Report export!',
+                summary: 'Export Excel',
+                life: 3000
+            });
+        }
+    );
+  }
+
+  onDateRangeChange() {
+    if (this.selectedDateRange && this.selectedDateRange[0] && this.selectedDateRange[1]) {
+      this.showDateError = false;
+    }
+  }
+
+  applyQuickSelect() {
+    const today = new Date();
+    let startDate: Date;
+    const endDate = today;
+  
+    switch (this.selectedQuickOption) {
+      case 'last7':
+        startDate = new Date();
+        startDate.setDate(today.getDate() - 6);
+        this.selectedDateRange = [startDate, endDate];
+        break;
+      case 'last15':
+        startDate = new Date();
+        startDate.setDate(today.getDate() - 14);
+        this.selectedDateRange = [startDate, endDate];
+        break;
+      case 'last30':
+        startDate = new Date();
+        startDate.setDate(today.getDate() - 29);
+        this.selectedDateRange = [startDate, endDate];
+        break;
+      case 'custom':
+        this.selectedDateRange = [];
+        break;
+    }
+  }
+  
+  setQuickRange(days: number) {
+    const today = new Date();
+    const startDate = new Date();
+    startDate.setDate(today.getDate() - (days - 1));
+    this.selectedDateRange = [startDate, today];
+    if (this.calendarRef) {
+      this.calendarRef.hideOverlay();
+    }
+    this.onDateRangeChange();
+  }
+
+  clearRange() {
+    this.selectedDateRange = [];
+    this.onDateRangeChange();
+  }
+  
   getPackageName(name: string): string {
     if (name?.toLowerCase() == 'payasyougo') {
       return 'Pay-as-you-go'
@@ -319,7 +422,7 @@ export class CreditPointComponent {
 
   }
 
-  convertToDateISOString(dateString: any): string {
+  public convertToDateISOString(dateString: any): string {
     if (typeof dateString == 'object') {
       let dateObj = new Date(dateString);
       dateObj.setDate(dateObj.getDate() + 1);

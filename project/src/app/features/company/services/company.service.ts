@@ -1162,6 +1162,11 @@ export class CompanyService {
     return this.http.get(url );
   }
 
+  exportBillingReportExcel(dateRange: string[]) {
+    const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
+    return this.http.post(url, dateRange, { responseType: 'blob' });
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
