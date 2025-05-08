@@ -225,6 +225,7 @@ export interface InterviewSchedule {
   localDate:any,
   resheduleCount: number;
   isSpecialRound: boolean;
+  joinLink?: string;
 }
 
 export interface CandidateDetails {
