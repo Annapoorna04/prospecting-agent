@@ -1139,35 +1139,49 @@
 
               <div class="row" style="padding: 10px 0px">
                 <div class="col-lg-4">
-                  <label for="start-date">Start Date<span class="mandatory">*</span></label>
-                  <p-calendar id="start-date" [appendTo]="'body'" formControlName="startDate" [maxDate]="todayDate"
-                    [showIcon]="true"></p-calendar>
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
-                      select start date.
-                    </small>
-                  </ng-container>
-                </div>
+                    <label for="start-date">Start Year<span class="mandatory">*</span></label>
+  <p-calendar 
+    id="start-date" 
+    [appendTo]="'body'" 
+    formControlName="startDate" 
+    view="year" 
+    dateFormat="yy"
+    yearNavigator="true" 
+    [showIcon]="true" 
+    [maxDate]="todayDate">
+  </p-calendar>
+  <ng-container errorMessages>
+    <small class="block text-danger"
+      *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
+      Please select start year.
+    </small>
+  </ng-container>
+</div>
+
 
                 <div class="col-lg-4">
-                  <label for="end-date">End Date<span class="mandatory">*</span></label>
-                  <p-calendar [appendTo]="'body'" formControlName="endDate" [minDate]="
-                      EducationalQualificationArray.controls[pointIndex].get(
-                        'startDate'
-                      )?.value
-                        ? EducationalQualificationArray.controls[
-                            pointIndex
-                          ].get('startDate')?.value
-                        : null
-                    " [showIcon]="true"></p-calendar>
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">Please
-                      select end date.
-                    </small>
-                  </ng-container>
-                </div>
+  <label for="end-date">End Year<span class="mandatory">*</span></label>
+  <p-calendar 
+    [appendTo]="'body'" 
+    formControlName="endDate" 
+    [minDate]="
+      EducationalQualificationArray.controls[pointIndex].get('startDate')?.value
+        ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value
+        : null
+    " 
+    view="year" 
+    dateFormat="yy" 
+    yearNavigator="true" 
+    [showIcon]="true">
+  </p-calendar>
+  <ng-container errorMessages>
+    <small class="block text-danger"
+      *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">
+      Please select end year.
+    </small>
+  </ng-container>
+</div>
+
 
                 <div class="col-lg-4" *ngIf="this.candidateFormGroup.value.isFresher">
                   <label for="grading-system">Grading System</label>
