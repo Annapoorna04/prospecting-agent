@@ -4403,7 +4403,7 @@ export class EditJobsComponent implements OnInit {
   }
     
   updateRate(particularFormGroup?: FormGroup) {
-    if (this.interviewerRateResp.data < 3) {
+    if (this.interviewerRateResp.data < 1) {
       this.resetRateData();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     }
@@ -4434,7 +4434,7 @@ export class EditJobsComponent implements OnInit {
     this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
-        if(this.interviewerRateResp?.data>=3)
+        if(this.interviewerRateResp?.data>=1)
         {
           this.isHourlyRateValid =true
         }else{
