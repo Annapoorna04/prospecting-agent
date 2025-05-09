@@ -231,6 +231,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
   pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
+  manuallyShortlistedUserIds: Set<string> = new Set();
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -1007,10 +1008,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.candidateList = []
         this.candidateList = data.data.appliedCandidates
         console.log('hello 1', data);
+        
         this.candidateList = this.candidateList.map((e: any) => {
-          const selectedInterviewType = this.masterData.interviewTypes.find(type => type.interviewTypeID === e.currentRound);
-          if (selectedInterviewType && selectedInterviewType.interviewTypeName === "Virtual") {
+          // const selectedInterviewType = this.masterData.interviewTypes.find(type => type.interviewTypeID === e.currentRound);
+          // if (selectedInterviewType && selectedInterviewType.interviewTypeName === "Virtual") {
+          //   e.interviewType = selectedInterviewType.interviewTypeID;
+          // }
+          const selectedInterviewType = this.masterData.interviewTypes.find(
+            type => type.interviewTypeID === e.currentRound
+          );
+  
+          if (selectedInterviewType && ["Virtual", "Coding Test"].includes(selectedInterviewType.interviewTypeName)) {
             e.interviewType = selectedInterviewType.interviewTypeID;
+            e.interviewTypeName = selectedInterviewType.interviewTypeName;
           }
           let formObject = { ...e }
           if (formObject?.profilePhoto) {
@@ -1720,17 +1730,19 @@ isSameDay(date1: Date, date2: Date): boolean {
       this.departmentFilterList = this.departmentFilterListMaster;
     }
   }
-
-  onManualShortlistForApplied(appliedData: any){
+  
+  onManualShortlistForApplied(appliedData: any) {
     let payload = {
       userID: appliedData.userID,
       round: 1,
       reason: '',
       jobPostID: this.jobId,
       shortlistedBy: this.loginData.email,
-    }
+    };
+    
     this.companyService.manualShortlist(payload).subscribe({
       next: (response) => {
+        this.manuallyShortlistedUserIds.add(appliedData.userID); // Track manual shortlist
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'success',
@@ -1740,7 +1752,7 @@ isSameDay(date1: Date, date2: Date): boolean {
         });
         this.interviewForm.reset();
         this.fetchAllCandidate();
-        this.visible = false
+        this.visible = false;
       },
       error: (error) => {
         let errorMessage = error?.error?.message?.trim();
@@ -1750,12 +1762,8 @@ isSameDay(date1: Date, date2: Date): boolean {
           detail: this.userService.getErrorMassage(),
           life: 3000
         });
-
       },
     });
-
-
-
   }
    onManualShortlist(input: any) {
     let request: any = { ...input }
