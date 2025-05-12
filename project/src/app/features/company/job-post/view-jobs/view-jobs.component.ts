@@ -237,6 +237,15 @@ export class ViewJobsComponent implements OnInit {
             map((resp) => {
               console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
+              this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
+                const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
+              
+                if (isCodingTestRound && !detail.difficultyLevels) {
+                  detail.difficultyLevels = 'Not Selected';
+                }
+              
+                return detail;
+              });
               this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;

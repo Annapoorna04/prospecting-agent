@@ -97,9 +97,17 @@
                 </hb-dropdown>
               </div>
 
-              
               <div class="col-lg-4 col-md-6 mt-2">
-                <hb-dropdown [label]="'Point of Contact'" [required]="true"
+                <hb-multi-select [options]="companyUsers" [control]="jobPostFormGroup.controls.POCIDs" [required]="true"
+                  optionLabel="poc" optionValue="userID" placeholder="Select Point Of Contact"
+                  [label]="'Point of Contact'" appendTo="body" requiredErrorMessage="This field cannot be left blank.">
+                  <ng-container errorMessages>
+                    <small class="block text-danger"
+                      *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
+                      blank.</small>
+                  </ng-container>
+                </hb-multi-select>
+                <!-- <hb-dropdown [label]="'Point of Contact'" [required]="true"
                   [control]="jobPostFormGroup.controls.pointOfContact" optionValue="userID" optionLabel="poc"
                   [options]="companyUsers" placeholder="Select Point Of Contact" [filter]="filter"
                   requiredErrorMessage="This field cannot be left blank.">
@@ -108,18 +116,8 @@
                       *ngIf="jobPostFormGroup.controls.pointOfContact?.errors?.['required']">This field cannot be left
                       blank.</small>
                   </ng-container>
-                </hb-dropdown>
-                <!-- <hb-multi-select [options]="companyUsers" [control]="jobPostFormGroup.controls.POCIDs"
-                [required]="true" optionLabel="poc" optionValue="userID" placeholder="Select Point Of Contact"
-                [label]="'Point of Contact'" appendTo="body"  requiredErrorMessage="This field cannot be left blank.">
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="jobPostFormGroup.controls.jobBenefits?.errors?.['required']">This field cannot be left
-                      blank.</small>
-                  </ng-container>
-                </hb-multi-select> -->
+                </hb-dropdown> -->
               </div>
-
 
               <div class="col-lg-4 col-md-6 mt-2">
                 <hb-dropdown [label]="'Department'" [required]="true" [control]="jobPostFormGroup.controls.departmentID"
@@ -568,6 +566,7 @@
                     <th scope="col">Round</th>
                     <th scope="col">Interview&nbsp;Type</th>
                     <th scope="col">Interview&nbsp;Round&nbsp;Type</th>
+                    <th scope="col">Difficulty Levels</th>
                     <th scope="col">Interviewer&nbsp;Overall&nbsp;Experience</th>
                     <th scope="col">Mandatory&nbsp;(Interviewer&nbsp;Relevant&nbsp;Experience)</th>
                     <th scope="col">External&nbsp;Interviewer</th>
@@ -579,8 +578,16 @@
                   <tr>
                     <td>{{ jobInterviewRounds.round }}</td>
                     <td>{{ jobInterviewRounds.interviewType | idToNamePipe: 'interviewTypeID' | async }}</td>
-                    <td>{{jobInterviewRounds.interviewType == 1 ? '' :
+                    <td>{{jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :
                       jobInterviewRounds.interviewingType }} </td>
+                      <td>
+                        <ng-container *ngIf="jobInterviewRounds.interviewType === 4">
+                          {{ jobInterviewRounds.difficultyLevels }}
+                        </ng-container>
+                        <ng-container *ngIf="jobInterviewRounds.interviewType === 2 && jobInterviewRounds.isCodeTest">
+                          {{ jobInterviewRounds.difficultyLevels }}
+                        </ng-container>
+                      </td>
                     <td>{{ jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
                     <td>
                       {{ getMandatorySkills(jobInterviewRounds.skills, jobInterviewRounds.Mandatory,
@@ -624,9 +631,8 @@
                   (onChange)="interviewTypeChange()" requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
-
-              @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
-              <div class="col-lg-4 col-md-6">
+              
+              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewType')?.value != 4" >
                 <hb-dropdown [label]="'Interview Round Type'" [filter]="true"
                   [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
                   optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true"
@@ -634,21 +640,19 @@
                   requiredErrorMessage="This field cannot be left blank.">
                 </hb-dropdown>
               </div>
-              @if(jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'){
-              <div class="col-lg-4 col-md-6">
+                           
+              <div class="col-lg-4 col-md-6"*ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'">
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                           jobPostInterviewFormGroup.controls.interviewerExperence
                         " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
                 </hb-numeric>
-              </div>
-              }
-              }
+              </div>             
               <div class="col-lg-4 col-md-6">
                 <hb-numeric [label]="'Max Candidates To Interview'" [control]="
                         jobPostInterviewFormGroup.controls.maxCandidatesAccept
                       " placeholder="Select Max Candidates To Interview" [minValue]="1" [required]="true">
                 </hb-numeric>
-              </div>
+              </div>           
               <div class="col-lg-4 col-md-6">
                 <div>
                   <label for="automatic-schedule">Automatic Schedule</label>
@@ -692,7 +696,7 @@
               }
               }
 
-              <div class="col-lg-4 col-md-6" style="display: flex; align-items: center;"
+              <div class="col-lg-4 col-md-6" style="display: flex; align-items: center;margin-top: 18px;"
                 *ngIf="(jobPostInterviewFormGroup.get('interviewType')?.value == 1 || jobPostInterviewFormGroup.get('interviewType')?.value == 2) && showByPass(jobPostInterviewFormGroup)">
                 <div>
                   <label for="bypass-skill" class="me-3">Bypass Skill Set Match</label>
@@ -706,9 +710,45 @@
                   </div>
                 </label>
               </div>
-              @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
+              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2">
+                <div>
+                  <label for="coding-test-toggle">Coding Test</label>
+                </div>
+                <label class="switch">
+                  <input
+                    type="checkbox"
+                    id="coding-test-toggle"
+                    [(ngModel)]="isCodingTestEnabled"
+                    (ngModelChange)="onCodingTestToggleChange()"
+                    [ngModelOptions]="{ standalone: true }"
+                  />
+                  <div class="slider round">
+                    <span class="on">YES</span>
+                    <span class="off">NO</span>
+                  </div>
+                </label>
+              </div>
+              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('isCodeTest')?.value === true">
+                <label>Difficulty Level <span class="mandatory">*</span></label>
+                <p-dropdown
+                  formControlName="difficultyLevels"
+                  [options]="DifficultyLevels"
+                  placeholder="Select Difficulty Level"
+                  optionLabel="label"
+                  optionValue="value"
+                  [showClear]="true"
+                  [filter]="true"
+                  appendTo="body"
+                ></p-dropdown>
+                <small class="block text-danger"
+                       *ngIf="jobPostInterviewFormGroup.controls.difficultyLevels?.invalid &&
+                              jobPostInterviewFormGroup.controls.difficultyLevels?.touched">
+                  Please select a difficulty level.
+                </small>
+              </div>      
+              @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1 || jobPostInterviewFormGroup.get('interviewType')?.value != 4){
               <div class="row py-3 mb-3" style="margin-top:10px"
-                *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical'">
+                *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
                 <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
                 <div class="mt-3">
                   <div [formGroup]="jobPostInterviewFormGroup">
@@ -818,6 +858,8 @@
                 </div>
 
               </div>
+
+          <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value !== 1 && jobPostInterviewFormGroup.get('interviewType')?.value !== 4">
               <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
 
               <div class="radio-row">
@@ -874,6 +916,7 @@
                   </div>
                 </div>
               </div>
+            </div>
               }
 
               @if(jobPostInterviewFormGroup.get('interviewType')?.value == 1){

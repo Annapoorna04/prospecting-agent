@@ -129,7 +129,9 @@ export interface IJobPostInterviewDetails {
   jobPostBotInterviewRoundSkillDetails?: any[];
   IsVerifiedExternalInterviewer: boolean;
   internalInterviewerIds?: number[] | [];
-  hourlyRate:number
+  hourlyRate:number;
+  difficultyLevel?: string | null;
+  isCodeTest?:boolean;
 }
 
 export interface IJobPostDetailView {
