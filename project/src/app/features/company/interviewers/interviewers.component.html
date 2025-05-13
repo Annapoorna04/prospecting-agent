@@ -95,7 +95,7 @@
 
                                                     </div>
                                                     <span class="count-val">{{data?.count}}</span>
-                                                
+
                                                 </li>
                                             </ng-container>
                                         </ng-container>
@@ -178,10 +178,17 @@
                                 <div class="flex flex-col gap-2" style="width: 80%;">
 
                                     <div class="text-lg"
-                                        style="font-weight: 600;font-size: 24px;cursor: pointer; overflow-wrap: anywhere;"
+                                        style="font-weight: 600; font-size: 24px; cursor: pointer; overflow-wrap: anywhere;"
                                         (click)="redirectTo(appliedListData)">
-                                        {{appliedListData?.name | customtitlecase}}
+                                        {{ appliedListData?.name | customtitlecase }}
+
+                                        <span
+                                            *ngIf="appliedListData?.type === 'external' && appliedListData?.hourlyRate !== null && appliedListData?.hourlyRate !== undefined"
+                                            style="font-size: 20px; font-weight: 500; color: #4b5563; margin-left: 12px;">
+                                            ${{ appliedListData.hourlyRate }}/hr
+                                        </span>
                                     </div>
+
 
                                     <div class="grid gap-2"
                                         style=" grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-left: unset;">
