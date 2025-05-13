@@ -296,6 +296,8 @@ export interface IJobPostInterviewDetails {
     IsVerifiedExternalInterviewer: boolean | null,
     internalInterviewerIds: number[] | null
     hourlyRate: number | null,
+    difficultyLevels?: string | null,
+    isCodeTest?: boolean | null;
 }
 
 export interface IJobPostInterviewDetailsControls {
@@ -327,6 +329,8 @@ export interface IJobPostInterviewDetailsControls {
     jobPostInterviewDetailID: any,
     IsVerifiedExternalInterviewer: FormControl<boolean | null>,
     hourlyRate: FormControl<number | null>,
+    difficultyLevels: FormControl<string | null>;
+    isCodeTest?:FormControl<boolean | null>;
 }
 
 export interface IInterviewType {

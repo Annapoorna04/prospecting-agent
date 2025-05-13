@@ -87,6 +87,14 @@ export class PostJobService {
       IsVerifiedExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.IsVerifiedExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       internalInterviewerIds: new FormControl({ value: jobPostIntData ? jobPostIntData?.internalInterviewerIds : [], disabled: false }, { nonNullable: true, validators: [] }),
       hourlyRate: new FormControl({ value: jobPostIntData ? jobPostIntData.hourlyRate : null, disabled: false }, { nonNullable: false }),
+      difficultyLevels: new FormControl(
+        {
+          value: jobPostIntData?.difficultyLevels ?? null,
+          disabled: false
+        },
+        { nonNullable: false }
+      ),
+      isCodeTest: new FormControl({ value: jobPostIntData?.isCodeTest ?? false, disabled: false }, { nonNullable: false })
     });
   }
 
@@ -448,6 +456,8 @@ export class PostJobService {
         presentation: Number(j.presentation) ?? 0,
         internalInterviewerIds: j.internalInterviewerIds || [],
         hourlyRate:j.hourlyRate ?? 0 ,
+        isCodeTest: Boolean(j.isCodeTest) || false,
+        difficultyLevels: j.difficultyLevels ?? null,
         interviewRoundSkills: j.interviewRoundSkills.map(x => {
           return {
             jobPostInterviewerSkillID: 0,

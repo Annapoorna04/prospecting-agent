@@ -37,7 +37,7 @@
                         <div>{{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewType |
                             idToNamePipe : 'interviewTypeID' | async }}</div>
                     </div>
-                    <div class="flex flex-row gap-4">
+                    <div *ngIf="selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.interviewType !== 4" class="flex flex-row gap-4">
                         <div>Interview Round Type:</div>
                         <div>
                             {{selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.interviewingType}}
@@ -55,6 +55,7 @@
                     <div style="color: #1BA80F;font-weight: 600;">Required Skills</div>
 
                     <div class="grid grid-cols-3 gap-4">
+                        <ng-template #otherInterviewSkills>
                         <div
                             *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.jobPostInterviewRoundSkillDetails">
                             <div class="flex flex-row gap-2">
@@ -70,7 +71,31 @@
                                 </div>
                             </div>
                         </div>
+                      </ng-template>
+                        <ng-container *ngIf="selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.interviewType === 4; else otherInterviewSkills">
+                            <div *ngFor="let skillData of selectedJobDetails?.jobPostSkills">
+                              <div class="flex flex-row gap-2">
+                                <span class="material-symbols-outlined" style="color: #1BA80F;">
+                                  check_circle
+                                </span>
+                                <div>
+                                  {{ skillData.skillID | idToNamePipe : 'skillID' | async }}
+                                  <span style="font-size: small; color: #787b7d;">
+                                    ({{ applyMonthsToYearAndMonths(skillData?.yearsOfExperience) }} of experience)
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </ng-container>
                     </div>
+                    <ng-container *ngIf="selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.isCodeTest">
+                        <div style="color: #1BA80F;font-weight: 600;margin-top: 15px;">Difficulty Level</div>
+                        <div>
+                          {{
+                            selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.difficultyLevels || 'N/A'
+                          }}
+                        </div>
+                      </ng-container>
 
                 </div>
 
@@ -93,6 +118,7 @@
                                         customtitlecase}}&nbsp;{{selectedCandidateDetails?.user?.lastname |
                                         customtitlecase}}
                                     </div>
+
                                 </div>
                                 <div class="flex flex-col gap-2" style="flex: 1;padding-left: 20px;">
                                     <ng-container *ngIf="filteredCanddiateAvailibility?.length == 0">
