@@ -105,7 +105,7 @@ export class CandidateProfileComponent implements OnInit {
   currentCompany: ICompany | null = getDefaultCompany();
   imageData: any;
   searchTerm: string = '';
- @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   userProfile = {
     userProfile: 'dGVzdA==',
     userProfileFileType: 'png',
@@ -122,9 +122,9 @@ export class CandidateProfileComponent implements OnInit {
     isExpiringSoon: boolean,
     daysUntilExpiration: string
   } = {
-    isExpiringSoon: false,
-    daysUntilExpiration: ''
-  };
+      isExpiringSoon: false,
+      daysUntilExpiration: ''
+    };
 
   keySkillsFormGroup: any;
   experienceFormGroup: any;
@@ -276,8 +276,8 @@ export class CandidateProfileComponent implements OnInit {
     private paymentService: PaymentService,
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
-    private router: Router ,
-  private jobPostService: PostJobService                                                                                                                                     
+    private router: Router,
+    private jobPostService: PostJobService
   ) { }
 
   openBasicUpdateModal() {
@@ -302,7 +302,7 @@ export class CandidateProfileComponent implements OnInit {
       else {
         this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
       }
-      
+
     }
   }
 
@@ -441,7 +441,7 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   updateValue(e: any) {
-    if(!e.validNumber){
+    if (!e.validNumber) {
       this.isVerified = '';
     }
     this.selectedCountryName = e?.countryName;
@@ -454,12 +454,12 @@ export class CandidateProfileComponent implements OnInit {
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
@@ -510,7 +510,7 @@ export class CandidateProfileComponent implements OnInit {
     this.showBasicDetailsModal = false;
     this.basicDetailsForm.reset();
   }
- 
+
   onDropdownOpen(index: number): void {
     this.dropdownOpen = true;
     this.currentIndex = index;
@@ -519,43 +519,43 @@ export class CandidateProfileComponent implements OnInit {
   onFilter(event: any) {
     this.searchTerm = event.filter.trim();
   }
-  
 
-@HostListener('document:click', ['$event'])
-async onOutsideClick(event: Event) {
-  const targetElement = event.target as HTMLElement;
 
-  const isInsideDropdown =
-    this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-    !!targetElement.closest('.p-dropdown-panel');
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('.p-dropdown-panel');
 
     if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
       this.dropdownOpen = false;
       await this.onDropdownClose(this.currentIndex);
       this.currentIndex = null;
     }
-}
-
-onDropdownClose(index: number): void {
-  const search = (this.searchTerm || '').trim();
-
-  if (!search) return;
-
-  const alreadyExists = this.masterData.skills?.some(
-    (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
-  );
-
-  if (!alreadyExists) {
-    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-
-    this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
-      .then(() => {
-        this.searchTerm = '';
-      })
-      .catch(() => {
-      });
   }
-}
+
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+
+    if (!search) return;
+
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
+
+    if (!alreadyExists) {
+      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+
+      this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+        .then(() => {
+          this.searchTerm = '';
+        })
+        .catch(() => {
+        });
+    }
+  }
 
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
 
@@ -749,7 +749,7 @@ onDropdownClose(index: number): void {
     }
   }
 
-  onCountryChange(){
+  onCountryChange() {
     this.candidateFormGroup.controls.postalCode.setValue('')
   }
 
@@ -1174,7 +1174,7 @@ onDropdownClose(index: number): void {
 
     if (type === 'skills') {
       let payload: any[] = [];
-    
+
       this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
         const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
 
@@ -1187,7 +1187,7 @@ onDropdownClose(index: number): void {
           isActive: true
         });
       });
-    
+
       if (this.modalFunctionality === 'add') {
         this.candidateService.postCandidateSkills(payload).subscribe({
           next: (data: any) => {
@@ -1211,8 +1211,8 @@ onDropdownClose(index: number): void {
             });
           },
         });
-        
-      }  else {
+
+      } else {
         this.candidateService
           .putCandidateSkills(payload)
           .subscribe({
@@ -1226,7 +1226,7 @@ onDropdownClose(index: number): void {
               });
               this.showModal = false;
               this.ngOnInit();
-              
+
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1354,8 +1354,10 @@ onDropdownClose(index: number): void {
         ...this.educationalQualificationFormGroup.value.educationalArrayData,
       ];
 
-      formObject.forEach((e: any, index: any) => {
-        formObject[index].activities = formObject[index].activities.toString();
+      formObject.forEach((entry: any, index: number) => {
+        if (entry) {
+          formObject[index].activities = entry.activities?.toString() ?? '';
+        }
       });
 
       let updateObject: any = [];
@@ -1429,6 +1431,8 @@ onDropdownClose(index: number): void {
                 detail: 'Education updated successfully.',
                 life: 2500,
               });
+              this.showModal = false;
+              this.ngOnInit();
             }
           },
           error: (error: any) => {
@@ -1918,27 +1922,27 @@ onDropdownClose(index: number): void {
       });
       return;
     }
-  
+
     this.spinnerService.showLoading();
-  
+
     const formObject = {
       ...this.candidateFormGroup.value,
       ...this.professionalDetailsFormGroup.value,
       mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
       language: this.professionalDetailsFormGroup.value.language?.toString(),
     };
-  
+
     if (this.imageData) {
       this.candidateService
         .updateCompanyUserProfile(this.imageData, formObject.userID)
         .subscribe({
           next: (data: any) => {
             formObject.profilePhoto = data.data;
-  
+
             const userData = JSON.parse(localStorage.getItem('loginData') || '{}');
             userData.user.profilePhoto = data.data;
             localStorage.setItem('loginData', JSON.stringify(userData));
-  
+
             this.submitBasicDetails(formObject);
           },
           error: () => {
@@ -1949,7 +1953,7 @@ onDropdownClose(index: number): void {
       this.submitBasicDetails(formObject);
     }
   }
-  
+
 
   submitBasicDetails(formObject: any) {
     this.candidateService.putCandidatebasicDetails(formObject).subscribe({
@@ -1975,8 +1979,8 @@ onDropdownClose(index: number): void {
       },
     });
   }
-  
-  
+
+
 
   pdfUrl!: any;
 
@@ -2171,20 +2175,20 @@ onDropdownClose(index: number): void {
 
   updateExperience() {
     this.userSkills.forEach(skill => {
-        const months = skill.yearsOfExperience;
-        const years = Math.floor(months/12);
-        const remainingMonths = months % 12;
-        
-        let result = '';
-        if (years > 0) {
-          result += `${years} yr${years !== 1 ? 's' : ''}`;
-        }
-        if (remainingMonths > 0) {
-          result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
-        }
-        skill.yearsOfExperience = years;
-        skill.monthsOfExperience = remainingMonths;
-        skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
+      const months = skill.yearsOfExperience;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      skill.yearsOfExperience = years;
+      skill.monthsOfExperience = remainingMonths;
+      skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
     });
   }
 
@@ -2198,11 +2202,11 @@ onDropdownClose(index: number): void {
     return remainingMonths;
   }
 
-  verifyProfile(){
+  verifyProfile() {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if(data.data){
+        if (data.data) {
           this.router.navigate(['/id-verification']);
           // this.checkPayment();
         } else {
@@ -2215,16 +2219,16 @@ onDropdownClose(index: number): void {
       }, error: (err: Error) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
         });
       }
     })
-    
+
   }
 
-  goToPayment(){
+  goToPayment() {
     this.spinnerService.showLoading();
     let payload = {
       paymentID: 0,
@@ -2233,37 +2237,37 @@ onDropdownClose(index: number): void {
       createdBy: this.loginData?.user.email,
       domain: window.location.origin,
       returnURL: window.location.origin + '/jobseeker/view-profile'
-  }
+    }
     this.paymentService.idVerificationPayment(payload).subscribe({
-        next: (res: any) => {
-          this.spinnerService.hideLoading();
-            window.location.href = res.data;
-        }, error: (err: Error) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: this.userService.getErrorMassage()
-            });
-        }
+      next: (res: any) => {
+        this.spinnerService.hideLoading();
+        window.location.href = res.data;
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
     })
   }
 
-  checkPayment(){
+  checkPayment() {
     this.commonService.getPaymentStatus(this.loginData.user.userID).subscribe({
       next: (data: any) => {
         this.spinnerService.hideLoading();
-        if(!data.data.allowForIDVerification){
+        if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
             message: 'If your ID is verified, you will be added to the preferred list of all companies and receive priority consideration. To proceed with ID Verification, a fee of $5 will be charged. Do you want to proceed?',
             header: 'ID Verification',
             icon: 'pi pi-info-circle',
             accept: () => {
               this.goToPayment()
-             
+
             },
-            reject: () => {}
-            })
+            reject: () => { }
+          })
         } else {
           this.getPlaidURL();
         }
@@ -2294,15 +2298,15 @@ onDropdownClose(index: number): void {
       next: (res: any) => {
         if (res.success) {
           this.verificationStatus = 'success';
-        this.user.isIDVerified = true;
-            setTimeout(() => {
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'Success',
-                  detail: res.message
-              });
-            })
-       this.getPlaidURL();
+          this.user.isIDVerified = true;
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: res.message
+            });
+          })
+          this.getPlaidURL();
         }
       }, error: (err: Error) => {
         this.toastService.add({
@@ -2324,7 +2328,7 @@ onDropdownClose(index: number): void {
     });
   }
 
-  getPlaidURL(){
+  getPlaidURL() {
     let payload = {
       userID: this.loginData?.user?.userID,
       selfieImage: '',
@@ -2334,7 +2338,7 @@ onDropdownClose(index: number): void {
     };
     this.commonService.getPlaidVerificationLink(payload).subscribe({
       next: (response: any) => {
-          this.spinnerService.hideLoading();
+        this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'success',
           summary: 'KYC verification',
@@ -2366,8 +2370,8 @@ onDropdownClose(index: number): void {
         next: (data: any) => {
           if (data.data && data.status === 'success') {
             this.user.isIDVerified = true;
-            let userDetailObject = { 
-              ...this.loginData, 
+            let userDetailObject = {
+              ...this.loginData,
               user: {
                 ...this.loginData.user,
                 isIDVerified: true
@@ -2393,8 +2397,8 @@ onDropdownClose(index: number): void {
     const isExpiringSoon = daysUntilExpiration <= 7;
 
     return {
-        isExpiringSoon,
-        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+      isExpiringSoon,
+      daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
     };
   }
 
