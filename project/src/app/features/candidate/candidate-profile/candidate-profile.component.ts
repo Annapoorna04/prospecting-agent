@@ -1171,13 +1171,13 @@ onDropdownClose(index: number): void {
 
   saveData(type: any) {
     this.spinnerService.showLoading();
-
+ 
     if (type === 'skills') {
       let payload: any[] = [];
-    
+   
       this.keySkillsFormGroup.value.keySkillData.forEach((skill: any) => {
         const totalExperienceInMonths = (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0);
-
+ 
         payload.push({
           skillId: skill.skillID,
           userProfileId: this.loginData?.userDetail?.userProfileID || 0,
@@ -1187,7 +1187,7 @@ onDropdownClose(index: number): void {
           isActive: true
         });
       });
-    
+   
       if (this.modalFunctionality === 'add') {
         this.candidateService.postCandidateSkills(payload).subscribe({
           next: (data: any) => {
@@ -1211,7 +1211,7 @@ onDropdownClose(index: number): void {
             });
           },
         });
-        
+       
       }  else {
         this.candidateService
           .putCandidateSkills(payload)
@@ -1226,7 +1226,7 @@ onDropdownClose(index: number): void {
               });
               this.showModal = false;
               this.ngOnInit();
-              
+             
             },
             error: (error: any) => {
               this.spinnerService.hideLoading();
@@ -1240,7 +1240,7 @@ onDropdownClose(index: number): void {
           });
       }
     }
-
+ 
     if (type == 'Employment') {
       this.experienceFormGroup.value.experienceData = this.experienceFormGroup.value.experienceData.map((item: any) => ({
         ...item,
@@ -1251,10 +1251,10 @@ onDropdownClose(index: number): void {
         })),
       }));
       let formObject: any = [...this.experienceFormGroup.value.experienceData];
-
+ 
       let updateObject: any = [];
       let createObject: any = [];
-
+ 
       formObject.forEach((data: any) => {
         if (data.userEmploymentID == 0) {
           createObject.push(data);
@@ -1262,7 +1262,7 @@ onDropdownClose(index: number): void {
           updateObject.push(data);
         }
       });
-
+ 
       formObject.forEach((e: any, ind: any) => {
         if (e.userProjects.length > 0) {
           e.userProjects.forEach((proj: any, index: any) => {
@@ -1272,7 +1272,7 @@ onDropdownClose(index: number): void {
         }
         return e;
       });
-
+ 
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateEmployment(formObject).subscribe({
           next: (data: any) => {
@@ -1348,19 +1348,23 @@ onDropdownClose(index: number): void {
         });
       }
     }
-
+ 
     if (type == 'Education Qualification') {
       let formObject: any = [
         ...this.educationalQualificationFormGroup.value.educationalArrayData,
       ];
-
-      formObject.forEach((e: any, index: any) => {
-        formObject[index].activities = formObject[index].activities.toString();
-      });
-
+ 
+      formObject.forEach((entry: any, index: number) => {
+        console.log('Raw education formObject:', formObject);
+  if (entry) {
+    formObject[index].activities = entry.activities?.toString() ?? '';
+  }
+});
+ 
+ 
       let updateObject: any = [];
       let createObject: any = [];
-
+ 
       formObject.forEach((data: any) => {
         if (data.userEducationID == 0) {
           createObject.push(data);
@@ -1368,7 +1372,7 @@ onDropdownClose(index: number): void {
           updateObject.push(data);
         }
       });
-
+ 
       if (this.modalFunctionality == 'add') {
         this.candidateService.postCandidateEducations(formObject).subscribe({
           next: (data: any) => {
@@ -1429,6 +1433,8 @@ onDropdownClose(index: number): void {
                 detail: 'Education updated successfully.',
                 life: 2500,
               });
+              this.showModal = false;
+              this.ngOnInit();
             }
           },
           error: (error: any) => {
@@ -1443,11 +1449,11 @@ onDropdownClose(index: number): void {
         });
       }
     }
-
+ 
     if (type == 'Work Permit') {
       let updateObject: any = [];
       let createObject: any = [];
-
+ 
       this.workPermitFromGroup.value.workPermitData.forEach((data: any) => {
         if (data.userWorkPermitID == 0) {
           createObject.push(data);
@@ -1455,7 +1461,7 @@ onDropdownClose(index: number): void {
           updateObject.push(data);
         }
       });
-
+ 
       if (this.modalFunctionality == 'add') {
         this.candidateService
           .postCandidateWorkpermits(
@@ -1535,11 +1541,11 @@ onDropdownClose(index: number): void {
         });
       }
     }
-
+ 
     if (type == 'Job Preferance') {
       let updateObject: any = [];
       let createObject: any = [];
-
+ 
       this.jobPreferanceFormGroup.value.jobPreferanceData.forEach(
         (data: any) => {
           if (data.userJobPreferenceID == 0) {
@@ -1549,7 +1555,7 @@ onDropdownClose(index: number): void {
           }
         }
       );
-
+ 
       if (this.modalFunctionality == 'add') {
         this.candidateService
           .postCandidatejobpreference(
