@@ -293,8 +293,14 @@ export class EditJobsComponent implements OnInit {
         ['link'],
         ['image'],
       ],
+      
     },
   };
+  DifficultyLevels = [
+    { label: 'Easy', value: 'Easy' },
+    { label: 'Medium', value: 'Medium' },
+    { label: 'Hard', value: 'Hard' }
+  ];
   images = {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
@@ -315,6 +321,8 @@ export class EditJobsComponent implements OnInit {
   IsVerifiedCandidate: boolean = false;
   IsVerifiedExternalInterviewer: boolean = false;
   skillName: any;
+  showDifficultyLevel: boolean = false;
+  showEvaluationCriteria = true;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -968,7 +976,40 @@ export class EditJobsComponent implements OnInit {
     });
     this.countRound = temp.length;
     this.resetRadio();
+    if (
+      this.jobPostInterviewFormGroup.get('interviewType')?.value == 4 &&
+      !this.jobPostInterviewFormGroup.get('difficultyLevels')?.value
+    ) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation',
+        detail: 'Please select a difficulty level for the Coding Test round.'
+      });
+      return;
+    }
   }
+
+  isCodingTestEnabled: boolean = false;
+
+onCodingTestToggleChange(): void {
+  const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
+
+  this.showDifficultyLevel = this.isCodingTestEnabled;
+  this.jobPostInterviewFormGroup.patchValue({
+    isCodeTest: this.isCodingTestEnabled
+  });
+
+  if (this.isCodingTestEnabled) {
+    
+    difficultyControl?.setValidators([Validators.required]);
+  } else {
+    
+    difficultyControl?.setValue(null);
+    difficultyControl?.clearValidators();
+  }
+
+  difficultyControl?.updateValueAndValidity();
+}
 
   resetRadio() {
     this.jobPostInterviewFormGroup.get('communication')?.setValue(4);
@@ -1479,6 +1520,20 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false }
       ),
+      difficultyLevels: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData['difficultyLevel'] ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      isCodeTest: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.isCodeTest ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      )
 
     });
   }
@@ -2493,6 +2548,24 @@ export class EditJobsComponent implements OnInit {
         })
       }
     })
+    if (finalPayload?.jobPostInterviewDetails?.length > 0) {
+      finalPayload.jobPostInterviewDetails.forEach((round: any) => {
+        if (round.interviewType === 4 && round.difficultyLevels) {
+          round.isCodeTest = true;
+        } else if (round.interviewType === 2 && round.difficultyLevels) {
+          round.isCodeTest = true;
+        } else {
+          round.isCodeTest = false;
+          round.difficultyLevels = null;
+        }
+    
+       
+        if (round.isCodeTest && !round.difficultyLevels) {
+          round.difficultyLevels = 'Not Selected';
+        }
+      });
+    }
+    this.interviewTypeChange();
     console.log(finalPayload);
     if(finalPayload?.jobPostInterviewDetails.length){
       finalPayload.jobPostInterviewDetails.forEach((x: any) => {
@@ -3739,6 +3812,15 @@ export class EditJobsComponent implements OnInit {
 
     finalPayload.jobPostInterviewDetails.forEach((val: any) => {
       // Initialize jobPostInterviewRoundSkillDetails to an empty array if it's null or undefined
+      if (val.interviewType === 4) {
+        val.interviewingType = 'Technical';
+      }    
+      const matchingRound = this.jobInterviewRounds.find(
+        (round: any) => round.jobPostInterviewDetailID === val.jobPostInterviewDetailID
+      );
+      
+      val.isCodeTest = matchingRound?.isCodeTest ?? false;
+      val.difficultyLevels = matchingRound?.difficultyLevels ?? null;
       val.jobPostInterviewRoundSkillDetails =
         val.jobPostInterviewRoundSkillDetails || [];
 
@@ -4286,8 +4368,49 @@ export class EditJobsComponent implements OnInit {
     }
   }
 
-  interviewTypeChange() {
-    this.sortBotInterviewRoundArray()
+  // interviewTypeChange() {
+  //   this.sortBotInterviewRoundArray()
+  // }
+
+  interviewTypeChange(): void {
+    const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
+    const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
+    this.showDifficultyLevel = false;
+    this.showEvaluationCriteria = true;
+  
+    if (selectedTypeID === 4) {
+      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: true });
+      this.showDifficultyLevel = true;
+      this.showEvaluationCriteria = false;
+      difficultyControl?.setValidators([Validators.required]);
+    } else if (selectedTypeID === 2 && this.isCodingTestEnabled) {
+      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: true });
+      this.showDifficultyLevel = true;
+      this.showEvaluationCriteria = false;
+      difficultyControl?.setValidators([Validators.required]);
+    } else {
+      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: false });
+      this.showDifficultyLevel = false;
+      this.showEvaluationCriteria = selectedTypeID !== 1;
+      difficultyControl?.clearValidators();
+      difficultyControl?.setValue(null);
+    }
+  
+    difficultyControl?.updateValueAndValidity();
+  
+    if (selectedTypeID === 1) {
+      this.sortBotInterviewRoundArray();
+    }
+  }
+  
+  
+  get isCodingTest(): boolean {
+    const interviewType = this.jobPostInterviewFormGroup?.get('interviewType')?.value;
+    return interviewType === 4 || (interviewType === 2 && this.isCodingTestEnabled);
+  }
+  
+  get isVirtualWithCodingTest(): boolean {
+    return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 2 && this.isCodingTestEnabled;
   }
 
   resetFieldsInAllRounds() {
@@ -4403,7 +4526,7 @@ export class EditJobsComponent implements OnInit {
   }
     
   updateRate(particularFormGroup?: FormGroup) {
-    if (this.interviewerRateResp.data < 1) {
+    if (this.interviewerRateResp.data < 3) {
       this.resetRateData();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     }
@@ -4434,7 +4557,7 @@ export class EditJobsComponent implements OnInit {
     this.companyService.getExtIntRateAndCountBySkillIdAndExp(payload).subscribe({
       next: (res) => {
         this.interviewerRateResp = res
-        if(this.interviewerRateResp?.data>=1)
+        if(this.interviewerRateResp?.data>=3)
         {
           this.isHourlyRateValid =true
         }else{

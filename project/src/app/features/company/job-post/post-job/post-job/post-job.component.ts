@@ -124,6 +124,11 @@ export class PostJobComponent implements OnInit {
       pointOfContactCode: 3,
     },
   ];
+  DifficultyLevels = [
+    { label: 'Easy', value: 'Easy' },
+    { label: 'Medium', value: 'Medium' },
+    { label: 'Hard', value: 'Hard' }
+  ];
   interviewTypes: IInterviewTypes[] = [];
   interviewingTypes: IInterviewingType[] = [];
   interviewingRoles: IInterviewingRole[] = [];
@@ -232,6 +237,9 @@ export class PostJobComponent implements OnInit {
   IsVerifiedExternalInterviewer: boolean = false;
   placeholderRequired: string = 'Select Skill';
   placeholderDesired: string = 'Select Skill';
+  showDifficultyLevel: boolean = false;
+  selectedDifficulty: string | null = null;
+  showEvaluationCriteria = true;
   constructor(
     private jobPostService: PostJobService,
     private store: Store<IAppState>,
@@ -438,6 +446,9 @@ export class PostJobComponent implements OnInit {
           });
 
           this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
+            this.jobPostInterviewFormGroup.patchValue({
+              difficultyLevels: jobInterviewRounds?.DifficultyLevels || null
+            });
             jobInterviewRounds.jobPostInterviewDetailID = 0;
             jobInterviewRounds.jobPostID = 0;
             jobInterviewRounds['interviewRoundSkills'] =
@@ -992,6 +1003,18 @@ export class PostJobComponent implements OnInit {
       byPassSkillSet: this.byPassSkillSet,
     });
   }
+  isCodingTestEnabled: boolean = false;
+  onCodingTestToggleChange(): void {
+    this.interviewTypeChange();
+  }
+
+  get isCodingTest(): boolean {
+    return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 4;
+  }
+  
+  get isVirtualWithCodingTest(): boolean {
+    return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 2 && this.isCodingTestEnabled;
+  }
 
 
   addInterviewerRelativeExp(data: any) {
@@ -1095,6 +1118,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
     this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+    this.jobPostInterviewFormGroup.get('difficultylevels')?.reset();
     this.setDefaultRadio();
   }
 
@@ -1151,18 +1175,37 @@ export class PostJobComponent implements OnInit {
     ) as FormArray;
   }
 
-  createinterviewRoundFromArray(data?: any, isRequired?: any) {
+  // createinterviewRoundFromArray(data?: any, isRequired?: any) {
+  //   return new FormGroup({
+  //     jobPostInterviewRoundSkillDetailsID: new FormControl(
+  //       data.jobPostInterviewRoundSkillDetailsID ?? 0
+  //     ),
+  //     jobPostInterviewerSkillID: new FormControl(null),
+  //     jobPostInterviewDetailID: new FormControl(null),
+  //     skillID: new FormControl(data.skillID ?? null),
+  //     skillName: new FormControl(data.skillName ?? null),
+  //     candRelExperience: new FormControl(data.experience ?? 0),
+  //     intRelExp: new FormControl(null),
+  //     isMandatory: new FormControl(isRequired == 'required' ? true : false),
+  //   });
+  // }
+
+  createinterviewRoundFromArray(data?: any, isRequired?: any, interviewType?: number, isCodeTest: boolean = false) {
+    const difficultyValidators =
+      interviewType === 4 && isCodeTest === true|| (interviewType === 2 && isCodeTest)
+        ? [Validators.required]
+        : [];
+  
     return new FormGroup({
-      jobPostInterviewRoundSkillDetailsID: new FormControl(
-        data.jobPostInterviewRoundSkillDetailsID ?? 0
-      ),
+      jobPostInterviewRoundSkillDetailsID: new FormControl(data?.jobPostInterviewRoundSkillDetailsID ?? 0),
       jobPostInterviewerSkillID: new FormControl(null),
       jobPostInterviewDetailID: new FormControl(null),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
       candRelExperience: new FormControl(data.experience ?? 0),
       intRelExp: new FormControl(null),
-      isMandatory: new FormControl(isRequired == 'required' ? true : false),
+      isMandatory: new FormControl(isRequired === 'required'),
+      difficultyLevels: new FormControl(data.difficultyLevels ?? null, difficultyValidators)
     });
   }
 
@@ -1322,6 +1365,9 @@ export class PostJobComponent implements OnInit {
       jobPostID: 0, // Example value, replace with actual value
       ...rawValue,
     };
+    if (data.interviewType === 4) {
+      data.interviewingType = 'Technical';
+    }
 
     if (
       Number(this.jobPostInterviewFormGroup.get('interviewType')?.value) == 1
@@ -1452,6 +1498,8 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('maxCandidateAcceptsKey')?.reset();
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
+    this.jobPostInterviewFormGroup.get('difficultyLevels')?.reset();
+    this.jobPostInterviewFormGroup.get('isCodeTest')?.reset();
 
     this.ExternalInterviewer = false;
     this.isAutomatic = true;
@@ -2950,9 +2998,48 @@ export class PostJobComponent implements OnInit {
     return validAddress;
   }
 
-  interviewTypeChange() {
-    console.log(this.botInterviewRoundFromArray);
-    this.sortBotInterviewRoundArray()
+  // interviewTypeChange() {
+  //   console.log(this.botInterviewRoundFromArray);
+  //   this.sortBotInterviewRoundArray()
+  // }
+
+
+  
+  interviewTypeChange(): void {
+    const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
+    const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
+  
+  
+    if (selectedTypeID === 1) {
+      this.jobPostInterviewFormGroup.patchValue({ 
+        isCodeTest: false,
+        difficultyLevels: null
+      });
+      difficultyControl?.clearValidators();
+      difficultyControl?.updateValueAndValidity();
+      this.showDifficultyLevel = false;
+  
+      this.sortBotInterviewRoundArray();
+      return;
+    }
+  
+    const isCodeTest = selectedTypeID === 4 || (selectedTypeID === 2 && this.isCodingTestEnabled);
+  
+    this.jobPostInterviewFormGroup.patchValue({
+      isCodeTest: isCodeTest,
+      difficultyLevels: isCodeTest ? this.jobPostInterviewFormGroup.get('difficultyLevels')?.value : null,
+      interviewingType: selectedTypeID === 4 ? 'Technical' : this.jobPostInterviewFormGroup.get('interviewingType')?.value
+    });
+    if (isCodeTest) {
+      difficultyControl?.setValidators([Validators.required]);
+      this.showDifficultyLevel = true;
+    } else {
+      difficultyControl?.clearValidators();
+      this.jobPostInterviewFormGroup.patchValue({ difficultyLevels: null });
+      this.showDifficultyLevel = false;
+    }
+  
+    difficultyControl?.updateValueAndValidity();
   }
 
   balanceOK() {
