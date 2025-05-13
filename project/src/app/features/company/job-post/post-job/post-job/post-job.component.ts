@@ -797,15 +797,15 @@ export class PostJobComponent implements OnInit {
         (skill: { skillName: string }) => skill.skillName.toLowerCase() === lowerSearched
       );
       if (alreadyExists) return resolve();
-  
+
       this.loadingService.showLoading();
-  
+
       const payload = {
         skillName: searchedSkill,
         skillCategoryID: 0,
         createdBy: this.loginData.email,
       };
-  
+
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response) => {
           if (response?.success) {
@@ -818,14 +818,14 @@ export class PostJobComponent implements OnInit {
                   if (localState) {
                     localState = JSON.parse(localState);
                   }
-  
+
                   const updatedSkills = localState?.core?.masterData?.skills || [];
-                 
+
                   const matchedSkill = updatedSkills.find(
                     (e: any) =>
                       e?.skillName?.trim().toLowerCase() === searchedSkill.trim().toLowerCase()
                   );
-  
+
                   if (!matchedSkill) {
                     this.toastService.add({
                       severity: 'error',
@@ -834,19 +834,19 @@ export class PostJobComponent implements OnInit {
                     });
                     return reject();
                   }
-  
+
                   const newSkillOption = {
                     skillID: matchedSkill.skillID,
                     skillName: matchedSkill.skillName,
                   };
-  
+
                   const formControl =
                     skillType === 'required'
                       ? this.jobPostFormGroup.controls.requiredSkills
                       : this.jobPostFormGroup.controls.desiredSkills;
-  
+
                   formControl.setValue(matchedSkill.skillID);
-  
+
                   if (skillType === 'required') {
                     this.filteredSkillsRequired = [
                       ...this.filteredSkillsRequired,
@@ -863,7 +863,7 @@ export class PostJobComponent implements OnInit {
                     this.searchTermDesired = '';
                   }
 
-  
+
                   this.toastService.add({
                     severity: 'success',
                     summary: 'Success',
@@ -1011,7 +1011,7 @@ export class PostJobComponent implements OnInit {
   get isCodingTest(): boolean {
     return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 4;
   }
-  
+
   get isVirtualWithCodingTest(): boolean {
     return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 2 && this.isCodingTestEnabled;
   }
@@ -1195,7 +1195,7 @@ export class PostJobComponent implements OnInit {
       interviewType === 4 && isCodeTest === true|| (interviewType === 2 && isCodeTest)
         ? [Validators.required]
         : [];
-  
+
     return new FormGroup({
       jobPostInterviewRoundSkillDetailsID: new FormControl(data?.jobPostInterviewRoundSkillDetailsID ?? 0),
       jobPostInterviewerSkillID: new FormControl(null),
@@ -1994,9 +1994,9 @@ export class PostJobComponent implements OnInit {
     let skillID: number | null = 0;
     let experience = this.getExperience(skillType);
     const isRequiredSkillType = skillType === 'required';
-    
+
     if (isRequiredSkillType) {
-      skillID = Number(this.jobPostFormGroup.controls.requiredSkills.value); 
+      skillID = Number(this.jobPostFormGroup.controls.requiredSkills.value);
     } else {
       skillID = Number(this.jobPostFormGroup.controls.desiredSkills.value);
     }
@@ -2258,8 +2258,8 @@ export class PostJobComponent implements OnInit {
 
   if(!this.reqSkillSelectionList.length ||
       !this.desSkillSelectionList.length  || !this.jobInterviewRounds?.length|| !this.jobPostFormGroup.value.jobType ||
-      !this.jobPostFormGroup.value.jobTitle || !this.jobPostFormGroup.value.industry || !this.jobPostFormGroup.value.payScalePeriod || 
-      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.pointOfContact || !this.jobPostFormGroup.value.expiryDate || 
+      !this.jobPostFormGroup.value.jobTitle || !this.jobPostFormGroup.value.industry || !this.jobPostFormGroup.value.payScalePeriod ||
+      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.POCIDs || this.jobPostFormGroup.value.POCIDs.length === 0|| !this.jobPostFormGroup.value.expiryDate ||
       !this.jobPostFormGroup.value.requirement || !this.jobPostFormGroup.value.jobDescription || !this.jobPostFormGroup.value.currency){
         return false;
   }
@@ -3004,27 +3004,27 @@ export class PostJobComponent implements OnInit {
   // }
 
 
-  
+
   interviewTypeChange(): void {
     const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
     const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
-  
-  
+
+
     if (selectedTypeID === 1) {
-      this.jobPostInterviewFormGroup.patchValue({ 
+      this.jobPostInterviewFormGroup.patchValue({
         isCodeTest: false,
         difficultyLevels: null
       });
       difficultyControl?.clearValidators();
       difficultyControl?.updateValueAndValidity();
       this.showDifficultyLevel = false;
-  
+
       this.sortBotInterviewRoundArray();
       return;
     }
-  
+
     const isCodeTest = selectedTypeID === 4 || (selectedTypeID === 2 && this.isCodingTestEnabled);
-  
+
     this.jobPostInterviewFormGroup.patchValue({
       isCodeTest: isCodeTest,
       difficultyLevels: isCodeTest ? this.jobPostInterviewFormGroup.get('difficultyLevels')?.value : null,
@@ -3038,7 +3038,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.patchValue({ difficultyLevels: null });
       this.showDifficultyLevel = false;
     }
-  
+
     difficultyControl?.updateValueAndValidity();
   }
 
@@ -3086,7 +3086,7 @@ export class PostJobComponent implements OnInit {
 
   checkForValue(event: any) {
     const value = event.target.value;
-    this.showRateMessage = !!value; 
+    this.showRateMessage = !!value;
   }
 
   setValue(e: any, formControl: AbstractControl | null) {
@@ -3098,7 +3098,7 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
     } else {
       formControl?.setValue(Number(value));
-      this.showRateMessage = !!value; 
+      this.showRateMessage = !!value;
       setTimeout(() => {
         if (formControl !== null) {
           if (formControl.value > 0) {
