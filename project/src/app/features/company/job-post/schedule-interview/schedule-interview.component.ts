@@ -712,9 +712,8 @@ export class ScheduleInterviewComponent implements OnInit {
         "candidateEmail": this.selectedCandidateDetails?.user?.email,
         "interviewerEmailList": interviewerEmailList,
         "clientInterviewerList": this.addedClients.map(client => ({
-          clientEmail: client.clientEmail,
-          clientFirstName: client.clientFirstName,
-          clientLastName: client.clientLastName
+          interviewerEmail: client.clientEmail,
+          interviewerName: `${client.clientFirstName} ${client.clientLastName}`
         })),
         "duration": duration,
         "isforceSchedule": true,
