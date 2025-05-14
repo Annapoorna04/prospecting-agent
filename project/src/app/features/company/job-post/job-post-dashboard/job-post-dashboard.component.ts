@@ -437,9 +437,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             let itemList: any = [...this.items[e.status]]
             console.log(e);
 
-            if (e?.candidatesAppliedCount > 0) {
-              itemList = itemList.filter((dat: any) => dat?.label != 'Edit')
-            }
+            // if (e?.candidatesAppliedCount > 0) {
+            //   itemList = itemList.filter((dat: any) => dat?.label != 'Edit')
+            // }
 
             if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
               e.menuItemList = [...itemList]
