@@ -8,9 +8,6 @@ import { UserService } from '../../../shared/services/user.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { Clipboard } from '@angular/cdk/clipboard';
 
-
-
-
 @Component({
   selector: 'hb-view-interview',
   templateUrl: './view-interview.component.html',
@@ -18,6 +15,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 })
 export class ViewInterviewComponent {
 
+  recipientEmail: string = '';
   interviewId: number | null = null;
   selectedStep: number = 0;
   prevStepIndex = 0;
@@ -51,7 +49,7 @@ export class ViewInterviewComponent {
     this.userLoginType = routerState[1]
   }
 
-  ngOnInit() {    
+  ngOnInit() {
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
         this.interviewId = e.params.id
@@ -71,7 +69,7 @@ export class ViewInterviewComponent {
         this.items = []
         data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
-        if(this.selectedStep < 0) this.selectedStep = 0
+        if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
         this.candidateID = this.candidateDetails?.userID ?? null;
         this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[0]?.userID ?? null;
@@ -79,10 +77,10 @@ export class ViewInterviewComponent {
         this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
         this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
         this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
-        
-        if (this.interviewRoundDetails?.manualShortListDetail?.shortListedDate){
+
+        if (this.interviewRoundDetails?.manualShortListDetail?.shortListedDate) {
           let utcTime = this.availabilityService.convertToUTCTime(this.interviewRoundDetails?.manualShortListDetail?.shortListedDate)
-          let manualPushutcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.manualShortListDetail?.shortListedDate, time: utcTime  })
+          let manualPushutcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.manualShortListDetail?.shortListedDate, time: utcTime })
           this.interviewRoundDetails.manualShortListDetail.localDate = manualPushutcTime.date
           this.interviewRoundDetails.manualShortListDetail.localTime = manualPushutcTime.time;
         }
@@ -100,21 +98,21 @@ export class ViewInterviewComponent {
               }
             })
 
-          }else{
-          this.items.push({
-            label: `Round ${index + 1}`,
-            command: (event: any) => {
-              this.interviewRoundDetails = item
-              let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
-              this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
-              this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
-              this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
-            }
-          })
+          } else {
+            this.items.push({
+              label: `Round ${index + 1}`,
+              command: (event: any) => {
+                this.interviewRoundDetails = item
+                let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
+                this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
+                this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
+                this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+              }
+            })
 
-        }
+          }
         })
-        
+
         this.toastService.add({
           summary: 'Success - View Interview',
           severity: 'success',
@@ -145,14 +143,14 @@ export class ViewInterviewComponent {
   }
 
   featureType(): string {
-    if(this.userLoginType === 'interviewer'){
+    if (this.userLoginType === 'interviewer') {
       return 'interviewer';
-    } else if(this.userLoginType === 'jobseeker'){
+    } else if (this.userLoginType === 'jobseeker') {
       return 'candidate'
     } else return 'company'
   }
 
-  onBack(){
+  onBack() {
     window.history.back();
   }
 
@@ -161,11 +159,11 @@ export class ViewInterviewComponent {
 
   onClickInterviewVideo(interviewScheduleID: number) {
     this.spinnerService.showLoading();
-   
+
     this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
       next: (res: any) => {
         this.spinnerService.hideLoading();
- 
+
         if (res.success && Array.isArray(res.data) && res.data.length > 0) {
           if (res.data.length > 1) {
             this.videoLinks = res.data;
@@ -173,9 +171,9 @@ export class ViewInterviewComponent {
           } else {
             this.videoLink.set(res.data[0])
           }
- 
+
           this.videoPopup = true;
- 
+
         } else {
           this.toastService.add({
             summary: 'Error - View Recording',
@@ -195,53 +193,17 @@ export class ViewInterviewComponent {
     });
   }
 
-  // onClickInterviewVideo(interviewScheduleID: number){
-  //   this.spinnerService.showLoading();
-  //   this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
-  //     next: (res: any) => {
-  //       if(res.success) {
-  //         this.spinnerService.hideLoading();
-  //         if (res.data.length > 1) {
-  //           this.videoLinks = null
-  //           this.videoLinks = res.data;
-  //           this.videoLink = this.videoLinks? res.data[0] : null;
-  //           this.videoPopup = true;
-  //         } else if (res.data.length == 1) {
-  //           this.videoLink = null
-  //           this.videoLink = res.data[0];
-  //           this.videoLinks = null
-  //           this.videoPopup = true;
-  //         }else{
-  //           this.toastService.add({
-  //             summary: 'Error - View Recording',
-  //             severity: 'error',
-  //             detail: 'No recordings found!'
-  //           });
-  //         }
-  //       }
-  //     }, error: (err: Error) => {
-  //       this.spinnerService.hideLoading();
-  //       this.toastService.add({
-  //         summary: 'Error - View Recording',
-  //         severity: 'error',
-  //         detail: this.userService.getErrorMassage()
-  //       });
-  //     }
-
-  //   })
-  // }
-
   onClickVideo(video: any, index: number) {
     this.selectedVideoOption = index;
     this.videoLink.set(video);
     this.interviewVideo.nativeElement.load();
   }
 
-  onVideoBack(){
+  onVideoBack() {
     this.videoLink.set('');
   }
 
-  viewInterviewScore(){
+  viewInterviewScore() {
     this.spinnerService.showLoading()
     this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
       next: (res: any) => {
@@ -264,12 +226,22 @@ export class ViewInterviewComponent {
   confirmBeforeShare(): void {
     this.showShareDialog = true;
   }
-  
+
   copyLinkOnly(): void {
+    debugger
+    if (!this.recipientEmail) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Missing Email',
+        detail: 'Please enter the recipient\'s email.',
+        life: 3000
+      });
+      return;
+    }
+
     const userID = this.candidateID;
     const interviewID = this.interviewId;
-  console.log(this.interviewerID);
-  console.log(this.interviewId);
+
     if (!interviewID || !userID) {
       this.messageService.add({
         severity: 'warn',
@@ -279,19 +251,19 @@ export class ViewInterviewComponent {
       });
       return;
     }
-  
+
     this.companyService.getRecordingLink(interviewID, userID).subscribe({
       next: (res) => {
         const shareableLink = res?.data;
-  
         if (shareableLink) {
-          this.clipboard.copy(shareableLink);
+          const encryptedEmail = btoa(this.recipientEmail);
+          const secureLink = `${shareableLink}&emailtoken=${encodeURIComponent(encryptedEmail)}`;
+          this.clipboard.copy(secureLink);
           this.copied = true;
-  
           this.messageService.add({
             severity: 'success',
             summary: 'Link copied',
-            detail: 'Paste it in a new tab to open the recording.',
+            detail: 'Secure link copied to clipboard.',
             life: 3000
           });
         } else {
@@ -302,7 +274,6 @@ export class ViewInterviewComponent {
             life: 3000
           });
         }
-  
         this.showShareDialog = false;
       },
       error: () => {
@@ -316,5 +287,4 @@ export class ViewInterviewComponent {
       }
     });
   }
-  
-  }
+}
