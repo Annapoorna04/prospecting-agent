@@ -19,7 +19,6 @@ import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
-// import { ClipboardModule } from '@angular/cdk/clipboard';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -47,6 +46,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
   private destroy$: Subject<void> = new Subject<void>();
   closeJobForm: any;
+  today = new Date();
   jobList: any[] = [];
   pageSizeOption: any[] = [
     { name: 10, value: 10 },
@@ -99,7 +99,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       {
         label: 'Close',
         command: (data: any) => {
-          //console.log('here', data.item.label)
         },
       },
     ],
@@ -119,7 +118,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       {
         label: 'Close',
         command: (data: any) => {
-          //console.log('here', data.item.label) 
         },
       },
     ],
@@ -202,6 +200,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     })
   }
 
+  isExpired(date: Date | null | undefined): boolean {
+    return !!date && new Date(date) < this.today;
+  }
 
   onActionClick(mode: string, data: any) {
     this.currentJobPostID = data?.jobPostID
@@ -254,7 +255,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    
 
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.jobType = JSON.parse(JSON.stringify(masterData?.jobTypes));
@@ -278,23 +278,23 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       filterData = localStorage.getItem("job-filter");
     }
-    if(filterData){
+    if (filterData) {
       this.filterParams = JSON.parse(filterData);
       this.currentDate;
       this.getJobs();
-    }else{
-    this.resetFilterParams();
+    } else {
+      this.resetFilterParams();
     }
     if (this.fethedJobStatus) {
       this.filterParams.status.push(this.fethedJobStatus)
     }
 
-    
-    if(this.endDate && this.endDate != ""){
-        this.filterParams.maxDate = new Date(this.endDate)
+
+    if (this.endDate && this.endDate != "") {
+      this.filterParams.maxDate = new Date(this.endDate)
     }
-    if(this.startDate && this.startDate != "") {
-        this.filterParams.minDate = new Date(this.startDate)
+    if (this.startDate && this.startDate != "") {
+      this.filterParams.minDate = new Date(this.startDate)
     }
 
     this.getJobs();
@@ -314,7 +314,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-      this.handleNavigation(event.url);
+        this.handleNavigation(event.url);
       }
     });
   }
@@ -351,7 +351,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
 
-    console.log("ind::::"+ind);
+    console.log("ind::::" + ind);
 
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
       this.filterParams.status[ind] = 'ACTIVE'
@@ -362,37 +362,36 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       filterData = localStorage.getItem("job-filter");
     }
-    if(filterData){
+    if (filterData) {
       const filterParams = JSON.parse(filterData);
-      if(filterParams.minDate){
+      if (filterParams.minDate) {
         isMinDateFromLocalStorage = true;
       }
-      if(filterParams.minDate){
+      if (filterParams.minDate) {
         isMaxDateFromLocalStorage = true;
       }
     }
 
-    if(isMinDateFromLocalStorage){
+    if (isMinDateFromLocalStorage) {
       this.filterParams.minDate = new Date(this.filterParams.minDate);
-    }else{
+    } else {
       this.filterParams.minDate = this.filterParams.minDate ? this.formatDate(this.filterParams.minDate) : ''
     }
-    if(isMaxDateFromLocalStorage){
+    if (isMaxDateFromLocalStorage) {
       this.filterParams.maxDate = new Date(this.filterParams.maxDate);
-    }else{
+    } else {
       this.filterParams.maxDate = this.filterParams.maxDate ? this.formatDate(this.filterParams.maxDate) : ''
     }
 
     this.filterParams.searchParameter = this.filterParams?.searchParameter?.trim();
-    
+
     this.setFilterValue();
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem("job-filter",JSON.stringify(this.filterParams));
+      localStorage.setItem("job-filter", JSON.stringify(this.filterParams));
     }
 
     this.jobPostService.getjobsdashboard(this.filterParams).subscribe({
       next: (response: any) => {
-        //console.log('job dashboard', response);
         if (response.success) {
           this.jobDashboardResponse = response.data;
           this.loadingService.hideLoading();
@@ -417,20 +416,13 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
               job.status = "OPEN";
             }
           });
-          //console.log('there',this.jobList);
           this.pageArray = Array.from(
             { length: response?.data?.totalPages },
             (_, i) => i + 1
           );
 
-
           const companyClosePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
           const comapnyUpdatePrivilage = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
-
-          console.log(companyClosePrivilage);
-          console.log(comapnyUpdatePrivilage);
-
-
 
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
@@ -462,9 +454,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
               }
             }
             e.menuItemList = [...itemList]
-
-
-
           })
 
           jobData.forEach((job: any) => {
@@ -473,9 +462,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
           });
           this.jobList = jobData
-
-          console.log(jobData);
-
 
         } else {
           this.loadingService.hideLoading();
@@ -500,10 +486,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   setFilterValue(): void {
     //for Job Status
     this.filterParams.status.forEach((jobStaus) => {
-      if(jobStaus == 'ACTIVE'){
+      if (jobStaus == 'ACTIVE') {
         jobStaus = 'OPEN';
       }
-      this.checkedJobStatus[jobStaus]  = true;
+      this.checkedJobStatus[jobStaus] = true;
     });
 
     //for Job Type
@@ -516,7 +502,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.checkedJobPosted[jobPosted] = true;
     });
 
-    console.log("this.filterParams.maxDate:::"+this.filterParams.maxDate)
   }
 
   ngAfterViewInit(): void {
@@ -601,7 +586,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   onChangeJobStatus(jobStatus: any, event: Event) {
     this.checkedJobStatus[jobStatus.jobStatus] = (event.target as HTMLInputElement).checked;
-    if(jobStatus.jobStatus === 'OPEN'){
+    if (jobStatus.jobStatus === 'OPEN') {
       this.checkedJobStatus['ACTIVE'] = (event.target as HTMLInputElement).checked;
     }
     if ((event.target as HTMLInputElement).checked) {
@@ -616,7 +601,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   removeStatus(paramStatus: string): void {
     let tempStack: string[] = [];
-    if(paramStatus === 'OPEN'){
+    if (paramStatus === 'OPEN') {
       paramStatus = 'ACTIVE';
     }
     while (this.filterParams.status.length > 0) {
@@ -659,7 +644,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     //console.log('filter', this.filterParams);
   }
 
-  
+
   onJobTitleClick(data: any) {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=0`)
@@ -676,8 +661,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=2`)
   }
-
-
 
   onPageSizeChange(event: any) {
     this.filterParams.pageSize = event.value;
@@ -807,11 +790,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   first: number = 1;
 
-    rows: number = 10;
+  rows: number = 10;
 
-  onPageChange(event: any){
+  onPageChange(event: any) {
     console.log(event)
-    if ( event.page + 1 !== this.filterParams.pageOffSet || event.rows != this.filterParams.pageSize) {
+    if (event.page + 1 !== this.filterParams.pageOffSet || event.rows != this.filterParams.pageSize) {
       this.filterParams.pageOffSet = event.page + 1;
       this.filterParams.pageSize = event.rows;
       this.getJobs();
@@ -819,11 +802,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   }
 
-  closeJob(jobTitle: string){
+  closeJob(jobTitle: string) {
     this.jobPostService.getinterviewsforjobpost(this.currentJobPostID).subscribe({
       next: (res: any) => {
         console.log(res)
-        if(res.data.anyScheduledInterview){
+        if (res.data.anyScheduledInterview) {
           this.showInterviewPopup = true;
           this.jobInterviewData = res.data.interviewsForJobPostDTOs;
           this.jobTitle = jobTitle;
@@ -840,7 +823,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     })
   }
 
-  onCloseJobConfirm(){
+  onCloseJobConfirm() {
     this.jobTitle = '';
     this.showInterviewPopup = false;
     this.closeJobPostModal = true;
@@ -848,8 +831,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   formatDate(date: Date): Date {
     return new Date(new Date(date).getTime() -
-    new Date(date).getTimezoneOffset() * 60000
-)
+      new Date(date).getTimezoneOffset() * 60000
+    )
   }
 
   handleNavigation(targetUrl: string): void {
@@ -870,7 +853,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  copyLink(){
+  copyLink() {
     const jobURL = window.location.origin + '/jobs/career' + `/${this.loginData.companyCode}`;
     navigator.clipboard
       .writeText(jobURL)
