@@ -276,7 +276,7 @@ export class CandidateProfileComponent implements OnInit {
     private paymentService: PaymentService,
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
-    private router: Router ,
+    private router: Router,
   private jobPostService: PostJobService                                                                                                                                     
   ) { }
 
@@ -440,7 +440,7 @@ export class CandidateProfileComponent implements OnInit {
 }
 
   updateValue(e: any) {
-    if(!e.validNumber){
+    if (!e.validNumber) {
       this.isVerified = '';
     }
     this.selectedCountryName = e?.countryName;
@@ -453,12 +453,12 @@ export class CandidateProfileComponent implements OnInit {
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
@@ -748,7 +748,7 @@ onDropdownClose(index: number): void {
     }
   }
 
-  onCountryChange(){
+  onCountryChange() {
     this.candidateFormGroup.controls.postalCode.setValue('')
   }
 
@@ -1211,7 +1211,7 @@ onDropdownClose(index: number): void {
           },
         });
         
-      }  else {
+      } else {
         this.candidateService
           .putCandidateSkills(payload)
           .subscribe({
@@ -1353,8 +1353,10 @@ onDropdownClose(index: number): void {
         ...this.educationalQualificationFormGroup.value.educationalArrayData,
       ];
 
-      formObject.forEach((e: any, index: any) => {
-        formObject[index].activities = formObject[index].activities.toString();
+      formObject.forEach((entry: any, index: number) => {
+        if (entry) {
+          formObject[index].activities = entry.activities?.toString() ?? '';
+        }
       });
 
       let updateObject: any = [];
@@ -2197,11 +2199,11 @@ onDropdownClose(index: number): void {
     return remainingMonths;
   }
 
-  verifyProfile(){
+  verifyProfile() {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if(data.data){
+        if (data.data) {
           this.router.navigate(['/id-verification']);
           // this.checkPayment();
         } else {
@@ -2223,7 +2225,7 @@ onDropdownClose(index: number): void {
     
   }
 
-  goToPayment(){
+  goToPayment() {
     this.spinnerService.showLoading();
     let payload = {
       paymentID: 0,
@@ -2292,8 +2294,17 @@ onDropdownClose(index: number): void {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-          this.verificationStatus = 'success';
+          // this.verificationStatus = 'success';
         this.user.isIDVerified = true;
+        let userDetailObject = { 
+          ...this.loginData, 
+          user: {
+            ...this.loginData.user,
+            isIDVerified: true
+          }
+        };
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+        this.loginData = userDetailObject;
             setTimeout(() => {
                 this.toastService.add({
                   severity: 'success',
@@ -2359,28 +2370,7 @@ onDropdownClose(index: number): void {
     })
   }
 
-  checkVerificationStatus() {
-    this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID)
-      .subscribe({
-        next: (data: any) => {
-          if (data.data && data.status === 'success') {
-            this.user.isIDVerified = true;
-            let userDetailObject = { 
-              ...this.loginData, 
-              user: {
-                ...this.loginData.user,
-                isIDVerified: true
-              }
-            };
-            localStorage.setItem('loginData', JSON.stringify(userDetailObject));
-            this.loginData = userDetailObject;
-          }
-        },
-        error: (err) => {
-          console.error('Error checking verification status:', err);
-        }
-      });
-  }
+
 
   checkExpiringSoon(idExpirationDate: any) {
     const expirationDate: any = new Date(idExpirationDate);

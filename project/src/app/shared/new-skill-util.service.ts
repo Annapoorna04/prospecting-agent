@@ -216,6 +216,93 @@ export class NewSkillUtilService {
       });
     });
   }
+
+  addSkillAndUpdateMasterData(
+    searchedSkill: string,
+    loginData: any
+  ): Promise<{ skillID: number; skillName: string } | null> {
+    return new Promise((resolve, reject) => {
+      if (!searchedSkill?.trim()) return resolve(null);
+  
+      const lowerSearched = searchedSkill.trim().toLowerCase();
+  
+      const payload = {
+        skillName: searchedSkill,
+        skillCategoryID: 0,
+        createdBy: loginData?.email || 'system',
+      };
+  
+      this.loadingService.showLoading();
+  
+      this.jobPostService.getAddSkill(payload).subscribe({
+        next: (response: any) => {
+          if (response?.success) {
+            this.commonService.getMasterData().subscribe({
+              next: (masterData: any) => {
+                const uniqueSkills = (masterData?.skills || []).filter(
+                  (skill: ISkill, index: number, self: ISkill[]) =>
+                    index === self.findIndex(
+                      (s: ISkill) =>
+                        s.skillName.trim().toLowerCase() === skill.skillName.trim().toLowerCase()
+                    )
+                );
+                this.store.dispatch(
+                  loadMasterDataAction({ masterData: { ...masterData, skills: uniqueSkills } })
+                );
+  
+                this.loadingService.hideLoading();
+  
+                const matchedSkill = uniqueSkills.find(
+                  (s: ISkill) => s.skillName.trim().toLowerCase() === lowerSearched
+                );
+  
+                if (!matchedSkill) {
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Error',
+                    detail: 'Skill not found in updated master data.',
+                  });
+                  return reject();
+                }
+  
+                resolve({
+                  skillID: matchedSkill.skillID,
+                  skillName: matchedSkill.skillName,
+                });
+              },
+              error: () => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error',
+                  detail: 'Failed to refresh master data.',
+                });
+                reject();
+              },
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: response?.message || 'Add skill failed.',
+            });
+            reject();
+          }
+        },
+        error: (error: any) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: error?.error?.message || 'Failed to add skill.',
+          });
+          reject();
+        },
+      });
+    });
+  }
+  
 }
 
 
