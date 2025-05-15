@@ -320,7 +320,6 @@ export class CandidateProfileComponent implements OnInit {
       userDetailObject.isPaymentDoneForIDVerification = true;
       localStorage.setItem('loginData', JSON.stringify(userDetailObject));
       this.loginData = userDetailObject;
-      this.checkVerificationStatus();
       this.handleSuccess();
     } else if (this.transactionStatus === 'error') {
       this.handleError();
