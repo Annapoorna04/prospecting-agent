@@ -308,9 +308,8 @@ export class CandidateProfileComponent implements OnInit {
 
   
   ngOnInit(): void {
-  this.checkVerificationStatus();
-  this.spinnerService.showLoading();
-  this.loginData = this.userService.getLoginData();
+    this.spinnerService.showLoading();
+    this.loginData = this.userService.getLoginData();
 
   this.route.queryParamMap.subscribe((e: any) => {
     this.transactionStatus = e.params.payment_status;
