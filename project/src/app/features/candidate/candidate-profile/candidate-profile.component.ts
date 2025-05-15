@@ -276,7 +276,7 @@ export class CandidateProfileComponent implements OnInit {
     private paymentService: PaymentService,
     private confirmationService: ConfirmationService,
     private route: ActivatedRoute,
-    private router: Router ,
+    private router: Router,
   private jobPostService: PostJobService                                                                                                                                     
   ) { }
 
@@ -306,142 +306,140 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
+  
   ngOnInit(): void {
-    this.checkVerificationStatus();
     this.spinnerService.showLoading();
     this.loginData = this.userService.getLoginData();
 
-    this.route.queryParamMap.subscribe((e: any) => {
-      this.transactionStatus = e.params.payment_status;
-      this.paymentId = e.params.paymentid;
-      if (this.transactionStatus == 'success') {
-        let userDetailObject = { ...this.loginData }
-        userDetailObject.isPaymentDoneForIDVerification = true;
-        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-        this.loginData = userDetailObject;
-        this.handleSuccess()
-      } else if (this.transactionStatus == 'error') {
-        this.handleError()
-      }
-    })
+  this.route.queryParamMap.subscribe((e: any) => {
+    this.transactionStatus = e.params.payment_status;
+    this.paymentId = e.params.paymentid;
 
-    this.store.select(selectMasterData)?.subscribe((masterData) => {
-      this.masterData = masterData;
-      this.languages = this.masterData.languages;
-      this.industry = masterData.industries;
-      this.masterData?.cities?.forEach((cityData: any) => {
-        let stateTemp: any = this.masterData.states.filter((stateData: any) => {
-          return stateData.stateID == cityData.stateID;
-        });
-        let counterTemp: any = this.masterData.countries.filter(
-          (countryData: any) => {
-            return countryData.countryID == stateTemp[0].countryID;
-          }
-        );
-        this.formattedCity.push({
-          name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`,
-          id: cityData.cityID,
-          city: cityData.cityName,
-        });
+    if (this.transactionStatus === 'success') {
+      let userDetailObject = { ...this.loginData };
+      userDetailObject.isPaymentDoneForIDVerification = true;
+      localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+      this.loginData = userDetailObject;
+      this.checkVerificationStatus();
+      this.handleSuccess();
+    } else if (this.transactionStatus === 'error') {
+      this.handleError();
+    }
+  });
+
+  this.store.select(selectMasterData)?.subscribe((masterData) => {
+    this.masterData = masterData;
+    this.languages = this.masterData.languages;
+    this.industry = masterData.industries;
+    this.masterData?.cities?.forEach((cityData: any) => {
+      let stateTemp: any = this.masterData.states.filter((stateData: any) =>
+        stateData.stateID === cityData.stateID
+      );
+      let counterTemp: any = this.masterData.countries.filter((countryData: any) =>
+        countryData.countryID === stateTemp[0]?.countryID
+      );
+
+      this.formattedCity.push({
+        name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`,
+        id: cityData.cityID,
+        city: cityData.cityName,
       });
     });
-    this.candidateService.getCandidateData().subscribe({
-      next: (candidatePayload: any) => {
-        this.userProfile = candidatePayload.data.user.profilePhoto;
-        this.containerName = candidatePayload.data.user.containerName;
-        this.isExpiring = this.checkExpiringSoon(candidatePayload.data?.candidateIDVerifications?.idExpirationDate);
-        if (candidatePayload.data.user.profilePhoto) {
-          this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
-            next: (res: Blob) => {
-              const url = URL.createObjectURL(res);
-              const img = new Image();
-              img.src = url;
-              img.onload = () => {
-                this.userImageUrl = url;
-              };
+  });
+  this.candidateService.getCandidateData().subscribe({
+    next: (candidatePayload: any) => {
+      this.candidatePayload = candidatePayload;
+      this.user = candidatePayload.data.user;
+      this.userDetails = candidatePayload.data.userDetails;
+      this.userProfile = candidatePayload.data.user.profilePhoto;
+      this.containerName = candidatePayload.data.user.containerName;
+      this.isExpiring = this.checkExpiringSoon(candidatePayload.data?.candidateIDVerifications?.idExpirationDate);
+      if (candidatePayload.data.user.profilePhoto) {
+        this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
+          next: (res: Blob) => {
+            const url = URL.createObjectURL(res);
+            const img = new Image();
+            img.src = url;
+            img.onload = () => {
+              this.userImageUrl = url;
               this.validImage = true;
-              img.onerror = () => {
-                this.validImage = false;
-                URL.revokeObjectURL(url);
-              };
-            },
-            error: (err) => {
+            };
+            img.onerror = () => {
               this.validImage = false;
-              console.error('Error loading image', err);
-            }
-          });
-        } else {
-          this.validImage = false;
-        }
+              URL.revokeObjectURL(url);
+            };
+          },
+          error: () => {
+            this.validImage = false;
+            console.error('Error loading image');
+          },
+        });
+      } else {
+        this.validImage = false;
+      }
 
-        this.pdfUrl = candidatePayload.data?.user?.resume
-        this.candidatePayload = candidatePayload;
-        this.user = this.candidatePayload.data.user;
-        this.userDetails = this.candidatePayload.data.userDetails;
-        if (!this.userDetails?.professionalSummary && this.userDetails?.executiveSummary) {
-          this.userDetails.professionalSummary = this.userDetails.executiveSummary;
-        }
-        this.userProjects = this.candidatePayload.data.userProjects;
-        this.userSkills = this.candidatePayload.data.userSkills;
-        this.updateExperience();
-        this.userEmployments = this.candidatePayload.data.userEmployments;
-        this.currentCompanies = this.userEmployments.filter(
-          (employment: any) => employment.isWorkingCurrently
-        );
-        this.userJobPreferences = this.candidatePayload.data?.userJobPreferences
-          ? [this.candidatePayload.data?.userJobPreferences]
-          : [];
-        this.userEducations = this.candidatePayload.data.userEducations;
-        this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
-        this.userLocationPreferences =
-          this.candidatePayload.data.userLocationPreferences;
-        this.userQualifications = this.candidatePayload.data.userQualifications;
+      this.pdfUrl = candidatePayload.data?.user?.resume
+      if (!this.userDetails?.professionalSummary && this.userDetails?.executiveSummary) {
+        this.userDetails.professionalSummary = this.userDetails.executiveSummary;
+      }
 
-        this.currentCompanies = this.currentCompanies.map((dat: any) => {
-          let formObject = <any>{ ...dat };
-          let projectArray: any[] = [];
+      this.userProjects = candidatePayload.data.userProjects;
+      this.userSkills = candidatePayload.data.userSkills;
+      this.updateExperience();
+      this.userEmployments = candidatePayload.data.userEmployments;
+
+      this.currentCompanies = this.userEmployments
+        .filter((emp: any) => emp.isWorkingCurrently)
+        .map((dat: any) => {
+          let employmentWithProjects = { ...dat, project: [] };
           this.userProjects.forEach((proj: any) => {
-            if (proj?.userEmploymentID === dat?.userEmploymentID) {
-              projectArray.push(proj);
+            if (proj.userEmploymentID === dat.userEmploymentID) {
+              employmentWithProjects.project.push(proj);
             }
           });
-          formObject['project'] = projectArray;
-          return formObject;
+          return employmentWithProjects;
         });
-        this.spinnerService.hideLoading();
-        this.initializeDialogueFormGroups();
-        if (this.user?.mobile) {
-          this.loginData['user']['mobile'] = this.user?.mobile;
-          localStorage.setItem('loginData', JSON.stringify(this.loginData));
-        }
+      this.userJobPreferences = candidatePayload.data?.userJobPreferences
+        ? [candidatePayload.data?.userJobPreferences]
+        : [];
+      this.userEducations = candidatePayload.data.userEducations;
+      this.userWorkPermits = candidatePayload.data.userWorkPermits;
+      this.userLocationPreferences = candidatePayload.data.userLocationPreferences;
+      this.userQualifications = candidatePayload.data.userQualifications;
+      this.initializeDialogueFormGroups();
+      if (this.user?.mobile) {
+        this.loginData['user']['mobile'] = this.user.mobile;
+        localStorage.setItem('loginData', JSON.stringify(this.loginData));
+      }
 
-        if (!!this.loginData?.user?.mobile) {
-          const codenmobile = this.loginData?.user?.mobile?.split('-');
-          const mblno = codenmobile[1];
-          const isdcode = this.loginData?.user?.mobile?.startsWith('+')
-            ? codenmobile[0].slice(1)
-            : codenmobile[0];
-          this.selectedCountry = isdcode;
-          this.candidateFormGroup?.patchValue({
-            mobile: mblno,
-            phoneISDCode: isdcode,
-          });
-        }
-      },
-      error: (error: any) => {
-        this.spinnerService.hideLoading();
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Could not load profile',
-          detail: this.candidatePayload?.message,
-          life: 2500,
+      if (!!this.loginData?.user?.mobile) {
+        const codenmobile = this.loginData.user.mobile.split('-');
+        const mblno = codenmobile[1];
+        const isdcode = this.loginData.user.mobile.startsWith('+')
+          ? codenmobile[0].slice(1)
+          : codenmobile[0];
+        this.selectedCountry = isdcode;
+        this.candidateFormGroup?.patchValue({
+          mobile: mblno,
+          phoneISDCode: isdcode,
         });
-      },
-    });
-  }
+      }
+      this.spinnerService.hideLoading();
+    },
+    error: (error: any) => {
+      this.spinnerService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Could not load profile',
+        detail: this.candidatePayload?.message,
+        life: 2500,
+      });
+    },
+  });
+}
 
   updateValue(e: any) {
-    if(!e.validNumber){
+    if (!e.validNumber) {
       this.isVerified = '';
     }
     this.selectedCountryName = e?.countryName;
@@ -454,12 +452,12 @@ export class CandidateProfileComponent implements OnInit {
     this.selectedCountry = e?.countryCode?.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
@@ -749,7 +747,7 @@ onDropdownClose(index: number): void {
     }
   }
 
-  onCountryChange(){
+  onCountryChange() {
     this.candidateFormGroup.controls.postalCode.setValue('')
   }
 
@@ -1212,7 +1210,7 @@ onDropdownClose(index: number): void {
           },
         });
         
-      }  else {
+      } else {
         this.candidateService
           .putCandidateSkills(payload)
           .subscribe({
@@ -1354,8 +1352,10 @@ onDropdownClose(index: number): void {
         ...this.educationalQualificationFormGroup.value.educationalArrayData,
       ];
 
-      formObject.forEach((e: any, index: any) => {
-        formObject[index].activities = formObject[index].activities.toString();
+      formObject.forEach((entry: any, index: number) => {
+        if (entry) {
+          formObject[index].activities = entry.activities?.toString() ?? '';
+        }
       });
 
       let updateObject: any = [];
@@ -2198,11 +2198,11 @@ onDropdownClose(index: number): void {
     return remainingMonths;
   }
 
-  verifyProfile(){
+  verifyProfile() {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if(data.data){
+        if (data.data) {
           this.router.navigate(['/id-verification']);
           // this.checkPayment();
         } else {
@@ -2224,7 +2224,7 @@ onDropdownClose(index: number): void {
     
   }
 
-  goToPayment(){
+  goToPayment() {
     this.spinnerService.showLoading();
     let payload = {
       paymentID: 0,
@@ -2293,8 +2293,17 @@ onDropdownClose(index: number): void {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-          this.verificationStatus = 'success';
+          // this.verificationStatus = 'success';
         this.user.isIDVerified = true;
+        let userDetailObject = { 
+          ...this.loginData, 
+          user: {
+            ...this.loginData.user,
+            isIDVerified: true
+          }
+        };
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+        this.loginData = userDetailObject;
             setTimeout(() => {
                 this.toastService.add({
                   severity: 'success',
@@ -2360,28 +2369,7 @@ onDropdownClose(index: number): void {
     })
   }
 
-  checkVerificationStatus() {
-    this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID)
-      .subscribe({
-        next: (data: any) => {
-          if (data.data && data.status === 'success') {
-            this.user.isIDVerified = true;
-            let userDetailObject = { 
-              ...this.loginData, 
-              user: {
-                ...this.loginData.user,
-                isIDVerified: true
-              }
-            };
-            localStorage.setItem('loginData', JSON.stringify(userDetailObject));
-            this.loginData = userDetailObject;
-          }
-        },
-        error: (err) => {
-          console.error('Error checking verification status:', err);
-        }
-      });
-  }
+
 
   checkExpiringSoon(idExpirationDate: any) {
     const expirationDate: any = new Date(idExpirationDate);

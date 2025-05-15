@@ -215,7 +215,7 @@
                            </div>
                         </div>
                         <div class="row col-lg-12 mt-4">
-                           <div class="col-lg-4">
+                           <div class="col-lg-4 mt-4">
                               <p-dropdown appendTo="body" [formControl]="createCompanyUserForm.controls['userSkills']"
                               (onShow)="onDropdownOpen()" (onHide)="onDropdownClose(createCompanyUserForm)" (onFilter)="onFilter($event)"
                               optionLabel="skillName" optionValue="skillID" label="Skill" [filter]="true" placeholder="Select" [showClear]="false"
@@ -225,7 +225,7 @@
                                     <p>No skill found.</p>
                                  </div>
                               </ng-template>
-                           </p-dropdown>
+                            </p-dropdown>
                            </div>
                            <div class="col-lg-3">
                               <hb-numeric [label]="'Overall Experience(In Yrs)'" [minValue]="0" [required]="true"
