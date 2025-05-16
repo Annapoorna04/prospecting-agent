@@ -356,10 +356,10 @@
                                     </span>
                                     {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" | async}}
                                  </div>
-                                 <div *ngIf="canShowJoinLink(interviewData)">
+                                 <div *ngIf="interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink">
                                     |
                                  </div>
-                                 <div *ngIf="canShowJoinLink(interviewData)" style="font-size: 12px;color: #7B7EB4;">
+                                 <div *ngIf="interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink"  style="font-size: 12px;color: #7B7EB4;">
                                     <span>Interview Link:</span>
                                     <a [href]="interviewData?.joinLink" target="_blank"
                                        style="color: #1BA80F !important;">Join now</a>

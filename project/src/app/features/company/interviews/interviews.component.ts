@@ -137,45 +137,6 @@ export class InterviewsComponent implements OnInit {
     { name: 'NoShow', value: 'NoShow' },
   ]
 
-  canShowJoinLink(interviewData: any): boolean {
-    const now = new Date();
-    console.log("now", now);
-
-    const datePart = new Date(interviewData.inteviewDate);
-    const dateOnly = datePart.toISOString().split('T')[0];
-    const endTime24 = this.convertTo24HourFormat(interviewData.endTime);
-    const endDateTime = new Date(`${dateOnly}T${endTime24}:00`); // <- No "Z"
-
-    console.log("dateOnly", dateOnly);
-    console.log("endTime24", endTime24);
-    console.log("endDateTime", endDateTime);
-
-    return interviewData.status === 'InterviewScheduled' &&
-      !!interviewData.joinLink &&
-      endDateTime > now;
-  }
-
-  convertTo24HourFormat(time12h: string): string {
-    if (!time12h) return '00:00'; // default or fallback
-
-    const [time, modifier] = time12h.trim().split(' ');
-
-    if (!time || !modifier) return '00:00';
-
-    const [hoursStr, minutesStr] = time.split(':');
-    const hours = parseInt(hoursStr, 10);
-    const minutes = parseInt(minutesStr, 10);
-
-    if (isNaN(hours) || isNaN(minutes)) return '00:00';
-
-    let adjustedHours = hours;
-
-    if (modifier === 'PM' && hours < 12) adjustedHours += 12;
-    if (modifier === 'AM' && hours === 12) adjustedHours = 0;
-
-    return `${adjustedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
-  }
-
   getStatusDisplayName(statusName: any): string {
     switch (statusName) {
       case 'Shortlisted':
