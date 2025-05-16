@@ -413,19 +413,35 @@ export class ScheduleInterviewComponent implements OnInit {
     const slots = this.getDateArray.value;
     const currentStart = this.convertToMinutes(slots[index].startTime);
     const currentEnd = this.convertToMinutes(slots[index].endTime);
-    if (
-      currentStart === null || currentEnd === null ||
-      currentStart >= currentEnd
-    ) {
+
+    if (currentStart === null || currentEnd === null || currentStart >= currentEnd) {
       return;
     }
-  
+
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+    if (currentStart < currentMinutes) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid time',
+        detail: 'Cannot select a start time in the past',
+        life: 2500
+      });
+
+      this.getDateArray.controls[index].get('startTime')?.setValue(null);
+      this.getDateArray.controls[index].get('endTime')?.setValue(null);
+      return;
+    }
+
     for (let i = 0; i < slots.length; i++) {
       if (i === index) continue;
-  
+
       const existingStart = this.convertToMinutes(slots[i].startTime);
       const existingEnd = this.convertToMinutes(slots[i].endTime);
+
       if (existingStart === null || existingEnd === null) continue;
+
       if (currentStart < existingEnd && currentEnd > existingStart) {
         this.toastService.add({
           severity: 'error',
@@ -433,16 +449,14 @@ export class ScheduleInterviewComponent implements OnInit {
           detail: 'Time slot overlaps with another set of time intervals',
           life: 2500
         });
-  
+
         this.getDateArray.controls[index].get('startTime')?.setValue(null);
         this.getDateArray.controls[index].get('endTime')?.setValue(null);
         return;
       }
     }
   }
-  
- 
- 
+
   isTimeInRange(time: string, start: string, end: string | null): boolean {
     const startTime = this.convertToMinutes(start);
     const endTime = end ? this.convertToMinutes(end) : Infinity;
@@ -450,34 +464,30 @@ export class ScheduleInterviewComponent implements OnInit {
     if (checkTime === null || startTime === null || endTime === null) {
       return false;
     }
-  
     return checkTime >= startTime && checkTime < endTime;
   }
 
- 
- 
-  // Utility to convert "hh:mm AM/PM" to minutes
   convertToMinutes(timeString: string): number | null {
     if (!timeString || typeof timeString !== 'string') return null;
-  
+
     const [time, period] = timeString.trim().split(' ');
     if (!time || !period) return null;
-  
+
     const [hoursStr, minutesStr] = time.split(':');
     const hours = parseInt(hoursStr, 10);
     const minutes = parseInt(minutesStr, 10);
-  
+
     if (isNaN(hours) || isNaN(minutes)) return null;
-  
+
     let totalHours = hours;
     const periodUpper = period.toUpperCase();
-  
+
     if (periodUpper === 'AM' && hours === 12) {
       totalHours = 0;
     } else if (periodUpper === 'PM' && hours < 12) {
       totalHours += 12;
     }
-  
+
     return totalHours * 60 + minutes;
   }
 
