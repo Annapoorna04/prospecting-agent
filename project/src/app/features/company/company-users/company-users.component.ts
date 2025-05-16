@@ -11,7 +11,7 @@ import { ICountry } from '../../../shared/models/master-data.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { NavigationStart, Router } from '@angular/router';
-import { Subscription, debounceTime } from 'rxjs';
+import { Subscription, catchError, debounceTime, delayWhen, retryWhen, take, throwError, timer } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
@@ -176,36 +176,55 @@ export class CompanyUsersComponent {
 
   }
 
-  getCompanyUsers() {  
-    this.loadingService.showLoading()
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem("company-users-filter",JSON.stringify(this.searchForm.value));
-    }
 
-    let formObject = <any>{}
-    formObject.searchParameter = this.searchForm.value.searchStr ? this.searchForm.value.searchStr == '' ? null : this.searchForm.value.searchStr : null
-    formObject.accessLevel = this.searchForm.value.accessLevel ? this.searchForm.value.accessLevel : null
-    formObject.action = this.searchForm.value.action ? this.searchForm.value.action : null
-    formObject.companyID = this.loginData?.companyID
-    formObject.pageOffSet = this.currentPage
-    formObject.pageSize = this.rowPerpage
-    this.companyService.getCompanyUsersListWithFilter(formObject).subscribe((response: any) => {
-      this.users = response.data.companyUsers
-      this.totalRecord = response.data.totalRecords
-      this.loadingService.hideLoading()
-    },
-      (error: any) => {
-        let errorMessage:any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          detail: errorMessage,
-          summary: 'User list',
-          life: 3000
-        });
-        this.loadingService.hideLoading()
+  getCompanyUsers() {
+    if (!this.searchForm || !this.loginData?.companyID) {
+      console.warn("Blocked getCompanyUsers - form or login data not ready.");
+      return;
+    }
+  
+    this.loadingService.showLoading();
+  
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("company-users-filter", JSON.stringify(this.searchForm.value));
+    }
+  
+    const formValue = this.searchForm.value || {};
+    const formObject = {
+      searchParameter: formValue.searchStr?.trim() || null,
+      accessLevel: formValue.accessLevel || null,
+      action: formValue.action || null,
+      companyID: this.loginData.companyID,
+      pageOffSet: this.currentPage,
+      pageSize: this.rowPerpage,
+    };
+  
+    this.companyService.getCompanyUsersListWithFilter(formObject)
+      .pipe(
+        retryWhen(errors =>
+          errors.pipe(
+            delayWhen(() => timer(500)),
+            take(2) 
+          )
+        ),
+        catchError((error) => {
+          this.loadingService.hideLoading();
+          const errorMessage = sessionStorage.getItem('errorMassage') || 'Error loading user list.';
+          this.toastService.add({
+            severity: 'error',
+            detail: errorMessage,
+            summary: 'User list',
+            life: 3000
+          });
+          return throwError(() => error);
+        })
+      )
+      .subscribe((response: any) => {
+        this.users = response?.data?.companyUsers || [];
+        this.totalRecord = response?.data?.totalRecords || 0;
+        this.loadingService.hideLoading();
       });
   }
-
   approveUser(index: any) {
     this.loadingService.showLoading()
     let formObject = <any>{}
