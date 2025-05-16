@@ -328,7 +328,7 @@ export class InterviewsComponent implements OnInit {
         }
       }
     }
-    this.fetchAllInterviews()
+    this.fetchAllInterviews();
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -809,15 +809,18 @@ export class InterviewsComponent implements OnInit {
         if (res.success) {
           this.loader.hideLoading();
           this.showReasonForCancelPopup = false;
+          this.reasonForCancel = '';
           this.toastService.add({
             severity: 'success',
             summary: 'Success - Cancel Interview',
             detail: 'Interview cancelled successfully!'
           });
+          this.fetchAllInterviews();
         }
       }, error: (err: any) => {
         this.loader.hideLoading();
         this.showReasonForCancelPopup = false;
+        this.reasonForCancel = '';
         this.toastService.add({
           severity: 'error',
           summary: 'Error - Cancel Interview',
