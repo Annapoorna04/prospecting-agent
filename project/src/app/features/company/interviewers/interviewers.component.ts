@@ -11,7 +11,7 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from "@angular/common";
-import { Subscription } from 'rxjs'; 
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'hb-interviewers',
@@ -235,7 +235,7 @@ export class InterviewersComponent implements OnInit {
       companyID: [this.loginData.companyID]
     })
   }
- vel = 1;
+  vel = 1;
   ngAfterViewInit(): void {
     this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
@@ -478,13 +478,21 @@ export class InterviewersComponent implements OnInit {
   first: number = 1;
   rows: number = 10;
 
-  onPageChange(event: any){
-    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.value.pageOffSet = event.page + 1;
-      this.filterForm.value.pageSize = event.rows;
-      this.fetchAllInterviewers()
-    }
+  onPageChange(event: any) {
+    const newPage = event.page + 1;
+    const newPageSize = event.rows;
 
+    const currentPage = this.filterForm.value.pageOffSet;
+    const currentPageSize = this.filterForm.value.pageSize;
+
+    if (newPage !== currentPage || newPageSize !== currentPageSize) {
+      this.filterForm.patchValue({
+        pageOffSet: newPage,
+        pageSize: newPageSize
+      });
+
+      this.fetchAllInterviewers();
+    }
   }
 
   handleNavigation(targetUrl: string): void {
