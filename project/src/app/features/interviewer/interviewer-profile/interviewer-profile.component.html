@@ -648,10 +648,15 @@
                             <tr [formGroupName]="pointIndex">
 
                                 <td style="padding: 10px;">
-                                    <p-dropdown [appendTo]="'body'" [options]="getFilteredSkills(pointIndex)"
-                                        formControlName="skillID" [optionLabel]="'skillName'" [optionValue]="'skillID'"
-                                        [placeholder]="'Skill type'" [showClear]="false" [resetFilterOnHide]="true"
-                                        [filter]="true">
+                                    <p-dropdown [appendTo]="'body'" #newskilladded [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
+                                        [optionLabel]="'skillName'" [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="false"
+                                        [resetFilterOnHide]="true" [filter]="true" (onShow)="onDropdownOpen(pointIndex)"  [attr.data-index]="pointIndex"
+                                        (onHide)="onDropdownClose(pointIndex)" (onFilter)="onFilter($event)">
+                                        <ng-template pTemplate="emptyfilter">
+                                            <div class="no-results">
+                                              <p>No skills found.</p>
+                                            </div>
+                                          </ng-template>
                                     </p-dropdown>
                                     <small class="block text-danger"
                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
@@ -1469,12 +1474,12 @@
                                         [formControlTouched]="interviewerFormGroup?.get('mobile')?.touched"
                                         [defaultCountry]="selectedCountry" 
                                         [isRequired]="true"
-                                        [placeHolder]="'Enter mobile number'" 
+                                        [placeHolder]="'Phone No.'" 
                                         [isCanada]="isCanada"
                                         [defaultNumber]="interviewerFormGroup.value.mobile"
                                         [verifybutton]="this.isVerified" 
                                         (updateValue)="updateMobileValue($event)"
-                                        (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
+                                        (mobileVerifiedStatus)="onMobileVerified($event)"  [hideVerifyForIndia]="true"></app-country-picker>
                                 </div>
                             </div>
                         </div>
@@ -1486,7 +1491,7 @@
                                     <app-country-picker
                                         [formControlTouched]="interviewerFormGroup?.get('phone')?.touched"
                                         [placeHolder]="'Enter telephone number'"
-                                        (updateValue)="updateTelValue($event)">
+                                        (updateValue)="updateTelValue($event)" [hideVerifyForIndia]="true">
                                     </app-country-picker>
                                 </div>
                             </div>

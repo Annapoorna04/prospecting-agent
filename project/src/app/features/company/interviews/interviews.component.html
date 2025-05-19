@@ -323,17 +323,14 @@
                               </div>
                            </div>
 
-
-                           <div
-                              style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
+                           <div style="display: flex;flex-direction: row;justify-content: space-between;padding-top: 8px;">
                               <div style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Interview Date:</span>
                                     {{ !interviewData?.localDate ? 'N/A' :interviewData?.localDate |
                                     date:'mediumDate'}}</div> |
                                  <div style="font-size: 12px;color: #7B7EB4;"><span> Start on:</span>
                                     {{interviewData?.localTime ? interviewData?.localTime : 'N/A' }}</div> |
-                                 <div
-                                    style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
+                                 <div style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
                                     <span>
                                        <span *ngIf="interviewData?.interviewType == 3" class="material-symbols-outlined"
                                           style="color: #1BA80F !important;">
@@ -343,17 +340,32 @@
                                           style="color: #1BA80F !important;">
                                           smart_toy
                                        </span>
-
+                           
                                        <span *ngIf="interviewData?.interviewType == 2" class="material-symbols-outlined"
                                           style="color: #1BA80F !important;">
                                           groups
                                        </span>
-
+                                       <span *ngIf="interviewData?.interviewType == 4">
+                                          <img src="assets/icons/custom-code-icon.ico" alt="Code Icon"
+                                               style="width: 32px; height: 22px; vertical-align: middle;" />
+                                        </span>
+                           
                                     </span>
                                     {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" | async}}
+                                 </div> |
+                                 <div *ngIf="interviewData?.joinLink" style="font-size: 12px;color: #7B7EB4;">
+                                    <span>Interview Link:</span>
+                                    <a [href]="interviewData?.joinLink" target="_blank" style="color: #1BA80F !important;">Join now</a>
                                  </div>
                               </div>
-
+                              <div>
+                                 <button *ngIf="interviewData.interviewerFeedbackID == 0 && interviewData.interviewType == 2 &&  interviewData.status == 'FeedbackPending'"
+                                    style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
+                                    class="ms-2 mt-2 p-button-outlined p-button-success" (click)="onAddFeedback(interviewData)">
+                                    <small class="ms-1">Add Interviewer Feedback</small>
+                                 </button>
+                           
+                              </div>
                            </div>
 
                         </div>

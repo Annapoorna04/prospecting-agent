@@ -21,6 +21,8 @@ import { BotInterviewComponent } from './core/components/bot-interview/bot-inter
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 import { InterviewerFeedbackComponent } from './features/interviewer/interviewer-feedback/interviewer-feedback.component';
+import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
+
 
 
 export const routes: Routes = [
@@ -90,6 +92,9 @@ export const routes: Routes = [
     path: 'resetpassword', component: ResetPasswordComponent,
   },
   {
+    path: 'viewrecording', component: ViewRecordingComponent
+  },
+  {
     path: 'changetemppassword', component: ChangeTempPasswordComponent,
   },
   {
@@ -124,6 +129,6 @@ export const routes: Routes = [
   },
   {
     path: '**', redirectTo: '404', pathMatch: 'full'
-  },
+  }
   
 ];

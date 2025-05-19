@@ -38,6 +38,7 @@ export class ViewJobsComponent implements OnInit {
   @Input() clientPage: boolean = false;
   showResumePopup = false
 
+  isJobExpired: boolean = false;
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
   jobPostData!: any;
@@ -236,11 +237,21 @@ export class ViewJobsComponent implements OnInit {
             map((resp) => {
               console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
+              this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
+                const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
+              
+                if (isCodingTestRound && !detail.difficultyLevels) {
+                  detail.difficultyLevels = 'Not Selected';
+                }
+              
+                return detail;
+              });
               this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
             
-              if (this.hasExpiryTimePassed(this.jobPostData?.expiryDate)) {
+              this.isJobExpired = this.hasExpiryTimePassed(this.jobPostData?.expiryDate);
+              if (this.isJobExpired) {
                 this.isAutomatic = false;
               }
 

@@ -6,6 +6,10 @@ import { CompanyService } from '../services/company.service';
 import { CandidateDetails, JobDetails } from '../models/company.model';
 import { UserService } from '../../../shared/services/user.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { Clipboard } from '@angular/cdk/clipboard';
+
+
+
 
 @Component({
   selector: 'hb-view-interview',
@@ -25,8 +29,14 @@ export class ViewInterviewComponent {
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
+  CodingTestPopup: boolean = false;
+  parsedCodingFeedback: any[] = [];
+  currentTestIndex: number = 0;
+  Math = Math;
   botResultData: any;
   selectedVideoOption: number | null = 0;
+  interviewerID: number | null = null;
+  candidateID: number | null = null;
 
   @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef;
 
@@ -37,7 +47,9 @@ export class ViewInterviewComponent {
     private toastService: MessageService,
     private companyService: CompanyService,
     private spinnerService: LoadingSpinnerService,
-    private availabilityService: AvailabilityService
+    private availabilityService: AvailabilityService,
+    private clipboard: Clipboard,
+    private messageService: MessageService
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[1]
@@ -65,6 +77,18 @@ export class ViewInterviewComponent {
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if(this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
+        if (this.interviewRoundDetails?.codingFeedback?.length) {
+          this.parsedCodingFeedback = this.interviewRoundDetails.codingFeedback
+            .map((json: string) => {
+              try {
+                return JSON.parse(json);
+              } catch {
+                return null;
+              }
+            })
+        }
+        this.candidateID = this.candidateDetails?.userID ?? null;
+        this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[0]?.userID ?? null;
         let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
         this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
         this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
@@ -248,4 +272,68 @@ export class ViewInterviewComponent {
       }
     })
   }
-}
+  copied: boolean = false;
+  showShareDialog = false;
+
+  confirmBeforeShare(): void {
+    this.showShareDialog = true;
+  }
+  
+  copyLinkOnly(): void {
+    const userID = this.candidateID;
+    const interviewID = this.interviewId;
+  console.log(this.interviewerID);
+  console.log(this.interviewId);
+    if (!interviewID || !userID) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Missing Info',
+        detail: 'Interview ID or User ID is missing.',
+        life: 3000
+      });
+      return;
+    }
+  
+    this.companyService.getRecordingLink(interviewID, userID).subscribe({
+      next: (res) => {
+        const shareableLink = res?.data;
+  
+        if (shareableLink) {
+          this.clipboard.copy(shareableLink);
+          this.copied = true;
+  
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Link copied',
+            detail: 'Paste it in a new tab to open the recording.',
+            life: 3000
+          });
+        } else {
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'No link returned',
+            detail: 'Please try again later.',
+            life: 3000
+          });
+        }
+  
+        this.showShareDialog = false;
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not fetch recording link.',
+          life: 3000
+        });
+        this.showShareDialog = false;
+      }
+    });
+  }
+
+  openCodingTestDialog(): void {
+    this.CodingTestPopup = true;
+    this.currentTestIndex = 0;
+  }
+  
+  }

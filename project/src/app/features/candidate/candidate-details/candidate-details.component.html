@@ -60,7 +60,7 @@
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
                                                     [disableBothField]="true" [verifybutton]="this.isVerified"
-                                                    (updateValue)="updateMobileValue($event)"
+                                                    (updateValue)="updateMobileValue($event)" [hideVerifyForIndia]="true"
                                                     (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
                                             </div>
                                         </div>
@@ -335,11 +335,19 @@
                                             *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index">
                                             <tr [formGroupName]="pointIndex">
                                                 <td style="padding: 10px;">
-                                                    <p-dropdown [options]="getFilteredSkills(pointIndex)"
+                                                    <p-dropdown #newskilladded [attr.data-index]="pointIndex"
+                                                        (onShow)="onDropdownOpen(pointIndex)"
+                                                        (onHide)="onDropdownClose(pointIndex)"
+                                                        [options]="getFilteredSkills(pointIndex)"
                                                         formControlName="skillID" [optionLabel]="'skillName'"
                                                         [optionValue]="'skillID'" [placeholder]="'Skill type'"
                                                         [showClear]="true" [resetFilterOnHide]="true" [filter]="true"
-                                                        appendTo="body">
+                                                        appendTo="body" (onFilter)="onFilter($event)">
+                                                        <ng-template pTemplate="emptyfilter">
+                                                            <div class="no-results">
+                                                                <p>No skills found.</p>
+                                                            </div>
+                                                        </ng-template>
                                                     </p-dropdown>
                                                     <small class="block text-danger"
                                                         *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
@@ -480,20 +488,31 @@
 
                                             <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
-                                                <div class="col-lg-4">
-                                                    <label for="startdate">Start Date<span
-                                                            class="mandatory">*</span></label>
+                                                <!-- <div class="col-lg-4">
+                                                    <label for="startdate">Start Date</label>
                                                     <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
-                                                    <ng-container errorMessages>
+                                                    <!-- <ng-container errorMessages>
                                                         <small class="block text-danger"
                                                             *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
                                                             select start date.
                                                         </small>
-                                                    </ng-container>
-                                                </div>
+                                                    </ng-container> 
+                                                </div> -->
 
                                                 <div class="col-lg-4">
+                                                    <label for="startdate">Start Year</label>
+                                                    <p-calendar formControlName="startDate" view="year" dateFormat="yy"
+                                                        yearNavigator="true" [showIcon]="true">
+                                                    </p-calendar>
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger" *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && 
+               EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
+                                                            Please select start year.
+                                                        </small>
+                                                    </ng-container>
+                                                </div>
+                                                <!-- <div class="col-lg-4">
                                                     <label for="enddate">End Date</label>
                                                     <p-calendar formControlName="endDate"
                                                         [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value : null"
@@ -504,7 +523,23 @@
                                                             select end date.
                                                         </small>
                                                     </ng-container>
+                                                </div> -->
+                                                <div class="col-lg-4">
+                                                    <label for="enddate">End Year</label>
+                                                    <p-calendar formControlName="endDate"
+                                                        [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value || null"
+                                                        view="year" dateFormat="yy" yearNavigator="true"
+                                                        [showIcon]="true">
+                                                    </p-calendar>
+                                                    <ng-container errorMessages>
+                                                        <small class="block text-danger"
+                                                            *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && 
+                                                               EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">
+                                                            Please select end year.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
+
 
 
                                                 <div class="col-lg-4" *ngIf="isFresher">
@@ -621,8 +656,7 @@
 
 
                                                 <div class="col-lg-4">
-                                                    <label for="employmentType">Employment Type<span
-                                                            class="mandatory">*</span></label>
+                                                    <label for="employmentType">Employment Type</label>
                                                     <p-dropdown [options]="employmentType"
                                                         formControlName="employmentType" [optionLabel]="'name'"
                                                         [optionValue]="'value'" [placeholder]="'Employment Type'"
@@ -636,7 +670,7 @@
 
 
                                                 <div class="col-lg-4">
-                                                    <label for="loc">Location<span class="mandatory">*</span></label>
+                                                    <label for="loc">Location</label>
                                                     <p-dropdown [options]="formattedCity" formControlName="cityID"
                                                         [optionLabel]="'name'" [optionValue]="'id'"
                                                         [placeholder]="'Location'" [showClear]="true"
@@ -648,8 +682,8 @@
                                                 <div class="col-lg-4"
                                                     style="display: flex; align-items: center; gap: 10px;margin-top: 2px;">
                                                     <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
-                                                        (onChange)="experienceWorkingToggled($event,pointIndex)"
                                                         inputId="binary"></p-checkbox>
+                                                    <!-- (onChange)="experienceWorkingToggled($event,pointIndex)" -->
                                                     <label for="workLabel" style="margin-bottom: 0px !important;">I am
                                                         currently working
                                                         for this company.</label>
@@ -697,8 +731,7 @@
 
 
                                                 <div class="col-lg-2">
-                                                    <label for="notice">Notice Period<span
-                                                            class="mandatory">*</span></label>
+                                                    <label for="notice">Notice Period</label>
                                                     <input type="number" id="notice" formControlName="noticePeriod"
                                                         pInputText appNumberRange [range]="'extended'" [min]="1"
                                                         [max]="12" />
@@ -1002,8 +1035,8 @@
                                                         </small>
                                                     </ng-container>
                                                 </div>
-
-                                                <div class="col-lg-4">
+                                                <!-- uplaod manually -->
+                                                <!-- <div class="col-lg-4">
                                                     <label for="enddate">End Date<span
                                                             class="mandatory">*</span></label>
                                                     <p-calendar (onSelect)="careerBreakDateChanged(pointIndex)"
@@ -1016,7 +1049,7 @@
                                                             select end date.
                                                         </small>
                                                     </ng-container>
-                                                </div>
+                                                </div> -->
 
                                             </div>
 
@@ -1709,8 +1742,9 @@
                 </button>
             </div>
         </div>
-        <button icon="pi pi-pencil" style="height: 63px; width: 200px; border-radius: 100px !important; background-color: #FFFFFF;border: 1px solid #1BA80F;color: #1BA80F;" pButton
-            class="p-button-primary manual-entry-btn" label="Manual Entry"
+        <button icon="pi pi-pencil"
+            style="height: 63px; width: 200px; border-radius: 100px !important; background-color: #FFFFFF;border: 1px solid #1BA80F;color: #1BA80F;"
+            pButton class="p-button-primary manual-entry-btn" label="Manual Entry"
             (click)="resumeParserPopup = false; hideManualEntry = false"></button>
     </div>
 </p-dialog>
@@ -1932,10 +1966,16 @@
                             <ng-container *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index">
                                 <tr [formGroupName]="pointIndex">
                                     <td style="padding: 10px;">
-                                        <p-dropdown [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
-                                            [optionLabel]="'skillName'" [optionValue]="'skillID'"
-                                            [placeholder]="'Skill type'" [showClear]="true" [resetFilterOnHide]="true"
-                                            [filter]="true" appendTo="body">
+                                        <p-dropdown  [options]="getFilteredSkills(pointIndex)" formControlName="skillID" [optionLabel]="'skillName'"
+                                            [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="true" [resetFilterOnHide]="true" [filter]="true"
+                                            [appendTo]="'body'" (onShow)="onDropdownOpen(pointIndex)" (onHide)="onDropdownClose(pointIndex)"
+                                            (onFilter)="onFilter($event)">
+                                        
+                                            <ng-template pTemplate="emptyfilter">
+                                                <div class="no-results">
+                                                    <p>No skills found.</p>
+                                                </div>
+                                            </ng-template>
                                         </p-dropdown>
                                         <small class="block text-danger"
                                             *ngIf="keySkillsFormArray.controls[pointIndex].get('skillID')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillID')?.touched">
@@ -2107,13 +2147,15 @@
                         <div class="row gap-maintain-sm" style="padding: 10px 0px;">
 
                             <div class="col-lg-4">
-                                <label for="startdate">Start Date<span class="mandatory">*</span></label>
-                                <p-calendar formControlName="startDate" [maxDate]="todayDate" appendTo="body"
-                                    [showIcon]="true"></p-calendar>
+                                <label for="startdate">Start Year</label>
+                                <p-calendar formControlName="startDate" view="year" dateFormat="yy" yearNavigator="true"
+                                    [showIcon]="true">
+                                </p-calendar>
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
-                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
-                                        select start date.
+                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && 
+                                           EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
+                                        Please select start year.
                                     </small>
                                 </ng-container>
                             </div>
@@ -2121,12 +2163,14 @@
                             <div class="col-lg-4">
                                 <label for="enddate">End Date</label>
                                 <p-calendar formControlName="endDate"
-                                    [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value ? EducationalQualificationArray.controls[pointIndex].get('startDate')?.value : null"
-                                    [showIcon]="true"></p-calendar>
+                                    [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value || null"
+                                    view="year" dateFormat="yy" yearNavigator="true" [showIcon]="true">
+                                </p-calendar>
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
-                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">Please
-                                        select end date.
+                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && 
+                                           EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">
+                                        Please select end year.
                                     </small>
                                 </ng-container>
                             </div>
@@ -2235,7 +2279,7 @@
 
 
                             <div class="col-lg-4">
-                                <label for="employmentType">Employment Type<span class="mandatory">*</span></label>
+                                <label for="employmentType">Employment Type</label>
                                 <p-dropdown [options]="employmentType" formControlName="employmentType"
                                     [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Employment Type'"
                                     [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
@@ -2248,7 +2292,7 @@
 
 
                             <div class="col-lg-4">
-                                <label for="loc">Location<span class="mandatory">*</span></label>
+                                <label for="loc">Location</label>
                                 <p-dropdown [options]="formattedCity" formControlName="cityID" [optionLabel]="'name'"
                                     [optionValue]="'id'" [placeholder]="'Location'" [showClear]="true"
                                     [resetFilterOnHide]="true" [filter]="filter" [virtualScroll]="true"
@@ -2259,8 +2303,8 @@
                             <div class="col-lg-4"
                                 style="display: flex; align-items: center; gap: 10px;margin-top: 2px;">
                                 <p-checkbox formControlName="isWorkingCurrently" [binary]="true"
-                                    (onChange)="experienceWorkingToggled($event,pointIndex)"
                                     inputId="binary"></p-checkbox>
+                                <!-- (onChange)="experienceWorkingToggled($event,pointIndex)" -->
                                 <label for="workLabel" style="margin-bottom: 0px !important;">I am currently working
                                     for this company.</label>
                             </div>
@@ -2298,17 +2342,21 @@
                             </div>
 
                             <div class="col-lg-2">
-                                <label for="notice">Notice Period<span class="mandatory">*</span></label>
+                                <label for="notice">Notice Period</label>
                                 <input type="number" id="notice" formControlName="noticePeriod" pInputText
                                     appNumberRange [range]="'extended'" [min]="1" [max]="12" />
                             </div>
+
                             <div class="col-lg-2">
                                 <label>&nbsp;</label>
-                                <div class="field-radiobutton-order">
-                                    <div class="field-radiobutton" *ngFor="let notice of noticeTypeData">
-                                        <p-radioButton [value]="notice.value" formControlName="noticeType">
+                                <div class="field-radiobutton-order" style="display: flex; flex-direction: column;">
+                                    <div class="field-radiobutton d-flex align-items-center mb-2"
+                                        *ngFor="let notice of noticeTypeData">
+                                        <p-radioButton [inputId]="notice.value" [value]="notice.value" name="noticeType"
+                                            formControlName="noticeType">
                                         </p-radioButton>
-                                        <label class="radioLabel" [for]="notice.value">{{ notice.label }}</label>
+                                        <label class="radioLabel ms-2 mb-0" [for]="notice.value">{{ notice.label
+                                            }}</label>
                                     </div>
                                 </div>
                             </div>

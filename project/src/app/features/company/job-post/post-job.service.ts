@@ -38,7 +38,7 @@ export class PostJobService {
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData?.poc : 0, disabled: false }, { nonNullable: true, validators: [] }),
       POCIDs: new FormControl({ value: jobPostData ? jobPostData?.POCIDs : [], disabled: false }, { nonNullable: true, validators: [] }),
       departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
-      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators: [] }),
+      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
@@ -87,6 +87,14 @@ export class PostJobService {
       IsVerifiedExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.IsVerifiedExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       internalInterviewerIds: new FormControl({ value: jobPostIntData ? jobPostIntData?.internalInterviewerIds : [], disabled: false }, { nonNullable: true, validators: [] }),
       hourlyRate: new FormControl({ value: jobPostIntData ? jobPostIntData.hourlyRate : null, disabled: false }, { nonNullable: false }),
+      difficultyLevels: new FormControl(
+        {
+          value: jobPostIntData?.difficultyLevels ?? null,
+          disabled: false
+        },
+        { nonNullable: false }
+      ),
+      isCodeTest: new FormControl({ value: jobPostIntData?.isCodeTest ?? false, disabled: false }, { nonNullable: false })
     });
   }
 
@@ -448,6 +456,8 @@ export class PostJobService {
         presentation: Number(j.presentation) ?? 0,
         internalInterviewerIds: j.internalInterviewerIds || [],
         hourlyRate:j.hourlyRate ?? 0 ,
+        isCodeTest: Boolean(j.isCodeTest) || false,
+        difficultyLevels: j.difficultyLevels ?? null,
         interviewRoundSkills: j.interviewRoundSkills.map(x => {
           return {
             jobPostInterviewerSkillID: 0,

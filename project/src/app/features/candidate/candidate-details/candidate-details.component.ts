@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
@@ -8,7 +8,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
-import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
+import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CandidateSharedService } from '../../../shared/services/candidate.service';
@@ -20,6 +20,9 @@ import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { PaymentService } from '../../company/services/payment.service';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 
 
 @Component({
@@ -49,7 +52,10 @@ export class CandidateDetailsComponent implements OnInit {
   fileUpload: ElementRef<any> = new ElementRef<any>(document.createElement('div'));
   file: any
   inputFileName: string = '';
-
+  searchTerm: string = '';
+  dropdownOpen = false;
+  currentIndex: number | null = null;
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   isOtpSuccess: boolean = false;
   maskValue: any = ''
   isVerified: string = ''
@@ -219,6 +225,8 @@ export class CandidateDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private otpVerificationService: OtpVerificationService,
     private paymentService: PaymentService,
+    private jobPostService: PostJobService ,
+    private newSkillUtilService: NewSkillUtilService,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -307,17 +315,17 @@ export class CandidateDetailsComponent implements OnInit {
 
     if (this.activeSection == 2) {
 
-      this.experienceFormArray.controls.forEach((data, index) => {
-        if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-          this.experienceFormArray.controls[index].get('endDate')?.disable()
-          this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-        } else {
-          this.experienceFormArray.controls[index].get('endDate')?.enable()
-          this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-          this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-        }
-      })
+      // this.experienceFormArray.controls.forEach((data, index) => {
+      //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+      //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+      //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+      //   } else {
+      //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+      //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+      //   }
+      // })
     }
     // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
     //   .pipe(debounceTime(500))
@@ -635,7 +643,7 @@ export class CandidateDetailsComponent implements OnInit {
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       endDate: new FormControl(''),
       jobTitle: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      employmentType: new FormControl('', { validators: [Validators.required] }),
+      employmentType: new FormControl(''),
       startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       isWorkingCurrently: new FormControl(true),
       noticePeriod: new FormControl(''),
@@ -650,18 +658,20 @@ export class CandidateDetailsComponent implements OnInit {
     this.experienceFormArray.controls[this.experienceFormArray.value.length - 1].get('endDate')?.disable()
   }
 
-  experienceWorkingToggled(event: any, index: any) {
-    if (event.checked) {
-      this.experienceFormArray.controls[index].get('endDate')?.disable()
-      this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-    } else {
-      this.experienceFormArray.controls[index].get('endDate')?.enable()
-      this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-      this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-    }
+  // experienceWorkingToggled(event: any, index: any) {
+  //   if (event.checked) {
+  //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+  //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.enable()
+  //   } else {
+  //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+  //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+  //     this.experienceFormArray.controls[index].get('noticeType')?.disable()
+  //   }
 
-  }
+  // }
 
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
@@ -732,7 +742,7 @@ export class CandidateDetailsComponent implements OnInit {
       startDateYear: new FormControl('', { nonNullable: true, validators: [] }),
       endDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
       endDateYear: new FormControl('', { nonNullable: true, validators: [] }),
-      startDate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      startDate: new FormControl(''),
       endDate: new FormControl('', { nonNullable: true }),
       grade: gradeControl,
       gradingsystemID: gradingsystemControl,
@@ -927,17 +937,17 @@ export class CandidateDetailsComponent implements OnInit {
           this.router.navigateByUrl('/jobseeker/jobseeker-registration/2');
           this.loadingService.hideLoading()
           this.buildSecondPageData()
-          this.experienceFormArray.controls.forEach((data, index) => {
-            if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-              this.experienceFormArray.controls[index].get('endDate')?.disable()
-              this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-            } else {
-              this.experienceFormArray.controls[index].get('endDate')?.enable()
-              this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-              this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-            }
-          })
+          // this.experienceFormArray.controls.forEach((data, index) => {
+          //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
+          //     this.experienceFormArray.controls[index].get('endDate')?.disable()
+          //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
+          //   } else {
+          //     this.experienceFormArray.controls[index].get('endDate')?.enable()
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
+          //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
+          //   }
+          // })
         },
         error: (err: any) => {
           this.loadingService.hideLoading()
@@ -1750,18 +1760,27 @@ export class CandidateDetailsComponent implements OnInit {
         let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
         let noticePeriod: any = null;
         if (exp.noticePeriod) {
+
+          newFormGroup.get('endDate')?.disable();
           noticePeriod = exp.noticePeriod.split(' ');
           newFormGroup.patchValue({
             noticePeriod: noticePeriod[0] ? noticePeriod[0] : '',
             noticeType: noticePeriod[1].toLowerCase() ? noticePeriod[1].toLowerCase() : '',
           })
+        }else {
+          const noticeControl = newFormGroup.get('noticePeriod');
+          const noticeTypeControl = newFormGroup.get('noticeType');
+          // if (noticeControl) {
+          //   noticeControl.disable(); // Disable if no notice period from parser
+          //   noticeTypeControl?.disable();
+          // }
         }
         newFormGroup.patchValue({
           companyName: exp?.companyName,
           jobDescription: exp?.jobDescription,
           jobTitle: exp?.jobTitle,
           isWorkingCurrently: exp?.isWorkingCurrently,
-          cityID: cityID,
+          cityID: cityID || null,
           startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
           endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
           employmentType: exp.employmentType,
@@ -1986,5 +2005,52 @@ export class CandidateDetailsComponent implements OnInit {
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
+  ///////////////////////////////////////////////////////////Add New skills functionality////////////////////////////////////////////////////////////////////////
+    onDropdownOpen(index: number): void {
+      this.dropdownOpen = true;
+      this.currentIndex = index;
+    }
+  
+    onFilter(event: any) {
+      this.searchTerm = event.filter.trim();
+    }
+    
+  
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+  
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('.p-dropdown-panel');
+  
+      if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+        this.dropdownOpen = false;
+        await this.onDropdownClose(this.currentIndex);
+        this.currentIndex = null;
+      }
+  }
+  
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+  
+    if (!search) return;
+  
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
+  
+    if (!alreadyExists) {
+      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+  
+      this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+        .then(() => {
+          this.searchTerm = '';
+        })
+        .catch(() => {
+        });
+    }
+  }
+  
 }
 

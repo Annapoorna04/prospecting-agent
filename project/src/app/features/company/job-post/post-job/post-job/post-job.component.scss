@@ -232,6 +232,13 @@ input:checked+.slider .off {
     text-align: center;
   }
 }
+.p-tooltip .p-tooltip-text {
+  white-space: nowrap;
+}
+
+::ng-deep .single-line-tooltip .p-tooltip-text {
+  white-space: nowrap;
+}
 
 .hb-action-icon {
   background: none;

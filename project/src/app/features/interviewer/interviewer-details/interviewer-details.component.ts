@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { MenuItem, MessageService, PrimeNGConfig } from 'primeng/api';
@@ -7,7 +7,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { UserService } from '../../../shared/services/user.service';
-import { ICity, IMasterData, IState } from '../../../shared/models/master-data.model';
+import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
@@ -20,6 +20,7 @@ import { Subscription, debounceTime, lastValueFrom } from 'rxjs';
 import { CompanyService } from '../../company/services/company.service';
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
+import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 
 
 @Component({
@@ -111,7 +112,7 @@ export class InterviewerDetailsComponent implements OnInit {
   ]
   currencyList: any[] = [
     { name: '$ Dollar', symbol: '$', value: "1" },
-    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+    // { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
   ];
 // { name: '€ Euro', value: '3' }
   months = [
@@ -200,6 +201,10 @@ export class InterviewerDetailsComponent implements OnInit {
   serviceCharge: number = 0;
   interviewTypes!: IInterviewType[];
   selectedCountryName: string = '';
+  searchTerm: string = '';
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  dropdownOpen = false;
+  currentIndex: number | null = null;
 
 
   constructor(private userService: UserService,
@@ -213,6 +218,7 @@ export class InterviewerDetailsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private paymentService: PaymentService,
+    private newSkillUtilService: NewSkillUtilService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>) {
     this.items = [{
@@ -991,6 +997,11 @@ export class InterviewerDetailsComponent implements OnInit {
     this.isMobileValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
+      this.isCanada = false;
+    }else if(this.selectedCountryName !== "United States"){
+      this.isCanada = true;
+    }else{
+      this.isCanada = false;
     }
   }
 
@@ -1617,6 +1628,52 @@ export class InterviewerDetailsComponent implements OnInit {
 
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
+  }
+
+    onDropdownOpen(index: number): void {
+      this.dropdownOpen = true;
+      this.currentIndex = index;
+    }
+  
+    onFilter(event: any) {
+      this.searchTerm = event.filter.trim();
+    }
+    
+  
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+  
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('.p-dropdown-panel');
+  
+      if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+        this.dropdownOpen = false;
+        await this.onDropdownClose(this.currentIndex);
+        this.currentIndex = null;
+      }
+  }
+  
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+  
+    if (!search) return;
+  
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
+  
+    if (!alreadyExists) {
+      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+  
+      this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+        .then(() => {
+          this.searchTerm = '';
+        })
+        .catch(() => {
+        });
+    }
   }
 }
 

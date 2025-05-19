@@ -104,7 +104,7 @@ export class InterviewsComponent implements OnInit {
     "startTime": "7:45 AM",
     "endTime": "8:45 AM",
     "title": "CSS-developer-mid Round:1"
-}
+  }
 
   items = [
     {
@@ -217,13 +217,17 @@ export class InterviewsComponent implements OnInit {
   endDate: any;
   public routerSubscription: Subscription | undefined;
   showReasonForCancelPopup: boolean = false;
-  reasonForCancel: string ='';
+  reasonForCancel: string = '';
   isInvalidCancelReason: boolean = true;
   interviewDataToCancel: any;
-  
+  showExtraStatus = false
+  showExtraRounds = false
+  showExtraType = false
+  first: number = 1;
+  rows: number = 10;
   slotSelectionPopup = false;
   slotData: any;
-  interviewData: any;  
+  interviewData: any;
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -253,8 +257,8 @@ export class InterviewsComponent implements OnInit {
       this.startDate = params?.startDate
       this.endDate = params?.endDate
     })
-    
-    
+
+
   }
 
   ngOnInit(): void {
@@ -266,8 +270,8 @@ export class InterviewsComponent implements OnInit {
           this.companyID = this.loginData.companyID
         }
       }
-      const storedData = JSON.parse(localStorage.getItem('loginData')|| '{}')
-      this.userType = storedData.userType[0]|| [];
+      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+      this.userType = storedData.userType[0] || [];
     }
 
     this.store.select(selectMasterData).subscribe(masterData => {
@@ -300,7 +304,7 @@ export class InterviewsComponent implements OnInit {
       this.candidateID = Number(this.candidateID);
     }
     this.buildForm()
-    if(this.startDate && this.startDate != "" && this.endDate && this.endDate != ""){
+    if (this.startDate && this.startDate != "" && this.endDate && this.endDate != "") {
       this.filterForm.patchValue({
         minDate: new Date(this.startDate),
         maxDate: new Date(this.endDate)
@@ -310,17 +314,17 @@ export class InterviewsComponent implements OnInit {
       let filterData = localStorage.getItem("job-interviews-filter");
       if (filterData) {
         this.filterForm.setValue(JSON.parse(filterData));
-        if(this.filterForm.value.minDate) {
-          this.filterForm.patchValue({minDate: new Date(this.filterForm.value.minDate)});
+        if (this.filterForm.value.minDate) {
+          this.filterForm.patchValue({ minDate: new Date(this.filterForm.value.minDate) });
         }
-        if(this.filterForm.value.maxDate){
-          this.filterForm.patchValue({maxDate: new Date(this.filterForm.value.maxDate)});
+        if (this.filterForm.value.maxDate) {
+          this.filterForm.patchValue({ maxDate: new Date(this.filterForm.value.maxDate) });
         }
-        if(new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
-          this.filterForm.patchValue({minDate: null});
+        if (new Date(this.filterForm.value.minDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()) {
+          this.filterForm.patchValue({ minDate: null });
         }
-        if(new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()){
-          this.filterForm.patchValue({maxDate: null});
+        if (new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()) {
+          this.filterForm.patchValue({ maxDate: null });
         }
       }
     }
@@ -331,9 +335,7 @@ export class InterviewsComponent implements OnInit {
         this.handleNavigation(event.url);
       }
     });
-
   }
-
 
   generateArray() {
     let array = [];
@@ -402,24 +404,24 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews()
   }
 
-  onBulkAction(){
+  onBulkAction() {
     this.filterForm.get('interviewStatus')?.setValue([this.filterForm.get('bulkAction')?.value?.toLowerCase()]);
     this.fetchAllInterviews();
   }
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    if(this.isSpecial){
+    if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
-    }else{
+    } else {
       this.filterForm.value.IsSpecialRound = false
     }
-    if(this.isJobSeekerProfileTab){
+    if (this.isJobSeekerProfileTab) {
       this.filterForm.value.isJobSeekerProfileTab = true
       this.filterForm.value.candidateId = this.candidateID
     }
     if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem("job-interviews-filter",JSON.stringify(this.filterForm.value));
+      localStorage.setItem("job-interviews-filter", JSON.stringify(this.filterForm.value));
     }
     this.service.getinterviewsforcompany(this.filterForm.value).subscribe({
       next: (data: any) => {
@@ -456,8 +458,6 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-
-
   getColor(text: any): string {
     switch (text) {
       case 'Scheduled':
@@ -478,9 +478,6 @@ export class InterviewsComponent implements OnInit {
   setValueCount(data: any) {
     if (data.length == 0) return
     let temp = Object.keys(data[0])[0]
-
-
-
     if (temp.startsWith('interviewRound')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewRoundList.findIndex((industry: any) => element.interviewRound === industry.interviewRound)
@@ -507,8 +504,6 @@ export class InterviewsComponent implements OnInit {
       });
     }
 
-
-
     if (temp.startsWith('interviewType')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewTypesList.findIndex((interviewTypeData: any) => element.interviewType === interviewTypeData.interviewTypeID)
@@ -527,8 +522,6 @@ export class InterviewsComponent implements OnInit {
     this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
 
   }
-
-
 
   getStatusCount() {
     let count = 0
@@ -581,7 +574,6 @@ export class InterviewsComponent implements OnInit {
       this.interviewStatusList = this.interviewStatusListMaster
     }
   }
-
 
   getRoundCount() {
     let count = 0
@@ -636,8 +628,6 @@ export class InterviewsComponent implements OnInit {
     }
   }
 
-
-
   getTypeCount() {
     let count = 0
     if (this.interviewTypesList.length > 0) {
@@ -690,8 +680,6 @@ export class InterviewsComponent implements OnInit {
     }
   }
 
-
-
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       const img = new Image();
@@ -716,7 +704,6 @@ export class InterviewsComponent implements OnInit {
 
   }
 
-
   redirectToCandidate(data: any) {
     this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.candidateID}?activeTab=0`)
   }
@@ -728,6 +715,18 @@ export class InterviewsComponent implements OnInit {
   redirectToInterviewer(data: any) {
     this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
   }
+
+  onAddFeedback(data: any) {
+
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`company/interviewer-feedback/${data.interviewScheduleID}`)
+  }
+
+  onViewFeedBack(data: any) {
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
+    this.router.navigateByUrl(`company/view-interviewer-feedback/${data.interviewScheduleID}`)
+  }
+
   onChangeDate() {
     this.selectDate = '';
   }
@@ -771,7 +770,7 @@ export class InterviewsComponent implements OnInit {
   }
 
   onCancelInterview(interviewData: InterviewSchedule) {
-    
+
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
@@ -791,7 +790,7 @@ export class InterviewsComponent implements OnInit {
     this.isInvalidCancelReason = !this.reasonForCancel.trim();
   }
 
-  closesReasonForCancelPopup(){
+  closesReasonForCancelPopup() {
     this.showReasonForCancelPopup = false;
   }
 
@@ -856,8 +855,8 @@ export class InterviewsComponent implements OnInit {
         }
         this.commonService.rescheduleInterview(payload).subscribe({
           next: (res: any) => {
-            if(res.success){
-              this.loader.hideLoading(); 
+            if (res.success) {
+              this.loader.hideLoading();
               this.rescheduleSuccess = true;
               this.rescheduleData = res.data;
               let utcTime = this.availabilityService.convertToUtc({ date: this.rescheduleData?.interviewDate, time: this.rescheduleData?.startTime })
@@ -874,7 +873,7 @@ export class InterviewsComponent implements OnInit {
                 accept: () => {
                   this.inviteInterviewers(interviewData);
                 },
-                reject: () => {}
+                reject: () => { }
               })
             }
           }, error: (err: any) => {
@@ -892,7 +891,7 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  inviteInterviewers(interviewData: InterviewSchedule){
+  inviteInterviewers(interviewData: InterviewSchedule) {
     this.loader.showLoading();
     let data = {
       interviewScheduleID: interviewData.interviewScheduleID,
@@ -930,15 +929,9 @@ export class InterviewsComponent implements OnInit {
     })
   }
 
-  showExtraStatus = false
-  showExtraRounds = false
-  showExtraType = false
 
-  first: number = 1;
-  rows: number = 10;
-
-  onPageChange(event: any){
-    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
+  onPageChange(event: any) {
+    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
       this.filterForm.value.pageOffSet = event.page + 1;
       this.filterForm.value.pageSize = event.rows;
       this.fetchAllInterviews()
@@ -967,12 +960,12 @@ export class InterviewsComponent implements OnInit {
   }
 
   rescheduleInterviewSlotSelection(interviewData: InterviewSchedule) {
-    if(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' ||interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2  || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')){
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return
     }
 
     let manual = interviewData.isSpecialRound ? 'special' : 'manual';
-    
+
     this.router.navigate([`/company/jobs/schedule-interview`], {
       queryParams: {
         userID: interviewData.candidateID,
@@ -985,8 +978,8 @@ export class InterviewsComponent implements OnInit {
       },
     })
   }
-  
-  closePopup(){
+
+  closePopup() {
     this.slotSelectionPopup = false;
   }
 
@@ -997,6 +990,7 @@ export class InterviewsComponent implements OnInit {
       detail: message.detail
     })
   }
+
   showLoading(event: any) {
     if (event) {
       this.loader.showLoading();
@@ -1005,7 +999,8 @@ export class InterviewsComponent implements OnInit {
       this.loader.hideLoading();
     }
   }
-  getInterviewDetails(interviewData: InterviewSchedule){
+
+  getInterviewDetails(interviewData: InterviewSchedule) {
     this.commonService.getInterviewDetails(interviewData.interviewScheduleID).subscribe({
       next: (res: any) => {
         if (res.data) {
@@ -1022,7 +1017,8 @@ export class InterviewsComponent implements OnInit {
       }
     })
   }
-  triggerRescheduleEmailToPoc(candidateEmail:string, interviewData: InterviewSchedule){
+
+  triggerRescheduleEmailToPoc(candidateEmail: string, interviewData: InterviewSchedule) {
     this.commonService.triggerRescheduleEmailToPoc(candidateEmail, interviewData.jobPostID, interviewData.candidateID, interviewData.currentRound, interviewData.interviewScheduleID).subscribe({
       next: (res: any) => {
         if (res.data) {
@@ -1043,5 +1039,4 @@ export class InterviewsComponent implements OnInit {
       }
     })
   }
-
 }

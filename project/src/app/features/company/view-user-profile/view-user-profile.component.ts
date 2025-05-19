@@ -1,12 +1,12 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ViewChild } from '@angular/core';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import { ICity, IState } from '../../../shared/models/master-data.model';
+import { ICity, ISkill, IState } from '../../../shared/models/master-data.model';
 import { MessageService } from 'primeng/api';
 import { NavigationExtras, NavigationStart, Router, Event, ActivatedRoute } from '@angular/router';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
@@ -15,6 +15,8 @@ import { OtpVerificationService } from '../../../shared/components/otp-verificat
 import { CommonService } from '../../../shared/services/common.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 import { Renderer2, ElementRef, AfterViewInit } from '@angular/core';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -33,6 +35,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   isVerified = '';
   selectedCountry: any;
   isCanada: boolean = false;
+  selectedCountryName: string = '';
   masterData: any;
   visible: boolean = false;
   gender = [
@@ -71,7 +74,10 @@ export class ViewUserProfileComponent implements AfterViewInit {
   isPhoneValid = false;
   loginData: any;
   filter: boolean = true;
-
+  dropdownOpen = false;
+  currentIndex: number | null = null;
+  searchTerm: string = '';
+  keySkillsFormGroup: any;
   states?: IState[] = [];
   cities?: ICity[] = [];
   fetchedData: any;
@@ -95,12 +101,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
   paginationArray: any[] = []
   interviewsList: any = []
   totalRecords: number = 0;
-
+  
   clonedFetchedData: any;
   private routerSubscription?: Subscription;
   interviewTypeList: any = []
   interviewRounds: any[] = []
   isImageChanged: boolean = false;
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
 
   interviewStatusList = [
     { name: 'AppShortlisted', value: 'AppShortlisted' },
@@ -140,6 +147,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
     private fb: FormBuilder,
     private otpVerificationService: OtpVerificationService,
     private CommonService: CommonService,
+    private commonService: CommonService,
+    private newSkillUtilService: NewSkillUtilService,
     private renderer: Renderer2, private el: ElementRef
   ) {
     this.userImageUrl = this.images.dummy;
@@ -493,6 +502,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   updateValue(e: any) {
+    this.selectedCountryName = e?.countryName ?? '';
       if (!e.validNumber)
         this.isVerified = '';
       const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
@@ -505,10 +515,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
       this.isPhoneValid = e.validNumber;
       if(e.countryCode == '+91'){
         this.isVerified = ''
-      } else {
-
+        this.isCanada = false;
+      }else if(this.selectedCountryName !== "United States"){
+        this.isCanada = true;
+      }else{
+        this.isCanada = false;
+      }
     }
-  }
 
   preparePayload() {
 
@@ -878,5 +891,57 @@ export class ViewUserProfileComponent implements AfterViewInit {
       const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
       this.selectedCountry = isdcode;
       this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
+    }
+    onDropdownOpen(): void {
+      setTimeout(() => {
+        this.dropdownOpen = true;
+      }, 0);
+    }
+
+    onFilter(event: any): void {
+      this.searchTerm = event?.filter || '';
+    }
+  
+
+    @HostListener('document:click', ['$event'])
+    async onOutsideClick(event: MouseEvent): Promise<void> {
+      const targetElement = event.target as HTMLElement;
+    
+      const isInsideDropdown =
+        this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+        !!targetElement.closest('p-dropdown');            
+
+      if (!isInsideDropdown && this.dropdownOpen) {
+        this.dropdownOpen = false;
+        await this.onDropdownClose(this.basicDetailsFormGroup);
+      }
+    }
+    
+    
+    onDropdownClose(targetFormGroup: FormGroup): void {
+      const search = (this.searchTerm || '').trim();
+      if (!search) return;
+    
+      const alreadyExists = this.masterData.skills?.some(
+        (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
+      );
+    
+      if (!alreadyExists) {
+        this.newSkillUtilService
+          .addSkillAndUpdateMasterData(search, this.loginData)
+          .then((skill) => {
+            if (skill) {
+              targetFormGroup.get('userSkills')?.setValue(skill.skillID);
+              this.searchTerm = '';
+            }
+          })
+          .catch(() => {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to add skill.',
+            });
+          });
+      }
     }
 }

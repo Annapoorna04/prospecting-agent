@@ -206,6 +206,7 @@ export interface IGetAvailability {
 
 export interface InterviewSchedule {
   interviewScheduleID: number;
+  interviewerFeedbackID: number;
   interviewType: number;
   cityID: number;
   jobPostID: number;
@@ -224,6 +225,7 @@ export interface InterviewSchedule {
   localDate:any,
   resheduleCount: number;
   isSpecialRound: boolean;
+  joinLink?: string;
 }
 
 export interface CandidateDetails {

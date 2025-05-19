@@ -315,6 +315,7 @@
                                                     <th scope="col">Round</th>
                                                     <th scope="col">Interview Type</th>
                                                     <th scope="col">Interview Round Type</th>
+                                                    <th scope="col">Difficulty Levels</th>
                                                     <th scope="col">Interviewer Overall Experience</th>
                                                     <th scope="col">Mandatory(Interviewer Relevant Experience)</th>
                                                     <th scope="col">External Interviewer</th>
@@ -328,7 +329,15 @@
                                                         <td>{{ jobInterviewRounds.round }}</td>
                                                         <td>{{ jobInterviewRounds.interviewType | idToNamePipe:
                                                             'interviewTypeID' | async }}</td>
-                                                        <td>{{jobInterviewRounds.interviewType == 1 ? '' :jobInterviewRounds.interviewingType }}</td>
+                                                        <td>{{jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :jobInterviewRounds.interviewingType }}</td>
+                                                        <td>
+                                                            <ng-container *ngIf="jobInterviewRounds.interviewType === 4 ">
+                                                              {{ jobInterviewRounds.difficultyLevels || 'Not Selected' }}
+                                                            </ng-container>
+                                                            <ng-container *ngIf="jobInterviewRounds.interviewType === 2 && jobInterviewRounds.isCodeTest">
+                                                              {{ jobInterviewRounds.difficultyLevels || 'Not Selected' }}
+                                                            </ng-container>
+                                                          </td>
                                                         <td>{{jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
                                                         <td>{{ getMandatorySkills(jobInterviewRounds.jobPostInterviewRoundSkillDetails, jobInterviewRounds.interviewType) }}</td>
                                                         <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No'
@@ -358,7 +367,7 @@
                     <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
                         header="Job Seekers Applied">
                         <div *ngIf="activeTabIndex == 1">
-                            <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter"></hb-view-applied-candidate>
+                            <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter" [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
                         </div>
                     </p-tabPanel>
                     <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Interviews">

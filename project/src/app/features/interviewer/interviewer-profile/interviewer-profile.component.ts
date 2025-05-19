@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -19,6 +19,13 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import {
+  ISkill
+  
+} from '../../../shared/models/master-data.model';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -41,6 +48,10 @@ export class InterviewerProfileComponent implements OnInit {
   modalFunctionality: any = null
   user!: UserData;
   userDetails!: any;
+  dropdownOpen = false;
+  searchTerm: string = '';
+  @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  currentIndex: number | null = null;
   userSkills: any = [];
   userEmployments!: any
   userBankingDetails!: any
@@ -90,7 +101,7 @@ export class InterviewerProfileComponent implements OnInit {
 
   currencyList: any[] = [
     { name: '$ Dollar', symbol: '$', value: "1" },
-    { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
+    // { name: 'Rs Rupee',symbol: 'Rs', value: "2" },
   ];
 
   noticePeriod: any[] = [
@@ -219,7 +230,10 @@ export class InterviewerProfileComponent implements OnInit {
     private spinnerService: LoadingSpinnerService,
     private paymentService: PaymentService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private loadingService: LoadingSpinnerService,
+    private newSkillUtilService: NewSkillUtilService,
+    private jobPostService: PostJobService
   ) {
   }
 
@@ -486,6 +500,11 @@ export class InterviewerProfileComponent implements OnInit {
     this.isMobileValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
+      this.isCanada = false;
+    }else if(this.selectedCountryName !== "United States"){
+      this.isCanada = true;
+    }else{
+      this.isCanada = false;
     }
   }
 
@@ -707,6 +726,53 @@ export class InterviewerProfileComponent implements OnInit {
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
+  
+   onDropdownOpen(index: number): void {
+     this.dropdownOpen = true;
+     this.currentIndex = index; 
+   }
+ 
+   onFilter(event: any) {
+     this.searchTerm = event.filter.trim();
+   }
+   
+ 
+ @HostListener('document:click', ['$event'])
+ async onOutsideClick(event: Event) {
+   const targetElement = event.target as HTMLElement;
+ 
+   const isInsideDropdown =
+     this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+     !!targetElement.closest('.p-dropdown-panel');
+ 
+     if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+       this.dropdownOpen = false;
+       await this.onDropdownClose(this.currentIndex);
+       this.currentIndex = null;
+     }
+ }
+ 
+ onDropdownClose(index: number): void {
+   const search = (this.searchTerm || '').trim();
+ 
+   if (!search) return;
+ 
+   const alreadyExists = this.masterData.skills?.some(
+     (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+   );
+ 
+   if (!alreadyExists) {
+    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+
+    this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+      .then(() => {
+        this.searchTerm = '';
+      })
+      .catch(() => {
+      });
+  }
+ }
+ 
   ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
 
 
@@ -1694,16 +1760,20 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value?.map((skill: any) => skill?.skillID);
+    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
     const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
     const totalSkills = [...new Set([...selectedSkills, ...this.userSkills?.map((skill: any) => skill?.skillID)])];
+
     let uniqueSkills: any;
     if (this.modalFunctionality == 'add') {
-      uniqueSkills = totalSkills
+      uniqueSkills = totalSkills;
     } else {
-      uniqueSkills = selectedSkills
+      uniqueSkills = selectedSkills;
     }
-    return this.masterData.skills.filter(skill => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+
+    return this.masterData?.skills?.filter(
+      (skill: ISkill) => !uniqueSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID
+    );
   }
 
   updateExperience() {

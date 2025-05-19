@@ -1152,6 +1152,21 @@ export class CompanyService {
     return this.http.get(url, { responseType: 'blob' })
   }
 
+  getRecordingLink(interviewID: number, userID: number): Observable<any> {
+    const url = `${environment.apiUrl}/Company/getrecordinglink?interviewID=${interviewID}&userID=${userID}`;
+    return this.http.get<any>(url);
+  }
+
+  getRecordingByToken(token: string): Observable<any> {
+    const url = `${environment.apiUrl}/ScheduleInterview/getrecordingswithlink?token=${token}`;
+    return this.http.get(url );
+  }
+
+  exportBillingReportExcel(dateRange: string[]) {
+    const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
+    return this.http.post(url, dateRange, { responseType: 'blob' });
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

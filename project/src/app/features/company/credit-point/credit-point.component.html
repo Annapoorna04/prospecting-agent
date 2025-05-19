@@ -10,7 +10,8 @@
                         <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage"
                             [style]="{ height: '36px'}">
                         </p-progressBar>
-                        <div class="used-points" *ngIf="currentPlanDetails?.usedPoints > 0" pTooltip="Used Points" tooltipPosition="top">
+                        <div class="used-points" *ngIf="currentPlanDetails?.usedPoints > 0" pTooltip="Used Points"
+                            tooltipPosition="top">
                             {{currentPlanDetails?.usedPoints}}
                         </div>
                         <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">
@@ -19,24 +20,59 @@
                 </div>
                 <div class="creditButton">
                     <!-- [disabled]="this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID == 8" -->
-                     @if(companyService.getRoleManagementPrivilege(6,'Update')){
-                         <button pButton class="p-button-primary" label="Renew Subscription"
-                             (click)="renewSubscription()" disabled></button>
-                         <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
-                             (click)="addCredits()"></button>
-                         <button pButton class="p-button-primary" label="Change Subscription"
-                             (click)="changeSubscription()" disabled></button>
-                     }
+                    @if(companyService.getRoleManagementPrivilege(6,'Update')){
+                    <button pButton class="p-button-primary" label="Renew Subscription" (click)="renewSubscription()"
+                        disabled></button>
+                    <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
+                        (click)="addCredits()"></button>
+                    <button pButton class="p-button-primary" label="Change Subscription" (click)="changeSubscription()"
+                        disabled></button>
+                    }
                 </div>
             </div>
             <div class="mt-4">
                 <div class="d-flex align-items-center justify-content-between table_header">
                     <div>
-                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}} <i style="color: grey" *ngIf="currentPlanDetails?.companySubscriptionPlan?.onHold">(Inactive)</i>
+                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
+                        <i style="color: grey"
+                            *ngIf="currentPlanDetails?.companySubscriptionPlan?.onHold">(Inactive)</i>
                     </div>
-                    <div class="view-plan" (click)="viewPlanPopup = true">
-                        View Plan Features
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="position: relative;">
+                            <p-calendar #calendarRef inputId="calendarInput" [(ngModel)]="selectedDateRange"
+                                (ngModelChange)="onDateRangeChange()" selectionMode="range" dateFormat="yy-mm-dd" [numberOfMonths]="2"
+                                placeholder="Select Date Range for Report" showIcon="true" class="compact-calendar"
+                                [style]="{ width: '270px', height: '40.57px' }">
+                                <ng-template pTemplate="footer">
+                                    <div class="calendar-footer-wrapper">
+                                        <div class="calendar-quick-select">
+                                            <button type="button" pButton label="Last 7 Days" class="p-button-text p-button-sm"
+                                                (click)="setQuickRange(7)"></button>
+                                            <button type="button" pButton label="Last 15 Days" class="p-button-text p-button-sm"
+                                                (click)="setQuickRange(15)"></button>
+                                            <button type="button" pButton label="Last 30 Days" class="p-button-text p-button-sm"
+                                                (click)="setQuickRange(30)"></button>
+                                            <button type="button" pButton label="Custom Date" class="p-button-text p-button-sm"
+                                                (click)="clearRange()"></button>
+                                        </div>
+                                    </div>
+                                </ng-template>
+                            </p-calendar>
+                        </div>
+                    
+                        <!-- Export button -->
+                        <button pButton class="add-credits p-button-success export-btn" label="Excel Export" icon="pi pi-file-excel"
+                            (click)="excelExport()">
+                        </button>
+                    
+                        <div class="view-plan" (click)="viewPlanPopup = true">
+                            View Plan Features
+                        </div>
+                        <div class="date-error-text" [class.visible]="showDateError">
+                            Select Date Range
+                        </div>
                     </div>
+                      
                 </div>
                 <div class="mt-3">
                     <p-table [value]="plans" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
@@ -44,12 +80,16 @@
                         <ng-template pTemplate="header">
                             <tr>
                                 <th scope="col">S.No</th>
-                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon field="modifiedDate"></p-sortIcon></th>
-                                <th scope="col" pSortableColumn="createdByName">Created By<p-sortIcon field="createdBy"></p-sortIcon>
+                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon
+                                        field="modifiedDate"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="createdByName">Created By<p-sortIcon
+                                        field="createdBy"></p-sortIcon>
                                 </th>
-                                <th scope="col" pSortableColumn="point">Points<p-sortIcon field="totalPoints"></p-sortIcon>
+                                <th scope="col" pSortableColumn="point">Points<p-sortIcon
+                                        field="totalPoints"></p-sortIcon>
                                 </th>
-                                <th scope="col" pSortableColumn="description">Activity<p-sortIcon field="remarks"></p-sortIcon></th>
+                                <th scope="col" pSortableColumn="description">Activity<p-sortIcon
+                                        field="remarks"></p-sortIcon></th>
                             </tr>
                         </ng-template>
                         <ng-template pTemplate="body" let-plan let-i="rowIndex">
@@ -57,7 +97,8 @@
                                 <td>{{i + 1}}</td>
                                 <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
                                 <td>{{plan.createdByName}}</td>
-                                <td [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;">{{plan.point}}</td>
+                                <td [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;">
+                                    {{plan.point}}</td>
                                 <td>{{plan.description}}</td>
                             </tr>
                         </ng-template>
@@ -71,7 +112,8 @@
 
 <hb-spinner></hb-spinner>
 
-<p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Add Credits">
+<p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}"
+    header="Add Credits">
     <div class="row mt-2">
         <div class="col-md-6">
             Add top-up to the existing credits <br><i>(in $ dollar)</i>
@@ -80,11 +122,12 @@
             <p-dropdown [options]="topupDropdown" [(ngModel)]="topUpAmount" [optionLabel]="'amount'"
                 [optionValue]="'amount'" appendTo="body" placeholder="Select amount" (onChange)="onTopupChange()"
                 [ngStyle]="{'width': topUpAmount ? '50%' : '100%'}"></p-dropdown>
-                <span *ngIf="topUpAmount">
-                    *
-                </span>
+            <span *ngIf="topUpAmount">
+                *
+            </span>
             <hb-numeric style="padding-top: 11px;" *ngIf="topUpAmount" [placeholder]="'Quantity'"
-                [control]="topUpControl" [value]="topupQuantity" [minValue]="1"  (onInput)="onTopupChange($event)"></hb-numeric>
+                [control]="topUpControl" [value]="topupQuantity" [minValue]="1"
+                (onInput)="onTopupChange($event)"></hb-numeric>
         </div>
         <ng-container *ngIf="topUpAmount">
             <div class="text-center mt-3" style="color: #1ba80f; font-weight: 500;">{{creditTopupAmt}} points will be
@@ -101,7 +144,8 @@
 </p-dialog>
 
 @if(viewPlanPopup){
-<p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" [header]="">
+<p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}"
+    [header]="">
     <ng-template pTemplate="header">
         <div class="popup-header">
             {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
@@ -113,26 +157,27 @@
                 <div class="row justify-content-center">
                     <div class="col-lg-12 text-center">
                         @if(service.providedServiceID == 7){
-                            <img [src]="images.bi" class="mb-4" alt="icon">
+                        <img [src]="images.bi" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 8){
-                            <img [src]="images.oi" class="mb-4" alt="icon">
+                        <img [src]="images.oi" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 9){
-                            <img [src]="images.oi2" class="mb-4" alt="icon">
+                        <img [src]="images.oi2" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 10){
-                            <img [src]="images.pi" class="mb-4" alt="icon">
+                        <img [src]="images.pi" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 2){
-                            <img [src]="images.oi" class="mb-4" alt="icon">
+                        <img [src]="images.oi" class="mb-4" alt="icon">
                         } @else if(service.providedServiceID == 3){
-                            <img [src]="images.bi" class="mb-4" alt="icon">
+                        <img [src]="images.bi" class="mb-4" alt="icon">
                         }@else {
-                            <img [src]="images.pi2" class="mb-4" alt="icon">
+                        <img [src]="images.pi2" class="mb-4" alt="icon">
                         }
                         <h5>{{service.providedServiceName}}</h5>
                     </div>
                 </div>
                 <div class="row justify-content-center">
                     <div class="foot d-flex justify-content-center">
-                        <button><span>{{service.deductionPoints}} </span>Credits <ng-container *ngIf="service.providedServiceID == 4">+ freelancer charge</ng-container></button>
+                        <button><span>{{service.deductionPoints}} </span>Credits <ng-container
+                                *ngIf="service.providedServiceID == 4">+ freelancer charge</ng-container></button>
                     </div>
                 </div>
             </div>
@@ -149,7 +194,8 @@
     <ng-template pTemplate="message">
         <div class="row mt-2">
             <div class="col-md-5"><label for="payment-cycle">Payment Cycle:</label></div>
-            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.paymentCycle | customtitlecase}}</div>
+            <div class="col-md-5">{{this.currentPlanDetails.companySubscriptionPlan.paymentCycle | customtitlecase}}
+            </div>
         </div>
         <div class="row mt-2">
             <div class="col-md-5"><label for="sub-end-date">Subscription End Date:</label></div>
@@ -157,10 +203,11 @@
                 'mediumDate'}}</div>
         </div>
     </ng-template>
-    
+
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
-            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()" [disabled]="!checkIfTodayOrPast(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
+            <button pButton class="p-button-primary me-1" label="Renew" (click)="cd.accept()"
+                [disabled]="!checkIfTodayOrPast(this.currentPlanDetails.companySubscriptionPlan.subscriptionEndDate)"></button>
             <button pButton class="p-button-danger me-3" label="Close" (click)="cd.reject()"></button>
         </div>
     </ng-template>

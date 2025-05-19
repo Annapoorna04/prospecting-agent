@@ -70,6 +70,7 @@
                                 <div class="d-flex justify-content-between me-2">
                                     <h2 class="mb-3">All </h2>
                                     <div class="d-flex align-items-center">
+                                        <span class="me-3 fw-bold">Available Balance: ${{ avilableBalance }}</span>
                                         <button pButton class="p-button-primary me-2" label="Collect Payment" style="font-size: 12px; height: 31px;" (click)="collectPayment()"></button>
                                         <a class="green d-flex" routerLink="/"><span class="material-symbols-outlined">
                                                 home
@@ -117,23 +118,38 @@
                                                 <div style="color: #1BA80F; font-weight: 500;">{{data.companyName}}</div>
                                                 <div class="d-flex align-items-baseline">
                                                     <div style="font-weight: 500;" class="mt-1 me-2">{{data.jobTitle}}</div>
-                                                        <div style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
-                                                        class="job-code fs-14">(Job Code:
-                                                        {{data?.jobPostCode}})</div>
-                                                    </div>
+                                                    <div style="font-size: 16px; font-weight: 400; color: #1BA80F; font-style: italic; width: 196px;"
+                                                        class="job-code fs-14">(Job Code: {{data?.jobPostCode}})</div>
+                                                </div>
                                             </div>
+                                    
                                             <div class="col-12 col-sm-6 col-md-4">
                                                 <div>Interview Date: <span class="fw-500">{{data.interviewDate | date: 'mediumDate'}}</span></div>
-                                                <div class="mt-2">Amount Due: <span class="fw-500">${{data.rate}}</span></div>
                                             </div>
+                                    
                                             <div class="col-12 col-sm-6 col-md-4">
                                                 <div>Interview Time: <span class="fw-500">{{data.startTime}}</span></div>
                                             </div>
+
                                             <div class="col-12 col-sm-6 col-md-4">
-                                                <div>Interviewer Rate: <span class="fw-500">${{data.rate}}</span></div>
+                                                <div>
+                                                    <span style="cursor: pointer;" [pTooltip]="customTooltip" tooltipPosition="top"
+                                                        tooltipStyleClass="custom-tooltip">
+                                                        Interview Earnings: <span class="fw-500">${{data.netEarnings}}</span>
+                                                    </span>
+                                                    
+                                                    <ng-template #customTooltip>
+                                                        <div>
+                                                            <div><span class="label">Interviewer Rate:</span> <span class="value">${{data.rate}}/hr</span></div>
+                                                            <div><span class="label">Platform Fee:</span> <span class="value">{{ data.platformFeePercent }}%</span></div>
+                                                            <div><span class="label">Interview Duration:</span> <span class="value">{{data.interviewDuration}} mins</span>
+                                                            </div>
+                                                        </div>
+                                                    </ng-template>
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </div>   
                                 </ng-container>    
                                 <div class="d-flex flex-row gap-4 mt-4 mb-3 w-100 justify-content-center">
                                     <p-paginator 

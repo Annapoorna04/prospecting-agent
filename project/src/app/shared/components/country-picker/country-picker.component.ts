@@ -40,8 +40,10 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() formControlTouched: any = false;
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
-  @Input() placeHolder: any = 'Enter the phone number'
+  // @Input() placeHolder: any = 'Enter the phone number'
+  @Input() placeHolder: any = 'Phone No.'
   @Input() fromSignUp: boolean = false
+  @Input() fromResumeUpload: boolean = false
   @Input() isCanada: boolean = false
   @Input() isRequired: boolean = false
   @Input() disableBothField: boolean = false
@@ -52,6 +54,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() verifybutton: string = '';
   @Input() disabledCountryPicker: boolean = false;
   @Input() countries?: any;
+  @Input() hideVerifyForIndia: boolean = false;
   
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({
@@ -190,36 +193,42 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       });
     }
   }
-
+  
   validateInput(e: any) {
-    this.fb.markAllAsTouched()
-    this.fb.get('searchControl')?.setValue(this.interviewerService?.trimDialCode(this.fb.get('searchControl')?.value, this.selectedCountry?.dial_code))
+    this.fb.markAllAsTouched();
+    const control = this.fb.get('searchControl');
+    const currentVal = control?.value;
+    const dialCode = this.selectedCountry?.dial_code?.replace('+', '');
+  
+    if (currentVal?.startsWith(dialCode) && currentVal.length > 10) {
+      const trimmed = currentVal.slice(dialCode.length);
+      control?.setValue(trimmed, { emitEvent: false });
+    }
+  
     if (this.selectedCountry) {
       try {
         this.valid = this.phoneUtil.isValidNumberForRegion(
-          this.phoneUtil.parse(`${e}`, this.selectedCountry.cca2),
+          this.phoneUtil.parse(control?.value, this.selectedCountry.cca2),
           this.selectedCountry.cca2
         );
+  
         if (this.valid) {
-            //this.verifybutton.set('notverified'); // show Verify button
-                    
           this.updateValue.emit({
             countryCode: this.selectedCountry.dial_code,
-            countryName: this.selectedCountry?.name.common,
-            number: this.fb.get('searchControl')?.value,
+            countryName: this.selectedCountry?.name?.common ?? '',
+            number: control?.value,
             validNumber: this.valid,
             countryDetail: this.selectedCountry,
           });
-          this.isValidNumber.emit(true);
-
+          this.isValidNumber.emit(this.valid);
         }
       } catch (_) {
         this.valid = false;
       }
       this.updateValue.emit({
-        countryCode: this.selectedCountry.dial_code,
-        countryName: this.selectedCountry?.name.common,
-        number: this.fb.get('searchControl')?.value,
+        countryCode: this.selectedCountry?.dial_code,
+        countryName: this.selectedCountry?.name?.common ?? '',
+        number: control?.value,
         validNumber: this.valid,
         countryDetail: this.selectedCountry,
       });
@@ -227,7 +236,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       this.valid = false;
     }
   }
-
+  
   onSearch(e: any) {
     this.filteredCountryList = [...this.countryList];
     let temp: any[] = [];

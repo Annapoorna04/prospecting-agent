@@ -13,8 +13,8 @@
 }
 
 .item:not(:last-child) {
-    margin-right: 1rem !important; /* Equivalent to gap-x-3 */
-  }
+    margin-right: 1rem !important;
+}
 
 
 .resume-button {
@@ -161,11 +161,22 @@
     color: white !important;
 }
 
-.items-top{
+.items-top {
     align-items: top;
 }
 
 .main_slots_time_active {
     background-color: #1BA80F;
     color: white;
- }
+}
+
+@keyframes blinker {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.blinking {
+    animation: blinker 1s linear infinite;
+    background-color: rgb(20 253 0 / 39%) !important;
+}

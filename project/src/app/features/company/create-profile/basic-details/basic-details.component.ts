@@ -433,8 +433,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.isPhoneValid = e.validNumber;
     if(e.countryCode == '+91'){
       this.isVerified = ''
-    } 
-    console.log(this.companyProfileForm);
+      this.isCanada = false;
+    }else if(this.selectedCountryName !== "United States"){
+      this.isCanada = true;
+    }else{
+      this.isCanada = false;
+    }
   }
 
   requiredFlagChange(isRequired: boolean) {

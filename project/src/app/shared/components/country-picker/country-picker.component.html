@@ -29,9 +29,14 @@
 
                     }
                      @else if(buttonverify() === 'notverified'){
-                        <span  *ngIf="!fromSignUp"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span>
-
-
+                        <!-- <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
+                        <!-- <span  *ngIf="!fromSignUp || fromResumeUpload && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
+                        <span 
+                        *ngIf="!(fromSignUp || fromResumeUpload) && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')" 
+                        class="word-inside-input" 
+                        (click)="onVerifyClickInternal()">
+                        Verify
+                      </span>
                     }
         </div>
     </div>
@@ -56,6 +61,7 @@
   <hb-otp-verification
     [phone]="fb.get('searchControl')?.value"
     [countryCode]="selectedCountry?.dial_code?.replace('+', '')"
+    [countryName]="selectedCountry?.name.common"
     (cancellation)="handleOtpClosure($event)">
   </hb-otp-verification>
 </p-dialog>

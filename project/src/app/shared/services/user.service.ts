@@ -252,15 +252,14 @@ export class UserService {
 
   clearLocalStorageExcept(excludedKeys: string[]): void {
     const keysToRemove: string[] = [];
+  
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && !excludedKeys.includes(key)) {
-        if (!excludedKeys.some((excludedKey) => key.endsWith(excludedKey))) {
-          keysToRemove.push(key);
-        }
+      if (key && !excludedKeys.includes(key) && !excludedKeys.some(excludedKey => key.endsWith(excludedKey))) {
+        keysToRemove.push(key);
       }
     }
-    keysToRemove.forEach((key) => {
+    keysToRemove.forEach(key => {
       localStorage.removeItem(key);
     });
   }

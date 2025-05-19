@@ -17,6 +17,7 @@ export class OtpVerificationComponent implements OnInit {
   @ViewChild('ngOtpInput') ngOtpInputRef:any;
   @Input() phone: any = ''
   @Input() countryCode: any = ''
+  @Input() countryName?: string;
   success: boolean = false;
   failed: boolean = false;
   userEnteredOtp: string = ''; 
@@ -70,8 +71,8 @@ export class OtpVerificationComponent implements OnInit {
   onResendOtp() {
     this.loadingService.showLoading();
 
-    let countryName = this.selectedCountryName ? this.selectedCountryName : this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '';
-
+    let countryName = this.countryName || 
+    (this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '');
     this.otpVerificationService
     .sendotp(
       `${this.countryCode}-${this.phone}`, 
