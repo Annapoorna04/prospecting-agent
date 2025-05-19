@@ -59,6 +59,9 @@ export class CompanyDashboardComponent implements OnInit {
   totalCredit = 2000
   usedCredit = 400
   totalEmployeeCount = 400
+  lowBalanceAlertVisible: boolean = false;
+  lowBalanceAlertShown = false;
+  remindAdminPopupVisible = false;
 
   echartsIntance!: ECharts;
   echartsIntanceAvgTimeOption!: ECharts;
@@ -141,23 +144,50 @@ export class CompanyDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.updateChartOptions();
-    this.updateStackedBarOptions()
-    this.updateStackedLineBarOption()
-
+    this.updateStackedBarOptions();
+    this.updateStackedLineBarOption();
+  
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
       if (data) {
         let loginData = JSON.parse(data);
-        this.userID = loginData.userID
-        this.companyID = loginData.companyID
-        this.getDashboardSummary()
+        this.userID = loginData.userID;
+        this.companyID = loginData.companyID;
+        this.getDashboardSummary();
       }
     }
+  
+    this.userSrvc.getLoginData();
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
+    const isJobOwner = this.checkIfJobOwner();
+  
+    this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
+      this.commonService.creditBalance$.subscribe(creditData => {
+        const availableBalance = creditData?.availableBalance ?? 0;
+
+        if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
+          this.lowBalanceAlertVisible = true;
+          this.lowBalanceAlertShown = true;
+        }
+
+        if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
+          this.remindAdminPopupVisible = true;
+        }
+      });
+    });
+  
     this.plan = this.route.snapshot.queryParams['plan'];
     if (this.plan == 11) {
       this.isEnterprise = true;
     }
-  }
+  }  
+
+  checkIfJobOwner(): boolean {
+    const loginEmail = JSON.parse(localStorage.getItem('loginData') || '{}')?.email;
+    const jobPostedBy = sessionStorage.getItem('selectedJobPostedby');
+    return loginEmail === jobPostedBy;
+  }  
 
   viewAllEmployee() {
     this.router.navigate(['/company/users'])
@@ -335,6 +365,20 @@ export class CompanyDashboardComponent implements OnInit {
       (error: any) => {
         this.loaderService.hideLoading()
       });
+  }
+
+  onPayNow() {
+    this.lowBalanceAlertVisible = false;
+    this.router.navigate(['/company/credit-point'], { queryParams: { openAddCredits: true } });
+  }
+
+  onRemindCompanyAdmin() {
+    const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
+    
+    this.commonService.remindCompanyAdmin(reminderMessage).subscribe(() => {
+      this.remindAdminPopupVisible = false;
+      this.toastService.add({ severity: 'success', summary: 'Reminder Sent', detail: 'Company Admin has been notified.' });
+    });
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {

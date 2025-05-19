@@ -27,6 +27,10 @@ export class ViewInterviewComponent {
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
+  CodingTestPopup: boolean = false;
+  parsedCodingFeedback: any[] = [];
+  currentTestIndex: number = 0;
+  Math = Math;
   botResultData: any;
   selectedVideoOption: number | null = 0;
   interviewerID: number | null = null;
@@ -71,6 +75,16 @@ export class ViewInterviewComponent {
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
+        if (this.interviewRoundDetails?.codingFeedback?.length) {
+          this.parsedCodingFeedback = this.interviewRoundDetails.codingFeedback
+            .map((json: string) => {
+              try {
+                return JSON.parse(json);
+              } catch {
+                return null;
+              }
+            })
+        }
         this.candidateID = this.candidateDetails?.userID ?? null;
         this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[0]?.userID ?? null;
         let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
@@ -287,4 +301,10 @@ export class ViewInterviewComponent {
       }
     });
   }
+
+  openCodingTestDialog(): void {
+    this.CodingTestPopup = true;
+    this.currentTestIndex = 0;
+  }
+  
 }

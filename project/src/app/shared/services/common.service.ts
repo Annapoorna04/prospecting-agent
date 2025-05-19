@@ -460,6 +460,18 @@ export class CommonService {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/get?interviewScheduleID=${interviewScheduleID}`;
     return this.http.get<any>(url);
   }
+
+  getMinimumCreditBalance(clientId: number): Observable<number> {
+    const url = `${environment.aggBaseUrl}/Company/getminimumcreditbalance?clientId=${clientId}`;
+    return this.http.get<{ data: number }>(url).pipe(map(res => res.data));
+  }
+
+  remindCompanyAdmin(message: string): Observable<string> {
+    const url = `${environment.aggBaseUrl}/Company/sendlowbalancealertemail`;
+    return this.http.post<{ data: string }>(url, { message }).pipe(
+      map(res => res.data)
+    );
+  }  
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

@@ -368,3 +368,31 @@
             (click)="isEnterpriseOk()"></button>
     </div>
 </p-dialog>
+<p-dialog header="Low Balance Alert" [(visible)]="lowBalanceAlertVisible" [modal]="true" [closable]="false"
+    [dismissableMask]="false" [style]="{ width: '400px' }">
+
+    <div class="low-balance-content">
+        <p class="message-text">
+            Your account balance is running low.<br />
+            To continue using our services without interruption, please top up your account.
+        </p>
+
+        <div class="button-group">
+            <button pButton type="button" label="Pay Now" (click)="onPayNow()" class="pay-now-btn"></button>
+            <button pButton type="button" label="Later" (click)="lowBalanceAlertVisible = false"
+                class="later-btn"></button>
+        </div>
+    </div>
+</p-dialog>
+<p-dialog header="Low Balance Alert" [(visible)]="remindAdminPopupVisible" [modal]="true"
+    [closable]="false" [dismissableMask]="false" [style]="{ width: '400px' }">
+    <div class="low-balance-content">
+        <p class="message-text">
+            Your account balance is running low.<br />
+            To continue using our services without interruption, please top up your account.
+        </p>
+
+        <button pButton type="button" label="Remind Company Admin" (click)="onRemindCompanyAdmin()"
+            class="custom-remind-btn"></button>
+    </div>
+</p-dialog>

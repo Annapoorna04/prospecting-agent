@@ -132,6 +132,12 @@ export class CreditPointComponent {
       }
     })
 
+    this.route.queryParams.subscribe(params => {
+      if (params['openAddCredits']) {
+        this.openAddCredits();
+      }
+    });
+
     this.paymentService
       .getCompanyPointLogDetail(this.loginData.companyID)
       .subscribe({
@@ -189,6 +195,10 @@ export class CreditPointComponent {
             });
         }
     );
+  }
+
+  openAddCredits() {
+    this.addCredits();
   }
 
   onDateRangeChange() {

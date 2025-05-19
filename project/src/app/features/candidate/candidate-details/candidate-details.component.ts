@@ -1560,12 +1560,13 @@ export class CandidateDetailsComponent implements OnInit {
         severity: 'error',
         detail: 'Resume file size should be less than 5MB.',
       });
-      this.loadingService.hideLoading()
-    } else if (mime !== 'application/pdf') {
+      this.loadingService.hideLoading();
+    } else if (!['application/pdf', 'application/msword',
+       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
-        detail: 'Only PDF files are allowed.',
+        detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
       this.loadingService.hideLoading()
     } else {
