@@ -15,6 +15,8 @@ import { MessageService } from 'primeng/api';
 import { NewCalendarConversionService } from '../../../../shared/components/calendar-new/newCalendarConversion.service';
 import { NewConversionService } from '../../../../shared/components/weekly-hours/new-timeConversion.service';
 import { CompanyService } from '../../services/company.service';
+import { CommonService } from '../../../../shared/services/common.service';
+import { UserService } from '../../../../shared/services/user.service';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -254,6 +256,9 @@ export class ScheduleInterviewComponent implements OnInit {
   interviewerScheduledDateTime: any[] = [];
   interviewScheduleID: number = 0;
   activeSots: any[] = []
+  lowBalanceAlertVisible: boolean = false;
+  lowBalanceAlertShown = false;
+  remindAdminPopupVisible = false;
 
   constructor(
     private loader: LoadingSpinnerService,
@@ -269,6 +274,8 @@ export class ScheduleInterviewComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
+    private commonService: CommonService,
+    private userSrvc: UserService,
   ) {
 
   }
@@ -322,6 +329,25 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       })
     }
+    this.userSrvc.getLoginData();
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
+    const isJobOwner = this.checkIfJobOwner();
+  
+    this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
+      this.commonService.creditBalance$.subscribe(creditData => {
+        const availableBalance = creditData?.availableBalance ?? 0;
+
+        if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
+          this.lowBalanceAlertVisible = true;
+          this.lowBalanceAlertShown = true;
+        }
+
+        if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
+          this.remindAdminPopupVisible = true;
+        }
+      });
+    });
 
     this.searchSubscription = this.searchSubject
       .pipe(debounceTime(500))
@@ -383,6 +409,31 @@ export class ScheduleInterviewComponent implements OnInit {
 
   ngOnDestroy() {
     this.searchSubscription.unsubscribe();
+  }
+
+  checkIfJobOwner(): boolean {
+    const loginEmail = JSON.parse(localStorage.getItem('loginData') || '{}')?.email;
+    const jobPostedBy = sessionStorage.getItem('selectedJobPostedby');
+    return loginEmail === jobPostedBy;
+  }
+
+  onPayNow() {
+    this.lowBalanceAlertVisible = false;
+    this.router.navigate(['/company/credit-point'], { queryParams: { openAddCredits: true } });
+  }
+
+  onRemindCompanyAdmin() {
+    const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
+    
+    this.commonService.remindCompanyAdmin(reminderMessage).subscribe({
+      next: () => {
+        this.remindAdminPopupVisible = false;
+        this.toastService.add({ severity: 'success', summary: 'Reminder Sent', detail: 'Company Admin has been notified.' });
+      },
+      error: () => {
+        this.toastService.add({ severity: 'error', summary: 'Failed', detail: 'Unable to notify the Company Admin.' });
+      }
+    });    
   }
 
   searchStrChanged(value: string) {
