@@ -107,6 +107,7 @@ export class ScheduleInterviewComponent implements OnInit {
   filterParams!: FilterParametersJobDashboard;
   selectDate: any
   currentDate: Date = new Date();
+  currentSelectedDate!: Date;
 
   user = {
     firstName: "roshan",
@@ -333,7 +334,7 @@ export class ScheduleInterviewComponent implements OnInit {
     const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
     const isJobOwner = this.checkIfJobOwner();
-  
+
     this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
       this.commonService.creditBalance$.subscribe(creditData => {
         const availableBalance = creditData?.availableBalance ?? 0;
@@ -424,7 +425,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
   onRemindCompanyAdmin() {
     const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
-    
+
     this.commonService.remindCompanyAdmin(reminderMessage).subscribe({
       next: () => {
         this.remindAdminPopupVisible = false;
@@ -433,7 +434,7 @@ export class ScheduleInterviewComponent implements OnInit {
       error: () => {
         this.toastService.add({ severity: 'error', summary: 'Failed', detail: 'Unable to notify the Company Admin.' });
       }
-    });    
+    });
   }
 
   searchStrChanged(value: string) {
@@ -470,9 +471,11 @@ export class ScheduleInterviewComponent implements OnInit {
     }
 
     const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    const startDateTime = new Date(this.currentSelectedDate);
+    startDateTime.setHours(Math.floor(currentStart / 60), currentStart % 60, 0, 0);
 
-    if (currentStart < currentMinutes) {
+    if (startDateTime < now) {
+
       this.toastService.add({
         severity: 'error',
         summary: 'Invalid time',
@@ -1439,7 +1442,7 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   updateFormArray(date: any) {
-
+    this.currentSelectedDate = date;
     this.getDateArray.clear()
     const year = date.getFullYear();
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -1500,7 +1503,6 @@ export class ScheduleInterviewComponent implements OnInit {
 
     return `${hours}:${formattedMinutes} ${modifier}`;
   }
-
 
   onMonthChange(event: any): void {
     const month = event.month;
