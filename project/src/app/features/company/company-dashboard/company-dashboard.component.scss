@@ -341,3 +341,73 @@
     right: 0 !important;
     top: 0 !important;
  }
+
+ ::ng-deep .low-balance-content {
+    text-align: left;
+}
+
+::ng-deep .message-text {
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    color: #333;
+}
+
+::ng-deep .button-group {
+    display: flex;
+    justify-content: left;
+    gap: 1rem;
+}
+
+::ng-deep .pay-now-btn {
+    background-color: #00b300 !important;
+    border: none !important;
+    color: white !important;
+    border-radius: 8px !important;
+    padding: 0.5rem 1.5rem !important;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+::ng-deep .pay-now-btn:hover {
+    background-color: #009900 !important;
+}
+
+::ng-deep .later-btn {
+    background-color: #d9534f !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 0.5rem 1.5rem !important;
+    font-weight: bold;
+    min-width: 100px;
+}
+
+::ng-deep .later-btn:hover {
+    background-color: #c9302c !important;
+}
+
+::ng-deep .low-balance-content {
+    text-align: left;
+}
+
+::ng-deep .message-text {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+    color: #333;
+}
+
+::ng-deep .custom-remind-btn {
+    background-color: #00b300 !important;
+    color: white !important;
+    border: none !important;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+    border-radius: 6px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+::ng-deep .custom-remind-btn:hover {
+    background-color: #009900 !important;
+    transform: translateY(-1px);
+}

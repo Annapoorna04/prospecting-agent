@@ -15,6 +15,8 @@ import { MessageService } from 'primeng/api';
 import { NewCalendarConversionService } from '../../../../shared/components/calendar-new/newCalendarConversion.service';
 import { NewConversionService } from '../../../../shared/components/weekly-hours/new-timeConversion.service';
 import { CompanyService } from '../../services/company.service';
+import { CommonService } from '../../../../shared/services/common.service';
+import { UserService } from '../../../../shared/services/user.service';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -254,6 +256,9 @@ export class ScheduleInterviewComponent implements OnInit {
   interviewerScheduledDateTime: any[] = [];
   interviewScheduleID: number = 0;
   activeSots: any[] = []
+  lowBalanceAlertVisible: boolean = false;
+  lowBalanceAlertShown = false;
+  remindAdminPopupVisible = false;
 
   constructor(
     private loader: LoadingSpinnerService,
@@ -269,6 +274,8 @@ export class ScheduleInterviewComponent implements OnInit {
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
+    private commonService: CommonService,
+    private userSrvc: UserService,
   ) {
 
   }
@@ -322,6 +329,25 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       })
     }
+    this.userSrvc.getLoginData();
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
+    const isJobOwner = this.checkIfJobOwner();
+  
+    this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
+      this.commonService.creditBalance$.subscribe(creditData => {
+        const availableBalance = creditData?.availableBalance ?? 0;
+
+        if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
+          this.lowBalanceAlertVisible = true;
+          this.lowBalanceAlertShown = true;
+        }
+
+        if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
+          this.remindAdminPopupVisible = true;
+        }
+      });
+    });
 
     this.searchSubscription = this.searchSubject
       .pipe(debounceTime(500))
@@ -385,6 +411,31 @@ export class ScheduleInterviewComponent implements OnInit {
     this.searchSubscription.unsubscribe();
   }
 
+  checkIfJobOwner(): boolean {
+    const loginEmail = JSON.parse(localStorage.getItem('loginData') || '{}')?.email;
+    const jobPostedBy = sessionStorage.getItem('selectedJobPostedby');
+    return loginEmail === jobPostedBy;
+  }
+
+  onPayNow() {
+    this.lowBalanceAlertVisible = false;
+    this.router.navigate(['/company/credit-point'], { queryParams: { openAddCredits: true } });
+  }
+
+  onRemindCompanyAdmin() {
+    const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
+    
+    this.commonService.remindCompanyAdmin(reminderMessage).subscribe({
+      next: () => {
+        this.remindAdminPopupVisible = false;
+        this.toastService.add({ severity: 'success', summary: 'Reminder Sent', detail: 'Company Admin has been notified.' });
+      },
+      error: () => {
+        this.toastService.add({ severity: 'error', summary: 'Failed', detail: 'Unable to notify the Company Admin.' });
+      }
+    });    
+  }
+
   searchStrChanged(value: string) {
     this.searchSubject.next(value);
   }
@@ -410,27 +461,49 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   validateTime(index: number, timeType: any): void {
-    let temp = this.getDateArray.value
-    const startTime = temp[index][timeType];
-    for (let i = 0; i < temp.length; i++) {
-      if (i !== index) {
-        const existingStart = temp[i].startTime;
-        const existingEnd = temp[i].endTime;
+    const slots = this.getDateArray.value;
+    const currentStart = this.convertToMinutes(slots[index].startTime);
+    const currentEnd = this.convertToMinutes(slots[index].endTime);
 
+    if (currentStart === null || currentEnd === null || currentStart >= currentEnd) {
+      return;
+    }
 
-        if (this.isTimeInRange(startTime, existingStart, existingEnd)) {
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Invalid time error',
-            detail: `Time slot overlap with another set of time intervals`,
-            life: 2500
-          });
+    if (currentStart < currentMinutes) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid time',
+        detail: 'Cannot select a start time in the past',
+        life: 2500
+      });
 
-          this.getDateArray.controls[index].get('startTime')?.setValue(null);
-          this.getDateArray.controls[index].get('endTime')?.setValue(null);
-          return;
-        }
+      this.getDateArray.controls[index].get('startTime')?.setValue(null);
+      this.getDateArray.controls[index].get('endTime')?.setValue(null);
+      return;
+    }
+
+    for (let i = 0; i < slots.length; i++) {
+      if (i === index) continue;
+
+      const existingStart = this.convertToMinutes(slots[i].startTime);
+      const existingEnd = this.convertToMinutes(slots[i].endTime);
+
+      if (existingStart === null || existingEnd === null) continue;
+
+      if (currentStart < existingEnd && currentEnd > existingStart) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid time error',
+          detail: 'Time slot overlaps with another set of time intervals',
+          life: 2500
+        });
+
+        this.getDateArray.controls[index].get('startTime')?.setValue(null);
+        this.getDateArray.controls[index].get('endTime')?.setValue(null);
+        return;
       }
     }
   }
@@ -439,23 +512,34 @@ export class ScheduleInterviewComponent implements OnInit {
     const startTime = this.convertToMinutes(start);
     const endTime = end ? this.convertToMinutes(end) : Infinity;
     const checkTime = this.convertToMinutes(time);
+    if (checkTime === null || startTime === null || endTime === null) {
+      return false;
+    }
     return checkTime >= startTime && checkTime < endTime;
   }
 
-  convertToMinutes(timeString: string): number {
-    const [time, period] = timeString.split(' ');
-    const [hoursStr, minutesStr] = time.split(':');
-    let hours = parseInt(hoursStr);
-    const minutes = parseInt(minutesStr);
+  convertToMinutes(timeString: string): number | null {
+    if (!timeString || typeof timeString !== 'string') return null;
 
-    if (hours === 12 && period === 'AM') {
-      hours = 0;
-    } else if (hours === 12 && period === 'PM') {
-      hours = 12;
-    } else if (period === 'PM' && hours !== 12) {
-      hours += 12;
+    const [time, period] = timeString.trim().split(' ');
+    if (!time || !period) return null;
+
+    const [hoursStr, minutesStr] = time.split(':');
+    const hours = parseInt(hoursStr, 10);
+    const minutes = parseInt(minutesStr, 10);
+
+    if (isNaN(hours) || isNaN(minutes)) return null;
+
+    let totalHours = hours;
+    const periodUpper = period.toUpperCase();
+
+    if (periodUpper === 'AM' && hours === 12) {
+      totalHours = 0;
+    } else if (periodUpper === 'PM' && hours < 12) {
+      totalHours += 12;
     }
-    return hours * 60 + minutes;
+
+    return totalHours * 60 + minutes;
   }
 
   checkFromTime(index: any) {
