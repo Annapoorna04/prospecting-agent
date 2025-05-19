@@ -206,7 +206,7 @@ export class PostJobComponent implements OnInit {
   };
   currencyList: any[] = [
     { name: '$ Dollar', symbol: '$', value: "1" },
-    { name: 'Rs Rupee', symbol: 'Rs', value: "2" },
+    // { name: 'Rs Rupee', symbol: 'Rs', value: "2" },
   ];
   currencyFilter = true;
   numberOfQuestions = [
@@ -3085,33 +3085,47 @@ export class PostJobComponent implements OnInit {
   }
 
   checkForValue(event: any) {
-    const value = event.target.value;
-    this.showRateMessage = !!value;
+  const value = event.target.value;
+  const numericValue = Number(value);
+  this.showRateMessage = !!value;
+
+  if (!isNaN(numericValue)) {
+    if (numericValue > 250) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+    } else {
+      const control = this.jobPostInterviewFormGroup.get('hourlyRate');
+      if (control?.hasError('maxRateExceeded')) {
+        control.setErrors(null);
+      }
+    }
   }
+}
+
 
   setValue(e: any, formControl: AbstractControl | null) {
-    const value = (e.target as HTMLInputElement).value;
-    if (!this.interviewerRateModelDisplay) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    }
-    if (isNaN(Number(value))) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    } else {
-      formControl?.setValue(Number(value));
-      this.showRateMessage = !!value;
-      setTimeout(() => {
-        if (formControl !== null) {
-          if (formControl.value > 0) {
-            this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl)
-          }
-          else {
-            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          }
-        }
-      }, 500)
-    }
-
+  const value = (e.target as HTMLInputElement).value;
+  if (!this.interviewerRateModelDisplay) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
   }
+  if (isNaN(Number(value))) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  } else if (Number(value) > 250) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true }); // ✅ added this
+  } else {
+    formControl?.setValue(Number(value));
+    this.showRateMessage = !!value;
+    setTimeout(() => {
+      if (formControl !== null) {
+        if (formControl.value > 0) {
+          this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl);
+        } else {
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+        }
+      }
+    }, 500);
+  }
+}
+
 
   resetRateData() {
     this.interviewerRateModelDisplay = false;

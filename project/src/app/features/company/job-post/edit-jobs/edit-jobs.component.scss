@@ -258,6 +258,10 @@
   background-color: unset;
 }
 
+::ng-deep .single-line-tooltip .p-tooltip-text {
+  white-space: nowrap;
+}
+
 .heading-job {
   display: flex;
   gap: 3px;

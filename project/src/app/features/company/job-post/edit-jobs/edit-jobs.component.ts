@@ -132,6 +132,7 @@ export class EditJobsComponent implements OnInit {
   searchTermDesired: string = '';
   noSkillFoundRequired = false;
   noSkillFoundDesired = false;
+  showRateMessage = false;
   @Output() onFilter = new EventEmitter<any>();
   masterMapData: any = {};
   masterData!: IMasterData;
@@ -4502,28 +4503,49 @@ export class EditJobsComponent implements OnInit {
     ];
   }
 
-  setValue(e: any, formControl: AbstractControl | null) {
-    const value = (e.target as HTMLInputElement).value;
-    if (!this.interviewerRateModelDisplay) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    }
-    if (isNaN(Number(value))) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    } else {
-      formControl?.setValue(Number(value));
-      setTimeout(() => {
-        if (formControl !== null) {
-          if (formControl.value > 0) {
-            this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl)
-          }
-          else {
-            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          }
-        }
-      }, 500)
-    }
+  checkForValue(event: any) {
+  const value = event.target.value;
+  const numericValue = Number(value);
+  this.showRateMessage = !!value;
 
+  if (!isNaN(numericValue)) {
+    if (numericValue > 250) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+    } else {
+      const control = this.jobPostInterviewFormGroup.get('hourlyRate');
+      if (control?.hasError('maxRateExceeded')) {
+        control.setErrors(null);
+      }
+    }
   }
+}
+
+  setValue(e: any, formControl: AbstractControl | null) {
+  const value = (e.target as HTMLInputElement).value;
+  const numericValue = Number(value);
+
+  if (!this.interviewerRateModelDisplay) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  }
+
+  if (isNaN(numericValue)) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  } else if (numericValue > 250) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+  } else {
+    formControl?.setValue(numericValue);
+    this.showRateMessage = !!value;
+    setTimeout(() => {
+      if (formControl !== null) {
+        if (formControl.value > 0) {
+          this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl);
+        } else {
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+        }
+      }
+    }, 500);
+  }
+}
 
   updateRate(particularFormGroup?: FormGroup) {
     if (this.interviewerRateResp.data < 1) {

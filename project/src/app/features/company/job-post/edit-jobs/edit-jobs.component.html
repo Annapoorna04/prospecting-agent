@@ -1148,26 +1148,43 @@
                         </label>
                     </div>
                     <div class="col-lg-4 col-md-6" style="margin-top:20px" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
-                        <label for="rate-per-hour">Max Accepted Rate/hour <span class="mandatory">*</span></label>
-                        <input class="w-100" type="number" pInputText appNumberRange [min]="1"
-                            [max]="10000000" [range]="'salary'" step="0.01" [required]="true"
-                            [ngClass]="{ 'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid && jobPostInterviewFormGroup.get('hourlyRate')?.touched }"
-                            formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'" 
-                            (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate'))"
-                            (keydown)="resetValidRate($event, jobPostInterviewFormGroup.get('hourlyRate'))"
-                        
-                            />
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
-                                Please enter the max accepted rate/hour for the interviewer.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
-                                The rate entered is invalid.
-                            </small>
-                        </ng-container>
-                      </div>
+  <label for="rate-per-hour">Max Accepted $/hour <span class="mandatory">*</span></label>
+  <input class="w-100" type="number" pInputText appNumberRange [min]="1" [max]="10000000"
+    [range]="'salary'" step="0.01" [required]="true"
+    [ngClass]="{
+      'ng-dirty ng-invalid': jobPostInterviewFormGroup.get('hourlyRate')?.invalid &&
+      jobPostInterviewFormGroup.get('hourlyRate')?.touched
+    }"
+    formControlName="hourlyRate" [placeholder]="'Enter Accepted Rate/hour'"
+    (blur)="setValue($event, jobPostInterviewFormGroup.get('hourlyRate')); showRateMessage = false"
+    (input)="checkForValue($event)"
+    (keydown)="resetValidRate($event, jobPostInterviewFormGroup.get('hourlyRate'))"
+    [pTooltip]="jobPostInterviewFormGroup.get('hourlyRate')?.value ? 'Click outside to save the rate' : ''"
+                    tooltipPosition="top" tooltipStyleClass="single-line-tooltip" />
+
+  <!-- Info Message -->
+  <div *ngIf="showRateMessage && jobPostInterviewFormGroup.get('hourlyRate')?.value"
+    style="color: #666; font-size: 0.8rem; margin-top: 4px;">
+    Click outside to save the rate
+  </div>
+
+  <!-- Validation Errors -->
+  <ng-container errorMessages>
+    <small class="block text-danger"
+      *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.touched && jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['required']">
+      Please enter the max accepted rate/hour for the interviewer.
+    </small>
+    <small class="block text-danger"
+      *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['invalidRate']">
+      The rate entered is invalid.
+    </small>
+    <small class="block text-danger"
+      *ngIf="jobPostInterviewFormGroup.get('hourlyRate')?.errors?.['maxRateExceeded']">
+      Hourly rate must not exceed $250.
+    </small>
+  </ng-container>
+</div>
+
                 </div>
 
             
