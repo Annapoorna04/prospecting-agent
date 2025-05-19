@@ -54,7 +54,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   candidateList: any = []
   paginationArray: any[] = []
   isSubmitting = false;
-  minSelectableTime: Date |null = new Date();
+  minSelectableTime: Date | null = new Date();
   hourFormat: string = '12'
   showConfirmationDialog: boolean = false;
   selectedApplicantData: any;
@@ -72,8 +72,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   cities?: ICity[] = [];
   isCanada = false;
   filter = true;
-  countryID:any
-  countryName:string ='';
+  countryID: any
+  countryName: string = '';
   todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
@@ -132,11 +132,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
-    { name: 'Scheduled', value: 'InterviewScheduled' },
-    { name: 'Onhold', value: 'ONHOLD' },
+    { name: 'Interview Scheduled', value: 'InterviewScheduled' },
+    { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
+    { name: 'On Hold', value: 'OnHold' },
     { name: 'Reject', value: 'Rejected' },
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Email Sent', value: 'EmailSent' },
+    { name: 'Feedback Pending', value: 'FeedbackPending' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
     { name: 'Interview Round Is Complete', value: 'Selected' },
     { name: 'Interview Completed', value: 'InterviewCompleted' },
@@ -152,7 +154,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
-    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'FeedbackPending', value: 'FeedbackPending' },
     { name: 'Pending', value: 'Pending' },
     { name: 'EmailSent', value: 'EmailSent' },
     { name: 'Selected', value: 'Selected' },
@@ -165,7 +167,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   selectedStatus: any
   checkboxValue: any
   descModal = false
-  reason : string = ''
+  reason: string = ''
   manualScheduleData: any = {};
   items = [
     {
@@ -224,11 +226,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { label: 'External', value: 'external' }
   ];
   interviewers: { label: string; value: string }[] = [];
-  isinternal? : boolean = true;
+  isinternal?: boolean = true;
   public routerSubscription: Subscription | undefined;
   showReasonForSpecialRoundPopup: boolean = false;
   appliedListData: any;
-  reasonForSpecialRound: string ='';
+  reasonForSpecialRound: string = '';
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
   pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
@@ -271,12 +273,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
-        date3:[''],
+        date3: [''],
         jobPostCode: [this.jobData.jobPostCode, Validators.required],
         startTime: ['', Validators.required],
         round: [1, [Validators.required, Validators.min(1)]],
         candidateEmail: ['', [Validators.required, Validators.email]],
-        interviewerEmail: [{ value: null, disabled: true }, [Validators.required, ]],
+        interviewerEmail: [{ value: null, disabled: true }, [Validators.required,]],
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
 
@@ -295,7 +297,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-      this.departmentFilterListMaster= JSON.parse(JSON.stringify(this.departmentFilterList))
+      this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
 
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
@@ -304,7 +306,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         temp.display = false
         return temp
       })
-      this.IndustryFilterListMaster= JSON.parse(JSON.stringify(this.IndustryFilterList))
+      this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
 
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
@@ -454,7 +456,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(10)] }),
       summary: new FormControl(''),
-      email: new FormControl(this.parserDetails?.basicDetails?.email || '', {nonNullable: true, validators: [Validators.required]}),
+      email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
       countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobileISDCode: new FormControl(''),
@@ -614,7 +616,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     if (this.parserDetails?.basicDetails) {
       const countryName = this.parserDetails?.basicDetails?.countryName?.toLowerCase();
-        const countryID = this.masterData?.countries?.find(c =>c?.countryName?.toLowerCase()?.includes(countryName))?.countryID;
+      const countryID = this.masterData?.countries?.find(c => c?.countryName?.toLowerCase()?.includes(countryName))?.countryID;
       this.setStates(countryID);
       let stateID: any = this.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID;
       let cityID = null
@@ -687,8 +689,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const matchedSkills = allSkills.filter((skillItem: any) => {
         const skillName = skillItem.skillName?.toLowerCase()?.trim();
         // Find matching user skill entry
-          const matchingUserSkill = flattenedUserSkills.find((userSkillEntry:any) =>
-            userSkillEntry.skillWords.some((userWord:any) => skillName.includes(userWord))
+        const matchingUserSkill = flattenedUserSkills.find((userSkillEntry: any) =>
+          userSkillEntry.skillWords.some((userWord: any) => skillName.includes(userWord))
         );
         if (matchingUserSkill && !uniqueSkills.has(skillItem.skillID)) {
           uniqueSkills.add(skillItem.skillID);
@@ -814,7 +816,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     return city.name.split('-')[0];
   }
 
-  onClose(){
+  onClose() {
     this.filledFormPopup = false;
     this.autoFill = false;
     this.addressDropdown();
@@ -854,7 +856,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   postCandidateInvitation() {
-    if(this.candidateFormGroup.valid){
+    if (this.candidateFormGroup.valid) {
       const parsed = this.parserDetails?.basicDetails;
       const skills = this.keySkillsFormGroup?.value?.keySkillData || [];
 
@@ -937,26 +939,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
   }
 
-  rescheduleInterview(indd:number){
+  rescheduleInterview(indd: number) {
     this.interviewForm.patchValue({
       candidateEmail: this.candidateList[indd].email,
       round: this.candidateList[indd].currentRound,
       jobPostCode: this.jobData.jobPostCode
     })
 
-    if(this.candidateList[indd].interviewType != 1 && !this.candidateList[indd].currentRound){
+    if (this.candidateList[indd].interviewType != 1 && !this.candidateList[indd].currentRound) {
       this.interviewForm.patchValue({
         round: 1
       })
     }
 
-    if(this.interviewForm.get('interviewerType')?.value &&  this.filteredInterviewers?.length > 0){
+    if (this.interviewForm.get('interviewerType')?.value && this.filteredInterviewers?.length > 0) {
       this.interviewForm.get('interviewerEmail')?.enable();
     } else {
       this.interviewForm.get('interviewerEmail')?.disable();
     }
     this.visible = true;
-    this.interviewForm.controls['startTime'].valueChanges.subscribe(val=>{
+    this.interviewForm.controls['startTime'].valueChanges.subscribe(val => {
       this.updateMinSelectableTime(val);
     })
 
@@ -1164,7 +1166,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchLocation(e: any) {
     let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
-    if(temp.length == 0){
+    if (temp.length == 0) {
       temp = JSON.parse(JSON.stringify(this.locationFilterList))
     }
     if (e.target.value.length >= 1) {
@@ -1274,7 +1276,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
-    if(temp.length == 0){
+    if (temp.length == 0) {
       temp = JSON.parse(JSON.stringify(this.IndustryFilterList))
     }
     if (e.target.value.length >= 1) {
@@ -1320,7 +1322,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   searchSkills(e: any) {
     let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
-    if(temp.length == 0){
+    if (temp.length == 0) {
       temp = JSON.parse(JSON.stringify(this.skillsFilterList))
     }
     if (e.target.value.length >= 1) {

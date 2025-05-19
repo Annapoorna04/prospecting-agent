@@ -141,7 +141,6 @@
                                     placeholder="Max salary" />
                             </div>
                         </div>
-
                     </div>
                 </p-panel>
                 <hr>
@@ -439,9 +438,6 @@
                                     </small>
                                 </div>
                             </div>
-
-
-
                         </div>
 
                         <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
@@ -466,7 +462,6 @@
                                     requiredErrorMessage="Please select City.">
                                 </hb-dropdown>
                             </div>
-
 
                             <div class="col-lg-4">
                                 <label for="postal">Zip/Postal Code<span class="mandatory">*</span></label>
@@ -604,7 +599,6 @@
                                     </div>
                                 </div>
 
-
                                 <div class="row gap-maintain-sm">
 
                                     <div class="col-lg-4">
@@ -649,7 +643,6 @@
             </p-dialog>
             }
 
-
             <div class="d-flex align-items-center" style="margin-left: auto;">
                 <button pButton label="Excel Export" style="background: #1BA80F; color: white; border: none; padding: 8px 16px;
                                  border-radius: 6px; font-size: 14px;" [disabled]="!candidateList?.length"
@@ -660,8 +653,6 @@
         <div style="display: flex;flex-direction: column;gap: 10px;margin-top: 20px;">
             <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
                 No Data Found.
-
-
             </div>
             <div *ngFor="let appliedListData of candidateList; let indd = index;"
                 class="tile tab-tile d-flex flex-row w-full gap-2">
@@ -729,9 +720,7 @@
                                     more_vert
                                 </span>
                             </div>
-
                         </div>
-
                     </div>
 
                     <div class="w-100 divider"></div>
@@ -842,7 +831,6 @@
                     <div class="w-100 divider"></div>
                     <div class="footer">
 
-
                         <div
                             style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
                             <div
@@ -905,11 +893,10 @@
                                     || appliedListData?.interviewType === 4
                                   ) && manuallyShortlistedUserIds.has(appliedListData.userID)">
                                     <button pButton class="me-1" label="Schedule Coding Test Manually"
-                                      style="background: #1BA80F; border-radius: 4px;"
-                                      (click)="redirectToManualScheduler(appliedListData)">
+                                        style="background: #1BA80F; border-radius: 4px;"
+                                        (click)="redirectToManualScheduler(appliedListData)">
                                     </button>
-                                  </ng-container>
-
+                                </ng-container>
 
                                 <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
                                         [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
@@ -967,8 +954,8 @@
                                         <button pButton label="Confirm" class="confirm" icon="pi pi-check"
                                             (click)="confirmSchedule()"></button>
                                         <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times"
-                                           class="p-button-secondary"
-                                           (click)="showConfirmationDialog = false"></button>
+                                            class="p-button-secondary"
+                                            (click)="showConfirmationDialog = false"></button>
                                     </div>
                                 </p-dialog>
                             </ng-container>
@@ -1172,8 +1159,6 @@
                 </span>
 
             </div>
-
-
         </div>
 
         <div class="w-100 divider"></div>
@@ -1204,6 +1189,6 @@
     </p-dialog>
 </div>
 <div *ngIf="loadingResume" class="custom-spinner-overlay">
-  <div class="custom-spinner"></div>
-  <div class="custom-spinner-text">Resume is being parsed. This may take up to a minute.</div>
+    <div class="custom-spinner"></div>
+    <div class="custom-spinner-text">Resume is being parsed. This may take up to a minute.</div>
 </div>

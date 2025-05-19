@@ -126,7 +126,7 @@ export class InterviewsComponent implements OnInit {
     { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
-    { name: 'FeedbackRemaining', value: 'FeedbackRemaining' },
+    { name: 'FeedbackPending', value: 'FeedbackPending' },
     { name: 'Rescheduled', value: 'Rescheduled' },
     { name: 'Pending', value: 'Pending' },
     { name: 'EmailSent', value: 'EmailSent' },
@@ -153,8 +153,8 @@ export class InterviewsComponent implements OnInit {
         return 'Interview Scheduled';
       case 'InterviewCompleted':
         return 'Interview Completed';
-      case 'FeedbackRemaining':
-        return 'Feedback Remaining';
+      case 'FeedbackPending':
+        return 'Feedback Pending';
       case 'Pending':
         return 'Pending';
       case 'EmailSent':
@@ -182,7 +182,7 @@ export class InterviewsComponent implements OnInit {
     { name: 'Cancelled By Company', value: 'CancelledByCompany' },
     { name: 'Interview Scheduled', value: 'InterviewScheduled' },
     { name: 'Interview Completed', value: 'InterviewCompleted' },
-    { name: 'Feedback Remaining', value: 'FeedbackRemaining' },
+    { name: 'Feedback Pending', value: 'FeedbackPending' },
     { name: 'Rescheduled', value: 'Rescheduled' },
     { name: 'Pending', value: 'Pending' },
     { name: 'Email Sent', value: 'EmailSent' },
