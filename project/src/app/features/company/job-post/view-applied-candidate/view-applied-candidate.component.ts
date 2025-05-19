@@ -384,11 +384,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.onFileUpload();
   }
 
+  loadingResume = false;
+
   onFileUpload() {
     this.createInitialForms();
     this.addressDropdown();
     console.log("uploaded file", this.file);
-    this.loadingService.showLoading();
+    this.loadingResume = true;
 
     const fileSize = this.file?.size;
     const mime = this.file?.type;
@@ -399,14 +401,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         severity: 'error',
         detail: 'Resume file size should be less than 5MB.',
       });
-      this.loadingService.hideLoading();
+      this.loadingResume = false;
+      return;
     } else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
         detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
-      this.loadingService.hideLoading();
+      this.loadingResume = false;
+      return;
     } else {
       this.candidateService.parseResume(this.file).subscribe({
         next: (res: any) => {
@@ -427,6 +431,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             });
           });
           console.log(res);
+          this.loadingResume = false;
         },
         error: (err: Error) => {
           this.toastService.add({
@@ -434,7 +439,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             summary: 'Error',
             detail: this.userService.getErrorMassage()
           });
-          this.loadingService.hideLoading();
+          this.loadingResume = false;
         }
       });
     }
