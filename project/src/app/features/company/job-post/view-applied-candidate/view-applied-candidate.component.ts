@@ -382,7 +382,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onFileSelected(event: any) {
     this.inputFileName = event.dataTransfer ? event.dataTransfer.files : event.target.files[0].name;
     this.file = event.target.files[0];
-
     this.onFileUpload();
   }
 
@@ -404,7 +403,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         detail: 'Resume file size should be less than 5MB.',
       });
       this.loadingResume = false;
-      return;
     } else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
@@ -412,28 +410,62 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
       this.loadingResume = false;
-      return;
     } else {
       this.candidateService.parseResume(this.file).subscribe({
         next: (res: any) => {
           this.loadingService.hideLoading();
           this.parserDetails = res;
+          const parsedEmail = res?.basicDetails?.email;
+
           if (!this.loginData.userDetail) {
             this.loginData.userDetail = {};
           }
           this.loginData.userDetail.userProfileID = 0;
-          this.setPageOneValuesFromParser();
-          this.resumeParserPopup = false;
-          this.filledFormPopup = true;
-          setTimeout(() => {
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Resume uploaded successfully!'
-            });
+
+          this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
+            next: (data: any) => {
+              const appliedCandidates = data?.data?.appliedCandidates || [];
+              const emailExists = appliedCandidates.some((candidate: any) => candidate.email === parsedEmail);
+
+              const proceed = () => {
+                this.setPageOneValuesFromParser();
+                this.resumeParserPopup = false;
+                this.filledFormPopup = true;
+                setTimeout(() => {
+                  this.toastService.add({
+                    severity: 'success',
+                    summary: 'Success',
+                    detail: 'Resume uploaded successfully!'
+                  });
+                });
+              };
+              this.loadingResume = false;
+              if (emailExists) {
+                this.confirmationService.confirm({
+                  message: `The email "${parsedEmail}" already exists in applied candidates. Do you want to continue?`,
+                  header: 'Duplicate Email Found',
+                  icon: 'pi pi-exclamation-triangle',
+                  accept: () => proceed(),
+                  reject: () => {
+                    this.toastService.add({
+                      severity: 'info',
+                      summary: 'Cancelled',
+                      detail: 'Upload cancelled.'
+                    });
+                  }
+                });
+              } else {
+                proceed();
+              }
+            },
+            error: () => {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Unable to fetch candidate list to validate email.'
+              });
+            }
           });
-          console.log(res);
-          this.loadingResume = false;
         },
         error: (err: Error) => {
           this.toastService.add({
@@ -606,7 +638,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
 
-
   setPageOneValuesFromParser() {
     if (!this.candidateFormGroup || !this.professionalDetailsFormGroup || !this.keySkillsFormGroup) {
       console.warn('Form groups were undefined. Creating them now.');
@@ -705,7 +736,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         newSkillFormGroup.patchValue({
           skillID: skill.skillID || null,
           yearsOfExperience: skill.yearsOfExperience || null
-        });
+            });
         keySkillsArrayData.push(newSkillFormGroup);
       });
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
@@ -1928,5 +1959,3 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     );
   }
 }
-
-
