@@ -1564,11 +1564,12 @@ export class CandidateDetailsComponent implements OnInit {
       });
       this.loadingResume = false;
       return;
-    } else if (mime !== 'application/pdf') {
+    } else if (!['application/pdf', 'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
-        detail: 'Only PDF files are allowed.',
+        detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
       this.loadingResume = false;
       return;
