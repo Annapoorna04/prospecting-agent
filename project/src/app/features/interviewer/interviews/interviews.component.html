@@ -77,12 +77,11 @@
                         </ng-container>
                         <span *ngIf="showExtraStatus" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
                             (click)="showExtraStatus = false">
-                            Hide status </span>
+                            Hide status
+                        </span>
                     </div>
                 </p-panel>
                 <hr>
-
-
                 <p-panel #toggleablePanel6 [toggleable]="true">
                     <ng-template pTemplate="header">
                         <span class="mb-2">Round</span>
@@ -254,17 +253,19 @@
                                             [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
                                     </div>
 
-                                    <div *ngIf="interviewData?.isSpecialRound; else elseRound;" style="font-size: 14px;color: #1BA80F;"><span
-                                            style="color: black;"> Current
+                                    <div *ngIf="interviewData?.isSpecialRound; else elseRound;"
+                                        style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
                                             Round:</span>Special
                                     </div>
-                                    
+
                                     <ng-template #elseRound>
-                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
+                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
+                                                Current
                                                 Round:</span>
                                             {{interviewData?.currentRound }}</div>
-                                    
-                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule
+
+                                        <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
+                                                Reschedule
                                                 Count:</span>
                                             {{interviewData?.resheduleCount }}</div>
                                     </ng-template>
@@ -329,13 +330,14 @@
                             </div>
                             <div>
 
-                                <button *ngIf="interviewData.interviewerFeedbackID == 0 && interviewData.interviewType == 2 &&  interviewData.status == 'FeedbackPending'"
+                                <button
+                                    *ngIf="interviewData.interviewerFeedbackID == 0 && interviewData.interviewType == 2 &&  interviewData.status == 'FeedbackPending'"
                                     style="height: 39.5px; border-radius: 40px;" pButton pRipple type="button"
                                     class="ms-2 mt-2 p-button-outlined p-button-success"
                                     (click)="onAddFeedback(interviewData)">
                                     <small class="ms-1">Add Interviewer Feedback</small>
                                 </button>
-                                
+
                             </div>
                         </div>
 
@@ -383,11 +385,12 @@
         [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
         (onHide)="closesReasonForCancelPopup()">
         <div class="flex flex-col gap-4">
-                <textarea id="message" pInputTextarea [(ngModel)]="reasonForCancel" style="height: 140px" (ngModelChange)="validateReasonForCancelInput()"></textarea>
+            <textarea id="message" pInputTextarea [(ngModel)]="reasonForCancel" style="height: 140px"
+                (ngModelChange)="validateReasonForCancelInput()"></textarea>
             <div class="flex justify-end">
-                <button  (click)="addReasonForCancelAndSubmit()"
-                    pButton type="button" label="Add Reason" class="p-button-primary mb-3" [disabled]="isInvalidCancelReason"></button>
+                <button (click)="addReasonForCancelAndSubmit()" pButton type="button" label="Add Reason"
+                    class="p-button-primary mb-3" [disabled]="isInvalidCancelReason"></button>
             </div>
         </div>
     </p-dialog>
- </div>
+</div>

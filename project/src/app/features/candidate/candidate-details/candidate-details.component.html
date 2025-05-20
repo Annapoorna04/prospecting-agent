@@ -497,7 +497,7 @@
                                                             *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
                                                             select start date.
                                                         </small>
-                                                    </ng-container> 
+                                                    </ng-container>
                                                 </div> -->
 
                                                 <div class="col-lg-4">
@@ -506,7 +506,7 @@
                                                         yearNavigator="true" [showIcon]="true">
                                                     </p-calendar>
                                                     <ng-container errorMessages>
-                                                        <small class="block text-danger" *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && 
+                                                        <small class="block text-danger" *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched &&
                EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
                                                             Please select start year.
                                                         </small>
@@ -533,7 +533,7 @@
                                                     </p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
-                                                            *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && 
+                                                            *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched &&
                                                                EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">
                                                             Please select end year.
                                                         </small>
@@ -1701,8 +1701,8 @@
                         <div class="col-md-6  mb-4" style="display: flex; flex-direction: row; gap: 10px;">
                             <button pButton class="p-button-primary me-2"
                                 [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'"
-                                (click)=" submitCandidateDetails()" [disabled]=" activeSection == 1 ? (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid || this.keySkillsFormGroup.invalid) 
-                                :  activeSection == 2 ? (this.careerBreakFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid) 
+                                (click)=" submitCandidateDetails()" [disabled]=" activeSection == 1 ? (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid || this.keySkillsFormGroup.invalid)
+                                :  activeSection == 2 ? (this.careerBreakFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid)
                                 : (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid)
                                  "></button>
 
@@ -1730,7 +1730,7 @@
     (onHide)="onClose()"
 >
     <div class="d-flex flex-column align-items-center" style="padding: 40px 0;">
-        
+
         <input type="file" hidden #userResume accept=".pdf,.doc,.docx" (change)="onFileSelected($event)" />
         <button
             pButton
@@ -2011,7 +2011,7 @@
                                             [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="true" [resetFilterOnHide]="true" [filter]="true"
                                             [appendTo]="'body'" (onShow)="onDropdownOpen(pointIndex)" (onHide)="onDropdownClose(pointIndex)"
                                             (onFilter)="onFilter($event)">
-                                        
+
                                             <ng-template pTemplate="emptyfilter">
                                                 <div class="no-results">
                                                     <p>No skills found.</p>
@@ -2194,7 +2194,7 @@
                                 </p-calendar>
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
-                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && 
+                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched &&
                                            EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
                                         Please select start year.
                                     </small>
@@ -2209,7 +2209,7 @@
                                 </p-calendar>
                                 <ng-container errorMessages>
                                     <small class="block text-danger"
-                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched && 
+                                        *ngIf="EducationalQualificationArray.controls[pointIndex].get('endDate')?.touched &&
                                            EducationalQualificationArray.controls[pointIndex].get('endDate')?.errors?.['required']">
                                         Please select end year.
                                     </small>
@@ -2925,3 +2925,7 @@
     </div>
 </p-dialog>
 }
+<div *ngIf="loadingResume" class="custom-spinner-overlay">
+  <div class="custom-spinner"></div>
+  <div class="custom-spinner-text">Resume is being parsed. This may take up to a minute.</div>
+</div>

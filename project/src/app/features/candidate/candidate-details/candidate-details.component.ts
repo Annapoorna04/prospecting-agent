@@ -30,11 +30,11 @@ import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
   templateUrl: './candidate-details.component.html',
   styleUrl: './candidate-details.component.scss',
   styles: [
-    ` 
-    :host ::ng-deep .custom-ms  
-        .p-multiselect-label { 
-        width: 100% !important; 
-    } 
+    `
+    :host ::ng-deep .custom-ms
+        .p-multiselect-label {
+        width: 100% !important;
+    }
     :host ::ng-deep .languageAutoComplete.p-autocomplete.p-inputtext,textarea{
     padding : 0px 10px !important
 }
@@ -588,11 +588,11 @@ export class CandidateDetailsComponent implements OnInit {
     // }
     ///////////////////////////////////////////// Verification Form Group  //////////////////////////////////////////////////////////
 
-    /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
+    /////////////////////////////////////////// Refrence Verification ///////////////////////////////
     this.RefrenceVerificationFromGroup = new FormGroup({
       refrenceVerificationData: new FormArray([])
     })
-    /////////////////////////////////////////// Refrence Verification /////////////////////////////// 
+    /////////////////////////////////////////// Refrence Verification ///////////////////////////////
   }
 
 
@@ -1549,9 +1549,11 @@ export class CandidateDetailsComponent implements OnInit {
     this.file = pFileList[0];
   }
 
+  loadingResume = false;
+
   onFileUpload() {
     console.log("uploaded file", this.file)
-    this.loadingService.showLoading()
+    this.loadingResume = true;
     const fileSize = this.file?.size;
     const mime = this.file?.type;
     if (fileSize && fileSize > 5 * 1024 * 1024) {
@@ -1560,19 +1562,20 @@ export class CandidateDetailsComponent implements OnInit {
         severity: 'error',
         detail: 'Resume file size should be less than 5MB.',
       });
-      this.loadingService.hideLoading();
+      this.loadingResume = false;
+      return;
     } else if (!['application/pdf', 'application/msword',
-       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({
         summary: 'Error',
         severity: 'error',
         detail: 'Only PDF, DOC, and DOCX files are allowed.',
       });
-      this.loadingService.hideLoading()
+      this.loadingResume = false;
+      return;
     } else {
       this.candidateservice.parseResume(this.file).subscribe({
         next: (res: any) => {
-          this.loadingService.hideLoading();
           this.parserDetails = res;
           if (!this.loginData.userDetail) {
             this.loginData.userDetail = {};
@@ -1591,8 +1594,8 @@ export class CandidateDetailsComponent implements OnInit {
               summary: 'Success',
               detail: 'Resume uploaded successfully!'
             });
+            this.loadingResume = false;
           })
-          // this.setPageTwoValuesFromParser();
           console.log(res)
         }, error: (err: Error) => {
           this.toastService.add({
@@ -1600,7 +1603,7 @@ export class CandidateDetailsComponent implements OnInit {
             summary: 'Error',
             detail: this.userService.getErrorMassage()
           });
-          this.loadingService.hideLoading();
+          this.loadingResume = false;
 
         }
       })
@@ -1664,44 +1667,37 @@ export class CandidateDetailsComponent implements OnInit {
       })
     }
 
-    
+
     if (this.parserDetails?.skills) {
       const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       keySkillsArrayData.clear();
-      const stopWords = new Set(['and', 'or', 'the', 'with', 'of', 'in', 'on', 'for']);
     
-      const flattenedUserSkills = this.parserDetails.skills.map((userSkill: any) => {
-        const skillWords = userSkill.skill
-          .replace(/[\(\)]/g, '')
-          .split(/[\s,]+/)
-          .map((word: string) => word.trim().toLowerCase())
-          .filter((word:any) => word && !stopWords.has(word));
-        return {
-          skillWords,
-          yearsOfExperience: userSkill.yearsOfExperience
-        };
-      });
+      // Normalize skills from the parsed resume payload
+      const parsedSkills = this.parserDetails.skills.map((s: any) => ({
+        skillName: s.skill.toLowerCase().trim(),
+        yearsOfExperience: s.yearsOfExperience
+      }));
     
       const uniqueSkills = new Set();
-      const allSkills = JSON.parse(JSON.stringify(this.masterData?.skills));
-      const matchedSkills = allSkills.filter((skillItem: any) => {
-        const skillName = skillItem.skillName?.toLowerCase()?.trim();
-      // Find matching user skill entry
-        const matchingUserSkill = flattenedUserSkills.find((userSkillEntry:any) =>
-          userSkillEntry.skillWords.some((userWord:any) => skillName.includes(userWord))
-        );
+      const allSkills = JSON.parse(JSON.stringify(this.masterData?.skills || []));
     
-        if (matchingUserSkill && !uniqueSkills.has(skillItem.skillID)) {
+      const matchedSkills = allSkills.filter((skillItem: any) => {
+        const masterSkillName = skillItem.skillName?.toLowerCase()?.trim();
+    
+        // Find if this master skill name exists in the parsed payload
+        const matchedParsedSkill = parsedSkills.find((s: any) => s.skillName === masterSkillName);
+    
+        if (matchedParsedSkill && !uniqueSkills.has(skillItem.skillID)) {
           uniqueSkills.add(skillItem.skillID);
     
-          // Attach correct yearsOfExperience from the matched user skill
-          skillItem.yearsOfExperience = matchingUserSkill.yearsOfExperience;
-
+          // Attach correct years of experience
+          skillItem.yearsOfExperience = matchedParsedSkill.yearsOfExperience;
           return true;
         }
         return false;
       });
     
+      // Push matched skills into form array
       matchedSkills.forEach((skill: any) => {
 
         const newSkillFormGroup = this.createKeySkillFormArray();
@@ -1711,13 +1707,15 @@ export class CandidateDetailsComponent implements OnInit {
         });
         keySkillsArrayData.push(newSkillFormGroup);
       });
-
+    
+      // Add an empty control if no skills matched
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
           keySkillData: new FormArray([this.createKeySkillFormArray()])
         });
       }
-    }  
+    }
+    
   }
 
   setPageTwoValuesFromParser() {
@@ -2007,43 +2005,43 @@ export class CandidateDetailsComponent implements OnInit {
     this.isVerified = status ? 'verified' : 'notverified';
   }
   ///////////////////////////////////////////////////////////Add New skills functionality////////////////////////////////////////////////////////////////////////
-    onDropdownOpen(index: number): void {
-      this.dropdownOpen = true;
-      this.currentIndex = index;
-    }
-  
-    onFilter(event: any) {
-      this.searchTerm = event.filter.trim();
-    }
-    
-  
+  onDropdownOpen(index: number): void {
+    this.dropdownOpen = true;
+    this.currentIndex = index;
+  }
+
+  onFilter(event: any) {
+    this.searchTerm = event.filter.trim();
+  }
+
+
   @HostListener('document:click', ['$event'])
   async onOutsideClick(event: Event) {
     const targetElement = event.target as HTMLElement;
-  
+
     const isInsideDropdown =
       this.newskilladdedRef?.nativeElement.contains(targetElement) ||
       !!targetElement.closest('.p-dropdown-panel');
-  
-      if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
-        this.dropdownOpen = false;
-        await this.onDropdownClose(this.currentIndex);
-        this.currentIndex = null;
-      }
+
+    if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+      this.dropdownOpen = false;
+      await this.onDropdownClose(this.currentIndex);
+      this.currentIndex = null;
+    }
   }
-  
+
   onDropdownClose(index: number): void {
     const search = (this.searchTerm || '').trim();
-  
+
     if (!search) return;
-  
+
     const alreadyExists = this.masterData.skills?.some(
       (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
     );
-  
+
     if (!alreadyExists) {
       const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-  
+
       this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
         .then(() => {
           this.searchTerm = '';
@@ -2052,6 +2050,6 @@ export class CandidateDetailsComponent implements OnInit {
         });
     }
   }
-  
+
 }
 
