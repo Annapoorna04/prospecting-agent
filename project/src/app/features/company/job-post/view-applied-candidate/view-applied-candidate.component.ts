@@ -676,26 +676,24 @@ onFileUpload() {
     const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     skillsFA.clear();
  
-    const skillMap = new Map(this.masterData?.skills?.map((s: any) => [s.skillName.toLowerCase().trim(), s.skillID]));
-    const stop = new Set(['and', 'or', 'the', 'with', 'of', 'in', 'on', 'for']);
- 
+    const skillMap = new Map(
+      (this.masterData?.skills || []).map((s: any) => [s.skillName.toLowerCase().trim(), s.skillID])
+    );
+    
     const uniqueIDs = new Set();
+    
     for (const skillObj of p.skills || []) {
-      const cleanWords = skillObj.skill
-        .replace(/[()]/g, '')
-        .split(/[\s,]+/)
-        .map((w: string) => w.trim().toLowerCase())
-        .filter((w: string) => w && !stop.has(w) && skillMap.has(w));
- 
-      for (const w of cleanWords) {
-        const skillID = skillMap.get(w);
-        if (!uniqueIDs.has(skillID)) {
-          uniqueIDs.add(skillID);
-          const fg = this.createKeySkillFormArray();
-          fg.patchValue({ skillID, yearsOfExperience: skillObj.yearsOfExperience || null });
-          skillsFA.push(fg);
-          break;
-        }
+      const normalizedSkill = skillObj.skill.toLowerCase().trim();
+      const skillID = skillMap.get(normalizedSkill);
+    
+      if (skillID && !uniqueIDs.has(skillID)) {
+        uniqueIDs.add(skillID);
+        const fg = this.createKeySkillFormArray();
+        fg.patchValue({
+          skillID,
+          yearsOfExperience: skillObj.yearsOfExperience || null
+        });
+        skillsFA.push(fg);
       }
     }
  
