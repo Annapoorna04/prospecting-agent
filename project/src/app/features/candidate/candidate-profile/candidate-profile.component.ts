@@ -93,6 +93,7 @@ export class CandidateProfileComponent implements OnInit {
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
+  private isAddingSkill = false;
   loginData: any;
   languages: any[] = [];
   industry: any[] = [];
@@ -533,26 +534,31 @@ async onOutsideClick(event: Event) {
     }
 }
 
-onDropdownClose(index: number): void {
-  const search = (this.searchTerm || '').trim();
+ 
 
-  if (!search) return;
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+    if (!search || this.isAddingSkill) return;
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
 
-  const alreadyExists = this.masterData.skills?.some(
-    (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
-  );
-
-  if (!alreadyExists) {
+    if (alreadyExists) {
+      this.searchTerm = '';
+      return;
+    }
     const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
-
+    this.isAddingSkill = true;
     this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
       .then(() => {
         this.searchTerm = '';
       })
       .catch(() => {
+      })
+      .finally(() => {
+        this.isAddingSkill = false;
       });
   }
-}
 
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
 
