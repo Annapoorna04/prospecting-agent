@@ -1624,80 +1624,91 @@ export class CandidateDetailsComponent implements OnInit {
 
   setPageOneValuesFromParser() {
     console.log(this.parserDetails)
+    const basic = this.parserDetails?.basicDetails;
+    const personal = this.parserDetails?.personalDetails;
+    if (basic) {
+      const stateName = basic.stateName?.toLowerCase() || '';
+      const cityName = basic.cityName?.toLowerCase() || '';
 
-    if (this.parserDetails?.basicDetails) {
-      let stateID: any = this.states?.find(x => x?.stateName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.stateName?.toLowerCase()))?.stateID;
-      let cityID = null
+      const state = this.states?.find(x => x?.stateName?.toLowerCase().includes(stateName));
+      const stateID = state?.stateID ?? null;
+
+      let cityID: any = null;
       if (stateID) {
-        this.setCities(stateID)
-        cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(this.parserDetails?.basicDetails?.cityName?.toLowerCase()))?.cityID;
+        this.setCities(stateID);
+        cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase().includes(cityName))?.cityID ?? null;
       }
-      let overAllExp = typeof this.parserDetails?.basicDetails?.overallExperience === "string" ? parseInt(this.parserDetails?.basicDetails?.overallExperience?.match(/\d+/)[0], 10) : this.parserDetails.basicDetails.overallExperience;
+
+      const overallExp = typeof basic.overallExperience === 'string'
+        ? parseInt(basic.overallExperience.match(/\d+/)?.[0] || '0', 10)
+        : basic.overallExperience;
+
       this.candidateFormGroup.patchValue({
-        summary: this.parserDetails.basicDetails.professionalSummary,
-        overallExperience: overAllExp || '',
-        isFresher: this.parserDetails.basicDetails.isFresher || false,
-        address: this.parserDetails.basicDetails.streetAddress || '',
-        postalCode: this.parserDetails.basicDetails.postalCode || '',
-        stateID: stateID || null,
-        cityID: cityID || null,
-      })
+        summary: basic.professionalSummary ?? '',
+        overallExperience: overallExp ?? '',
+        isFresher: basic.isFresher ?? false,
+        address: basic.streetAddress ?? '',
+        postalCode: basic.postalCode ?? '',
+        stateID: stateID,
+        cityID: cityID ? String(cityID) : null
+      });
+
       this.autoFill = true;
     }
 
 
-    if (this.parserDetails?.personalDetails?.language) {
-      if (typeof this.parserDetails?.personalDetails?.language === 'string') {
-        // Split by comma and trim whitespace
-        this.parserDetails.personalDetails.language = this.parserDetails?.personalDetails?.language.split(',').map((language: any) => language.trim());
+    if (personal) {
+      if (typeof personal.language === 'string') {
+        personal.language = personal.language.split(',').map((lang: string) => lang.trim());
       }
-    }
 
-    if (this.parserDetails?.personalDetails) {
-      if (this.parserDetails?.personalDetails?.dateOfBirth) {
-        const [day, month, year] = this.parserDetails?.personalDetails?.dateOfBirth?.split('/')?.map(Number);
-        const dob = new Date(year, month - 1, day);
-        this.professionalDetailsFormGroup.controls.dateOfBirth.setValue(dob || [])
+
+      let dob: Date | null = null;
+      if (personal.dateOfBirth?.includes('/')) {
+        const [day, month, year] = personal.dateOfBirth.split('/').map(Number);
+        dob = new Date(year, month - 1, day);
+      } else if (personal.dateOfBirth) {
+        dob = new Date(personal.dateOfBirth);
       }
 
       this.professionalDetailsFormGroup.patchValue({
-        gender: this.parserDetails?.personalDetails?.gender?.toLowerCase() || '',
-        language: this.parserDetails?.personalDetails?.language || [],
-        dateOfBirth: this.parserDetails?.personalDetails?.dateOfBirth ? new Date(this.parserDetails?.personalDetails?.dateOfBirth) : null
-      })
+        gender: personal.gender?.toLowerCase() || '',
+        language: personal.language || [],
+        dateOfBirth: dob
+      });
     }
 
 
     if (this.parserDetails?.skills) {
       const keySkillsArrayData = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       keySkillsArrayData.clear();
+
     
-      // Normalize skills from the parsed resume payload
       const parsedSkills = this.parserDetails.skills.map((s: any) => ({
         skillName: s.skill.toLowerCase().trim(),
         yearsOfExperience: s.yearsOfExperience
       }));
-    
+
       const uniqueSkills = new Set();
       const allSkills = JSON.parse(JSON.stringify(this.masterData?.skills || []));
-    
+
       const matchedSkills = allSkills.filter((skillItem: any) => {
         const masterSkillName = skillItem.skillName?.toLowerCase()?.trim();
-    
-        // Find if this master skill name exists in the parsed payload
+
+      
         const matchedParsedSkill = parsedSkills.find((s: any) => s.skillName === masterSkillName);
-    
+
         if (matchedParsedSkill && !uniqueSkills.has(skillItem.skillID)) {
           uniqueSkills.add(skillItem.skillID);
-    
-          // Attach correct years of experience
+
+        
           skillItem.yearsOfExperience = matchedParsedSkill.yearsOfExperience;
           return true;
         }
         return false;
       });
+
     
-      // Push matched skills into form array
       matchedSkills.forEach((skill: any) => {
 
         const newSkillFormGroup = this.createKeySkillFormArray();
@@ -1707,108 +1718,112 @@ export class CandidateDetailsComponent implements OnInit {
         });
         keySkillsArrayData.push(newSkillFormGroup);
       });
-    
-      // Add an empty control if no skills matched
+
+      
       if (!this.keySkillsFormGroup.value.keySkillData?.length) {
         this.keySkillsFormGroup = new FormGroup({
           keySkillData: new FormArray([this.createKeySkillFormArray()])
         });
       }
     }
-    
+
   }
 
-  setPageTwoValuesFromParser() {
-    console.log(this.parserDetails)
-    if (this.parserDetails?.education) {
-      const educationalArrayData = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
-      educationalArrayData.clear();
-      this.parserDetails.education.forEach((edu: any) => {
-        const newFormGroup = this.createEducationalQualificationArray();
+  setPageTwoValuesFromParser(): void {
+  const educationData: any[] = this.parserDetails?.education || [];
+  const experienceData: any[] = this.parserDetails?.experience || [];
 
-        const degree: any = this.masterData?.degrees?.find(degreeItem =>
-          edu?.degree
-            ?.toLowerCase()
-            ?.replace(/['’]/g, '') // Remove any type of apostrophes
-            ?.split(" ")
-            ?.some((word: any) =>
-              degreeItem?.degreeName
-                ?.toLowerCase()
-                ?.replace(/['’]/g, '') // Remove any type of apostrophes
-                ?.includes(word)
-            )
-        );
-        const numericValue = typeof edu?.grade === "number" ? edu?.grade : parseInt(edu?.grade?.match(/\d+/)?.[0] || "0", 10);
-        newFormGroup.patchValue({
-          school: edu?.institute,
-          degreeID: degree?.degreeID, // Assuming you set degree name here; replace with actual degree ID if applicable
-          fieldOfStudy: edu?.fieldOfStudy,
-          gradingsystemID: numericValue || '',
-          startDate: edu.startDate ? new Date(edu.startDate) : '' as any,
-          endDate: edu.endDate ? new Date(edu.endDate) : '' as any,
-        });
-        educationalArrayData.push(newFormGroup);
-      })
+ 
+  const degreeMap = new Map<string, any>();
+  (this.masterData?.degrees || []).forEach((d: any) => {
+    const key = d.degreeName.toLowerCase().replace(/['’]/g, '');
+    degreeMap.set(key, d);
+  });
+  const cityMap = new Map<string, any>();
+  (this.masterData?.cities || []).forEach((c: any) => {
+    const key = c.cityName.toLowerCase();
+    cityMap.set(key, c.cityID);
+  });
+
+  const eduArray = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
+  eduArray.clear();
+
+  for (const edu of educationData) {
+    const eduForm = this.createEducationalQualificationArray();
+
+    const words = (edu?.degree || '').toLowerCase().replace(/['’]/g, '').split(' ');
+    let matchedDegree: any = null;
+    for (const word of words) {
+      if (degreeMap.has(word)) {
+        matchedDegree = degreeMap.get(word);
+        break;
+      }
     }
 
-    if (this.parserDetails?.experience) {
-      const experienceArrayData = this.experienceFormGroup.get('experienceData') as FormArray;
-      experienceArrayData.clear();
-      this.parserDetails.experience.forEach((exp: any, index: number) => {
-        const newFormGroup = this.createxperienceFormArray();
-        let cityID: any = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(exp?.city?.toLowerCase()))?.cityID;
-        let noticePeriod: any = null;
-        if (exp.noticePeriod) {
+    const numericValue = typeof edu?.grade === "number"
+      ? edu.grade
+      : parseInt(edu?.grade?.match(/\d+/)?.[0] || "0", 10);
 
-          newFormGroup.get('endDate')?.disable();
-          noticePeriod = exp.noticePeriod.split(' ');
-          newFormGroup.patchValue({
-            noticePeriod: noticePeriod[0] ? noticePeriod[0] : '',
-            noticeType: noticePeriod[1].toLowerCase() ? noticePeriod[1].toLowerCase() : '',
-          })
-        }else {
-          const noticeControl = newFormGroup.get('noticePeriod');
-          const noticeTypeControl = newFormGroup.get('noticeType');
-          // if (noticeControl) {
-          //   noticeControl.disable(); // Disable if no notice period from parser
-          //   noticeTypeControl?.disable();
-          // }
-        }
-        newFormGroup.patchValue({
-          companyName: exp?.companyName,
-          jobDescription: exp?.jobDescription,
-          jobTitle: exp?.jobTitle,
-          isWorkingCurrently: exp?.isWorkingCurrently,
-          cityID: cityID || null,
-          startDate: exp.startDate ? new Date(exp.startDate) : '' as any,
-          endDate: exp.endDate ? new Date(exp.endDate) : '' as any,
-          employmentType: exp.employmentType,
-        });
-        if (exp?.userProjects) {
-          let projectFormGroup = newFormGroup.get('userProjects') as FormArray
-          projectFormGroup.clear();
-          const projectsArrayData = this.ProjectFormGroup.get('projectData') as FormArray;
-          projectsArrayData.clear();
-          exp.userProjects.forEach((proj: any) => {
-            const newUserProjectsFormGroup = this.createProjectArray()
-            if (proj.skills) {
-              const validSkills: any = this.filterValidSkills(proj?.skills);
-              newUserProjectsFormGroup.patchValue({ skills: validSkills });
-            }
-            newUserProjectsFormGroup.patchValue({
-              userProfileID: this.loginData?.userDetail?.userProfileID,
-              projectTitle: proj?.projectTitle,
-              description: proj?.description,
-              duration: proj?.duration ? proj?.duration : '',
-              teamSize: proj?.teamSize ? proj?.teamSize : '',
-            })
-            projectFormGroup.push(newUserProjectsFormGroup);
-          })
-        }
-        experienceArrayData.push(newFormGroup);
-      })
-    }
+    eduForm.patchValue({
+      school: edu?.institute ?? '',
+      degreeID: matchedDegree?.degreeID ?? null,
+      fieldOfStudy: edu?.fieldOfStudy ?? '',
+      gradingsystemID: numericValue || null,
+      startDate: edu?.startDate ? new Date(edu.startDate).toISOString().split('T')[0] : '',
+      endDate: edu?.endDate ? new Date(edu.endDate).toISOString().split('T')[0] : '',
+    });
+
+    eduArray.push(eduForm);
   }
+
+  const expArray = this.experienceFormGroup.get('experienceData') as FormArray;
+  expArray.clear();
+
+  for (const exp of experienceData) {
+    const expForm = this.createxperienceFormArray();
+
+    const cityID = exp?.city ? cityMap.get(exp.city.toLowerCase()) : null;
+
+    if (exp.noticePeriod) {
+      const [period, type] = exp.noticePeriod.split(' ');
+      expForm.get('endDate')?.disable();
+      expForm.patchValue({
+        noticePeriod: period || '',
+        noticeType: type?.toLowerCase() || ''
+      });
+    }
+
+    expForm.patchValue({
+      companyName: exp?.companyName ?? '',
+      jobDescription: exp?.jobDescription ?? '',
+      jobTitle: exp?.jobTitle ?? '',
+      isWorkingCurrently: exp?.isWorkingCurrently ?? false,
+      cityID: cityID ? String(cityID) : null,
+      startDate: exp?.startDate ? new Date(exp.startDate).toISOString().split('T')[0] : '',
+      endDate: exp?.endDate ? new Date(exp.endDate).toISOString().split('T')[0] : '',
+      employmentType: exp?.employmentType ?? '',
+    });
+
+    const projArray = expForm.get('userProjects') as FormArray;
+    projArray.clear();
+
+    for (const proj of exp?.userProjects || []) {
+      const projForm = this.createProjectArray();
+      const skills = this.filterValidSkills(proj.skills || []);
+      projForm.patchValue({
+        userProfileID: this.loginData?.userDetail?.userProfileID ?? 0,
+        projectTitle: proj?.projectTitle ?? '',
+        description: proj?.description ?? '',
+        duration: proj?.duration ?? '',
+        teamSize: proj?.teamSize ?? '',
+        skills: skills.join(', ')
+      });
+      projArray.push(projForm);
+    }
+
+    expArray.push(expForm);
+  }
+}
 
   handleError() {
     // this.errorVisible = true
@@ -1938,19 +1953,26 @@ export class CandidateDetailsComponent implements OnInit {
 
   }
 
-  private filterValidSkills(inputSkills: string): string[] {
-    // Normalize the input skills and master data for comparison
-    const skillsArray = inputSkills.split(',').map(skill => skill.trim().toLowerCase());
+ private filterValidSkills(inputSkills: string | string[]): string[] {
+  let skillsArray: string[] = [];
 
-    // Filter and map to the correct casing
-    return skillsArray.map(inputSkill => {
-      // Find the first matching skill in masterData.skills (partial, case-insensitive)
-      const match = this.masterData.skills.find(s =>
+  if (Array.isArray(inputSkills)) {
+    skillsArray = inputSkills.map(skill => skill?.trim().toLowerCase());
+  } else if (typeof inputSkills === 'string') {
+    skillsArray = inputSkills.split(',').map(skill => skill?.trim().toLowerCase());
+  } else {
+    return [];
+  }
+
+  return skillsArray
+    .map(inputSkill => {
+      const match = this.masterData?.skills?.find(s =>
         s.skillName.toLowerCase().includes(inputSkill)
       );
-      return match ? match.skillName : null; // Return correctly cased match or null
-    }).filter(skill => skill !== null) as any; // Remove nulls
-  }
+      return match ? match.skillName : null;
+    })
+    .filter(skill => skill !== null) as string[];
+}
 
   twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
     const value = control.value as string;

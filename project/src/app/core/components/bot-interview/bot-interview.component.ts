@@ -483,7 +483,8 @@ export class BotInterviewComponent {
   onInterviewCompleted(){
     this.interviewCompleted = false;
     this.stopCamera();
-    this.rotuer.navigateByUrl('/home')
+    this.loadingService?.hideLoading?.();
+    this.rotuer.navigateByUrl('/home');
   }
 
   stopCamera() {
