@@ -684,13 +684,10 @@
                                         </span>{{appliedListData?.expectedSalary| numberWithCommas}}</span>
                                 </div>
                             </div>
-                            <!-- <div style="color: #A6A6AF ;" [innerHTML]="appliedListData?.professionalSummary"></div> -->
                             <div style="font-size: 14px;display: flex;gap: 10px;flex-wrap:wrap;">
                                 <span> on:</span>
-                                <span>{{appliedListData?.appliedDate |
-                                    date:'mediumDate'}}</span>
+                                <span>{{appliedListData?.appliedDate | date:'mediumDate'}}</span>
                             </div>
-                            <!-- added button  -->
                         </div>
                         <div #block style="position: absolute;right: 2%;">
                             <p-menu #menu [model]="candiateItems" [popup]="true" [appendTo]="block">
@@ -725,7 +722,6 @@
 
                     <div class="w-100 divider"></div>
                     <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
-                        <!-- border-right: 1px solid #cbcfcf; -->
                         <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
                             <div class="jobs-apply-post-detail">
                                 <span class="applied-jobs-body-head">Current Designation</span>
@@ -854,56 +850,23 @@
                         </div>
                         <div
                             style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                            <!-- <ng-container *ngIf="companySerice.getRoleManagementPrivilege(8,'Job Interview Details')">
-                                    <div *ngIf="appliedListData.status == 'Shortlisted' ">
-                                        <button (click)="redirectToScheduler(appliedListData)"
-                                            style="border-radius: 40px;border: 1px solid #1BA80F;padding:4px 8px;color:#1BA80F;background-color: white;">
-                                            Schedule Interview
-                                        </button>
-                                    </div>
-                                </ng-container> -->
                             <div>
-                                <!-- <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " pButton class="me-1"
-                            label="Schedule Manual" icon="pi pi-plus" style="background: #1BA80F;border-radius: 4px;"
-                            (click)="postJob()"></button>  -->
-                                <!-- view-applied-candidate.component.html -->
                                 <button *ngIf="((appliedListData.status.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
-                            || appliedListData.status.toLowerCase() === 'emailsent')
-                              && appliedListData?.interviewType != 1 &&  appliedListData?.interviewType != 4
-                            || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
+                                    || appliedListData.status.toLowerCase() === 'emailsent') && appliedListData?.interviewType != 1 &&  appliedListData?.interviewType != 4
+                                    || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
                                     label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;"
                                     (click)="redirectToManualScheduler(appliedListData)">
                                 </button>
 
-                                <!-- <ng-container *ngIf="(((appliedListData.status?.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
-                                || appliedListData.status?.toLowerCase() === 'emailsent') && appliedListData?.interviewType != 1 && appliedListData?.interviewType != 2)
-                                || appliedListData.status?.toLowerCase() === 'actionneeded' ||appliedListData?.interviewType === 4 ">
-                                    <button pButton class="me-1" label="Schedule Coding Test Manually"
-                                        style="background: #1BA80F; border-radius: 4px;"
-                                        (click)="redirectToManualScheduler(appliedListData)">
-                                    </button>
-                                </ng-container> -->
-                                <ng-container *ngIf="(
-                                    (
-                                      ((appliedListData.status?.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
-                                      || appliedListData.status?.toLowerCase() === 'emailsent')
-                                      && appliedListData?.interviewType !== 1 && appliedListData?.interviewType !== 2
-                                    )
-                                    || appliedListData.status?.toLowerCase() === 'actionneeded'
-                                    || appliedListData?.interviewType === 4
-                                  ) && manuallyShortlistedUserIds.has(appliedListData.userID)">
-                                    <button pButton class="me-1" label="Schedule Coding Test Manually"
-                                        style="background: #1BA80F; border-radius: 4px;"
-                                        (click)="redirectToManualScheduler(appliedListData)">
-                                    </button>
-                                </ng-container>
-
-                                <!-- <p-dropdown class="applied-dropdown" [options]="jobStatus" optionLabel="name"
-                                        [ngModel]="appliedListData.status" [ngModelOptions]="{standalone: true}"
-                                        optionValue="value"></p-dropdown> -->
-                                <button pButton class="p-button-primary">{{getStatus(appliedListData.status)}}
-
+                                <button *ngIf="(((appliedListData.status?.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
+                                    || appliedListData.status?.toLowerCase() === 'emailsent') && appliedListData?.interviewType !== 1 && appliedListData?.interviewType !== 2)
+                                    || appliedListData.status?.toLowerCase() === 'actionneeded'" pButton class="me-1"
+                                    label="Schedule Coding Test Manually"
+                                    style="background: #1BA80F; border-radius: 4px;"
+                                    (click)="redirectToManualScheduler(appliedListData)">
                                 </button>
+
+                                <button pButton class="p-button-primary">{{getStatus(appliedListData.status)}}</button>
                             </div>
 
                             <ng-container
@@ -916,9 +879,6 @@
 
                             <ng-container
                                 *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
-                                <!-- <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
-                                            (click)="scheduleBotInterviewManually(appliedListData)">
-                                        </button> -->
 
                                 <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
                                     (click)="openConfirmationDialog(appliedListData)">
@@ -939,9 +899,8 @@
 
                                     <div *ngIf="scheduledDateTime" class="mt-3">
                                         <p style="font-weight: 500;">
-                                            <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d,
-                                            y,
-                                            h:mm a' }}
+                                            <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM
+                                            d,y,h:mm a' }}
                                         </p>
                                         <div
                                             style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
@@ -980,10 +939,7 @@
                     <div class="container d-flex justify-content-center align-items-center">
                         <div class="col-md-8" style="margin-left:30%">
                             <div class="row align-items-center mt-3">
-                                <div class="col-md-3" style="
-                                        padding: unset;
-                                        width: 19%;
-                                    ">
+                                <div class="col-md-3" style="padding: unset;width: 19%;">
                                     <label for="job-post-code">Job Post Code </label>
                                 </div>
 
@@ -996,10 +952,7 @@
                             </div>
 
                             <div class="row align-items-center mt-3">
-                                <div class="col-md-3" style="
-                                        padding: unset;
-                                        width: 19%;
-                                    ">
+                                <div class="col-md-3" style="padding: unset;width: 19%;">
                                     <label for="candidate-email">Candidate Email </label>
                                 </div>
                                 <div class="col-md-6">
@@ -1011,10 +964,7 @@
                             </div>
 
                             <div class="row align-items-center mt-3">
-                                <div class="col-md-3" style="
-                                        padding: unset;
-                                        width: 19%;
-                                    ">
+                                <div class="col-md-3" style="padding: unset;width: 19%;">
                                     <label for="round">Round </label>
                                 </div>
                                 <div class="col-md-6">
@@ -1155,9 +1105,7 @@
                     manualScheduleData?.email : 'N/A'}}
                 </span>
                 <span class="applied-jobs-body-head">Shortlisting round</span>
-                <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}
-                </span>
-
+                <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}</span>
             </div>
         </div>
 
