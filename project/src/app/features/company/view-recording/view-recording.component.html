@@ -1,6 +1,6 @@
 <div class="form-container" *ngIf="!accessGranted">
   <div class="form-box">
-    <img _ngcontent-ng-c954092744="" alt="bannerimage" class="logo" src="/assets/app-images/logo.png">
+    <img alt="bannerimage" class="logo" src="/assets/app-images/logo.png">
     <h3>Enter Your Details</h3>
 
     <input type="text" [(ngModel)]="firstName" placeholder="First Name" />
@@ -8,20 +8,35 @@
     <input type="email" [(ngModel)]="userEmail" placeholder="Email" />
     <button (click)="sendOtp()">Send OTP</button>
 
-    <div *ngIf="otpSent" class="otp-box">
-      <input type="text" [(ngModel)]="otp" placeholder="Enter OTP" />
-      <button (click)="verifyOtp()">Verify OTP</button>
+    <div *ngIf="otpSent" class="otp-box text-center">
+      <img src="assets/images/ellipse.svg" alt="security" style="width: 50px;" />
+
+      <div class="otp_bottom mt-3">
+        <h4>Enter the OTP sent to <span class="text-primary">{{ userEmail }}</span></h4>
+
+        <ng-otp-input [config]="{ length: 6, inputClass: 'otp-input', allowNumbersOnly: true }"
+          (onInputChange)="onOtpChange($event)">
+        </ng-otp-input>
+
+        <div class="mt-2 text-danger" *ngIf="otpError">
+          {{ otpError }}
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mt-3">
+          <button class="btn btn-success" [disabled]="!isOtpValid" (click)="verifyOtp()">Verify OTP</button>
+          <button class="btn btn-outline-secondary" (click)="sendOtp()">Resend OTP</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <div *ngIf="accessGranted">
-  <img _ngcontent-ng-c954092744="" alt="bannerimage" class="logo" src="/assets/app-images/logo.png"
-    style="width: 163px; margin-left: 19px;">
+  <img alt="bannerimage" class="logo" src="/assets/app-images/logo.png" style="width: 163px; margin-left: 19px;">
   <h2 class="mtc" style="margin-left: 52px; font-size: 14px;">Interview Recording</h2>
   <div class="parent d-flex gap-4 flex-wrap" style="height: 500px;">
-
-    <div class="left-video" style="flex: 1 1 60%; min-width: 500px; background: #000; padding: 10px; border-radius: 8px;">
+    <div class="left-video"
+      style="flex: 1 1 60%; min-width: 500px; background: #000; padding: 10px; border-radius: 8px;">
       <video #interviewVideo width="100%" height="500px" controls autoplay [attr.src]="videoUrl"
         style="background: black; border-radius: 8px;">
         Your browser does not support the video tag.

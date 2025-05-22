@@ -1,7 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CompanyService } from '../services/company.service';
-import * as CryptoJS from 'crypto-js'; // Ensure this is installed: npm install crypto-js
 
 @Component({
   selector: 'app-view-recording',
@@ -18,7 +17,10 @@ export class ViewRecordingComponent implements OnInit {
   otp = '';
   otpSent = false;
   accessGranted = false;
-
+  otpError: string = '';
+  isOtpValid: boolean = false;
+  success: boolean = false;
+  failed: boolean = false;
   videoLinks: string[] | null = null;
   videoUrl: string = '';
   selectedVideoOption: number | null = 0;
@@ -28,35 +30,43 @@ export class ViewRecordingComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private companyService: CompanyService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.videoToken = this.route.snapshot.queryParamMap.get('token');
     this.emailToken = this.route.snapshot.queryParamMap.get('emailtoken');
+
     if (this.emailToken) {
       try {
-        this.decryptedEmail = atob(this.emailToken); // Use base64 decoding
+        this.decryptedEmail = atob(this.emailToken); // base64 decoding
       } catch (err) {
         console.error('Base64 decoding failed:', err);
       }
     }
   }
 
-  sendOtp(): void {    
+  sendOtp(): void {
     if (this.userEmail.trim().toLowerCase() !== this.decryptedEmail.toLowerCase()) {
-      alert('Email mismatch.');
+      this.otpError = 'Email mismatch. Please enter the email from your invitation.';
       return;
     }
 
     this.companyService.sendOtpToEmail(this.userEmail).subscribe({
       next: () => {
         this.otpSent = true;
+        this.otpError = '';
         alert('OTP sent to your email.');
       },
       error: () => {
-        alert('Failed to send OTP.');
+        this.otpError = 'Failed to send OTP.';
       }
     });
+  }
+
+  onOtpChange(otp: string): void {
+    this.otp = otp;
+    this.isOtpValid = otp.length === 6;
+    this.otpError = '';
   }
 
   verifyOtp(): void {
@@ -64,14 +74,20 @@ export class ViewRecordingComponent implements OnInit {
       next: (res: any) => {
         if (res.success) {
           this.accessGranted = true;
+          this.success = true;
+          this.failed = false;
           this.loadVideos();
           this.logAccess();
         } else {
-          alert('Invalid OTP.');
+          this.failed = true;
+          this.success = false;
+          this.otpError = 'Invalid OTP.';
         }
       },
       error: () => {
-        alert('OTP verification failed.');
+        this.failed = true;
+        this.success = false;
+        this.otpError = 'OTP verification failed. Please try again.';
       }
     });
   }
@@ -119,5 +135,21 @@ export class ViewRecordingComponent implements OnInit {
   onClickVideo(video: string, index: number): void {
     this.selectedVideoOption = index;
     this.setVideo(video);
+  }
+
+  cancel(resetAccess: boolean = false): void {
+    if (resetAccess) {
+      // Optional: navigate away or close modal
+    } else {
+      this.otp = '';
+      this.otpError = '';
+      this.otpSent = false;
+      this.success = false;
+      this.failed = false;
+    }
+  }
+
+  onFailCloseBtnClicked(): void {
+    this.cancel();
   }
 }
