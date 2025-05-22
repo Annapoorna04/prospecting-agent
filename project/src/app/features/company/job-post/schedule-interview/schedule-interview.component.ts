@@ -908,21 +908,6 @@ export class ScheduleInterviewComponent implements OnInit {
     this.loader.showLoading();
     this.sliceCandidateSlotTime();
 
-    const isNotIST = new Date().getTimezoneOffset() !== -330;
-    if (isNotIST) {
-      if (this.selectedCanddiateAvailibility?.userAvailabilityDateTime) {
-        this.selectedCanddiateAvailibility.userAvailabilityDateTime.forEach((e: any) => {
-          e.date = this.conversion(e.date);
-        });
-      }
-
-      if (this.selectedCanddiateAvailibility?.userAvailabilityDayTime) {
-        this.selectedCanddiateAvailibility.userAvailabilityDayTime.forEach((e: any) => {
-          e.date = this.conversion(e.date);
-        });
-      }
-    }
-
     if (this.selectedCanddiateAvailibility?.userAvailabilityDateTime) {
       this.selectedCanddiateAvailibility?.userAvailabilityDateTime.forEach((e: any) => {
         if (e?.availabilityTimeDTO) {
@@ -999,16 +984,10 @@ export class ScheduleInterviewComponent implements OnInit {
     this.loader.hideLoading();
   }
 
-  conversion(dateStr: string): string {
-    const date = new Date(dateStr);
-    date.setDate(date.getDate() + 1);
-    return date.toISOString().split('T')[0];
-  }
-
   mergeAvailabilityTimes(availability: any) {
     const merged: any = {};
     availability.forEach((item: any) => {
-      const date = item.date.split('T')[0]; 
+      const date = item.date.split('T')[0];
       if (!merged[date]) {
         merged[date] = [];
       }
@@ -1327,7 +1306,6 @@ export class ScheduleInterviewComponent implements OnInit {
 
         if (this.isSpecialRound) {
           this.addNewInterviewerIfExists()
-          // this.sliceInterviewerSlotTime()
         }
       },
       error: (err: any) => {
@@ -1353,111 +1331,114 @@ export class ScheduleInterviewComponent implements OnInit {
     'Saturday': RRule.SA
   };
 
- filteroutAvalibility(data: any) {
-  let initialAvailibilityData: any = data;
-  const rangeStartUTC = new Date(this.filterParams.minDate.toISOString());
-  const rangeEndUTC = new Date(this.filterParams.maxDate.toISOString());
-  let availibilityRange: any = [];
+  filteroutAvalibility(data: any) {
+    let initialAvailibilityData: any = data;
+    const rangeStartUTC = new Date(this.filterParams.minDate.toISOString());
+    const rangeEndUTC = new Date(this.filterParams.maxDate.toISOString());
+    let availibilityRange: any = [];
 
-  initialAvailibilityData?.userAvailabilityDayTime?.forEach((avail: any) => {
-    let ruleDay = this.dayMap[avail.day];
-    const rruleset = new RRuleSet();
+    initialAvailibilityData?.userAvailabilityDayTime?.forEach((avail: any) => {
+      let ruleDay = this.dayMap[avail.day];
+      const rruleset = new RRuleSet();
 
-    rruleset.rrule(new RRule({
-      freq: RRule.WEEKLY,
-      byweekday: [ruleDay],
-      dtstart: new Date(Date.UTC(
-        this.filterParams.minDate.getFullYear(),
-        this.filterParams.minDate.getMonth(),
-        this.filterParams.minDate.getDate()
-      )),
-      until: new Date(Date.UTC(
-        this.filterParams.maxDate.getFullYear(),
-        this.filterParams.maxDate.getMonth(),
-        this.filterParams.maxDate.getDate(),
-        23, 59, 59
-      ))
-    }));
+      rruleset.rrule(new RRule({
+        freq: RRule.WEEKLY,
+        byweekday: [ruleDay],
+        dtstart: new Date(Date.UTC(
+          this.filterParams.minDate.getFullYear(),
+          this.filterParams.minDate.getMonth(),
+          this.filterParams.minDate.getDate()
+        )),
+        until: new Date(Date.UTC(
+          this.filterParams.maxDate.getFullYear(),
+          this.filterParams.maxDate.getMonth(),
+          this.filterParams.maxDate.getDate(),
+          23, 59, 59
+        ))
+      }));
 
-    initialAvailibilityData?.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
-      const exdate = new Date(dateAvailability.date);
-      rruleset.exdate(new Date(Date.UTC(
-        exdate.getFullYear(),
-        exdate.getMonth(),
-        exdate.getDate(),
-        0, 0, 0
-      )));
-    });
-
-    initialAvailibilityData?.data12?.forEach((data: any) => {
-      if (data.availabilityTimeDTO.length == 1) {
-        const exdate = new Date(data.date);
+      initialAvailibilityData?.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
+        const exdate = new Date(dateAvailability.date);
         rruleset.exdate(new Date(Date.UTC(
           exdate.getFullYear(),
           exdate.getMonth(),
           exdate.getDate(),
           0, 0, 0
         )));
-      }
+      });
+
+      initialAvailibilityData?.data12?.forEach((data: any) => {
+        if (data.availabilityTimeDTO.length == 1) {
+          const exdate = new Date(data.date);
+          rruleset.exdate(new Date(Date.UTC(
+            exdate.getFullYear(),
+            exdate.getMonth(),
+            exdate.getDate(),
+            0, 0, 0
+          )));
+        }
+      });
+
+      let weekDaysDateList: any = rruleset.all();
+      weekDaysDateList = weekDaysDateList.map((weekDay: any) => {
+        let fo = <any>{};
+        const date = new Date(weekDay);
+        const isoString = date.toISOString();
+        fo.date = isoString;
+        fo.availabilityTimeDTO = avail.availabilityTimeDTO;
+        return fo;
+      });
+
+      availibilityRange.push(...weekDaysDateList);
     });
 
-    let weekDaysDateList: any = rruleset.all();
-    weekDaysDateList = weekDaysDateList.map((weekDay: any) => {
-      let fo = <any>{};
-      const date = new Date(weekDay);
-      const isoString = date.toISOString();
-      fo.date = isoString;
-      fo.availabilityTimeDTO = avail.availabilityTimeDTO;
-      return fo;
-    });
-
-    availibilityRange.push(...weekDaysDateList);
-  });
-
-  const isNotIST = new Date().getTimezoneOffset() !== -330;
-
-  initialAvailibilityData?.userAvailabilityDateTime.forEach((data: any) => {
-    const itemDate = new Date(data.date);
-    const currentDate = new Date();
-
-    if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
-      availibilityRange.push(data);
-    } else if (this.formatDate(currentDate.toISOString()) === this.formatDate(itemDate.toISOString())) {
-      availibilityRange.push(data);
-      this.isSlotSelectedForNewInterviewer = false;
-    } else if (isNotIST) {
-      const yesterday = new Date(currentDate);
-      yesterday.setDate(yesterday.getDate() - 1);
-      if (this.formatDate(yesterday.toISOString()) === this.formatDate(itemDate.toISOString())) {
+    initialAvailibilityData?.userAvailabilityDateTime.forEach((data: any) => {
+      const itemDate = new Date(data.date);
+      const currentDate = new Date();
+      if (itemDate >= rangeStartUTC && itemDate <= rangeEndUTC) {
+        availibilityRange.push(data);
+      } else if (this.formatDate(currentDate.toISOString()) === this.formatDate(itemDate.toISOString())) {
         availibilityRange.push(data);
         this.isSlotSelectedForNewInterviewer = false;
       }
-    }
-  });
+    });
 
-  availibilityRange = availibilityRange.sort((a: any, b: any) => {
-    const dateA = new Date(a.date).getTime();
-    const dateB = new Date(b.date).getTime();
-    return dateA - dateB;
-  });
+    availibilityRange = availibilityRange.sort((a: any, b: any) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateA - dateB;
+    });
 
-  return availibilityRange;
-}
+    return availibilityRange;
+  }
 
 
   fetchSlotsAlowedDate(type: any, index?: any) {
-    this.selectedInterviewerIndex = index
-    this.addSlotType = type
-    this.allowedDateObjects = []
+    this.selectedInterviewerIndex = index;
+    this.addSlotType = type;
+    this.allowedDateObjects = [];
+
     if (type === 'candidate') {
-      this.selectedPopupAvailableData = this.filteredCanddiateAvailibility
+      this.selectedPopupAvailableData = this.filteredCanddiateAvailibility;
+    } else if (type === 'interviewer') {
+      this.selectedPopupAvailableData = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability;
     }
-    else if (type === 'interviewer') {
-      this.selectedPopupAvailableData = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability
+
+    let rawDate = new Date(this.selectedPopupAvailableData[0].date);
+    const isIST = new Date().getTimezoneOffset() === -330;
+
+    if (!isIST) {
+      rawDate.setDate(rawDate.getDate() + 1);
     }
-    this.inititalSlotpopupSelectedDate = new Date(this.selectedPopupAvailableData[0].date)
-    this.inititalSlotpopupSelectedDate = new Date(this.inititalSlotpopupSelectedDate.getFullYear(), this.inititalSlotpopupSelectedDate.getMonth(), this.inititalSlotpopupSelectedDate.getDate(), 0, 0, 0, 0);
-    this.updateFormArray(this.inititalSlotpopupSelectedDate)
+
+    this.inititalSlotpopupSelectedDate = new Date(
+      rawDate.getFullYear(),
+      rawDate.getMonth(),
+      rawDate.getDate(),
+      0, 0, 0, 0
+    );
+
+    this.updateFormArray(this.inititalSlotpopupSelectedDate);
   }
 
   updateFormArray(date: any) {
@@ -1666,48 +1647,53 @@ export class ScheduleInterviewComponent implements OnInit {
     this.loader.showLoading();
     if (this.addSlotType == 'candidate') {
 
-      let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
-      let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility))
-      let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate)
-      let count = 0
-      finalData.userAvailabilityDateTime.forEach((innerE: any) => {
-        if (this.convertToDateISOString(innerE.date) == selectedDate) {
-          count++
-          innerE.availabilityTimeDTO = [...this.getDateArray.value]
-        }
-      })
+      let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility));
+      let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility));
+      let rawDate = new Date(this.inititalSlotpopupSelectedDate);
+      const isIST = new Date().getTimezoneOffset() === -330;
 
-      if (count == 0) {
-        finalData.userAvailabilityDateTime.push(
-          {
-            date: selectedDate,
-            availabilityTimeDTO: [...this.getDateArray.value]
-          }
-        )
+      if (!isIST) {
+        rawDate.setDate(rawDate.getDate() + 1);
       }
 
-      let finalResult = this.finalPayload(finalData, initialData)
+      let selectedDate = this.convertToDateISOString(rawDate);
+      let count = 0;
+
+      finalData.userAvailabilityDateTime.forEach((innerE: any) => {
+        if (this.convertToDateISOString(innerE.date) === selectedDate) {
+          count++;
+          innerE.availabilityTimeDTO = [...this.getDateArray.value];
+        }
+      });
+
+      if (count === 0) {
+        finalData.userAvailabilityDateTime.push({
+          date: selectedDate,
+          availabilityTimeDTO: [...this.getDateArray.value]
+        });
+      }
+
+      let finalResult = this.finalPayload(finalData, initialData);
 
       let logdata: any = localStorage.getItem('loginData');
       let loginData: any = logdata ? JSON.parse(logdata) : null;
-      let formObject = <any>{}
-      formObject.userAvailabilityDateTime = []
-      formObject.userAvailabilityDateTime = finalResult?.userAvailabilityDateTime
-      formObject.userAvailabilityDayTime = []
-      formObject.createdDate = new Date()
-      formObject.userId = this.selectedCandidateId;
-      formObject.createdBy = loginData?.email
-      formObject.dataChangedToUtc = true
 
-      // return
+      let formObject: any = {};
+      formObject.userAvailabilityDateTime = finalResult?.userAvailabilityDateTime;
+      formObject.userAvailabilityDayTime = [];
+      formObject.createdDate = new Date();
+      formObject.userId = this.selectedCandidateId;
+      formObject.createdBy = loginData?.email;
+      formObject.dataChangedToUtc = true;
+
       this.availabilityService.setAvailability(formObject).subscribe({
         next: (data: any) => {
-          this.fetchCandidateAvailability()
-          this.fetchInterviewerandAvailability()
+          this.fetchCandidateAvailability();
+          this.fetchInterviewerandAvailability();
           this.loader.hideLoading();
         },
         error: (err: any) => {
-          let errormessage: any = sessionStorage.getItem('errorMassage')
+          let errormessage: any = sessionStorage.getItem('errorMassage');
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
@@ -1717,11 +1703,16 @@ export class ScheduleInterviewComponent implements OnInit {
           this.loader.hideLoading();
         }
       });
-
     }
     else if (this.addSlotType === 'interviewer') {
       let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
       let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
+      // let rawDate = new Date(this.inititalSlotpopupSelectedDate);
+      // const isIST = new Date().getTimezoneOffset() === -330;
+      // if (!isIST) {
+      //   rawDate.setDate(rawDate.getDate() - 1);
+      // }
+      // let selectedDate = this.convertToDateISOString(rawDate);
       let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate);
       let count = 0;
 
@@ -1845,7 +1836,7 @@ export class ScheduleInterviewComponent implements OnInit {
     let date = new Date(dateString);
     date.setDate(date.getDate() + 1);
     let year = date.getUTCFullYear();
-    let month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    let month = String(date.getUTCMonth() + 1).padStart(2, '0'); // getUTCMonth() is 0-indexed
     let day = String(date.getUTCDate()).padStart(2, '0');
     let hours = "00";
     let minutes = "00";
@@ -2011,8 +2002,6 @@ export class ScheduleInterviewComponent implements OnInit {
       next: (data: any) => {
         this.showSlotPopup = false;
         this.ngOnInit()
-        // this.fetchInterviewerandAvailability()
-        //this.markMatchingSlotWithInterviewer()
         this.loader.hideLoading();
       },
       error: (err: any) => {
@@ -2560,8 +2549,7 @@ export class ScheduleInterviewComponent implements OnInit {
           {
             label: 'Request for availability',
             command: (data: any) => {
-              this.requestForAvailability('interviewer', index)
-                ;
+              this.requestForAvailability('interviewer', index);
             },
           },
           {
@@ -2797,49 +2785,59 @@ export class ScheduleInterviewComponent implements OnInit {
       userAvailabilityDateTime: [],
       userAvailabilityDayTime: []
     };
-    const roundToNextHour = (startTime: string): Date => {
-      const date = new Date(`1970-01-01T${startTime}`);
-      const minutes = date.getMinutes();
-      if (minutes >= 15 && minutes < 60) {
-        date.setHours(date.getHours() + 1);
-        date.setMinutes(0);
-      }
-      return date;
-    };
 
-    const generateHourlyIntervals = (userType: any, userId: any, date: any, startTime: string, endTime: string, isInterviewScheduled: any): AvailabilityTimeDTO[] => {
+    const generateHourlyIntervals = (
+      userType: any,
+      userId: any,
+      date: any,
+      startTime: string,
+      endTime: string,
+      isInterviewScheduled: any
+    ): AvailabilityTimeDTO[] => {
       const intervals: AvailabilityTimeDTO[] = [];
-      const start = roundToNextHour(startTime);
-      //const start = new Date(`1970-01-01T${startTime}`);
+
+      let start = new Date(`1970-01-01T${startTime}`);
       const end = new Date(endTime === '00:00' ? `1970-01-02T${endTime}` : `1970-01-01T${endTime}`);
-      let duration = this.calculateDuration(startTime, endTime)
-      if (duration < 60) {
-        intervals.push({
-          startTime: this.convertTo12HourFormat(startTime),
-          endTime: this.convertTo12HourFormat(endTime),
-          isInterviewScheduled: isInterviewScheduled
-        });
-      }
+
       while (start < end) {
-        const nextHour = new Date(start);
-        nextHour.setHours(start.getHours() + 1);
-        if (end < nextHour) {
-          break
+        const slotEnd = new Date(start);
+        slotEnd.setMinutes(slotEnd.getMinutes() + 60);
+
+        if (slotEnd <= end) {
+          intervals.push({
+            startTime: this.convertTo12HourFormat(start.toTimeString().substring(0, 5)),
+            endTime: this.convertTo12HourFormat(slotEnd.toTimeString().substring(0, 5)),
+            isInterviewScheduled: isInterviewScheduled
+          });
+          start.setHours(start.getHours() + 1); // move by 1 hour
+        } else {
+          // If remaining time is >= 30 mins, add one last shorter slot
+          const remainingMinutes = (end.getTime() - start.getTime()) / (1000 * 60);
+          if (remainingMinutes >= 30) {
+            intervals.push({
+              startTime: this.convertTo12HourFormat(start.toTimeString().substring(0, 5)),
+              endTime: this.convertTo12HourFormat(end.toTimeString().substring(0, 5)),
+              isInterviewScheduled: isInterviewScheduled
+            });
+          }
+          break;
         }
-        intervals.push({
-          startTime: this.convertTo12HourFormat(start.toString().substring(16, 21)),
-          endTime: this.convertTo12HourFormat(nextHour.toString().substring(16, 21)),
-          isInterviewScheduled: isInterviewScheduled
-        });
-        start.setHours(start.getHours() + 1);
       }
+
       return intervals;
     };
 
     input.userAvailabilityDateTime.forEach((dateEntry: any) => {
       const date = dateEntry.date;
       dateEntry.availabilityTimeDTO.forEach((timeSlot: any) => {
-        const hourlySlots = generateHourlyIntervals(userType, userId, date, this.convertTo24Hour(timeSlot.startTime), this.convertTo24Hour(timeSlot.endTime), timeSlot.isInterviewScheduled);
+        const hourlySlots = generateHourlyIntervals(
+          userType,
+          userId,
+          date,
+          this.convertTo24Hour(timeSlot.startTime),
+          this.convertTo24Hour(timeSlot.endTime),
+          timeSlot.isInterviewScheduled
+        );
         if (hourlySlots.length > 0) {
           updatedAvailability.userAvailabilityDateTime.push({
             date: date,
@@ -2853,7 +2851,14 @@ export class ScheduleInterviewComponent implements OnInit {
       const day = dayEntry.day;
       const seenTimes = new Set();
       dayEntry.availabilityTimeDTO.forEach((timeSlot: any) => {
-        const hourlySlots = generateHourlyIntervals(day, userId, userType, this.convertTo24Hour(timeSlot.startTime), this.convertTo24Hour(timeSlot.endTime), timeSlot.isInterviewScheduled);
+        const hourlySlots = generateHourlyIntervals(
+          day,
+          userId,
+          userType,
+          this.convertTo24Hour(timeSlot.startTime),
+          this.convertTo24Hour(timeSlot.endTime),
+          timeSlot.isInterviewScheduled
+        );
         if (hourlySlots.length > 0) {
           hourlySlots.forEach(slot => {
             const timeKey = `${slot.startTime}-${slot.endTime}`;
@@ -2868,6 +2873,7 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       });
     });
+
     return updatedAvailability;
   }
 
