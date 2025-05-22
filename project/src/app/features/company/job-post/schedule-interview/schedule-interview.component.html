@@ -142,7 +142,7 @@
                                                             (click)="selectCanddiateAvailability(data,innerData)">
                                                             <div class="py-2 px-2 rounded-pill"
                                                                 style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                                [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                                 <div class=" d-flex justify-content-center"
                                                                     style="min-width: 70px;">
                                                                     <span class="exp">{{innerData?.startTime}}</span>
@@ -153,7 +153,7 @@
                                                             </div>
                                                             <div class="py-2 px-2 rounded-pill"
                                                                 style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                                [ngStyle]="(seelctedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
                                                                 <div class=" d-flex justify-content-center"
                                                                     style="min-width: 70px;">
                                                                     <span class="exp">{{innerData?.endTime}}</span>
@@ -557,9 +557,8 @@
                                 [appendTo]="'body'" [showClear]="false"></p-dropdown>
                             <p-dropdown class="dropdown w-100" [options]="timeArray" [filter]="true"
                                 [readonly]="getDateArray.value[pointIndex].startTime == null" formControlName="endTime"
-                                (onChange)="checkFromTime(pointIndex)" (onChange)="validateTime(pointIndex,'endTime')"
-                                placeholder="Select end time" optionLabel="name" optionValue="name" [appendTo]="'body'"
-                                [showClear]="false"></p-dropdown>
+                                (onChange)="onEndTimeChange(pointIndex)"placeholder="Select end time" optionLabel="name"
+                                optionValue="name" [appendTo]="'body'"[showClear]="false"></p-dropdown>
                             <div
                                 *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
                                 <svg pTooltip="Remove key skill" (click)="removeArrayData( pointIndex)"

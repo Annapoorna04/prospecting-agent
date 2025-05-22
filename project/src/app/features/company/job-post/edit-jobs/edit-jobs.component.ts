@@ -132,6 +132,7 @@ export class EditJobsComponent implements OnInit {
   searchTermDesired: string = '';
   noSkillFoundRequired = false;
   noSkillFoundDesired = false;
+  showRateMessage = false;
   @Output() onFilter = new EventEmitter<any>();
   masterMapData: any = {};
   masterData!: IMasterData;
@@ -1334,7 +1335,7 @@ export class EditJobsComponent implements OnInit {
       this.jobPostInterviewFormGroup.get('interviewingType')?.reset();
       this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
       this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
-
+      this.jobPostInterviewFormGroup.get('difficultylevels')?.reset();
       this.ExternalInterviewer = false;
       this.isAutomatic = false;
       this.resetRadio();
@@ -4349,10 +4350,14 @@ export class EditJobsComponent implements OnInit {
         // ].some((value) => value === 0 || value === null || value === undefined);
         // return isZero;
       });
-    } else {
+    } 
+    else {
       if (this.jobPostInterviewFormGroup.invalid) {
         return true;
-      } else if (
+      } else if  (this.jobPostInterviewFormGroup.get('interviewType')?.value === 4) {
+    return false;
+  }
+      else if (
         this.jobPostInterviewFormGroup.valid &&
         this.jobPostInterviewFormGroup.get('interviewingType')?.value ===
         'Technical'
@@ -4373,35 +4378,34 @@ export class EditJobsComponent implements OnInit {
   // }
 
   interviewTypeChange(): void {
-    const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
-    const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
-    this.showDifficultyLevel = false;
-    this.showEvaluationCriteria = true;
+  const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
+  const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
 
-    if (selectedTypeID === 4) {
-      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: true });
-      this.showDifficultyLevel = true;
-      this.showEvaluationCriteria = false;
-      difficultyControl?.setValidators([Validators.required]);
-    } else if (selectedTypeID === 2 && this.isCodingTestEnabled) {
-      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: true });
-      this.showDifficultyLevel = true;
-      this.showEvaluationCriteria = false;
-      difficultyControl?.setValidators([Validators.required]);
-    } else {
-      this.jobPostInterviewFormGroup.patchValue({ isCodeTest: false });
-      this.showDifficultyLevel = false;
-      this.showEvaluationCriteria = selectedTypeID !== 1;
-      difficultyControl?.clearValidators();
-      difficultyControl?.setValue(null);
-    }
+  this.showDifficultyLevel = false;
+  this.showEvaluationCriteria = selectedTypeID !== 1;
 
-    difficultyControl?.updateValueAndValidity();
-
-    if (selectedTypeID === 1) {
-      this.sortBotInterviewRoundArray();
-    }
+  if (this.isCodingTest) {
+    this.jobPostInterviewFormGroup.patchValue({
+      isCodeTest: true,
+      interviewingType: selectedTypeID === 4 ? 'Technical' : this.jobPostInterviewFormGroup.get('interviewingType')?.value
+    });
+    this.showDifficultyLevel = true;
+    this.showEvaluationCriteria = false;
+    difficultyControl?.setValidators([Validators.required]);
+  } else {
+    this.jobPostInterviewFormGroup.patchValue({
+      isCodeTest: false,
+      difficultyLevels: null
+    });
+    difficultyControl?.clearValidators();
+    difficultyControl?.setValue(null);
   }
+  difficultyControl?.updateValueAndValidity();
+
+  if (selectedTypeID === 1) {
+    this.sortBotInterviewRoundArray();
+  }
+}
 
 
   get isCodingTest(): boolean {
@@ -4502,28 +4506,49 @@ export class EditJobsComponent implements OnInit {
     ];
   }
 
-  setValue(e: any, formControl: AbstractControl | null) {
-    const value = (e.target as HTMLInputElement).value;
-    if (!this.interviewerRateModelDisplay) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    }
-    if (isNaN(Number(value))) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-    } else {
-      formControl?.setValue(Number(value));
-      setTimeout(() => {
-        if (formControl !== null) {
-          if (formControl.value > 0) {
-            this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl)
-          }
-          else {
-            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-          }
-        }
-      }, 500)
-    }
+  checkForValue(event: any) {
+  const value = event.target.value;
+  const numericValue = Number(value);
+  this.showRateMessage = !!value;
 
+  if (!isNaN(numericValue)) {
+    if (numericValue > 250) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+    } else {
+      const control = this.jobPostInterviewFormGroup.get('hourlyRate');
+      if (control?.hasError('maxRateExceeded')) {
+        control.setErrors(null);
+      }
+    }
   }
+}
+
+  setValue(e: any, formControl: AbstractControl | null) {
+  const value = (e.target as HTMLInputElement).value;
+  const numericValue = Number(value);
+
+  if (!this.interviewerRateModelDisplay) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  }
+
+  if (isNaN(numericValue)) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+  } else if (numericValue > 250) {
+    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+  } else {
+    formControl?.setValue(numericValue);
+    this.showRateMessage = !!value;
+    setTimeout(() => {
+      if (formControl !== null) {
+        if (formControl.value > 0) {
+          this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl);
+        } else {
+          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+        }
+      }
+    }, 500);
+  }
+}
 
   updateRate(particularFormGroup?: FormGroup) {
     if (this.interviewerRateResp.data < 1) {

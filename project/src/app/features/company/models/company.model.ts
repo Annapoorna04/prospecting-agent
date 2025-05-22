@@ -215,6 +215,7 @@ export interface InterviewSchedule {
   startTime: string;
   endTime: string;
   interviewer: string;
+  interviewers: string;
   candidate: string;
   status: string | null;
   currentRound: number;
@@ -226,6 +227,11 @@ export interface InterviewSchedule {
   resheduleCount: number;
   isSpecialRound: boolean;
   joinLink?: string;
+  interviewerDetails: {
+    userID: number;
+    name: string;
+    userType: string;
+  }[];
 }
 
 export interface CandidateDetails {

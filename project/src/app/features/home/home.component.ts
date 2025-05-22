@@ -10,6 +10,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { UserService } from '../../shared/services/user.service';
 import { MessageService } from 'primeng/api';
 import { ScreenRecorderService } from '../../shared/services/screen-recording.service';
+import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
 
 const IMAGEDATA = [
   {
@@ -54,6 +55,7 @@ export class HomeComponent implements OnInit {
     private router: Router,
     private userService: UserService,
     private toastService: MessageService,
+    private loadingService: LoadingSpinnerService,
     private screenRecorderService: ScreenRecorderService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
@@ -87,6 +89,7 @@ export class HomeComponent implements OnInit {
         })
       }
     }
+    this.loadingService?.hideLoading?.();
   }
 
   private stream: MediaStream | null = null;
