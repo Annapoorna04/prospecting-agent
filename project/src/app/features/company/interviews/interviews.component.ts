@@ -711,9 +711,13 @@ export class InterviewsComponent implements OnInit {
     this.router.navigateByUrl(`company/jobs/view-jobs/${data.jobPostID}?activeTab=0`)
   }
 
-  redirectToInterviewer(data: any) {
-    this.router.navigateByUrl(`company/interviewer-profile/${data.interviewerID}`)
-  }
+  redirectToInterviewer(interviewer: any) {
+    if (interviewer?.userID && interviewer.userID !== 0) {
+      this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
+    } else {
+      console.warn('Invalid or missing userID');
+    }
+  }  
 
   onAddFeedback(data: any) {
 
