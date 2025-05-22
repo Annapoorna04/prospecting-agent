@@ -31,7 +31,6 @@ export class ViewRecordingComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    debugger
     this.videoToken = this.route.snapshot.queryParamMap.get('token');
     this.emailToken = this.route.snapshot.queryParamMap.get('emailtoken');
     if (this.emailToken) {
@@ -43,8 +42,7 @@ export class ViewRecordingComponent implements OnInit {
     }
   }
 
-  sendOtp(): void {
-    debugger
+  sendOtp(): void {    
     if (this.userEmail.trim().toLowerCase() !== this.decryptedEmail.toLowerCase()) {
       alert('Email mismatch.');
       return;

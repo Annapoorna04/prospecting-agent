@@ -242,7 +242,6 @@ export class ViewInterviewComponent {
   }
 
   copyLinkOnly(): void {
-    debugger
     if (!this.recipientEmail) {
       this.messageService.add({
         severity: 'warn',
