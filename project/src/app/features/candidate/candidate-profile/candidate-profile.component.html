@@ -434,15 +434,15 @@
                 <div class="grid-desc">
                   <span class="colon">:</span> {{ userEducation.fieldofStudy | customtitlecase}}
                 </div>
-                <div class="grid-title">Start date</div>
+                <div class="grid-title">Start Year</div>
                 <div class="grid-desc">
                   <span class="colon">:</span>
-                  {{ userEducation.startDate | date : "dd MMMM yyyy" }}
+                  {{ userEducation.startDate | date : "yyyy" }}
                 </div>
-                <div class="grid-title">End date</div>
+                <div class="grid-title">End Year</div>
                 <div class="grid-desc">
                   <span class="colon">:</span>
-                  {{ userEducation.endDate | date : "dd MMMM yyyy" }}
+                  {{ userEducation.endDate | date : "yyyy" }}
                 </div>
                 <div class="grid-title">Grade</div>
                 <div class="grid-desc">
