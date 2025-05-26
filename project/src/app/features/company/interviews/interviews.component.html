@@ -258,21 +258,20 @@
                                     </div>
                                     <div class="d-flex flex-row gap-2" *ngIf="interviewData?.interviewType != 1">
                                        <div style="font-size: 16px; font-weight: 600;">
-                                         <span style="font-size: 14px; font-weight: 400;">Interviewer(s):</span>
-                                         <ng-container *ngIf="(interviewData?.interviewerDetails?.length || 0) > 0; else noInterviewer">
-                                           <span *ngFor="let interviewer of interviewData.interviewerDetails; let last = last">
-                                             <span
-                                               style="cursor: pointer; text-decoration: underline;"
-                                               (click)="redirectToInterviewer(interviewer)">
-                                               {{ interviewer.name || 'N/A' | customtitlecase }} <span *ngIf="interviewer.userID === 0"> (client)</span>
-                                             </span>{{ last ? '' : ', ' }}
-                                           </span>
-                                         </ng-container>
-                                         <ng-template #noInterviewer>
-                                           <span>N/A</span>
-                                         </ng-template>
+                                          <span style="font-size: 14px; font-weight: 400;">Interviewer(s):</span>
+                                          <ng-container *ngIf="(interviewData?.interviewerDetails?.length || 0) > 0; else noInterviewer">
+                                             <span *ngFor="let interviewer of interviewData.interviewerDetails; let last = last">
+                                                <span [ngStyle]="{'cursor': interviewer.userID !== 0 ? 'pointer' : 'default','text-decoration': 'none' }"
+                                                   (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                                                   {{ interviewer.name || 'N/A' | customtitlecase }}<span *ngIf="interviewer.userID === 0"> (client)</span>
+                                                </span>{{ last ? '' : ', ' }}
+                                             </span>
+                                          </ng-container>
+                                          <ng-template #noInterviewer>
+                                             <span>N/A</span>
+                                          </ng-template>
                                        </div>
-                                    </div>                                                                         
+                                    </div>
                                  </div>
                                  <div class="applied-jobs-head">
                                     <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Job

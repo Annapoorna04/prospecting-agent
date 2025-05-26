@@ -1,51 +1,145 @@
-<div>
-    <img _ngcontent-ng-c954092744="" alt="bannerimage" class="logo" src="/assets/app-images/logo.png" style="width: 163px; margin-left: 19px;">
-    <h2 class="mtc" style="margin-left: 52px; font-size: 14px;">Interview Recording</h2>
-    <div class="parent d-flex gap-4 flex-wrap" style = "height: 500px;">
-    
-      <div class="left-video" style="flex: 1 1 60%; min-width: 500px; background: #000; padding: 10px; border-radius: 8px;">
-        <video
-          #interviewVideo
-          width="100%"
-          height="500px"
-          
-          controls
-          autoplay
-          [attr.src]="videoUrl"
-          style="background: black; border-radius: 8px;"
-        >
-          Your browser does not support the video tag.
-        </video>
+<div class="form-container" *ngIf="viewState === 'form' && !accessGranted">
+  <div class="form-box">
+    <img alt="bannerimage" class="logo" src="/assets/app-images/logo.png">
+    <h3>Enter Your Details</h3>
+
+    <input type="text" [(ngModel)]="firstName" placeholder="First Name" />
+    <input type="text" [(ngModel)]="lastName" placeholder="Last Name" />
+    <input type="email" [(ngModel)]="userEmail" placeholder="Email" />
+
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;">
+      <input type="checkbox" [(ngModel)]="consentGiven" />
+      <label style="white-space: nowrap; margin: 0;">
+        I agree to the
+        <a href="javascript:void(0);" (click)="showTermsPage()" style="color: #007bff; text-decoration: none;">
+          Virtual Interview Terms & Conditions
+        </a>
+      </label>
+    </div>
+
+    <button (click)="sendOtp()">Send OTP</button>
+  </div>
+</div>
+
+<div class="form-container" *ngIf="viewState === 'otp' && !accessGranted">
+  <div class="form-box text-center">
+    <img src="assets/images/ellipse.svg" alt="security" style="width: 50px;" />
+    <h4>Enter the OTP sent to <span class="text-primary">{{ userEmail }}</span></h4>
+
+    <ng-otp-input [config]="{ length: 6, inputClass: 'otp-input', allowNumbersOnly: true }"
+      (onInputChange)="onOtpChange($event)">
+    </ng-otp-input>
+
+    <div class="mt-2 text-danger" *ngIf="otpError">
+      {{ otpError }}
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-3">
+      <button class="btn btn-success" [disabled]="!isOtpValid" (click)="verifyOtp()">Verify OTP</button>
+      <button class="btn btn-outline-secondary" (click)="sendOtp()">Resend OTP</button>
+    </div>
+  </div>
+</div>
+
+<div class="form-container" *ngIf="viewState === 'terms' && !accessGranted" style="padding: 20px;">
+  <div class="form-box" style="max-height: 80vh; overflow: hidden; display: flex; flex-direction: column;">
+    <div class="header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+      <img src="/assets/app-images/logo.png" alt="HiperBrains Logo" style="height: 40px;" />
+      <h2 style="margin: 0;">HiperBrains</h2>
+    </div>
+
+    <h3 style="text-align: center; margin-bottom: 10px;">Terms And Conditions</h3>
+    <h5 style="text-align: center; margin-bottom: 10px;">Your Agreement</h5>
+    <p style="text-align: center; font-weight: 600; color: gray; margin-bottom: 16px;">
+      <strong>Last Revised:</strong> December 16, 2013
+    </p>
+
+    <div style="overflow-y: auto; flex: 1; padding-right: 10px; margin-bottom: 16px;">
+      <p style="text-align: justify;">
+        Welcome to www.lorem-ipsum.info. This site is provided as a service to our visitors and may be used for
+        informational purposes only.
+        Because the Terms and Conditions contain legal obligations, please read them carefully.
+      </p>
+
+      <ol style="padding-left: 20px;">
+        <li style="margin-bottom: 10px;">
+          <strong>YOUR AGREEMENT</strong><br />
+          By using this Site, you agree to be bound by, and to comply with, these Terms and Conditions.
+          If you do not agree to these Terms and Conditions, please do not use this site.<br /><br />
+          PLEASE NOTE: We reserve the right, at our sole discretion, to change, modify, or otherwise alter these Terms
+          and Conditions at any time.
+          Unless otherwise indicated, amendments will become effective immediately. Your continued use of the Site
+          following the posting of changes and/or
+          modifications will constitute your acceptance of the revised Terms.
+        </li>
+
+        <li style="margin-bottom: 10px;">
+          <strong>PRIVACY</strong><br />
+          Please review our Privacy Policy, which also governs your visit to this Site, to understand our practices.
+        </li>
+
+        <li style="margin-bottom: 10px;">
+          <strong>LINKED SITES</strong><br />
+          This Site may contain links to other independent third-party Web sites ("Linked Sites").
+          These Linked Sites are provided solely as a convenience to our visitors. Such Linked Sites are not under our
+          control, and we are
+          not responsible for and does not endorse the content of such Linked Sites, including any information or
+          materials contained on such Linked Sites.
+          You will need to make your own independent judgment regarding your interaction with these Linked Sites.
+        </li>
+        <li style="margin-bottom: 10px;">
+          <strong>FORWARD LOOKING STATEMENTS</strong><br />
+          All materials reproduced on this site speak as of the original date of publication or filing. The fact that a
+          document is available on this site
+          does not mean that the information contained in such document has not been modified or superseded by events or
+          by a subsequent document or filing.
+          <br /><br />
+          We have no duty or policy to update any information or statements contained on this site and, therefore,
+          such information or statements should not be relied upon as being current as of the date you access this site.
+        </li>
+        <li>
+          <strong>DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY</strong>
+        </li>
+      </ol>
+    </div>
+    <div style="text-align: center;">
+      <button (click)="goBackFromTerms()" class="btn btn-success" style="width: 100px;">Back</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="accessGranted">
+  <img alt="bannerimage" class="logo" src="/assets/app-images/logo.png" style="width: 163px; margin-left: 19px;">
+  <h2 class="mtc" style="margin-left: 52px; font-size: 14px;">Interview Recording</h2>
+  <div class="parent d-flex gap-4 flex-wrap" style="height: 500px;">
+    <div class="left-video"
+      style="flex: 1 1 60%; min-width: 500px; background: #000; padding: 10px; border-radius: 8px;">
+      <video #interviewVideo width="100%" height="500px" controls autoplay [attr.src]="videoUrl"
+        style="background: black; border-radius: 8px;">
+        Your browser does not support the video tag.
+      </video>
+      <div class="video-controls" style="margin-top: 10px; display: flex; gap: 10px; justify-content: center;">
+        <button (click)="seekVideo(-10)" title="Rewind 10s">
+          <i class="fas fa-backward"></i>
+        </button>
+        <button (click)="seekVideo(10)" title="Fast Forward 10s">
+          <i class="fas fa-forward"></i>
+        </button>
       </div>
-  
-      <!-- Video Thumbnails List -->
-      <div class="right-video" style="flex: 1; overflow-y: auto; max-height: 400px;">
-        <div style="display: grid; gap: 16px;">
-          <div
-            *ngFor="let video of videoLinks; let i = index"
-            class="text-center"
-          >
-            <video
-              class="thumbnail"
-              width="100%"
-              height="80"
-              muted
-              (click)="onClickVideo(video, i)"
-              [style.border]="selectedVideoOption === i ? '2px solid #007bff' : '1px solid #ccc'"
-              style="border-radius: 4px; cursor: pointer;"
-            >
-              <source [src]="video" type="video/mp4" />
-            </video>
-            <label
-              class="mt-1 d-block"
-              style="cursor: pointer;"
-              (click)="onClickVideo(video, i)"
-            >
-              Recording {{ i + 1 }}
-            </label>
-          </div>
+    </div>
+    <div class="right-video" style="flex: 1; overflow-y: auto; max-height: 400px;">
+      <div style="display: grid; gap: 16px;">
+        <div *ngFor="let video of videoLinks; let i = index" class="text-center">
+          <video class="thumbnail" width="100%" height="80" muted (click)="onClickVideo(video, i)"
+            [style.border]="selectedVideoOption === i ? '2px solid #007bff' : '1px solid #ccc'"
+            style="border-radius: 4px; cursor: pointer;">
+            <source [src]="video" type="video/mp4" />
+          </video>
+          <label class="mt-1 d-block" style="cursor: pointer;" (click)="onClickVideo(video, i)">
+            Recording {{ i + 1 }}
+          </label>
         </div>
       </div>
     </div>
   </div>
-  
+</div>

@@ -863,14 +863,6 @@ export class PostJobComponent implements OnInit {
                     this.searchTermDesired = '';
                   }
 
-
-                  this.toastService.add({
-                    severity: 'success',
-                    summary: 'Success',
-                    detail: `${skillType === 'required' ? 'Required' : 'Desired'
-                    } skill added successfully!`,
-                  });
-
                   this.skillOptions = updatedSkills;
                   resolve();
                 }, 300);
@@ -2663,7 +2655,7 @@ export class PostJobComponent implements OnInit {
         if (interviewType == 2) {
           experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index] * 12)
         } else {
-          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index])
+          experienceWithYrAndMonth = this.applyMonthsToYearAndMonths(exp[index] * 12)
         }
         temp.push(` ${skillName}(${experienceWithYrAndMonth})`);
       }
@@ -3024,7 +3016,7 @@ export class PostJobComponent implements OnInit {
     }
 
     const isCodeTest = selectedTypeID === 4 || (selectedTypeID === 2 && this.isCodingTestEnabled);
-
+    
     this.jobPostInterviewFormGroup.patchValue({
       isCodeTest: isCodeTest,
       difficultyLevels: isCodeTest ? this.jobPostInterviewFormGroup.get('difficultyLevels')?.value : null,

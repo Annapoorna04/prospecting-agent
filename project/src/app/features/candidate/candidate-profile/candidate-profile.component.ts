@@ -1415,6 +1415,8 @@ async onOutsideClick(event: Event) {
                       detail: 'Education added successfully.',
                       life: 2500,
                     });
+                    this.showModal = false;
+                    this.ngOnInit();
                   },
                   error: (error: any) => {
                     this.spinnerService.hideLoading();
@@ -1434,6 +1436,8 @@ async onOutsideClick(event: Event) {
                 detail: 'Education updated successfully.',
                 life: 2500,
               });
+              this.showModal = false;
+              this.ngOnInit();
             }
           },
           error: (error: any) => {

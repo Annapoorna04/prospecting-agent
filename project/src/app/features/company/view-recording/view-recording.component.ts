@@ -4,14 +4,29 @@ import { CompanyService } from '../services/company.service';
 
 @Component({
   selector: 'app-view-recording',
-  templateUrl: './view-recording.component.html'
+  templateUrl: './view-recording.component.html',
+  styleUrl: './view-recording.component.scss'
 })
 export class ViewRecordingComponent implements OnInit {
-  token: string | null = null;
+  videoToken: string | null = null;
+  emailToken: string | null = null;
+  decryptedEmail: string = '';
+  firstName = '';
+  lastName = '';
+  userEmail = '';
+  otp = '';
+  otpSent = false;
+  accessGranted = false;
+  consentGiven: boolean = false;
+  otpError: string = '';
+  isOtpValid: boolean = false;
+  success: boolean = false;
+  failed: boolean = false;
   videoLinks: string[] | null = null;
   videoUrl: string = '';
   selectedVideoOption: number | null = 0;
-
+  showTerms: boolean = false;
+  viewState: 'form' | 'otp' | 'terms' = 'form';
 
   @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef<HTMLVideoElement>;
 
@@ -21,22 +36,119 @@ export class ViewRecordingComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.token = this.route.snapshot.queryParamMap.get('token');
-    if (this.token) {
-      this.companyService.getRecordingByToken(this.token).subscribe({
+    this.videoToken = this.route.snapshot.queryParamMap.get('token');
+    this.emailToken = this.route.snapshot.queryParamMap.get('emailtoken');
+
+    if (this.emailToken) {
+      try {
+        this.decryptedEmail = atob(this.emailToken); // base64 decoding
+      } catch (err) {
+        console.error('Base64 decoding failed:', err);
+      }
+    }
+  }
+
+  sendOtp(): void {
+    if (this.userEmail.trim().toLowerCase() !== this.decryptedEmail.toLowerCase()) {
+      alert('Email mismatch.');
+      return;
+    }
+  
+    if (!this.consentGiven) {
+      alert('You must accept the Terms & Conditions.');
+      return;
+    }
+  
+    const payload = {
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.userEmail,
+      consentGiven: this.consentGiven
+    };
+  
+    this.companyService.sendOtpToEmail(
+      payload.firstName,
+      payload.lastName,
+      payload.email,
+      payload.consentGiven
+    ).subscribe({
+      next: () => {
+        this.otpSent = true;
+        this.otpError = '';
+        alert('OTP sent to your email.');
+        this.otpSent = true;
+      },
+      error: () => {
+        this.otpError = 'Failed to send OTP.';
+      }
+    });
+    this.viewState = 'otp';
+  }  
+
+  onOtpChange(otp: string): void {
+    this.otp = otp;
+    this.isOtpValid = otp.length === 6;
+    this.otpError = '';
+  }
+
+  verifyOtp(): void {
+    this.companyService.verifyOtp(this.userEmail, this.otp).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.accessGranted = true;
+          this.success = true;
+          this.failed = false;
+          this.loadVideos();
+          this.logAccess();
+        } else {
+          this.failed = true;
+          this.success = false;
+          this.otpError = 'Invalid OTP.';
+        }
+      },
+      error: () => {
+        this.failed = true;
+        this.success = false;
+        this.otpError = 'OTP verification failed. Please try again.';
+      }
+    });
+  }
+  
+  showTermsPage() {
+    this.viewState = 'terms';
+  }
+  
+  goBackFromTerms() {
+    this.viewState = 'form';
+  }
+
+  loadVideos(): void {
+    if (this.videoToken) {
+      this.companyService.getRecordingByToken(this.videoToken).subscribe({
         next: (res: any) => {
-          console.log('API response:', res);
           if (res.success && Array.isArray(res.data) && res.data.length > 0) {
             this.videoLinks = res.data;
             this.setVideo(res.data[0]);
           }
-          
         },
         error: (err) => {
           console.error('Failed to load video recordings', err);
         }
       });
     }
+  }
+
+  logAccess(): void {
+    const tokenToLog = this.videoToken ?? '';
+    this.companyService.logAccess({
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.userEmail,
+      token: tokenToLog
+    }).subscribe({
+      next: () => console.log('Access logged.'),
+      error: () => console.warn('Failed to log access.')
+    });
   }
 
   setVideo(video: string): void {
@@ -50,8 +162,31 @@ export class ViewRecordingComponent implements OnInit {
     }, 0);
   }
 
+  seekVideo(seconds: number): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      video.currentTime += seconds;
+    }
+  }
+
   onClickVideo(video: string, index: number): void {
     this.selectedVideoOption = index;
     this.setVideo(video);
+  }
+
+  cancel(resetAccess: boolean = false): void {
+    if (resetAccess) {
+      // Optional: navigate away or close modal
+    } else {
+      this.otp = '';
+      this.otpError = '';
+      this.otpSent = false;
+      this.success = false;
+      this.failed = false;
+    }
+  }
+
+  onFailCloseBtnClicked(): void {
+    this.cancel();
   }
 }

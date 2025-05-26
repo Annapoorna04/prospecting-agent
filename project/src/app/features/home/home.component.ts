@@ -81,9 +81,9 @@ export class HomeComponent implements OnInit {
       if (sessionStorage.getItem('status')) {
         setTimeout(() => {
           this.toastService.add({
-            summary: 'Unauthorized',
+            summary: 'Session Expired!',
             severity: 'error',
-            detail: sessionStorage.getItem('status') || ''
+            detail: sessionStorage.getItem('status') || 'Please login again'
           });
           sessionStorage.removeItem('status')
         })
