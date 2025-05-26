@@ -16,6 +16,7 @@ import * as CryptoJS from 'crypto-js';
 })
 export class ViewInterviewComponent {
 
+  recipientEmail: string = '';
   copied: boolean = false;
   showShareDialog = false;
   interviewId: number | null = null;
@@ -267,10 +268,18 @@ export class ViewInterviewComponent {
   }
 
   copyLinkOnly(): void {
+    if (!this.recipientEmail) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Missing Email',
+        detail: 'Please enter the recipient\'s email.',
+        life: 3000
+      });
+      return;
+    }
+
     const userID = this.candidateID;
     const interviewID = this.interviewId;
-    console.log(this.interviewerID);
-    console.log(this.interviewId);
     if (!interviewID || !userID) {
       this.messageService.add({
         severity: 'warn',
@@ -284,15 +293,15 @@ export class ViewInterviewComponent {
     this.companyService.getRecordingLink(interviewID, userID).subscribe({
       next: (res) => {
         const shareableLink = res?.data;
-
         if (shareableLink) {
-          this.clipboard.copy(shareableLink);
+          const encryptedEmail = btoa(this.recipientEmail);
+          const secureLink = `${shareableLink}&emailtoken=${encodeURIComponent(encryptedEmail)}`;
+          this.clipboard.copy(secureLink);
           this.copied = true;
-
           this.messageService.add({
             severity: 'success',
             summary: 'Link copied',
-            detail: 'Paste it in a new tab to open the recording.',
+            detail: 'Secure link copied to clipboard.',
             life: 3000
           });
         } else {
@@ -303,7 +312,6 @@ export class ViewInterviewComponent {
             life: 3000
           });
         }
-
         this.showShareDialog = false;
       },
       error: () => {

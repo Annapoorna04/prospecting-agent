@@ -5,7 +5,6 @@
    <hb-sidebar></hb-sidebar>
    }
    <div class='color-bg page-content'>
-      <!-- <div style="display: flex;flex-direction: column-reverse !important;"> -->
       <hb-header-navbar *ngIf="this.userLoginType !== 'jobseeker'" [feature]="this.featureType()"></hb-header-navbar>
       <div class="container-fluid">
          <div class="pt-3">
@@ -182,7 +181,6 @@
                                  {{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' ||
                                  'N/A'}}</div>
                            </div>
-
                         </div>
                      </div>
                   </p-tabPanel>
@@ -192,7 +190,7 @@
                   <p-tabPanel>
                      <ng-template pTemplate="header">
                         Other Details
-
+            
                      </ng-template>
                      <div>
                         <div class="row">
@@ -207,8 +205,6 @@
                                  {{this.interviewRoundDetails?.manualShortListDetail?.localDate | date:'mediumDate' ||
                                  'N/A'}}</div>
                            </div>
-
-
                         </div>
                         <div class="row">
                            <div class="row col-md-6 mt-3">
@@ -247,7 +243,6 @@
                                  'N/A'}}</div>
                            </div>
                         </div>
-
                      </div>
                   </p-tabPanel>
                </p-tabView>
@@ -256,11 +251,9 @@
                @for(interviewerDetails of this.interviewRoundDetails?.interviewerDetails; track
                interviewerDetails.userID) {
                <div class="interviewer-details-wrapper mb-4">
-
                   <p-tabView>
                      <p-tabPanel>
                         <ng-template pTemplate="header">Interviewer Details</ng-template>
-
                         <div class="row">
                            <div class="row col-md-6 mt-2">
                               <div class="col-md-5 label">Interviewer ID</div>
@@ -271,7 +264,6 @@
                               <div class="col-md-6 label-text">: {{interviewerDetails?.cityID | idToNamePipe : 'cityID'
                                  | async}}</div>
                            </div>
-
                            <div class="row col-md-6 mt-3">
                               <div class="col-md-5 label">Interviewer Name</div>
                               <div class="col-md-6 label-text">: {{interviewerDetails?.name || 'N/A'}}</div>
@@ -284,19 +276,16 @@
                               <div class="col-md-5 label">Rate</div>
                               <div class="col-md-6 label-text">: {{interviewerDetails?.rate || 0}}</div>
                            </div>
-
-                           <!-- Interview Feedback (no heading, inside interviewer block) -->
                            <div class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%;">Interview Feedback</div>
                               <div class="col-md-8">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Interviewer Feedback'" (click)="viewInterviewFeedback(
-                    this.interviewRoundDetails?.feedback,
-                    this.candidateDetails?.name,
-                    this.interviewRoundDetails?.interviewDetails?.inteviewDate,
-                    interviewerDetails?.userID,
-                    interviewerDetails?.name)">
+                                this.interviewRoundDetails?.feedback,
+                                this.candidateDetails?.name,
+                                this.interviewRoundDetails?.interviewDetails?.inteviewDate,
+                                interviewerDetails?.userID,
+                                interviewerDetails?.name)">
                                  </button>
                               </div>
                            </div>
@@ -306,10 +295,6 @@
                </div>
                }
                }
-
-
-
-
                @if(this.interviewRoundDetails?.interviewDetails?.interviewType == 1){
                <p-tabView>
                   <p-tabPanel>
@@ -317,13 +302,12 @@
                         Feedback
                      </ng-template>
                      <div>
-
+            
                         <div class="row">
                            <div class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%">Interview Score</div>
                               <div class="col-md-8 ">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Result'" (click)="viewInterviewScore()"></button>
                               </div>
                            </div>
@@ -339,14 +323,11 @@
                         Feedback
                      </ng-template>
                      <div>
-
-
                         <div class="row">
                            <div class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%">Candidate Feedback</div>
                               <div class="col-md-8">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Candidate Feedback'"
                                     (click)="viewCandidateFeedback(this.interviewRoundDetails?.interviewFeedback, this.candidateDetails?.name, this.interviewRoundDetails?.interviewDetails?.inteviewDate)"></button>
                               </div>
@@ -354,19 +335,16 @@
                            <div *ngIf="parsedCodingFeedback.length > 0" class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%">Coding Test Score</div>
                               <div class="col-md-8">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Test'" (click)="openCodingTestDialog()">
                                  </button>
                               </div>
                            </div>
                         </div>
-
                      </div>
                   </p-tabPanel>
                </p-tabView>
                }
-
                @if(this.interviewRoundDetails?.interviewDetails?.interviewType != 1){
                <p-tabView>
                   <p-tabPanel>
@@ -381,9 +359,6 @@
                            (click)="onClickInterviewVideo(this.interviewRoundDetails?.interviewDetails?.interviewScheduleID)">
                            Click here to view interview video
                         </div>
-                        <!-- <button  pButton class=" ml-5"
-                        label="Share" icon="pi pi-share-alt" style="background: #1BA80F;border-radius: 4px;"
-                        ></button> -->
                         <div class="btn-group ml-5">
                            <button type="button" class="btn btn-danger dropdown-toggle ml-5" data-bs-toggle="dropdown"
                               aria-expanded="false" style="border : none ; background: #1BA80F;border-radius: 4px;">
@@ -398,19 +373,20 @@
                      </div>
                      <p-dialog header="Share Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true"
                         [style]="{ width: '400px' }">
-
+            
                         <p style="font-size: 14px;">
-                           A sharing link to the file is copied to the clipboard can be pasted where you choose.
+                           Enter the recipient's email to generate a secure link.
                         </p>
-
+            
+                        <input type="email" pInputText [(ngModel)]="recipientEmail" placeholder="Recipient's Email" />
+            
                         <div class="d-flex justify-content-end gap-2 mt-3">
                            <button pButton type="button" label="Cancel" class="p-button-secondary"
                               (click)="showShareDialog = false"></button>
                            <button pButton type="button" label="Copy" (click)="copyLinkOnly()"></button>
                         </div>
                      </p-dialog>
-
-
+            
                   </p-tabPanel>
                </p-tabView>
                }
@@ -460,33 +436,6 @@
 </p-dialog>
 }
 
-<!-- @if(videoPopup){
-<p-dialog header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '75vw' }"
-   [contentStyle]="{'overflow':'auto'}" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
-   [resizable]="false" cl>
-   @if( !this.videoLink){
-   <div class="gap-4" style="display: grid; grid-template-columns: 1fr 1fr 1fr;">
-      <ng-container *ngFor="let video of this.videoLinks; let i=index">
-         <div class="d-flex flex-col align-items-center" style="width: 100%">
-            <video class="w-100 thumbnail" (click)="onClickVideo(video)">
-               <source [src]='video'>
-            </video>
-            <label class="mt-2" for="recording">Recording {{i+1}}</label>
-         </div>
-      </ng-container>
-   </div>
-   }
-
-   @if(this.videoLink){
-   <video class="w-100 thumbnail" controls autoplay>
-      <source [src]='this.videoLink'>
-   </video>
-   <button *ngIf="this.videoLinks" type="button" class="p-button-link mt-2" (click)="onVideoBack()">Back</button>
-   }
-</p-dialog>
-} -->
-
-
 @if(botResultPopup){
 <p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
    [style]="{ width: '45vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false"
@@ -523,16 +472,13 @@
             </div>
          </div>
       </ng-container>
-
    </div>
 </p-dialog>
 }
 
-
 @if (CodingTestPopup) {
 <p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
    [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
-
 
    <ng-template pTemplate="header">
       <div class="position-relative w-100 text-center">
@@ -542,26 +488,21 @@
       </div>
    </ng-template>
 
-
    <div *ngIf="parsedCodingFeedback.length > 1" class="d-flex justify-content-between align-items-center mb-3">
-
 
       <button pButton type="button" label="Previous" (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)"
          [disabled]="currentTestIndex === 0">
       </button>
 
-
       <div class="text-center flex-grow-1" style="font-weight: 600; font-size: 15px;">
          Coding Test {{ currentTestIndex + 1 }}
       </div>
-
 
       <button pButton type="button" label="Next"
          (click)="currentTestIndex = Math.min(currentTestIndex + 1, parsedCodingFeedback.length - 1)"
          [disabled]="currentTestIndex === parsedCodingFeedback.length - 1">
       </button>
    </div>
-
 
    <div class="d-flex justify-content-end mb-3">
       <div class="badge text-primary bg-light rounded-pill px-3 py-1" style="font-size: 14px;">
@@ -577,7 +518,6 @@
       <strong>Feedback:</strong>
       <div style="font-size: 14px;">{{ parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
    </div>
-
 
    <div class="mb-2">
       <strong>Test Results:</strong>

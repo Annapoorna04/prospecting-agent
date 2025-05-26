@@ -1,0 +1,112 @@
+.form-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+    background-color: #f7f7f7;
+}
+
+.form-box {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    width: 100%;
+    max-width: 457px;
+    height: 475px;
+}
+
+.form-box h3 {
+    margin-bottom: 1.5rem;
+}
+
+.form-box input {
+    display: block;
+    width: 100%;
+    margin: 1rem 0;
+    padding: 0.7rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+}
+
+.form-box button {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.7rem;
+    background-color: #1ba80f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.form-box button:hover {
+    background-color: #252f3f;
+}
+
+/* Inherits from your current styles */
+
+.otp-box {
+    margin-top: 2rem;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 1.5rem;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.otp-box h4 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.otp-box .text-primary {
+    color: #1ba80f;
+    font-weight: 500;
+}
+
+/* ng-otp-input styling */
+.otp-input {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+    margin: 0 4px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    text-align: center;
+    background-color: white;
+    outline: none;
+    transition: border 0.2s ease;
+}
+
+.otp-input:focus {
+    border-color: #1ba80f;
+    box-shadow: 0 0 4px rgba(27, 168, 15, 0.4);
+}
+
+/* Resend link */
+.resend-otp {
+    font-size: 0.9rem;
+    color: #007bff;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.resend-otp:hover {
+    color: #0056b3;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

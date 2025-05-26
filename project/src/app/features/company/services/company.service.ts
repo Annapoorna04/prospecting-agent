@@ -70,7 +70,7 @@ export class CompanyService {
           let sessionMail = sessionStorage.getItem('selectedJobPostedby')
           let loginMail = JSON.parse(temp)?.email
           if (sessionMail == loginMail) {
-            return true  
+            return true
           }
         }
         let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
@@ -392,11 +392,11 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
   }
-  getInterviewers (isInternal:any, email: any, companyID:any){
+  getInterviewers(isInternal: any, email: any, companyID: any) {
     console.log('check')
-      return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
+    return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
   }
-  getJobsPostDetails (){
+  getJobsPostDetails() {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)
   }
 
@@ -446,8 +446,8 @@ export class CompanyService {
     return this.http.get<getCompanyBenefitsResponse>(url);
   }
 
-  
-  getInterviewersRateCount (maxRate: number | null | undefined){
+
+  getInterviewersRateCount(maxRate: number | null | undefined) {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount?maxRate=${maxRate}`)
   }
 
@@ -468,7 +468,7 @@ export class CompanyService {
     const formData = new FormData();
     formData.append('file', files[0]);
     return this.http.post<any>(`${environment.aggBaseUrl}/Company/uploaduserlogo?userID=${userID}`, formData)
-  }  
+  }
 
   getAvailabilityRedirect(token: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getuseravailability?token=${token}`;
@@ -1137,12 +1137,12 @@ export class CompanyService {
   }
 
 
-  reschedulebot(interviewID: number){
+  reschedulebot(interviewID: number) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulebot?interviewID=${interviewID}`;
     return this.http.get(url);
   }
 
-  botManualSchedule(interviewData:any){
+  botManualSchedule(interviewData: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/schedulebotinterview`;
     return this.http.post(url, interviewData);
   }
@@ -1159,12 +1159,27 @@ export class CompanyService {
 
   getRecordingByToken(token: string): Observable<any> {
     const url = `${environment.apiUrl}/ScheduleInterview/getrecordingswithlink?token=${token}`;
-    return this.http.get(url );
+    return this.http.get(url);
   }
 
   exportBillingReportExcel(dateRange: string[]) {
     const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
     return this.http.post(url, dateRange, { responseType: 'blob' });
+  }
+
+  sendOtpToEmail(firstName: string, lastName: string, email: string, consentGiven: boolean): Observable<any> {
+    const url = `${environment.apiUrl}/Company/sendrecordingaccessotpemail`;
+    const body = {firstName,lastName,email,consentGiven};
+    return this.http.post<any>(url, body);
+  }
+
+  verifyOtp(email: string, otp: string): Observable<any> {
+    const url = `${environment.apiUrl}/Company/verifyotpinemail`;
+    return this.http.post<any>(url, { email, otp });
+  }
+  logAccess(accessDetails: { firstName: string, lastName: string, email: string, token: string }): Observable<any> {
+    const url = `${environment.apiUrl}/Company/logaccess`; 
+    return this.http.post<any>(url, accessDetails);
   }
 
 }
