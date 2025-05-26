@@ -118,8 +118,15 @@
         style="background: black; border-radius: 8px;">
         Your browser does not support the video tag.
       </video>
+      <div class="video-controls" style="margin-top: 10px; display: flex; gap: 10px; justify-content: center;">
+        <button (click)="seekVideo(-10)" title="Rewind 10s">
+          <i class="fas fa-backward"></i>
+        </button>
+        <button (click)="seekVideo(10)" title="Fast Forward 10s">
+          <i class="fas fa-forward"></i>
+        </button>
+      </div>
     </div>
-
     <div class="right-video" style="flex: 1; overflow-y: auto; max-height: 400px;">
       <div style="display: grid; gap: 16px;">
         <div *ngFor="let video of videoLinks; let i = index" class="text-center">

@@ -110,3 +110,16 @@
         transform: translateY(0);
     }
 }
+
+.video-controls button {
+    background-color: transparent;
+    color: white;
+    font-size: 24px;
+    border: none;
+    cursor: pointer;
+    padding: 6px 12px;
+  }
+  
+  .video-controls button:hover {
+    color: #00bfff;
+  }

@@ -162,6 +162,13 @@ export class ViewRecordingComponent implements OnInit {
     }, 0);
   }
 
+  seekVideo(seconds: number): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      video.currentTime += seconds;
+    }
+  }
+
   onClickVideo(video: string, index: number): void {
     this.selectedVideoOption = index;
     this.setVideo(video);
