@@ -17,6 +17,7 @@ export class ViewRecordingComponent implements OnInit {
   otp = '';
   otpSent = false;
   accessGranted = false;
+  consentGiven: boolean = false;
   otpError: string = '';
   isOtpValid: boolean = false;
   success: boolean = false;
@@ -24,6 +25,8 @@ export class ViewRecordingComponent implements OnInit {
   videoLinks: string[] | null = null;
   videoUrl: string = '';
   selectedVideoOption: number | null = 0;
+  showTerms: boolean = false;
+  viewState: 'form' | 'otp' | 'terms' = 'form';
 
   @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef<HTMLVideoElement>;
 
@@ -47,21 +50,40 @@ export class ViewRecordingComponent implements OnInit {
 
   sendOtp(): void {
     if (this.userEmail.trim().toLowerCase() !== this.decryptedEmail.toLowerCase()) {
-      this.otpError = 'Email mismatch. Please enter the email from your invitation.';
+      alert('Email mismatch.');
       return;
     }
-
-    this.companyService.sendOtpToEmail(this.userEmail).subscribe({
+  
+    if (!this.consentGiven) {
+      alert('You must accept the Terms & Conditions.');
+      return;
+    }
+  
+    const payload = {
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.userEmail,
+      consentGiven: this.consentGiven
+    };
+  
+    this.companyService.sendOtpToEmail(
+      payload.firstName,
+      payload.lastName,
+      payload.email,
+      payload.consentGiven
+    ).subscribe({
       next: () => {
         this.otpSent = true;
         this.otpError = '';
         alert('OTP sent to your email.');
+        this.otpSent = true;
       },
       error: () => {
         this.otpError = 'Failed to send OTP.';
       }
     });
-  }
+    this.viewState = 'otp';
+  }  
 
   onOtpChange(otp: string): void {
     this.otp = otp;
@@ -90,6 +112,14 @@ export class ViewRecordingComponent implements OnInit {
         this.otpError = 'OTP verification failed. Please try again.';
       }
     });
+  }
+  
+  showTermsPage() {
+    this.viewState = 'terms';
+  }
+  
+  goBackFromTerms() {
+    this.viewState = 'form';
   }
 
   loadVideos(): void {

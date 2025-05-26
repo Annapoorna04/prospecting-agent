@@ -7,6 +7,7 @@ import { CandidateDetails, JobDetails } from '../models/company.model';
 import { UserService } from '../../../shared/services/user.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { Clipboard } from '@angular/cdk/clipboard';
+import * as CryptoJS from 'crypto-js';
 
 @Component({
   selector: 'hb-view-interview',
@@ -16,6 +17,8 @@ import { Clipboard } from '@angular/cdk/clipboard';
 export class ViewInterviewComponent {
 
   recipientEmail: string = '';
+  copied: boolean = false;
+  showShareDialog = false;
   interviewId: number | null = null;
   selectedStep: number = 0;
   prevStepIndex = 0;
@@ -60,6 +63,20 @@ export class ViewInterviewComponent {
       }
     })
     this.getInterviewDetails();
+  }
+
+  decrypt(text: string): string[] {
+    const key = CryptoJS.enc.Utf8.parse('12345678901234567890123456789012'); // 32 chars
+    const iv = CryptoJS.enc.Utf8.parse('1234567890123456'); // 16 chars
+
+    const decrypted = CryptoJS.AES.decrypt(text, key, {
+      iv: iv,
+      mode: CryptoJS.mode.CBC,
+      padding: CryptoJS.pad.Pkcs7
+    });
+
+    const decryptedText = decrypted.toString(CryptoJS.enc.Utf8);
+    return JSON.parse(decryptedText);
   }
 
   getInterviewDetails() {
@@ -144,7 +161,6 @@ export class ViewInterviewComponent {
 
   }
 
-
   viewInterviewFeedback(feedbacks: any, jobseekerName: string | undefined, date: any, userId: number, interviewerName: string) {
     let feedback = feedbacks.find((f: any) => f.interviewerID === userId)
     let feedbackData = { ...feedback, jobseekerName: jobseekerName, date: date, interviewerName: interviewerName }
@@ -168,7 +184,7 @@ export class ViewInterviewComponent {
     window.history.back();
   }
 
-  videoLinks: [] | null = null;
+  videoLinks: string[] | null = null;
   videoLink: WritableSignal<string> = signal<string>('');
 
   onClickInterviewVideo(interviewScheduleID: number) {
@@ -178,21 +194,33 @@ export class ViewInterviewComponent {
       next: (res: any) => {
         this.spinnerService.hideLoading();
 
-        if (res.success && Array.isArray(res.data) && res.data.length > 0) {
-          if (res.data.length > 1) {
-            this.videoLinks = res.data;
-            this.videoLink.set(res.data[0]);
+        try {
+          if (res.success && res.data) {
+            const decryptedLinks: string[] = this.decrypt(res.data);
+
+            if (Array.isArray(decryptedLinks) && decryptedLinks.length > 0) {
+              this.videoLinks = decryptedLinks;
+              this.videoLink.set(decryptedLinks[0]);
+              this.videoPopup = true;
+            } else {
+              this.toastService.add({
+                summary: 'Error - View Recording',
+                severity: 'error',
+                detail: 'No recordings found!'
+              });
+            }
           } else {
-            this.videoLink.set(res.data[0])
+            this.toastService.add({
+              summary: 'Error - View Recording',
+              severity: 'error',
+              detail: 'Invalid response from server.'
+            });
           }
-
-          this.videoPopup = true;
-
-        } else {
+        } catch (e) {
           this.toastService.add({
-            summary: 'Error - View Recording',
+            summary: 'Error - Decryption Failed',
             severity: 'error',
-            detail: 'No recordings found!'
+            detail: 'Failed to decrypt video links.'
           });
         }
       },
@@ -234,8 +262,6 @@ export class ViewInterviewComponent {
       }
     })
   }
-  copied: boolean = false;
-  showShareDialog = false;
 
   confirmBeforeShare(): void {
     this.showShareDialog = true;
@@ -254,7 +280,6 @@ export class ViewInterviewComponent {
 
     const userID = this.candidateID;
     const interviewID = this.interviewId;
-
     if (!interviewID || !userID) {
       this.messageService.add({
         severity: 'warn',
@@ -305,5 +330,4 @@ export class ViewInterviewComponent {
     this.CodingTestPopup = true;
     this.currentTestIndex = 0;
   }
-  
 }

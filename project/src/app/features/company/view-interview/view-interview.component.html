@@ -133,24 +133,22 @@
                      </ng-template>
                      <div>
                         <div class="row">
-                           <div class="row col-md-6 mt-2">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Interview Round</div>
+                              <div class="col-md-6 label-text">: Round
+                                 {{this.interviewRoundDetails?.round}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Start time</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.localTime || 'N/A'}}</div>
+                           </div>
+                           <div class="row col-md-6 mt-3">
                               <div class="col-md-5 label">Interview Type</div>
                               <div class="col-md-6 label-text">:
                                  {{this.interviewRoundDetails?.interviewDetails?.interviewType | idToNamePipe :
                                  "interviewTypeID" |
                                  async}}</div>
-                           </div>
-                           <div class="row col-md-6 mt-2">
-                              <div class="col-md-5 label">Start time</div>
-                              <div class="col-md-6 label-text">:
-                                 {{this.interviewRoundDetails?.interviewDetails?.localTime || 'N/A'}}</div>
-                           </div>
-                        </div>
-                        <div class="row">
-                           <div class="row col-md-6 mt-3">
-                              <div class="col-md-5 label">Interview ID</div>
-                              <div class="col-md-6 label-text">:
-                                 {{this.interviewRoundDetails?.interviewDetails?.interviewScheduleID || 'N/A'}}</div>
                            </div>
                            <div class="row col-md-6 mt-3">
                               <div class="col-md-5 label">End time</div>
@@ -161,10 +159,9 @@
                         </div>
                         <div class="row">
                            <div class="row col-md-6 mt-3">
-                              <div class="col-md-5 label">Date</div>
+                              <div class="col-md-5 label">Interview ID</div>
                               <div class="col-md-6 label-text">:
-                                 {{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' ||
-                                 'N/A'}}</div>
+                                 {{this.interviewRoundDetails?.interviewDetails?.interviewScheduleID || 'N/A'}}</div>
                            </div>
                            <div class="row col-md-6 mt-3">
                               <div class="col-md-5 label">Status</div>
@@ -177,6 +174,14 @@
                               </div>
                            </div>
                         </div>
+                        <div class="row">
+                           <div class="row col-md-6 mt-3">
+                              <div class="col-md-5 label">Date</div>
+                              <div class="col-md-6 label-text">:
+                                 {{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate' ||
+                                 'N/A'}}</div>
+                           </div>
+                        </div>
                      </div>
                   </p-tabPanel>
                </p-tabView>
@@ -185,7 +190,7 @@
                   <p-tabPanel>
                      <ng-template pTemplate="header">
                         Other Details
-
+            
                      </ng-template>
                      <div>
                         <div class="row">
@@ -238,7 +243,6 @@
                                  'N/A'}}</div>
                            </div>
                         </div>
-
                      </div>
                   </p-tabPanel>
                </p-tabView>
@@ -247,11 +251,9 @@
                @for(interviewerDetails of this.interviewRoundDetails?.interviewerDetails; track
                interviewerDetails.userID) {
                <div class="interviewer-details-wrapper mb-4">
-
                   <p-tabView>
                      <p-tabPanel>
                         <ng-template pTemplate="header">Interviewer Details</ng-template>
-
                         <div class="row">
                            <div class="row col-md-6 mt-2">
                               <div class="col-md-5 label">Interviewer ID</div>
@@ -259,7 +261,8 @@
                            </div>
                            <div class="row col-md-6 mt-2">
                               <div class="col-md-5 label">Location</div>
-                              <div class="col-md-6 label-text">: {{interviewerDetails?.cityID | idToNamePipe : 'cityID' | async}}</div>
+                              <div class="col-md-6 label-text">: {{interviewerDetails?.cityID | idToNamePipe : 'cityID'
+                                 | async}}</div>
                            </div>
                            <div class="row col-md-6 mt-3">
                               <div class="col-md-5 label">Interviewer Name</div>
@@ -273,42 +276,25 @@
                               <div class="col-md-5 label">Rate</div>
                               <div class="col-md-6 label-text">: {{interviewerDetails?.rate || 0}}</div>
                            </div>
+                           <div class="row col-md-12 mt-3 align-items-center">
+                              <div class="col-md-2 label" style="width: 20.4%;">Interview Feedback</div>
+                              <div class="col-md-8">
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="'View Interviewer Feedback'" (click)="viewInterviewFeedback(
+                                this.interviewRoundDetails?.feedback,
+                                this.candidateDetails?.name,
+                                this.interviewRoundDetails?.interviewDetails?.inteviewDate,
+                                interviewerDetails?.userID,
+                                interviewerDetails?.name)">
+                                 </button>
+                              </div>
+                           </div>
                         </div>
                      </p-tabPanel>
                   </p-tabView>
-
-                  <div class="mt-4">
-                     <h5 class="text-success border-bottom pb-1">Feedback</h5>
-
-                     <div class="row col-md-12 mt-3 align-items-center">
-                        <div class="col-md-2 label" style="width: 20.4%; margin-left: 10px;">Interview Feedback</div>
-                        <div class="col-md-8">
-                           <button type="button" pButton
-                              class="rounded-button p-button-outlined p-button-success me-2 ms-2"
-                              [label]="'View Interviewer Feedback'" (click)="viewInterviewFeedback(
-                              this.interviewRoundDetails?.feedback,
-                              this.candidateDetails?.name,
-                              this.interviewRoundDetails?.interviewDetails?.inteviewDate,
-                              interviewerDetails?.userID,
-                              interviewerDetails?.name)">
-                           </button>
-                        </div>
-                     </div>
-
-                     <div *ngIf="parsedCodingFeedback.length > 0" class="row col-md-12 mt-3 align-items-center">
-                        <div class="col-md-2 label" style="width: 20.4%">Coding Test Score</div>
-                        <div class="col-md-8">
-                           <button type="button" pButton
-                              class="rounded-button p-button-outlined p-button-success me-2 ms-2" [label]="'View Test'"
-                              (click)="openCodingTestDialog()">
-                           </button>
-                        </div>
-                     </div>
-                  </div>
                </div>
                }
                }
-
                @if(this.interviewRoundDetails?.interviewDetails?.interviewType == 1){
                <p-tabView>
                   <p-tabPanel>
@@ -316,18 +302,12 @@
                         Feedback
                      </ng-template>
                      <div>
-                        <div class="row">
-                           <div class="row col-md-6 mt-2">
-                              <div class="col-md-5 label">Interview Round</div>
-                              <div class="col-md-6 label-text">: Round {{this.interviewRoundDetails?.round}}</div>
-                           </div>
-                        </div>
+            
                         <div class="row">
                            <div class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%">Interview Score</div>
                               <div class="col-md-8 ">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Result'" (click)="viewInterviewScore()"></button>
                               </div>
                            </div>
@@ -344,29 +324,27 @@
                      </ng-template>
                      <div>
                         <div class="row">
-                           <div class="row col-md-6 mt-2">
-                              <div class="col-md-5 label">Interview Round</div>
-                              <div class="col-md-6 label-text">: Round {{this.interviewRoundDetails?.round}}</div>
-                           </div>
-                        </div>
-
-                        <div class="row">
                            <div class="row col-md-12 mt-3 align-items-center">
                               <div class="col-md-2 label" style="width: 20.4%">Candidate Feedback</div>
                               <div class="col-md-8">
-                                 <button type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Candidate Feedback'"
                                     (click)="viewCandidateFeedback(this.interviewRoundDetails?.interviewFeedback, this.candidateDetails?.name, this.interviewRoundDetails?.interviewDetails?.inteviewDate)"></button>
                               </div>
                            </div>
+                           <div *ngIf="parsedCodingFeedback.length > 0" class="row col-md-12 mt-3 align-items-center">
+                              <div class="col-md-2 label" style="width: 20.4%">Coding Test Score</div>
+                              <div class="col-md-8">
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="'View Test'" (click)="openCodingTestDialog()">
+                                 </button>
+                              </div>
+                           </div>
                         </div>
-
                      </div>
                   </p-tabPanel>
                </p-tabView>
                }
-
                @if(this.interviewRoundDetails?.interviewDetails?.interviewType != 1){
                <p-tabView>
                   <p-tabPanel>
@@ -395,20 +373,20 @@
                      </div>
                      <p-dialog header="Share Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true"
                         [style]="{ width: '400px' }">
-
+            
                         <p style="font-size: 14px;">
                            Enter the recipient's email to generate a secure link.
                         </p>
-
+            
                         <input type="email" pInputText [(ngModel)]="recipientEmail" placeholder="Recipient's Email" />
-
+            
                         <div class="d-flex justify-content-end gap-2 mt-3">
                            <button pButton type="button" label="Cancel" class="p-button-secondary"
                               (click)="showShareDialog = false"></button>
                            <button pButton type="button" label="Copy" (click)="copyLinkOnly()"></button>
                         </div>
                      </p-dialog>
-
+            
                   </p-tabPanel>
                </p-tabView>
                }

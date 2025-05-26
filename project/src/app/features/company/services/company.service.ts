@@ -1167,17 +1167,18 @@ export class CompanyService {
     return this.http.post(url, dateRange, { responseType: 'blob' });
   }
 
-  sendOtpToEmail(email: string): Observable<any> {
-    const url = `${environment.apiUrl}/Company/sendotp`;
-    return this.http.post<any>(url, { email });
+  sendOtpToEmail(firstName: string, lastName: string, email: string, consentGiven: boolean): Observable<any> {
+    const url = `${environment.apiUrl}/Company/sendrecordingaccessotpemail`;
+    const body = {firstName,lastName,email,consentGiven};
+    return this.http.post<any>(url, body);
   }
 
   verifyOtp(email: string, otp: string): Observable<any> {
-    const url = `${environment.apiUrl}/Company/verifyotp`;
+    const url = `${environment.apiUrl}/Company/verifyotpinemail`;
     return this.http.post<any>(url, { email, otp });
   }
   logAccess(accessDetails: { firstName: string, lastName: string, email: string, token: string }): Observable<any> {
-    const url = `${environment.apiUrl}/Company/logaccess`;  // Define endpoint for logging access
+    const url = `${environment.apiUrl}/Company/logaccess`; 
     return this.http.post<any>(url, accessDetails);
   }
 
