@@ -22,6 +22,7 @@ import { MultiFactorAuthenticationComponent } from './core/components/multi-fact
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
 import { InterviewerFeedbackComponent } from './features/interviewer/interviewer-feedback/interviewer-feedback.component';
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
+import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 
 
 
@@ -93,6 +94,9 @@ export const routes: Routes = [
   },
   {
     path: 'viewrecording', component: ViewRecordingComponent
+  },
+  {
+    path: 'maintenance', component: MaintenanceComponent
   },
   {
     path: 'changetemppassword', component: ChangeTempPasswordComponent,

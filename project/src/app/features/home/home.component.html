@@ -1,4 +1,4 @@
-<ng-container *ngIf="isBrowser">
+<ng-container *ngIf="isBrowser">   
     <div class="container">
         <div class="row mt-4">
             <div class="col-lg-4 col-md-6">  
@@ -8,27 +8,51 @@
                 <div class="navdropdown me-2">
                     <button pButton type="button" label="Login" class="p-button-outlined p-button-tertiary"
                         icon="pi pi-chevron-down" iconPos="right"></button>  
-                    <div class="navdropdown-content">
-                        <a routerLink="/login/company"><img [src]="images.companyDown" alt="company-icon">&nbsp;Company</a>
-                        <a routerLink="/login/candidate"><img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker</a>
-                        <a routerLink="/login/interviewer"><img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer</a>
-                    </div>
+                <div class="navdropdown-content">
+                    <a (click)="onRouteGuardedLinkClick('/login/company')">
+                        <img [src]="images.companyDown" alt="company-icon">&nbsp;Company
+                    </a>
+                    <a (click)="onRouteGuardedLinkClick('/login/candidate')">
+                        <img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker
+                    </a>
+                    <a (click)="onRouteGuardedLinkClick('/login/interviewer')">
+                        <img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer
+                    </a>
+                </div>
                 </div>
                 <div class="navdropdown">
                     <button pButton type="button" label="Sign up" class="p-button-secondary" icon="pi pi-chevron-down"
                         iconPos="right"></button>
-                    <div class="navdropdown-content">
-                        <a routerLink="/signup/company"><img [src]="images.companyDown" alt="company-icon">&nbsp;Company</a>
-                        <a routerLink="/signup/candidate"><img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker</a>
-                        <a routerLink="/signup/interviewer"><img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer</a>
-                    </div>
+                <div class="navdropdown-content">
+                    <a (click)="onRouteGuardedLinkClick('/signup/company')">
+                        <img [src]="images.companyDown" alt="company-icon">&nbsp;Company
+                    </a>
+                    <a (click)="onRouteGuardedLinkClick('/signup/candidate')">
+                        <img [src]="images.jobDown" alt="jobseeker-icon">&nbsp;Jobseeker
+                    </a>
+                    <a (click)="onRouteGuardedLinkClick('/signup/interviewer')">
+                        <img [src]="images.interviewerDown" alt="freelancer-icon">&nbsp;Freelancer
+                    </a>
+                </div>
                 </div>
             </div>
             <div class="col-lg-8 col-md-6 text-right" *ngIf="userData!==null">
                 <hb-header-navbar feature="company"></hb-header-navbar>
             </div>
+            
+        </div>
+    <div *ngIf="isMaintenanceActive" class="maintenance-banner-wrapper">
+        <div class="maintenance-banner-track">
+            <div class="maintenance-banner-content">
+                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
+                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
+                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
+                ⚠️ We are under maintenance. Some features may be temporarily unavailable.
+            </div>
         </div>
     </div>
+    </div>
+  
     <div class="poh-content" style="width: 100%;">
         <p-carousel [value]="imagesData" class="home-slider">
             <ng-template let-data pTemplate="item">
