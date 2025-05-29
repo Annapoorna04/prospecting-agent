@@ -154,10 +154,19 @@ export class CompanyDashboardComponent implements OnInit {
         this.userID = loginData.userID;
         this.companyID = loginData.companyID;
         this.getDashboardSummary();
+        this.commonService.GetCompanySubscriptionPlanDetails(this.companyID).subscribe(subscriptionDetails => {
+          this.checkAndShowLowBalancePopup();
+        });
       }
-    }
-  
+    } 
     this.userSrvc.getLoginData();
+    this.plan = this.route.snapshot.queryParams['plan'];
+    if (this.plan == 11) {
+      this.isEnterprise = true;
+    }
+  }
+  
+  checkAndShowLowBalancePopup(): void {
     const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
     const isJobOwner = this.checkIfJobOwner();
@@ -165,23 +174,18 @@ export class CompanyDashboardComponent implements OnInit {
     this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
       this.commonService.creditBalance$.subscribe(creditData => {
         const availableBalance = creditData?.availableBalance ?? 0;
-
+  
         if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
           this.lowBalanceAlertVisible = true;
           this.lowBalanceAlertShown = true;
         }
-
+  
         if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
           this.remindAdminPopupVisible = true;
         }
       });
     });
-  
-    this.plan = this.route.snapshot.queryParams['plan'];
-    if (this.plan == 11) {
-      this.isEnterprise = true;
-    }
-  }  
+  }
 
   checkIfJobOwner(): boolean {
     const loginEmail = JSON.parse(localStorage.getItem('loginData') || '{}')?.email;
