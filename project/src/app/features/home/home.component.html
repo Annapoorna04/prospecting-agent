@@ -41,16 +41,15 @@
             </div>
             
         </div>
-    <div *ngIf="isMaintenanceActive" class="maintenance-banner-wrapper">
-        <div class="maintenance-banner-track">
+        <div *ngIf="isMaintenanceActive" class="maintenance-banner-wrapper">
+            <div class="maintenance-banner-track">
             <div class="maintenance-banner-content">
-                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
-                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
-                ⚠️ We are under maintenance. Some features may be temporarily unavailable. &nbsp;&nbsp;&nbsp;
-                ⚠️ We are under maintenance. Some features may be temporarily unavailable.
+            <ng-container *ngFor="let _ of repeatCount">
+              ⚠️ {{bannerText }} &nbsp;&nbsp;&nbsp;
+             </ng-container>
             </div>
-        </div>
-    </div>
+            </div>
+         </div>
     </div>
   
     <div class="poh-content" style="width: 100%;">

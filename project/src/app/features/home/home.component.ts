@@ -51,6 +51,8 @@ export class HomeComponent implements OnInit {
   }
   userData: any;
   isMaintenanceActive: boolean = false;
+  bannerText: string = '';
+  repeatCount = Array(100);
   isBrowser = false
   constructor(
     private store: Store<IAppState>,
@@ -91,13 +93,16 @@ export class HomeComponent implements OnInit {
           sessionStorage.removeItem('status')
         })
       }
-       this.commonService.getMaintenanceBanner().subscribe({
-      next: (res: any) => {
-        this.isMaintenanceActive = res?.data?.isActive === "Active";
+      this.commonService.getMaintenanceBanner().subscribe({
+       next: (res: any) => {
+      const banner = res?.data;
+      this.bannerText = banner?.bannerText ?? '';
+      this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
       },
       error: () => {
-        this.isMaintenanceActive = false;
-      }
+      this.bannerText = '';
+      this.isMaintenanceActive = false;
+    }
     });
     }
     this.loadingService?.hideLoading?.();
