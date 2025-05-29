@@ -328,51 +328,32 @@ export class ScheduleInterviewComponent implements OnInit {
           }
           this.fetchJobDetails()
         }
-      })
+      });
+      if (this.loginData?.companyID) {
+        this.commonService.GetCompanySubscriptionPlanDetails(this.loginData.companyID).subscribe(planDetails => {
+          this.checkAndShowLowBalancePopup();
+        });
+      }
     }
     this.userSrvc.getLoginData();
-    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
-    const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
-    const isJobOwner = this.checkIfJobOwner();
-
-    this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
-      this.commonService.creditBalance$.subscribe(creditData => {
-        const availableBalance = creditData?.availableBalance ?? 0;
-
-        if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
-          this.lowBalanceAlertVisible = true;
-          this.lowBalanceAlertShown = true;
-        }
-
-        if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
-          this.remindAdminPopupVisible = true;
-        }
-      });
-    });
-
     this.searchSubscription = this.searchSubject
       .pipe(debounceTime(500))
       .subscribe((data: string) => {
         this.filterParams.pageOffSet = 1;
         this.fetchJobDetails();
       });
-
     this.availabilityFormGroup = this.fb.group({
       data: new FormArray([this.createWeeklyHours()])
-    })
-
-    this.timeArray = this.availabilityService.generateTimeArray()
+    });
+    this.timeArray = this.availabilityService.generateTimeArray();
     this.resetFilterParams();
-
     this.checkCreditBalance();
-
     if (this.isSpecialRound) {
       this.routerSubscription = this.router.events.subscribe((event) => {
         if (event instanceof NavigationStart) {
           this.handleNavigation(event.url);
         }
       });
-
       this.interviewForm = this.fb.group({
         interviewerEmail: [{ value: null, disabled: true }, [Validators.required]],
         interviewerType: ['', Validators.required],
@@ -381,6 +362,27 @@ export class ScheduleInterviewComponent implements OnInit {
         clientLastName: ['', Validators.required]
       }, { asyncValidators: this.customValidator() });
     }
+  }
+
+  checkAndShowLowBalancePopup(): void {
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    const isCompanyAdmin = loginData?.userType?.[0] === 'COMPANY_ADMIN';
+    const isJobOwner = this.checkIfJobOwner();
+  
+    this.commonService.getMinimumCreditBalance(9999).subscribe(minBalance => {
+      this.commonService.creditBalance$.subscribe(creditData => {
+        const availableBalance = creditData?.availableBalance ?? 0;
+  
+        if (isCompanyAdmin && availableBalance < minBalance && !this.lowBalanceAlertShown) {
+          this.lowBalanceAlertVisible = true;
+          this.lowBalanceAlertShown = true;
+        }
+  
+        if (isJobOwner && !isCompanyAdmin && availableBalance < minBalance) {
+          this.remindAdminPopupVisible = true;
+        }
+      });
+    });
   }
 
   customValidator(): AsyncValidatorFn {
