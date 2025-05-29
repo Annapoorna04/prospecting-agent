@@ -21,6 +21,7 @@ import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfile
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
+
 export type IRoleAndPrivilege = {
   companyRoleID: number,
   companyRoleName: string,
@@ -143,7 +144,6 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatureactivity`;
     return this.http.get<any>(url)
   }
-
 
   createCompanyForm(): Observable<{
     companyFormGroup: FormGroup<ICompanyProfileFormGroup>,
@@ -392,10 +392,12 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getcompanyusersbyfilter`;
     return this.http.post<any>(url, body)
   }
+
   getInterviewers(isInternal: any, email: any, companyID: any) {
     console.log('check')
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
   }
+
   getJobsPostDetails() {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)
   }
@@ -446,7 +448,6 @@ export class CompanyService {
     return this.http.get<getCompanyBenefitsResponse>(url);
   }
 
-
   getInterviewersRateCount(maxRate: number | null | undefined) {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount?maxRate=${maxRate}`)
   }
@@ -454,7 +455,6 @@ export class CompanyService {
   getExtIntRateAndCountBySkillIdAndExp(body: any) {
     return this.http.post<any>(`${environment.aggBaseUrl}/JobPosting/getinterviewerscount`, body);
   }
-
 
   updateCompanyprofile(companyDetails: any) {
     return this.http.put<any>(`${environment.aggBaseUrl}/Company/update`, companyDetails)
@@ -497,17 +497,14 @@ export class CompanyService {
   cleanAndMergeAvailability(data: any): any {
     let temp: any = JSON.parse(JSON.stringify(data));
 
-    // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDateTime
     temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.filter((entry: any) => {
       return entry.availabilityTimeDTO.length > 0;
     });
 
-    // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
     temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
       return entry.availabilityTimeDTO.length > 0;
     });
 
-    // Merge availabilityTimeDTO arrays with the same day in userAvailabilityDayTime
     let mergedDayTime: any = {};
     temp.userAvailabilityDayTime.forEach((entry: any) => {
       const day = entry.day;
@@ -517,7 +514,6 @@ export class CompanyService {
       mergedDayTime[day] = mergedDayTime[day].concat(entry.availabilityTimeDTO);
     });
 
-    // Convert mergedDayTime back to array format and sort by day
     temp.userAvailabilityDayTime = Object.keys(mergedDayTime).map((day) => {
       return {
         day: day,
@@ -546,7 +542,6 @@ export class CompanyService {
     return temp;
   }
 
-  // Helper s for sorting
   compareTime(timeA: string, timeB: string): number {
     const [hoursA, minutesA] = this.parseTime(timeA);
     const [hoursB, minutesB] = this.parseTime(timeB);
@@ -575,7 +570,6 @@ export class CompanyService {
     return parsedDateA - parsedDateB;
   }
 
-
   remove12Data(data: any) {
     let data12: any = []
     let temp: any = <any>{}
@@ -594,7 +588,6 @@ export class CompanyService {
       return e?.availabilityTimeDTO.length > 0
     })
 
-
     let newData = data?.data.userAvailabilityDateTime.map((e: any, index: any) => {
       let fo = { ...e }
       if (fo?.availabilityTimeDTO.length > 0) {
@@ -612,7 +605,6 @@ export class CompanyService {
       return e?.availabilityTimeDTO.length > 0
     })
 
-
     temp.userAvailabilityDayTime = newDataWeek
     temp.userAvailabilityDateTime = newData
     return { data: temp, data12: data12 }
@@ -629,7 +621,6 @@ export class CompanyService {
     return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
 
-
   setAvailabilityRedirect(payload: ISetAvailability) {
     let temp: any
     if (!payload?.dataChangedToUtc) {
@@ -640,7 +631,6 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
     return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
   }
-
 
   getCompanyUsersByID(companyId: number | null = null): Observable<getCompanyUsersResponse> {
     const url = `${environment.aggBaseUrl}/Company/getUsers?companyId=${companyId}`;
@@ -710,6 +700,7 @@ export class CompanyService {
 
     return filteredTimes;
   }
+
   groupObjectsByDate(array: any) {
     const grouped: any = {};
     array.forEach((obj: any) => {
@@ -722,7 +713,6 @@ export class CompanyService {
 
     return Object.values(grouped);
   }
-
 
   getCurrentTimezoneDateTime(data: any) {
     let temp = data.data ? data.data : data
@@ -888,7 +878,6 @@ export class CompanyService {
     return times;
   }
 
-
   ChangeToUTC(data: any) {
     let temp = data
 
@@ -901,7 +890,6 @@ export class CompanyService {
     let finalResult: any = this.mergeSameDateDataSet(result)
     return finalResult
   }
-
 
   mergeSameDateDataSet(data: any) {
     let temp = { ...data }
@@ -1013,7 +1001,6 @@ export class CompanyService {
 
   }
 
-
   convertToTargetTimeZoneSet(time: string) {
     const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
     let timeUTC: any;
@@ -1053,7 +1040,6 @@ export class CompanyService {
     const url = `${environment.aggBaseUrl}/Company/getallcompanyfeatures`;
     return this.http.get<any>(url)
   }
-
 
   addcompanyrole(body: any) {
     const url = `${environment.aggBaseUrl}/Company/addcompanyrole`;
@@ -1136,7 +1122,6 @@ export class CompanyService {
     return this.http.post(url, interviewData);
   }
 
-
   reschedulebot(interviewID: number) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/reschedulebot?interviewID=${interviewID}`;
     return this.http.get(url);
@@ -1169,7 +1154,7 @@ export class CompanyService {
 
   sendOtpToEmail(firstName: string, lastName: string, email: string, consentGiven: boolean): Observable<any> {
     const url = `${environment.apiUrl}/Company/sendrecordingaccessotpemail`;
-    const body = {firstName,lastName,email,consentGiven};
+    const body = { firstName, lastName, email, consentGiven };
     return this.http.post<any>(url, body);
   }
 
@@ -1177,13 +1162,59 @@ export class CompanyService {
     const url = `${environment.apiUrl}/Company/verifyotpinemail`;
     return this.http.post<any>(url, { email, otp });
   }
+
   logAccess(accessDetails: { firstName: string, lastName: string, email: string, token: string }): Observable<any> {
-    const url = `${environment.apiUrl}/Company/logaccess`; 
+    const url = `${environment.apiUrl}/Company/logaccess`;
     return this.http.post<any>(url, accessDetails);
+  }
+
+  bulkuploadjobposttemplate() {
+    const url = `${environment.aggBaseUrl}/Company/bulkuploadjobposttemplate`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  getAllFileMasters(
+    pageNumber: number,
+    pageSize: number,
+    sortAscending: boolean,
+    companyID: number = 0,
+    fromDate?: string,
+    toDate?: string,
+    fileNameSearch?: string,
+    status: string = "",
+    source: string = ""
+  ) {
+    let url = `${environment.aggBaseUrl}/Company/getallfilemasters?pageNumber=${pageNumber}&pageSize=${pageSize}&sortAscending=${sortAscending}&companyID=${companyID}`;
+
+    if (fromDate) {
+      url += `&fromDate=${encodeURIComponent(fromDate)}`;
+    }
+    if (toDate) {
+      url += `&toDate=${encodeURIComponent(toDate)}`;
+    }
+    if (fileNameSearch) {
+      url += `&fileNameSearch=${encodeURIComponent(fileNameSearch)}`;
+    }
+
+    url += `&status=${encodeURIComponent(status)}&source=${encodeURIComponent(source)}`;
+
+    return this.http.get<any>(url);
+  }
+
+  uploadBulkJobsFile(companyCode: string, createdBy: string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const url = `${environment.aggBaseUrl}/Company/uploadbulkjobs?companyCode=${companyCode}&createdBy=${createdBy}`;
+    return this.http.put<any>(url, formData);
+  }
+
+  downloadFileDetails(fileID: number): Observable<Blob> {
+    const url = `${environment.aggBaseUrl}/Company/download-file-errordetails?fileID=${fileID}`;
+    return this.http.get(url, { responseType: 'blob' });
   }
 
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>
 export type getCompanyUsersResponse = Prettier<DataResponseType<ICompanyUser[]>>
-

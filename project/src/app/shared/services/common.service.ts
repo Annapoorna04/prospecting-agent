@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IMasterData } from '../models/master-data.model';
 import { RegisterValidators } from '../validators/register-validators';
@@ -471,7 +471,10 @@ export class CommonService {
     return this.http.post<{ data: string }>(url, { message }).pipe(
       map(res => res.data)
     );
-  }  
+  }
+  getMaintenanceBanner() {
+  return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`,{});
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

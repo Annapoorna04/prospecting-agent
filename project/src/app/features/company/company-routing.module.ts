@@ -40,6 +40,7 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
 import { JobSeekerTabComponent } from './job-seeker-tab/job-seeker-tab.component';
 import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
+import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -71,7 +72,7 @@ const routes: Routes = [
   { path: 'users/view-user', component: ViewUserComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'create-user', component: CreateProfileSecondScreenComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'view-user', component: ViewUserProfileComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
-  { path: 'job-seeker', component: JobSeekerListComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
+  { path: 'bulk-upload', component: BulkUploadComponent, canActivate: [AuthGuard], data: { roles: roles.company } },
   { path: 'set-availability', component: CompanySetAvailabilityComponent, canDeactivate: [unsavedChangesGuard] },
   { path: 'reschedule-set-availability', component: CompanySetAvailabilityComponent },
   { path: 'reschedule-slot-selection', component: SlotSelectionComponent },

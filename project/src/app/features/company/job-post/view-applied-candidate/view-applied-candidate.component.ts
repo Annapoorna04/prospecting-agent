@@ -810,16 +810,16 @@ onFileUpload() {
     this.addressDropdown();
   }
 
-  toggleFresher(e: any) {
-    this.candidateFormGroup.get('overallExperience')?.setValue(null)
-    if (e.checked) {
-      this.candidateFormGroup.get('overallExperience').clearValidators();
-      this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
-    } else {
-      this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
-      this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
-    }
-  }
+  // toggleFresher(e: any) {
+  //   this.candidateFormGroup.get('overallExperience')?.setValue(null)
+  //   if (e.checked) {
+  //     this.candidateFormGroup.get('overallExperience').clearValidators();
+  //     this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
+  //   } else {
+  //     this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
+  //     this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
+  //   }
+  // }
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages

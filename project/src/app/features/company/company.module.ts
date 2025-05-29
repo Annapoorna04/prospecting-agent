@@ -45,6 +45,8 @@ import { CouponPageComponent } from './create-profile/coupon-page/coupon-page.co
 import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers.component';
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
+import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
+import { ReactiveFormsModule } from '@angular/forms';
 
 
 @NgModule({
@@ -90,7 +92,8 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
     CouponPageComponent,
     InviteJobseekersComponent,
     ReinitiateInterviewComponent,
-    InterviewsTabComponent
+    InterviewsTabComponent,
+    BulkUploadComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
   exports: [
@@ -102,7 +105,9 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
     EditJobsComponent,
     JobPostDashboardComponent,
     ViewJobsComponent,
-    CompanySetAvailabilityComponent
+    CompanySetAvailabilityComponent,
+    BulkUploadComponent,
+    ReactiveFormsModule
   ],
   providers: [CompanyService, CountryService],
 })

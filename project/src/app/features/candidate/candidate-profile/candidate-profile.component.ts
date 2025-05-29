@@ -389,7 +389,7 @@ export class CandidateProfileComponent implements OnInit {
       this.userEmployments = candidatePayload.data.userEmployments;
 
       this.currentCompanies = this.userEmployments
-        .filter((emp: any) => emp.isWorkingCurrently)
+        // .filter((emp: any) => emp.isWorkingCurrently)
         .map((dat: any) => {
           let employmentWithProjects = { ...dat, project: [] };
           this.userProjects.forEach((proj: any) => {

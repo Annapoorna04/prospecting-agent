@@ -11,6 +11,7 @@ import { UserService } from '../../shared/services/user.service';
 import { MessageService } from 'primeng/api';
 import { ScreenRecorderService } from '../../shared/services/screen-recording.service';
 import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
+import { CommonService } from '../../shared/services/common.service';
 
 const IMAGEDATA = [
   {
@@ -49,6 +50,9 @@ export class HomeComponent implements OnInit {
     interviewerDown: `/assets/app-images/dwn-inter-icon.png`,
   }
   userData: any;
+  isMaintenanceActive: boolean = false;
+  bannerText: string = '';
+  repeatCount = Array(100);
   isBrowser = false
   constructor(
     private store: Store<IAppState>,
@@ -57,6 +61,7 @@ export class HomeComponent implements OnInit {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private screenRecorderService: ScreenRecorderService,
+    private commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
@@ -76,7 +81,7 @@ export class HomeComponent implements OnInit {
           }
         }
       }
-    })
+    }) 
     if (this.isBrowser) {
       if (sessionStorage.getItem('status')) {
         setTimeout(() => {
@@ -88,6 +93,17 @@ export class HomeComponent implements OnInit {
           sessionStorage.removeItem('status')
         })
       }
+      this.commonService.getMaintenanceBanner().subscribe({
+       next: (res: any) => {
+      const banner = res?.data;
+      this.bannerText = banner?.bannerText ?? '';
+      this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
+      },
+      error: () => {
+      this.bannerText = '';
+      this.isMaintenanceActive = false;
+    }
+    });
     }
     this.loadingService?.hideLoading?.();
   }
@@ -166,4 +182,20 @@ export class HomeComponent implements OnInit {
     this.stopRecording();
   }
 
+onRouteGuardedLinkClick(path: string): void {
+  this.commonService.getMaintenanceBanner().subscribe(
+    (res: any) => {
+      if (res && res.data?.isActive === "Active") {
+        this.isMaintenanceActive = true;
+        this.router.navigate(['/maintenance']);
+      } else {
+        this.router.navigate([path]);
+      }
+    },
+    error => {
+      console.error('Failed to check maintenance status', error);
+      this.router.navigate([path]);
+    }
+  );
+}
 }

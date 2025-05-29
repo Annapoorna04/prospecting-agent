@@ -1,4 +1,4 @@
-import { Component, ElementRef, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, ElementRef, signal, ViewChild, WritableSignal, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -14,7 +14,7 @@ import * as CryptoJS from 'crypto-js';
   templateUrl: './view-interview.component.html',
   styleUrl: './view-interview.component.scss'
 })
-export class ViewInterviewComponent {
+export class ViewInterviewComponent implements AfterViewInit {
 
   recipientEmail: string = '';
   copied: boolean = false;
@@ -39,7 +39,12 @@ export class ViewInterviewComponent {
   interviewerID: number | null = null;
   candidateID: number | null = null;
 
-  @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef;
+  @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef<HTMLVideoElement>;
+
+  playbackSpeeds: number[] = [0.5, 1, 1.25, 1.5, 2];
+  playbackRate: number = 1;
+  showCustomSpeedInput: boolean = false;
+  customPlaybackRate: number = 1;
 
   constructor(
     private router: Router,
@@ -243,6 +248,49 @@ export class ViewInterviewComponent {
 
   onVideoBack() {
     this.videoLink.set('');
+  }
+
+  ngAfterViewInit(): void {
+    this.setPlaybackRate();
+  }
+
+  onPlaybackRateChange(event: any): void {
+    const selected = event.target.value;
+    if (selected === 'custom') {
+      this.showCustomSpeedInput = true;
+      this.customPlaybackRate = this.playbackRate;
+    } else {
+      this.playbackRate = parseFloat(selected);
+      this.showCustomSpeedInput = false;
+      this.setPlaybackRate();
+    }
+  }
+  
+  applyCustomSpeed(): void {
+    this.playbackRate = parseFloat(this.customPlaybackRate.toFixed(2));
+    this.setPlaybackRate();
+  }
+  
+  setPlaybackRate(): void {
+    const video: HTMLVideoElement | null = document.querySelector('video');
+    if (video) {
+      video.playbackRate = this.playbackRate;
+    }
+  }
+
+  onLoadedMetadata(): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      console.log('Video duration:', video.duration);
+    }
+  }
+  
+  onTimeUpdate(): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      const currentTime = video.currentTime;
+      console.log('Current time:', currentTime);
+    }
   }
 
   viewInterviewScore() {

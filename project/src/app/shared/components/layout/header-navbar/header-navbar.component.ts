@@ -151,7 +151,8 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
       { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
       { name: 'USERS', route: '/company/users', featureId: 3 },
-      { name: 'SET AVAILABILITY', route: '/company/set-availability' }
+      { name: 'SET AVAILABILITY', route: '/company/set-availability' },
+      { name: 'BULK UPLOADS', route: '/company/bulk-upload' } 
     ],
 
     CANDIDATE: [

@@ -21,7 +21,7 @@ import { PaymentService } from '../../company/services/payment.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ISkill
-  
+
 } from '../../../shared/models/master-data.model';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
@@ -32,7 +32,7 @@ import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
   templateUrl: './interviewer-profile.component.html',
   styleUrls: ['./interviewer-profile.component.scss']
 })
-export class InterviewerProfileComponent implements OnInit { 
+export class InterviewerProfileComponent implements OnInit {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
   isVerified = '';
   selectedCountry: any;
@@ -215,9 +215,9 @@ export class InterviewerProfileComponent implements OnInit {
     isExpiringSoon: boolean,
     daysUntilExpiration: string
   } = {
-    isExpiringSoon: false,
-    daysUntilExpiration: ''
-  };
+      isExpiringSoon: false,
+      daysUntilExpiration: ''
+    };
 
   selectedCountryName: string = '';
 
@@ -249,8 +249,8 @@ export class InterviewerProfileComponent implements OnInit {
     const isExpiringSoon = daysUntilExpiration <= 7;
 
     return {
-        isExpiringSoon,
-        daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
+      isExpiringSoon,
+      daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
     };
   }
 
@@ -290,7 +290,10 @@ export class InterviewerProfileComponent implements OnInit {
       this.masterData = masterData
       this.languages = this.masterData.languages
       this.industry = masterData.industries
-      this.interviewTypes = masterData.interviewTypes.filter(x => x.interviewTypeName.toLowerCase() != 'bot')
+      this.interviewTypes = masterData.interviewTypes.filter(
+        x => x.interviewTypeName.toLowerCase() !== 'bot' && x.interviewTypeName.toLowerCase() !== 'coding test'
+      );
+
       this.masterData?.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
@@ -498,12 +501,12 @@ export class InterviewerProfileComponent implements OnInit {
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e?.countryCode?.slice(1));
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
@@ -726,53 +729,53 @@ export class InterviewerProfileComponent implements OnInit {
   removekeySkillData(index: any) {
     this.keySkillsFormArray.removeAt(index)
   }
-  
-   onDropdownOpen(index: number): void {
-     this.dropdownOpen = true;
-     this.currentIndex = index; 
-   }
- 
-   onFilter(event: any) {
-     this.searchTerm = event.filter.trim();
-   }
-   
- 
- @HostListener('document:click', ['$event'])
- async onOutsideClick(event: Event) {
-   const targetElement = event.target as HTMLElement;
- 
-   const isInsideDropdown =
-     this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-     !!targetElement.closest('.p-dropdown-panel');
- 
-     if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
-       this.dropdownOpen = false;
-       await this.onDropdownClose(this.currentIndex);
-       this.currentIndex = null;
-     }
- }
- 
- onDropdownClose(index: number): void {
-   const search = (this.searchTerm || '').trim();
- 
-   if (!search) return;
- 
-   const alreadyExists = this.masterData.skills?.some(
-     (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
-   );
- 
-   if (!alreadyExists) {
-    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
 
-    this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
-      .then(() => {
-        this.searchTerm = '';
-      })
-      .catch(() => {
-      });
+  onDropdownOpen(index: number): void {
+    this.dropdownOpen = true;
+    this.currentIndex = index;
   }
- }
- 
+
+  onFilter(event: any) {
+    this.searchTerm = event.filter.trim();
+  }
+
+
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: Event) {
+    const targetElement = event.target as HTMLElement;
+
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('.p-dropdown-panel');
+
+    if (!isInsideDropdown && this.dropdownOpen && this.currentIndex !== null) {
+      this.dropdownOpen = false;
+      await this.onDropdownClose(this.currentIndex);
+      this.currentIndex = null;
+    }
+  }
+
+  onDropdownClose(index: number): void {
+    const search = (this.searchTerm || '').trim();
+
+    if (!search) return;
+
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.toLowerCase() === search.toLowerCase()
+    );
+
+    if (!alreadyExists) {
+      const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+
+      this.newSkillUtilService.addNewSkill(search, index, formArray, this.loginData)
+        .then(() => {
+          this.searchTerm = '';
+        })
+        .catch(() => {
+        });
+    }
+  }
+
   ///////////////////////////////////////////// Key Skill Form Group functions ends  //////////////////////////////////////////////////////////
 
 
@@ -1017,8 +1020,8 @@ export class InterviewerProfileComponent implements OnInit {
         }
       })
 
-      const transformSkills = (skills:any) => {
-        return skills.map((skill:any) => ({
+      const transformSkills = (skills: any) => {
+        return skills.map((skill: any) => ({
           skillID: skill.skillID,
           userSkillID: skill.userSkillID,
           userProfileID: skill.userProfileID,
@@ -1778,28 +1781,28 @@ export class InterviewerProfileComponent implements OnInit {
 
   updateExperience() {
     this.userSkills.forEach((skill: any) => {
-        const months = skill.yearsOfExperience; 
-        const years = Math.floor(months / 12);
-        const remainingMonths = months % 12;
-        
-        let result = '';
-        if (years > 0) {
-          result += `${years} yr${years !== 1 ? 's' : ''}`;
-        }
-        if (remainingMonths > 0) {
-          result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
-        }
-        skill.yearsOfExperience = years;
-        skill.monthsOfExperience = remainingMonths;
-        skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
+      const months = skill.yearsOfExperience;
+      const years = Math.floor(months / 12);
+      const remainingMonths = months % 12;
+
+      let result = '';
+      if (years > 0) {
+        result += `${years} yr${years !== 1 ? 's' : ''}`;
+      }
+      if (remainingMonths > 0) {
+        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
+      }
+      skill.yearsOfExperience = years;
+      skill.monthsOfExperience = remainingMonths;
+      skill.formatedYearsOfExperience = result || '0 yrs 0 months'; // Return a default if both are zero
     });
   }
 
-  verifyProfile(){
+  verifyProfile() {
     this.spinnerService.showLoading();
     this.commonService.checkKYCVerification(this.loginData?.userDetail?.userProfileID).subscribe({
       next: (data: any) => {
-        if(data.data){
+        if (data.data) {
           this.spinnerService.hideLoading();
           this.checkPayment();
         } else {
@@ -1812,16 +1815,16 @@ export class InterviewerProfileComponent implements OnInit {
       }, error: (err: Error) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: this.userService.getErrorMassage()
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
         });
       }
     })
-    
+
   }
 
-  goToPayment(){
+  goToPayment() {
     this.spinnerService.showLoading();
     let payload = {
       paymentID: 0,
@@ -1830,37 +1833,37 @@ export class InterviewerProfileComponent implements OnInit {
       createdBy: this.loginData?.user.email,
       domain: window.location.origin,
       returnURL: window.location.origin + '/interviewer/view-profile'
-  }
+    }
     this.paymentService.idVerificationPayment(payload).subscribe({
-        next: (res: any) => {
-          this.spinnerService.hideLoading();
-            window.location.href = res.data;
-        }, error: (err: Error) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: this.userService.getErrorMassage()
-            });
-        }
+      next: (res: any) => {
+        this.spinnerService.hideLoading();
+        window.location.href = res.data;
+      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
     })
   }
 
-  checkPayment(){
+  checkPayment() {
     this.commonService.getPaymentStatus(this.loginData.userID).subscribe({
       next: (data: any) => {
         this.spinnerService.hideLoading();
-        if(!data.data.allowForIDVerification){
+        if (!data.data.allowForIDVerification) {
           this.confirmationService.confirm({
             message: 'Are you sure you want to verify?',
             header: 'ID Verification',
             icon: 'pi pi-info-circle',
             accept: () => {
               this.goToPayment()
-             
+
             },
-            reject: () => {}
-            })
+            reject: () => { }
+          })
         } else {
           this.getPlaidURL();
         }
@@ -1890,14 +1893,14 @@ export class InterviewerProfileComponent implements OnInit {
     this.paymentService.sucessIdVerificationPayment(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-            setTimeout(() => {
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'Success',
-                  detail: res.message
-              });
-            })
-       this.getPlaidURL();
+          setTimeout(() => {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: res.message
+            });
+          })
+          this.getPlaidURL();
         }
       }, error: (err: Error) => {
         this.toastService.add({
@@ -1919,7 +1922,7 @@ export class InterviewerProfileComponent implements OnInit {
     });
   }
 
-  getPlaidURL(){
+  getPlaidURL() {
     let payload = {
       userID: this.loginData?.user?.userID,
       selfieImage: '',
@@ -1929,7 +1932,7 @@ export class InterviewerProfileComponent implements OnInit {
     };
     this.commonService.getPlaidVerificationLink(payload).subscribe({
       next: (response: any) => {
-          this.spinnerService.hideLoading();
+        this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'success',
           summary: 'KYC verification',
