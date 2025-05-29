@@ -406,26 +406,42 @@
 
 <p-dialog class="p-4" header="Interview Recording" [(visible)]="videoPopup" [breakpoints]="{ '960px': '85vw' }"
    [contentStyle]="{'overflow':'auto'}" [style]="{ width: '55vw', minHeight: '55vh' }" [draggable]="false"
-   [resizable]="false" cl>
+   [resizable]="false">
 
-   <div class="parent">
-      <div class="left-video">
-         <video #interviewVideo class="w-100 thumbnail" controls autoplay>
-            <source [src]='this.videoLink()'>
-         </video>
+   <div class="parent d-flex">
+      <div class="left-video flex-grow-1 pe-3">
+         <div class="position-relative">
+            <video #interviewVideo class="w-100" controls (loadedmetadata)="onLoadedMetadata()"
+               (timeupdate)="onTimeUpdate()">
+               <source [src]="videoLink()">
+            </video>
+            <div class="d-flex align-items-center gap-2 mt-2" style="justify-content: flex-end;">
+               <label for="playbackRate" class="me-2 text-muted">Speed:</label>
+               <select id="playbackRate" class="form-select form-select-sm" style="width: auto; max-width: 100px;"
+                  [value]="playbackRate" (change)="onPlaybackRateChange($event)">
+                  <option *ngFor="let speed of playbackSpeeds" [value]="speed">{{ speed }}x</option>
+                  <option value="custom">Custom...</option>
+               </select>
+
+               <input *ngIf="showCustomSpeedInput" type="number" step="0.1" min="0.1" max="5"
+                  [(ngModel)]="customPlaybackRate" (change)="applyCustomSpeed()" placeholder="Speed"
+                  class="form-control form-control-sm ms-2" style="width: 80px;" />
+            </div>
+         </div>
       </div>
-      <div class="right-video">
-         <div class="gap-4" style="display: grid; grid-template-columns: 1fr">
+      <div class="right-video" style="width: 180px;">
+         <div class="gap-4" style="display: grid; grid-template-columns: 1fr;">
             <ng-container>
-               <div *ngFor="let video of this.videoLinks; let i=index" class="d-flex flex-col align-items-center"
-                  style="width: 50%">
-                  <div class="w-10 text-center" [class.selectedVideo]="selectedVideoOption === i">
-                     <video class="w-5 thumbnail pt-4" (click)="onClickVideo(video, i)">
-                        <source [src]='video'>
+               <div *ngFor="let video of videoLinks; let i = index" class="d-flex flex-col align-items-center"
+                  style="width: 100%;">
+                  <div class="text-center w-100" [class.selectedVideo]="selectedVideoOption === i">
+                     <video class="w-100 thumbnail pt-4" (click)="onClickVideo(video, i)">
+                        <source [src]="video">
                      </video>
                      <br>
-                     <label class="mt-2 w-20 thumbnail" (click)="onClickVideo(video, i)" for="recording">Recording
-                        {{i+1}}</label>
+                     <label class="mt-2 w-100 thumbnail text-primary" (click)="onClickVideo(video, i)">
+                        Recording {{ i + 1 }}
+                     </label>
                      <br>
                   </div>
                </div>

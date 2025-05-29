@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CompanyService } from '../services/company.service';
 
@@ -7,7 +7,7 @@ import { CompanyService } from '../services/company.service';
   templateUrl: './view-recording.component.html',
   styleUrl: './view-recording.component.scss'
 })
-export class ViewRecordingComponent implements OnInit {
+export class ViewRecordingComponent implements OnInit, AfterViewInit {
   videoToken: string | null = null;
   emailToken: string | null = null;
   decryptedEmail: string = '';
@@ -29,6 +29,10 @@ export class ViewRecordingComponent implements OnInit {
   viewState: 'form' | 'otp' | 'terms' = 'form';
 
   @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef<HTMLVideoElement>;
+  playbackRate: number = 1;
+  playbackSpeeds: number[] = [0.5, 1, 1.25, 1.5, 2];
+  showCustomSpeedInput: boolean = false;
+  customPlaybackRate: number = 1;
 
   constructor(
     private route: ActivatedRoute,
@@ -160,6 +164,34 @@ export class ViewRecordingComponent implements OnInit {
         videoEl.play().catch(err => console.warn('Autoplay failed:', err));
       }
     }, 0);
+  }
+
+  ngAfterViewInit(): void {
+    this.setPlaybackRate();
+  }
+  
+  onPlaybackRateChange(event: any): void {
+    const selected = event.target.value;
+    if (selected === 'custom') {
+      this.showCustomSpeedInput = true;
+      this.customPlaybackRate = this.playbackRate;
+    } else {
+      this.playbackRate = parseFloat(selected);
+      this.showCustomSpeedInput = false;
+      this.setPlaybackRate();
+    }
+  }
+  
+  applyCustomSpeed(): void {
+    this.playbackRate = parseFloat(this.customPlaybackRate.toFixed(2));
+    this.setPlaybackRate();
+  }
+  
+  setPlaybackRate(): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      video.playbackRate = this.playbackRate;
+    }
   }
 
   seekVideo(seconds: number): void {
