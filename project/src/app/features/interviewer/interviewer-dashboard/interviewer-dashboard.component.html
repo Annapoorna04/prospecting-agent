@@ -76,6 +76,7 @@
                         <div>Job Seeker Name</div>
                         <div>Job Role</div>
                         <div>Status</div>
+                        <div>Join link</div>
                      </div>
                      <div class="body-section">
                         <div class="tbl-interview-body" *ngFor="let interviewData of interviewList; let i = index"
@@ -85,12 +86,24 @@
                            <div>{{ interviewData.jobTitle }}</div>
                            <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
                               getInterviewStatus(interviewData.status) }}</div>
+                           <div *ngIf="interviewData.joinLink">
+                              <a [href]="interviewData.joinLink" target="_blank" style="color: #1BA80F;">
+                                 <button class="join-button">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
+                                       viewBox="0 0 16 16" class="video-icon">
+                                       <path
+                                          d="M6.5 3.5A1.5 1.5 0 0 0 5 5v6a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 12 11V5a1.5 1.5 0 0 0-1.5-1.5h-4z" />
+                                       <path d="M14 4.5v7l-3-3.5 3-3.5z" />
+                                    </svg>
+                                    Join
+                                 </button>
+                              </a>
+                           </div>
                         </div>
                         <div *ngIf="interviewList.length == 0" style="padding: 10px; font-size: 16px;">
                            No interviews for today.
                         </div>
                      </div>
-
                   </div>
                </div>
             </div>
@@ -99,16 +112,19 @@
                <div class="up-interview">
                   <div class="tile  info-upcoming mt-3">
                      <div class="upcoming-first">
-                        <div style="align-items: center; display: flex; gap: 12px; cursor: pointer;" *ngFor="let upcomeData of upcomingInterview; let i=index" (click)="onUpcomingInterviewClick(upcomeData)">
+                        <div style="align-items: center; display: flex; gap: 12px; cursor: pointer;"
+                           *ngFor="let upcomeData of upcomingInterview; let i=index"
+                           (click)="onUpcomingInterviewClick(upcomeData)">
                            @if(!upcomeData.hasOwnProperty('profileInitials'))
-                              {
-                                 <div>
-                                    <img [src]="upcomeData.profileLink" alt="" style="width: 72px;height:72px;border-radius: 50%;" alt="profile">
-                                 </div>
-                              }
-                              @else {
-                                 <div class="nameInitials">{{upcomeData.profileInitials}}</div>
-                              }
+                           {
+                           <div>
+                              <img [src]="upcomeData.profileLink" alt=""
+                                 style="width: 72px;height:72px;border-radius: 50%;" alt="profile">
+                           </div>
+                           }
+                           @else {
+                           <div class="nameInitials">{{upcomeData.profileInitials}}</div>
+                           }
                            <div style="display: flex;
                            flex-direction: column;
                            gap: 10px; flex-grow: 1;">
@@ -155,17 +171,17 @@
 <p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{
    'color': 'red'
 }">
-<div style="padding: 20px;">
-   <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
-   <div class="d-flex mt-1">
-      <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
-      <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
+   <div style="padding: 20px;">
+      <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+      <div class="d-flex mt-1">
+         <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
+         <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
+      </div>
+      <div class="mt-3">
+         <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
+         <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
+      </div>
    </div>
-   <div class="mt-3">
-      <button pButton class="p-button-primary me-2" label="Apply" (click)="applyFilter()"></button>
-      <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
-   </div>
-</div>
-   
+
 </p-overlayPanel>
 <hb-spinner></hb-spinner>

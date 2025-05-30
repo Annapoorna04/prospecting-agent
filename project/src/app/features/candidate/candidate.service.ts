@@ -1135,7 +1135,8 @@ export type TJobSeekerInterviewSchedule = {
             jobRole?: string,
             status?: string,
             maxExp: number,
-            minExp: number
+            minExp: number,
+            joinLink:string
         }
     >,
     upCommingInterview: Array<

@@ -2,14 +2,60 @@
     [ngClass]="{ 'left': position === 'left', 'right': position === 'right', 'top': position === 'top', 'bottom': position === 'bottom' }">
     <div class="tooltip-content">
 
-        <div style="display: flex;justify-content: center;font-weight: 400;font-size:16px;padding-bottom: 8px;">
-            {{ interview?.interviewScheduleTitle | customtitlecase}}
+
+        <div style="font-size: 15px; font-weight: 600; color: #201f1e; margin-bottom: 8px;">
+            {{ interview?.interviewScheduleTitle }}
         </div>
-        <p><strong>Company Name:</strong> {{ interview?.companyName }}</p>
-        <p><strong>Interview Time:</strong> {{ interview?.startTime }} - {{ interview?.endTime }}</p>
-        <p><strong>Job Title:</strong> {{ interview?.jobPostTitle }}</p>
-        <p><strong>Interview Status:</strong> {{ interview?.interviewStatus }}</p>
-        <p><strong>Interview Type:</strong> {{ interview?.interviewType |
-            idToNamePipe : 'interviewTypeID' | async }}</p>
+
+        <!-- Buttons -->
+        <div class="join-button-wrapper">
+            <a [href]="interview?.joinLink || null" target="_blank" rel="noopener noreferrer">
+                <button class="join-button" [disabled]="!interview?.joinLink">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
+                        viewBox="0 0 16 16" class="video-icon">
+                        <path
+                            d="M6.5 3.5A1.5 1.5 0 0 0 5 5v6a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 12 11V5a1.5 1.5 0 0 0-1.5-1.5h-4z" />
+                        <path d="M14 4.5v7l-3-3.5 3-3.5z" />
+                    </svg>
+                    Join
+                </button>
+            </a>
+        </div>
+
+        <!-- Meta Info -->
+        <div style="margin-bottom: 8px;">
+            <div style="color: #605e5c;">Date & Time</div>
+            <div style="font-weight: 500;">{{ interview?.date | date: 'EEEE, MMM d, y' }} | {{ interview?.startTime }} –
+                {{ interview?.endTime }}</div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+            <div style="color: #605e5c;">Company</div>
+            <div style="font-weight: 500;">{{ interview?.companyName }}</div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+            <div style="color: #605e5c;">Job Title</div>
+            <div style="font-weight: 500;">{{ interview?.jobPostTitle }}</div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+            <div style="color: #605e5c;">Interview Status</div>
+            <div style="font-weight: 500;">{{ interview?.interviewStatus }}</div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+            <div style="color: #605e5c;">Interview Type</div>
+            <div style="font-weight: 500;">{{ interview?.interviewType | idToNamePipe: 'interviewTypeID' | async }}
+            </div>
+        </div>
+
+        <!-- Separator -->
+        <div style="border-top: 1px solid #e1dfdd; margin-bottom: 12px;"></div>
+
+        <!-- Description -->
+        <div style="color: #605e5c;">
+            <strong>Reminder:</strong> Please join the interview on time and be prepared.
+        </div>
     </div>
 </div>
