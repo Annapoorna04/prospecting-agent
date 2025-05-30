@@ -20,6 +20,7 @@ import { ActivatedRoute } from '@angular/router';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { NewCalendarConversionService } from './newCalendarConversion.service';
 import { NewConversionService } from '../weekly-hours/new-timeConversion.service';
+import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 
 interface AvailabilityTimeDTO {
   startTime: string;
@@ -205,7 +206,8 @@ export class CalendarNewComponent implements OnInit {
     private candidateService: CandidateService,
     public companySerice: CompanyService,
     private converisonSrvc: NewConversionService,
-    private conversionSrvc: NewCalendarConversionService
+    private conversionSrvc: NewCalendarConversionService,
+    private interviewerService: InterviewerService,
   ) {
     if (isPlatformBrowser(this.platformId)) {
       let data: any = localStorage.getItem('loginData');
@@ -228,6 +230,7 @@ export class CalendarNewComponent implements OnInit {
       const loginData = JSON.parse(data);
       this.userID = loginData?.user?.userID;
       this.loadTodayInterviewSchedule(this.userID);
+      this.loadTodayInterviewScheduleForInterviewer(this.userID);
     }
 
     if (this.inputData?.data12) {
@@ -696,7 +699,7 @@ export class CalendarNewComponent implements OnInit {
   handleEvents(events: EventApi[]) {
     const eventInputs: EventInput[] = events.map(event => ({
       id: event.id,
-      title: event.title?.split(':')[1]?.trim()??'',
+      title: event.title?.split(':')[1]?.trim() ?? '',
       start: event.start || new Date(),
       end: event.end || new Date(),
       allDay: event.allDay || false,
@@ -1466,13 +1469,22 @@ export class CalendarNewComponent implements OnInit {
         e.availabilityTimeDTO.forEach((dat: any) => {
           if (`${dat.startTime}-${dat.endTime}` === this.filterAvail(range)) {
 
-            const matched = this.todayInterviews.find((intv: any) =>
-              intv.interviewscheduleID === dat.interviewScheduleID
-            );
+          const matchedToday = this.todayInterviews.find((intv: any) =>
+            intv.interviewscheduleID === dat.interviewScheduleID
+          );
 
-            if (matched) {
-              dat.joinLink = matched.joinLink;
-            }
+          const matchedExternal = this.interviewList.find((intv: any) =>
+            intv.interviewScheduleID === dat.interviewScheduleID
+          );
+
+          const hasTodayLink = !!matchedToday?.joinLink;
+          const hasExternalLink = !!matchedExternal?.joinLink;
+
+          if (hasTodayLink && !hasExternalLink) {
+            dat.joinLink = matchedToday.joinLink;
+          } else if (!hasTodayLink && hasExternalLink) {
+            dat.joinLink = matchedExternal.joinLink;
+          }
             this.currentInterview = dat;
           }
         });
@@ -1496,6 +1508,25 @@ export class CalendarNewComponent implements OnInit {
         },
         error: (err) => {
           this.handleError(err.message || "Failed to load today's interviews.");
+        }
+      });
+  }
+  interviewList: any[] = [];
+
+  loadTodayInterviewScheduleForInterviewer(interviewerId: number, fromDate?: Date | '', toDate?: Date | ''): void {
+    this.interviewerService.getinterviewdashboardinterviewsection(interviewerId, fromDate, toDate)
+      .subscribe({
+        next: (response: any) => {
+          if (response?.success && response?.data?.externalInterviewerTodayList) {
+            this.interviewList = response.data.externalInterviewerTodayList;
+          } else {
+            this.interviewList = []; // clear list if no data
+            this.handleError(response?.message || "No interviews found for the interviewer.");
+          }
+        },
+        error: (err) => {
+          this.interviewList = []; // ensure it's reset on error
+          this.handleError(err.message || "Failed to load interviewer's schedule.");
         }
       });
   }

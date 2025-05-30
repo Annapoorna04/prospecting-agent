@@ -1,29 +1,3 @@
-<!-- <div class="tooltip-container"
-    [ngClass]="{ 'left': position === 'left', 'right': position === 'right', 'top': position === 'top', 'bottom': position === 'bottom' }">
-    <div class="tooltip-content">
-
-        <div style="display: flex; justify-content: center; font-weight: 400; font-size: 16px; padding-bottom: 8px;">
-            {{ interview?.interviewScheduleTitle | customtitlecase }}
-        </div>
-
-        <p><strong>Company Name:</strong> {{ interview?.companyName }}</p>
-        <p><strong>Interview Time:</strong> {{ interview?.startTime }} - {{ interview?.endTime }}</p>
-        <p><strong>Job Title:</strong> {{ interview?.jobPostTitle }}</p>
-        <p><strong>Interview Status:</strong> {{ interview?.interviewStatus }}</p>
-        <p><strong>Interview Type:</strong>
-            {{ interview?.interviewType | idToNamePipe: 'interviewTypeID' | async }}
-        </p>
-        <div *ngIf="interview?.joinLink" style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <a [href]="interview.joinLink" target="_blank" rel="noopener noreferrer">
-                <button
-                    style="background-color: #464EB8; color: white; border: none; padding: 6px 16px; border-radius: 4px; font-weight: 500; cursor: pointer;">
-                    Join Interview
-                </button>
-            </a>
-        </div>
-    </div>
-</div> -->
-
 <div class="tooltip-container"
     [ngClass]="{ 'left': position === 'left', 'right': position === 'right', 'top': position === 'top', 'bottom': position === 'bottom' }">
     <div class="tooltip-content">
