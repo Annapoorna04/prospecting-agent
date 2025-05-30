@@ -1,40 +1,73 @@
 .tooltip-container {
-    position: absolute;
-    width: 50vw;
-    z-index: 9999 !important;
-    width: fit-content;
-  }
-  
-  .tooltip-container.left {
-    right: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  
-  .tooltip-container.right {
-    left: 100%;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  
-  .tooltip-container.top {
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .tooltip-container.bottom {
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  
-  .tooltip-content {
-    background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent white background */
-    color: black;
-    padding: 10px;
-    border-radius: 5px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    white-space: nowrap;
-    backdrop-filter: blur(10px); /* Apply Gaussian blur */
-  }
+  position: absolute;
+  width: 50vw;
+  z-index: 9999 !important;
+  width: fit-content;
+}
+
+.tooltip-container.left {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tooltip-container.right {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.tooltip-container.top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tooltip-container.bottom {
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tooltip-content {
+  background-color: rgba(255, 255, 255, 0.8);
+  color: black;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 34%);
+  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  padding: 36px 18px;
+}
+
+.join-button-wrapper {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.join-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #464eb8;
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  width: 128px;
+}
+
+.join-button:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.video-icon {
+  fill: currentColor;
+}

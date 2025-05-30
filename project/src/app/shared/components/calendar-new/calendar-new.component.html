@@ -8,20 +8,23 @@
               edit_note
             </span>
           </span>
-          <span class="flex flex-row gap-4"
-            [ngStyle]="checkInterview(arg?.event?.title)?{'color': '#18B90A'} : {'color': ''}">
+          <span class="flex flex-row gap-4">
             <span class="flex flex-col gap-2">
-              <span style="z-index: 10 !important;"> {{ filterAvail(arg?.event?.title) }}</span>
-              <span *ngIf="checkInterview(arg?.event?.title)"
-                (mouseenter)=" checkInterview(arg?.event?.title) ? fetchPopupData(arg,arg?.event?.title,$event) : ''"
-                (mouseleave)=" checkInterview(arg?.event?.title) ? hideTooltip(arg,arg?.event?.title) : ''">
-                View interview details
-                <div style="position: relative;" [id]="returnTipDate(arg,arg?.event?.title)" #dynamicDiv>
+              <span *ngIf="checkInterview(arg?.event?.title); else normalDate" [ngStyle]="{'color': '#18B90A'}"
+                (mouseenter)="fetchPopupData(arg, arg?.event?.title, $event)"
+                (mouseleave)="hideTooltip(arg, arg?.event?.title)">
+                {{ filterAvail(arg?.event?.title) }}
+                <div style="position: relative;" [id]="returnTipDate(arg, arg?.event?.title)" #dynamicDiv>
                   <ng-container *ngIf="showTooltip">
                     <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
                   </ng-container>
                 </div>
               </span>
+              <ng-template #normalDate>
+                <span style="z-index: 10 !important;">
+                  {{ filterAvail(arg?.event?.title) }}
+                </span>
+              </ng-template>
             </span>
           </span>
         </div>

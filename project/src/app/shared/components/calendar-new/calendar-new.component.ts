@@ -119,7 +119,16 @@ export class CalendarNewComponent implements OnInit {
   fetchedDateWiseData: any
   fetchedDayWiseDate: any
 
+  todayInterviews: Array<{
+    interviewscheduleID?: number;
+    jobRole?: string;
+    status?: string;
+    maxExp: number;
+    minExp: number;
+    joinLink: string;
+  }> = [];
 
+  userID!: number;
 
   @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
   @ViewChild('sortOptions') sortOptions!: Menu
@@ -214,6 +223,12 @@ export class CalendarNewComponent implements OnInit {
   data12: any
   ngOnInit(): void {
     this.setDateLimits()
+    const data = localStorage.getItem('loginData');
+    if (data) {
+      const loginData = JSON.parse(data);
+      this.userID = loginData?.user?.userID;
+      this.loadTodayInterviewSchedule(this.userID);
+    }
 
     if (this.inputData?.data12) {
       let stringify = JSON.stringify(this.inputData?.data12)
@@ -289,8 +304,6 @@ export class CalendarNewComponent implements OnInit {
 
     this.maxDateSat = futureDate;
   }
-
-
 
   ngAfterViewInit() {
     if (this.paramsData?.month) {
@@ -1444,22 +1457,51 @@ export class CalendarNewComponent implements OnInit {
   }
 
   fetchPopupData(date: any, range: any, event: MouseEvent) {
-    const timeZone = 'UTC'
+    const timeZone = 'UTC';
     const inputDate = new Date(date?.event?._instance?.range?.start.toLocaleString('en-US', { timeZone }));
     const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
 
-    let temp = this.userAvailabilityDateTime.filter((e: any) => {
+    this.userAvailabilityDateTime.forEach((e: any) => {
       if (e.date.split('T')[0] === formattedInputDate) {
         e.availabilityTimeDTO.forEach((dat: any) => {
           if (`${dat.startTime}-${dat.endTime}` === this.filterAvail(range)) {
-            this.currentInterview = dat
+
+            const matched = this.todayInterviews.find((intv: any) =>
+              intv.interviewscheduleID === dat.interviewScheduleID
+            );
+
+            if (matched) {
+              dat.joinLink = matched.joinLink;
+            }
+            this.currentInterview = dat;
           }
-        })
+        });
       }
-    })
+    });
+
     this.showTooltip = true;
-    this.showDiv(this.returnTipDate(date, range))
+    this.showDiv(this.returnTipDate(date, range));
     this.tooltipPosition = this.calculateTooltipPosition(event.target as HTMLElement);
+  }
+
+  loadTodayInterviewSchedule(userId: number, fromDate?: Date | "", toDate?: Date | ""): void {
+    this.candidateService.getJobSeekerInterviewSchedule(userId, fromDate, toDate)
+      .subscribe({
+        next: (response) => {
+          if (response.success && response.data) {
+            this.todayInterviews = response.data.todayInterview || [];
+          } else {
+            this.handleError(response.message || "No interviews found for today.");
+          }
+        },
+        error: (err) => {
+          this.handleError(err.message || "Failed to load today's interviews.");
+        }
+      });
+  }
+
+  handleError(message: string): void {
+    this.toastService.add({ severity: 'error', summary: 'Error', detail: message });
   }
 
   @ViewChildren('dynamicDiv') dynamicDivs!: QueryList<ElementRef>;
@@ -1482,9 +1524,7 @@ export class CalendarNewComponent implements OnInit {
     this.hideDiv(this.returnTipDate(date, extraParam))
   }
 
-
   hideDiv(id: string) {
-
     const div = this.dynamicDivs.find((div) => div.nativeElement.id === id);
     if (div) {
       this.renderer.setStyle(div.nativeElement, 'display', 'none');
@@ -1493,7 +1533,7 @@ export class CalendarNewComponent implements OnInit {
 
 
   calculateTooltipPosition(element: HTMLElement): string {
-     const rect = element.getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
     const viewWidth = window.innerWidth;
     const viewHeight = window.innerHeight;
 
@@ -1505,20 +1545,20 @@ export class CalendarNewComponent implements OnInit {
 
     // Determine the best position based on available space
     if (spaceBottom >= rect.height) {
-        return 'bottom'; // Place below if there's enough space
+      return 'bottom'; // Place below if there's enough space
     } else if (spaceTop >= rect.height) {
-        return 'top'; // Place above if there's enough space
+      return 'top'; // Place above if there's enough space
     } else if (spaceRight >= rect.width) {
-        return 'right'; // Place to the right if there's enough space
+      return 'right'; // Place to the right if there's enough space
     } else if (spaceLeft >= rect.width) {
-        return 'left'; // Place to the left if there's enough space
+      return 'left'; // Place to the left if there's enough space
     } else {
-        // If no single side has enough space, default to the side with the most available space
-        const maxSpace = Math.max(spaceTop, spaceBottom, spaceLeft, spaceRight);
-        if (maxSpace === spaceBottom) return 'bottom';
-        if (maxSpace === spaceTop) return 'top';
-        if (maxSpace === spaceRight) return 'right';
-        return 'left';
+      // If no single side has enough space, default to the side with the most available space
+      const maxSpace = Math.max(spaceTop, spaceBottom, spaceLeft, spaceRight);
+      if (maxSpace === spaceBottom) return 'bottom';
+      if (maxSpace === spaceTop) return 'top';
+      if (maxSpace === spaceRight) return 'right';
+      return 'left';
     }
   }
 
@@ -1737,25 +1777,25 @@ export class CalendarNewComponent implements OnInit {
 
     initialData.userAvailabilityDateTime.forEach((userAvailability: any, initialIndex: any) => {
       const { availabilityTimeDTO, date } = userAvailability;
-    
+
       availabilityTimeDTO?.forEach((timeSlot: any, outerIndex: any) => {
         if (timeSlot?.isInterviewScheduled) {
           // Find the index in the final data matching the current date
           let finalDataIndex = finlaData.userAvailabilityDateTime.findIndex(
             (finalSlot: any) => finalSlot.date === date
           );
-    
+
           // If a match is found by date
           if (finalDataIndex !== -1) {
             let availabilityTime = finlaData.userAvailabilityDateTime[finalDataIndex].availabilityTimeDTO;
-    
+
             // Find the index of the availability time slot that matches startTime and endTime
             let innerIndex = availabilityTime.findIndex(
               (finalTimeSlot: any) =>
                 finalTimeSlot.startTime === timeSlot.startTime &&
                 finalTimeSlot.endTime === timeSlot.endTime
             );
-    
+
             // If a match is found by startTime and endTime
             if (innerIndex !== -1) {
               // Replace the matching availability slot with the one from initialData
@@ -1766,7 +1806,6 @@ export class CalendarNewComponent implements OnInit {
         }
       });
     });
-    
 
     let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(finlaData))
     let initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(initialData))

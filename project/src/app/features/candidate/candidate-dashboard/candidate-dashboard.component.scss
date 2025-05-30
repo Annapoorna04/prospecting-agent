@@ -187,7 +187,7 @@
    height: max-content;
    max-height: 100%;
    display: grid;
-   grid-template-columns: 1fr 1fr 1fr;
+   grid-template-columns: 1fr 1fr 1fr 1fr;
    overflow: auto;
    position: relative;
 
@@ -284,4 +284,36 @@
    align-items: center;
    font-size: 24px;
    background: #e6e6e6;
+}
+
+.join-button-wrapper {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.join-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #1BA80F !important;
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+    width: 114px;
+}
+
+.join-button:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.video-icon {
+  fill: currentColor;
 }
