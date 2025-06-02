@@ -2638,6 +2638,9 @@ export class PostJobComponent implements OnInit {
   }
 
   getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
+    this.store.select(selectMasterData).subscribe((data) => {
+      this.masterData = data;
+    });
     if (interviewType == 1) {
       return '';
     }
@@ -2649,7 +2652,7 @@ export class PostJobComponent implements OnInit {
         exp[index] != 'undefined yrs'
       ) {
         let skillName =
-          this.masterData?.skills?.find((c) => c.skillID === skills[index])
+          this.masterData?.skills?.find((c: any) => c.skillID === skills[index])
             ?.skillName ?? '';
         let experienceWithYrAndMonth;
         if (interviewType == 2) {
