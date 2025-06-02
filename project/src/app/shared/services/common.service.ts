@@ -475,6 +475,9 @@ export class CommonService {
   getMaintenanceBanner() {
   return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`,{});
   }
+  getTermsAndConditions(types: string) {
+    return this.http.get(`${environment.aggBaseUrl}/common/checkTNCVerification?types=${types}`)
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

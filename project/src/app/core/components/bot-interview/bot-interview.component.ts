@@ -27,6 +27,7 @@ export class BotInterviewComponent {
   private stream: MediaStream | null = null;
   viewTermAndConditions: boolean = true;
   TandCChecked: boolean = false;
+  termsContent: string = ''
 
   skillsSelected = false
   selectedSkillId: any = null
@@ -66,6 +67,18 @@ export class BotInterviewComponent {
 
   ) {
   }
+
+  ngOnInit() {
+  this.commonService.getTermsAndConditions('Bot')
+    .subscribe((res: any) => {
+      if (res?.data?.termsAndConditions) {
+        this.termsContent = res.data.termsAndConditions;
+        this.viewTermAndConditions = true;
+      } else {
+        this.viewTermAndConditions = false;
+      }
+    });
+}
 
   async ngAfterViewInit() {
     this.token = this.route.snapshot.queryParams['token'];
