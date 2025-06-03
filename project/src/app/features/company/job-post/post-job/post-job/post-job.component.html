@@ -471,6 +471,7 @@
                     </div>
                   </ng-template>
                 </p-dropdown>
+                <small class="text-danger" *ngIf="showSkillRequiredError">Please select a skill before adding.</small>
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [required]="true"
@@ -529,6 +530,7 @@
                     </div>
                   </ng-template>
                 </p-dropdown>
+                <small class="text-danger" *ngIf="showSkillDesiredError">Please select a skill before adding.</small>
               </div>
               <div class="col-lg-2">
                 <hb-numeric [label]="'Experience(Yrs)'" [required]="true"

@@ -141,6 +141,8 @@ export class PostJobComponent implements OnInit {
   locationDisplay: boolean = false;
   interviewModelDisplay: boolean = false;
   interviewerRateModelDisplay: boolean = false;
+  showSkillRequiredError: boolean = false;
+  showSkillDesiredError: boolean = false;
   interviewerRateResp: any;
 
   companyyID: number | null;
@@ -248,6 +250,7 @@ export class PostJobComponent implements OnInit {
     private loadingService: LoadingSpinnerService,
     private companyService: CompanyService,
     private userService: UserService,
+    private messageService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private activatedRoute: ActivatedRoute,
     private fb: FormBuilder,
@@ -1993,10 +1996,23 @@ export class PostJobComponent implements OnInit {
       skillID = Number(this.jobPostFormGroup.controls.desiredSkills.value);
     }
 
+    if (!skillID || skillID === 0) {
+      if (isRequiredSkillType) {
+        this.showSkillRequiredError = true;
+      } else {
+        this.showSkillDesiredError = true;
+      }
+      return;
+    }
 
+    if (isRequiredSkillType) {
+      this.showSkillRequiredError = false;
+    } else {
+      this.showSkillDesiredError = false;
+    }
     const existingData = isRequiredSkillType
-    ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
-    : this.desSkillSelectionList.find((f) => f.skillID === skillID);
+      ? this.reqSkillSelectionList.find((s) => s.skillID === skillID)
+      : this.desSkillSelectionList.find((f) => f.skillID === skillID);
 
     if (existingData) {
       existingData.experience = experience;
@@ -2248,13 +2264,13 @@ export class PostJobComponent implements OnInit {
       return false;
     }
 
-  if(!this.reqSkillSelectionList.length ||
-      !this.desSkillSelectionList.length  || !this.jobInterviewRounds?.length|| !this.jobPostFormGroup.value.jobType ||
+    if (!this.reqSkillSelectionList.length ||
+      !this.desSkillSelectionList.length || !this.jobInterviewRounds?.length || !this.jobPostFormGroup.value.jobType ||
       !this.jobPostFormGroup.value.jobTitle || !this.jobPostFormGroup.value.industry || !this.jobPostFormGroup.value.payScalePeriod ||
-      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.POCIDs || this.jobPostFormGroup.value.POCIDs.length === 0|| !this.jobPostFormGroup.value.expiryDate ||
-      !this.jobPostFormGroup.value.requirement || !this.jobPostFormGroup.value.jobDescription || !this.jobPostFormGroup.value.currency){
-        return false;
-  }
+      !this.jobPostFormGroup.value.workPlace || !this.jobPostFormGroup.value.departmentID || !this.jobPostFormGroup.value.POCIDs || this.jobPostFormGroup.value.POCIDs.length === 0 || !this.jobPostFormGroup.value.expiryDate ||
+      !this.jobPostFormGroup.value.requirement || !this.jobPostFormGroup.value.jobDescription || !this.jobPostFormGroup.value.currency) {
+      return false;
+    }
     return isValid;
   }
 
@@ -3019,7 +3035,7 @@ export class PostJobComponent implements OnInit {
     }
 
     const isCodeTest = selectedTypeID === 4 || (selectedTypeID === 2 && this.isCodingTestEnabled);
-    
+
     this.jobPostInterviewFormGroup.patchValue({
       isCodeTest: isCodeTest,
       difficultyLevels: isCodeTest ? this.jobPostInterviewFormGroup.get('difficultyLevels')?.value : null,
@@ -3080,46 +3096,46 @@ export class PostJobComponent implements OnInit {
   }
 
   checkForValue(event: any) {
-  const value = event.target.value;
-  const numericValue = Number(value);
-  this.showRateMessage = !!value;
+    const value = event.target.value;
+    const numericValue = Number(value);
+    this.showRateMessage = !!value;
 
-  if (!isNaN(numericValue)) {
-    if (numericValue > 250) {
-      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
-    } else {
-      const control = this.jobPostInterviewFormGroup.get('hourlyRate');
-      if (control?.hasError('maxRateExceeded')) {
-        control.setErrors(null);
+    if (!isNaN(numericValue)) {
+      if (numericValue > 250) {
+        this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true });
+      } else {
+        const control = this.jobPostInterviewFormGroup.get('hourlyRate');
+        if (control?.hasError('maxRateExceeded')) {
+          control.setErrors(null);
+        }
       }
     }
   }
-}
 
 
   setValue(e: any, formControl: AbstractControl | null) {
-  const value = (e.target as HTMLInputElement).value;
-  if (!this.interviewerRateModelDisplay) {
-    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-  }
-  if (isNaN(Number(value))) {
-    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
-  } else if (Number(value) > 250) {
-    this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true }); // ✅ added this
-  } else {
-    formControl?.setValue(Number(value));
-    this.showRateMessage = !!value;
-    setTimeout(() => {
-      if (formControl !== null) {
-        if (formControl.value > 0) {
-          this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl);
-        } else {
-          this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    const value = (e.target as HTMLInputElement).value;
+    if (!this.interviewerRateModelDisplay) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    }
+    if (isNaN(Number(value))) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+    } else if (Number(value) > 250) {
+      this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ maxRateExceeded: true }); // ✅ added this
+    } else {
+      formControl?.setValue(Number(value));
+      this.showRateMessage = !!value;
+      setTimeout(() => {
+        if (formControl !== null) {
+          if (formControl.value > 0) {
+            this.getExtIntRateAndCountBySkillIdAndExperience(formControl.value, formControl);
+          } else {
+            this.jobPostInterviewFormGroup.get('hourlyRate')?.setErrors({ invalidRate: true });
+          }
         }
-      }
-    }, 500);
+      }, 500);
+    }
   }
-}
 
 
   resetRateData() {
