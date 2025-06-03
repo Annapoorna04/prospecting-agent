@@ -9,6 +9,9 @@
         <div *ngIf="activeSection == 1">
             <button pButton class="p-button-primary" label="Upload Resume" (click)="resumeParserPopup = true"></button>
         </div>
+        <div *ngIf="activeSection == 2">
+            <button pButton class="p-button-primary" label="Upload Resume" (click)="resumeParserPopup = true"></button>
+        </div>
     </div>
     <div class="page-container">
         <div class="color-bg">
@@ -60,7 +63,8 @@
                                                     [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                                                     [defaultNumber]="candidateFormGroup.value.mobile"
                                                     [disableBothField]="true" [verifybutton]="this.isVerified"
-                                                    (updateValue)="updateMobileValue($event)" [hideVerifyForIndia]="true"
+                                                    (updateValue)="updateMobileValue($event)"
+                                                    [hideVerifyForIndia]="true"
                                                     (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
                                             </div>
                                         </div>
@@ -492,7 +496,7 @@
                                                     <label for="startdate">Start Date</label>
                                                     <p-calendar formControlName="startDate" [maxDate]="todayDate"
                                                         [showIcon]="true"></p-calendar>
-                                                    <!-- <ng-container errorMessages>
+                                                    <ng-container errorMessages>
                                                         <small class="block text-danger"
                                                             *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
                                                             select start date.
@@ -506,8 +510,8 @@
                                                         yearNavigator="true" [showIcon]="true">
                                                     </p-calendar>
                                                     <ng-container errorMessages>
-                                                        <small class="block text-danger" *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched &&
-               EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
+                                                        <small class="block text-danger"
+                                                            *ngIf="EducationalQualificationArray.controls[pointIndex].get('startDate')?.touched && EducationalQualificationArray.controls[pointIndex].get('startDate')?.errors?.['required']">
                                                             Please select start year.
                                                         </small>
                                                     </ng-container>
@@ -1722,21 +1726,12 @@
 
 
 @if(resumeParserPopup){
-    <p-dialog [(visible)]="resumeParserPopup" header="Upload your resume"
-    [breakpoints]="{ '960px': '75vw' }"
-    [style]="{ width: '400px' }"
-    [draggable]="false"
-    [resizable]="false"
-    (onHide)="onClose()"
->
+<p-dialog [(visible)]="resumeParserPopup" header="Upload your resume" [breakpoints]="{ '960px': '75vw' }"
+    [style]="{ width: '400px' }" [draggable]="false" [resizable]="false" (onHide)="onClose()">
     <div class="d-flex flex-column align-items-center" style="padding: 40px 0;">
 
         <input type="file" hidden #userResume accept=".pdf,.doc,.docx" (change)="onFileSelected($event)" />
-        <button
-            pButton
-            type="button"
-            (click)="userResume.click()"
-            style="
+        <button pButton type="button" (click)="userResume.click()" style="
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -1749,8 +1744,7 @@
                 border: none;
                 font-weight: 500;
                 font-size: 15px;
-            "
-        >
+            ">
             <span class="material-symbols-outlined">upload_file</span>
             Upload Resume
         </button>
@@ -1765,11 +1759,7 @@
             <div style="flex: 1; height: 1px; background-color: #ccc;"></div>
         </div>
 
-        <button
-            pButton
-            type="button"
-            (click)="resumeParserPopup = false; hideManualEntry = false"
-            style="
+        <button pButton type="button" (click)="resumeParserPopup = false; hideManualEntry = false" style="
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -1782,8 +1772,7 @@
                 border: 1px solid #1BA80F;
                 font-weight: 500;
                 font-size: 15px;
-            "
-        >
+            ">
             <span class="material-symbols-outlined">edit</span>
             Manual Entry
         </button>
@@ -2007,10 +1996,11 @@
                             <ng-container *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index">
                                 <tr [formGroupName]="pointIndex">
                                     <td style="padding: 10px;">
-                                        <p-dropdown  [options]="getFilteredSkills(pointIndex)" formControlName="skillID" [optionLabel]="'skillName'"
-                                            [optionValue]="'skillID'" [placeholder]="'Skill type'" [showClear]="true" [resetFilterOnHide]="true" [filter]="true"
-                                            [appendTo]="'body'" (onShow)="onDropdownOpen(pointIndex)" (onHide)="onDropdownClose(pointIndex)"
-                                            (onFilter)="onFilter($event)">
+                                        <p-dropdown [options]="getFilteredSkills(pointIndex)" formControlName="skillID"
+                                            [optionLabel]="'skillName'" [optionValue]="'skillID'"
+                                            [placeholder]="'Skill type'" [showClear]="true" [resetFilterOnHide]="true"
+                                            [filter]="true" [appendTo]="'body'" (onShow)="onDropdownOpen(pointIndex)"
+                                            (onHide)="onDropdownClose(pointIndex)" (onFilter)="onFilter($event)">
 
                                             <ng-template pTemplate="emptyfilter">
                                                 <div class="no-results">
@@ -2202,7 +2192,7 @@
                             </div>
 
                             <div class="col-lg-4">
-                                <label for="enddate">End Date</label>
+                                <label for="enddate">End Year</label>
                                 <p-calendar formControlName="endDate"
                                     [minDate]="EducationalQualificationArray.controls[pointIndex].get('startDate')?.value || null"
                                     view="year" dateFormat="yy" yearNavigator="true" [showIcon]="true">
@@ -2926,6 +2916,6 @@
 </p-dialog>
 }
 <div *ngIf="loadingResume" class="custom-spinner-overlay">
-  <div class="custom-spinner"></div>
-  <div class="custom-spinner-text">Resume is being parsed. This may take up to a minute.</div>
+    <div class="custom-spinner"></div>
+    <div class="custom-spinner-text">Resume is being parsed. This may take up to a minute.</div>
 </div>

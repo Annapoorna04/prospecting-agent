@@ -296,17 +296,18 @@ export class CandidateDetailsComponent implements OnInit {
 
       if (params?.id) {
         this.activeSection = params.id
-        if (this.activeSection == 1) {
+        if (this.activeSection == 1 || this.activeSection == 2) {
           this.resumeParserPopup = true;
           this.buildFristPageData()
         }
-        else if (this.activeSection == 2) {
+        if (this.activeSection == 2) {
           this.buildSecondPageData()
         }
-        else {
+        else if (this.activeSection == 3) {
           this.buildThirdPageData()
         }
       }
+      
     })
 
     if (this.editorComponent?.quillEditor) {
@@ -1875,6 +1876,21 @@ export class CandidateDetailsComponent implements OnInit {
         }
       }
     });
+
+    if (formObject1.userEducation?.length > 0) {
+      formObject1.userEducation.forEach((edu: any) => {
+        if (edu.startDateMonth && edu.startDateYear) {
+          edu.startDate = `${edu.startDateYear}-${edu.startDateMonth}-01`;
+        } else {
+          edu.startDate = '';
+        }
+        if (edu.endDateMonth && edu.endDateYear) {
+          edu.endDate = `${edu.endDateYear}-${edu.endDateMonth}-01`;
+        } else {
+          edu.endDate = '';
+        }
+      });
+    }
 
     if (formObject1.userProjects?.length > 0) {
       formObject1.userProjects.forEach((projectData: any, index: any) => {
