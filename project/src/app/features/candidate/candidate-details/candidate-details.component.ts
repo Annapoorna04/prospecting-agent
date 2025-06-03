@@ -296,17 +296,18 @@ export class CandidateDetailsComponent implements OnInit {
 
       if (params?.id) {
         this.activeSection = params.id
-        if (this.activeSection == 1) {
+        if (this.activeSection == 1 || this.activeSection == 2) {
           this.resumeParserPopup = true;
           this.buildFristPageData()
         }
-        else if (this.activeSection == 2) {
+        if (this.activeSection == 2) {
           this.buildSecondPageData()
         }
-        else {
+        else if (this.activeSection == 3) {
           this.buildThirdPageData()
         }
       }
+      
     })
 
     if (this.editorComponent?.quillEditor) {
