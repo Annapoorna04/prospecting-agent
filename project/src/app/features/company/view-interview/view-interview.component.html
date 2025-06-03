@@ -338,6 +338,10 @@
                                  <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
                                     [label]="'View Test'" (click)="openCodingTestDialog()">
                                  </button>
+                                 <button type="button" pButton class="rounded-button p-button-outlined p-button-success me-2 ms-2"
+                                    [label]="isDownloadingPDF ? 'Downloading...' : 'Download Result'" [disabled]="isDownloadingPDF"
+                                    (click)="downloadCodingTestReportPDF()">
+                                 </button>
                               </div>
                            </div>
                         </div>
