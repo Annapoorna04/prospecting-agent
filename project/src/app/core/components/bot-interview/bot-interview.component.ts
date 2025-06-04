@@ -77,6 +77,15 @@ export class BotInterviewComponent  {
       window.addEventListener('keydown', this.handleBrowserEvents);
       window.addEventListener('paste', this.handlePasteEvent);
     }
+     this.commonService.getTermsAndConditions('Bot')
+    .subscribe((res: any) => {
+      if (res?.data?.termsAndConditions) {
+        this.termsContent = res.data.termsAndConditions;
+        this.viewTermAndConditions = true;
+      } else {
+        this.viewTermAndConditions = false;
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -99,17 +108,6 @@ handlePasteEvent = (event: ClipboardEvent): void => {
         this.showWarningPopup = true;
     }
   };
-  ngOnInit() {
-  this.commonService.getTermsAndConditions('Bot')
-    .subscribe((res: any) => {
-      if (res?.data?.termsAndConditions) {
-        this.termsContent = res.data.termsAndConditions;
-        this.viewTermAndConditions = true;
-      } else {
-        this.viewTermAndConditions = false;
-      }
-    });
-}
 
   async ngAfterViewInit() {
     this.token = this.route.snapshot.queryParams['token'];
