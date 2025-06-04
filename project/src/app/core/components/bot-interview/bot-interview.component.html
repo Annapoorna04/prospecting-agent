@@ -192,3 +192,21 @@
    </div>
 </p-dialog>
 }
+<p-dialog [(visible)]="showWarningPopup"
+          header="Warning"
+          [style]="{ width: '35vw' }"
+          [modal]="true"
+          [closable]="false"
+          [dismissableMask]="false"
+          [contentStyle]="{'text-align': 'center'}"
+>
+  <div class="text-center">
+    <span class="material-symbols-outlined" style="color: #e74c3c; font-size: 48px;">warning</span>
+    <p style="margin-top: 10px;">{{ warningMessage }}</p>
+    <button pButton type="button"
+            label="OK"
+            class="p-button-danger mt-3"
+            (click)="showWarningPopup = false">
+    </button>
+  </div>
+</p-dialog>

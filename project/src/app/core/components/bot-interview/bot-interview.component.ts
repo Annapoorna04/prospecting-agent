@@ -15,7 +15,7 @@ import { loadMasterDataAction } from '../../store/master-data/master-data.action
   templateUrl: './bot-interview.component.html',
   styleUrl: './bot-interview.component.scss'
 })
-export class BotInterviewComponent {
+export class BotInterviewComponent  {
 
   apiresponse: any 
    images = {
@@ -46,6 +46,9 @@ export class BotInterviewComponent {
   timerExpired: boolean = false;
   lastQuestion: any
   isExpiredToastDisplayed: boolean = false;
+  showWarningPopup: boolean = false;
+  warningMessage: string = 'Warning! Unusual activity detected. Please avoid switching tabs or pasting content.';
+  interviewScheduleID :number = 0 ;
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
@@ -68,6 +71,34 @@ export class BotInterviewComponent {
   ) {
   }
 
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.addEventListener('visibilitychange', this.handleBrowserEvents);
+      window.addEventListener('keydown', this.handleBrowserEvents);
+      window.addEventListener('paste', this.handlePasteEvent);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.removeEventListener('visibilitychange', this.handleBrowserEvents);
+      window.removeEventListener('keydown', this.handleBrowserEvents);
+      window.removeEventListener('paste', this.handlePasteEvent);
+    }
+  }
+handlePasteEvent = (event: ClipboardEvent): void => {
+  console.warn('Paste action detected');
+    this.warningMessage = 'Warning! Pasting content is not allowed.';
+  this.showWarningPopup = true;
+};
+
+  handleBrowserEvents = (event: any): void => {this.next
+    if (this.document.hidden) {
+      console.warn('Tab switched or browser minimized');
+        this.warningMessage = 'Warning! Tab switched or browser minimized';
+        this.showWarningPopup = true;
+    }
+  };
   ngOnInit() {
   this.commonService.getTermsAndConditions('Bot')
     .subscribe((res: any) => {
@@ -90,6 +121,7 @@ export class BotInterviewComponent {
           this.fetchQuestionSet(res)
           this.totalMinutes = res.data.timeLeft;
           this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
+          this.interviewScheduleID = res.data.interviewScheduleID;
         }
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
@@ -325,70 +357,144 @@ export class BotInterviewComponent {
     this.stopRecording()
   }
 
-  isRecording = false;
-  private mediaStreamTracks: MediaStreamTrack[] = [];
+private mediaRecorder: MediaRecorder| null = null;;
+private uploadId:string  = '';
+private uploadKey: string = '';
+private chunkIndex: number = 1;
+private uploadedParts: { PartNumber: number, ETag: string }[] = [];
+private pendingUploads: Promise<void>[] = [];
+isRecording: boolean = false;
+recordingStooppedByUser: boolean = false;
 
-  async startRecording() {
-    try {
-      const constraints = {
-        video: {
-          displaySurface: 'monitor',
-          logicalSurface: true,
-          cursor: 'always'
+private bufferChunks: Blob[] = [];
+private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
+
+async startRecording() {
+  try {
+    const constraints = {
+      video: {
+        displaySurface: 'monitor',
+        logicalSurface: true,
+        cursor: 'always'
+      }
+    };
+
+    this.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
+    this.stream.getTracks().forEach(track => {
+      track.onended = () => this.handleStopSharing();
+    });
+
+    const fileName = `session-${Date.now()}.webm`;
+    const initRes = await this.commonService.initiateMultipartUpload(fileName ,this.interviewScheduleID ).toPromise();
+    this.uploadId = initRes.uploadId;
+    this.uploadKey = initRes.key;
+
+    this.chunkIndex = 1;
+    this.uploadedParts = [];
+    this.pendingUploads = [];
+    this.bufferChunks = [];
+
+    this.mediaRecorder = new MediaRecorder(this.stream, {
+      mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm',
+    });
+
+    this.mediaRecorder.ondataavailable = async (event) => {
+      if (event.data && event.data.size > 0) {
+        this.bufferChunks.push(event.data);
+
+        const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+
+        if (bufferedBlob.size >= this.MIN_CHUNK_SIZE) {
+          await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
+          this.bufferChunks = [];
         }
-      };
+      }
+    };
 
-      this.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
-      this.mediaStreamTracks = this.stream.getTracks();
-      this.mediaStreamTracks.forEach(track => {
-        track.onended = () => {
-          this.handleStopSharing();
-        };
-      });
-
-      this.screenRecorderService.startRecording(this.stream);
-      this.isRecording = true;
-    } catch (error) {
-      console.error('Error starting screen recording:', error);
-    }
-  }
-
-  async stopRecording() {
-    try {
-      if (this.stream) {
-        this.stream.getTracks().forEach(track => track.stop());
+    this.mediaRecorder.onstop = async () => {
+      if (this.bufferChunks.length > 0) {
+        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+        this.bufferChunks = [];
       }
 
-      const blob = await this.screenRecorderService.stopRecording();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'recording.webm';
-      document.body.appendChild(a); // Append to body to ensure it works in some browsers
-      a.click();
-      document.body.removeChild(a); // Remove from body
-      URL.revokeObjectURL(url);
+      await this.waitForAllChunksUploaded();
 
-      this.isRecording = false;
+      const completeRes = await this.commonService
+        .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
+        .toPromise();
+
+      console.log('Upload complete! File URL:', completeRes.location);
 
       if (this.recordingStooppedByUser) {
-        alert('Please donot stop recording manually')
-        this.recordingStooppedByUser = false
-        this.startRecording()
+        alert('Please don’t stop recording manually');
+        this.recordingStooppedByUser = false;
+        this.startRecording();
       }
+    };
 
+    this.mediaRecorder.start(10000); // 10-second intervals
+    this.isRecording = true;
+
+  } catch (error) {
+    console.error('Error starting screen recording:', error);
+  }
+}
+
+async stopRecording() {
+  try {
+    if (this.stream) {
+      this.stream.getTracks().forEach(track => track.stop());
+    }
+
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
+    }
+
+    this.isRecording = false;
+  } catch (error) {
+    console.error('Error stopping screen recording:', error);
+  }
+}
+
+private async uploadChunkToS3(chunk: Blob, partNumber: number) {
+  const uploadPromise = (async () => {
+    try {
+      const presignRes = await this.commonService
+        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
+        .toPromise();
+
+      const response = await fetch(presignRes.url, {
+        method: 'PUT',
+        body: chunk
+      });
+
+      const etag = response.headers.get('ETag')?.replace(/"/g, '');
+      if (etag) {
+        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+        console.log(`Chunk ${partNumber} uploaded`);
+      } else {
+        console.warn(`No ETag for chunk ${partNumber}`);
+      }
     } catch (error) {
-      console.error('Error stopping screen recording:', error);
+      console.error(`Chunk ${partNumber} upload failed`, error);
     }
-  }
-  recordingStooppedByUser = false
-  private handleStopSharing() {
-    if (this.isRecording) {
-      this.recordingStooppedByUser = true
-      this.stopRecording();
-    }
-    
-  }
+  })();
+
+  this.pendingUploads.push(uploadPromise);
+  await uploadPromise;
+}
+
+private async waitForAllChunksUploaded() {
+  await Promise.all(this.pendingUploads);
+}
+
+private handleStopSharing() {
+  this.recordingStooppedByUser = true;
+  this.stopRecording();
+}
 
   stepperClick(event: any) {
     
