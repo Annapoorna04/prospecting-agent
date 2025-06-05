@@ -69,45 +69,58 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentUser$?.subscribe(userData => {
-      this.userData = userData
-      if (!this.userData && isPlatformBrowser(this.platformId)) {
-        let loginData: any = localStorage.getItem('loginData')
-        if (loginData) {
-          loginData = JSON.parse(loginData)
-
-          if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
-            this.userData = loginData
-          }
-        }
-      }
-    }) 
-    if (this.isBrowser) {
-      if (sessionStorage.getItem('status')) {
-        setTimeout(() => {
-          this.toastService.add({
-            summary: 'Session Expired!',
-            severity: 'error',
-            detail: sessionStorage.getItem('status') || 'Please login again'
-          });
-          sessionStorage.removeItem('status')
-        })
-      }
-      this.commonService.getMaintenanceBanner().subscribe({
-       next: (res: any) => {
-      const banner = res?.data;
-      this.bannerText = banner?.bannerText ?? '';
-      this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
-      },
-      error: () => {
-      this.bannerText = '';
-      this.isMaintenanceActive = false;
+ if (isPlatformBrowser(this.platformId)) {
+    const refreshed = sessionStorage.getItem('homePageRefreshed');
+    if (!refreshed) {
+      localStorage.removeItem('loginData');
+      sessionStorage.clear();
+      sessionStorage.setItem('homePageRefreshed', 'true');
+      location.reload();
+      return;
     }
-    });
-    }
-    this.loadingService?.hideLoading?.();
+    sessionStorage.removeItem('homePageRefreshed');
   }
 
+  this.currentUser$?.subscribe(userData => {
+    this.userData = userData;
+    if (!this.userData && isPlatformBrowser(this.platformId)) {
+      let loginData: any = localStorage.getItem('loginData');
+      if (loginData) {
+        loginData = JSON.parse(loginData);
+        if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+          this.userData = loginData;
+        }
+      }
+    }
+  });
+
+  if (this.isBrowser) {
+    if (sessionStorage.getItem('status')) {
+      setTimeout(() => {
+        this.toastService.add({
+          summary: 'Session Expired!',
+          severity: 'error',
+          detail: sessionStorage.getItem('status') || 'Please login again'
+        });
+        sessionStorage.removeItem('status');
+      });
+    }
+
+    this.commonService.getMaintenanceBanner().subscribe({
+      next: (res: any) => {
+        const banner = res?.data;
+        this.bannerText = banner?.bannerText ?? '';
+        this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
+      },
+      error: () => {
+        this.bannerText = '';
+        this.isMaintenanceActive = false;
+      }
+    });
+  }
+
+  this.loadingService?.hideLoading?.();
+}
   private stream: MediaStream | null = null;
   isRecording = false;
 
