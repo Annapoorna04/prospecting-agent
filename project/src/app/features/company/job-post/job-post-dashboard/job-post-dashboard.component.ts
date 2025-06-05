@@ -873,4 +873,22 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+  shareJobOnPlatform(platform: string, jobId: string) {
+    const jobURL = `${window.location.origin}/jobs/career/${this.loginData.companyCode}/${jobId}`;
+
+    let shareUrl = '';
+    switch (platform) {
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/feed/?shareActive=true&shareUrl=${jobURL}`;
+        break;
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${jobURL}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?url=${jobURL}&text=Check out this job opportunity!`;
+        break;
+    }
+
+    window.open(shareUrl, '_blank');
+  }
 }
