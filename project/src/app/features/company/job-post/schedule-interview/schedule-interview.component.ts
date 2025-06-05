@@ -260,6 +260,8 @@ export class ScheduleInterviewComponent implements OnInit {
   remindAdminPopupVisible = false;
   selectedInterviewerIndex: any
   selectedPopupAvailableData: any
+  companyAdminEmail: string = '';
+
 
   constructor(
     private loader: LoadingSpinnerService,
@@ -362,6 +364,11 @@ export class ScheduleInterviewComponent implements OnInit {
         clientLastName: ['', Validators.required]
       }, { asyncValidators: this.customValidator() });
     }
+    if (this.loginData?.companyID) {
+      this.companyService.getcompany(this.loginData.companyID).subscribe(admin => {
+          this.companyAdminEmail = admin.email;
+      });
+    }
   }
 
   checkAndShowLowBalancePopup(): void {
@@ -417,18 +424,30 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   onRemindCompanyAdmin() {
-    const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
+    const companyID = this.loginData?.companyID;
+    if (!companyID) {
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Company ID missing.' });
+        return;
+    }
 
-    this.commonService.remindCompanyAdmin(reminderMessage).subscribe({
-      next: () => {
-        this.remindAdminPopupVisible = false;
-        this.toastService.add({ severity: 'success', summary: 'Reminder Sent', detail: 'Company Admin has been notified.' });
-      },
-      error: () => {
-        this.toastService.add({ severity: 'error', summary: 'Failed', detail: 'Unable to notify the Company Admin.' });
-      }
+    this.commonService.remindCompanyAdmin(companyID).subscribe({
+        next: () => {
+            this.remindAdminPopupVisible = false;
+            this.toastService.add({
+                severity: 'success',
+                summary: 'Reminder Sent',
+                detail: 'Company Admin has been notified.'
+            });
+        },
+        error: () => {
+            this.toastService.add({
+                severity: 'error',
+                summary: 'Failed',
+                detail: 'Unable to notify the Company Admin.'
+            });
+        }
     });
-  }
+}
 
   searchStrChanged(value: string) {
     this.searchSubject.next(value);

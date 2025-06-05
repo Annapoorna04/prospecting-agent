@@ -466,12 +466,11 @@ export class CommonService {
     return this.http.get<{ data: number }>(url).pipe(map(res => res.data));
   }
 
-  remindCompanyAdmin(message: string): Observable<string> {
-    const url = `${environment.aggBaseUrl}/Company/sendlowbalancealertemail`;
-    return this.http.post<{ data: string }>(url, { message }).pipe(
-      map(res => res.data)
-    );
-  }  
+  remindCompanyAdmin(companyID: number): Observable<any> {
+    const requestDTO = { CompanyID: companyID };
+    return this.http.post(`${environment.aggBaseUrl}/Company/sendlowbalancealertemail`, requestDTO);
+  }
+
     uploadRcordingToS3(payload: any) {
     return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`, payload)
   }
