@@ -201,6 +201,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     },
   ];
 
+  parsedEmail: string = '';
+  showEmailExistsDialog: boolean = false;
+
   rescheduleBotPopup: boolean = false;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
@@ -440,32 +443,27 @@ onFileUpload() {
     this.toastService.add({ summary: 'Error', severity: 'error', detail });
     this.loadingResume = false;
   }
- 
+  
   private validateEmail(parsedEmail: string) {
     this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
       next: (data: any) => {
         const appliedCandidates = data?.data?.appliedCandidates || [];
         const emailExists = appliedCandidates.some((c: any) => c?.email === parsedEmail);
- 
+  
+        this.parsedEmail = parsedEmail;
+  
         const proceed = () => {
           this.resumeParserPopup = false;
           this.filledFormPopup = true;
           this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Resume uploaded successfully!' });
         };
- 
+  
         if (emailExists) {
-          this.confirmationService.confirm({
-            message: `The email "${parsedEmail}" already exists in applied candidates. Do you want to continue?`,
-            header: 'Duplicate Email Found',
-            icon: 'pi pi-exclamation-triangle',
-            accept: () => proceed(),
-            reject: () => {
-              this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
-            }
-          });
+          this.showEmailExistsDialog = true;
         } else {
           proceed();
         }
+  
         this.loadingResume = false;
       },
       error: () => {
@@ -473,7 +471,12 @@ onFileUpload() {
       }
     });
   }
-
+  
+  onEmailExistsOk() {
+    this.showEmailExistsDialog = false;
+    this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
+  }
+  
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
       firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
