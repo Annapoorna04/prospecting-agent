@@ -193,7 +193,7 @@
 
                </div>
                <div style="display: flex; gap: 10px;">
-                  <!-- <input id="-selection" type="checkbox" style="width: 16px; height: 16px;" /> -->
+
                   <div class="d-flex" style="flex:1;flex-direction: column; gap: 20px;">
 
                      <div style="display: flex;gap: 15px;flex-wrap: wrap;">
@@ -259,22 +259,19 @@
                                     class="ms-1">...</span>
                               </span>
                            </div>
-
-
                         </div>
                         <div class="d-flex flex-row gap-2">
-                           <div style="cursor: pointer;">
+                           <div style="cursor: pointer;" (click)="shareJobOnPlatform('facebook', data?.jobPostID)">
                               <img style="width: 22px;" src="assets/icons/facebook.png" alt="facebook" />
                            </div>
-                           <div style="cursor: pointer;">
+                           <div style="cursor: pointer;" (click)="shareJobOnPlatform('linkedin', data?.jobPostID)">
                               <img style="width: 22px;" src="assets/icons/linkedin.png" alt="linkedin" />
                            </div>
-                           <div style="cursor: pointer;">
+                           <div style="cursor: pointer;" (click)="shareJobOnPlatform('twitter', data?.jobPostID)">
                               <img style="width: 25px;" src="assets/icons/twitter.png" alt="twitter" />
                            </div>
                         </div>
                      </div>
-
                   </div>
                </div>
             </div>

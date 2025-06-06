@@ -776,15 +776,22 @@
         </div>
     </div>
 </p-dialog>
-<p-dialog header="Low Balance Alert" [(visible)]="remindAdminPopupVisible" [modal]="true"
-    [closable]="false" [dismissableMask]="false" [style]="{ width: '400px' }">
+<p-dialog [(visible)]="remindAdminPopupVisible" [modal]="true" [closable]="false" [dismissableMask]="false"
+    [style]="{ width: '450px' }">
+    <ng-template pTemplate="header">
+        <div class="dialog-header">
+            <span>Low Balance Alert</span>
+            <button type="button" class="close-button" (click)="remindAdminPopupVisible = false">×</button>
+        </div>
+    </ng-template>
     <div class="low-balance-content">
         <p class="message-text">
             Your account balance is running low.<br />
             To continue using our services without interruption, please top up your account.
         </p>
-
-        <button pButton type="button" label="Remind Company Admin" (click)="onRemindCompanyAdmin()"
-            class="custom-remind-btn"></button>
+        <div style="text-align: right;">
+            <button pButton type="button" label="Remind Admin" (click)="onRemindCompanyAdmin()"
+                class="custom-remind-btn"></button>
+        </div>
     </div>
 </p-dialog>

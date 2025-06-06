@@ -182,7 +182,7 @@
 }
 
 ::ng-deep .low-balance-content {
-    text-align: left;
+    text-align: center;
 }
 
 ::ng-deep .message-text {
@@ -249,4 +249,32 @@
 ::ng-deep .custom-remind-btn:hover {
     background-color: #009900 !important;
     transform: translateY(-1px);
+}
+
+.dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.close-button {
+    background-color:#3a3232 ;
+    border: none;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 6px;
+    line-height: 1;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+::ng-deep .p-dialog .p-dialog-content {
+    padding: 20px !important;
 }

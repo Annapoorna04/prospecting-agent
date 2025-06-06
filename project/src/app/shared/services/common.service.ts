@@ -466,11 +466,32 @@ export class CommonService {
     return this.http.get<{ data: number }>(url).pipe(map(res => res.data));
   }
 
-  remindCompanyAdmin(message: string): Observable<string> {
-    const url = `${environment.aggBaseUrl}/Company/sendlowbalancealertemail`;
-    return this.http.post<{ data: string }>(url, { message }).pipe(
-      map(res => res.data)
-    );
+  remindCompanyAdmin(companyID: number): Observable<any> {
+    const requestDTO = { CompanyID: companyID };
+    return this.http.post(`${environment.aggBaseUrl}/Company/sendlowbalancealertemail`, requestDTO);
+  }
+
+    uploadRcordingToS3(payload: any) {
+    return this.http.post(`${environment.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`, payload)
+  }
+    initiateMultipartUpload(fileName: string,interviewScheduledID : number) {
+    return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/initiate?fileName=${fileName}&interviewID=${interviewScheduledID}`)
+  }
+
+  getPresignedUrl(uploadId: string, key: string, partNumber: number) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/ScheduleInterview/presigned-url`, {
+      uploadId,
+      key,
+      partNumber
+    });
+  }
+
+  completeMultipartUpload(uploadId: string, key: string, parts: { PartNumber: number, ETag: string }[]) {
+    return this.http.post<any>(`${environment.aggBaseUrl}/ScheduleInterview/complete`, {
+      uploadId,
+      key,
+      parts
+    });
   }
   getMaintenanceBanner() {
   return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`,{});

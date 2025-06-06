@@ -377,13 +377,29 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   onRemindCompanyAdmin() {
-    const reminderMessage = 'Your account balance is running low. To continue using our services without interruption, please top up your account.';
-    
-    this.commonService.remindCompanyAdmin(reminderMessage).subscribe(() => {
-      this.remindAdminPopupVisible = false;
-      this.toastService.add({ severity: 'success', summary: 'Reminder Sent', detail: 'Company Admin has been notified.' });
+    if (!this.companyID) {
+      this.toastService.add({ severity: 'error', summary: 'Missing Company ID', detail: 'Company information is not available.' });
+      return;
+    }
+  
+    this.commonService.remindCompanyAdmin(this.companyID).subscribe({
+      next: () => {
+        this.remindAdminPopupVisible = false;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Reminder Sent',
+          detail: 'Company Admin has been notified.'
+        });
+      },
+      error: () => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Failed',
+          detail: 'Unable to notify the Company Admin.'
+        });
+      }
     });
-  }
+  }  
 
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
