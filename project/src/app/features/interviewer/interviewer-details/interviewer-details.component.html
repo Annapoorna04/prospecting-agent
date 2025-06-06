@@ -62,6 +62,16 @@
                                                     (mobileVerifiedStatus)="onMobileVerified($event)" [hideVerifyForIndia]="true"></app-country-picker>
                                             </div>
                                         </div>
+                                        <ng-container errorMessages>
+                                                <small class="block text-danger"
+                                                    *ngIf="interviewerFormGroup.get('mobile')?.errors?.['required'] && interviewerFormGroup.get('mobile')?.touched">Please
+                                                    enter mobile number.
+                                                </small>
+                                                <small class="block text-danger"
+                                                    *ngIf="interviewerFormGroup.get('mobile')?.errors?.['pattern'] && interviewerFormGroup.get('mobile')?.touched">Please
+                                                    enter valid mobile number.
+                                                </small>
+                                            </ng-container>
                                     </div>
 
                                     <div class="col-lg-4 pt-2 ">
@@ -236,13 +246,13 @@
                                             optionValue="value" placeholder="select gender"
                                             [control]="professionalDetailsFormGroup.controls.gender" [options]="gender"
                                             [showClear]="false" [filter]="filter">
-                                            <ng-container errorMessages>
-                                                <small class="block text-danger"
-                                                    *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required']">Please
-                                                    select gender.
-                                                </small>
-                                            </ng-container>
                                         </hb-dropdown>
+                                        <ng-container errorMessages>
+                                            <small class="block text-danger"
+                                                *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched ">Please
+                                                select gender.
+                                            </small>
+                                        </ng-container>
                                     </div>
 
                                     <div class="col-lg-4 ">
@@ -423,7 +433,7 @@
                                                         [placeholder]="'Company Name'" />
                                                     <ng-container>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('companyName')?.invalid && experienceFormArray.controls[pointIndex].get('companyName')?.touched">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('companyName')?.invalid && experienceFormArray.controls[pointIndex].get('companyName')?.touched || submittedStep2">Please
                                                             enter company name.
                                                         </small>
                                                     </ng-container>
@@ -436,7 +446,7 @@
                                                         pInputText formControlName="jobTitle" [placeholder]="'Title'" />
                                                     <ng-container>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('jobTitle')?.invalid && experienceFormArray.controls[pointIndex].get('jobTitle')?.touched">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('jobTitle')?.invalid && experienceFormArray.controls[pointIndex].get('jobTitle')?.touched || submittedStep2">Please
                                                             enter job title.
                                                         </small>
                                                     </ng-container>
@@ -452,7 +462,7 @@
                                                     </p-dropdown>
                                                     <ng-container>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('employmentType')?.invalid && experienceFormArray.controls[pointIndex].get('employmentType')?.touched">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('employmentType')?.invalid && experienceFormArray.controls[pointIndex].get('employmentType')?.touched || submittedStep2">Please
                                                             select Employment Type.
                                                         </small>
                                                     </ng-container>
@@ -473,7 +483,7 @@
                                                     </p-dropdown>
                                                     <ng-container>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('cityID')?.invalid && experienceFormArray.controls[pointIndex].get('cityID')?.touched">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('cityID')?.invalid && experienceFormArray.controls[pointIndex].get('cityID')?.touched || submittedStep2">Please
                                                             select Location.
                                                         </small>
                                                     </ng-container>
@@ -494,7 +504,7 @@
                                                         [showIcon]="true"></p-calendar>
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('startDate')?.touched && experienceFormArray.controls[pointIndex].get('startDate')?.errors?.['required']">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('startDate')?.touched && experienceFormArray.controls[pointIndex].get('startDate')?.errors?.['required'] || submittedStep2">Please
                                                             select start date.
                                                         </small>
                                                     </ng-container>
@@ -524,7 +534,7 @@
                                                     </p-dropdown>
                                                     <ng-container>
                                                         <small class="block text-danger"
-                                                            *ngIf="experienceFormArray.controls[pointIndex].get('industryID')?.invalid && experienceFormArray.controls[pointIndex].get('industryID')?.touched">Please
+                                                            *ngIf="experienceFormArray.controls[pointIndex].get('industryID')?.invalid && experienceFormArray.controls[pointIndex].get('industryID')?.touched || submittedStep2">Please
                                                             select industry.
                                                         </small>
                                                     </ng-container>
@@ -606,7 +616,12 @@
                                                         [placeholder]="'Interview type'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter">
                                                     </p-dropdown>
-
+                                                    <ng-container>
+                                                        <small class="block text-danger"
+                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('interviewPreferenceType')?.invalid && interviewPreferanceArray.controls[pointIndex].get('interviewPreferenceType')?.touched || submittedStep2">Please
+                                                            select interview type.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
                                                 <div class="col-lg-4 ">
                                                     <label for="rate-per-hour">Rate Per Hour <span class="mandatory">*</span></label>
@@ -618,7 +633,7 @@
                                                         (keypress)="setValue($event,interviewPreferanceFormGroup.get('interviewPreferanceData').controls[pointIndex].get('hourlyRate'))" />
                                                     <ng-container errorMessages>
                                                         <small class="block text-danger"
-                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.touched && interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.errors?.['required']">Please
+                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.touched && interviewPreferanceArray.controls[pointIndex].get('hourlyRate')?.errors?.['required'] || submittedStep2">Please
                                                             select expected salary.
                                                         </small>
                                                         <small class="block text-danger"
@@ -635,7 +650,12 @@
                                                         [placeholder]="'Choose a currency'" [showClear]="true"
                                                         [resetFilterOnHide]="true" [filter]="filter">
                                                     </p-dropdown>
-
+                                                    <ng-container>
+                                                        <small class="block text-danger"
+                                                            *ngIf="interviewPreferanceArray.controls[pointIndex].get('currency')?.invalid && interviewPreferanceArray.controls[pointIndex].get('currency')?.touched || submittedStep2">Please
+                                                            select currency.
+                                                        </small>
+                                                    </ng-container>
                                                 </div>
                                             </div>
                                             <div class="mt-3" style="font-size: 14px">
@@ -1130,7 +1150,7 @@
                                                                         [ngClass]="{ 'ng-dirty ng-invalid': RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched }" />
                                                                     <ng-container>
                                                                         <small class="block text-danger"
-                                                                            *ngIf="RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched">Please
+                                                                            *ngIf="RefrenceVerificationArray.controls[pointIndex].get('email')?.invalid && RefrenceVerificationArray.controls[pointIndex].get('email')?.touched || submittedStep2">Please
                                                                             select email.
                                                                         </small>
                                                                     </ng-container>
@@ -1167,14 +1187,7 @@
                             <button pButton class="p-button-primary me-2"
                                 [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'"
                                 (click)=" activeSection == 1 ? submitBasicDetails() :  activeSection == 2 ? submitAdditionlaDetails()  : submitinterviewerDetails() "
-                                [disabled]=" activeSection == 1 ? (this.interviewerFormGroup.invalid || this.professionalDetailsFormGroup.invalid) 
-                                :  activeSection == 2 ? (this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.interviewPreferanceFormGroup.invalid || this.bankDetailsFromGroup.invalid || 
-                                (!interviewPreferanceArray.controls[0]?.get('hourlyRate')?.value && 
-                                interviewPreferanceArray.controls[0]?.get('currency')?.value == '1') || 
-                                (interviewPreferanceArray.controls[0]?.get('hourlyRate')?.value > 250 && 
-                                interviewPreferanceArray.controls[0]?.get('currency')?.value == '1')) 
-                                : (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid)
-                                 "></button>
+                                ></button>
 
                         </div>
                     </div>

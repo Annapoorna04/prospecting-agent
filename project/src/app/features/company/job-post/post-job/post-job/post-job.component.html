@@ -487,6 +487,9 @@
                   class="float-left p-button-primary p-button-rounded btn-skill-add" (click)="addSkill('required')"
                   [disabled]="doValidateRequiredExperience()"></button>
               </div>
+              <div class="text-danger mt-1" *ngIf="requiredSkillError">
+                {{ requiredSkillError }}
+              </div>
             </div>
           </div>
         </div>
@@ -544,6 +547,9 @@
                 <button pButton type="button" icon="pi pi-plus" iconPos="left"
                   class="float-left p-button-primary p-button-rounded btn-skill-add" (click)="addSkill('desired')"
                   [disabled]="doValidateDesiredExperience()"></button>
+              </div>
+              <div class="text-danger mt-1" *ngIf="desiredSkillError">
+                {{ desiredSkillError }}
               </div>
             </div>
           </div>
@@ -634,7 +640,8 @@
                 </hb-dropdown>
               </div>
 
-              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewType')?.value != 4" >
+              <div class="col-lg-4 col-md-6"
+                *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewType')?.value != 4">
                 <hb-dropdown [label]="'Interview Round Type'" [filter]="true"
                   [control]="jobPostInterviewFormGroup.controls.interviewingType" optionValue="interviewRoundName"
                   optionLabel="interviewRoundName" [options]="masterData.interviewRoundTypes" [required]="true"
@@ -643,7 +650,8 @@
                 </hb-dropdown>
               </div>
 
-              <div class="col-lg-4 col-md-6"*ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'">
+              <div class="col-lg-4 col-md-6"
+                *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'">
                 <hb-numeric [label]="'Interviewer Overall Experience (Yr)'" [control]="
                           jobPostInterviewFormGroup.controls.interviewerExperence
                         " placeholder="Select Interviewer Experience" [minValue]="1" [required]="true">
@@ -717,13 +725,8 @@
                   <label for="coding-test-toggle">Coding Test</label>
                 </div>
                 <label class="switch">
-                  <input
-                    type="checkbox"
-                    id="coding-test-toggle"
-                    [(ngModel)]="isCodingTestEnabled"
-                    (ngModelChange)="onCodingTestToggleChange()"
-                    [ngModelOptions]="{ standalone: true }"
-                  />
+                  <input type="checkbox" id="coding-test-toggle" [(ngModel)]="isCodingTestEnabled"
+                    (ngModelChange)="onCodingTestToggleChange()" [ngModelOptions]="{ standalone: true }" />
                   <div class="slider round">
                     <span class="on">YES</span>
                     <span class="off">NO</span>
@@ -732,23 +735,16 @@
               </div>
               <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('isCodeTest')?.value === true">
                 <label>Difficulty Level <span class="mandatory">*</span></label>
-                <p-dropdown
-                  formControlName="difficultyLevels"
-                  [options]="DifficultyLevels"
-                  placeholder="Select Difficulty Level"
-                  optionLabel="label"
-                  optionValue="value"
-                  [showClear]="true"
-                  [filter]="true"
-                  appendTo="body"
-                ></p-dropdown>
-                <small class="block text-danger"
-                       *ngIf="jobPostInterviewFormGroup.controls.difficultyLevels?.invalid &&
+                <p-dropdown formControlName="difficultyLevels" [options]="DifficultyLevels"
+                  placeholder="Select Difficulty Level" optionLabel="label" optionValue="value" [showClear]="true"
+                  [filter]="true" appendTo="body"></p-dropdown>
+                <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.difficultyLevels?.invalid &&
                               jobPostInterviewFormGroup.controls.difficultyLevels?.touched">
                   Please select a difficulty level.
                 </small>
               </div>
-              @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1 || jobPostInterviewFormGroup.get('interviewType')?.value != 4){
+              @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1 ||
+              jobPostInterviewFormGroup.get('interviewType')?.value != 4){
               <div class="row py-3 mb-3" style="margin-top:10px"
                 *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
                 <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
@@ -832,7 +828,7 @@
                     </div>
                   </label>
                 </div>
-                
+
                 <div class="col-lg-4 col-md-6" *ngIf="interviewRoundFromArray.length >= 1 && ExternalInterviewer">
                   <label for="rate-per-hour">Max Accepted $/hour <span class="mandatory">*</span></label>
                   <input class="w-100" type="number" pInputText appNumberRange [min]="1" [max]="10000000"
@@ -870,7 +866,8 @@
 
               </div>
 
-          <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value !== 1 && jobPostInterviewFormGroup.get('interviewType')?.value !== 4">
+              <div
+                *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value !== 1 && jobPostInterviewFormGroup.get('interviewType')?.value !== 4">
                 <div style="color: cadetblue;" class="mt-3"><strong>Evaluation Criteria :</strong></div>
 
                 <div class="radio-row">

@@ -5,12 +5,12 @@
         <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
             <p-tabPanel header="All Interviews">
                 <div *ngIf="activeTabIndex == 0">
-                    <hb-interviews [fromInnerTab]="true" [isSpecial]="false" [companyID]="companyID"></hb-interviews>
+                    <hb-interviews [fromInnerTab]="true" [isSpecial]="false" [companyID]="companyID" [jobPostID]="null"></hb-interviews>
                 </div>
             </p-tabPanel>
             <p-tabPanel header="Special Interviews">
                 <div *ngIf="activeTabIndex == 1">
-                    <hb-interviews [fromInnerTab]="true" [isSpecial]="true" [companyID]="companyID"></hb-interviews>
+                    <hb-interviews [fromInnerTab]="true" [isSpecial]="true" [companyID]="companyID" [jobPostID]="null"></hb-interviews>
                 </div>
             </p-tabPanel>
         </p-tabView>

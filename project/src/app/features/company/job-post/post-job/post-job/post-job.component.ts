@@ -924,24 +924,24 @@ export class PostJobComponent implements OnInit {
     if (!clickedInsideDropdown) {
       const trimmedRequired = this.searchTerm?.trim();
       const trimmedDesired = this.searchTermDesired?.trim();
-        if (
-          trimmedRequired &&
-          !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
-            skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
-          )
-        ) {
-          await this.addNewSkill('required', trimmedRequired);
-        }
+      if (
+        trimmedRequired &&
+        !this.filteredSkillsRequired?.some((skill: { skillName: string; }) =>
+          skill.skillName.toLowerCase() === trimmedRequired.toLowerCase()
+        )
+      ) {
+        await this.addNewSkill('required', trimmedRequired);
+      }
 
-        if (
-          trimmedDesired &&
-          !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
-            skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
-          )
-        ) {
-          await this.addNewSkill('desired', trimmedDesired);
-        }
-        return;
+      if (
+        trimmedDesired &&
+        !this.filteredSkillsDesired?.some((skill: { skillName: string; }) =>
+          skill.skillName.toLowerCase() === trimmedDesired.toLowerCase()
+        )
+      ) {
+        await this.addNewSkill('desired', trimmedDesired);
+      }
+      return;
     }
   }
 
@@ -1187,7 +1187,7 @@ export class PostJobComponent implements OnInit {
 
   createinterviewRoundFromArray(data?: any, isRequired?: any, interviewType?: number, isCodeTest: boolean = false) {
     const difficultyValidators =
-      interviewType === 4 && isCodeTest === true|| (interviewType === 2 && isCodeTest)
+      interviewType === 4 && isCodeTest === true || (interviewType === 2 && isCodeTest)
         ? [Validators.required]
         : [];
 
@@ -1984,6 +1984,8 @@ export class PostJobComponent implements OnInit {
       );
     }
   }
+  requiredSkillError: string = '';
+  desiredSkillError: string = '';
 
   addSkill(skillType: string): void {
     let skillID: number | null = 0;
@@ -1995,6 +1997,22 @@ export class PostJobComponent implements OnInit {
     } else {
       skillID = Number(this.jobPostFormGroup.controls.desiredSkills.value);
     }
+
+    this.requiredSkillError = '';
+    this.desiredSkillError = '';
+
+    const existsInOppositeList = isRequiredSkillType
+    ? this.desSkillSelectionList.find((s) => s.skillID === skillID)
+    : this.reqSkillSelectionList.find((s) => s.skillID === skillID);
+
+  if (existsInOppositeList) {
+    if (isRequiredSkillType) {
+      this.requiredSkillError = 'This skill is already selected in Desired Skills.';
+    } else {
+      this.desiredSkillError = 'This skill is already selected in Required Skills.';
+    }
+    return; 
+  }
 
     if (!skillID || skillID === 0) {
       if (isRequiredSkillType) {

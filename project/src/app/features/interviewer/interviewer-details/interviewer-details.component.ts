@@ -605,7 +605,7 @@ export class InterviewerDetailsComponent implements OnInit {
     return new FormGroup({
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID, { nonNullable: true, validators: [Validators.required] }),
       userEmploymentID: new FormControl(0),
-      companyName: new FormControl(''),
+      companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       jobDescription: new FormControl(''),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -715,7 +715,7 @@ export class InterviewerDetailsComponent implements OnInit {
       userinterviewPreferenceID: new FormControl(0),
       hourlyRate: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       currency: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      interviewPreferenceType: new FormControl(''),
+      interviewPreferenceType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       openToWork: new FormControl(true),
     })
   }
@@ -1472,21 +1472,39 @@ export class InterviewerDetailsComponent implements OnInit {
       }
     })
   }
+  submittedStep2 = false;
 
   async submitAdditionlaDetails() {
+    // this.markAllAsTouched
+    this.submittedStep2 = true;
+    this.keySkillsFormGroup.markAllAsTouched()
+    if (this.keySkillsFormGroup.invalid) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill in all required fields before proceeding.',
+        life: 3000
+      });
+      return;
+    }
+    this.bankDetailsArray.controls.forEach(control => control.markAllAsTouched?.());
+    this.interviewPreferanceArray.controls.forEach(control => control.markAllAsTouched?.());
+    this.keySkillsFormArray.controls.forEach(control => control.markAllAsTouched?.());
+    this.experienceFormArray.controls.forEach(control => control.markAllAsTouched?.());
+
 
     try {
       this.loadingService.showLoading()
 
-      if (this.bankDetailsArray.value.length > 0) {
-        let bankApiTemp = await lastValueFrom(this.interviewerservice.interviewerBankDetailsSubmit({ ...this.bankDetailsArray.value[0] }))
+      if (this.bankDetailsArray.valid && this.bankDetailsArray.value.length > 0) {
+        await lastValueFrom(this.interviewerservice.interviewerBankDetailsSubmit({ ...this.bankDetailsArray.value[0] }));
       }
-      if (this.interviewPreferanceArray.value.length > 0) {
-        let preferanceTemp = await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }))
+      if (this.interviewPreferanceArray.valid && this.interviewPreferanceArray.value.length > 0) {
+        await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceArray.value[0] }));
       }
-      if (this.keySkillsFormArray.value.length > 0) {
-        const transformSkills = (skills:any) => {
-          return skills.map((skill:any) => ({
+      if (this.keySkillsFormArray.valid && this.keySkillsFormArray.value.length > 0) {
+        const transformSkills = (skills: any) => {
+          return skills.map((skill: any) => ({
             skillID: skill.skillID,
             userSkillID: skill.userSkillID,
             userProfileID: skill.userProfileID,
@@ -1495,13 +1513,22 @@ export class InterviewerDetailsComponent implements OnInit {
             isPrimary: skill.isPrimary
           }));
         };
-        this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value))
-        let skillsTemp = await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]))
+        this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value));
+        await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]));
       }
-      if (this.experienceFormArray.value.length > 0) {
-        let employmenttemp = await lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value]))
+      if (this.interviewPreferanceArray.invalid) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please complete all required interview preference fields.',
+          life: 3000
+        });
+        return;
       }
-      let userDetailObject = { ...this.loginData, userEmployments: [...this.experienceFormArray.value] }
+      if (this.experienceFormArray.valid && this.experienceFormArray.value.length > 0) {
+        await lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value]));
+      }
+      const userDetailObject = { ...this.loginData, userEmployments: [...this.experienceFormArray.value] }
       localStorage.setItem('loginData', JSON.stringify(userDetailObject))
       this.loginData = userDetailObject
       this.activeSection = 3
@@ -1523,6 +1550,8 @@ export class InterviewerDetailsComponent implements OnInit {
         detail: 'Error submiting details',
         life: 3000
       });
+    } finally {
+      this.loadingService.hideLoading();
     }
 
   }
