@@ -298,6 +298,14 @@
                 </button>
             </div>
 
+            <p-dialog header="Duplicate Email Found" [(visible)]="showEmailExistsDialog" [modal]="true" [closable]="false"
+                [dismissableMask]="true" [style]="{ width: '30vw' }">
+                <p>The email "{{ parsedEmail }}" already exists in applied candidates.</p>
+                <p-footer>
+                    <button type="button" pButton label="OK" class="p-button-secondary" style="background-color: #28a745 !important;" (click)="onEmailExistsOk()"></button>
+                </p-footer>
+            </p-dialog>
+
             @if(filledFormPopup){
             <p-dialog [visible]="filledFormPopup" [modal]="true" header="Upload your resume"
                 [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false"
