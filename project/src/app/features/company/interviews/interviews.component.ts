@@ -325,6 +325,9 @@ export class InterviewsComponent implements OnInit {
         if (new Date(this.filterForm.value.maxDate).getTime() === new Date('1970-01-01T00:00:00Z').getTime()) {
           this.filterForm.patchValue({ maxDate: null });
         }
+        if (!this.jobPostID) {
+          this.filterForm.patchValue({ jobPostID: null });
+        }
       }
     }
     this.fetchAllInterviews();
@@ -349,7 +352,7 @@ export class InterviewsComponent implements OnInit {
       searchParameter: [''],
       pageOffSet: [1],
       pageSize: [10],
-      jobPostID: [Number(this.jobPostID)],
+      jobPostID: [this.jobPostID ? Number(this.jobPostID) : null],
       sortBy: [false],
       bulkAction: ['Reschedule'],
       interviewType: [[]],
