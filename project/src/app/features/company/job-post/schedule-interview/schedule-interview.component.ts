@@ -285,7 +285,7 @@ export class ScheduleInterviewComponent implements OnInit {
   pageNo = 1
   pageSize = 10
   totalData = 10
-
+  remainingCreditPoints: number = 0;
   ngOnInit(): void {
 
     if (isPlatformBrowser(this.platformId)) {
@@ -332,7 +332,8 @@ export class ScheduleInterviewComponent implements OnInit {
         }
       });
       if (this.loginData?.companyID) {
-        this.commonService.GetCompanySubscriptionPlanDetails(this.loginData.companyID).subscribe(planDetails => {
+        this.commonService.GetCompanySubscriptionPlanDetails(this.loginData.companyID).subscribe((res: any) => {
+          this.remainingCreditPoints = res?.data?.remainingPoints || 0;
           this.checkAndShowLowBalancePopup();
         });
       }
@@ -681,11 +682,27 @@ export class ScheduleInterviewComponent implements OnInit {
       return;
     }
 
+    let totalInterviewerRate = 0;
+    Object.keys(this.interviewerSelections || {}).forEach(userID => {
+      const interviewer = this.interviewerSelections[userID];
+      if (interviewer?.hourlyRate) {
+        totalInterviewerRate += Number(interviewer.hourlyRate);
+      }
+    });
+  
+    if (totalInterviewerRate > this.remainingCreditPoints) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Insufficient Credits',
+        detail: `You need ${totalInterviewerRate} credits to Schedule Interview but only have ${this.remainingCreditPoints}. Please purchase more credits.`,
+        life: 3000
+      });
+      return;
+    }
+
     this.selectedInteviewer = Number(selectedInterviewerUserID);
     this.selectedInterviewerAvailability = selectedInterviewerData?.slot;
     this.selectedInterviewerInterviewDate = selectedInterviewerData?.date;
-
-    this.isScheduleInterviewButtonDisabled = true;
     this.loader.showLoading();
 
     if (
@@ -1929,7 +1946,7 @@ export class ScheduleInterviewComponent implements OnInit {
       this.selectedCandidateAvailability?.endTime === nestedInnerData.endTime;
   }
 
-  interviewerSelections: { [userID: string]: { date: string; slot: any; email: string } } = {};
+  interviewerSelections: { [userID: string]: { date: string; slot: any; email: string; hourlyRate: number;} } = {};
 
   selectInterviewerAvailability(mainData: any, dateData: any, timeSlot: any) {
     const userID = mainData.selectedInterviewerDetails.userID;
@@ -1947,7 +1964,8 @@ export class ScheduleInterviewComponent implements OnInit {
       this.interviewerSelections[userID] = {
         date: dateData.date,
         slot: timeSlot,
-        email: email
+        email: email,
+        hourlyRate: mainData.hourlyRate
       };
     }
   }
