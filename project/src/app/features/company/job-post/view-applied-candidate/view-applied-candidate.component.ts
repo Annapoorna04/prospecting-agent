@@ -1649,6 +1649,10 @@ onFileUpload() {
     });
   }
 
+  onRescheduleBotInterview() {
+    this.rescheduleBotPopup = false;
+    this.fetchAllCandidate();
+  }
 
   fetchAllInterviewers(event: any) {
     const isInternal = event.value === 'internal';
