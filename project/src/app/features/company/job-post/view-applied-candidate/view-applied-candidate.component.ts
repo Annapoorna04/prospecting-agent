@@ -491,7 +491,7 @@ onFileUpload() {
       mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobileISDCode: new FormControl(''),
       isFresher: new FormControl(false),
-      overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+     overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       openToWork: new FormControl(true),
     });
 
@@ -648,7 +648,7 @@ onFileUpload() {
       cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(b.cityName?.toLowerCase()))?.cityID;
     }
  
-    const overallExp = typeof b.overallExperience === 'string' ? parseInt(b.overallExperience.match(/\d+/)?.[0] || '0') : b.overallExperience;
+    const overallExp = typeof b.overallExperience === 'string'? parseInt(b.overallExperience?.match(/\d+/)?.[0] ?? '0', 10): b.overallExperience ?? 0;
  
     this.candidateFormGroup.patchValue({
       firstName: b.FirstName || '',
@@ -657,7 +657,7 @@ onFileUpload() {
       mobile: b.Mobile || '',
       countryID: countryID || null,
       summary: b.professionalSummary || '',
-      overallExperience: overallExp || '',
+      overallExperience: overallExp || 0,
       isFresher: b.isFresher || false,
       address: b.streetAddress || '',
       postalCode: b.postalCode || '',
