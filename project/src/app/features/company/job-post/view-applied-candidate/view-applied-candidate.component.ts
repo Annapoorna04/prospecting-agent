@@ -479,12 +479,12 @@ onFileUpload() {
   
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
-      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-      address: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      address: new FormControl('', { nonNullable: true }),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(10)] }),
+      postalCode: new FormControl('', { nonNullable: true, validators: [ Validators.minLength(5), Validators.maxLength(10)] }),
       summary: new FormControl(''),
       email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
       countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -510,16 +510,36 @@ onFileUpload() {
     }
   }
 
-  updateMobileValue(e: any) {
-    if (!e.validNumber)
-      this.isVerified = '';
-    this.changedCountryCode = e.countryCode;
-    const checkPrevSetMobile = this.candidateFormGroup?.get('mobile')?.value;
-    this.candidateFormGroup?.get('mobile')?.setValue(e.number);
-    this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode)
-    this.isMobileValid = e.validNumber
-
+ updateMobileValue(e: any) {
+  if (!e || !e.number) {
+    this.isVerified = '';
+    this.isMobileValid = false;
+    this.candidateFormGroup?.get('mobile')?.setValue('');
+    this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
+    return;
   }
+
+  if (!e.validNumber) {
+    this.isVerified = '';
+  }
+
+  this.changedCountryCode = e.countryCode;
+
+
+  let cleanedNumber = e.number.replace(/\D/g, '');
+  if (cleanedNumber.length > 10) {
+    cleanedNumber = cleanedNumber.slice(-10);
+  }
+
+  this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
+  this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
+  this.isMobileValid = e.validNumber;
+  const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
+  if (countryObj) {
+    this.selectedCountry = countryObj?.isdCode; 
+  }
+}
+
 
   addressDropdown() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
@@ -634,93 +654,125 @@ onFileUpload() {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
 
- setPageOneValuesFromParser() {
-    const p = this.parserDetails;
-    const b = p?.basicDetails || {};
- 
-    const countryID = this.masterData?.countries?.find(c => c?.countryName?.toLowerCase()?.includes(b.countryName?.toLowerCase()))?.countryID;
-    const stateObj = this.states?.find(s => s?.stateName?.toLowerCase()?.includes(b.stateName?.toLowerCase()));
-    const stateID = stateObj?.stateID || null;
-    let cityID = null;
- 
-    if (stateID) {
-      this.setCities(stateID);
-      cityID = this.masterData?.cities?.find(x => x?.cityName?.toLowerCase()?.includes(b.cityName?.toLowerCase()))?.cityID;
+  setPageOneValuesFromParser() {
+  const p = this.parserDetails;
+  const b = p?.basicDetails || {};
+  const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
+  const stateNameLower   = (b.stateName   ?? '').toLowerCase().trim();
+  const cityNameLower    = (b.cityName    ?? '').toLowerCase().trim();
+
+  const countryID = this.masterData?.countries
+    ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
+    ?.countryID;
+    if (countryID) {
+      const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
+      this.selectedCountry = countryObj?.isdCode || '';
     }
- 
-    const overallExp = typeof b.overallExperience === 'string'? parseInt(b.overallExperience?.match(/\d+/)?.[0] ?? '0', 10): b.overallExperience ?? 0;
- 
-    this.candidateFormGroup.patchValue({
-      firstName: b.FirstName || '',
-      lastName: b.LastName || '',
-      email: b.email || '',
-      mobile: b.Mobile || '',
-      countryID: countryID || null,
-      summary: b.professionalSummary || '',
-      overallExperience: overallExp || 0,
-      isFresher: b.isFresher || false,
-      address: b.streetAddress || '',
-      postalCode: b.postalCode || '',
-      stateID,
-      cityID,
-    });
- 
-    const pd = p?.personalDetails || {};
-    if (pd.language && typeof pd.language === 'string') {
-      pd.language = pd.language.split(',').map((l: string) => l.trim());
-    }
- 
-    this.professionalDetailsFormGroup.patchValue({
-      gender: pd.gender?.toLowerCase() || '',
-      language: pd.language || [],
-      dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
-    });
- 
-    const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
-    skillsFA.clear();
- 
-    const skillMap = new Map(
-      (this.masterData?.skills || []).map((s: any) => [s.skillName.toLowerCase().trim(), s.skillID])
-    );
-    
-    const uniqueIDs = new Set();
-    
-    for (const skillObj of p.skills || []) {
-      const normalizedSkill = skillObj.skill.toLowerCase().trim();
-      const skillID = skillMap.get(normalizedSkill);
-    
-      if (skillID && !uniqueIDs.has(skillID)) {
-        uniqueIDs.add(skillID);
-        const fg = this.createKeySkillFormArray();
-        fg.patchValue({
-          skillID,
-          yearsOfExperience: skillObj.yearsOfExperience || null
-        });
-        skillsFA.push(fg);
-      }
-    }
- 
-    if (skillsFA.length === 0) {
-      skillsFA.push(this.createKeySkillFormArray());
-    }
- 
-    this.autoFill = true;
+  const stateObj = this.states
+    ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
+  const stateID = stateObj?.stateID ?? null;
+
+  let cityID = null;
+  if (stateID) {
+    this.setCities(stateID);
+    cityID = this.masterData?.cities
+      ?.find(x => (x.cityName ?? '').toLowerCase().includes(cityNameLower))
+      ?.cityID ?? null;
   }
+
+  const overallExp = typeof b.overallExperience === 'string'
+    ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
+    : b.overallExperience ?? 0;
+  this.candidateFormGroup.patchValue({
+    firstName:        b.FirstName           || '',
+    lastName:         b.LastName            || '',
+    email:            b.email               || '',
+    mobile:           b.Mobile              || '',
+    countryID:        countryID             || null,
+    summary:          b.professionalSummary || '',
+    overallExperience: overallExp           || 0,
+    isFresher:        b.isFresher           || false,
+    address:          b.streetAddress       || '',
+    postalCode:       b.postalCode          || '',
+    stateID,
+    cityID,
+  });
+ const pd = p?.personalDetails || {};
+if (typeof pd.language === 'string') {
+  pd.language = pd.language
+    .split(',')
+    .map((l: string) => l.trim());
+}
+this.professionalDetailsFormGroup.patchValue({
+  gender:      (pd.gender ?? '').toLowerCase(),
+  language:    pd.language || [],
+  dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
+});
+
+  const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+  skillsFA.clear();
+
+  const skillMap = new Map(
+    (this.masterData?.skills || []).map((s: any) =>
+      [s.skillName.toLowerCase().trim(), s.skillID])
+  );
+  const uniqueIDs = new Set<number>();
+
+  for (const skillObj of p.skills || []) {
+    const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
+    const skillID = skillMap.get(skillNameLower);
+    if (!skillID || uniqueIDs.has(skillID)) continue;
+    uniqueIDs.add(skillID);
+
+    const fg = this.createKeySkillFormArray();
+    const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
+    const [yPart, mPart] = expStr.split('.');
+    const years  = parseInt(yPart, 10) || 0;
+    const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
+
+    fg.patchValue({
+      skillID,
+      yearsOfExperience:  years,
+      monthsOfExperience: months,
+    });
+    skillsFA.push(fg);
+  }
+
+  if (skillsFA.length === 0) {
+    skillsFA.push(this.createKeySkillFormArray());
+  }
+
+  this.autoFill = true;
+}
 
   get keySkillsFormArray() {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
   }
 
   createKeySkillFormArray() {
-    return new FormGroup({
-      skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      userSkillID: new FormControl(0),
-      userProfileID: new FormControl(this.parserDetails?.basicDetails?.userProfileID),
-      yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
-      monthsOfExperience: new FormControl(0),
-      isPrimary: new FormControl(true),
-    })
-  }
+  return new FormGroup({
+    skillID: new FormControl<string>('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    userSkillID: new FormControl<number | null>(0),
+    userProfileID: new FormControl<number | null>(
+      this.parserDetails?.basicDetails?.userProfileID ?? null
+    ),
+    
+    yearsOfExperience: new FormControl<number>(0, {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    monthsOfExperience: new FormControl<number>(0, {
+      nonNullable: true
+    }),
+    isPrimary: new FormControl<boolean>(true, {
+      nonNullable: true
+    }),
+  });
+}
+
 
   addKeySkill() {
     this.keySkillsFormArray.push(this.createKeySkillFormArray())
