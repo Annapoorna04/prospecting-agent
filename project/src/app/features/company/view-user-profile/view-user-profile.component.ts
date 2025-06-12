@@ -101,7 +101,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   paginationArray: any[] = []
   interviewsList: any = []
   totalRecords: number = 0;
-  
+
   clonedFetchedData: any;
   private routerSubscription?: Subscription;
   interviewTypeList: any = []
@@ -134,7 +134,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   previewMode = false
   initialMonthsOfExperience: number = 0;
   initialYearsOfExperience: number = 1;
-  
+
   constructor(
     private store: Store<IAppState>,
     private service: CompanyService,
@@ -169,9 +169,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
   }
 
-  focusStreet(){
+  focusStreet() {
     this.obs = this.basicDetailsFormGroup?.controls['address']?.valueChanges
-      .pipe( 
+      .pipe(
         debounceTime(500))
       .subscribe((data: any) => {
 
@@ -225,11 +225,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
       this.phoneNumAndISDCode();
     }
   }
-  
+
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
-  
+
   fetchUserData(userId?: any) {
     this.loadingService.showLoading();
     this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
@@ -283,7 +283,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         this.setPhoneNumber();
         this.loginData.mobile = this.fetchedData?.mobile;
         this.phoneNumAndISDCode();
-        if(this.selectedCountry === ""){
+        if (this.selectedCountry === "") {
           this.selectedCountry = this.getIsdCodeByCountryId(this.fetchedData?.countryID)
         }
       },
@@ -300,7 +300,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (!!this.loginData?.mobile) {
       this.phoneNumAndISDCode();
     }
-    setTimeout(()=>{this.ngAfterViewInit()},200)
+    setTimeout(() => { this.ngAfterViewInit() }, 200)
   }
 
 
@@ -315,7 +315,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         life: 3000
       });
       return
-    }  
+    }
     this.basicDetailsFormGroup.markAllAsTouched()
     if (this.basicDetailsFormGroup.invalid) {
       return
@@ -448,16 +448,52 @@ export class ViewUserProfileComponent implements AfterViewInit {
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.basicDetailsFormGroup.controls.stateID.value);
-
   }
-
-  onCountryChange() {
+  
+  onCountryChange(): void {
     this.basicDetailsFormGroup.controls.zipCode.setValue('');
     this.basicDetailsFormGroup.controls.postalCode.setValue('');
     this.basicDetailsFormGroup.controls.cityID.setValue(null);
     this.cities = [];
+  
+    const countryId = this.basicDetailsFormGroup.controls['countryID'].value;
+    if (countryId != null) {
+      this.updatePostalCodeValidators(countryId);
+    }
   }
-
+  
+  updatePostalCodeValidators(countryId: number): void {
+    const postalControl = this.basicDetailsFormGroup.controls.postalCode;
+    postalControl.clearValidators();
+  
+    if (countryId === 39) {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
+      ]);
+    } else {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.minLength(5),
+        Validators.maxLength(10),
+        Validators.pattern(/^\d+$/)
+      ]);
+    }
+  
+    postalControl.updateValueAndValidity();
+  }
+  
+  onPostalCodeKeyPress(event: KeyboardEvent): void {
+    const selectedCountryId = this.basicDetailsFormGroup.controls['countryID'].value;
+  
+    if (selectedCountryId !== 39) {
+      const isDigit = /^[0-9]$/.test(event.key);
+      if (!isDigit) {
+        event.preventDefault();
+      }
+    }
+  }
+  
   setCities(stateId: number | null): void {
     this.cities = this.masterData?.cities
       ?.filter((s: any) => s.stateID === stateId)
@@ -472,7 +508,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     );
     if (index !== -1) {
       this.userSkills[index].yearsOfExperience =
-      (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ?  (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0);
+        (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ? (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null ? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0);
     } else {
       skills = {
         userProfileID: this.fetchedData.userprofileID,
@@ -480,7 +516,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         isPrimary: this.basicDetailsFormGroup.controls.isPrimary.value,
         skillID: this.basicDetailsFormGroup.controls.userSkills.value,
         yearsOfExperience:
-        (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ?  (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0),
+          (this.basicDetailsFormGroup.controls.yearsOfExperience.value !== null ? (this.basicDetailsFormGroup.controls.yearsOfExperience.value * 12) + (this.basicDetailsFormGroup.controls.monthsOfExperience.value !== null ? this.basicDetailsFormGroup.controls.monthsOfExperience.value : 0) : 0),
         modifiedBy: null,
         modifiedDate: null,
         isActive: true,
@@ -503,25 +539,25 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
   updateValue(e: any) {
     this.selectedCountryName = e?.countryName ?? '';
-      if (!e.validNumber)
-        this.isVerified = '';
-      const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
-      this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
-      this.basicDetailsFormGroup
-        ?.get('phoneISDCode')
-        ?.setValue(e.countryCode.substring(1));
-      this.selectedCountry = e.countryCode.substring(1);
-      this.number = e.countryCode + '-' + e.number;
-      this.isPhoneValid = e.validNumber;
-      if(e.countryCode == '+91'){
-        this.isVerified = ''
-        this.isCanada = false;
-      }else if(this.selectedCountryName !== "United States"){
-        this.isCanada = true;
-      }else{
-        this.isCanada = false;
-      }
+    if (!e.validNumber)
+      this.isVerified = '';
+    const checkPrevSetMobile = this.basicDetailsFormGroup?.get('phoneNumber')?.value;
+    this.basicDetailsFormGroup?.get('phoneNumber')?.setValue(e.number);
+    this.basicDetailsFormGroup
+      ?.get('phoneISDCode')
+      ?.setValue(e.countryCode.substring(1));
+    this.selectedCountry = e.countryCode.substring(1);
+    this.number = e.countryCode + '-' + e.number;
+    this.isPhoneValid = e.validNumber;
+    if (e.countryCode == '+91') {
+      this.isVerified = ''
+      this.isCanada = false;
+    } else if (this.selectedCountryName !== "United States") {
+      this.isCanada = true;
+    } else {
+      this.isCanada = false;
     }
+  }
 
   preparePayload() {
 
@@ -739,7 +775,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
         return '#1BA80F';
     }
   }
+
   currentSelectedLocation: any
+
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
 
@@ -860,88 +898,88 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   setValue(e: any, formControl: AbstractControl | any, index?: any) {
-      setTimeout(() => {
-        formControl?.setValue(e.target.valueAsNumber)
-      }, 100)
-    }
+    setTimeout(() => {
+      formControl?.setValue(e.target.valueAsNumber)
+    }, 100)
+  }
 
-    changeIndex(index: any) {
-      this.activeTabIndex = index.index
-      this.router.navigateByUrl(`company/interviews?activeTab=${index.index}`)
-    }
+  changeIndex(index: any) {
+    this.activeTabIndex = index.index
+    this.router.navigateByUrl(`company/interviews?activeTab=${index.index}`)
+  }
 
-    ngAfterViewInit() {
-      const spans = this.el.nativeElement.querySelectorAll('span.ng-value-label');
-      spans.forEach((span: HTMLElement) => {
-        const itemLabel = span.getAttribute('ng-reflect-ng-item-label');
-        if (itemLabel === '1') {
-          this.renderer.setStyle(span, 'color', 'white');
-        }
-      });
-    }
-
-    getIsdCodeByCountryId(countryId: number): string | null {
-      const country = this.masterData.countries.find((c:any) => c.countryID === countryId);
-      return country ? country.isdCode : "";
-    }
-    
-    phoneNumAndISDCode() {
-      const codenmobile = this.loginData?.mobile?.split("-");
-      const mblno = codenmobile?.[1];
-      const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
-      this.selectedCountry = isdcode;
-      this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
-    }
-    onDropdownOpen(): void {
-      setTimeout(() => {
-        this.dropdownOpen = true;
-      }, 0);
-    }
-
-    onFilter(event: any): void {
-      this.searchTerm = event?.filter || '';
-    }
-  
-
-    @HostListener('document:click', ['$event'])
-    async onOutsideClick(event: MouseEvent): Promise<void> {
-      const targetElement = event.target as HTMLElement;
-    
-      const isInsideDropdown =
-        this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-        !!targetElement.closest('p-dropdown');            
-
-      if (!isInsideDropdown && this.dropdownOpen) {
-        this.dropdownOpen = false;
-        await this.onDropdownClose(this.basicDetailsFormGroup);
+  ngAfterViewInit() {
+    const spans = this.el.nativeElement.querySelectorAll('span.ng-value-label');
+    spans.forEach((span: HTMLElement) => {
+      const itemLabel = span.getAttribute('ng-reflect-ng-item-label');
+      if (itemLabel === '1') {
+        this.renderer.setStyle(span, 'color', 'white');
       }
+    });
+  }
+
+  getIsdCodeByCountryId(countryId: number): string | null {
+    const country = this.masterData.countries.find((c: any) => c.countryID === countryId);
+    return country ? country.isdCode : "";
+  }
+
+  phoneNumAndISDCode() {
+    const codenmobile = this.loginData?.mobile?.split("-");
+    const mblno = codenmobile?.[1];
+    const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile?.[0].slice(1)) : (codenmobile?.[0]);
+    this.selectedCountry = isdcode;
+    this.basicDetailsFormGroup.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
+  }
+  onDropdownOpen(): void {
+    setTimeout(() => {
+      this.dropdownOpen = true;
+    }, 0);
+  }
+
+  onFilter(event: any): void {
+    this.searchTerm = event?.filter || '';
+  }
+
+
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: MouseEvent): Promise<void> {
+    const targetElement = event.target as HTMLElement;
+
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('p-dropdown');
+
+    if (!isInsideDropdown && this.dropdownOpen) {
+      this.dropdownOpen = false;
+      await this.onDropdownClose(this.basicDetailsFormGroup);
     }
-    
-    
-    onDropdownClose(targetFormGroup: FormGroup): void {
-      const search = (this.searchTerm || '').trim();
-      if (!search) return;
-    
-      const alreadyExists = this.masterData.skills?.some(
-        (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
-      );
-    
-      if (!alreadyExists) {
-        this.newSkillUtilService
-          .addSkillAndUpdateMasterData(search, this.loginData)
-          .then((skill) => {
-            if (skill) {
-              targetFormGroup.get('userSkills')?.setValue(skill.skillID);
-              this.searchTerm = '';
-            }
-          })
-          .catch(() => {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to add skill.',
-            });
+  }
+
+
+  onDropdownClose(targetFormGroup: FormGroup): void {
+    const search = (this.searchTerm || '').trim();
+    if (!search) return;
+
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
+    );
+
+    if (!alreadyExists) {
+      this.newSkillUtilService
+        .addSkillAndUpdateMasterData(search, this.loginData)
+        .then((skill) => {
+          if (skill) {
+            targetFormGroup.get('userSkills')?.setValue(skill.skillID);
+            this.searchTerm = '';
+          }
+        })
+        .catch(() => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add skill.',
           });
-      }
+        });
     }
+  }
 }

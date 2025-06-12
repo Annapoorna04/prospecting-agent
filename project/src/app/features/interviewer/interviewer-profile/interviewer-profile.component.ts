@@ -492,7 +492,7 @@ export class InterviewerProfileComponent implements OnInit {
   isMobileValid = false;
 
   updateMobileValue(e: any) {
-    if(!e.validNumber){
+    if (!e.validNumber) {
       this.isVerified = '';
     }
     this.selectedCountryName = e?.countryName ? e.countryName : this.masterData?.countries?.find((c: any) => c.countryID === this.interviewerFormGroup?.get('countryID')?.value)?.countryName ?? '';
@@ -692,8 +692,53 @@ export class InterviewerProfileComponent implements OnInit {
 
   }
 
-  onCountryChange() {
-    this.interviewerFormGroup.controls.postalCode?.setValue('')
+  onCountryChange(): void {
+    const controls = this.interviewerFormGroup.controls;
+
+    controls.postalCode.setValue('');
+    controls.postalCode.markAsPristine();
+    controls.postalCode.markAsUntouched();
+    controls.postalCode.updateValueAndValidity();
+
+    const countryId = controls['countryID']?.value;
+    if (countryId != null) {
+      this.updateInterviewerPostalCodeValidators(countryId);
+    }
+  }
+
+  updateInterviewerPostalCodeValidators(countryId: number): void {
+    const postalControl = this.interviewerFormGroup.controls.postalCode;
+    postalControl.clearValidators();
+
+    if (countryId === 39) {
+      // Canada: allow letters, digits, space, hyphen
+      postalControl.setValidators([
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
+      ]);
+    } else {
+      // Other countries: allow only digits
+      postalControl.setValidators([
+        Validators.required,
+        Validators.minLength(5),
+        Validators.maxLength(10),
+        Validators.pattern(/^\d+$/)
+      ]);
+    }
+
+    postalControl.updateValueAndValidity();
+  }
+
+  onPostalCodeKeyPress(event: KeyboardEvent): void {
+    const countryId = this.interviewerFormGroup.controls['countryID']?.value;
+
+    if (countryId !== 39) {
+      // Allow digits only for non-Canada
+      const isDigit = /^[0-9]$/.test(event.key);
+      if (!isDigit) {
+        event.preventDefault();
+      }
+    }
   }
 
   setCities(stateId: any): void {

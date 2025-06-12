@@ -279,7 +279,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.serachLocations(temp)
       });
   }
- ngOnInit(): void {
+  ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
@@ -291,7 +291,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         interviewerEmail: [{ value: null, disabled: true }, [Validators.required,]],
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
- 
+
       });
     }
     this.route.paramMap.subscribe(params => {
@@ -308,7 +308,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         return temp
       })
       this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
- 
+
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
         let temp = { ...industry }
@@ -317,7 +317,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         return temp
       })
       this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
- 
+
       this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
       this.locationFilterList = this.locationFilterList.map((city: any) => {
         let temp = { ...city }
@@ -326,7 +326,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         return temp
       })
       this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
- 
+
       this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
         let temp = { ...city }
@@ -344,9 +344,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         })
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
       })
- 
+
     })
- 
+
     this.buildForm()
     if (isPlatformBrowser(this.platformId)) {
       const savedForm = localStorage.getItem('job-seekers-applied-filter');
@@ -358,7 +358,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.addressDropdown();
     this.fetchAllCandidate()
     this.sortCheckedSkillsToTop();
- 
+
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
@@ -373,7 +373,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       );
     }
   }
- 
+
 
   buildForm() {
     this.filterForm = this.fb.group({
@@ -395,7 +395,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     })
   }
 
- onFileSelected(event: any) {
+  onFileSelected(event: any) {
     const fileInput = event.dataTransfer ? event.dataTransfer.files[0] : event.target.files[0];
     this.inputFileName = fileInput.name;
     this.file = fileInput;
@@ -404,32 +404,32 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
 
 
-onFileUpload() {
+  onFileUpload() {
     this.loadingResume = true;
     this.createInitialForms();
     this.addressDropdown();
- 
+
     const fileSize = this.file?.size;
     const mime = this.file?.type;
- 
+
     if (fileSize > 5 * 1024 * 1024) {
       this.showError('Resume file size should be less than 5MB.');
       this.loadingResume = false;
       return;
     }
- 
+
     if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.showError('Only PDF, DOC, and DOCX files are allowed.');
       this.loadingResume = false;
       return;
     }
-   this.isFromResumeParse = true;
+    this.isFromResumeParse = true;
     this.candidateService.parseResume(this.file).subscribe({
       next: (res: any) => {
         this.parserDetails = res;
         this.loginData.userDetail ||= {};
         this.loginData.userDetail.userProfileID = 0;
- 
+
         this.setPageOneValuesFromParser();
         setTimeout(() => this.validateEmail(res?.basicDetails?.email), 0);
       },
@@ -438,32 +438,32 @@ onFileUpload() {
       }
     });
   }
- 
+
   private showError(detail: string) {
     this.toastService.add({ summary: 'Error', severity: 'error', detail });
     this.loadingResume = false;
   }
-  
+
   private validateEmail(parsedEmail: string) {
     this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
       next: (data: any) => {
         const appliedCandidates = data?.data?.appliedCandidates || [];
         const emailExists = appliedCandidates.some((c: any) => c?.email === parsedEmail);
-  
+
         this.parsedEmail = parsedEmail;
-  
+
         const proceed = () => {
           this.resumeParserPopup = false;
           this.filledFormPopup = true;
           this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Resume uploaded successfully!' });
         };
-  
+
         if (emailExists) {
           this.showEmailExistsDialog = true;
         } else {
           proceed();
         }
-  
+
         this.loadingResume = false;
       },
       error: () => {
@@ -471,12 +471,12 @@ onFileUpload() {
       }
     });
   }
-  
+
   onEmailExistsOk() {
     this.showEmailExistsDialog = false;
     this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
   }
-  
+
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
       firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -484,14 +484,14 @@ onFileUpload() {
       address: new FormControl('', { nonNullable: true }),
       cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [ Validators.minLength(5), Validators.maxLength(10)] }),
+      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(10)] }),
       summary: new FormControl(''),
       email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
       countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobileISDCode: new FormControl(''),
       isFresher: new FormControl(false),
-     overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+      overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
       openToWork: new FormControl(true),
     });
 
@@ -510,35 +510,35 @@ onFileUpload() {
     }
   }
 
- updateMobileValue(e: any) {
-  if (!e || !e.number) {
-    this.isVerified = '';
-    this.isMobileValid = false;
-    this.candidateFormGroup?.get('mobile')?.setValue('');
-    this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
-    return;
+  updateMobileValue(e: any) {
+    if (!e || !e.number) {
+      this.isVerified = '';
+      this.isMobileValid = false;
+      this.candidateFormGroup?.get('mobile')?.setValue('');
+      this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
+      return;
+    }
+
+    if (!e.validNumber) {
+      this.isVerified = '';
+    }
+
+    this.changedCountryCode = e.countryCode;
+
+
+    let cleanedNumber = e.number.replace(/\D/g, '');
+    if (cleanedNumber.length > 10) {
+      cleanedNumber = cleanedNumber.slice(-10);
+    }
+
+    this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
+    this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
+    this.isMobileValid = e.validNumber;
+    const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
+    if (countryObj) {
+      this.selectedCountry = countryObj?.isdCode;
+    }
   }
-
-  if (!e.validNumber) {
-    this.isVerified = '';
-  }
-
-  this.changedCountryCode = e.countryCode;
-
-
-  let cleanedNumber = e.number.replace(/\D/g, '');
-  if (cleanedNumber.length > 10) {
-    cleanedNumber = cleanedNumber.slice(-10);
-  }
-
-  this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
-  this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
-  this.isMobileValid = e.validNumber;
-  const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
-  if (countryObj) {
-    this.selectedCountry = countryObj?.isdCode; 
-  }
-}
 
 
   addressDropdown() {
@@ -655,123 +655,123 @@ onFileUpload() {
   }
 
   setPageOneValuesFromParser() {
-  const p = this.parserDetails;
-  const b = p?.basicDetails || {};
-  const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
-  const stateNameLower   = (b.stateName   ?? '').toLowerCase().trim();
-  const cityNameLower    = (b.cityName    ?? '').toLowerCase().trim();
+    const p = this.parserDetails;
+    const b = p?.basicDetails || {};
+    const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
+    const stateNameLower = (b.stateName ?? '').toLowerCase().trim();
+    const cityNameLower = (b.cityName ?? '').toLowerCase().trim();
 
-  const countryID = this.masterData?.countries
-    ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
-    ?.countryID;
+    const countryID = this.masterData?.countries
+      ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
+      ?.countryID;
     if (countryID) {
       const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
       this.selectedCountry = countryObj?.isdCode || '';
     }
-  const stateObj = this.states
-    ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
-  const stateID = stateObj?.stateID ?? null;
+    const stateObj = this.states
+      ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
+    const stateID = stateObj?.stateID ?? null;
 
-  let cityID = null;
-  if (stateID) {
-    this.setCities(stateID);
-    cityID = this.masterData?.cities
-      ?.find(x => (x.cityName ?? '').toLowerCase().includes(cityNameLower))
-      ?.cityID ?? null;
-  }
+    let cityID = null;
+    if (stateID) {
+      this.setCities(stateID);
+      cityID = this.masterData?.cities
+        ?.find(x => (x.cityName ?? '').toLowerCase().includes(cityNameLower))
+        ?.cityID ?? null;
+    }
 
-  const overallExp = typeof b.overallExperience === 'string'
-    ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
-    : b.overallExperience ?? 0;
-  this.candidateFormGroup.patchValue({
-    firstName:        b.FirstName           || '',
-    lastName:         b.LastName            || '',
-    email:            b.email               || '',
-    mobile:           b.Mobile              || '',
-    countryID:        countryID             || null,
-    summary:          b.professionalSummary || '',
-    overallExperience: overallExp           || 0,
-    isFresher:        b.isFresher           || false,
-    address:          b.streetAddress       || '',
-    postalCode:       b.postalCode          || '',
-    stateID,
-    cityID,
-  });
- const pd = p?.personalDetails || {};
-if (typeof pd.language === 'string') {
-  pd.language = pd.language
-    .split(',')
-    .map((l: string) => l.trim());
-}
-this.professionalDetailsFormGroup.patchValue({
-  gender:      (pd.gender ?? '').toLowerCase(),
-  language:    pd.language || [],
-  dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
-});
-
-  const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
-  skillsFA.clear();
-
-  const skillMap = new Map(
-    (this.masterData?.skills || []).map((s: any) =>
-      [s.skillName.toLowerCase().trim(), s.skillID])
-  );
-  const uniqueIDs = new Set<number>();
-
-  for (const skillObj of p.skills || []) {
-    const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
-    const skillID = skillMap.get(skillNameLower);
-    if (!skillID || uniqueIDs.has(skillID)) continue;
-    uniqueIDs.add(skillID);
-
-    const fg = this.createKeySkillFormArray();
-    const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
-    const [yPart, mPart] = expStr.split('.');
-    const years  = parseInt(yPart, 10) || 0;
-    const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
-
-    fg.patchValue({
-      skillID,
-      yearsOfExperience:  years,
-      monthsOfExperience: months,
+    const overallExp = typeof b.overallExperience === 'string'
+      ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
+      : b.overallExperience ?? 0;
+    this.candidateFormGroup.patchValue({
+      firstName: b.FirstName || '',
+      lastName: b.LastName || '',
+      email: b.email || '',
+      mobile: b.Mobile || '',
+      countryID: countryID || null,
+      summary: b.professionalSummary || '',
+      overallExperience: overallExp || 0,
+      isFresher: b.isFresher || false,
+      address: b.streetAddress || '',
+      postalCode: b.postalCode || '',
+      stateID,
+      cityID,
     });
-    skillsFA.push(fg);
-  }
+    const pd = p?.personalDetails || {};
+    if (typeof pd.language === 'string') {
+      pd.language = pd.language
+        .split(',')
+        .map((l: string) => l.trim());
+    }
+    this.professionalDetailsFormGroup.patchValue({
+      gender: (pd.gender ?? '').toLowerCase(),
+      language: pd.language || [],
+      dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
+    });
 
-  if (skillsFA.length === 0) {
-    skillsFA.push(this.createKeySkillFormArray());
-  }
+    const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    skillsFA.clear();
 
-  this.autoFill = true;
-}
+    const skillMap = new Map(
+      (this.masterData?.skills || []).map((s: any) =>
+        [s.skillName.toLowerCase().trim(), s.skillID])
+    );
+    const uniqueIDs = new Set<number>();
+
+    for (const skillObj of p.skills || []) {
+      const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
+      const skillID = skillMap.get(skillNameLower);
+      if (!skillID || uniqueIDs.has(skillID)) continue;
+      uniqueIDs.add(skillID);
+
+      const fg = this.createKeySkillFormArray();
+      const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
+      const [yPart, mPart] = expStr.split('.');
+      const years = parseInt(yPart, 10) || 0;
+      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
+
+      fg.patchValue({
+        skillID,
+        yearsOfExperience: years,
+        monthsOfExperience: months,
+      });
+      skillsFA.push(fg);
+    }
+
+    if (skillsFA.length === 0) {
+      skillsFA.push(this.createKeySkillFormArray());
+    }
+
+    this.autoFill = true;
+  }
 
   get keySkillsFormArray() {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
   }
 
   createKeySkillFormArray() {
-  return new FormGroup({
-    skillID: new FormControl<string>('', {
-      nonNullable: true,
-      validators: [Validators.required]
-    }),
-    userSkillID: new FormControl<number | null>(0),
-    userProfileID: new FormControl<number | null>(
-      this.parserDetails?.basicDetails?.userProfileID ?? null
-    ),
-    
-    yearsOfExperience: new FormControl<number>(0, {
-      nonNullable: true,
-      validators: [Validators.required]
-    }),
-    monthsOfExperience: new FormControl<number>(0, {
-      nonNullable: true
-    }),
-    isPrimary: new FormControl<boolean>(true, {
-      nonNullable: true
-    }),
-  });
-}
+    return new FormGroup({
+      skillID: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      userSkillID: new FormControl<number | null>(0),
+      userProfileID: new FormControl<number | null>(
+        this.parserDetails?.basicDetails?.userProfileID ?? null
+      ),
+
+      yearsOfExperience: new FormControl<number>(0, {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      monthsOfExperience: new FormControl<number>(0, {
+        nonNullable: true
+      }),
+      isPrimary: new FormControl<boolean>(true, {
+        nonNullable: true
+      }),
+    });
+  }
 
 
   addKeySkill() {
@@ -832,11 +832,54 @@ this.professionalDetailsFormGroup.patchValue({
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
 
-  onCountryChange() {
-    this.candidateFormGroup.controls.zipCode.setValue('');
-    this.candidateFormGroup.controls.postalCode.setValue('');
-    this.candidateFormGroup.controls.cityID.setValue(null);
+  onCountryChange(): void {
+    const controls = this.candidateFormGroup.controls;
+
+    controls.postalCode.setValue('');
+    controls.postalCode.markAsPristine();
+    controls.postalCode.markAsUntouched();
+    controls.postalCode.updateValueAndValidity();
+
+    controls.cityID.setValue(null);
     this.cities = [];
+
+    const countryId = controls['countryID'].value;
+
+    if (countryId != null) {
+      this.updatePostalCodeValidators(countryId);
+    }
+  }
+
+  updatePostalCodeValidators(countryId: number): void {
+    const postalControl = this.candidateFormGroup.controls.postalCode;
+    postalControl.clearValidators();
+
+    if (countryId === 39) {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
+      ]);
+    } else {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.minLength(5),
+        Validators.maxLength(10),
+        Validators.pattern(/^\d+$/)
+      ]);
+    }
+
+    postalControl.updateValueAndValidity();
+  }
+
+  onPostalCodeKeyPress(event: KeyboardEvent): void {
+    const selectedCountryId = this.candidateFormGroup.controls['countryID'].value;
+
+    if (selectedCountryId !== 39) {
+      const isDigit = /^[0-9]$/.test(event.key);
+      if (!isDigit) {
+        event.preventDefault();
+      }
+    }
   }
 
   setStates(countryId: any): void {
@@ -959,10 +1002,10 @@ this.professionalDetailsFormGroup.patchValue({
           };
 
           this.onClose();
-           if (this.isFromResumeParse) {
+          if (this.isFromResumeParse) {
             this.lastUploadedCandidateEmail = payload.email;
             this.fetchAllCandidate(true);
-          }else{
+          } else {
             this.fetchAllCandidate();
           }
         },
@@ -1141,7 +1184,7 @@ this.professionalDetailsFormGroup.patchValue({
     })
   }
 
-   uploadParsedResumeFile(userID: number | null) {
+  uploadParsedResumeFile(userID: number | null) {
     if (!this.file || !userID) {
       return;
     }
