@@ -52,7 +52,8 @@
             },
             "ssr": {
               "entry": "server.ts"
-            }
+            },
+            "outputHashing": "all"
           },
           "configurations": {
             "production": {

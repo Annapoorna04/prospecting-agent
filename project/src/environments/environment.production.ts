@@ -15,4 +15,8 @@ export const environment = {
     messagingSenderId: "155950413276",
     appId: "1:155950413276:web:b51e5c18511220668c4b19"
   },
+  linkedIn: {
+    clientId: '863zezt5c7zyon',
+    scope: 'r_basicprofile openid profile email'
+  }
 };
