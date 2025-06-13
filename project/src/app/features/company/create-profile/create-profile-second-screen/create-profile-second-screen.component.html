@@ -27,7 +27,7 @@
                      <div class="tile mt-4">
                         <div class="row">
                            <div class="col-lg-2 col-md-4">
-                              <label for="profile-pic">Profile Picture<span class="mandatory">*</span></label>
+                              <label for="profile-pic">Profile Picture</label>
                               <div class="comp-logo">
                                  <img [src]="userUploadImage || images.dummy" alt="dummy">
                                  <div class="upload">
@@ -57,12 +57,9 @@
                            </div>
                            <div class="col-lg-10 row">
                               <div class="col-lg-4 col-md-6">
-
                                  <label for="phone-no">Phone number<span class="mandatory">*</span></label>
-
                                  <div class="row">
                                     <div class="panel-group" id="accordion">
-
                                        <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry"
                                           [isCanada]="isCanada"
                                           [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
@@ -70,31 +67,27 @@
                                           (updateValue)="updateValue($event)" 
                                           [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"
                                           (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
-
                                     </div>
                                  </div>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown [control]="createCompanyUserForm.controls['industryRoleID']"
                                     optionLabel="industryRoleName" optionValue="industryRoleID" placeholder="Select"
-                                    [showClear]="false" label="Designation" [required]="true"
-                                    [options]="masterData?.industryRoles ?? []"
-                                    requiredErrorMessage="Please select Designation">
+                                    [showClear]="false" label="Designation"
+                                    [options]="masterData?.industryRoles ?? []">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="departmentName" optionValue="departmentID"
                                     placeholder="Select" [control]="createCompanyUserForm.controls['departmentID']"
-                                    [showClear]="false" label="Department" [required]="true"
-                                    [options]="masterData?.departments ?? []"
-                                    requiredErrorMessage="Please select Department.">
+                                    [showClear]="false" label="Department"
+                                    [options]="masterData?.departments ?? []">
                                  </hb-dropdown> 
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
                                     [control]="createCompanyUserForm.controls['gender']" [showClear]="false"
-                                    [required]="true" label="Gender" [options]="gender"
-                                    requiredErrorMessage="Please select Gender.">
+                                    label="Gender" [options]="gender">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
@@ -108,7 +101,7 @@
                               </div>
 
                               <div class="col-lg-8 col-md-6" style=" position: relative;">
-                                 <label for="street-address">Street Address<span class="mandatory">*</span></label>
+                                 <label for="street-address">Street Address</label>
                                  <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
                                     <input id="street-address" class="w-100" pInputText formControlName="address"
                                        (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
@@ -144,29 +137,24 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label for="state">State<span class="mandatory">*</span></label>
+                                 <label for="state">State</label>
                                  <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                                     [control]="createCompanyUserForm.controls.stateID" [options]="states ?? []"
-                                    [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)"
-                                    requiredErrorMessage="Please select State.">
+                                    [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)">
                                  </hb-dropdown>
                               </div>
 
                               <div class="col-lg-4 col-md-6">
-                                 <label for="city">City<span class="mandatory">*</span></label>
+                                 <label for="city">City</label>
                                  <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                     [control]="createCompanyUserForm.controls.cityID" [options]="cities ?? []"
-                                    [showClear]="false" [filter]="filter" placeholder="select city"
-                                    requiredErrorMessage="Please select City.">
+                                    [showClear]="false" [filter]="filter" placeholder="select city">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-textinput ngDefaultControl [control]="createCompanyUserForm.controls.postalCode"
-                                    [zipCodeValidator]="true" label="Pincode" [required]="true">
+                                    [zipCodeValidator]="true" label="Pincode">
                                     <ng-container errorMessages>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.controls.postalCode?.errors?.['required']">Please
-                                          enter Pincode.</small>
                                        <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['minlength']">
                                           Pincode must have atleast 5 characters.
@@ -252,7 +240,7 @@
                      <div class="col-lg-12 mt-4">
                         <button pButton type="submit" class="p-button-primary" label="Save & Continue"
                            (click)="onSave()"
-                           [disabled]="createCompanyUserForm.invalid || !userSkills.length || !imageFile || !isPhoneValid"></button>
+                           [disabled]="createCompanyUserForm.invalid || !userSkills.length || !isPhoneValid"></button>
                      </div>
                   </div>
                </div>

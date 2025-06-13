@@ -38,22 +38,21 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     userLogo: new FormControl(''),
     phoneNumber: new FormControl(''),
     jobTitle: new FormControl(''),
-    departmentID: new FormControl('', [Validators.required]),
+    departmentID: new FormControl(''),
     phoneISDCode: new FormControl(''),
-    gender: new FormControl('', [Validators.required]),
+    gender: new FormControl(''),
     countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null, [Validators.required]),
-    cityID: new FormControl(null, [Validators.required]),
-    address: new FormControl('', [Validators.required]),
+    stateID: new FormControl(null),
+    cityID: new FormControl(null),
+    address: new FormControl(''),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
-      Validators.required,
       Validators.minLength(5),
       Validators.maxLength(10),
     ]),
     professionalSummary: new FormControl(''),
     executiveSummary: new FormControl(''),
-    industryRoleID: new FormControl('', [Validators.required]),
+    industryRoleID: new FormControl(''),
     userID: new FormControl(''),
     phone: new FormControl(''),
     mobile: new FormControl(''),
@@ -63,10 +62,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     modifiedBy: new FormControl(''),
     modifiedDate: new FormControl(''),
     isActive: new FormControl(''),
-    dateOfBirth: new FormControl('', { validators: [Validators.required] }),
+    dateOfBirth: new FormControl('', [Validators.required]),
     overallExperience: new FormControl(0, [Validators.required]),
-    yearsOfExperience: new FormControl(0, [Validators.required]),
-    monthsOfExperience: new FormControl(0),
+    yearsOfExperience: new FormControl(0),
+    monthsOfExperience: new FormControl(0)
   });
   userUploadImage: string = '';
   images = {
@@ -176,7 +175,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   onSave() {
-    //uncomment
     if (this.isVerified == 'notverified') {
       this.toastService.add({
         severity: 'error',
@@ -184,71 +182,78 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
         detail: 'Please verify your Mobile number before proceeding further.',
         life: 3000
       });
-      return
+      return;
     }
     this.loadingService.showLoading();
-    this.companyService
-      .uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile)
-      .subscribe({
-        next: (imgres) => {
-          if (imgres.statusCode === 200) {
-            this.companyService
-              .createuserprofileview(this.preparePayload(imgres.data))
-              .subscribe({
-                next: (response) => {
-                  if (response.statusCode === 200) {
-                    this.loadingService.hideLoading();
-                    this.toastService.add({
-                      summary: 'Create User Profile',
-                      severity: 'success',
-                      detail: response.message,
-                    });
-                    let loginData: any = localStorage.getItem('loginData');
-                    if (loginData) {
-                      loginData = JSON.parse(loginData);
-                      loginData.userProfileID = 1;
-                      localStorage.setItem(
-                        'loginData',
-                        JSON.stringify(loginData)
-                      );
-                    }
-                    this.router.navigate(['/company/dashboard']);
-                  } else {
-                    this.loadingService.hideLoading();
-                    this.toastService.add({
-                      summary: 'Create User Profile',
-                      severity: 'error',
-                      detail: response.message,
-                    });
+    
+    // If no image file is selected, proceed with null
+    const uploadObservable = this.imageFile ? 
+      this.companyService.uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile) :
+      new Observable(subscriber => {
+        subscriber.next({ statusCode: 200, data: null });
+        subscriber.complete();
+      });
+
+    uploadObservable.subscribe({
+      next: (imgres: any) => {
+        if (imgres.statusCode === 200) {
+          this.companyService
+            .createuserprofileview(this.preparePayload(imgres.data))
+            .subscribe({
+              next: (response) => {
+                if (response.statusCode === 200) {
+                  this.loadingService.hideLoading();
+                  this.toastService.add({
+                    summary: 'Create User Profile',
+                    severity: 'success',
+                    detail: response.message,
+                  });
+                  let loginData: any = localStorage.getItem('loginData');
+                  if (loginData) {
+                    loginData = JSON.parse(loginData);
+                    loginData.userProfileID = 1;
+                    localStorage.setItem(
+                      'loginData',
+                      JSON.stringify(loginData)
+                    );
                   }
-                },
-                error: (error) => {
+                  this.router.navigate(['/company/dashboard']);
+                } else {
                   this.loadingService.hideLoading();
                   this.toastService.add({
                     summary: 'Create User Profile',
                     severity: 'error',
-                    detail: `Error ${this.userService.getErrorMassage()}`,
+                    detail: response.message,
                   });
-                },
-              });
-          } else {
-            this.loadingService.hideLoading();
-            this.toastService.add({
-              summary: 'Create User Profile',
-              severity: 'error',
-              detail: imgres.message,
+                }
+              },
+              error: (error: any) => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  summary: 'Create User Profile',
+                  severity: 'error',
+                  detail: `Error ${this.userService.getErrorMassage()}`,
+                });
+              },
             });
-          }
-        },
-        error: (error) => {
+        } else {
           this.loadingService.hideLoading();
           this.toastService.add({
             summary: 'Create User Profile',
             severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
+            detail: imgres.message,
           });
-        },
-      });
+        }
+      },
+      error: (error: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Create User Profile',
+          severity: 'error',
+          detail: `Error ${this.userService.getErrorMassage()}`,
+        });
+      }
+    });
   }
 
   preparePayload(image: string) {
@@ -258,21 +263,20 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       dateOfBirth: this.createCompanyUserForm.controls.dateOfBirth.value,
       language: null,
       address: this.createCompanyUserForm.controls.address.value,
-      stateID: this.createCompanyUserForm.controls.stateID.value,
-      cityID: this.createCompanyUserForm.controls.cityID.value,
+      stateID: this.createCompanyUserForm.controls.stateID.value || null,
+      cityID: this.createCompanyUserForm.controls.cityID.value || null,
       postalCode: this.createCompanyUserForm.controls.postalCode.value,
       professionalSummary: '',
       executiveSummary: null,
-      industryRoleID: this.createCompanyUserForm.controls.industryRoleID.value,
-      departmentID: this.createCompanyUserForm.controls.departmentID.value,
+      industryRoleID: this.createCompanyUserForm.controls.industryRoleID.value || null,
+      departmentID: this.createCompanyUserForm.controls.departmentID.value || null,
       userID: this.loggedInUser.userID,
       phone: '',
       profilePhoto: image,
       mobile: this.number,
       countryID: this.createCompanyUserForm.controls.countryID.value,
       userSkills: this.userSkills,
-      overallExperience:
-        this.createCompanyUserForm.controls.overallExperience.value,
+      overallExperience: this.createCompanyUserForm.controls.overallExperience.value,
       createdBy: null,
       createdDate: new Date(),
       modifiedBy: null,
@@ -282,6 +286,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       userprofileID: 0,
     };
   }
+  
 
   setStates(countryId: number): void {
     this.states = this.masterData?.states
