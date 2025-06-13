@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
-  // apiUrl: 'https://localhost:7193/api',
-  // aggBaseUrl: 'https://localhost:7193/api',
+   //apiUrl: 'https://localhost:7193/api',
+   //aggBaseUrl: 'https://localhost:7193/api',
   // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
   // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
   apiUrl: 'https://aggregatordev.hiperbrains.com/api',
@@ -19,4 +19,7 @@ export const environment = {
     messagingSenderId: "155950413276",
     appId: "1:155950413276:web:b51e5c18511220668c4b19"
   },
+  linkedIn: {
+    clientId: '863zezt5c7zyon',
+    scope: 'r_basicprofile openid profile email'}
 };

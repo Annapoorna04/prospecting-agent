@@ -578,4 +578,13 @@ export class UserService {
     let email = (this.getLoginData() as any).email;
     return this.http.post(`${environment.aggBaseUrl}/Account/logout`, {email});
   }
+
+  exchangeLinkedInCode(code: string, userType: 'CANDIDATE' | 'INTERVIEWER'): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/LinkedInCallback`;
+    const body = {
+      code: code,
+      userType: userType
+    };
+    return this.http.post<any>(url, body);
+  }
 }

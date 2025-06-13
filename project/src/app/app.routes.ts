@@ -23,8 +23,7 @@ import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-
 import { InterviewerFeedbackComponent } from './features/interviewer/interviewer-feedback/interviewer-feedback.component';
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
-
-
+import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -97,6 +96,9 @@ export const routes: Routes = [
   },
   {
     path: 'maintenance', component: MaintenanceComponent
+  },
+  {
+    path: 'linkedin', component: LinkedinCallbackComponent
   },
   {
     path: 'changetemppassword', component: ChangeTempPasswordComponent,

@@ -16,6 +16,7 @@ import { setCurrentCandidateAction } from '../../../core/store/candidate/candida
 import { CandidateService } from "../../../features/candidate/candidate.service";
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 import * as forge from 'node-forge';
+import { environment } from '../../../../environments/environment';
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -23,8 +24,9 @@ import * as forge from 'node-forge';
 })
 export class LoginComponent {
   errorMassage: string = '';
-  publicKey :string ='';
+  publicKey: string = '';
   guid: string = '';
+  isLoading = false;
   constructor(
     private router: Router,
     private userService: UserService,
@@ -45,6 +47,8 @@ export class LoginComponent {
   showPassword: boolean = true;
 
   ngOnInit() {
+    localStorage.removeItem('loginData');
+    localStorage.removeItem('linkedinLoginUserType');
     this.route.params.subscribe(
       (params: Params) => {
         (this.pageType = params['type']);
@@ -56,7 +60,6 @@ export class LoginComponent {
       );
     }
     this.fetchPublicKey();
-
   }
 
   loginForm = new FormGroup({
@@ -96,23 +99,23 @@ export class LoginComponent {
 
       },
       error: (error) => {
-        
+
       }
     })
   }
   encryptPassword(password: string): string {
     if (!this.publicKey) {
       console.error('Public key not available');
-      
+
     }
 
     try {
-      let encryptedData =  '';
+      let encryptedData = '';
       const cleanedPublicKey = this.publicKey
-      ?.replace('-----BEGIN PUBLIC KEY-----', '')
-      ?.replace('-----END PUBLIC KEY-----', '')
-      ?.replace(/\n/g, '')
-      ?.replace(/\r/g, '');
+        ?.replace('-----BEGIN PUBLIC KEY-----', '')
+        ?.replace('-----END PUBLIC KEY-----', '')
+        ?.replace(/\n/g, '')
+        ?.replace(/\r/g, '');
       const publicKeyAsn1 = forge.util.decode64(cleanedPublicKey);
       const publicKeyForge = forge.pki.publicKeyFromAsn1(forge.asn1.fromDer(publicKeyAsn1));
       const encryptedBytes = publicKeyForge.encrypt(password, 'RSA-OAEP', {
@@ -133,7 +136,7 @@ export class LoginComponent {
       const encryptedPassword = this.encryptPassword(password);
       console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
-      const fCMToken = sessionStorage.getItem('FCM_TOKEN')  
+      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
       const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
       console.log('Final Payload:', loginPayload);
       this.userService.loginPayload.next({email,userType});
@@ -152,7 +155,7 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.usersData?.token);
-              if(this.loginForm.controls.rememberMe.value){
+              if (this.loginForm.controls.rememberMe.value) {
                 this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
               } else {
                 this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
@@ -204,7 +207,7 @@ export class LoginComponent {
               }
               localStorage.setItem('loginData', JSON.stringify(response.data));
               this.userService.saveToken(response?.data?.token);
-              if(this.loginForm.controls.rememberMe.value){
+              if (this.loginForm.controls.rememberMe.value) {
                 this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
               } else {
                 this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
@@ -235,15 +238,14 @@ export class LoginComponent {
                 return;
               }
               this.userService.saveToken(response?.data?.token);
-                if(this.loginForm.controls.rememberMe.value){
-                  this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
-                } else {
-                  this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
-                }
+              if (this.loginForm.controls.rememberMe.value) {
+                this.userService.saveRefreshToken(response?.data?.usersData?.refreshToken);
+              } else {
+                this.userService.saveRefreshTokenOnSession(response?.data?.usersData?.refreshToken)
+              }
               this.userService.setLoginUser(email);
               if (response['data']?.usersData?.isTemporaryPassword == true) {
                 localStorage.setItem('TempPassword', JSON.stringify(true));
-      
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
@@ -268,7 +270,7 @@ export class LoginComponent {
                   console.log('hello ji', response)
                   this.router?.navigate(['/superAdmin/dashboard']);
                 }
-                if(this.loginForm.controls.rememberMe.value){
+                if (this.loginForm.controls.rememberMe.value) {
                   this.userService.saveRefreshToken(response?.data?.refreshToken);
                 } else {
                   this.userService.saveRefreshTokenOnSession(response?.data?.refreshToken)
@@ -283,14 +285,14 @@ export class LoginComponent {
                   'loginData',
                   JSON.stringify(response.data)
                 );
-                this.store.dispatch( 
-                  setCurrentSessionAction({ session: 'superAdmin' })  
-                )   
+                this.store.dispatch(
+                  setCurrentSessionAction({ session: 'superAdmin' })
+                )
               }
-              
+
             }
           }
-          else if(response?.statusCode === 307) {
+          else if (response?.statusCode === 307) {
             this.router.navigate([`/mfa-authenticator/${this.pageType}`]);
           }
           else {
@@ -377,5 +379,19 @@ export class LoginComponent {
   logout() {
     this.userService.clearLoginUser();
     this.router.navigateByUrl('/home')
+  }
+
+  onLinkedInLogin(userType: string) {
+    const safeUserType = (userType === 'CANDIDATE' || userType === 'INTERVIEWER') ? userType : 'CANDIDATE';
+    localStorage.removeItem('loginData');
+    localStorage.removeItem('linkedinLoginUserType');
+    localStorage.setItem('linkedinLoginUserType', safeUserType);
+    
+    const clientId = environment.linkedIn.clientId;
+    const redirectUri = `${window.location.origin}/linkedin`;
+    const scope = environment.linkedIn.scope;
+  
+    window.location.href =
+      `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
   }
 }
