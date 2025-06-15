@@ -33,6 +33,7 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
   playbackSpeeds: number[] = [0.5, 1, 1.25, 1.5, 2];
   showCustomSpeedInput: boolean = false;
   customPlaybackRate: number = 1;
+  videoDuration: number | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -170,13 +171,12 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
     this.setPlaybackRate();
   }
   
-  onPlaybackRateChange(event: any): void {
-    const selected = event.target.value;
-    if (selected === 'custom') {
+  onPlaybackRateChange(value: any): void {
+    if (value === 'custom') {
       this.showCustomSpeedInput = true;
       this.customPlaybackRate = this.playbackRate;
     } else {
-      this.playbackRate = parseFloat(selected);
+      this.playbackRate = parseFloat(value);
       this.showCustomSpeedInput = false;
       this.setPlaybackRate();
     }
@@ -204,6 +204,37 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
   onClickVideo(video: string, index: number): void {
     this.selectedVideoOption = index;
     this.setVideo(video);
+  }
+
+  onLoadedMetadata(): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video && isFinite(video.duration)) {
+      this.videoDuration = video.duration;
+      console.log('Duration:', this.formatDuration(video.duration));
+    } else {
+      console.warn('Invalid video duration');
+    }
+  }
+  
+  onTimeUpdate(): void {
+    const video = this.interviewVideo?.nativeElement;
+    if (video) {
+      console.log('Current Time:', video.currentTime);
+    }
+  }
+  
+  formatDuration(duration: number): string {
+    const minutes = Math.floor(duration / 60);
+    const seconds = Math.floor(duration % 60);
+    const paddedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+    return `${minutes}:${paddedSeconds}`;
+  }
+  
+  getMimeType(link: string): string {
+    if (link.endsWith('.mp4')) return 'video/mp4';
+    if (link.endsWith('.webm')) return 'video/webm';
+    if (link.endsWith('.mkv')) return 'video/x-matroska';
+    return 'video/webm';
   }
 
   cancel(resetAccess: boolean = false): void {
