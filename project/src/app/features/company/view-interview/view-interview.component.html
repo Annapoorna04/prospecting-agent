@@ -415,12 +415,15 @@
          <div class="position-relative">
             <video #interviewVideo class="w-100" controls (loadedmetadata)="onLoadedMetadata()"
                (timeupdate)="onTimeUpdate()">
-               <source [src]="videoLink()">
+               <source [src]="videoLink()" [type]="getMimeType(videoLink())">
             </video>
+            <div *ngIf="videoDuration !== null" class="mt-2 text-muted">
+               Duration: {{ formatDuration(videoDuration) }}
+            </div>
             <div class="d-flex align-items-center gap-2 mt-2" style="justify-content: flex-end;">
                <label for="playbackRate" class="me-2 text-muted">Speed:</label>
                <select id="playbackRate" class="form-select form-select-sm" style="width: auto; max-width: 100px;"
-                  [value]="playbackRate" (change)="onPlaybackRateChange($event)">
+                  [ngModel]="playbackRate" (ngModelChange)="onPlaybackRateChange($event)">
                   <option *ngFor="let speed of playbackSpeeds" [value]="speed">{{ speed }}x</option>
                   <option value="custom">Custom...</option>
                </select>

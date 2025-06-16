@@ -6,10 +6,7 @@
                 {{loginData?.user?.lastname | customtitlecase }}</span>
             <span style="font-size: 16px;">Create your profile</span>
         </div>
-        <div *ngIf="activeSection == 1">
-            <button pButton class="p-button-primary" label="Upload Resume" (click)="resumeParserPopup = true"></button>
-        </div>
-        <div *ngIf="activeSection == 2">
+        <div *ngIf="activeSection == 1 || activeSection == 2">
             <button pButton class="p-button-primary" label="Upload Resume" (click)="resumeParserPopup = true"></button>
         </div>
     </div>
@@ -1702,14 +1699,15 @@
                     </section>
 
                     <div class="row mt-4 mb-4">
-                        <div class="col-md-6  mb-4" style="display: flex; flex-direction: row; gap: 10px;">
-                            <button pButton class="p-button-primary me-2"
-                                [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'"
-                                (click)=" submitCandidateDetails()" [disabled]=" activeSection == 1 ? (this.candidateFormGroup.invalid || this.professionalDetailsFormGroup.invalid || this.keySkillsFormGroup.invalid)
-                                :  activeSection == 2 ? (this.careerBreakFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid)
-                                : (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid)
-                                 "></button>
-
+                        <div class="col-md-6 mb-4" style="display: flex; flex-direction: row; gap: 10px; flex-wrap: wrap;">
+                            <button *ngIf="activeSection == 2" pButton class="p-button-success" label="Submit"
+                                (click)="submitResumeParsedCandidateDetails()" [disabled]="candidateFormGroup.invalid || professionalDetailsFormGroup.invalid ||
+                                 keySkillsFormGroup.invalid || experienceFormGroup.invalid || educationalQualificationFormGroup.invalid ">
+                            </button>
+                            <button *ngIf="activeSection != 2" pButton class="p-button-primary"
+                                [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'" (click)="submitCandidateDetails()" [disabled]="activeSection == 1 ? 
+                                ( candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || keySkillsFormGroup.invalid) : (verificationFromGroup.invalid || RefrenceVerificationFromGroup.invalid)">
+                            </button>
                         </div>
                     </div>
                 </div>

@@ -259,6 +259,13 @@ export class CandidateDetailsComponent implements OnInit {
 
   ngOnInit() {
 
+    const progress = JSON.parse(localStorage.getItem('registrationProgress') || '{}');
+    this.loginData = this.userService.getLoginData();
+
+    if (progress.section3 && this.loginData?.isKYC) {
+      this.router.navigate(['/jobseeker/candidate-dashboard']);
+      return;
+    }
     this.primengConfig.ripple = true;
     this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
@@ -530,6 +537,40 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.selectedCountry == '91') {
       this.isVerified = ''
     }
+    if (this.loginData?.userDetail) {
+      const detail = this.loginData.userDetail;
+  
+      this.candidateFormGroup.patchValue({
+        address: detail.address,
+        cityID: detail.cityID,
+        stateID: detail.stateID,
+        postalCode: detail.postalCode,
+        summary: detail.summary,
+        overallExperience: detail.overallExperience,
+        isFresher: detail.isFresher
+      });
+  
+      this.professionalDetailsFormGroup.patchValue({
+        gender: detail.gender,
+        language: detail.language?.split(',') || [],
+        dateOfBirth: detail.dateOfBirth ? new Date(detail.dateOfBirth) : null
+      });
+  
+      const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+      skillsArray.clear();
+  
+      detail.userSkills?.forEach((skill: any) => {
+        const fg = this.createKeySkillFormArray();
+        fg.patchValue({
+          skillID: skill.skillID,
+          userSkillID: skill.userSkillID,
+          yearsOfExperience: null,
+          monthsOfExperience: null,
+          isPrimary: skill.isPrimary
+        });
+        skillsArray.push(fg);
+      });
+    } 
   }
 
   buildSecondPageData() {
@@ -611,7 +652,7 @@ export class CandidateDetailsComponent implements OnInit {
       skillID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       userSkillID: new FormControl(0),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
-      yearsOfExperience: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      yearsOfExperience: new FormControl<number | null>(null, { nonNullable: true, validators: [Validators.required] }),
       monthsOfExperience: new FormControl(0),
       isPrimary: new FormControl(true),
     })
@@ -933,8 +974,9 @@ export class CandidateDetailsComponent implements OnInit {
           });
           let userDetailObject = { ...this.loginData, userDetail: { ...formObject, ...data.data } }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
+          localStorage.setItem('registrationProgress', JSON.stringify({ section1: true, section2: false, section3: false }));
+          this.activeSection = 2;
           this.loginData = userDetailObject
-          this.activeSection = 2
           this.router.navigateByUrl('/jobseeker/jobseeker-registration/2');
           this.loadingService.hideLoading()
           this.buildSecondPageData()
@@ -1120,6 +1162,11 @@ export class CandidateDetailsComponent implements OnInit {
         return
       }
     }
+    localStorage.setItem('registrationProgress', JSON.stringify({
+      section1: true,
+      section2: this.activeSection >= 2,
+      section3: this.activeSection >= 3
+    }));
   }
 
   markAllAsTouched(formGroup: FormGroup): void {
@@ -1846,6 +1893,64 @@ export class CandidateDetailsComponent implements OnInit {
     });
   }
 
+  submitResumeParsedCandidateDetails() {
+    const formObject = {
+      ...this.candidateFormGroup.value,
+      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      phone: `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`,
+      ...this.professionalDetailsFormGroup.value
+    };
+    formObject.language = formObject.language?.toString();
+  
+    const skills = this.keySkillsFormGroup.value.keySkillData.map((s: any) => ({
+      skillID: s.skillID,
+      userSkillID: s.userSkillID,
+      userProfileID: s.userProfileID,
+      yearsOfExperience: (s.yearsOfExperience * 12) + (s.monthsOfExperience ?? 0),
+      isPrimary: s.isPrimary
+    }));
+  
+    const additional = {
+      userSkills: skills,
+      userEmployments: this.experienceFormGroup.value.experienceData,
+      userEducation: this.educationalQualificationFormGroup.value.educationalArrayData,
+      userWorkPermits: [],
+      userQualifications: [],
+      userCareerBreaks: [],
+      userJobPreferences: null,
+      userDetailID: 0,
+      userProfileID: this.loginData?.userDetail?.userProfileID || 0,
+      overalLExperience: this.candidateFormGroup.value.overallExperience || 0
+    };
+  
+    const payload = {
+      candidateProfile: formObject,
+      candidateDetails: additional
+    };
+  
+    this.loadingService.showLoading();
+  
+    this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
+      next: (res: any) => {
+        const updatedUserDetail = {
+          ...res.data.userProfile,
+          profileCompleted: true
+        };
+        this.loginData.userDetail = updatedUserDetail;
+        localStorage.setItem('loginData', JSON.stringify(this.loginData));
+        localStorage.setItem('registrationProgress', JSON.stringify({ section1: true, section2: true, section3: false }));
+        this.activeSection = 3;
+        this.router.navigateByUrl('/jobseeker/jobseeker-registration/3');
+        this.buildThirdPageData();
+        this.loadingService.hideLoading();
+      },
+      error: () => {
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Resume details not saved' });
+        this.loadingService.hideLoading();
+      }
+    });
+  }
+
   submitFullCandidateDetails() {
     if (this.isVerified == 'notverified') {
       this.toastService.add({
@@ -1856,108 +1961,118 @@ export class CandidateDetailsComponent implements OnInit {
       });
       return;
     }
-    console.log(this.candidateFormGroup.invalid || this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid)
+  
     let formObject = {
-      ...this.candidateFormGroup.value, mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      phone: `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`, ...this.professionalDetailsFormGroup.value
-    }
-    formObject.language = formObject?.language?.toString()
-
-    console.log(formObject)
-
-
-    let formObject1: any = { 'userQualifications': null, 'userEmployments': [...this.experienceFormGroup.value.experienceData], 'userCareerBreak': [...this.careerBreakFormGroup.value.careerBreakData], 'userProjects': [...this.ProjectFormGroup.value.projectData], 'userEducation': [...this.educationalQualificationFormGroup.value.educationalArrayData], 'userWorkPermits': [...this.workPermitFromGroup.value.workPermitData], 'userJobPreferences': [...this.jobPreferanceFormGroup.value.jobPreferanceData], 'userSkills': [...this.keySkillsFormGroup.value.keySkillData] }
-
+      ...this.candidateFormGroup.value,
+      mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
+      phone: `+${this.selectedCountry}-${this.candidateFormGroup.value.phone}`,
+      ...this.professionalDetailsFormGroup.value,
+    };
+    formObject.language = formObject?.language?.toString();
+  
+    let formObject1: any = {
+      userQualifications: null,
+      userEmployments: [...this.experienceFormGroup.value.experienceData],
+      userCareerBreak: [...this.careerBreakFormGroup.value.careerBreakData],
+      userProjects: [...this.ProjectFormGroup.value.projectData],
+      userEducation: [...this.educationalQualificationFormGroup.value.educationalArrayData],
+      userWorkPermits: [...this.workPermitFromGroup.value.workPermitData],
+      userJobPreferences: [...this.jobPreferanceFormGroup.value.jobPreferanceData],
+      userSkills: [...this.keySkillsFormGroup.value.keySkillData],
+    };
+  
     Object.keys(formObject1).forEach((key: string) => {
-      if (formObject1[key]) {
-        let temp = formObject1[key]
-        if (temp?.length < 1) {
-          formObject1[key] = null
-        }
+      if (formObject1[key] && formObject1[key].length < 1) {
+        formObject1[key] = null;
       }
     });
-
+  
     if (formObject1.userEducation?.length > 0) {
       formObject1.userEducation.forEach((edu: any) => {
-        if (edu.startDateMonth && edu.startDateYear) {
-          edu.startDate = `${edu.startDateYear}-${edu.startDateMonth}-01`;
-        } else {
-          edu.startDate = '';
-        }
-        if (edu.endDateMonth && edu.endDateYear) {
-          edu.endDate = `${edu.endDateYear}-${edu.endDateMonth}-01`;
-        } else {
-          edu.endDate = '';
+        edu.startDate = edu.startDateMonth && edu.startDateYear ? `${edu.startDateYear}-${edu.startDateMonth}-01` : '';
+        edu.endDate = edu.endDateMonth && edu.endDateYear ? `${edu.endDateYear}-${edu.endDateMonth}-01` : '';
+      });
+    }
+  
+    if (formObject1.userProjects?.length > 0) {
+      formObject1.userProjects.forEach((project: any) => {
+        project.skills = project.skills.toString();
+      });
+    }
+  
+    if (formObject1.userEmployments?.length > 0) {
+      formObject1.userEmployments.forEach((employment: any) => {
+        employment.userProjects?.forEach((project: any) => {
+          project.skills = project.skills.toString();
+        });
+        if (!employment.industryID || employment.industryID === '') {
+          employment.industryID = null;
         }
       });
     }
-
-    if (formObject1.userProjects?.length > 0) {
-      formObject1.userProjects.forEach((projectData: any, index: any) => {
-        formObject1.userProjects[index].skills = formObject1.userProjects[index].skills.toString()
-      })
-    }
-
-    if (formObject1.userEmployments?.length > 0) {
-      formObject1.userEmployments.forEach((employemntData: any, index: any) => {
-        formObject1.userEmployments[index].userProjects.forEach((projectData: any, jindex: any) => {
-          formObject1.userEmployments[index].userProjects[jindex].skills = formObject1.userEmployments[index].userProjects[jindex].skills.toString()
-        })
-      })
-    }
-
+  
     if (formObject1.userJobPreferences?.length > 0) {
-      formObject1.userJobPreferences = formObject1.userJobPreferences[0]
+      formObject1.userJobPreferences = formObject1.userJobPreferences[0];
     }
-
-    formObject1.userDetailID = 0
-    formObject1.userProfileID = this.loginData?.userDetail?.userProfileID
-    formObject1.overalLExperience = 0
-
-    console.log(formObject1)
-    formObject1.createdBy = ''
-    formObject1.userEmployments.forEach((x: any) => {
-      if (x.industryID == "" || !x.industryID) {
-        x.industryID = null;
-      }
-    })
-    delete formObject1.userProjects
-
-    let payload = {
+  
+    formObject1.userDetailID = 0;
+    formObject1.userProfileID = this.loginData?.userDetail?.userProfileID;
+    formObject1.overalLExperience = 0;
+    formObject1.createdBy = '';
+  
+    delete formObject1.userProjects;
+  
+    const payload = {
       candidateProfile: formObject,
-      candidateDetails: formObject1
-    }
-    this.loadingService.showLoading()
+      candidateDetails: formObject1,
+    };
+  
+    this.loadingService.showLoading();
+  
     this.candidateservice.saveuserdetailsfromresume(payload).subscribe({
       next: (res: any) => {
         this.toastService.add({
           severity: 'success',
           summary: 'Profile updated',
           detail: res?.message,
-          life: 3000
+          life: 3000,
         });
-        this.loadingService.hideLoading()
-        this.activeSection = this.activeSection + 1
-        this.loginData.userDetail = res.data.userProfile;
-        let userDetailObject = { ...this.loginData, educations: [...formObject1.userEducation] }
-        localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-        this.loginData = userDetailObject
-        this.loadingService.hideLoading()
-        this.activeSection = 3
-        this.buildThirdPageData()
+        const updatedUserDetail = {
+          ...res.data.userProfile,
+          profileCompleted: true,
+        };
+        this.loginData.userDetail = updatedUserDetail;
+  
+        const userDetailObject = {
+          ...this.loginData,
+          educations: [...formObject1.userEducation],
+          userDetail: updatedUserDetail,
+        };
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+        this.loginData = userDetailObject;
+  
+        this.activeSection = 3;
+        this.router.navigateByUrl('/jobseeker/jobseeker-registration/3');
+        this.buildThirdPageData();
         this.filledFormPopup = false;
         this.hideManualEntry = false;
-        this.buildThirdPageData()
-      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+      },
+      error: (err: Error) => {
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'error',
-          summary: 'Profile updated',
+          summary: 'Profile update failed',
           detail: this.userService.getErrorMassage(),
-          life: 3000
+          life: 3000,
         });
-      }
-    })
+      },
+    });
+    localStorage.setItem('registrationProgress', JSON.stringify({
+      section1: true,
+      section2: this.activeSection >= 2,
+      section3: this.activeSection >= 3
+    }));
   }
 
   onClose() {

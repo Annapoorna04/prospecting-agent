@@ -312,11 +312,11 @@ export class InterviewerDetailsComponent implements OnInit {
         if (this.activeSection == 1) {
           this.buildFristPageData();
 
-          if(!!this.loginData?.user?.mobile) {
+          if (!!this.loginData?.user?.mobile) {
             const mblno = this.loginData?.user?.mobile?.split("-")[1];
             const isdcode = this.loginData?.user?.mobile?.split("-")[0].slice(1);
             this.selectedCountry = isdcode;
-            this.interviewerFormGroup?.controls?.additionalDetails?.patchValue({phoneNumber: mblno, phoneISDCode: isdcode});
+            this.interviewerFormGroup?.controls?.additionalDetails?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode });
           }
         }
         else if (this.activeSection == 2) {
@@ -378,7 +378,7 @@ export class InterviewerDetailsComponent implements OnInit {
           })
           if (selectedCountry[0].countryID != this.loginData?.user.countryID) {
 
-          let originalCountry =  countryListTemp.filter((daat: any) => {
+            let originalCountry = countryListTemp.filter((daat: any) => {
               return daat.countryID == this.loginData?.user.countryID
             })
             this.interviewerFormGroup.get('countryID')?.setValue(this.loginData?.user.countryID)
@@ -448,7 +448,7 @@ export class InterviewerDetailsComponent implements OnInit {
           this.interviewerFormGroup.get('postalCode')?.setValue(e?.long_name)
         }
       })
-  } catch {}
+    } catch { }
     finally {
       this.loadingService.hideLoading()
     }
@@ -485,7 +485,7 @@ export class InterviewerDetailsComponent implements OnInit {
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile,{ nonNullable: true, validators: [Validators.required] }),
+      mobile: new FormControl(this.loginData?.user.mobile.startsWith('+') ? this.loginData?.user.mobile.split('-')[1] : this.loginData?.user.mobile, { nonNullable: true, validators: [Validators.required] }),
       phoneISDCode: new FormControl(''),
       mobileISDCode: new FormControl('')
 
@@ -986,11 +986,11 @@ export class InterviewerDetailsComponent implements OnInit {
   }
 
   updateMobileValue(e: any) {
-    if(e.countryDetail.fifa !== 'CAN'){
+    if (e.countryDetail.fifa !== 'CAN') {
       this.isCanada = false
     }
 
-    if(!e.validNumber ){
+    if (!e.validNumber) {
       this.isVerified = '';
     }
     const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
@@ -998,12 +998,12 @@ export class InterviewerDetailsComponent implements OnInit {
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.selectedCountry = e.countryCode.slice(1);
     this.isMobileValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
@@ -1029,8 +1029,49 @@ export class InterviewerDetailsComponent implements OnInit {
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
   }
 
-  onChangeCountry(){
-    this.interviewerFormGroup.controls.postalCode.setValue('')
+  onChangeCountry(): void {
+    const controls = this.interviewerFormGroup.controls;
+    controls.postalCode.setValue('');
+    controls.postalCode.markAsPristine();
+    controls.postalCode.markAsUntouched();
+    controls.postalCode.updateValueAndValidity();
+
+    const countryId = controls['countryID']?.value;
+    if (countryId != null) {
+      this.updateInterviewerPostalCodeValidators(countryId);
+    }
+  }
+
+  updateInterviewerPostalCodeValidators(countryId: number): void {
+    const postalControl = this.interviewerFormGroup.controls.postalCode;
+    postalControl.clearValidators();
+
+    if (countryId === 39) {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/) // Canada
+      ]);
+    } else {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.minLength(5),
+        Validators.maxLength(10),
+        Validators.pattern(/^\d+$/) // Only digits
+      ]);
+    }
+
+    postalControl.updateValueAndValidity();
+  }
+
+  onPostalCodeKeyPress(event: KeyboardEvent): void {
+    const selectedCountryId = this.interviewerFormGroup.controls['countryID']?.value;
+
+    if (selectedCountryId !== 39) {
+      const isDigit = /^[0-9]$/.test(event.key);
+      if (!isDigit) {
+        event.preventDefault();
+      }
+    }
   }
 
   setCities(stateId: any): void {
@@ -1397,8 +1438,8 @@ export class InterviewerDetailsComponent implements OnInit {
     this.keySkillsFormGroup.markAllAsTouched()
     if (this.keySkillsFormGroup.invalid) return
 
-    const transformSkills = (skills:any) => {
-      return skills.map((skill:any) => ({
+    const transformSkills = (skills: any) => {
+      return skills.map((skill: any) => ({
         skillID: skill.skillID,
         userSkillID: skill.userSkillID,
         userProfileID: skill.userProfileID,
@@ -1435,7 +1476,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
   submitBasicDetails() {
     //uncomment
-    if(this.isVerified == 'notverified') {
+    if (this.isVerified == 'notverified') {
       this.toastService.add({
         severity: 'error',
         summary: 'Verification',
@@ -1585,9 +1626,9 @@ export class InterviewerDetailsComponent implements OnInit {
     })
   }
 
-  onDOBChange(){
+  onDOBChange() {
 
-    if(!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)){
+    if (!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
@@ -1610,9 +1651,9 @@ export class InterviewerDetailsComponent implements OnInit {
     return value && !regex.test(value) ? { twelveDigits: true } : null;
   }
 
-  onIDcardChange(event: any){
+  onIDcardChange(event: any) {
     this.verificationFromGroup.get('documentNumber')?.reset();
-    if(event.value == 'Aadhar Card'){
+    if (event.value == 'Aadhar Card') {
       this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
       this.maskValue = '0000 0000 0000'
     } else {

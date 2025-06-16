@@ -43,6 +43,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   numberOfQuestions: number = 0;
   programmingLanguage: string = ''; 
   isDownloadingPDF: boolean = false;
+  videoDuration: number | null = null;
 
   @ViewChild('interviewVideo', { static: false }) interviewVideo!: ElementRef<HTMLVideoElement>;
 
@@ -245,10 +246,21 @@ export class ViewInterviewComponent implements AfterViewInit {
     });
   }
 
-  onClickVideo(video: any, index: number) {
+  onClickVideo(video: string, index: number) {
     this.selectedVideoOption = index;
-    this.videoLink.set(video);
-    this.interviewVideo.nativeElement.load();
+  
+    const videoEl = this.interviewVideo?.nativeElement;
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      setTimeout(() => {
+        this.videoLink.set(video);
+        setTimeout(() => {
+          videoEl.load();
+        }, 10);
+      }, 10);
+    }
   }
 
   onVideoBack() {
@@ -259,13 +271,12 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.setPlaybackRate();
   }
 
-  onPlaybackRateChange(event: any): void {
-    const selected = event.target.value;
-    if (selected === 'custom') {
+  onPlaybackRateChange(value: any): void {
+    if (value === 'custom') {
       this.showCustomSpeedInput = true;
       this.customPlaybackRate = this.playbackRate;
     } else {
-      this.playbackRate = parseFloat(selected);
+      this.playbackRate = parseFloat(value);
       this.showCustomSpeedInput = false;
       this.setPlaybackRate();
     }
@@ -277,7 +288,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
   
   setPlaybackRate(): void {
-    const video: HTMLVideoElement | null = document.querySelector('video');
+    const video = this.interviewVideo?.nativeElement;
     if (video) {
       video.playbackRate = this.playbackRate;
     }
@@ -285,8 +296,11 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   onLoadedMetadata(): void {
     const video = this.interviewVideo?.nativeElement;
-    if (video) {
-      console.log('Video duration:', video.duration);
+    if (video && isFinite(video.duration)) {
+      this.videoDuration = video.duration;
+      console.log('Video duration:', this.formatDuration(this.videoDuration));
+    } else {
+      console.warn('Duration is still Infinity or NaN.');
     }
   }
   
@@ -296,6 +310,19 @@ export class ViewInterviewComponent implements AfterViewInit {
       const currentTime = video.currentTime;
       console.log('Current time:', currentTime);
     }
+  }
+  formatDuration(duration: number): string {
+    const minutes = Math.floor(duration / 60);
+    const seconds = Math.floor(duration % 60);
+    const paddedSeconds = seconds < 10 ? `0${seconds}` : seconds;
+    return `${minutes}:${paddedSeconds}`;
+  }
+
+  getMimeType(link: string): string {
+    if (link.endsWith('.mp4')) return 'video/mp4';
+    if (link.endsWith('.webm')) return 'video/webm';
+    if (link.endsWith('.mkv')) return 'video/x-matroska';
+    return 'video/webm';
   }
 
   viewInterviewScore() {
