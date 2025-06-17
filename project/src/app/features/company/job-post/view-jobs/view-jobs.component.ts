@@ -3,6 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JobPostService } from '../job-post.service';
+import { CommonService } from '../../../../shared/services/common.service';
 import {
   ICompanyBenefit,
   IJobPostLocationControls,
@@ -26,6 +27,7 @@ import { CompanyService } from '../../services/company.service';
 import { JobStatus } from '../../../candidate/candidate';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { isPlatformBrowser } from '@angular/common';
+import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 
 @Component({
   selector: 'hb-view-jobs',
@@ -187,16 +189,50 @@ export class ViewJobsComponent implements OnInit {
     private companyService: CompanyService,
     private candidateService: CandidateService,
     public companySerice: CompanyService,
+    private commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
   ) {
-
     this.companyID = this.clientPage ? null : this.userService.getLoginData()
     this.companyID = this.clientPage ? null : this.companyID.companyID
     this.loginData = this.clientPage ? null : this.userService.getLoginData()
-
+    
+    // Initialize the form in constructor
+    this.applyForm = new FormGroup({
+      email: new FormControl({ value: null, disabled: true }, [Validators.required, Validators.email]),
+      mobile: new FormControl({ value: null, disabled: true }, [Validators.required]),
+    });
   }
 
   ngOnInit() {
+    if (isPlatformBrowser(this.platformId)) {
+      let data: any = localStorage.getItem('hiperbrains-state');
+      if (data) {
+        data = JSON.parse(data)
+      }
+      if (!data?.core?.masterData) {
+        this.loadingService.showLoading()
+        this.commonService.getMasterData().subscribe({
+          next: (masterData) => {
+            this.store.dispatch(loadMasterDataAction({ masterData }));
+            this.loadingService.hideLoading();
+            this.initializeJobData();
+          },
+          error: (error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to load master data',
+            });
+          }
+        });
+      } else {
+        this.initializeJobData();
+      }
+    }
+  }
+
+  private initializeJobData() {
     this.checkurl = this.activatedRoute.snapshot.url[1].path;
     this.loadingService.showLoading();
     this.workPlaceTypes = this.jobPostService.getWorkPlaceMasterData();
@@ -210,12 +246,10 @@ export class ViewJobsComponent implements OnInit {
       }
     })
     this.activatedRoute.queryParams.subscribe((params: any) => {
-      console.log('queryparams', params);
       this.jobPostCode = params.jobPosCode
     
     })
     this.activatedRoute.queryParams.subscribe((params:any)=>{
-      console.log('candidate',params)
 
     })
     this.activatedRoute.queryParams.subscribe((params: any) => {
@@ -226,7 +260,6 @@ export class ViewJobsComponent implements OnInit {
     this.activatedRoute.params
       .pipe(
         switchMap((params) => {
-          console.log('paramas', params, this.activatedRoute);
           this.jobPostID = params['jobpost_id'];
           this.jobPostCode = this.jobPostCode;
           return forkJoin({
@@ -235,7 +268,6 @@ export class ViewJobsComponent implements OnInit {
             companyData: this.store.pipe(select(selectCurrentCompany), take(1)),
           }).pipe(
             map((resp) => {
-              console.log('la eta bata ho twio', resp)
               this.jobPostData = resp.jobPosts.data;
               this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
                 const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
@@ -473,11 +505,11 @@ export class ViewJobsComponent implements OnInit {
 
 
   private setupApplyForm(): void {
-    this.applyForm = new FormGroup({
-      email: new FormControl(this.clientPage ? null : this.candidateInfo?.email, [Validators.required, Validators.email]),
-      mobile: new FormControl(this.clientPage ? null : this.candidateInfo?.mobile[1], [Validators.required]),
+    // Update form values instead of creating new form
+    this.applyForm.patchValue({
+      email: this.clientPage ? null : this.candidateInfo?.email,
+      mobile: this.clientPage ? null : this.candidateInfo?.mobile[1]
     });
-    this.applyForm.disable();
   }
   applyJob() {
     this.modalOptions.show = false;

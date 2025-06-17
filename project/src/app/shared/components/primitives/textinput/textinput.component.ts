@@ -23,7 +23,20 @@ export class TextinputComponent {
   @Input() onlyLetters?: boolean = false;
   @Input() onlyNumbers?:boolean = false;
   @Input() zipCodeValidator: boolean = false;
-  @Input() disabled: boolean = false;
+  private _disabled: boolean = false;
+  @Input() set disabled(value: boolean) {
+    this._disabled = value;
+    if (this.control) {
+      if (value) {
+        this.control.disable();
+      } else {
+        this.control.enable();
+      }
+    }
+  }
+  get disabled(): boolean {
+    return this._disabled;
+  }
   @Input() readonly: boolean = false;
   @Input() mask: string = ''
   @Input() isCanadaZip: boolean = false;
