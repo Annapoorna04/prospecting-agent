@@ -16,4 +16,8 @@ export const environment = {
     appId: "1:606119128839:web:40634e08c155cb7b7f1fa2",
     measurementId: "G-3PDNV114MW"
   },
+  linkedIn: {
+    clientId: '863zezt5c7zyon',
+    scope: 'r_basicprofile openid profile email'
+  }
 };
