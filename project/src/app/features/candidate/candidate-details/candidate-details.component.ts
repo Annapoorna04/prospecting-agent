@@ -23,6 +23,7 @@ import { PaymentService } from '../../company/services/payment.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
+import { ChangeDetectorRef } from '@angular/core';
 
 
 @Component({
@@ -62,6 +63,7 @@ export class CandidateDetailsComponent implements OnInit {
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
   filledFormPopup: boolean = false;
+  isParsedResumeFlow: boolean = false;
   quillConfig = {
     toolbar: {
       container: [
@@ -227,6 +229,7 @@ export class CandidateDetailsComponent implements OnInit {
     private paymentService: PaymentService,
     private jobPostService: PostJobService ,
     private newSkillUtilService: NewSkillUtilService,
+    private cd: ChangeDetectorRef,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -309,6 +312,7 @@ export class CandidateDetailsComponent implements OnInit {
         }
         if (this.activeSection == 2) {
           this.buildSecondPageData()
+          this.watchFormStatusForParsedFlow();
         }
         else if (this.activeSection == 3) {
           this.buildThirdPageData()
@@ -518,6 +522,41 @@ export class CandidateDetailsComponent implements OnInit {
     })
     ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
 
+    if (this.loginData?.userDetail) {
+      const detail = this.loginData.userDetail;
+  
+      this.candidateFormGroup.patchValue({
+        address: detail.address,
+        cityID: detail.cityID,
+        stateID: detail.stateID,
+        postalCode: detail.postalCode,
+        summary: detail.summary,
+        overallExperience: detail.overallExperience,
+        isFresher: detail.isFresher
+      });
+  
+      this.professionalDetailsFormGroup.patchValue({
+        gender: detail.gender,
+        language: detail.language?.split(',') || [],
+        dateOfBirth: detail.dateOfBirth ? new Date(detail.dateOfBirth) : null
+      });
+  
+      const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+      skillsArray.clear();
+  
+      detail.userSkills?.forEach((skill: any) => {
+        const fg = this.createKeySkillFormArray();
+        fg.patchValue({
+          skillID: skill.skillID,
+          userSkillID: skill.userSkillID,
+          yearsOfExperience: null,
+          monthsOfExperience: null,
+          isPrimary: skill.isPrimary
+        });
+        skillsArray.push(fg);
+      });
+    }
+
     this.setStates(this.candidateFormGroup.value.countryID)
     this.masterData?.countries?.forEach((e: any) => {
       if (e.countryID == this.loginData?.user.countryID) {
@@ -637,6 +676,23 @@ export class CandidateDetailsComponent implements OnInit {
     /////////////////////////////////////////// Refrence Verification ///////////////////////////////
   }
 
+  watchFormStatusForParsedFlow() {
+    if (!this.isParsedResumeFlow) return;
+  
+    const allGroups = [
+      this.candidateFormGroup,
+      this.professionalDetailsFormGroup,
+      this.keySkillsFormGroup,
+      this.experienceFormGroup,
+      this.educationalQualificationFormGroup
+    ];
+  
+    allGroups.forEach(group => {
+      group.statusChanges.subscribe(() => {
+        this.cd.detectChanges();
+      });
+    });
+  }
 
   ///////////// third page group list //////////////////////////////////////////////////////////
 
@@ -1602,6 +1658,7 @@ export class CandidateDetailsComponent implements OnInit {
   onFileUpload() {
     console.log("uploaded file", this.file)
     this.loadingResume = true;
+    this.isParsedResumeFlow = true;
     const fileSize = this.file?.size;
     const mime = this.file?.type;
     if (fileSize && fileSize > 5 * 1024 * 1024) {
@@ -1783,7 +1840,7 @@ export class CandidateDetailsComponent implements OnInit {
  
   const degreeMap = new Map<string, any>();
   (this.masterData?.degrees || []).forEach((d: any) => {
-    const key = d.degreeName.toLowerCase().replace(/['’]/g, '');
+    const key = d.degreeName.toLowerCase().replace(/['']/g, '');
     degreeMap.set(key, d);
   });
   const cityMap = new Map<string, any>();
@@ -1798,7 +1855,7 @@ export class CandidateDetailsComponent implements OnInit {
   for (const edu of educationData) {
     const eduForm = this.createEducationalQualificationArray();
 
-    const words = (edu?.degree || '').toLowerCase().replace(/['’]/g, '').split(' ');
+    const words = (edu?.degree || '').toLowerCase().replace(/['']/g, '').split(' ');
     let matchedDegree: any = null;
     for (const word of words) {
       if (degreeMap.has(word)) {
@@ -2078,6 +2135,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.filledFormPopup = false;
     this.hideManualEntry = false;
     this.autoFill = false;
+    this.isParsedResumeFlow = false;
     this.buildFristPageData();
     this.addressDropdown();
 
@@ -2201,6 +2259,36 @@ export class CandidateDetailsComponent implements OnInit {
         .catch(() => {
         });
     }
+  }
+
+  isFormValidForManualEntry(): boolean {
+    // Basic required forms
+    if (this.candidateFormGroup?.invalid || this.professionalDetailsFormGroup?.invalid || this.keySkillsFormGroup?.invalid) {
+      return false;
+    }
+
+    // Optional forms - only validate if they have data
+    if (this.experienceFormGroup?.invalid && this.experienceFormGroup?.value?.experienceData?.length > 0) {
+      return false;
+    }
+
+    if (this.educationalQualificationFormGroup?.invalid && this.educationalQualificationFormGroup?.value?.educationalArrayData?.length > 0) {
+      return false;
+    }
+
+    if (this.jobPreferanceFormGroup?.invalid && this.jobPreferanceFormGroup?.value?.jobPreferanceData?.length > 0) {
+      return false;
+    }
+
+    if (this.workPermitFromGroup?.invalid && this.workPermitFromGroup?.value?.workPermitData?.length > 0) {
+      return false;
+    }
+
+    if (this.careerBreakFormGroup?.invalid && this.careerBreakFormGroup?.value?.careerBreakData?.length > 0) {
+      return false;
+    }
+
+    return true;
   }
 
 }

@@ -1700,13 +1700,18 @@
 
                     <div class="row mt-4 mb-4">
                         <div class="col-md-6 mb-4" style="display: flex; flex-direction: row; gap: 10px; flex-wrap: wrap;">
-                            <button *ngIf="activeSection == 2" pButton class="p-button-success" label="Submit"
-                                (click)="submitResumeParsedCandidateDetails()" [disabled]="candidateFormGroup.invalid || professionalDetailsFormGroup.invalid ||
-                                 keySkillsFormGroup.invalid || experienceFormGroup.invalid || educationalQualificationFormGroup.invalid ">
+                            <button *ngIf="activeSection == 2 && isParsedResumeFlow" pButton class="p-button-success" label="Submit"
+                                (click)="submitResumeParsedCandidateDetails()"
+                                [disabled]="candidateFormGroup.invalid || professionalDetailsFormGroup.invalid ||
+                                                keySkillsFormGroup.invalid || experienceFormGroup.invalid || educationalQualificationFormGroup.invalid">
+                            </button>
+                            <button *ngIf="activeSection == 2 && !isParsedResumeFlow" pButton class="p-button-primary" label="Save & Continue"
+                                (click)="submitCandidateDetails()" [disabled]="careerBreakFormGroup.invalid || experienceFormGroup.invalid || educationalQualificationFormGroup.invalid ||
+                                              jobPreferanceFormGroup.invalid || workPermitFromGroup.invalid">
                             </button>
                             <button *ngIf="activeSection != 2" pButton class="p-button-primary"
-                                [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'" (click)="submitCandidateDetails()" [disabled]="activeSection == 1 ? 
-                                ( candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || keySkillsFormGroup.invalid) : (verificationFromGroup.invalid || RefrenceVerificationFromGroup.invalid)">
+                                [label]="activeSection < 3 ? 'Save & Continue' : 'Submit'" (click)="submitCandidateDetails()"
+                                [disabled]="!isFormValidForManualEntry()">
                             </button>
                         </div>
                     </div>
@@ -2908,7 +2913,7 @@
 
     <div class="mt-3">
         <button pButton class="p-button-primary me-2" label="Submit" (click)=" submitFullCandidateDetails()"
-            [disabled]="this.candidateFormGroup.invalid || this.careerBreakFormGroup.invalid || this.keySkillsFormGroup.invalid || this.experienceFormGroup.invalid || this.educationalQualificationFormGroup.invalid || this.jobPreferanceFormGroup.invalid || this.workPermitFromGroup.invalid"></button>
+            [disabled]="!isFormValidForManualEntry()"></button>
         <button label="Cancel" pButton class="p-button-danger" (click)="onClose()"> </button>
     </div>
 </p-dialog>
