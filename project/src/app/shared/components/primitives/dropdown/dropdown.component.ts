@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 @Component({
@@ -11,7 +11,7 @@ import { FormControl } from '@angular/forms';
   }
 `]
 })
-export class DropdownComponent {
+export class DropdownComponent implements OnInit {
   @Input() control: FormControl = new FormControl();
   @Input() label?: string = '';
   @Input() placeholder: string = '';
@@ -23,7 +23,13 @@ export class DropdownComponent {
   @Input() optionValue: string = '';
   @Input() optionDisabled: string = '';
   @Input() group: boolean = false;
-  @Input() disabled: boolean = false;
+  @Input() set disabled(value: boolean) {
+    if (value) {
+      this.control.disable();
+    } else {
+      this.control.enable();
+    }
+  }
   @Input() hidden: boolean = false;
   @Input() filter: boolean = false;
   @Input() showItemIcon: boolean = false;
@@ -31,6 +37,13 @@ export class DropdownComponent {
   @Input() iconSrc: string = '';
 
   @Output() onChange: EventEmitter<any> = new EventEmitter();
+
+  ngOnInit() {
+    // Initialize the control's disabled state if needed
+    if (this.control.disabled) {
+      this.control.disable();
+    }
+  }
 
   onChangeEvent(event: any) {
     this.onChange.emit(event);

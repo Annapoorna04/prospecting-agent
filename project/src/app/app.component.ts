@@ -158,9 +158,9 @@ export class AppComponent implements OnInit {
         '/superAdmin'
       ];
 
-      if (loginData) {
+      if (loginData && Array.isArray(loginData.userType) && loginData.userType.length > 0) {
         switch (true) {
-          case loginData?.userType?.[0] == 'CANDIDATE':
+          case loginData.userType[0] === 'CANDIDATE':
             switch (true) {
               case !loginData.userDetail:
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
@@ -193,8 +193,8 @@ export class AppComponent implements OnInit {
                 break;
             }
             break;
-            case loginData && loginData?.userType[0] === 'SUPER_ADMIN':
 
+          case loginData.userType[0] === 'SUPER_ADMIN':
             let superAdminRestrictedRoutes = [
               '/home',
               '/jobseeker',
@@ -211,13 +211,9 @@ export class AppComponent implements OnInit {
             } else {
               this.navigateTo(data);
             }
-              break;
-            // case loginData && loginData?.userType[0] === 'SUPER_ADMIN':
-            //   this.navigateTo('/superAdmin/company');
-            //   break;
-            
+            break;
 
-          case loginData && loginData?.userType[0] === 'EXTERNAL_INTERVIEWER':
+          case loginData.userType[0] === 'EXTERNAL_INTERVIEWER':
             let interviewerRestrictedRoutes = [
               '/home',
               '/jobseeker',
@@ -234,7 +230,6 @@ export class AppComponent implements OnInit {
               case !loginData?.userEmployments ||
                 loginData?.userEmployments?.length < 1:
                 this.navigateTo('/interviewer/registration/2');
-
                 break;
             
               case !loginData.isKYC:
@@ -252,7 +247,6 @@ export class AppComponent implements OnInit {
                   this.navigateTo(data);
                 }
             }
-
             break;
 
           case this.userService.hasCompanyProfile() == 0:
@@ -301,7 +295,7 @@ export class AppComponent implements OnInit {
               if (data.includes('/company/create-user')) {
                 if (
                   loginData.userProfileID > 0 ||
-                  loginData.userType[0] == 'COMPANY_ADMIN'
+                  loginData.userType[0] === 'COMPANY_ADMIN'
                 ) {
                   this.navigateTo('/company/dashboard');
                 }
@@ -317,8 +311,6 @@ export class AppComponent implements OnInit {
           data.startsWith('/superAdmin')
         ) {
           this.navigateTo('/home');
-        } else {
-          this.navigateTo(data);
         }
       }
     }
@@ -339,12 +331,6 @@ export class AppComponent implements OnInit {
       let route = this.COMPANY_MAIN_ROUTES.find((route: any) =>
         data.startsWith(route.route)
       );
-      console.log(route);
-
-      // return true;
-      // if (!route) {
-      //   return false;
-      // }
 
       if(route.giveAccess){
         return true

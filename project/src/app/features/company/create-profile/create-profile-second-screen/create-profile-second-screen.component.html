@@ -153,8 +153,12 @@
                               </div>
                               <div class="col-lg-4 col-md-6">
                                  <hb-textinput ngDefaultControl [control]="createCompanyUserForm.controls.postalCode"
-                                    [zipCodeValidator]="true" label="Pincode">
+                                    [zipCodeValidator]="false" label="Pincode" (keypress)="onPostalCodeKeyPress($event)">
                                     <ng-container errorMessages>
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['required']">
+                                          Pincode is required.
+                                       </small>
                                        <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['minlength']">
                                           Pincode must have atleast 5 characters.
@@ -162,6 +166,10 @@
                                        <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['maxlength']">
                                           Pincode must have atmost 10 characters.
+                                       </small>
+                                       <small class="block text-danger"
+                                          *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['pattern']">
+                                          Invalid postal code format.
                                        </small>
                                     </ng-container>
                                  </hb-textinput>

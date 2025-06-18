@@ -2266,7 +2266,7 @@ export class CandidateProfileComponent implements OnInit {
       next: (data: any) => {
         if (data.data) {
           this.router.navigate(['/id-verification']);
-          // this.checkPayment();
+           this.checkPayment();
         } else {
           this.spinnerService.hideLoading();
           let userDetailObject = { ...this.loginData, isKYC: false }
@@ -2396,12 +2396,17 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   getPlaidURL() {
+    const origin = window.location.origin;
+    const redirectUrl = this.loginData?.user?.role === 'Interviewer'
+      ? `${origin}/interviewer/view-profile`
+      : `${origin}/jobseeker/view-profile`;
     let payload = {
       userID: this.loginData?.user?.userID,
       selfieImage: '',
       documentImage: '',
       createdBy: this.loginData?.user.email,
       userReferences: '',
+      redirect_url: redirectUrl
     };
     this.commonService.getPlaidVerificationLink(payload).subscribe({
       next: (response: any) => {

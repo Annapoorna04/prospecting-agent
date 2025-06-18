@@ -293,7 +293,25 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.createCompanyUserForm.controls.stateID.value);
-    this.createCompanyUserForm.controls.postalCode.setValue('')
+    
+    const postalControl = this.createCompanyUserForm.controls.postalCode;
+    postalControl.setValue('');
+    postalControl.markAsPristine();
+    postalControl.markAsUntouched();
+    if (countryId === 39) {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.pattern(/^[A-Za-z0-9\s\-]{3,10}$/)
+      ]);
+    } else {
+      postalControl.setValidators([
+        Validators.required,
+        Validators.minLength(5),
+        Validators.maxLength(10),
+        Validators.pattern(/^\d+$/)
+      ]);
+    }
+    postalControl.updateValueAndValidity();
   }
 
   setCities(stateId: number | null): void {
@@ -577,4 +595,20 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
             });
         }
       }
+
+  onPostalCodeKeyPress(event: KeyboardEvent): void {
+    const selectedCountryId = this.createCompanyUserForm.controls['countryID'].value;
+    
+    if (selectedCountryId !== 39) { // If not Canada
+      const isDigit = /^[0-9]$/.test(event.key);
+      if (!isDigit) {
+        event.preventDefault();
+      }
+    } else { // For Canada
+      const isValidChar = /^[A-Za-z0-9\s\-]$/.test(event.key);
+      if (!isValidChar) {
+        event.preventDefault();
+      }
+    }
+  }
 }
