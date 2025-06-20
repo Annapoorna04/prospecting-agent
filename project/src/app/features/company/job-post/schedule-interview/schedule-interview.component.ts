@@ -2773,10 +2773,12 @@ export class ScheduleInterviewComponent implements OnInit {
 
   calculateDuration(startTime: string, endTime: string): number {
     const start = new Date(`1970-01-01T${this.convertTo24Hour(startTime)}:00`);
-    const end = new Date(`1970-01-01T${this.convertTo24Hour(endTime)}:00`);
-
+    let end = new Date(`1970-01-01T${this.convertTo24Hour(endTime)}:00`);
+  // this condition will check if start: 11:00PM and end: 12:00AM then it will add 1 day to end
+    if (end <= start) {
+      end.setDate(end.getDate() + 1);
+    }
     const durationInMs = end.getTime() - start.getTime();
-
     const totalMinutes = Math.floor(durationInMs / (1000 * 60));
     return totalMinutes;
   }
