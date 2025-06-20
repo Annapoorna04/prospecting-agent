@@ -156,10 +156,6 @@
                                     [zipCodeValidator]="false" label="Pincode" (keypress)="onPostalCodeKeyPress($event)">
                                     <ng-container errorMessages>
                                        <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['required']">
-                                          Pincode is required.
-                                       </small>
-                                       <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['minlength']">
                                           Pincode must have atleast 5 characters.
                                        </small>

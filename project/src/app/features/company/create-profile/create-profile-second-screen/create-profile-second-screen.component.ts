@@ -300,12 +300,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     postalControl.markAsUntouched();
     if (countryId === 39) {
       postalControl.setValidators([
-        Validators.required,
         Validators.pattern(/^[A-Za-z0-9\s\-]{3,10}$/)
       ]);
     } else {
       postalControl.setValidators([
-        Validators.required,
         Validators.minLength(5),
         Validators.maxLength(10),
         Validators.pattern(/^\d+$/)
