@@ -647,8 +647,14 @@
                 </div>
 
                 <div class="mt-3">
-                    <button pButton class="p-button-primary me-2" label="Submit" (click)="postCandidateInvitation()"
-                        [disabled]="candidateFormGroup.invalid">
+                    <button pButton class="p-button-primary me-2" [label]="''" (click)="postCandidateInvitation()"
+                        [disabled]="candidateFormGroup.invalid || isSubmitting">
+                        <ng-container *ngIf="!isSubmitting">Submit</ng-container>
+                        <ng-container *ngIf="isSubmitting">
+                          <span class="button-spinner" style="display: inline-flex; align-items: center;">
+                            <i class="pi pi-spin pi-spinner" style="font-size: 1.2em; margin-right: 8px;"></i>Submitting...
+                          </span>
+                        </ng-container>
                     </button>
                     <button pButton class="p-button-danger" label="Cancel" (click)="onClose()"></button>
                 </div>
