@@ -292,8 +292,92 @@
                                         </ng-container>
                                     </div>
                                 </div>
+
+                                <!-- Resume Upload Section -->
+                                <div class="row" style="padding: 10px 0px;">
+                                    <div class="col-lg-12">
+                                        <label for="resume">Resume<span class="mandatory">*</span></label>
+                                        <div class="resume-upload-container" 
+                                             [class.dragging]="isDragging"
+                                             (dragover)="onDragOver($event)"
+                                             (dragleave)="onDragLeave($event)"
+                                             (drop)="onDrop($event)">
+                                            
+                                            <div class="upload-area" *ngIf="!uploadedResumeUrl">
+                                                <div class="upload-icon">
+                                                    <i class="pi pi-file-pdf" style="font-size: 2rem; color: #ccc;"></i>
+                                                </div>
+                                                <div class="upload-text">
+                                                    <p>Drag and drop your resume here or</p>
+                                                    <button pButton type="button" 
+                                                            class="p-button-outlined p-button-sm"
+                                                            (click)="userResumeInput.click()"
+                                                            [disabled]="isUploading">
+                                                        {{ isUploading ? 'Uploading...' : 'Choose File' }}
+                                                    </button>
+                                                </div>
+                                                <div class="upload-info">
+                                                    <small>Supported formats: PDF, DOCX (Max 2MB)</small>
+                                                </div>
+                                            </div>
+
+                                            <div class="resume-preview" *ngIf="uploadedResumeUrl">
+                                                <div class="resume-info">
+                                                    <div class="resume-icon">
+                                                        <i class="pi pi-file-pdf" style="font-size: 1.5rem; color: #1BA80F;"></i>
+                                                    </div>
+                                                    <div class="resume-details">
+                                                        <h6>{{ resumeFileName }}</h6>
+                                                        <small *ngIf="lastUpdatedDate">Last updated: {{ lastUpdatedDate | date:'medium' }}</small>
+                                                    </div>
+                                                </div>
+                                                <div class="resume-actions">
+                                                    <button pButton type="button" 
+                                                            class="p-button-text p-button-sm"
+                                                            (click)="viewResume()"
+                                                            pTooltip="View Resume">
+                                                        <i class="pi pi-eye"></i>
+                                                    </button>
+                                                    <button pButton type="button" 
+                                                            class="p-button-text p-button-sm"
+                                                            (click)="downloadResume()"
+                                                            pTooltip="Download Resume">
+                                                        <i class="pi pi-download"></i>
+                                                    </button>
+                                                    <button pButton type="button" 
+                                                            class="p-button-text p-button-sm p-button-danger"
+                                                            (click)="userResumeInput.click()"
+                                                            pTooltip="Replace Resume">
+                                                        <i class="pi pi-refresh"></i>
+                                                    </button>
+                                                    <button pButton type="button"
+                                                            class="p-button-text p-button-sm p-button-danger"
+                                                            (click)="removeUploadedResume()"
+                                                            pTooltip="Remove Resume">
+                                                        <i class="pi pi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <input #userResumeInput 
+                                                   type="file" 
+                                                   hidden 
+                                                   accept=".pdf,.doc,.docx"
+                                                   (change)="onFileSelected($event)" />
+                                        </div>
+
+                                        <ng-container errorMessages>
+                                            <small class="block text-danger"
+                                                *ngIf="professionalDetailsFormGroup.get('resume')?.touched && professionalDetailsFormGroup.get('resume')?.errors?.['required']">Please
+                                                upload your resume.
+                                            </small>
+                                        </ng-container>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <!-- Resume Upload Section -->
 
                     </section>
 
@@ -1227,6 +1311,57 @@
 </div>
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>
+
+<!-- Resume Viewer Modal -->
+<p-dialog header="Resume Preview" 
+          [(visible)]="showResumeViewer" 
+          [modal]="true" 
+          [style]="{width: '90vw', height: '80vh'}"
+          [draggable]="false" 
+          [resizable]="false">
+    <div class="resume-viewer-container" style="height: 70vh;">
+        <iframe *ngIf="resumeViewerUrl" [src]="resumeViewerUrl" style="width: 100%; height: 100%; border: none;"
+            (load)="onResumeLoaded()">
+        </iframe>
+
+        <div *ngIf="!resumeViewerUrl" class="resume-error">
+            <i class="pi pi-exclamation-triangle" style="font-size: 3rem; color: #ff9800;"></i>
+            <p>Unable to preview the resume. Please try downloading it instead.</p>
+        </div>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" 
+                class="p-button-secondary" 
+                (click)="showResumeViewer = false">
+            Close
+        </button>
+        <button pButton type="button" 
+                class="p-button-primary" 
+                (click)="downloadResume()">
+            Download
+        </button>
+    </ng-template>
+</p-dialog>
+
+<!-- Error Dialog -->
+<p-dialog header="Upload Error" 
+          [(visible)]="showErrorDialog" 
+          [modal]="true" 
+          [style]="{width: '400px'}"
+          [draggable]="false" 
+          [resizable]="false">
+    <div class="error-message">
+        <i class="pi pi-exclamation-triangle" style="font-size: 2rem; color: #f44336;"></i>
+        <p>{{ errorMessage }}</p>
+    </div>
+    <ng-template pTemplate="footer">
+        <button pButton type="button" 
+                class="p-button-secondary" 
+                (click)="showErrorDialog = false">
+            OK
+        </button>
+    </ng-template>
+</p-dialog>
 
 <input type="file" hidden #imageUpload [value]="isImageUploaded" accept="'.png, .jpg, .jpeg, .webp'"
     (change)="handleFileUpload($event)" />

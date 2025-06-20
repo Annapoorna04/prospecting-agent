@@ -21,6 +21,11 @@ import { CompanyService } from '../../company/services/company.service';
 import { IInterviewType } from '../../company/job-post/models/post-job.model';
 import { PaymentService } from '../../company/services/payment.service';
 import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
+import { ToastrService } from 'ngx-toastr';
+import { DomSanitizer } from '@angular/platform-browser';
+import { FileUploadModule } from 'primeng/fileupload';
+import { HttpClient } from '@angular/common/http';
+import { SafeResourceUrl } from '@angular/platform-browser';
 
 
 @Component({
@@ -203,6 +208,16 @@ export class InterviewerDetailsComponent implements OnInit {
   selectedCountryName: string = '';
   searchTerm: string = '';
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  @ViewChild('userResume') userResumeInput!: ElementRef;
+  uploadedResumeUrl: string | null = null;
+  resumeFileName: string = '';
+  lastUpdatedDate: Date | null = null;
+  showResumeViewer: boolean = false;
+  resumeViewerUrl: SafeResourceUrl | null = null;
+  showErrorDialog: boolean = false;
+  errorMessage: string = '';
+  isUploading: boolean = false;
+  isDragging: boolean = false;
   dropdownOpen = false;
   currentIndex: number | null = null;
 
@@ -220,6 +235,8 @@ export class InterviewerDetailsComponent implements OnInit {
     private paymentService: PaymentService,
     private newSkillUtilService: NewSkillUtilService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private toast: ToastrService,
+    private sanitizer: DomSanitizer,
     private store: Store<IAppState>) {
     this.items = [{
       label: 'Upload Document',
@@ -348,6 +365,7 @@ export class InterviewerDetailsComponent implements OnInit {
 
       }
     })
+    this.fetchUploadedResume();
 
   }
 
@@ -503,6 +521,7 @@ export class InterviewerDetailsComponent implements OnInit {
       gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
+      resume: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
 
     })
     ///////////////////////////////////////////// Profesisonal Summary Form Group  //////////////////////////////////////////////////////////
@@ -787,6 +806,7 @@ export class InterviewerDetailsComponent implements OnInit {
       let formObject = { ...this.interviewerFormGroup.value, ...this.professionalDetailsFormGroup.value }
       formObject.language = formObject?.language?.toString()
       formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
+      formObject.resume = this.uploadedResumeUrl || formObject.resume
       this.interviewerservice.interviewerProfileCreation(formObject).subscribe({
         next: (data: any) => {
           this.toastService.add({
@@ -1122,6 +1142,170 @@ export class InterviewerDetailsComponent implements OnInit {
 
 
     this.years = years
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    const maxSize = 2 * 1024 * 1024; // 2MB
+
+    if (!allowedTypes.includes(file.type)) {
+      this.toastService.add({ 
+        severity: 'error', 
+        summary: 'Unsupported Format', 
+        detail: 'Only PDF, DOC, and DOCX files are allowed.' 
+      });
+      return;
+    }
+
+    if (file.size > maxSize) {
+      this.toastService.add({ 
+        severity: 'error', 
+        summary: 'File Too Large', 
+        detail: 'Maximum allowed file size is 2MB.' 
+      });
+      return;
+    }
+
+    this.uploadFile(file);
+  }
+
+  uploadFile(file: File) {
+    this.isUploading = true;
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const userId = this.loginData?.user?.userID;
+
+    this.interviewerservice.uploadFreelancerResume(userId, file).subscribe({
+      next: (res: any) => {
+        this.uploadedResumeUrl = res.data;
+        this.resumeFileName = decodeURIComponent(file.name);
+        this.lastUpdatedDate = new Date();
+        this.professionalDetailsFormGroup.get('resume')?.setValue(this.uploadedResumeUrl);
+        this.toastService.add({ 
+          severity: 'success', 
+          summary: 'Upload Successful', 
+          detail: 'Resume uploaded successfully.' 
+        });
+        this.isUploading = false;
+      },
+      error: (err) => {
+        this.errorMessage = 'Failed to upload resume. Please try again.';
+        this.showErrorDialog = true;
+        this.isUploading = false;
+        this.toastService.add({ 
+          severity: 'error', 
+          summary: 'Upload Failed', 
+          detail: 'Failed to upload resume. Please try again.' 
+        });
+      }
+    });
+  }
+
+  fetchUploadedResume() {
+    const userId = this.loginData?.user?.userID;
+    if (!userId) return;
+
+    this.interviewerservice.getFreelancerProfile(userId).subscribe({
+      next: (res: any) => {
+        if (res && res.data && res.data.resume) {
+          this.uploadedResumeUrl = res.data.resume;
+          this.resumeFileName = decodeURIComponent(res.data.resume.split('/').pop()?.split('?')[0] || 'resume');
+          this.lastUpdatedDate = new Date(res.data.modifiedDate || new Date());
+          this.professionalDetailsFormGroup.get('resume')?.setValue(this.uploadedResumeUrl);
+        }
+      },
+      error: () => {
+        this.uploadedResumeUrl = null;
+      }
+    });
+  }
+
+  viewResume() {
+    if (!this.uploadedResumeUrl) {
+      this.toastService.add({ 
+        severity: 'warn', 
+        summary: 'No Resume', 
+        detail: 'No resume uploaded yet.' 
+      });
+      return;
+    }
+  
+    const fileExt = this.uploadedResumeUrl.split('.').pop()?.toLowerCase();
+    const isPdf = fileExt === 'pdf';
+  
+    if (isPdf) {
+      this.resumeViewerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.uploadedResumeUrl);
+      this.showResumeViewer = true;
+    }else if (fileExt === 'docx' || fileExt === 'doc') {
+      const viewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(this.uploadedResumeUrl)}&embedded=true`;
+      this.resumeViewerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);
+      this.showResumeViewer = true;
+    }
+    else {
+      window.open(this.uploadedResumeUrl, '_blank');
+    }
+  }
+
+  downloadResume() {
+    if (!this.uploadedResumeUrl) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'No Resume',
+        detail: 'No resume uploaded yet.'
+      });
+      return;
+    }
+  
+    const safeFilePath = this.uploadedResumeUrl.replace(/^"|"$/g, '');
+  
+    this.interviewerservice.downloadFreelancerResume(safeFilePath).subscribe(blob => {
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = this.resumeFileName || 'resume';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }, error => {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Download Failed',
+        detail: 'Failed to download resume. Please try again.'
+      });
+    });
+  }  
+
+  onResumeLoaded() {
+    // Called once the resume is loaded in ngx-doc-viewer
+  }
+
+  isPdfFile(fileUrl: string): boolean {
+    return fileUrl.toLowerCase().endsWith('.pdf');
+  }  
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    this.isDragging = true;
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    this.isDragging = false;
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    this.isDragging = false;
+
+    const file = event.dataTransfer?.files[0];
+    if (file) {
+      this.onFileSelected({ target: { files: [file] } });
+    }
   }
 
   WIDTHFACE = window.innerWidth * 0.5;
@@ -1492,6 +1676,7 @@ export class InterviewerDetailsComponent implements OnInit {
     formObject.language = formObject?.language?.toString()
     formObject.phone = `${formObject.phoneISDCode}-${formObject.phone}`
     formObject.mobile = `${formObject.mobileISDCode}-${formObject.mobile}`
+    formObject.resume = this.uploadedResumeUrl || formObject.resume
     this.interviewerservice.interviewerBasicDetailsSubmit(formObject).subscribe({
       next: (data: any) => {
 
@@ -1747,6 +1932,18 @@ export class InterviewerDetailsComponent implements OnInit {
         .catch(() => {
         });
     }
+  }
+
+  removeUploadedResume() {
+    this.uploadedResumeUrl = null;
+    this.resumeFileName = '';
+    this.lastUpdatedDate = null;
+    this.professionalDetailsFormGroup.get('resume')?.setValue(null);
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Resume Removed',
+      detail: 'Your uploaded resume has been removed.'
+    });
   }
 }
 
