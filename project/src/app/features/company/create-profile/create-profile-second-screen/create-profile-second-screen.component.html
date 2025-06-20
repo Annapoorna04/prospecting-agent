@@ -105,16 +105,6 @@
                                  <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
                                     <input id="street-address" class="w-100" pInputText formControlName="address"
                                        (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
-                                    <div style="height: 20px; display: flex;align-items: center;">
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['required'] && createCompanyUserForm.get('address')?.touched">Please
-                                          enter street address
-                                       </small>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.get('address')?.errors?.['maxlength'] && createCompanyUserForm.get('address')?.touched">
-                                          Street addressmust have atmost 250 characters.
-                                       </small>
-                                    </div>
                                  </div>
 
                                  <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="background-color: white;height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
@@ -155,10 +145,6 @@
                                  <hb-textinput ngDefaultControl [control]="createCompanyUserForm.controls.postalCode"
                                     [zipCodeValidator]="false" label="Pincode" (keypress)="onPostalCodeKeyPress($event)">
                                     <ng-container errorMessages>
-                                       <small class="block text-danger"
-                                          *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['required']">
-                                          Pincode is required.
-                                       </small>
                                        <small class="block text-danger"
                                           *ngIf="createCompanyUserForm.get('postalCode')?.errors?.['minlength']">
                                           Pincode must have atleast 5 characters.

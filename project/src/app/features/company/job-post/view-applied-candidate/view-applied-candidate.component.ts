@@ -961,7 +961,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   postCandidateInvitation() {
+    if (this.isSubmitting) {
+      return;
+    }
     if (this.candidateFormGroup.valid) {
+      this.isSubmitting = true;
       const parsed = this.parserDetails?.basicDetails;
       const skills = this.keySkillsFormGroup?.value?.keySkillData || [];
 
@@ -971,6 +975,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           summary: 'Error',
           detail: 'Parsed data not available.'
         });
+        this.isSubmitting = false;
         return;
       }
       const email = this.candidateFormGroup?.value?.email;
@@ -1027,6 +1032,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           } else {
             this.fetchAllCandidate();
           }
+          this.isSubmitting = false;
         },
         error: (error: any) => {
           this.toastService.add({
@@ -1035,8 +1041,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             detail: 'Failed to submit candidate information.'
           });
           console.error('API Error:', error);
+          this.isSubmitting = false;
         }
       });
+    } else {
+      this.isSubmitting = false;
     }
   }
 

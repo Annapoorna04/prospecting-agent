@@ -42,9 +42,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     phoneISDCode: new FormControl(''),
     gender: new FormControl(''),
     countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null),
-    cityID: new FormControl(null),
-    address: new FormControl(''),
+    stateID: new FormControl(null, []),
+    cityID: new FormControl(null, []),
+    address: new FormControl('', []),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
       Validators.minLength(5),
@@ -300,12 +300,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     postalControl.markAsUntouched();
     if (countryId === 39) {
       postalControl.setValidators([
-        Validators.required,
         Validators.pattern(/^[A-Za-z0-9\s\-]{3,10}$/)
       ]);
     } else {
       postalControl.setValidators([
-        Validators.required,
         Validators.minLength(5),
         Validators.maxLength(10),
         Validators.pattern(/^\d+$/)

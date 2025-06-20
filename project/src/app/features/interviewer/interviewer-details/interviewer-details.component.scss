@@ -46,3 +46,329 @@
 :host ::ng-deep .p-dialog-header{
   display: none;
 }
+
+.resume-container {
+    padding: 20px;
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1BA80F;
+        margin-bottom: 15px;
+    }
+
+    .upload-section {
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+
+            &.uploading {
+                cursor: not-allowed;
+                opacity: 0.7;
+                background-color: #f5f5f5;
+
+                .upload-content {
+                    .material-symbols-outlined {
+                        animation: spin 1s linear infinite;
+                    }
+                }
+            }
+
+            &.drag-over {
+                border-color: #1BA80F;
+                background-color: rgba(27, 168, 15, 0.05);
+                transform: scale(1.02);
+            }
+
+            .upload-content {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                position: relative;
+                z-index: 1;
+
+                .material-symbols-outlined {
+                    font-size: 48px;
+                    color: #1BA80F;
+                    transition: all 0.3s ease;
+
+                    &.uploading {
+                        color: #666;
+                    }
+                }
+
+                p {
+                    margin: 0;
+                    font-size: 16px;
+                    color: #333;
+                }
+
+                small {
+                    color: #666;
+                }
+            }
+        }
+    }
+
+    .current-resume-section {
+        .resume-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            transition: all 0.3s ease;
+
+            &:hover {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .resume-info {
+                display: flex;
+                align-items: center;
+                gap: 15px;
+
+                .material-symbols-outlined {
+                    font-size: 32px;
+                    color: #1BA80F;
+                }
+
+                .resume-details {
+                    .resume-name {
+                        margin: 0;
+                        font-weight: 500;
+                        color: #333;
+                    }
+
+                    .resume-date {
+                        margin: 5px 0 0;
+                        font-size: 12px;
+                        color: #666;
+                    }
+                }
+            }
+
+            .resume-actions {
+                display: flex;
+                gap: 10px;
+
+                button {
+                    width: 40px;
+                    height: 40px;
+                    transition: all 0.3s ease;
+
+                    &:hover {
+                        transform: scale(1.1);
+                    }
+                }
+            }
+        }
+    }
+
+    .no-resume-section {
+        text-align: center;
+        padding: 30px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        margin-top: 20px;
+
+        .no-resume-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+
+            .material-symbols-outlined {
+                font-size: 48px;
+                color: #ccc;
+            }
+
+            p {
+                margin: 0;
+                font-size: 16px;
+                color: #666;
+            }
+
+            small {
+                color: #999;
+            }
+        }
+    }
+}
+
+.resume-viewer-container {
+    .resume-viewer-actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .resume-viewer-content {
+        position: relative;
+        min-height: 77vh;
+
+        .loading-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+
+            p {
+                margin-top: 10px;
+                color: #666;
+            }
+        }
+    }
+}
+
+.error-dialog-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    text-align: center;
+
+    .error-icon {
+        font-size: 48px;
+        color: #ff4d4f;
+    }
+
+    p {
+        margin: 0;
+        color: #333;
+    }
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Resume Upload Styles
+.resume-upload-container {
+    min-height: unset;
+    padding: 8px 12px;
+    border-width: 1.5px;
+    max-width: 340px;
+    margin-bottom: 0;
+    .upload-area {
+        padding: 0;
+        .upload-icon {
+            margin-bottom: 8px;
+            i {
+                font-size: 1.3rem !important;
+            }
+        }
+        .upload-text {
+            margin-bottom: 4px;
+            p {
+                font-size: 13px;
+            }
+            button.p-button-outlined.p-button-sm {
+                color: #1BA80F !important;
+                border-color: #1BA80F !important;
+                font-size: 13px !important;
+                padding: 2px 14px !important;
+                min-width: 90px;
+                min-height: 28px;
+                border-radius: 6px;
+                font-weight: 500;
+                background: #fff !important;
+            }
+            button.p-button-outlined.p-button-sm:disabled {
+                color: #aaa !important;
+                border-color: #aaa !important;
+            }
+        }
+        .upload-info {
+            small {
+                font-size: 11px;
+            }
+        }
+    }
+    .resume-preview {
+        padding: 8px 10px;
+        max-width: 340px;
+        .resume-info {
+            gap: 8px;
+            .resume-icon i {
+                font-size: 1.1rem !important;
+            }
+            .resume-details h6 {
+                font-size: 13px;
+            }
+            .resume-details small {
+                font-size: 11px;
+            }
+        }
+        .resume-actions {
+            gap: 4px;
+            button {
+                width: 28px;
+                height: 28px;
+                font-size: 13px;
+            }
+        }
+    }
+}
+
+// Make the upload section align with form fields
+.resume-upload-container,
+.resume-preview {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 340px;
+}
+
+.resume-viewer-container {
+    .resume-error {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        text-align: center;
+        color: #666;
+
+        p {
+            margin-top: 15px;
+            font-size: 16px;
+        }
+    }
+}
+
+.error-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+
+    p {
+        margin-top: 15px;
+        color: #333;
+        font-size: 14px;
+    }
+}
+
+// Responsive styles
+@media (max-width: 768px) {
+    .resume-upload-container,
+    .resume-preview {
+        max-width: 100%;
+    }
+}

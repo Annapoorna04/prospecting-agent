@@ -800,28 +800,22 @@ export class AvailabilityService {
     }
 
     convertToDateISOString(dateString: any): string {
-        if (typeof dateString == 'object') {
+        if (typeof dateString === 'object') {
             const dateObj = new Date(dateString);
-            let utcDate = new Date(Date.UTC(
+            const utcDate = new Date(Date.UTC(
                 dateObj.getUTCFullYear(),
                 dateObj.getUTCMonth(),
                 dateObj.getUTCDate(),
-                0, // Set hours to 0 (midnight UTC)
-                0, // Set minutes to 0
-                0, // Set seconds to 0
-                0  // Set milliseconds to 0
+                0, 0, 0, 0
             ));
-
-            // Format as ISO string
             return utcDate.toISOString();
-        } else {
-
-            if (dateString.includes('T')) {
-                return `${dateString.split('T')[0]}T00:00:00.000Z` // Return as-is
-            } else {
-                return `${dateString}T00:00:00.000Z`;
-            }
         }
+        // If it's already an ISO string with time, return as-is
+        if (typeof dateString === 'string' && dateString.includes('T') && dateString.includes(':')) {
+            return new Date(dateString).toISOString(); // full ISO
+        }
+        // If it's a plain date (no time), attach midnight UTC
+        return `${dateString.split('T')[0]}T00:00:00.000Z`;
     }
 
 

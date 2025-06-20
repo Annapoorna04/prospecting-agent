@@ -1,5 +1,5 @@
 import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../environments/environment';
 
@@ -142,6 +142,27 @@ getPlatformFee() {
   return this.http.get<any>(`${environment.aggBaseUrl}/Common/getservicechargeforinterview`);
 }
   
+uploadFreelancerResume(userID: number, file: File) {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  return this.http.put(`${environment.aggBaseUrl}/Interviewer/uploadfreelancerresume`, formData, {
+    params: new HttpParams().set('userID', userID)
+  });
+}
+
+getFreelancerProfile(userID: number) {
+  return this.http.get(`${environment.aggBaseUrl}/Interviewer/getfreelancerprofile`, {
+    params: new HttpParams().set('userID', userID)
+  });
+}
+
+downloadFreelancerResume(filePath: string) {
+  return this.http.get(`${environment.aggBaseUrl}/Interviewer/downloadfreelancerresume`, {
+    params: new HttpParams().set('filePath', filePath),
+    responseType: 'blob'
+  });
+}
 }
 
 export type interviewFeedPayload = {
