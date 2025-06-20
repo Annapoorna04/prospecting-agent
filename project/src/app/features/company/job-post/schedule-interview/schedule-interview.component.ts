@@ -2770,18 +2770,21 @@ export class ScheduleInterviewComponent implements OnInit {
     adjustedDate.setHours(adjustedHours % 24, +minutes.slice(0, 2), 0);
     return adjustedDate;
   }
-
+  
   calculateDuration(startTime: string, endTime: string): number {
-    const start = new Date(`1970-01-01T${this.convertTo24Hour(startTime)}:00`);
-    const end = new Date(`1970-01-01T${this.convertTo24Hour(endTime)}:00`);
+    const toMinutes = (time: string) => {
+      const [hours, minutes] = this.convertTo24Hour(time).split(':').map(Number);
+      return hours * 60 + minutes;
+    };
+    let startMinutes = toMinutes(startTime);
+    let endMinutes = toMinutes(endTime);
 
-    const durationInMs = end.getTime() - start.getTime();
-
-    const totalMinutes = Math.floor(durationInMs / (1000 * 60));
-    return totalMinutes;
+    // If end is less than or equal to start, it means the time crosses midnight
+    if (endMinutes <= startMinutes) {
+      endMinutes += 24 * 60;
+    }
+    return endMinutes - startMinutes;
   }
-
-
 
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
