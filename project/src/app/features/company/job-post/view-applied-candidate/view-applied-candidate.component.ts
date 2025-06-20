@@ -505,6 +505,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       keySkillData: new FormArray([this.createKeySkillFormArray()])
     });
 
+    // Add value change subscriptions for country and state
+    this.candidateFormGroup.get('countryID')?.valueChanges.subscribe(() => {
+      this.onCountryChange();
+    });
+    this.candidateFormGroup.get('stateID')?.valueChanges.subscribe(() => {
+      this.onStateChange();
+    });
+
     if (this.selectedCountry == '91') {
       this.isVerified = ''
     }
@@ -841,12 +849,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     controls.postalCode.updateValueAndValidity();
 
     controls.cityID.setValue(null);
+    controls.stateID.setValue(null); // Reset state as well
     this.cities = [];
+    this.states = [];
 
     const countryId = controls['countryID'].value;
 
     if (countryId != null) {
+      this.setStates(countryId); // <-- Ensure states are set on country change
       this.updatePostalCodeValidators(countryId);
+    }
+  }
+
+  onStateChange(): void {
+    const stateId = this.candidateFormGroup.controls['stateID'].value;
+    this.candidateFormGroup.controls['cityID'].setValue(null);
+    if (stateId != null) {
+      this.setCities(stateId);
+    } else {
+      this.cities = [];
     }
   }
 
@@ -856,12 +877,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     if (countryId === 39) {
       postalControl.setValidators([
-        Validators.required,
         Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
       ]);
     } else {
       postalControl.setValidators([
-        Validators.required,
         Validators.minLength(5),
         Validators.maxLength(10),
         Validators.pattern(/^\d+$/)

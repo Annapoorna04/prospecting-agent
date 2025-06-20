@@ -475,7 +475,7 @@
                             <div class="col-lg-4">
                                 <label for="postal">Zip/Postal Code</label>
                                 <hb-textinput ngDefaultControl [control]="candidateFormGroup.controls.postalCode"
-                                    [isCanadaZip]="isCanada" [required]="true" (keypress)="onPostalCodeKeyPress($event)"
+                                    [isCanadaZip]="isCanada" (keypress)="onPostalCodeKeyPress($event)"
                                     requiredErrorMessage="Please enter Zip/Postal Code">
                                     <ng-container errorMessages>
                                         <small class="block text-danger"
