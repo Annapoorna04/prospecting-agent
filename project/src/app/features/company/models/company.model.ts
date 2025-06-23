@@ -232,6 +232,7 @@ export interface InterviewSchedule {
     name: string;
     userType: string;
   }[];
+   interviewScheduledBY : number;
 }
 
 export interface CandidateDetails {
