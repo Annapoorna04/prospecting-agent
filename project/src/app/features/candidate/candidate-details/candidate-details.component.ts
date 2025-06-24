@@ -660,10 +660,7 @@ export class CandidateDetailsComponent implements OnInit {
     this.verificationFromGroup = new FormGroup({
       kycDetailID: new FormControl(0),
       status: new FormControl('pending'),
-      documentType: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      documentNumber: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^(?!.*--)[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9]){4,29}$/)] }),
-      photo: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
-      document: new FormControl(null, { nonNullable: true, validators: [Validators.required] }),
+      photo: new FormControl(null),
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
     })
     // }
@@ -732,7 +729,7 @@ export class CandidateDetailsComponent implements OnInit {
       userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID, { nonNullable: true }),
       userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      industryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      industryID: new FormControl('', { nonNullable: true }),
       jobDescription: new FormControl(''),
       cityID: new FormControl(''),
       startDateMonth: new FormControl('', { nonNullable: true, validators: [] }),
@@ -1144,69 +1141,46 @@ export class CandidateDetailsComponent implements OnInit {
 
     }
     else if (this.activeSection == 3) {
-
-      this.verificationFromGroup.markAllAsTouched()
       this.RefrenceVerificationFromGroup.markAllAsTouched()
 
-      if (this.verificationFromGroup.invalid || this.RefrenceVerificationFromGroup.invalid) return
+      if (this.RefrenceVerificationFromGroup.invalid) return
       this.loadingService.showLoading()
 
       let formObject = { ...this.verificationFromGroup.value, 'userReferences': this.RefrenceVerificationFromGroup.value.refrenceVerificationData.length >= 1 ? [...this.RefrenceVerificationFromGroup.value.refrenceVerificationData] : null }
 
-      if (formObject.userReferences?.length >= 1) {
-        formObject.userReferences = formObject.userReferences.map((data: any) => {
-          data.mobileNumber = `${data.mobileISDCode}-${data.mobileNumber}`
-          return data
-        })
+      let references = this.RefrenceVerificationFromGroup.value.refrenceVerificationData;
+      if (references && references.length >= 1) {
+        formObject.userReferences = references.map((data: any) => {
+          data.mobileNumber = `${data.mobileISDCode}-${data.mobileNumber}`;
+          return data;
+        });
+      } else {
+        if (formObject.hasOwnProperty('userReferences')) {
+          delete formObject.userReferences;
+        }
       }
 
       try {
-
-        const formData = new FormData();
-        formData.append('file', this.actualUploadedImage ? this.actualUploadedImage : this.capturesid[0]);
-        this.candidateservice.uploadCandidateId(formData, this.loginData?.user?.userID).subscribe((response: any) => {
-          this.verificationFromGroup.get('document').setValue(response?.data)
-          formObject.document = response.data
+        if (this.captures && this.captures.length) {
           const formData1 = new FormData();
           formData1.append('file', this.captures[0]);
-          this.candidateservice.uploadCandidatePhoto(formData1, this.loginData?.user?.userID).subscribe((response: any) => {
-            this.verificationFromGroup.get('photo').setValue(response?.data)
-            formObject.photo = response.data
-            this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
-              next: (response: any) => {
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'KYC verification',
-                  detail: response?.message,
-                  life: 3000
-                });
-                let userDetailObject = { ...this.loginData, isKYC: true }
-                localStorage.setItem('loginData', JSON.stringify(userDetailObject))
-                this.loginData = userDetailObject
-                this.cs.initializeVariables();
-                this.router.navigateByUrl('/id-verification')
 
-                this.loadingService.hideLoading()
-              }, error: (err: any) => {
-                let error: any = sessionStorage.getItem('errorMassage')
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'KYC verification error',
-                  detail: error,
-                  life: 3000
-                });
-                this.loadingService.hideLoading()
-              }
-            })
+          this.candidateservice.uploadCandidatePhoto(formData1, this.loginData?.user?.userID).subscribe((response: any) => {
+            this.verificationFromGroup.get('photo').setValue(response?.data);
+            formObject.photo = response.data;
+
+            this.submitKycForm(formObject);
+          }, (error) => {
+            this.toastService.add({
+              summary: 'KYC Verification error',
+              severity: 'error',
+              detail: `Error ${this.userService.getErrorMassage()}`,
+            });
+            this.loadingService.hideLoading();
           });
-        }, (error) => {
-          this.toastService.add({
-            summary: 'KYC Verification error',
-            severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
-          });
-          this.loadingService.hideLoading()
-        })
+        } else {
+          this.submitKycForm(formObject);
+        }
       } catch (err) {
         let error: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
@@ -1224,6 +1198,35 @@ export class CandidateDetailsComponent implements OnInit {
       section3: this.activeSection >= 3
     }));
   }
+
+  submitKycForm(formObject: any) {
+    this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'KYC verification',
+          detail: response?.message,
+          life: 3000
+        });
+        let userDetailObject = { ...this.loginData, isKYC: true };
+        localStorage.setItem('loginData', JSON.stringify(userDetailObject));
+        this.loginData = userDetailObject;
+        this.cs.initializeVariables();
+        this.router.navigateByUrl('/id-verification');
+        this.loadingService.hideLoading();
+      },
+      error: (err: any) => {
+        let error: any = sessionStorage.getItem('errorMassage');
+        this.toastService.add({
+          severity: 'error',
+          summary: 'KYC verification error',
+          detail: error,
+          life: 3000
+        });
+        this.loadingService.hideLoading();
+      }
+    });
+  }  
 
   markAllAsTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach(control => {
@@ -1451,32 +1454,6 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
 
-  captureid() {
-
-    this.drawImageToCanvasid(this.videoid.nativeElement);
-    const base64Image = this.canvasid.nativeElement.toDataURL("image/png");
-    const byteCharacters = atob(base64Image.split(',')[1]);
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-    const blob = new Blob([byteArray], { type: 'image/png' });
-
-    const file: any = new File([blob], 'capturedId.png', { type: 'image/png' });
-    this.capturesid.push(file);
-    this.isCapturedid = true;
-    this.verificationFromGroup.get('document').setValue('document captured')
-
-    this.closeIdCamera()
-  }
-
-  resetIdCamera() {
-    this.isCapturedid = false
-    this.verificationFromGroup.get('document').setValue(null)
-    this.setupDevicesid()
-  }
-
   closeIdCamera() {
     if (this.videoid) {
       const videoStreamID = this.videoid.nativeElement.srcObject;
@@ -1497,13 +1474,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.isCapturedid = true;
     let image = new Image();
     image.src = this.capturesid[idx];
-    this.drawImageToCanvasid(image);
-  }
-
-  drawImageToCanvasid(image: any) {
-    this.canvasid.nativeElement
-      .getContext("2d")
-      .drawImage(image, 0, 0, this.WIDTH, this.HEIGHT);
   }
 
   removeImageFromdCanves() {
@@ -1517,47 +1487,12 @@ export class CandidateDetailsComponent implements OnInit {
     this.isCapturedid = false
     this.actualUploadedImage = null
     this.uploadedImage = null
-    this.verificationFromGroup.get('document').setValue(null)
     this.removeImageFromdCanves()
   }
 
   uploadedImage: string | ArrayBuffer | null = null;
   isImageUploaded: any = null
   actualUploadedImage: any = null
-
-  handleFileUpload(event: any) {
-    const file = event.target?.files[0];
-    const imageSize = file?.size;
-    const mime = file?.type;
-    if (imageSize && imageSize > 2 * 1024 * 1024) {
-      this.toastService.add({
-        summary: 'Upload photo',
-        severity: 'error',
-        detail: 'Image size should be less than 2MB',
-      });
-      this.isImageUploaded = null
-    }
-    else if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(mime)) {
-      this.toastService.add({
-        summary: 'ImageUpload',
-        severity: 'error',
-        detail: 'The file format is not supported',
-      });
-      this.isImageUploaded = null
-    } else {
-      this.actualUploadedImage = file
-      const reader = new FileReader();
-      reader.readAsDataURL(file); // Read file as data URL
-      reader.onload = () => {
-        this.uploadedImage = reader.result; // Store data URL in uploadedImage
-        this.verificationFromGroup.get('document').setValue('photo uploaded')
-        this.isImageUploaded = null
-      };
-      event.target.value = null
-    }
-  }
-
-
 
   getFormattedCityNames(selectedItems: any[]) {
     if (selectedItems) {
@@ -1887,6 +1822,14 @@ export class CandidateDetailsComponent implements OnInit {
     const expForm = this.createxperienceFormArray();
 
     const cityID = exp?.city ? cityMap.get(exp.city.toLowerCase()) : null;
+    let industryID = null;
+    if (exp?.industry) {
+      const industryName = exp.industry.toLowerCase().trim();
+      const matchedIndustry = (this.masterData?.industries || []).find(
+        (ind: any) => ind.industryName.toLowerCase().trim() === industryName
+      );
+      industryID = matchedIndustry?.industryID ?? null;
+    }
 
     if (exp.noticePeriod) {
       const [period, type] = exp.noticePeriod.split(' ');
@@ -1895,6 +1838,22 @@ export class CandidateDetailsComponent implements OnInit {
         noticePeriod: period || '',
         noticeType: type?.toLowerCase() || ''
       });
+    }
+
+    let startDateMonth = '';
+    let startDateYear = '';
+    let endDateMonth = '';
+    let endDateYear = '';
+
+    if (exp?.startDate) {
+      const start = new Date(exp.startDate);
+      startDateMonth = (start.getMonth() + 1).toString();
+      startDateYear = start.getFullYear().toString();
+    }
+    if (exp?.endDate) {
+      const end = new Date(exp.endDate);
+      endDateMonth = (end.getMonth() + 1).toString();
+      endDateYear = end.getFullYear().toString();
     }
 
     expForm.patchValue({
@@ -1906,6 +1865,11 @@ export class CandidateDetailsComponent implements OnInit {
       startDate: exp?.startDate ? new Date(exp.startDate).toISOString().split('T')[0] : '',
       endDate: exp?.endDate ? new Date(exp.endDate).toISOString().split('T')[0] : '',
       employmentType: exp?.employmentType ?? '',
+      industryID: typeof industryID === 'number' ? String(industryID) : '',
+      startDateMonth,
+      startDateYear,
+      endDateMonth,
+      endDateYear,
     });
 
     const projArray = expForm.get('userProjects') as FormArray;
@@ -1966,10 +1930,15 @@ export class CandidateDetailsComponent implements OnInit {
       isPrimary: s.isPrimary
     }));
   
+    interface EmploymentData {
+      userProjects?: any[];
+      [key: string]: any;
+    }
     const additional = {
       userSkills: skills,
-      userEmployments: this.experienceFormGroup.value.experienceData,
-      userEducation: this.educationalQualificationFormGroup.value.educationalArrayData,
+      userEmployments: this.experienceFormGroup.value.experienceData.map((e: EmploymentData) => ({
+        ...e,
+        userProjects: e.userProjects || [] })),
       userWorkPermits: [],
       userQualifications: [],
       userCareerBreaks: [],
@@ -2162,25 +2131,6 @@ export class CandidateDetailsComponent implements OnInit {
     .filter(skill => skill !== null) as string[];
 }
 
-  twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
-    const value = control.value as string;
-    const regex = /^[2-9]\d{11}$/; // Starts with 2-9, followed by 11 digits
-    return value && !regex.test(value) ? { twelveDigits: true } : null;
-  }
-
-  onIDcardChange(event: any) {
-    const documentNumberControl = this.verificationFromGroup.get('documentNumber');
-    this.verificationFromGroup.get('documentNumber')?.reset();
-    if (event.value == 'Aadhar Card') {
-      this.verificationFromGroup.get('documentNumber')?.addValidators(this.twelveDigitValidator)
-      this.maskValue = '0000 0000 0000'
-    } else {
-      this.verificationFromGroup.get('documentNumber')?.removeValidators(this.twelveDigitValidator)
-      this.maskValue = '';
-    }
-    this.verificationFromGroup.get('documentNumber')?.updateValueAndValidity()
-  }
-
   handleSuccess() {
     console.log('success', this.paymentId)
     let payload = {
@@ -2262,12 +2212,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   isFormValidForManualEntry(): boolean {
-    // Basic required forms
     if (this.candidateFormGroup?.invalid || this.professionalDetailsFormGroup?.invalid || this.keySkillsFormGroup?.invalid) {
       return false;
     }
-
-    // Optional forms - only validate if they have data
     if (this.experienceFormGroup?.invalid && this.experienceFormGroup?.value?.experienceData?.length > 0) {
       return false;
     }
