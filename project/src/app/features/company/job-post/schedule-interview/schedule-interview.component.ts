@@ -79,6 +79,7 @@ interface InterviewerModal {
   newlyGenerateInterviewerTimeSlots: any
   selectedInterviewerallowedDateObjects: any
   selectedInterviewerdisabledDates: any
+  initialInterviewerAvailability?: any; 
   selectedInterviewerinititalSlotpopupSelectedDate: any
   selectedInterviewerselectedSlotDateInitialAvailableAvailabilitye: any
   selectedInterviewerAvailabilityToogleFull: boolean
@@ -1455,29 +1456,28 @@ export class ScheduleInterviewComponent implements OnInit {
     this.selectedInterviewerIndex = index;
     this.addSlotType = type;
     this.allowedDateObjects = [];
-
+  
     if (type === 'candidate') {
       this.selectedPopupAvailableData = this.filteredCanddiateAvailibility;
     } else if (type === 'interviewer') {
       this.selectedPopupAvailableData = this.newInterviewAndAvailabilityModel[index].filteredInterviewerAvailability;
     }
-
-    let rawDate = new Date(this.selectedPopupAvailableData[0].date);
-    const isIST = new Date().getTimezoneOffset() === -330;
-
-    if (!isIST) {
-      rawDate.setDate(rawDate.getDate() + 1);
-    }
-
-    this.inititalSlotpopupSelectedDate = new Date(
-      rawDate.getFullYear(),
-      rawDate.getMonth(),
-      rawDate.getDate(),
-      0, 0, 0, 0
+  
+    if (!this.selectedPopupAvailableData?.length) return;
+  
+    let rawDateUTC = new Date(this.selectedPopupAvailableData[0].date); 
+  
+    const localDate = new Date(
+      rawDateUTC.getFullYear(),
+      rawDateUTC.getMonth(),
+      rawDateUTC.getDate()
     );
-
+  
+    this.inititalSlotpopupSelectedDate = localDate;
+  
     this.updateFormArray(this.inititalSlotpopupSelectedDate);
   }
+  
 
   updateFormArray(date: any) {
     this.currentSelectedDate = date;
@@ -1614,54 +1614,61 @@ export class ScheduleInterviewComponent implements OnInit {
   }
 
   finalPayload(newDateData: any, initialDateData: any) {
-    let initialData: any = { userAvailabilityDateTime: initialDateData.userAvailabilityDateTime, userAvailabilityDayTime: [] }
-    let finlaData: any = { userAvailabilityDateTime: newDateData.userAvailabilityDateTime, userAvailabilityDayTime: [] }
-
-    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(fo.date)
-      return fo
-    })
-
-
-    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(fo.date)
-      return fo
-    })
-
-
-    let finalUtc = this.availabilityService.mergeSameDateDataSet(this.availabilityService.getCurrentTimezoneDateTimeset(finlaData))
-    let initialUtc = this.availabilityService.mergeSameDateDataSet(this.availabilityService.getCurrentTimezoneDateTimeset(initialData))
-
-    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
-      return !e?.isInterviewScheduled
-    })
-
-    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-    finalUtc.userAvailabilityDayTime = finalUtc.userAvailabilityDayTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-
-    initialUtc.userAvailabilityDateTime = initialUtc.userAvailabilityDateTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-    initialUtc.userAvailabilityDayTime = initialUtc.userAvailabilityDayTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-
-    let filteredData = this.conversionSrvc.adjustAvailabilityData(initialUtc, finalUtc)
-
-    filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(e?.date)
-      return fo
-    })
-
-    return filteredData
+    const sanitizeDates = (data: any) => {
+      return data.userAvailabilityDateTime.map((entry: any) => ({
+        ...entry,
+        date: this.convertToDateISOString(entry.date)
+      }));
+    };
+ 
+    const initialData: any = {
+      userAvailabilityDateTime: sanitizeDates(initialDateData),
+      userAvailabilityDayTime: []
+    };
+ 
+    const finalData: any = {
+      userAvailabilityDateTime: sanitizeDates(newDateData),
+      userAvailabilityDayTime: []
+    };
+ 
+    // These may convert timezones — only do this if needed, or fix internals of those methods
+    let finalUtc = this.availabilityService.mergeSameDateDataSet(
+      this.availabilityService.getCurrentTimezoneDateTimeset(finalData)
+    );
+ 
+    let initialUtc = this.availabilityService.mergeSameDateDataSet(
+      this.availabilityService.getCurrentTimezoneDateTimeset(initialData)
+    );
+ 
+    // Remove empty or scheduled entries
+    finalUtc.userAvailabilityDateTime = (finalUtc.userAvailabilityDateTime || []).filter((e: any) =>
+      e?.availabilityTimeDTO?.length > 0 && !e?.isInterviewScheduled
+    );
+ 
+    finalUtc.userAvailabilityDayTime = (finalUtc.userAvailabilityDayTime || []).filter((e: any) =>
+      e?.availabilityTimeDTO?.length > 0
+    );
+ 
+    initialUtc.userAvailabilityDayTime = (initialUtc.userAvailabilityDayTime || []).filter((e: any) =>
+      e?.availabilityTimeDTO?.length > 0
+    );
+ 
+    initialUtc.userAvailabilityDayTime = (initialUtc.userAvailabilityDayTime || []).filter((e: any) =>
+      e?.availabilityTimeDTO?.length > 0
+    );
+ 
+    // Final data diffing
+    const filteredData = this.conversionSrvc.adjustAvailabilityData(initialUtc, finalUtc);
+ 
+    // Ensure final output dates are also normalized
+    filteredData.userAvailabilityDateTime = (filteredData.userAvailabilityDateTime || []).map((e: any) => ({
+      ...e,
+      date: this.convertToDateISOString(e?.date)
+    }));
+ 
+    return filteredData;
   }
+ 
 
   convertToDateISOString(dateString: any): string {
     if (typeof dateString == 'object') {
@@ -1686,15 +1693,18 @@ export class ScheduleInterviewComponent implements OnInit {
     if (this.addSlotType == 'candidate') {
 
       let initialData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility));
-      let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility));
-      let rawDate = new Date(this.inititalSlotpopupSelectedDate);
-      const isIST = new Date().getTimezoneOffset() === -330;
+let finalData = JSON.parse(JSON.stringify(this.initialCandidateAvailibility));
 
-      if (!isIST) {
-        rawDate.setDate(rawDate.getDate() + 1);
-      }
+// Ensure we are working with the local midnight of the selected date
+const localMidnightDate = new Date(
+  this.inititalSlotpopupSelectedDate.getFullYear(),
+  this.inititalSlotpopupSelectedDate.getMonth(),
+  this.inititalSlotpopupSelectedDate.getDate()
+);
 
-      let selectedDate = this.convertToDateISOString(rawDate);
+// Convert to desired date string format (e.g., "YYYY-MM-DD")
+const selectedDate = this.convertToDateISOString(localMidnightDate);
+
       let count = 0;
 
       finalData.userAvailabilityDateTime.forEach((innerE: any) => {
@@ -1745,13 +1755,18 @@ export class ScheduleInterviewComponent implements OnInit {
     else if (this.addSlotType === 'interviewer') {
       let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
       let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
-      // let rawDate = new Date(this.inititalSlotpopupSelectedDate);
-      // const isIST = new Date().getTimezoneOffset() === -330;
-      // if (!isIST) {
-      //   rawDate.setDate(rawDate.getDate() - 1);
-      // }
-      // let selectedDate = this.convertToDateISOString(rawDate);
-      let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate);
+      
+      // `inititalSlotpopupSelectedDate` is assumed to be a local date (e.g., 2025-06-25T00:00:00.000 in local time)
+      const localMidnightDate = new Date(
+        this.inititalSlotpopupSelectedDate.getFullYear(),
+        this.inititalSlotpopupSelectedDate.getMonth(),
+        this.inititalSlotpopupSelectedDate.getDate()
+      );
+      
+      // Convert to ISO string in UTC format
+      const selectedDate = this.convertToDateISOString(localMidnightDate);
+      
+     // let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate);
       let count = 0;
 
       finalData.userAvailabilityDateTime.forEach((entry: any) => {
@@ -1851,6 +1866,7 @@ export class ScheduleInterviewComponent implements OnInit {
 
       this.availabilityService.setAvailability(formObject).subscribe({
         next: () => {
+          this.fetchInterviewerAvailability();
           this.fetchInterviewerandAvailability();
           this.loader.hideLoading();
         },
@@ -1869,7 +1885,59 @@ export class ScheduleInterviewComponent implements OnInit {
     }
     this.closeSlotPopup()
   }
+  fetchInterviewerAvailability() {
+    this.loader.showLoading();
+  
+    const index = this.selectedInterviewerIndex;
+    const model = this.newInterviewAndAvailabilityModel;
+  
+    if (
+      index == null ||
+      index < 0 ||
+      index >= model.length ||
+      !model[index]?.selectedInterviewerDetails?.userID
+    ) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Interviewer not found or index is invalid.',
+        life: 2500
+      });
+      this.loader.hideLoading();
+      return;
+    }
+  
+    const interviewerId = model[index].selectedInterviewerDetails.userID;
+  
+    this.candidateService.getCandidateAvailability(interviewerId).subscribe({
+      next: (data: any) => {
+        model[index].selectedInterviewerAvailability = data.data;
+        model[index].initialInterviewerAvailability = JSON.parse(JSON.stringify(data.data));
+  
+        let filteredAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(data.data)));
+        filteredAvailability = filteredAvailability.filter((day: any) => day.availabilityTimeDTO?.length > 0);
+  
+        model[index].filteredInterviewerAvailability =
+          filteredAvailability.length > 0
+            ? this.mergeAvailabilityTimes(filteredAvailability)
+            : [];
+  
+        this.loader.hideLoading();
+      },
+      error: (err: any) => {
+        const errormessage = sessionStorage.getItem('errorMassage') || 'Something went wrong';
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: errormessage,
+          life: 2500
+        });
+        this.loader.hideLoading();
+      }
+    });
+  }
 
+  
   convertDate(dateString: any) {
     let date = new Date(dateString);
     date.setDate(date.getDate() + 1);
@@ -2520,21 +2588,23 @@ export class ScheduleInterviewComponent implements OnInit {
 
   addNewInterviewerIfExists() {
     const newInterviewAndAvailabilityModelFromLocalStorage = localStorage.getItem('specialRound-newInterviewer');
-
+  
     if (newInterviewAndAvailabilityModelFromLocalStorage) {
       const fromLocal: InterviewerModal[] = JSON.parse(newInterviewAndAvailabilityModelFromLocalStorage);
-
+  
       const combined = [...fromLocal, ...this.newInterviewAndAvailabilityModel];
-
-      const uniqueMap = new Map<string, InterviewerModal>();
+  
+      const uniqueMap = new Map<number, InterviewerModal>();
+  
       combined.forEach(item => {
         const interviewerId = item.selectedInterviewerDetails?.userID;
-        if (interviewerId && !uniqueMap.has(interviewerId)) {
+        if (interviewerId != null && !uniqueMap.has(interviewerId)) {
           uniqueMap.set(interviewerId, item);
         }
       });
-
+  
       this.newInterviewAndAvailabilityModel = Array.from(uniqueMap.values());
+  
       this.initializeInterviewerMenuItems();
     }
   }
@@ -2737,7 +2807,6 @@ export class ScheduleInterviewComponent implements OnInit {
     });
   }
 
-
   sliceInterviewerSlotTime() {
     let newInterviewAndAvailabilityModelTemp: InterviewerModal[] = [];
     this.newInterviewAndAvailabilityModel.forEach(entry => {
@@ -2755,12 +2824,12 @@ export class ScheduleInterviewComponent implements OnInit {
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+  
     return `${year}-${month}-${day}`;
-  }
+  } 
 
   parseTime(date: string, time: string): Date {
     const [hours, minutes] = time.split(':');

@@ -202,76 +202,79 @@ onFeedbackInterviewSubmit() {
     this.toastMessage.add({
       severity: 'error',
       summary: 'Error',
-      detail: 'Please fill all required fields.'
-    });
-    return;
-  }
-  if (!this.token) {
-    this.toastMessage.add({
-      severity: 'error',
-      summary: 'Missing Authentication',
-      detail: 'Authorization token is required to submit feedback.'
-    });
+      detail: 'Please fill all the fields.'
+    })
     return;
   }
   this.feedFormInterview.patchValue({
     overallopinion: this.feedFormInterview.get('overallopinion')?.value[0]
   });
-  
-  let formDataToSend = { 
-    ...this.feedFormInterview.getRawValue(),
-    token: this.token
-  };
+  let formDataToSend = { ...this.feedFormInterview.getRawValue() };
+
   delete formDataToSend.evaluator;
   delete formDataToSend.jobseekerName;
 
-  this.loadingService.showLoading();
-  const apiService = this.token
-    ? this.interviewerService.candidatefeedback(formDataToSend)
-    : this.interviewerService.interviewerfeedback(formDataToSend);
-
-  apiService.subscribe({
-    next: (res: any) => {
+if (this.token) {
+  formDataToSend.token = this.token
+  this.interviewerService.candidatefeedback(formDataToSend).subscribe((res: any) => {
+    if (res.success) {
       this.loadingService.hideLoading();
-      
-      if (res?.success) {
+      this.toastMessage.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Candidate feedback recorded successfully.'
+      })
+      this.onBack();
+    } else {
+      this.loadingService.hideLoading();
+      this.toastMessage.add({
+        severity: 'error',
+        summary: 'Error - Interview Feedback',
+        detail: 'Candidate feedback failed.'
+
+      })
+    }
+  }, (error: any) => {
+    this.loadingService.hideLoading();
+    this.toastMessage.add({
+      severity: 'error',
+      summary: 'Error - Interview Feedback',
+      detail: this.userService.getErrorMassage()
+
+    })
+  })
+} else {
+  console.log("submitting from old api")
+
+  this.interviewerService.interviewerfeedback(formDataToSend).subscribe((res: any) => {
+    if (res.success) {
+      this.loadingService.hideLoading();
         this.toastMessage.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Feedback submitted successfully!'
-        });
-        this.onBack();
-      } else {
-        const errorMessage = res?.message || 'Submission failed without error details';
-        this.toastMessage.add({
-          severity: 'error',
-          summary: 'Submission Error',
-          detail: errorMessage
-        });
-      }
-    },
-    error: (error: any) => {
+          detail: 'Candidate feedback recorded successfully.'
+        })
+      this.onBack();
+    } else {
       this.loadingService.hideLoading();
-      
-      let errorDetail = 'Unknown server error';
-      if (error?.error?.message) {
-        errorDetail = error.error.message;
-      } else if (error?.status === 401) {
-        errorDetail = 'Invalid or expired authentication token';
-      } else if (error?.status === 400) {
-        errorDetail = 'Invalid request format';
-      } else if (error?.message) {
-        errorDetail = error.message;
-      }
-
       this.toastMessage.add({
         severity: 'error',
-        summary: 'Network Error',
-        detail: errorDetail
-      });
+        summary: 'Error - Interview Feedback',
+        detail: 'Candidate feedback failed.'
+
+      })
     }
-  });
-}
+  }, (error: any) => {
+    this.loadingService.hideLoading();
+    this.toastMessage.add({
+      severity: 'error',
+      summary: 'Error - Interview Feedback',
+      detail: this.userService.getErrorMassage()
+
+    })
+  })
+  }
+ }
 
   ngOnDestroy(): void {
     if (isPlatformBrowser(this.platformId) && localStorage.getItem('interviewFeedDefaultValue')) {
