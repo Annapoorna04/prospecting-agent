@@ -52,8 +52,7 @@ export class BotInterviewComponent  {
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
-    
-    this.submitBotInterview();
+     this.stopRecording();
   }
 
   constructor(
@@ -86,7 +85,7 @@ export class BotInterviewComponent  {
         this.viewTermAndConditions = false;
       }
     });
-  }
+  } 
 
   ngOnDestroy(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -124,7 +123,7 @@ handlePasteEvent = (event: ClipboardEvent): void => {
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
           if(err.status == 401){
-                this.userService.clearLoginUser();
+             //   this.userService.clearLoginUser();
                 this.loadingService.hideLoading()
                 this.rotuer.navigate(['/home']);
                 if (!this.isExpiredToastDisplayed) {
@@ -348,8 +347,23 @@ handlePasteEvent = (event: ClipboardEvent): void => {
 
   finalSubmit() {
     this.interviewStarted = false
-    this.submitBotInterview()
+    this.submitInterviewAndStopRecording()
   }
+    async submitInterviewAndStopRecording() {
+  try {
+    this.loadingService.showLoading();
+    await this.stopRecording();
+    await this.submitBotInterview();
+    this.loadingService.hideLoading();
+  } catch (error) {
+    console.error('Failed to complete interview:', error);
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Upload Error',
+      detail: 'Failed to complete recording upload'
+    });
+  }
+}
 
   terminateTest() {
     this.stopRecording()
@@ -367,126 +381,252 @@ recordingStooppedByUser: boolean = false;
 private bufferChunks: Blob[] = [];
 private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 
-async startRecording() {
-  try {
-    const constraints = {
-      video: {
-        displaySurface: 'monitor',
-        logicalSurface: true,
-        cursor: 'always'
-      }
-    };
 
-    this.stream = await navigator.mediaDevices.getDisplayMedia(constraints);
-    this.stream.getTracks().forEach(track => {
-      track.onended = () => this.handleStopSharing();
-    });
+  async startRecording() {
+    try {
+      let attempts = 0;
+      const maxAttempts = 10;
 
-    const fileName = `session-${Date.now()}.webm`;
-    const initRes = await this.commonService.initiateMultipartUpload(fileName ,this.interviewScheduleID ).toPromise();
-    this.uploadId = initRes.uploadId;
-    this.uploadKey = initRes.key;
+      while (attempts < maxAttempts) {
+        alert("📢 Please select **'Entire Screen'** and allow **microphone access** to continue.");
 
-    this.chunkIndex = 1;
-    this.uploadedParts = [];
-    this.pendingUploads = [];
-    this.bufferChunks = [];
+        try {
+          const constraints = {
+            video: {
+              displaySurface: 'monitor',
+              logicalSurface: true,
+              cursor: 'always'
+            },
+            audio:true
+          };
+          // 1. Get screen + system audio
 
-    this.mediaRecorder = new MediaRecorder(this.stream, {
-      mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm',
-    });
+          const displayStream = await navigator.mediaDevices.getDisplayMedia(constraints);
 
-    this.mediaRecorder.ondataavailable = async (event) => {
-      if (event.data && event.data.size > 0) {
-        this.bufferChunks.push(event.data);
+          // 2. Get microphone audio
+          const micStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
 
-        const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          // 3. Check entire screen selected
+          const videoTrack = displayStream.getVideoTracks()[0];
+          const surface = videoTrack.getSettings().displaySurface;
+          const isEntireScreen = surface === 'monitor';
 
-        if (bufferedBlob.size >= this.MIN_CHUNK_SIZE) {
-          await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
-          this.bufferChunks = [];
+          // 4. Check both audio tracks exist and are live
+          const displayAudioTrack = displayStream.getAudioTracks()[0];
+          const micAudioTrack = micStream.getAudioTracks()[0];
+
+          const hasDisplayAudio = displayAudioTrack && displayAudioTrack.enabled && displayAudioTrack.readyState === 'live';
+          const hasMicAudio = micAudioTrack && micAudioTrack.enabled && micAudioTrack.readyState === 'live';
+
+          if (isEntireScreen && hasDisplayAudio && hasMicAudio) {
+            console.log('✅ Entire screen, system audio, and microphone access granted.');
+
+            // ✅ Merge mic + system audio via AudioContext
+            const context = new AudioContext();
+            const destination = context.createMediaStreamDestination();
+
+            const systemSource = context.createMediaStreamSource(displayStream);
+            const micSource = context.createMediaStreamSource(micStream);
+
+            systemSource.connect(destination);
+            micSource.connect(destination);
+
+            // Build final stream: video + mixed audio
+            const combinedStream = new MediaStream([
+              ...displayStream.getVideoTracks(),
+              ...destination.stream.getAudioTracks()
+            ]);
+
+            this.stream = combinedStream;
+
+            // ❗Restart recording if manually stopped
+            this.stream.getTracks().forEach(track => {
+              track.onended = async () => {
+                this.recordingStooppedByUser = true;
+                alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
+                await this.stopRecording();
+                this.startRecording(); // auto restart
+              };
+            });
+
+            break; // ✅ Success
+          }
+
+          // ❌ Stop and retry if invalid selection
+          [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
+          this.stream = null;
+
+          if (!isEntireScreen) alert("⚠️ Please select **'Entire Screen'** (not window or tab).");
+          if (!hasDisplayAudio || !hasMicAudio) alert("⚠️ Please allow both **system audio** and **microphone access**.");
+
+          attempts++;
+
+        } catch (err) {
+          console.warn('🚫 User cancelled screen or mic access.');
+          alert("⚠️ You must allow **screen and microphone access** to proceed.");
+          this.stream = null;
+          attempts++;
         }
       }
-    };
 
-    this.mediaRecorder.onstop = async () => {
-      if (this.bufferChunks.length > 0) {
-        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-        this.bufferChunks = [];
+      if (!this.stream) {
+        alert("❌ Unable to start screen sharing. Please try again.");
+        return;
       }
 
-      await this.waitForAllChunksUploaded();
+      // ▶️ Begin Recording
+      const fileName = `session-${Date.now()}.webm`;
+      const initRes = await this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID).toPromise();
+      this.uploadId = initRes.uploadId;
+      this.uploadKey = initRes.key;
 
-      const completeRes = await this.commonService
-        .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
-        .toPromise();
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
+      this.bufferChunks = [];
 
-      console.log('Upload complete! File URL:', completeRes.location);
+      this.mediaRecorder = new MediaRecorder(this.stream, {
+        mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+          ? 'video/webm;codecs=vp9'
+          : 'video/webm',
+      });
 
-      if (this.recordingStooppedByUser) {
-        alert('Please don’t stop recording manually');
-        this.recordingStooppedByUser = false;
-        this.startRecording();
-      }
-    };
+      this.mediaRecorder.ondataavailable = async (event) => {
+        if (event.data && event.data.size > 0) {
+          this.bufferChunks.push(event.data);
 
-    this.mediaRecorder.start(10000); // 10-second intervals
-    this.isRecording = true;
+          const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          if (bufferedBlob.size >= this.MIN_CHUNK_SIZE) {
+            await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
+            this.bufferChunks = [];
+          }
+        }
+      };
 
-  } catch (error) {
-    console.error('Error starting screen recording:', error);
+      this.mediaRecorder.onstop = async () => {
+        if (this.bufferChunks.length > 0) {
+          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.bufferChunks = [];
+        }
+
+        await this.waitForAllChunksUploaded();
+
+        const completeRes = await this.commonService
+          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
+          .toPromise();
+
+        console.log('✅ Upload complete:', completeRes.location);
+
+        if (this.recordingStooppedByUser) {
+          alert('⚠️ Please do not stop recording manually. Restarting...');
+          this.recordingStooppedByUser = false;
+          this.startRecording(); // restart
+        }
+      };
+
+      this.mediaRecorder.start(10000); // 10-sec chunks
+      this.isRecording = true;
+
+    } catch (error) {
+      console.error('❌ Error starting screen recording:', error);
+    }
   }
-}
 
-async stopRecording() {
+
+private async stopRecording() {
   try {
+     this.loadingService.showLoading();
+    // Stop media tracks first
     if (this.stream) {
       this.stream.getTracks().forEach(track => track.stop());
     }
 
+    // Stop the media recorder if active
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
+      await new Promise<void>((resolve) => {
+        this.mediaRecorder!.onstop = () => resolve();
+      });
+    }
+
+    // Process any remaining buffered chunks
+    if (this.bufferChunks.length > 0) {
+      const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+      this.bufferChunks = [];
+    }
+
+    // Wait for all pending uploads to complete
+    await this.waitForAllChunksUploaded();
+
+    // Only complete multipart upload if we have parts
+    if (this.uploadedParts.length > 0) {
+      const completeRes = await this.commonService
+        .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
+        .toPromise();
+      console.log('Upload completed successfully:', completeRes.location);
+    } else {
+      console.warn('No parts were uploaded - skipping multipart completion');
     }
 
     this.isRecording = false;
   } catch (error) {
-    console.error('Error stopping screen recording:', error);
+    console.error('Error during recording stop:', error);
+    throw error; // Re-throw to handle in calling function
+  }
+  finally {
+    this.loadingService.hideLoading(); 
+  }
+}
+
+private async waitForAllChunksUploaded() {
+  try {
+    await Promise.all(this.pendingUploads);
+    this.pendingUploads = []; // Clear the pending uploads array
+  } catch (error) {
+    console.error('Error waiting for uploads to complete:', error);
+    throw error;
   }
 }
 
 private async uploadChunkToS3(chunk: Blob, partNumber: number) {
-  const uploadPromise = (async () => {
-    try {
-      const presignRes = await this.commonService
-        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
-        .toPromise();
-
-      const response = await fetch(presignRes.url, {
-        method: 'PUT',
-        body: chunk
-      });
-
-      const etag = response.headers.get('ETag')?.replace(/"/g, '');
-      if (etag) {
-        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-        console.log(`Chunk ${partNumber} uploaded`);
-      } else {
-        console.warn(`No ETag for chunk ${partNumber}`);
-      }
-    } catch (error) {
-      console.error(`Chunk ${partNumber} upload failed`, error);
+  try {
+    // Skip empty chunks
+    if (chunk.size === 0) {
+      console.log(`Skipping empty chunk ${partNumber}`);
+      return;
     }
-  })();
 
-  this.pendingUploads.push(uploadPromise);
-  await uploadPromise;
-}
+    const presignRes = await this.commonService
+      .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
+      .toPromise();
 
-private async waitForAllChunksUploaded() {
-  await Promise.all(this.pendingUploads);
+    const response = await fetch(presignRes.url, {
+      method: 'PUT',
+      body: chunk,
+      headers: {
+        'Content-Type': 'video/webm'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`Upload failed with status ${response.status}`);
+    }
+
+    const etag = response.headers.get('ETag')?.replace(/"/g, '');
+    if (!etag) {
+      throw new Error('No ETag received from S3');
+    }
+
+    this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+    console.log(`Successfully uploaded chunk ${partNumber} (${chunk.size} bytes)`);
+  } catch (error) {
+    console.error(`Chunk ${partNumber} upload failed:`, error);
+    throw error;
+  }
 }
 
 private handleStopSharing() {
@@ -520,9 +660,10 @@ private handleStopSharing() {
         if (isPlatformBrowser(this.platformId)) {
           if (isPlatformBrowser(this.platformId)) {
             if(err.status == 401){
-                  this.userService.clearLoginUser();
+                //  this.userService.clearLoginUser();
                   this.loadingService.hideLoading()
                   this.rotuer.navigate(['/home']);
+                   console.error('bot interview submit failed ');
                   if (!this.isExpiredToastDisplayed) {
                     setTimeout(() => {
                       this.toastService.add({
@@ -571,8 +712,9 @@ private handleStopSharing() {
         if (isPlatformBrowser(this.platformId)) {
           if (isPlatformBrowser(this.platformId)) {
             if(err.status == 401){
-                  this.userService.clearLoginUser();
+                 // this.userService.clearLoginUser();
                   this.loadingService.hideLoading()
+
                   this.rotuer.navigate(['/home']);
                   if (!this.isExpiredToastDisplayed) {
                     setTimeout(() => {
