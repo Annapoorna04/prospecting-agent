@@ -591,32 +591,38 @@ export class CandidateService {
     }
 
     mergeSameDateData(data: any) {
-        let temp = { ...data?.data }
-
-        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
-            let fo = { ...e }
-            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
-            return fo
-        })
-
-        let nedData = this.groupObjectsByDate(temp.userAvailabilityDateTime)
-        temp.userAvailabilityDateTime = []
-        nedData.forEach((e: any) => {
-            let fo: any = {}
-            fo.date = e[0].date
-            fo.availabilityTimeDTO = []
-            e.forEach((ea: any) => {
-                fo.availabilityTimeDTO.push(...ea.availabilityTimeDTO)
-            })
-            temp.userAvailabilityDateTime.push(fo)
-        })
-
-
-        temp.userAvailabilityDateTime.forEach((e: any) => {
-            e.availabilityTimeDTO = this.filterAvailabilityTimes(e.availabilityTimeDTO);
-        })
-        return temp
-    }
+        const temp = { ...data?.data };
+      
+        // Normalize date to 'YYYY-MM-DD'
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((entry: any) => {
+          const dateObj = new Date(entry.date);
+          const normalizedDate = dateObj.toISOString().split('T')[0]; // YYYY-MM-DD
+          return {
+            ...entry,
+            date: normalizedDate,
+          };
+        });
+      
+        // Group by normalized date
+        const grouped = this.groupObjectsByDate(temp.userAvailabilityDateTime) as any[][];
+      
+        // Merge availabilityTimeDTO arrays for the same date
+        temp.userAvailabilityDateTime = grouped.map((group: any[]) => {
+            const [firstEntry] = group;
+            return {
+              date: firstEntry.date,
+              availabilityTimeDTO: group.flatMap(e => e.availabilityTimeDTO),
+            };
+          });
+      
+        // Apply time filtering
+        temp.userAvailabilityDateTime.forEach((entry: any) => {
+          entry.availabilityTimeDTO = this.filterAvailabilityTimes(entry.availabilityTimeDTO);
+        });
+      
+        return temp;
+      }
+      
 
     filterAvailabilityTimes(times: any): any {
         const timeMap = new Map<string, any>();
@@ -657,120 +663,92 @@ export class CandidateService {
     }
 
     getCurrentTimezoneDateTime(data: any) {
-        let temp = data.data ? data.data : data
-
-        let result: any = {
-            userAvailabilityDateTime: [],
-            userAvailabilityDayTime: []
-        }
-
-        temp.userAvailabilityDateTime.forEach((e: any, index: any) => {
-            let fo: any = {}
-            fo.date = e.date
-
-
-            fo.availabilityTimeDTO = []
-            e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
-                let convertedStartTime = null
-                let convertedEndTime = null
-                if (te?.startTime !== te?.endTime) {
-                    convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
-                    convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
-
-                    convertedStartTime = this.roundTime(convertedStartTime)
-                    convertedEndTime = this.roundTime(convertedEndTime)
-
-                    let innerFo: any = {}
-                    innerFo.startTime = convertedStartTime
-                    innerFo.isInterviewScheduled = te?.isInterviewScheduled
-                    innerFo.interviewScheduleID = te?.interviewScheduleID
-                    innerFo.interviewScheduleTitle = te?.interviewScheduleTitle
-                    innerFo.companyName = te?.companyName
-                    innerFo.interviewStatus = te?.interviewStatus
-                    innerFo.interviewType = te?.interviewType
-                    innerFo.jobPostTitle = te?.jobPostTitle
-
-                    if (te?.endTime == '12:00 AM') {
-                        innerFo.endTime = convertedStartTime
-                        let newFo: any = {}
-                        const dateTime = DateTime.fromISO(e.date);
-                        newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
-                        newFo.availabilityTimeDTO = [
-                            { ...innerFo, startTime: convertedStartTime, endTime: convertedEndTime }
-                        ]
-                        result.userAvailabilityDateTime.push(newFo)
-                        return
-                    }
-
-
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = convertedStartTime
-                        let newFo: any = {}
-                        const dateTime = DateTime.fromISO(e.date);
-                        newFo.date = dateTime.plus({ days: 1 }).toUTC().toString();
-                        newFo.availabilityTimeDTO = [
-                            { startTime: convertedStartTime, endTime: convertedEndTime }
-                        ]
-                        result.userAvailabilityDateTime.push(newFo)
-                    } else {
-                        innerFo.endTime = convertedEndTime
-                    }
-                    fo.availabilityTimeDTO.push(innerFo)
-                }
-            })
-            result.userAvailabilityDateTime.push(fo)
-        })
-
-        temp.userAvailabilityDayTime.forEach((e: any, index: any) => {
-            let fo: any = {}
-            fo.day = e.day
-
-            let dayIndex: any = this.weekDays.findIndex(day => day.name === e.day);
-            dayIndex = dayIndex == 6 ? 0 : dayIndex + 1
-
-            fo.availabilityTimeDTO = []
-            e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
-                if (te?.startTime !== te?.endTime) {
-                    let convertedStartTime = this.convertToTargetTimeZone(te?.startTime)
-                    let convertedEndTime = this.convertToTargetTimeZone(te?.endTime)
-
-                    convertedStartTime = this.roundTime(convertedStartTime)
-                    convertedEndTime = this.roundTime(convertedEndTime)
-
-                    let innerFo: any = {}
-                    innerFo.startTime = convertedStartTime
-
-                    if (te?.endTime == '12:00 AM') {
-                        innerFo.endTime = convertedStartTime
-                        let newFo: any = {}
-                        newFo.day = this.weekDays[dayIndex].name
-                        newFo.availabilityTimeDTO = [
-                            { startTime: convertedStartTime, endTime: convertedEndTime }
-                        ]
-                        result.userAvailabilityDayTime.push(newFo)
-                        return
-                    }
-
-                    if (this.checkTime(convertedStartTime, convertedEndTime)) {
-                        innerFo.endTime = convertedStartTime
-                        let newFo: any = {}
-                        newFo.day = this.weekDays[dayIndex].name
-                        newFo.availabilityTimeDTO = [
-                            { startTime: convertedStartTime, endTime: convertedEndTime }
-                        ]
-                        result.userAvailabilityDayTime.push(newFo)
-                    } else {
-                        innerFo.endTime = convertedEndTime
-                    }
-                    fo.availabilityTimeDTO.push(innerFo)
-                }
-            })
-            result.userAvailabilityDayTime.push(fo)
-        })
-
-        return result
-
-    }
+        const temp = data.data ? data.data : data;
+      
+        const result: any = {
+          userAvailabilityDateTime: [],
+          userAvailabilityDayTime: []
+        };
+      
+        // Handle specific date-time availability
+        temp.userAvailabilityDateTime?.forEach((e: any) => {
+          const baseDate = DateTime.fromISO(e.date); // assuming ISO string
+          const fo: any = { date: e.date, availabilityTimeDTO: [] };
+      
+          e.availabilityTimeDTO?.forEach((te: any) => {
+            if (te?.startTime === te?.endTime) return;
+      
+            let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
+            let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
+      
+            const innerFo: any = {
+              startTime,
+              isInterviewScheduled: te?.isInterviewScheduled,
+              interviewScheduleID: te?.interviewScheduleID,
+              interviewScheduleTitle: te?.interviewScheduleTitle,
+              companyName: te?.companyName,
+              interviewStatus: te?.interviewStatus,
+              interviewType: te?.interviewType,
+              jobPostTitle: te?.jobPostTitle
+            };
+      
+            if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
+              innerFo.endTime = startTime;
+      
+              const nextDay = baseDate.plus({ days: 1 }).toUTC().toISO();
+              result.userAvailabilityDateTime.push({
+                date: nextDay,
+                availabilityTimeDTO: [{ ...innerFo, startTime, endTime }]
+              });
+      
+            } else {
+              innerFo.endTime = endTime;
+              fo.availabilityTimeDTO.push(innerFo);
+            }
+          });
+      
+          if (fo.availabilityTimeDTO.length > 0) {
+            result.userAvailabilityDateTime.push(fo);
+          }
+        });
+      
+        // Handle recurring day-based availability
+        temp.userAvailabilityDayTime?.forEach((e: any) => {
+          const fo: any = { day: e.day, availabilityTimeDTO: [] };
+          let dayIndex = this.weekDays.findIndex(day => day.name === e.day);
+          dayIndex = dayIndex === 6 ? 0 : dayIndex + 1; // Wrap Sunday to Monday
+      
+          e.availabilityTimeDTO?.forEach((te: any) => {
+            if (te?.startTime === te?.endTime) return;
+      
+            let startTime = this.roundTime(this.convertToTargetTimeZone(te.startTime));
+            let endTime = this.roundTime(this.convertToTargetTimeZone(te.endTime));
+      
+            const innerFo: any = { startTime };
+      
+            if (te.endTime === '12:00 AM' || this.checkTime(startTime, endTime)) {
+              innerFo.endTime = startTime;
+      
+              const nextDay = this.weekDays[dayIndex].name;
+              result.userAvailabilityDayTime.push({
+                day: nextDay,
+                availabilityTimeDTO: [{ startTime, endTime }]
+              });
+      
+            } else {
+              innerFo.endTime = endTime;
+              fo.availabilityTimeDTO.push(innerFo);
+            }
+          });
+      
+          if (fo.availabilityTimeDTO.length > 0) {
+            result.userAvailabilityDayTime.push(fo);
+          }
+        });
+      
+        return result;
+      }
+      
 
 
     roundTime(time: string): string {
