@@ -1,0 +1,225 @@
+<hb-navbar></hb-navbar>
+<div class="company-profile-header">
+  <h2>Create your company profile for seamless onboarding</h2>
+  <p>Set up your company profile to unlock the full potential of Hiperbrain. This helps us tailor the experience to your
+    business needs.</p>
+</div>
+<div class="company-profile-progress">
+  <div class="progress-bar" [ngClass]="{'active': currentPage >= 1}"></div>
+  <div class="progress-bar" [ngClass]="{'active': currentPage >= 2}"></div>
+  <div class="progress-bar" [ngClass]="{'active': currentPage >= 3}"></div>
+  <div class="progress-bar" [ngClass]="{'active': currentPage >= 4}"></div>
+</div>
+
+<!-- Page 1: Basic Details -->
+<div class="company-profile-container" *ngIf="currentPage === 1">
+  <form [formGroup]="companyForm" class="company-profile-form">
+    <div class="form-section">
+      <div class="section-title">
+        <span class="section-number">1</span>
+        <span>Basic Details</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group logo-upload">
+          <div class="logo-preview">
+            <img src="../../../assets/app-images/logo-icon.png" alt="Company Logo" />
+          </div>
+          <div class="logo-upload-details">
+            <label class="form-label">Company Logo</label>
+            <button type="button" class="btn btn-upload">Upload Image</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email<span class="required">*</span></label>
+          <input type="email" class="input" formControlName="email" placeholder="Enter your email" 
+                 [ngClass]="{'error': submitted && companyForm.get('email')?.errors}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Full Name<span class="required">*</span></label>
+          <input type="text" class="input" formControlName="fullName" placeholder="Enter your full name"
+                 [ngClass]="{'error': submitted && companyForm.get('fullName')?.errors}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Name<span class="required">*</span></label>
+          <input type="text" class="input" formControlName="companyName" placeholder="Enter your company name"
+                 [ngClass]="{'error': submitted && companyForm.get('companyName')?.errors}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone number<span class="required">*</span></label>
+          <div class="input-group">
+            <app-custom-dropdown
+                [options]="countries"
+                [selectedOption]="companyForm.get('phoneCountry')?.value"
+                (selectionChange)="onPhoneCountryChange($event)"
+                [placeholder]="'US'"
+                customClass="phone-code-dropdown"
+                [showCheckmark]="false">
+            </app-custom-dropdown>
+            <input type="tel" formControlName="phone" class="form-control" placeholder="Enter your phone number"
+                   [ngClass]="{'error': submitted && companyForm.get('phone')?.errors}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Industry</label>
+          <app-custom-dropdown
+              [options]="industries"
+              [selectedOption]="companyForm.get('industry')?.value"
+              (selectionChange)="onIndustryChange($event)"
+              placeholder="Select">
+          </app-custom-dropdown>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Size</label>
+          <app-custom-dropdown
+              [options]="companySizes"
+              [selectedOption]="companyForm.get('companySize')?.value"
+              (selectionChange)="onCompanySizeChange($event)"
+              placeholder="Select">
+          </app-custom-dropdown>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Website URL<span class="required">*</span></label>
+          <input type="text" class="input" formControlName="websiteUrl" placeholder="Enter URL"
+                 [ngClass]="{'error': submitted && companyForm.get('websiteUrl')?.errors}" />
+        </div>
+        <div class="form-group description-group">
+          <label class="form-label">Company Description</label>
+          <input type="text" class="input" formControlName="description" placeholder="Enter description" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company Revenue per Annum</label>
+          <app-custom-dropdown
+              [options]="revenues"
+              [selectedOption]="companyForm.get('revenue')?.value"
+              (selectionChange)="onRevenueChange($event)"
+              placeholder="Select">
+          </app-custom-dropdown>
+        </div>
+      </div>
+      <div class="company-benefit-section" formArrayName="companyBenefits">
+        <label class="form-label company-benefit-label">Company Benefit</label>
+        <div *ngFor="let benefit of companyBenefits.controls; let i = index" [formGroupName]="i" class="benefit-row">
+          <div>
+            <label class="form-label">Title</label>
+            <input type="text" class="input" formControlName="title" placeholder="Enter title" />
+          </div>
+          <div style="position:relative;display:flex;align-items:center;">
+            <div style="flex:1;width:100%;">
+              <label class="form-label">Description</label>
+              <input type="text" class="input" formControlName="description" placeholder="Enter your name" />
+            </div>
+            <button *ngIf="i > 0" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
+              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-success" (click)="addCompanyBenefit()">+ Add More</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Page 2: Company Location -->
+<div class="company-profile-container" *ngIf="currentPage === 2">
+  <form [formGroup]="locationForm" class="company-profile-form">
+    <div class="form-section">
+      <div class="section-title">
+        <span class="section-number">2</span>
+        <span>Company Location/s</span>
+      </div>
+      <div formArrayName="locations">
+        <div *ngFor="let location of locations.controls; let i = index" [formGroupName]="i" class="location-form">
+          <h3 class="location-title">Location {{i + 1}}
+            <button *ngIf="i > 0" type="button" class="delete-location-btn" (click)="removeLocation(i)">
+              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+            </button>
+          </h3>
+          <div class="location-grid">
+            <div class="form-group">
+              <label class="form-label">Address Line 1<span class="required">*</span></label>
+              <input type="text" class="input" formControlName="addressLine1" placeholder="Enter floor/building number"
+                     [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address Line 2</label>
+              <input type="text" class="input" formControlName="addressLine2" placeholder="Enter street name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Country<span class="required">*</span></label>
+              <app-custom-dropdown
+                  [options]="countries"
+                  [selectedOption]="location.get('country')?.value"
+                  (selectionChange)="location.patchValue({country: $event})"
+                  placeholder="Select">
+              </app-custom-dropdown>
+            </div>
+            <div class="form-group">
+              <label class="form-label">State<span class="required">*</span></label>
+              <app-custom-dropdown
+                  [options]="states"
+                  [selectedOption]="location.get('state')?.value"
+                  (selectionChange)="location.patchValue({state: $event})"
+                  placeholder="Select">
+              </app-custom-dropdown>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City<span class="required">*</span></label>
+              <input type="text" class="input" formControlName="city" placeholder="Enter city"
+                     [ngClass]="{'error': submitted && location.get('city')?.errors}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Postal/Zip Code<span class="required">*</span></label>
+              <input type="text" class="input" formControlName="postalCode" placeholder="Enter pincode"
+                     [ngClass]="{'error': submitted && location.get('postalCode')?.errors}" />
+            </div>
+            <div class="form-group toggle-group">
+              <label class="toggle-label">
+                <span class="switch">
+                  <input type="checkbox" formControlName="isHeadquarter" />
+                  <span class="slider round"></span>
+                </span>
+                Mark as headquarter
+              </label>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline-success" (click)="addLocation()">+ Add More</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Page 3: Social Media -->
+<div class="company-profile-container" *ngIf="currentPage === 3">
+  <div class="form-section">
+    <div class="section-title">
+      <span class="section-number">3</span>
+      <span>Social Media</span>
+    </div>
+    <div class="social-media-list">
+      <div class="social-media-row">
+        <img src="../../../assets/images-v2/git.svg" alt="Github" class="social-icon" />
+        <input type="text" class="input" placeholder="Enter URL" />
+      </div>
+      <div class="social-media-row">
+        <img src="../../../assets/images-v2/linkedin.svg" alt="Linkedin" class="social-icon" />
+        <input type="text" class="input" placeholder="Enter URL" />
+      </div>
+      <div class="social-media-row">
+        <img src="../../../assets/images-v2/twitter.svg" alt="Twitter" class="social-icon" />
+        <input type="text" class="input" placeholder="Enter URL" />
+      </div>
+      <button type="button" class="btn btn-outline-success add-more-btn">Add More <img src="../../../assets/images-v2/chevron-down.svg" alt="Chevron Down" class="chevron-down-icon" /></button>
+    </div>
+  </div>
+</div>
+
+<div class="next-btn-wrapper">
+  <div class="left-btns">
+    <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
+  </div>
+  <div class="right-btns">
+    <button *ngIf="currentPage > 1" type="button" class="btn btn-link" (click)="skipForNow()">Skip for now</button>
+    <button type="button" class="btn btn-success" (click)="onNext()">Next</button>
+  </div>
+</div>

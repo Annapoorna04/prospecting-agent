@@ -1,0 +1,27 @@
+<div class="custom-dropdown" [ngClass]="customClass" (click)="toggleDropdown()" [class.active]="isDropdownOpen">
+    <div class="selected-option">
+        <span [class.selected]="selectedOption">{{ (selectedOption ? (selectedOption.dial ? selectedOption.dial + ' (' + selectedOption.value + ')' : selectedOption.label) : placeholder) }}</span>
+        <i class="dropdown-arrow"></i>
+    </div>
+    <div class="dropdown-menu" [class.show]="isDropdownOpen">
+        <div *ngIf="searchable" class="search-box">
+            <input type="text" 
+                   placeholder="Search..." 
+                   [(ngModel)]="searchText" 
+                   (input)="filterOptions()"
+                   (click)="$event.stopPropagation()">
+        </div>
+        <div class="options-container">
+            <div class="option"
+                *ngFor="let option of filteredOptions"
+                (click)="selectOption(option); $event.stopPropagation()"
+                [ngClass]="{'selected': selectedOption?.value === option.value}">
+                <span>{{ option.dial ? option.dial + ' (' + option.value + ')' : option.label }}</span>
+                <img *ngIf="showCheckmark && selectedOption?.value === option.value"
+                    src="../../../../assets/images-v2/check.svg"
+                    alt="Selected"
+                    class="check-mark">
+            </div>
+        </div>
+    </div>
+</div> 

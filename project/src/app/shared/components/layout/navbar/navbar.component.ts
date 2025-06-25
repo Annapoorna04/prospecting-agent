@@ -4,10 +4,10 @@ import { Observable, of } from 'rxjs';
 import { UserService } from '../../../services/user.service';
 
 @Component({
-  selector: 'hb-email-header',
-  templateUrl: './email-header.component.html'
+  selector: 'hb-navbar',
+  templateUrl: './navbar.component.html'
 })
-export class EmailHeaderComponent implements OnInit{
+export class NavbarComponent implements OnInit{
   @Input() customStyle?:boolean = false;
   @Input() fromVerified?:boolean = false;
   @Input() skipButton?:boolean = false;
@@ -34,4 +34,4 @@ images = {
   logo: `/assets/app-images/logo.png`,
   white_logo: `/assets/app-images/logo-white.png`
 }
-}
+} 

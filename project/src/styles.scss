@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-
+@import './styles-v2.scss';
 @import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
@@ -81,7 +81,7 @@ p {
 
 a {
   font-size: 15px;
-  text-decoration: none;
+  text-decoration: none !important;
 }
 
 .logo {
@@ -965,10 +965,6 @@ ul {
   display: none;
 }
 
-// span.p-dialog-title {
-//   // margin: 0 auto !important;
-// }
-
 .p-toast {
   margin-top: 53px;
   z-index: -1;
@@ -1074,8 +1070,10 @@ form.ng-valid .p-button-outlined .p-button-label {
   background: green;
 }
 
-.email-header .breadcrump {
-  color: #fff;
+.navbar {
+  .breadcrump {
+    color: #fff;
+  }
 }
 
 .CountryOptionSelected {
@@ -1604,4 +1602,24 @@ input::placeholder {
   .gap-maintain-sm {
     gap: 1.5rem !important;
   }
+}
+
+.next-btn-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32px 0 0 0;
+}
+
+.left-btns {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.right-btns {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
 }

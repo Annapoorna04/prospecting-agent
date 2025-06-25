@@ -54,6 +54,8 @@ export class HomeComponent implements OnInit {
   bannerText: string = '';
   repeatCount = Array(100);
   isBrowser = false
+  selectedRole: 'company' | 'jobseeker' | 'interviewer' | null = null;
+
   constructor(
     private store: Store<IAppState>,
     private router: Router,
@@ -210,5 +212,23 @@ onRouteGuardedLinkClick(path: string): void {
       this.router.navigate([path]);
     }
   );
+}
+
+navigateBack() {
+  this.router.navigate(['/']);
+}
+
+selectRole(role: 'company' | 'jobseeker' | 'interviewer') {
+  this.selectedRole = role;
+}
+
+onGetStarted() {
+  if (this.selectedRole === 'company') {
+    this.router.navigate(['/login/company']);
+  } else if (this.selectedRole === 'jobseeker') {
+    this.router.navigate(['/login/candidate']);
+  } else if (this.selectedRole === 'interviewer') {
+    this.router.navigate(['/login/interviewer']);
+  }
 }
 }

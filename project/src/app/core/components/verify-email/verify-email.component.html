@@ -1,23 +1,36 @@
-<div class="d-flex flex-column justify-content-between h-100">
-    <div>
-        <hb-email-header></hb-email-header>
-        <section class="verify-email-box mt-5">
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-6 col-md-12">
-                        <img [src]="images.verify" class="verify-email-box-image" alt="verify">
-                    </div>
-                    <div class="col-lg-6 col-md-12">
-                        <h3 class="main-title">Please Verify Your email</h3>
-                        <p>You're almost there! We sent an email to <span class="bold">{{ email }}</span>.</p>
-                        <p>Please check your email and click on the link to verify your email.</p>
-                        <p>Still can't find the email? </p>
-                        <button pButton type="button" class="p-button-primary mt-3" (click)="onResend()">Resend Email</button>
-                    </div>
+<div class="auth-container" style="font-family: 'Poppins'">
+    <div class="row g-0">
+        <!-- Left Side -->
+        <div class="col-md-6">
+            <app-auth-left-section></app-auth-left-section>
+        </div>
+
+        <!-- Right Side -->
+        <div class="col-md-6 right-side">
+            <div class="form-container">
+                <div class="back-button">
+                    <a routerLink="../login">
+                        <img src="assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow">
+                        Back
+                    </a>
+                </div>
+
+                <h1 class="create-account-title">Create new account</h1>
+                <p class="form-description">You're almost there! We sent an email to <span class="email">{{ email }}</span></p>
+                <p>Please check your email and click on the link to verify your email.</p>
+
+                <div class="verify-content">
+                    <img [src]="'assets/images-v2/email-sent.svg'" class="verify-icon" alt="Email sent verification">
+                </div>
+
+                <div class="resend-section">
+                    <p class="resend-text">Haven't received the link yet?</p>
+                    <button type="button" class="resend-link" (click)="onResend()">
+                        Resend link
+                    </button>
                 </div>
             </div>
-        </section>
+        </div>
     </div>
-    <hb-email-footer></hb-email-footer>
 </div>
 <p-toast [breakpoints]="{'920px': {width: '90%', 'font-size': '14px'}}"></p-toast>

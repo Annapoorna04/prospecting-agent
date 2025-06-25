@@ -1,63 +1,60 @@
-<h4 style="font-size: 24px;">Login to your account</h4>
-<p>Please fill in the form to login to your account</p>
-<form class="mt-4" [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="off">
-    <div class="field">
-        <hb-email style="text-align: start;" [control]="loginForm.controls.email" type="email" placeholder="" [required]="true" label="Email"
-            [inputGroup]="true" requiredErrorMessage="Please enter Email" emailErrorMessage="Please enter valid Email">
-            <span class="p-inputgroup-addon" leftIcon>
-                <i class="pi pi-envelope"></i>
-            </span>
-            <ng-container errorMessages>
-                <small class="block text-danger" *ngIf="loginForm.get('email')?.errors?.['required']">Please enter your
-                    email ID.</small>
-                <small class="block text-danger"
-                    *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern'] || loginForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please
-                    enter valid
-                    email ID.</small>
-            </ng-container>
-        </hb-email>
-    </div>
-    <div class="field">
-        <hb-textinput style="text-align: start;" [control]="loginForm.controls.password" [isPassword]="showPassword" [inputGroup]="true"
-            placeholder="" label="Password" [required]="true" requiredErrorMessage="Please enter Password">
-            <span class="p-inputgroup-addon" leftIcon><i class="pi pi-lock"></i></span>
-            <span class="p-inputgroup-addon" style="cursor: pointer" rightIcon (click)="togglePassword()"><i class="pi"
-                    [ngClass]="{
-          'pi-eye-slash': showPassword,
-          'pi-eye': !showPassword
-        }"></i></span>
-            <ng-container errorMessages>
-                <small class="block text-danger" *ngIf="loginForm.get('password')?.errors?.['required']">Please enter
-                    your password.</small>
-                <small class="block text-danger"
-                    *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please
-                    enter valid password.</small>
-            </ng-container>
-        </hb-textinput>
-        <div class="d-flex justify-content-between mt-3">
-            <div class="field-checkbox" style="align-items: flex-start !important;">
-                <p-checkbox [binary]="true" inputId="binary" formControlName="rememberMe"
-                    class="align-text-top me-2"></p-checkbox>
-                <label for="binary" class="tC">Remember Me</label>
-            </div>
-            <a routerLink="/forgot-password" class="forgot-password-link">Forgot Password?</a>
+<div class="auth-container">
+  <div class="row g-0">
+    <div class="right-side">
+      <div class="form-container">
+        <div class="back-button">
+          <a href="/"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back</a>
         </div>
-    </div>
-    <hb-spinner></hb-spinner>
-    <button pButton type="submit" class="hb-btn p-button-primary" label="Login" [disabled]="loginForm.invalid">
-    </button>
-    <div *ngIf="pageType === 'candidate' || pageType === 'interviewer'" class="mt-4  text-center" >
-        <div class="social-login-separator mt-4">
-          <hr class="separator-line" />
-          <span class="separator-text">or connect with</span>
-          <hr class="separator-line" />
-        </div>
-      
-        <div class="social-login-icons text-center mt-3">
-          <button class="linkedin-btn" (click)="onLinkedInLogin(pageType.toUpperCase())">
-            <i class="pi pi-linkedin"></i>
-          </button>
-        </div>
-      </div>
 
-</form>
+        <h1 class="create-account-title">Welcome Back</h1>
+        <p class="form-description">
+            Login to your account in just few simple steps.<br>
+            Do not have an account yet? <a (click)="switchToSignup()" class="login-link">Sign up</a>
+        </p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="login()" autocomplete="on">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
+              <input type="email" id="email" name="email" class="form-control" placeholder="Enter your email" aria-required="true" autocomplete="email" formControlName="email">
+              <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid">
+                <small class="password-error-message" *ngIf="loginForm.get('email')?.errors?.['required']">Please enter your email ID.</small>
+                <small class="password-error-message" *ngIf="loginForm.get('email')?.errors?.['email'] || loginForm.get('email')?.errors?.['pattern'] || loginForm.get('email')?.errors?.['moreThanTwoDotsAfterAt']">Please enter valid email ID.</small>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <label for="password" class="form-label">Password<span class="text-danger">*</span></label>
+              <div class="password-input-wrapper" [ngClass]="{'error': loginForm.get('password')?.touched && loginForm.get('password')?.invalid}">
+                <input [type]="showPassword ? 'text' : 'password'" id="password" name="password" class="form-control" placeholder="Enter your password" aria-required="true" autocomplete="new-password" formControlName="password">
+                <img [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'" alt="Show/Hide Password" class="eye-icon" (mousedown)="togglePassword(); $event.preventDefault()">
+              </div>
+              <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
+                <small class="password-error-message" *ngIf="loginForm.get('password')?.errors?.['required']">Please enter your password.</small>
+                <small class="password-error-message" *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please enter valid password.</small>
+              </div>
+            </div>
+            <div class="col-md-12 d-flex align-items-center justify-content-between">
+              <div class="terms-container mb-0">
+                <label class="custom-checkbox mb-0">
+                  <input type="checkbox" id="rememberMe" name="rememberMe" formControlName="rememberMe">
+                  <span class="checkbox-mark">
+                    <img *ngIf="loginForm.get('rememberMe')?.value" src="../../../../assets/images-v2/check.svg" alt="Checkmark" class="check-icon">
+                  </span>
+                  <span class="terms-text">Remember me</span>
+                </label>
+              </div>
+              <a routerLink="/forgot-password" class="login-link">Forgot Password?</a>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success mt-4" [disabled]="loginForm.invalid || isLoading">Get started</button>
+          <div *ngIf="pageType?.toLowerCase() !== 'company'" class="or-divider">
+            <span>or</span>
+          </div>
+          <button *ngIf="pageType?.toLowerCase() !== 'company'" type="button" class="btn-linkedin" (click)="onLinkedInLogin(pageType?.toUpperCase() || 'CANDIDATE')">
+            <img src="../../../../assets/images-v2/linkedin.svg" alt="LinkedIn" class="linkedin-icon"> Sign in with LinkedIn
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

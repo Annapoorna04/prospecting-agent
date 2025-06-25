@@ -17,6 +17,7 @@ import { selectCountries } from '../../../core/store/master-data/master-data.sel
 import { selectCompanies } from '../../../core/store/company/company.selectors';
 import { isPlatformBrowser } from '@angular/common';
 import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
+
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
@@ -24,7 +25,7 @@ import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
 })
 export class SignupComponent implements OnInit {
   terms: boolean = false;
-  showPassword: boolean = true;
+  showPassword: boolean = false;
   showConfirmPassword: boolean = true;
   countries: ICountry[] = [];
   companies: ICompany[] = [];
@@ -339,6 +340,14 @@ export class SignupComponent implements OnInit {
         }
       });
 
+    }
+  }
+
+  goToLogin() {
+    if (this.pageType) {
+      this.router.navigate(['/login', this.pageType]);
+    } else {
+      this.router.navigate(['/']);
     }
   }
 

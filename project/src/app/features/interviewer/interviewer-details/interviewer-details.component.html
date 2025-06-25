@@ -1,5 +1,5 @@
 <hb-header-navbar *ngIf="!registrationRoute" feature="interviewer"></hb-header-navbar>
-<hb-email-header *ngIf="registrationRoute" [customStyle]="registrationRoute ? true : false"></hb-email-header>
+<hb-navbar *ngIf="registrationRoute" [customStyle]="registrationRoute ? true : false"></hb-navbar>
 
 <div class="page-container" style="padding: 16px;display: flex;flex-direction: column;">
     <div *ngIf="activeSection != 3 " style="display: flex;flex-direction: column;gap: 10px;padding-left: 16px;">

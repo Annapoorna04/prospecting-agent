@@ -44,7 +44,7 @@ export class LoginComponent {
   }
 
   pageType!: string;
-  showPassword: boolean = true;
+  showPassword: boolean = false;
 
   ngOnInit() {
     localStorage.removeItem('loginData');
@@ -393,5 +393,9 @@ export class LoginComponent {
   
     window.location.href =
       `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
+  }
+
+  switchToSignup() {
+    this.router.navigate(['signup', this.pageType]);
   }
 }

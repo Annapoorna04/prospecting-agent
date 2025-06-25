@@ -1,88 +1,137 @@
 .tab-box,
 .p-tabview-panels {
-    background: white;
-    box-shadow: 0px 0px 28px #cddeee;
-    padding: 33px !important;
-    border-radius: 0 25px 25px 25px !important;
+  background: white;
+  box-shadow: 0px 0px 28px #cddeee;
+  padding: 33px !important;
+  border-radius: 0 25px 25px 25px !important;
 }
 
 .tab-box h4,
 .p-tabview-panels h4 {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .tab-box p,
 .p-tabview-panels p {
-    font-size: 18px;
-    font-weight: 400;
+  font-size: 18px;
+  font-weight: 400;
 }
 
 .p-tabview .p-tabview-nav {
-    background: transparent;
-    border: none;
+  background: transparent;
+  border: none;
 }
 
 .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-    background: transparent;
-    color: var(--gray);
-    padding: 1rem 1.85rem;
-    font-size: 1.3rem;
-    font-weight: 500;
+  background: transparent;
+  color: var(--gray);
+  padding: 1rem 1.85rem;
+  font-size: 1.3rem;
+  font-weight: 500;
 }
 
 .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-    top: 0;
-    height: 4px;
-    background-color: var(--blue);
+  top: 0;
+  height: 4px;
+  background-color: var(--blue);
 }
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-    // color: #3F51B5;
-    color: var(--blue);
+  // color: #3F51B5;
+  color: var(--blue);
 }
 
 .home-breadcrum {
-    float: right;
+  float: right;
 }
 
 .login-signup-box {
-    margin: 10px 0px 50px 0px;
-    width: 100%;
-    float: left;
-    min-height: 75vh;
-    display: flex;
-    flex-direction: column;
+  margin: 10px 0px 50px 0px;
+  width: 100%;
+  float: left;
+  min-height: 75vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .home-breadcrum a {
-    color: #18b90a;
+  color: #18b90a;
 }
 
 .main-title-superadmin {
-    color: #000;
-    font-family: Inter;
-    font-size: 41px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: normal;
-    width: 210px;
-    height: 37px;
+  color: #000;
+  font-family: Inter;
+  font-size: 41px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  width: 210px;
+  height: 37px;
 }
 
 .img {
-    width: 63px;
-    height: 63px;
+  width: 63px;
+  height: 63px;
 }
-
-
 
 .img-fluid-wave {
-    width: 45px;
-    height: 54px;
-    margin-top: -46px;
-    margin-left: -30px;
+  width: 45px;
+  height: 54px;
+  margin-top: -46px;
+  margin-left: -30px;
 }
 
-.text-secondary {
-    font-size: 20px;
+.auth-container-v2 {
+  background: #FFF;
+  width: 100%;
+  display: flex;
+  font-family: "Poppins", sans-serif;
+  padding: 15px 30px;
+}
+
+.back-button {
+  margin-bottom: 1rem;
+
+  a {
+    color: #000;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    .back-arrow {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    &:hover {
+      color: #333;
+    }
+  }
+}
+
+@media (min-width: 1980px) {
+  .back-button {
+    margin-bottom: 2rem;
+
+    a {
+      font-size: 28px;
+
+      .back-arrow {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  }
+}
+
+@media (min-width: 2650px) {
+  .auth-container-v2 {
+    padding: 30px;
+  }
 }
