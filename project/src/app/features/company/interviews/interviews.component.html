@@ -263,7 +263,7 @@
                                              <span *ngFor="let interviewer of interviewData.interviewerDetails; let last = last">
                                                 <span [ngStyle]="{'cursor': interviewer.userID !== 0 ? 'pointer' : 'default','text-decoration': 'none' }"
                                                    (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
-                                                   {{ interviewer.name || 'N/A' | customtitlecase }}<span *ngIf="interviewer.userID === 0"> (client)</span>
+                                                   {{ interviewer.name || 'N/A' | customtitlecase }}<span *ngIf="interviewer.userType === 'Client'"> (client)</span>
                                                 </span>{{ last ? '' : ', ' }}
                                              </span>
                                           </ng-container>
