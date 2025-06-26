@@ -418,10 +418,6 @@
           margin-bottom: 20px;
           line-height: 1.5;
 
-          &.form-description {
-            margin-bottom: 5rem;
-          }
-
           &.terms-text {
             margin: 30px 0;
             font-size: 28px;
@@ -480,6 +476,16 @@
           height: 80px;
           border-radius: 40px;
           font-size: 28px;
+        }
+      }
+    }
+    .back-button {
+      margin-bottom: 2rem;
+      a {
+        font-size: 28px !important;
+        .back-arrow {
+          width: 36px !important;
+          height: 36px !important;
         }
       }
     }

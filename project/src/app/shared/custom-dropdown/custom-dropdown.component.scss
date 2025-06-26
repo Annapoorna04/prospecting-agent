@@ -176,4 +176,36 @@
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
+}
+
+@media (min-width: 2560px) {
+  .custom-dropdown {
+    height: 80px;
+    border-radius: 16px;
+    font-size: 28px;
+    
+    .selected-option {
+      min-height: 80px;
+      font-size: 28px;
+      padding: 0.8rem 1.5rem;
+      span {
+        font-size: 28px;
+      }
+    }
+    .dropdown-menu {
+      font-size: 28px;
+      .option {
+        font-size: 28px;
+        padding: 0.8rem 1.5rem;
+        span {
+          font-size: 28px;
+        }
+      }
+      .search-box input {
+        font-size: 26px;
+        padding: 0.8rem 1.5rem;
+        height: 80px;
+      }
+    }
+  }
 } 
