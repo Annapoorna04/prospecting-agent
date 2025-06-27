@@ -1,5 +1,5 @@
-<div class="custom-dropdown" [ngClass]="customClass" (click)="toggleDropdown()" [class.active]="isDropdownOpen">
-    <div class="selected-option">
+<div class="custom-dropdown" [ngClass]="customClass" [class.active]="isDropdownOpen">
+    <div class="selected-option" (click)="toggleDropdown()">
         <span [class.selected]="selectedOption">{{ (selectedOption ? (selectedOption.dial ? selectedOption.dial + ' (' + selectedOption.value + ')' : selectedOption.label) : placeholder) }}</span>
         <i class="dropdown-arrow"></i>
     </div>

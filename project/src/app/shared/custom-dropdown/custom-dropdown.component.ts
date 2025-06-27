@@ -47,7 +47,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   private addClickOutsideListener() {
     if (!this.clickListener) {
       this.clickListener = this.renderer.listen('document', 'click', (event: Event) => {
-        if (!this.elRef.nativeElement.contains(event.target) && !this.selectedOption) {
+        if (!this.elRef.nativeElement.contains(event.target)) {
           this.isDropdownOpen = false;
           this.removeClickOutsideListener();
         }

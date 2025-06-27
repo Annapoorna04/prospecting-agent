@@ -17,6 +17,7 @@ import { selectCountries } from '../../../core/store/master-data/master-data.sel
 import { selectCompanies } from '../../../core/store/company/company.selectors';
 import { isPlatformBrowser } from '@angular/common';
 import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
+import { CountryService } from '../../../features/company/services/country.service';
 
 @Component({
   selector: 'hb-signup',
@@ -39,10 +40,13 @@ export class SignupComponent implements OnInit {
   isCanada: boolean = false;
   signupForm!: any
   selectedCountry: any = null
+  selectedPhoneCode: any = null
   ciID = null;
   iid = null;
   cid = null;
   isPhoneValid: boolean = false;
+  phoneCountries: ICountry[] = [];
+  selectedCountryObject: any;
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
@@ -51,7 +55,8 @@ export class SignupComponent implements OnInit {
     private toastService: MessageService,
     private commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private loadingService: LoadingSpinnerService) {
+    private loadingService: LoadingSpinnerService,
+    private countryService: CountryService) {
     this.loadingService.hideLoading()
   }
 
@@ -68,13 +73,43 @@ export class SignupComponent implements OnInit {
           this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
           this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
         ]).subscribe((([countries, companies]) => {
-          this.countries = countries ?? [];
+          this.countries = (countries ?? []).map((c: any) => ({
+            label: c.countryName,
+            value: c.countryID,
+            isoCode: c.ISOCode || c.isoCode,
+            ...c
+          }));
+          const countryList = this.countryService.GetCountryList();
+          const allowedCountries = ['Canada', 'India', 'United States'];
+          this.phoneCountries = countryList
+            .filter((c: any) => allowedCountries.includes(c.Name))
+            .map((c: any) => ({
+              label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
+              value: c.CountryPhoneCode.trim(),
+              ISOCode: c.ISOCode,
+              ...c
+            }));
           this.companies = companies.allCompanies;
           this.loadingService.hideLoading()
         }));
       }
       else {
-        this.countries = data?.core?.masterData?.countries;
+        this.countries = (data?.core?.masterData?.countries ?? []).map((c: any) => ({
+          label: c.countryName,
+          value: c.countryID,
+          isoCode: c.ISOCode || c.isoCode,
+          ...c
+        }));
+        const countryList = this.countryService.GetCountryList();
+        const allowedCountries = ['Canada', 'India', 'United States'];
+        this.phoneCountries = countryList
+          .filter((c: any) => allowedCountries.includes(c.Name))
+          .map((c: any) => ({
+            label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
+            value: c.CountryPhoneCode.trim(),
+            ISOCode: c.ISOCode,
+            ...c
+          }));
       }
     }
     this.pageType = this.route.snapshot.params['type'];
@@ -87,6 +122,21 @@ export class SignupComponent implements OnInit {
     }
     const userType = this.userService.getUserType(this.pageType ?? '');
     this.signupForm.controls.userType.setValue(userType);
+
+    if (this.pageType === 'candidate' || this.pageType === 'interviewer') {
+      const defaultPhoneCode = this.phoneCountries.find(
+        c => ((c as any).CountryPhoneCode === '+1' || (c as any).value === '+1') && ((c as any).ISOCode === 'US' || ((c as any).label && (c as any).label.includes('US')))
+      );
+      if (defaultPhoneCode) {
+        this.selectedPhoneCode = defaultPhoneCode;
+        this.signupForm.get('phoneISDCode')?.setValue((defaultPhoneCode as any).value);
+      }
+    }
+
+    const initialCountryID = this.signupForm.get('countryID')?.value;
+    if (initialCountryID) {
+      this.selectedCountry = this.countries.find(c => c.countryID === initialCountryID || (c as any).value === initialCountryID);
+    }
 
     switch (this.pageType) {
       case pageTypeConstants.company:
@@ -349,6 +399,26 @@ export class SignupComponent implements OnInit {
     } else {
       this.router.navigate(['/']);
     }
+  }
+
+  onCountrySelected(selected: any) {
+    const countryID = typeof selected === 'object'
+      ? selected.countryID || selected.value || selected
+      : selected;
+    this.signupForm.get('countryID').setValue(Number(countryID));
+    this.selectedCountry = selected;
+    this.selectedCountryObject = selected;
+  }
+
+  onPhoneCodeChange(selected: any) {
+    this.signupForm.get('phoneISDCode').setValue(selected.value);
+    this.signupForm.get('mobile').setValue(''); // Clear phone number field
+    this.selectedPhoneCode = selected;
+  }
+
+  onPhoneInput(event: any): void {
+    const input = event.target.value.replace(/\D/g, '').slice(0, 10);
+    this.signupForm.get('mobile').setValue(input, { emitEvent: false });
   }
 
 }

@@ -208,4 +208,29 @@
       }
     }
   }
+
+  .custom-dropdown.phone-code-dropdown {
+    width: 180px;
+    height: 80px;
+    place-content: center;
+
+    .selected-option {
+      width: 100%;
+      justify-content: center;
+      gap: 1rem;
+    }
+    
+    .dropdown-menu {
+      width: 100%;
+    }
+    
+    .dropdown-arrow {
+      border: solid #495057;
+      border-width: 0 3px 3px 0;
+      display: inline-block;
+      padding: 5px;
+      transform: rotate(45deg);
+      transition: transform 0.2s;
+    }
+  }
 } 

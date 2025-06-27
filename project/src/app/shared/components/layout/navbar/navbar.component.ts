@@ -5,7 +5,8 @@ import { UserService } from '../../../services/user.service';
 
 @Component({
   selector: 'hb-navbar',
-  templateUrl: './navbar.component.html'
+  templateUrl: './navbar.component.html',
+  styleUrls: ['./navbar.component.scss']
 })
 export class NavbarComponent implements OnInit{
   @Input() customStyle?:boolean = false;

@@ -1,24 +1,6 @@
-<section class="topbar-1" [ngClass]="{'email-header' : customStyle}" [ngStyle]="fromVerified?{'height': '200px'} : {'height': 'auto'}">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-6">
-                <div class="mtc"><a routerLink="/home"><img [src]="customStyle ? images.white_logo : images.logo" class="logo" alt="hiperbrains-logo"></a></div>
-            </div>
-            @if(skipButton){
-                <div class="col-lg-8 col-md-6 text-right" *ngIf="showLogout$ | async">
-                    <a class="breadcrump" (click)="skip()">Skip</a>
-                </div>
-            } @else {
-                <div class="col-lg-8 col-md-6 text-right" *ngIf="showLogout$ | async">
-                    <a class="breadcrump" routerLink="/home" (click)="logOut()">Logout</a>
-                </div>
-            }
-        </div>
-    </div>
-</section> 
-<!-- <nav class="nav-bar-v2">
+<nav class="nav-bar-v2">
     <div class="nav-logo">
       <img [src]="'assets/images-v2/Vector.svg'" alt="HiperBrains Logo" class="logo-icon">
     </div>
-    <button *ngIf="showLogout$ | async" class="logout-btn" type="button" (click)="skipButton ? skip() : logOut()">{{ skipButton ? 'Skip' : 'Logout' }}</button>
-</nav>  -->
+    <button *ngIf="showLogout$ | async" class="btn-link-success" type="button" (click)="skipButton ? skip() : logOut()">{{ skipButton ? 'Skip' : 'Logout' }}</button>
+</nav> 
