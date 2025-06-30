@@ -2,7 +2,8 @@
   display: block;
   background: #F4F4F4;
   min-height: 100vh;
-} 
+}
+
 .btn-upload {
   display: flex;
   width: 200px;
@@ -23,10 +24,13 @@
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
-.btn-upload:hover, .btn-upload:focus {
+
+.btn-upload:hover,
+.btn-upload:focus {
   background: #eafbe7;
   color: #19B00C;
 }
+
 // No label, input, or dropdown styles here; all are now in styles-v2.scss 
 
 .next-btn-wrapper {
@@ -47,14 +51,15 @@
 
 .company-profile-container {
   padding-bottom: calc(76px + 2rem);
+  margin: 1rem 1rem !important;
 }
 
 .company-benefit-label {
   font-weight: 600;
   margin: 1rem 0;
   display: block;
-  font-size: 14px ;
-} 
+  font-size: 14px;
+}
 
 .btn-outline-success {
   display: flex;
@@ -76,10 +81,13 @@
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
-.btn-outline-success:hover, .btn-outline-success:focus {
+
+.btn-outline-success:hover,
+.btn-outline-success:focus {
   background: #eafbe7;
   color: #19B00C;
 }
+
 .input-group {
   gap: 0 !important;
 
@@ -98,64 +106,81 @@
     border-left: 0;
     padding: 0.5rem 1rem 0.5rem 0 !important;
   }
-} 
+}
+
+.company-profile-header {
+  margin-top: 0 !important;
+  padding-top: 1rem !important;
+}
 
 .company-profile-header h2 {
   font-size: 20px;
   font-weight: 600;
+
   @media (max-width: 1279px) {
     font-size: 18px;
   }
+
   @media (min-width: 1280px) and (max-width: 1440px) {
     font-size: 20px;
     margin-bottom: 0 !important;
   }
+
   @media (min-width: 1441px) {
     font-size: 22px;
     margin-bottom: 0 !important;
   }
+
   @media (min-width: 1780px) and (max-width: 2559px) {
     font-size: 32px;
   }
+
   @media (min-width: 2560px) {
     font-size: 52px;
   }
-} 
+}
 
 .company-profile-header p {
   font-size: 12px;
+
   @media (max-width: 1279px) {
     font-size: 11px;
-    margin-bottom: 1rem !important;
+    margin-bottom: 0 !important;
   }
+
   @media (min-width: 1280px) and (max-width: 1440px) {
     font-size: 12px;
-    margin-bottom: 1rem !important;
+    margin-bottom: 0 !important;
   }
+
   @media (min-width: 1441px) and (max-width: 1779px) {
     font-size: 14px;
+    margin-bottom: 0 !important;
   }
+
   @media (min-width: 1780px) and (max-width: 2559px) {
     font-size: 16px;
+    margin-bottom: 0 !important;
   }
+
   @media (min-width: 2560px) {
     font-size: 24px;
   }
-} 
+}
 
 .benefit-row {
   display: flex;
   gap: 16px;
   margin: 8px 0;
 
-  > div:first-child {
+  >div:first-child {
     flex: 1;
   }
-  
-  > div:last-child {
+
+  >div:last-child {
     flex: 2;
   }
-} 
+}
 
 .section-title {
   span:last-child {
@@ -167,16 +192,17 @@
     line-height: normal;
     letter-spacing: 0.32px;
   }
-} 
+}
 
-.input.error, .form-control.error {
+.input.error,
+.form-control.error {
   border-color: #FF4D4F !important;
 }
 
 .location-form {
   position: relative;
   margin-bottom: 2rem;
-  
+
   .location-title {
     position: relative;
     display: flex;
@@ -195,7 +221,7 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  
+
   .checkbox-group {
     grid-column: span 2;
     margin-top: 0.5rem;
@@ -209,12 +235,13 @@
   color: #333;
   font-family: 'Poppins', sans-serif;
   font-size: 14px;
-  
+
   input[type="checkbox"] {
     width: 16px;
     height: 16px;
     border: 1.5px solid #D0D5DD;
     border-radius: 4px;
+
     &:checked {
       background-color: #19B00C;
       border-color: #19B00C;
@@ -238,7 +265,7 @@
   background: transparent;
   cursor: pointer;
   transition: all 0.2s;
-  
+
   &:hover {
     background: #eafbe7;
     color: #19B00C;
@@ -255,6 +282,7 @@
   cursor: pointer;
   padding: 0 1rem;
   text-decoration: none;
+
   &:hover {
     text-decoration: none;
     color: #333;
@@ -289,6 +317,7 @@
     margin-top: 17px;
     transition: filter 0.2s;
   }
+
   &:hover img {
     filter: brightness(0) saturate(100%) invert(36%) sepia(99%) saturate(749%) hue-rotate(340deg) brightness(99%) contrast(101%);
   }
@@ -315,6 +344,7 @@
     margin-top: 0;
     transition: filter 0.2s;
   }
+
   &:hover img {
     filter: brightness(0) saturate(100%) invert(36%) sepia(99%) saturate(749%) hue-rotate(340deg) brightness(99%) contrast(101%);
   }
@@ -329,14 +359,22 @@
 .social-media-row {
   display: flex;
   align-items: center;
-  gap: 1rem;
+
+  .social-media-label {
+    flex-shrink: 0;
+    width: 80px;
+  }
+
+  .input {
+    flex-grow: 1;
+  }
 }
 
 .social-icon {
   width: 32px;
   height: 32px;
   object-fit: contain;
-  margin-right: 8px;
+  margin-right: 16px;
 }
 
 .add-more-btn {
@@ -357,7 +395,9 @@
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border 0.2s;
 }
-.add-more-btn:hover, .add-more-btn:focus {
+
+.add-more-btn:hover,
+.add-more-btn:focus {
   background: #eafbe7;
   color: #19B00C;
 }
@@ -374,12 +414,26 @@
   margin-left: 4px;
   vertical-align: middle;
 }
- 
-input[disabled], textarea[disabled], .input:disabled {
+
+input[disabled],
+textarea[disabled],
+.input:disabled {
   background-color: #F9FAFB !important;
   color: #667085 !important;
-} 
+}
 
 .description-group {
   grid-column: span 2 !important;
+}
+
+.social-media-label {
+  color: #344054;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  margin-left: 0;
+  margin-right: 16px;
+  align-self: center;
+  display: inline-block;
 }

@@ -24,11 +24,22 @@
         <div class="form-grid">
           <div class="form-group logo-upload">
             <div class="logo-preview">
-              <img src="../../../assets/app-images/logo-icon.png" alt="Company Logo" />
+              <img [src]="companyLogoUrl || images.dummy" alt="Company Logo" />
             </div>
             <div class="logo-upload-details">
-              <label class="form-label">Company Logo</label>
-              <button type="button" class="btn btn-upload">Upload Image</button>
+              <label class="form-label">Company Logo<span class="required">*</span></label>
+              <input type="file" hidden #companyLogoInput (change)="uploadLogoFile($event)"
+                accept=".png, .jpg, .jpeg, .webp" />
+              <button type="button" class="btn btn-upload" (click)="companyLogoInput.click()">
+                Upload Image
+              </button>
+              <div class="max-file-upload">
+                <small class="block text-danger" *ngIf="companyLogoError">
+                  <p style="text-align: center">
+                    [ Max : 2 MB ] Accepts File Format JPG, PNG, JPEG, WEBP
+                  </p>
+                </small>
+              </div>
             </div>
           </div>
           <div class="form-group">
@@ -54,23 +65,27 @@
           <div class="form-group">
             <label class="form-label">Phone number<span class="required">*</span></label>
             <div class="input-group">
-              <app-custom-dropdown [options]="countries" [selectedOption]="companyForm.get('phoneCountry')?.value"
+              <app-custom-dropdown [options]="countries" [selectedOption]="selectedPhoneCountry"
                 (selectionChange)="onPhoneCountryChange($event)" [placeholder]="'select'"
                 customClass="phone-code-dropdown" [showCheckmark]="false">
               </app-custom-dropdown>
               <input type="tel" formControlName="phone" class="form-control" placeholder="Enter your phone number"
-                [ngClass]="{'error': submitted && companyForm.get('phone')?.errors}" />
+                [ngClass]="{'error': submitted && companyForm.get('phone')?.errors}" maxlength="10" inputmode="numeric"
+                pattern="[0-9]*" (input)="onPhoneInput($event)" (blur)="onPhoneBlur()" />
+            </div>
+            <div *ngIf="isPhoneTenDigitsError()" class="text-danger" style="font-size: 12px; margin-top: 2px;">
+              Phone number must be 10 digits
             </div>
           </div>
           <div class="form-group">
             <label class="form-label">Industry</label>
-            <app-custom-dropdown [options]="industries" [selectedOption]="companyForm.get('industry')?.value"
+            <app-custom-dropdown [options]="industries" [selectedOption]="selectedIndustry"
               (selectionChange)="onIndustryChange($event)" placeholder="Select">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
             <label class="form-label">Company Size</label>
-            <app-custom-dropdown [options]="companySizes" [selectedOption]="companyForm.get('companySize')?.value"
+            <app-custom-dropdown [options]="companySizes" [selectedOption]="selectedCompanySize"
               (selectionChange)="onCompanySizeChange($event)" placeholder="Select">
             </app-custom-dropdown>
           </div>
@@ -85,24 +100,26 @@
           </div>
           <div class="form-group">
             <label class="form-label">Company Revenue per Annum</label>
-            <app-custom-dropdown [options]="revenues" [selectedOption]="companyForm.get('revenue')?.value"
+            <app-custom-dropdown [options]="revenues" [selectedOption]="selectedRevenue"
               (selectionChange)="onRevenueChange($event)" placeholder="Select">
             </app-custom-dropdown>
           </div>
         </div>
-        <div *ngIf="companyBenefitsCompat" class="company-benefit-section">
+        <div formArrayName="companyBenefits" class="company-benefit-section">
           <label class="form-label company-benefit-label">Company Benefit</label>
-          <div *ngFor="let benefit of companyBenefits; let i = index" class="benefit-row">
+          <div *ngFor="let benefit of companyBenefits.controls; let i = index" [formGroupName]="i" class="benefit-row">
             <div>
               <label class="form-label">Title</label>
-              <input type="text" class="input" [(ngModel)]="companyBenefits[i].title" name="benefitTitle{{i}}" placeholder="Enter title" [readonly]="i < companyBenefits.length - 1" />
+              <input type="text" class="input" formControlName="title" placeholder="Enter title"
+                [readonly]="i < companyBenefits.length - 1" />
             </div>
             <div style="position:relative;display:flex;align-items:center;">
               <div style="flex:1;width:100%;">
                 <label class="form-label">Description</label>
-                <input type="text" class="input" [(ngModel)]="companyBenefits[i].description" name="benefitDesc{{i}}" placeholder="Enter your name" [readonly]="i < companyBenefits.length - 1" />
+                <input type="text" class="input" formControlName="description" placeholder="Enter your name"
+                  [readonly]="i < companyBenefits.length - 1" />
               </div>
-              <button *ngIf="i > 0 && i < companyBenefits.length - 1" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
+              <button *ngIf="i > 0" type="button" class="delete-benefit-btn" (click)="removeCompanyBenefit(i)">
                 <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
               </button>
             </div>
@@ -141,20 +158,22 @@
               </div>
               <div class="form-group">
                 <label class="form-label">Country<span class="required">*</span></label>
-                <app-custom-dropdown [options]="countries" [selectedOption]="location.get('country')?.value"
-                  (selectionChange)="location.patchValue({country: $event})" placeholder="Select">
+                <app-custom-dropdown [options]="locationCountries" [selectedOption]="location.get('country')?.value"
+                  (selectionChange)="onLocationCountryChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
                 <label class="form-label">State<span class="required">*</span></label>
-                <app-custom-dropdown [options]="statesCompat" [selectedOption]="location.get('state')?.value"
-                  (selectionChange)="location.patchValue({state: $event})" placeholder="Select">
+                <app-custom-dropdown [options]="getStatesForLocation(location)"
+                  [selectedOption]="location.get('state')?.value"
+                  (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
                 <label class="form-label">City<span class="required">*</span></label>
-                <app-custom-dropdown [options]="citiesList" [selectedOption]="location.get('city')?.value"
-                  (selectionChange)="location.patchValue({city: $event})" placeholder="Select">
+                <app-custom-dropdown [options]="getCitiesForLocation(location)"
+                  [selectedOption]="location.get('city')?.value" (selectionChange)="location.patchValue({city: $event})"
+                  placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
@@ -181,28 +200,70 @@
 
   <!-- Page 3: Social Media -->
   <div class="company-profile-container" *ngIf="currentPage === 3">
-    <div class="form-section">
-      <div class="section-title">
-        <span class="section-number">3</span>
-        <span>Social Media</span>
+    <form [formGroup]="socialMediaFormGroup" class="company-profile-form">
+      <div class="form-section">
+        <div class="section-title">
+          <span class="section-number">3</span>
+          <span>Social Media</span>
+        </div>
+        <div class="social-media-list">
+          <!-- Github -->
+          <div class="social-media-row">
+            <img src="../../../assets/images-v2/git.svg" alt="Github" class="social-icon" />
+            <span class="social-media-label">Github</span>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <input type="text" class="input" formControlName="githubUrl" placeholder="Enter URL" />
+              <div *ngIf="socialMediaFormGroup.get('githubUrl')?.touched && socialMediaFormGroup.get('githubUrl')?.invalid">
+                <small class="block text-danger" *ngIf="socialMediaFormGroup.get('githubUrl')?.errors?.['required']">
+                  Please enter url.
+                </small>
+                <small class="block text-danger"
+                  *ngIf="socialMediaFormGroup.get('githubUrl')?.errors?.['invalidGithubUrl']">
+                  {{ getSocialMediaErrorMessage('invalidGithubUrl') }}
+                </small>
+              </div>
+            </div>
+          </div>
+          <!-- LinkedIn -->
+          <div class="social-media-row">
+            <img src="../../../assets/images-v2/linkedin.svg" alt="Linkedin" class="social-icon" />
+            <span class="social-media-label">LinkedIn</span>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <input type="text" class="input" formControlName="linkedinUrl" placeholder="Enter URL" />
+              <div *ngIf="socialMediaFormGroup.get('linkedinUrl')?.touched && socialMediaFormGroup.get('linkedinUrl')?.invalid">
+                <small class="block text-danger" *ngIf="socialMediaFormGroup.get('linkedinUrl')?.errors?.['required']">
+                  Please enter url.
+                </small>
+                <small class="block text-danger"
+                  *ngIf="socialMediaFormGroup.get('linkedinUrl')?.errors?.['invalidLinkedinUrl']">
+                  {{ getSocialMediaErrorMessage('invalidLinkedinUrl') }}
+                </small>
+              </div>
+            </div>
+          </div>
+          <!-- Twitter -->
+          <div class="social-media-row">
+            <img src="../../../assets/images-v2/twitter.svg" alt="Twitter" class="social-icon" />
+            <span class="social-media-label">Twitter</span>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <input type="text" class="input" formControlName="twitterUrl" placeholder="Enter URL" />
+              <div *ngIf="socialMediaFormGroup.get('twitterUrl')?.touched && socialMediaFormGroup.get('twitterUrl')?.invalid">
+                <small class="block text-danger" *ngIf="socialMediaFormGroup.get('twitterUrl')?.errors?.['required']">
+                  Please enter url.
+                </small>
+                <small class="block text-danger"
+                  *ngIf="socialMediaFormGroup.get('twitterUrl')?.errors?.['invalidTwitterUrlValidator']">
+                  {{ getSocialMediaErrorMessage('invalidTwitterUrlValidator') }}
+                </small>
+              </div>
+            </div>
+          </div>
+          <!-- Add More button (optional, can be enhanced for dynamic FormArray) -->
+          <button type="button" class="btn btn-outline-success add-more-btn">Add More <img
+              src="../../../assets/images-v2/chevron-down.svg" alt="Chevron Down" class="chevron-down-icon" /></button>
+        </div>
       </div>
-      <div class="social-media-list">
-        <div class="social-media-row">
-          <img src="../../../assets/images-v2/git.svg" alt="Github" class="social-icon" />
-          <input type="text" class="input" placeholder="Enter URL" />
-        </div>
-        <div class="social-media-row">
-          <img src="../../../assets/images-v2/linkedin.svg" alt="Linkedin" class="social-icon" />
-          <input type="text" class="input" placeholder="Enter URL" />
-        </div>
-        <div class="social-media-row">
-          <img src="../../../assets/images-v2/twitter.svg" alt="Twitter" class="social-icon" />
-          <input type="text" class="input" placeholder="Enter URL" />
-        </div>
-        <button type="button" class="btn btn-outline-success add-more-btn">Add More <img
-            src="../../../assets/images-v2/chevron-down.svg" alt="Chevron Down" class="chevron-down-icon" /></button>
-      </div>
-    </div>
+    </form>
   </div>
 
   <div class="next-btn-wrapper">
@@ -216,5 +277,5 @@
   </div>
 </div>
 <ng-template #loading>
-  <div class="loading-message">Loading, please wait...</div>
+  <hb-spinner></hb-spinner>
 </ng-template>

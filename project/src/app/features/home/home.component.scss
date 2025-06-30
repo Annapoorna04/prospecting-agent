@@ -224,7 +224,7 @@
 
 @media (max-width: 1280px) {
     .home-v2 {
-        padding: 20px;
+        padding: 10px 20px;
         .form-container {
             padding: 0 0.25rem;
         }
@@ -242,21 +242,24 @@
     }
 }
 
-@media (min-width: 1980px) {
+@media (min-width: 1780px) {
     .home-v2 {
-        padding: 30px 60px;
+        padding: 22px 64px;
+        .right-side{
+            align-items: baseline;
+        }
         .form-container {
             max-width: 1000px;
         }
         .home-title {
             font-size: 44px;
-        }
+        } 
         .role-card {
             min-width: 280px;
             min-height: 320px;
             padding: 3rem 2rem 2rem 2rem;
             .role-label {
-                font-size: 22px;
+                font-size: 18px;
             }
             img {
                 width: 72px;
@@ -281,10 +284,10 @@
         }
         .back-button {
             margin-bottom: 2rem;
-            font-size: 28px;
+            font-size: 20px;
             .back-arrow {
-                width: 36px;
-                height: 36px;
+                width: 24px;
+                height: 24px;
             }
         }
     }

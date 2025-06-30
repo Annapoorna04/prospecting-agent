@@ -134,11 +134,9 @@ export class LoginComponent {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
-      console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')
       const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
-      console.log('Final Payload:', loginPayload);
       this.userService.loginPayload.next({email,userType});
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
