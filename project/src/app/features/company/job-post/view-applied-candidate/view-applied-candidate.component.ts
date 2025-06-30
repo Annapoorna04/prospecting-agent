@@ -719,36 +719,27 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     skillsFA.clear();
-
-    const skillMap = new Map(
-      (this.masterData?.skills || []).map((s: any) =>
-        [s.skillName.toLowerCase().trim(), s.skillID])
-    );
-    const uniqueIDs = new Set<number>();
-
-    for (const skillObj of p.skills || []) {
-      const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
-      const skillID = skillMap.get(skillNameLower);
-      if (!skillID || uniqueIDs.has(skillID)) continue;
-      uniqueIDs.add(skillID);
-
+    
+    const parsedSkills = p.skills || [];
+    
+    for (const skillObj of parsedSkills) {
+      const skillName = (skillObj.skill ?? '').trim();
+      if (!skillName) continue;
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
       const [yPart, mPart] = expStr.split('.');
       const years = parseInt(yPart, 10) || 0;
-      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
-
+      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;   
       fg.patchValue({
-        skillID,
+        skillName,
         yearsOfExperience: years,
         monthsOfExperience: months,
-      });
+      });   
       skillsFA.push(fg);
     }
-
     if (skillsFA.length === 0) {
       skillsFA.push(this.createKeySkillFormArray());
-    }
+    } 
 
     this.autoFill = true;
   }
@@ -757,9 +748,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     return this.keySkillsFormGroup.get('keySkillData') as FormArray
   }
 
-  createKeySkillFormArray() {
+  createKeySkillFormArray(): FormGroup {
     return new FormGroup({
-      skillID: new FormControl<string>('', {
+      skillName: new FormControl<string>('', {
         nonNullable: true,
         validators: [Validators.required]
       }),
@@ -767,7 +758,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       userProfileID: new FormControl<number | null>(
         this.parserDetails?.basicDetails?.userProfileID ?? null
       ),
-
       yearsOfExperience: new FormControl<number>(0, {
         nonNullable: true,
         validators: [Validators.required]
@@ -779,7 +769,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         nonNullable: true
       }),
     });
-  }
+  } 
 
 
   addKeySkill() {
@@ -790,11 +780,27 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.keySkillsFormArray.removeAt(index)
   }
 
-  getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value?.map((skill: any) => skill?.skillID);
-    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
-    return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+  getFilteredSkills(index: number): { skillName: string }[] {
+    const parsedSkills = (this.parserDetails?.skills || []) as { skill: string }[];
+    const masterSkills = this.masterData?.skills || []; // optional, use only if available
+  
+    // Extract & normalize
+    const parsed = parsedSkills.map(p => ({ skillName: p.skill?.trim() || '' }));
+    const master = masterSkills.map((m: any) => ({ skillName: m.skillName?.trim() || '' }));
+  
+    // Merge & deduplicate
+    const allSkills = [...parsed, ...master];
+    const uniqueSkillsMap = new Map<string, { skillName: string }>();
+    allSkills.forEach(s => {
+      const key = s.skillName.toLowerCase();
+      if (key && !uniqueSkillsMap.has(key)) {
+        uniqueSkillsMap.set(key, s);
+      }
+    });
+  
+    return Array.from(uniqueSkillsMap.values());
   }
+  
 
   onFileChange(pFileList: any) {
     this.inputFileName = pFileList[0].name;
@@ -1000,7 +1006,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
         userSkills: skills.map((skill: any) => ({
           userSkillID: 0,
-          skillID: skill.skillID || 0,
+          skillName: skill.skillName || '',
           userProfileID: 0,
           yearsOfExperience: skill.yearsOfExperience || 0,
           isPrimary: skill.isPrimary ?? true,
