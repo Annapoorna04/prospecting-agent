@@ -114,6 +114,7 @@ export interface UserData {
 export interface UserSkill {
     userSkillID: number;
     skillID: number;
+    skillName: string;
     userProfileID: number;
     yearsOfExperience: number;
     monthsOfExperience: number;
