@@ -261,16 +261,15 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   ngOnInit() {
-
-    const progress = JSON.parse(localStorage.getItem('registrationProgress') || '{}');
     this.loginData = this.userService.getLoginData();
+    const progress = JSON.parse(localStorage.getItem('registrationProgress') || '{}');
 
     if (progress.section3 && this.loginData?.isKYC) {
       this.router.navigate(['/jobseeker/candidate-dashboard']);
       return;
     }
+
     this.primengConfig.ripple = true;
-    this.loginData = this.userService.getLoginData()
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
       this.languages = this.masterData.languages
@@ -302,62 +301,46 @@ export class CandidateDetailsComponent implements OnInit {
     })
 
     this.route.params.subscribe((params: any) => {
-
-
-      if (params?.id) {
-        this.activeSection = params.id
-        if (this.activeSection == 1 || this.activeSection == 2) {
-          this.resumeParserPopup = true;
-          this.buildFristPageData()
-        }
-        if (this.activeSection == 2) {
-          this.buildSecondPageData()
-          this.watchFormStatusForParsedFlow();
-        }
-        else if (this.activeSection == 3) {
-          this.buildThirdPageData()
-        }
-      }
-      
-    })
+      const sectionFromRoute = params?.id ? +params.id : null;
+      this.initializeForms(sectionFromRoute);
+    });
 
     if (this.editorComponent?.quillEditor) {
       this.editorComponent.quillEditor.format('color', '#000000');
     }
 
-    if (this.activeSection == 2) {
-
-      // this.experienceFormArray.controls.forEach((data, index) => {
-      //   if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-      //     this.experienceFormArray.controls[index].get('endDate')?.disable()
-      //     this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-      //     this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-      //   } else {
-      //     this.experienceFormArray.controls[index].get('endDate')?.enable()
-      //     this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-      //     this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-      //   }
-      // })
-    }
-    // this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
-    //   .pipe(debounceTime(500))
-    //   .subscribe((data: any) => {
-    //     if (this.currentSelectedLocation?.name === data) {
-
-    //       this.showSuggestionDropdown = false
-    //       return
-    //     }
-    //     let temp = data
-    //     if(!this.autoFill){
-    //       this.serachLocations(temp)
-    //     } else {
-    //       this.autoFill = false;
-    //     }
-    //   });
-
     this.addressDropdown();
   }
 
+  initializeForms(sectionFromRoute: number | null) {
+    const progress = JSON.parse(localStorage.getItem('registrationProgress') || '{}');
+    let targetSection = 1;
+
+    if (sectionFromRoute) {
+      targetSection = sectionFromRoute;
+    } else if (progress.section3) {
+      targetSection = 3;
+    } else if (progress.section2) {
+      targetSection = 2;
+    }
+
+    this.activeSection = targetSection;
+
+    if (this.activeSection >= 1) {
+      this.resumeParserPopup = true;
+      this.buildFristPageData();
+    }
+    if (this.activeSection >= 2) {
+      this.resumeParserPopup = true;
+      this.buildSecondPageData();
+      if (this.isParsedResumeFlow) {
+        this.watchFormStatusForParsedFlow();
+      }
+    }
+    if (this.activeSection >= 3) {
+      this.buildThirdPageData();
+    }
+  }
 
   addressDropdown() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
@@ -514,13 +497,17 @@ export class CandidateDetailsComponent implements OnInit {
       isFresher: new FormControl(false),
       overallExperience: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       openToWork: new FormControl(true),
-    })
+    });
 
     this.keySkillsFormGroup = new FormGroup({
       keySkillData: new FormArray([this.createKeySkillFormArray()])
-      // this.createKeySkillFormArray()
-    })
-    ///////////////////////////////////////////// Key Skill Form Group  //////////////////////////////////////////////////////////
+    });
+
+    this.professionalDetailsFormGroup = new FormGroup({
+      gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
+    });
 
     if (this.loginData?.userDetail) {
       const detail = this.loginData.userDetail;
@@ -566,50 +553,10 @@ export class CandidateDetailsComponent implements OnInit {
         }
       }
     })
-    this.professionalDetailsFormGroup = new FormGroup({
-      gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
-
-    })
 
     if (this.selectedCountry == '91') {
       this.isVerified = ''
     }
-    if (this.loginData?.userDetail) {
-      const detail = this.loginData.userDetail;
-  
-      this.candidateFormGroup.patchValue({
-        address: detail.address,
-        cityID: detail.cityID,
-        stateID: detail.stateID,
-        postalCode: detail.postalCode,
-        summary: detail.summary,
-        overallExperience: detail.overallExperience,
-        isFresher: detail.isFresher
-      });
-  
-      this.professionalDetailsFormGroup.patchValue({
-        gender: detail.gender,
-        language: detail.language?.split(',') || [],
-        dateOfBirth: detail.dateOfBirth ? new Date(detail.dateOfBirth) : null
-      });
-  
-      const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
-      skillsArray.clear();
-  
-      detail.userSkills?.forEach((skill: any) => {
-        const fg = this.createKeySkillFormArray();
-        fg.patchValue({
-          skillID: skill.skillID,
-          userSkillID: skill.userSkillID,
-          yearsOfExperience: null,
-          monthsOfExperience: null,
-          isPrimary: skill.isPrimary
-        });
-        skillsArray.push(fg);
-      });
-    } 
   }
 
   buildSecondPageData() {
