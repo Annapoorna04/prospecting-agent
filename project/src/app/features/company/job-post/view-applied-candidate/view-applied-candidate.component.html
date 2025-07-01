@@ -801,8 +801,8 @@
 
                                 <div style="display: flex;flex-direction: row;gap: 10px;flex-wrap: wrap;"
                                     *ngIf="appliedListData?.skills.length > 0">
-                                    <div *ngFor="let skillData of appliedListData?.skills;let last = last">
-                                        {{skillData?.skillName}} <ng-container *ngIf="!last">|</ng-container>
+                                    <div *ngFor="let skillData of appliedListData?.skills; let last = last">
+                                    {{ getSkillDisplayName(skillData) }} <ng-container *ngIf="!last">|</ng-container>
                                     </div>
                                 </div>
                                 <div style="display: flex;flex-direction: row;gap: 10px;"

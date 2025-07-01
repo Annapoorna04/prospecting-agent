@@ -125,6 +125,7 @@ export interface UserSkill {
     modifiedDate: string;
     isActive: boolean;
     isDeleted: boolean;
+    displaySkillName?: string;
 }
 
 export interface UserEmployment {

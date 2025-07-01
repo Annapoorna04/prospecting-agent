@@ -1217,6 +1217,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     })
   }
+  getSkillDisplayName(skill: any): string {
+    if (skill?.skillName) {
+      return skill.skillName;
+    } else if (skill?.skillID) {
+      const found = this.masterData.skills.find(
+        s => String(s.skillID) === String(skill.skillID)
+      );
+      return found ? found.skillName : `Unknown (${skill.skillID})`;
+    }
+    return 'Unknown Skill';
+  }
 
   uploadParsedResumeFile(userID: number | null) {
     if (!this.file || !userID) {
