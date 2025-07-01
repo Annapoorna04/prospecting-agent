@@ -279,7 +279,7 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     this.viewTermAndConditions = false;
     this.visible = false
     await this.setupDevicesid();
-    this.startRecording()
+    await this.startRecording()
   }
 
   setAnswer(questionid: any, answerid: any, data: any) {
@@ -352,16 +352,12 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     async submitInterviewAndStopRecording() {
   try {
     this.loadingService.showLoading();
-    await this.stopRecording();
     await this.submitBotInterview();
+    await this.stopRecording();
+
     this.loadingService.hideLoading();
   } catch (error) {
     console.error('Failed to complete interview:', error);
-    this.toastService.add({
-      severity: 'error',
-      summary: 'Upload Error',
-      detail: 'Failed to complete recording upload'
-    });
   }
 }
 
@@ -379,7 +375,7 @@ isRecording: boolean = false;
 recordingStooppedByUser: boolean = false;
 
 private bufferChunks: Blob[] = [];
-private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
+private readonly MIN_CHUNK_SIZE =  10* 1024 * 1024; // 10 MB
 
 
   async startRecording() {
@@ -538,7 +534,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 
 private async stopRecording() {
   try {
-     this.loadingService.showLoading();
+    this.loadingService.showLoading();
+    
     // Stop media tracks first
     if (this.stream) {
       this.stream.getTracks().forEach(track => track.stop());
@@ -564,10 +561,15 @@ private async stopRecording() {
 
     // Only complete multipart upload if we have parts
     if (this.uploadedParts.length > 0) {
-      const completeRes = await this.commonService
-        .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
-        .toPromise();
-      console.log('Upload completed successfully:', completeRes.location);
+      try {
+        const completeRes = await this.commonService
+          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
+          .toPromise();
+        console.log('Upload completed successfully:', completeRes.location);
+      } catch (completeError) {
+        console.error('Failed to complete multipart upload:', completeError);
+        throw completeError;
+      }
     } else {
       console.warn('No parts were uploaded - skipping multipart completion');
     }
@@ -575,59 +577,95 @@ private async stopRecording() {
     this.isRecording = false;
   } catch (error) {
     console.error('Error during recording stop:', error);
-    throw error; // Re-throw to handle in calling function
-  }
-  finally {
-    this.loadingService.hideLoading(); 
+    throw error;
+  } finally {
+    this.loadingService.hideLoading();
+    // Reset upload state
+    this.resetUploadState();
   }
 }
-
+private resetUploadState() {
+  this.uploadId = '';
+  this.uploadKey = '';
+  this.chunkIndex = 1;
+  this.uploadedParts = [];
+  this.pendingUploads = [];
+  this.bufferChunks = [];
+}
 private async waitForAllChunksUploaded() {
   try {
-    await Promise.all(this.pendingUploads);
-    this.pendingUploads = []; // Clear the pending uploads array
+    const results = await Promise.allSettled(this.pendingUploads);
+    this.pendingUploads = [];
+    
+    // Check for any rejected promises
+    const failures = results.filter(r => r.status === 'rejected');
+    if (failures.length > 0) {
+      console.error(`${failures.length} chunk uploads failed`);
+      throw new AggregateError(
+        failures.map(f => (f as PromiseRejectedResult).reason),
+        'Multiple chunk uploads failed'
+      );
+    }
   } catch (error) {
     console.error('Error waiting for uploads to complete:', error);
     throw error;
   }
 }
 
+// Add these constants at the top of your class
+private readonly MAX_UPLOAD_RETRIES = 3;
+private readonly UPLOAD_RETRY_DELAY = 2000; // 2 seconds
+
+// Replace the uploadChunkToS3 method with this improved version
 private async uploadChunkToS3(chunk: Blob, partNumber: number) {
-  try {
-    // Skip empty chunks
-    if (chunk.size === 0) {
-      console.log(`Skipping empty chunk ${partNumber}`);
-      return;
-    }
-
-    const presignRes = await this.commonService
-      .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
-      .toPromise();
-
-    const response = await fetch(presignRes.url, {
-      method: 'PUT',
-      body: chunk,
-      headers: {
-        'Content-Type': 'video/webm'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`Upload failed with status ${response.status}`);
-    }
-
-    const etag = response.headers.get('ETag')?.replace(/"/g, '');
-    if (!etag) {
-      throw new Error('No ETag received from S3');
-    }
-
-    this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-    console.log(`Successfully uploaded chunk ${partNumber} (${chunk.size} bytes)`);
-  } catch (error) {
-    console.error(`Chunk ${partNumber} upload failed:`, error);
-    throw error;
+  if (chunk.size === 0) {
+    console.log(`Skipping empty chunk ${partNumber}`);
+    return;
   }
+
+  let retryCount = 0;
+  let lastError: any = null;
+
+  while (retryCount < this.MAX_UPLOAD_RETRIES) {
+    try {
+      const presignRes = await this.commonService
+        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
+        .toPromise();
+
+      const response = await fetch(presignRes.url, {
+        method: 'PUT',
+        body: chunk,
+        headers: {
+          'Content-Type': 'video/webm'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Upload failed with status ${response.status}`);
+      }
+
+      const etag = response.headers.get('ETag')?.replace(/"/g, '');
+      if (!etag) {
+        throw new Error('No ETag received from S3');
+      }
+
+      this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+      console.log(`Successfully uploaded chunk ${partNumber} (${chunk.size} bytes)`);
+      return; // Success - exit the retry loop
+    } catch (error) {
+      lastError = error;
+      retryCount++;
+      console.warn(`Chunk ${partNumber} upload attempt ${retryCount} failed:`, error);
+      
+      if (retryCount < this.MAX_UPLOAD_RETRIES) {
+        await new Promise(resolve => setTimeout(resolve, this.UPLOAD_RETRY_DELAY));
+      }
+    }
+  }
+
+  throw lastError || new Error(`Failed to upload chunk ${partNumber} after ${this.MAX_UPLOAD_RETRIES} attempts`);
 }
+
 
 private handleStopSharing() {
   this.recordingStooppedByUser = true;
