@@ -24,7 +24,7 @@ import { InterviewerFeedbackComponent } from './features/interviewer/interviewer
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
-
+import { VirtualInterviewLoginComponent } from './features/company/virtual-interview-login/virtual-interview-login.component';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
@@ -130,6 +130,9 @@ export const routes: Routes = [
   {
     path: 'bot-interview', component: BotInterviewComponent,
   },
+  {
+     path: 'virtual-interview-login/:interviewId', component: VirtualInterviewLoginComponent,
+   },
   {
     path: '404', component: A404PageComponent
   },
