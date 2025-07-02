@@ -85,15 +85,8 @@
   }
 }
 
-@media (min-width: 2560px) {
+@media (min-width: 1780px) {
   .nav-bar-v2 {
-    padding: 2rem 6rem;
+    padding: 1.25rem 6rem;
   }
-  .logo-icon {
-    height: 54px;
-  }
-  .logout-btn {
-    font-size: 1.3rem;
-    padding: 1rem 3rem;
-  }
-} 
+}

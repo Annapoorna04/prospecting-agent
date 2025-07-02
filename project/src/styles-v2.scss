@@ -117,7 +117,7 @@ button.btn.btn-success:hover, button.btn.btn-success:focus {
   border-radius: 8px;
   height: 40px;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px;
+  font-size: 14px !important;
   font-style: normal;
   font-weight: 400;
   color: #000;
@@ -477,4 +477,17 @@ input:checked + .slider {
 
 input:checked + .slider:before {
   transform: translateX(16px);
+}
+
+/* Error state for form controls */
+.error {
+  border: 1px solid #e74c3c !important;
+  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
+}
+
+/* Error state for phone code dropdown */
+.phone-code-dropdown.error {
+  border: 1px solid #e74c3c !important;
+  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
+  border-radius: 4px;
 } 

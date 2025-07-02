@@ -1,5 +1,4 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../core/interfaces/current-user';
 import { IAppState } from '../../core/store/core.state';
@@ -71,58 +70,56 @@ export class HomeComponent implements OnInit {
   }
 
   ngOnInit(): void {
- if (isPlatformBrowser(this.platformId)) {
-    const refreshed = sessionStorage.getItem('homePageRefreshed');
-    if (!refreshed) {
-      localStorage.removeItem('loginData');
-      sessionStorage.clear();
-      sessionStorage.setItem('homePageRefreshed', 'true');
-      location.reload();
-      return;
+    if (isPlatformBrowser(this.platformId)) {
+      const refreshed = sessionStorage.getItem('homePageRefreshed');
+      if (!refreshed) {
+        localStorage.removeItem('loginData');
+        sessionStorage.clear();
+        sessionStorage.setItem('homePageRefreshed', 'true');
+      }
+      sessionStorage.removeItem('homePageRefreshed');
     }
-    sessionStorage.removeItem('homePageRefreshed');
-  }
 
-  this.currentUser$?.subscribe(userData => {
-    this.userData = userData;
-    if (!this.userData && isPlatformBrowser(this.platformId)) {
-      let loginData: any = localStorage.getItem('loginData');
-      if (loginData) {
-        loginData = JSON.parse(loginData);
-        if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
-          this.userData = loginData;
+    this.currentUser$?.subscribe(userData => {
+      this.userData = userData;
+      if (!this.userData && isPlatformBrowser(this.platformId)) {
+        let loginData: any = localStorage.getItem('loginData');
+        if (loginData) {
+          loginData = JSON.parse(loginData);
+          if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+            this.userData = loginData;
+          }
         }
       }
-    }
-  });
+    });
 
-  if (this.isBrowser) {
-    if (sessionStorage.getItem('status')) {
-      setTimeout(() => {
-        this.toastService.add({
-          summary: 'Session Expired!',
-          severity: 'error',
-          detail: sessionStorage.getItem('status') || 'Please login again'
+    if (this.isBrowser) {
+      if (sessionStorage.getItem('status')) {
+        setTimeout(() => {
+          this.toastService.add({
+            summary: 'Session Expired!',
+            severity: 'error',
+            detail: sessionStorage.getItem('status') || 'Please login again'
+          });
+          sessionStorage.removeItem('status');
         });
-        sessionStorage.removeItem('status');
+      }
+
+      this.commonService.getMaintenanceBanner().subscribe({
+        next: (res: any) => {
+          const banner = res?.data;
+          this.bannerText = banner?.bannerText ?? '';
+          this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
+        },
+        error: () => {
+          this.bannerText = '';
+          this.isMaintenanceActive = false;
+        }
       });
     }
 
-    this.commonService.getMaintenanceBanner().subscribe({
-      next: (res: any) => {
-        const banner = res?.data;
-        this.bannerText = banner?.bannerText ?? '';
-        this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
-      },
-      error: () => {
-        this.bannerText = '';
-        this.isMaintenanceActive = false;
-      }
-    });
+    this.loadingService?.hideLoading?.();
   }
-
-  this.loadingService?.hideLoading?.();
-}
   private stream: MediaStream | null = null;
   isRecording = false;
 
@@ -131,7 +128,7 @@ export class HomeComponent implements OnInit {
     try {
       this.stream = await navigator.mediaDevices.getDisplayMedia({
         video: {
-          displaySurface: 'monitor' // Suggests capturing the entire screen
+          displaySurface: 'monitor'
         }
       });
 
@@ -148,20 +145,19 @@ export class HomeComponent implements OnInit {
     try {
       if (this.stream) {
         this.stream.getTracks().forEach(track => track.stop());
-        this.stream = null; // Clear the stream after stopping
+        this.stream = null;
       }
 
       const blob = await this.screenRecorderService.stopRecording();
       const url = URL.createObjectURL(blob);
 
-      // Create a link element and simulate a click to download the recording
       const a = document.createElement('a');
       a.href = url;
       a.download = 'recording.webm';
-      document.body.appendChild(a); // Append to body for Firefox
+      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a); // Remove the link from the document
-      URL.revokeObjectURL(url); // Clean up the URL object
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
 
       this.isRecording = false;
     } catch (error) {
@@ -171,19 +167,16 @@ export class HomeComponent implements OnInit {
   monitorStream(): void {
     if (!this.stream) return;
 
-    // Listen for the end of the stream
     this.stream.getTracks().forEach(track => {
       track.onended = () => {
         this.stopRecording();
       };
     });
 
-    // Handle stream errors
     this.stream.addEventListener('inactive', () => {
       this.stopRecording();
     });
 
-    // Listen for track removals
     this.stream.addEventListener('ended', () => {
       this.stopRecording();
     });
@@ -197,38 +190,38 @@ export class HomeComponent implements OnInit {
     this.stopRecording();
   }
 
-onRouteGuardedLinkClick(path: string): void {
-  this.commonService.getMaintenanceBanner().subscribe(
-    (res: any) => {
-      if (res && res.data?.isActive === "Active") {
-        this.isMaintenanceActive = true;
-        this.router.navigate(['/maintenance']);
-      } else {
+  onRouteGuardedLinkClick(path: string): void {
+    this.commonService.getMaintenanceBanner().subscribe(
+      (res: any) => {
+        if (res && res.data?.isActive === "Active") {
+          this.isMaintenanceActive = true;
+          this.router.navigate(['/maintenance']);
+        } else {
+          this.router.navigate([path]);
+        }
+      },
+      error => {
+        console.error('Failed to check maintenance status', error);
         this.router.navigate([path]);
       }
-    },
-    error => {
-      console.error('Failed to check maintenance status', error);
-      this.router.navigate([path]);
-    }
-  );
-}
-
-navigateBack() {
-  this.router.navigate(['/']);
-}
-
-selectRole(role: 'company' | 'jobseeker' | 'interviewer') {
-  this.selectedRole = role;
-}
-
-onGetStarted() {
-  if (this.selectedRole === 'company') {
-    this.router.navigate(['/login/company']);
-  } else if (this.selectedRole === 'jobseeker') {
-    this.router.navigate(['/login/candidate']);
-  } else if (this.selectedRole === 'interviewer') {
-    this.router.navigate(['/login/interviewer']);
+    );
   }
-}
+
+  navigateBack() {
+    this.router.navigate(['/']);
+  }
+
+  selectRole(role: 'company' | 'jobseeker' | 'interviewer') {
+    this.selectedRole = role;
+  }
+
+  onGetStarted() {
+    if (this.selectedRole === 'company') {
+      this.router.navigate(['/login/company']);
+    } else if (this.selectedRole === 'jobseeker') {
+      this.router.navigate(['/login/candidate']);
+    } else if (this.selectedRole === 'interviewer') {
+      this.router.navigate(['/login/interviewer']);
+    }
+  }
 }

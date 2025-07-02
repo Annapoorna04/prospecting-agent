@@ -437,3 +437,16 @@ textarea[disabled],
   align-self: center;
   display: inline-block;
 }
+
+
+@media (min-width: 1780px) and (max-width: 2559px) {
+  .company-profile-container {
+    padding-bottom: calc(76px + 2rem);
+    margin: 1rem 6rem !important;
+  }
+
+  .company-profile-header {
+    margin-top: 0 !important;
+    padding: 1rem 6rem !important;
+  }
+}

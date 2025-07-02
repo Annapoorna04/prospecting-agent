@@ -225,17 +225,21 @@
 @media (max-width: 1280px) {
     .home-v2 {
         padding: 10px 20px;
+
         .form-container {
             padding: 0 0.25rem;
         }
+
         .home-title {
             font-size: 28px;
         }
+
         .role-card {
             min-width: 160px;
             min-height: 180px;
             padding: 1.5rem 0.8rem 1rem 0.8rem;
         }
+
         .get-started-btn {
             font-size: 13px;
         }
@@ -245,46 +249,59 @@
 @media (min-width: 1780px) {
     .home-v2 {
         padding: 22px 64px;
-        .right-side{
+
+        .right-side {
             align-items: baseline;
         }
+
         .form-container {
             max-width: 1000px;
         }
+
         .home-title {
             font-size: 44px;
-        } 
+        }
+
         .role-card {
             min-width: 280px;
             min-height: 320px;
             padding: 3rem 2rem 2rem 2rem;
+
             .role-label {
                 font-size: 18px;
             }
+
             img {
                 width: 72px;
                 height: 72px;
             }
+
             .role-check {
                 width: 36px;
                 height: 36px;
+
                 img {
                     width: 18px;
                     height: 18px;
                 }
             }
         }
+
         .get-started-btn {
             font-size: 22px;
             padding: 1rem !important;
             border-radius: 32px;
         }
-        .login-link-row span, .login-link-row .login-link {
+
+        .login-link-row span,
+        .login-link-row .login-link {
             font-size: 22px;
         }
+
         .back-button {
             margin-bottom: 2rem;
             font-size: 20px;
+
             .back-arrow {
                 width: 24px;
                 height: 24px;
@@ -296,47 +313,60 @@
 @media (min-width: 2560px) {
     .home-v2 {
         padding: 40px 60px;
+
         .form-container {
             max-width: 1400px;
         }
+
         .home-title {
             font-size: 56px;
         }
+
         .right-side {
 
             align-items: baseline;
         }
+
         .role-card {
             min-width: 340px;
             min-height: 400px;
             padding: 4rem 2.5rem 2.5rem 2.5rem;
+
             .role-label {
                 font-size: 28px;
             }
+
             img {
                 width: 96px;
                 height: 96px;
             }
+
             .role-check {
                 width: 48px;
                 height: 48px;
+
                 img {
                     width: 28px;
                     height: 28px;
                 }
             }
         }
+
         .get-started-btn {
             font-size: 32px;
             padding: 1.5rem !important;
             border-radius: 40px;
         }
-        .login-link-row span, .login-link-row .login-link {
+
+        .login-link-row span,
+        .login-link-row .login-link {
             font-size: 28px;
         }
+
         .back-button {
             margin-bottom: 2.5rem;
             font-size: 36px;
+
             .back-arrow {
                 width: 48px;
                 height: 48px;

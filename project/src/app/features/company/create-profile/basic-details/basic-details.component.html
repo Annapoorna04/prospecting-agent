@@ -67,7 +67,9 @@
             <div class="input-group">
               <app-custom-dropdown [options]="countries" [selectedOption]="selectedPhoneCountry"
                 (selectionChange)="onPhoneCountryChange($event)" [placeholder]="'select'"
-                customClass="phone-code-dropdown" [showCheckmark]="false">
+                customClass="phone-code-dropdown"
+                [ngClass]="{'error': submitted && companyForm.get('phoneCountry')?.invalid}"
+                [showCheckmark]="false">
               </app-custom-dropdown>
               <input type="tel" formControlName="phone" class="form-control" placeholder="Enter your phone number"
                 [ngClass]="{'error': submitted && companyForm.get('phone')?.errors}" maxlength="10" inputmode="numeric"
@@ -146,11 +148,21 @@
               </button>
             </h3>
             <div class="location-grid">
-              <div class="form-group">
+              <div class="form-group" style="position: relative;">
                 <label class="form-label">Address Line 1<span class="required">*</span></label>
                 <input type="text" class="input" formControlName="addressLine1"
                   placeholder="Enter floor/building number"
-                  [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}" />
+                  [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}"
+                  (focus)="showSuggestionDropdowns[i] = true" (input)="onAddressLine1Input(i)" (blur)="hideDropdown(i)"
+                  autocomplete="off" />
+                <!-- Address Suggestions Dropdown -->
+                <ul *ngIf="showSuggestionDropdowns[i] && locationSuggestionList?.length" class="suggestion-dropdown"
+                  style="position: absolute; left: 0; top: 100%; margin-top: 2px; z-index: 1000; background: #fff; width: 100%; border: 1px solid #ccc; max-height: 200px; overflow-y: auto;">
+                  <li *ngFor="let suggestion of locationSuggestionList"
+                    (mousedown)="onAddressSuggestionSelect(suggestion, i)" style="cursor:pointer; padding: 8px;">
+                    {{ suggestion.description }}
+                  </li>
+                </ul>
               </div>
               <div class="form-group">
                 <label class="form-label">Address Line 2</label>
@@ -213,7 +225,8 @@
             <span class="social-media-label">Github</span>
             <div style="flex:1;display:flex;flex-direction:column;">
               <input type="text" class="input" formControlName="githubUrl" placeholder="Enter URL" />
-              <div *ngIf="socialMediaFormGroup.get('githubUrl')?.touched && socialMediaFormGroup.get('githubUrl')?.invalid">
+              <div
+                *ngIf="socialMediaFormGroup.get('githubUrl')?.touched && socialMediaFormGroup.get('githubUrl')?.invalid">
                 <small class="block text-danger" *ngIf="socialMediaFormGroup.get('githubUrl')?.errors?.['required']">
                   Please enter url.
                 </small>
@@ -230,7 +243,8 @@
             <span class="social-media-label">LinkedIn</span>
             <div style="flex:1;display:flex;flex-direction:column;">
               <input type="text" class="input" formControlName="linkedinUrl" placeholder="Enter URL" />
-              <div *ngIf="socialMediaFormGroup.get('linkedinUrl')?.touched && socialMediaFormGroup.get('linkedinUrl')?.invalid">
+              <div
+                *ngIf="socialMediaFormGroup.get('linkedinUrl')?.touched && socialMediaFormGroup.get('linkedinUrl')?.invalid">
                 <small class="block text-danger" *ngIf="socialMediaFormGroup.get('linkedinUrl')?.errors?.['required']">
                   Please enter url.
                 </small>
@@ -247,7 +261,8 @@
             <span class="social-media-label">Twitter</span>
             <div style="flex:1;display:flex;flex-direction:column;">
               <input type="text" class="input" formControlName="twitterUrl" placeholder="Enter URL" />
-              <div *ngIf="socialMediaFormGroup.get('twitterUrl')?.touched && socialMediaFormGroup.get('twitterUrl')?.invalid">
+              <div
+                *ngIf="socialMediaFormGroup.get('twitterUrl')?.touched && socialMediaFormGroup.get('twitterUrl')?.invalid">
                 <small class="block text-danger" *ngIf="socialMediaFormGroup.get('twitterUrl')?.errors?.['required']">
                   Please enter url.
                 </small>
@@ -266,13 +281,20 @@
     </form>
   </div>
 
+  <!-- Page 4: Payment Plan -->
+  <div class="company-profile-container" *ngIf="currentPage === 4">
+    <hb-choose-plan></hb-choose-plan>
+  </div>
+
   <div class="next-btn-wrapper">
     <div class="left-btns">
       <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
     </div>
     <div class="right-btns">
       <button *ngIf="currentPage > 1" type="button" class="btn btn-link" (click)="skipForNow()">Skip for now</button>
-      <button type="button" class="btn btn-success" (click)="onNext()">Next</button>
+      <button type="button" class="btn btn-success" (click)="currentPage === 3 ? onSave() : onNext()">
+        {{ currentPage === 3 ? 'Save' : 'Next' }}
+      </button>
     </div>
   </div>
 </div>

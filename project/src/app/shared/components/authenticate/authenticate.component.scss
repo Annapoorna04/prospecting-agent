@@ -86,7 +86,7 @@
   width: 100%;
   display: flex;
   font-family: "Poppins", sans-serif;
-  padding: 15px 30px;
+  padding: 14px 30px !important;
 }
 
 .back-button {
@@ -115,7 +115,7 @@
   }
 }
 
-@media (min-width: 1980px) {
+@media (min-width: 1780px) {
   .back-button {
     margin-bottom: 2rem;
 
@@ -127,6 +127,9 @@
         height: 36px;
       }
     }
+  }
+  .auth-container-v2 {
+    padding: 22px 64px;
   }
 }
 

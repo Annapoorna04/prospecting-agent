@@ -74,14 +74,14 @@
     width: 100%;
     display: flex;
     font-family: 'Poppins', sans-serif;
-    padding: 15px 30px;
+    padding-left: 14px !important;
 
 
     .back-button {
         margin-bottom: 1rem;
         position: absolute;
-        top: 36px;
-        
+        top: 20px;
+
         a {
             color: #000;
             font-family: Poppins;
@@ -299,16 +299,14 @@
 }
 
 @media (max-width: 1280px) {
-    .auth-container {
-        padding: 20px;
 
-        .right-side {
-            .form-container {
-                padding: 0 0.5rem;
-            }
+    .right-side {
+        .form-container {
+            padding: 0 0.5rem;
         }
     }
 }
+
 
 @media (min-width: 1440px) {
     .auth-container {
