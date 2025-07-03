@@ -35,6 +35,7 @@ export class ChoosePlanComponent implements OnInit {
   subscriptionId: any
   subscriptionPlan: any  
   providedServices: any
+  hoveredCard: number | null = null;
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,

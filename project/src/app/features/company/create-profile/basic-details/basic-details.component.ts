@@ -244,6 +244,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           });
 
           this.setValidators();
+          const phoneCountryControl = this.companyForm.get('phoneCountry');
+          if (phoneCountryControl && !phoneCountryControl.value) {
+            const usCountry = this.countries.find(
+              (c: any) =>
+                (c.ISOCode === 'US' || c.Name === 'United States') &&
+                c.value.startsWith('+1_')
+            );
+            if (usCountry) {
+              phoneCountryControl.setValue(usCountry.value);
+            }
+          }
         })
       )
       .pipe(
@@ -657,7 +668,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
               }),
             };
             this.setCurrentCompany(compData);
-            this.currentPage = 4;
+            this.router.navigate(['/company/paymentPlan']);
           }
         },
         error: (error) => {
@@ -1089,7 +1100,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       .filter((c: any) => allowedCountries.includes(c.Name))
       .map((c: any) => ({
         label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
-        value: c.CountryPhoneCode.trim(),
+        value: `${c.CountryPhoneCode.trim()}_${c.ISOCode}`.trim(),
         ISOCode: c.ISOCode,
         ...c
       }));

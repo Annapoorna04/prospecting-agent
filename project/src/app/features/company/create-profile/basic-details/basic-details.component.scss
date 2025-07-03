@@ -7,7 +7,7 @@
 .btn-upload {
   display: flex;
   width: 200px;
-  height: 34px;
+  height: 28px;
   padding: 10px 18px;
   justify-content: center;
   align-items: center;
@@ -19,10 +19,11 @@
   background: #fff;
   color: #19B00C;
   font-family: 'Poppins', Arial, sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.2s, color 0.2s, border 0.2s;
+  margin-top: 5px;
 }
 
 .btn-upload:hover,

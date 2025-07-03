@@ -1,197 +1,97 @@
-<div class="container">
-
-    <div class="w-100 sub-type-tab">
-        <div class="subscriptionButton"
-            [ngClass]=" selectedSubscriptionType == 'monthly' ? 'subscriptionButton-active' : '' "
-            (click)="selectedSubscriptionType = 'monthly' ">
-            Monthly
-        </div>
-
-        <div class="subscriptionButton"
-            [ngClass]=" selectedSubscriptionType == 'yearly' ? 'subscriptionButton-active' : '' "
-            (click)="selectedSubscriptionType = 'yearly' ">
-            Yearly
-        </div>
+<div class="choose-plan-content-padding">
+    <div class="company-profile-header">
+        <h2>Create your company profile for seamless onboarding</h2>
+        <p>Set up your company profile to unlock the full potential of Hiperbrain. This helps us tailor the experience to
+            your business needs.</p>
+    </div>
+    <div class="company-profile-progress">
+        <div class="progress-bar" [ngClass]="{'active': true}"></div>
+        <div class="progress-bar" [ngClass]="{'active': true}"></div>
+        <div class="progress-bar" [ngClass]="{'active': true}"></div>
+        <div class="progress-bar" [ngClass]="{'active': true}"></div>
     </div>
 
-    <div class=" d-flex flex-column" style="margin-bottom: 30px;">
-        <span class="inner-subtitle mb-2 dflex flex-row">Choose a Subscription Plan <span class="text-danger">*</span>
-        </span>
+    <div class="plan-toggle-row">
+        <div class="plan-toggle-slider" [ngClass]="{'right': selectedSubscriptionType == 'yearly'}"></div>
+        <button type="button" class="plan-toggle-btn" [ngClass]="{'active': selectedSubscriptionType == 'monthly'}"
+            (click)="selectedSubscriptionType = 'monthly'">Monthly</button>
+        <button type="button" class="plan-toggle-btn" [ngClass]="{'active': selectedSubscriptionType == 'yearly'}"
+            (click)="selectedSubscriptionType = 'yearly'">Yearly</button>
     </div>
 
+    <div class="company-profile-container choose-plan-container">
 
-    <div class="wrapper mt-4" style="gap: 40px;">
-
-        <ng-container *ngFor="let data of subscriptionPlan">
-            <div>
-                <div #freePackage class="grid tile" style="border-radius: 10px;" [ngClass]="newSelectedTab == data.subscriptionID ? 'active-card' :'' "
-                (click)="selectedDiv(data.subscriptionID)">
-                <ng-container *ngIf="newSelectedTab == data.subscriptionID">
-                    <div class="active-grid">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <path d="M20 6L9 17L4 12" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
+        <div class="plan-cards-row">
+            <ng-container *ngFor="let data of subscriptionPlan">
+                <div class="plan-card"
+                    [ngClass]="{'active': newSelectedTab == data.subscriptionID, 'pro': hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID}"
+                    (mouseenter)="hoveredCard = data.subscriptionID"
+                    (mouseleave)="hoveredCard = null"
+                    (click)="selectedDiv(data.subscriptionID)">
+                    <div class="plan-price-row">
+                        <span class="plan-price">
+                            <span class="plan-price-amount">${{selectedSubscriptionType == 'monthly' ? data.monthlyCost : data.yearlyCost}}</span><span class="plan-price-period">/{{selectedSubscriptionType == 'monthly' ? 'month' : 'year'}}</span>
+                        </span>
                     </div>
-                </ng-container>
-                    <div class="grid-head" [style.background]="getBackgroundColor(data.subscriptionID)">
-                        {{getPackageName(data.name)}}
+                    <div class="plan-card-header">
+                        <span class="plan-title">{{getPackageName(data.name)}}</span>
+                        <!-- <span *ngIf="data.subscriptionID == 10" class="badge-popular">MOST POPULAR</span> -->
                     </div>
-                    <div class="row mt-4">
-                        <ul style="min-height: 27vh;padding-left: 23px !important;">
-                            @if(data.subscriptionID == 8){
-                                <li class="card-title-2" style="text-align: start;">
-                                    No monthly commitment
-                                </li>
-                                <li class="card-title-2" style="text-align: start;">
-                                    1 point = $1 (US Dollar or local currency)
-                                </li>
-                                <li class="card-title-2" style="text-align: start;">
-                                    You can purchase points to your account using a credit card.
-                                </li>
-                            } @else if(data.subscriptionID == 9 || data.subscriptionID == 10){
-                                <li class="card-title-2" style="text-align: start;">
-                                    Medium Size Company
-                                </li>
-                                <li class="card-title-2" style="text-align: start;">
-                                    Gives you {{data.topupDiscount}}% more points. {{data.monthlyPoints}} points monthly or {{data.yearlyPoints}} points paid per year.
-                                </li>
-                                <li class="card-title-2" style="text-align: start;">
-                                    Additional points can be purchased with a {{data.topupDiscount}}% discount.
-                                </li>
-                            } @else {
-                                <li class="card-title-2" style="text-align: start;">
-                                    This is for enterprise customers and resellers and will have a 45% discount on our
-                                    services.
-                                </li>
-                                <li class="card-title-2" style="text-align: start;">
-                                    Minimum commitment of $2500/month from the client.
-                                </li>
-                            }
-                        </ul>
-                    </div>
-                    <div *ngIf="data?.subscriptionID != 11" class="grid-foot" [style.color]="getBackgroundColor(data.subscriptionID)"> ${{selectedSubscriptionType ==
-                        'monthly' ?
-                        data.monthlyCost + '/mo' :
-                        data.yearlyCost + '/year' 
-                    }} </div>
+                    <ul class="plan-features">
+                        <ng-container *ngIf="data.subscriptionID == 8">
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> No monthly commitment</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 1 Point = $1 (US Dollar or local currency)</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> You can purchase points to your account using a credit card.</li>
+                        </ng-container>
+                        <ng-container *ngIf="data.subscriptionID == 9 || data.subscriptionID == 10">
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Medium size company</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> {{data.monthlyPoints}} points per month</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Gives you {{data.topupDiscount}}% more points</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Additional points can be purchased with discount of {{data.topupDiscount}}%</li>
+                        </ng-container>
+                        <ng-container *ngIf="data.subscriptionID == 11">
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> This is for enterprise customer and reseller</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> 45% discount on our services</li>
+                            <li><img [src]="(hoveredCard === data.subscriptionID || newSelectedTab == data.subscriptionID) ? 'assets/images-v2/check-circle-2.svg' : 'assets/images-v2/check-circle-1.svg'" class="feature-check-icon" alt="check" /> Minimum commitment of $2500/month from the client</li>
+                        </ng-container>
+                    </ul>
+                    <button type="button" class="btn choose-plan-btn"
+                        [ngClass]="{'active': newSelectedTab == data.subscriptionID}"
+                        (click)="selectedDiv(data.subscriptionID)">Choose plan</button>
                 </div>
-            </div>
-        </ng-container>
-
-    </div>
-    <div class="row mt-4">
-        <div class="col-lg-12 mt-4">
-            <h3 class="inner-subtitle mb-1">What we offer</h3>
+            </ng-container>
         </div>
     </div>
-
-
-    <div class="wrapper tile w2 mt-4 wrapper-tile" >
-        <!-- <div class="grid">
-            <div class="row justify-content-center">
-                <div class="col-lg-12 text-center">
-                    <img [src]="images.bi" class="mb-4" alt="icon">
-                    <h5>Interview with Bot</h5>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="foot d-flex justify-content-center">
-                    <button><span>10 </span>Credits</button>
-                </div>
-            </div>
+    <div class="credits-info-box">
+        <div class="credits-info-header">
+            <div class="credits-info-title">How to use your credits?</div>
+            <img src="assets/images-v2/dollers.svg" alt="credits" class="credits-info-img" />
         </div>
-        <div class="grid">
-            <div class="row justify-content-center">
-                <div class="col-lg-12 text-center">
-                    <img [src]="images.oi" class="mb-4" alt="icon">
-                    <h5>Online Interview</h5>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="foot d-flex justify-content-center">
-                    <button><span>25 </span>Credits</button>
-                </div>
-            </div>
-        </div>
-        <div class="grid">
-            <div class="row justify-content-center">
-                <div class="col-lg-12 text-center">
-                    <img [src]="images.oi2" class="mb-4" alt="icon">
-                    <h5>Online interview with freelance interviewer</h5>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="foot d-flex justify-content-center">
-                    <button><span>75 </span>Credits</button>
-                </div>
-            </div>
-
-        </div>
-        <div class="grid">
-            <div class="row justify-content-center">
-                <div class="col-lg-12 text-center">
-                    <img [src]="images.pi" class="mb-4" alt="icon">
-                    <h5>In-person Interview</h5>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="foot d-flex justify-content-center">
-                    <button><span>150 </span>Credits</button>
-                </div>
-            </div>
-
-        </div>
-        <div class="grid border-0">
-            <div class="row justify-content-center">
-                <div class="col-lg-12 text-center">
-                    <img [src]="images.pi2" class="mb-4" alt="icon">
-                    <h5>In-person interview with freelance interviewer</h5>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="foot d-flex justify-content-center">
-                    <button><span>75 </span>Credits</button>
-                </div>
-            </div>
-        </div> -->
-        <ng-container *ngFor="let service of providedServices; let last = last">
-            <div class="grid p-1" [ngClass]="last ? 'border-0' : ''">
-                <div class="row justify-content-center">
-                    <div class="col-lg-12 text-center">
-                        @if(service.providedServiceID == 7){
-                            <img [src]="images.bi" class="mb-4" alt="icon">
-                        } @else if(service.providedServiceID == 8){
-                            <img [src]="images.oi" class="mb-4" alt="icon">
-                        } @else if(service.providedServiceID == 9){
-                            <img [src]="images.oi2" class="mb-4" alt="icon">
-                        } @else if(service.providedServiceID == 10){
-                            <img [src]="images.pi" class="mb-4" alt="icon">
-                        } @else if(service.providedServiceID == 2){
-                            <img [src]="images.oi" class="mb-4" alt="icon">
-                        } @else if(service.providedServiceID == 3){
-                            <img [src]="images.bi" class="mb-4" alt="icon">
-                        } @else {
-                            <img [src]="images.pi2" class="mb-4" alt="icon">
-                        }
-                        <h5>{{service.providedServiceName}}</h5>
+        <div class="credits-steps-row">
+            <ng-container *ngFor="let service of providedServices; let i = index">
+                <div class="credits-step">
+                    <div class="credits-step-circle">{{i + 1}}</div>
+                    <div class="credits-step-label">
+                        <ng-container *ngIf="service.providedServiceID == 7">Online Interviews</ng-container>
+                        <ng-container *ngIf="service.providedServiceID == 8">Ebot Interviews</ng-container>
+                        <ng-container *ngIf="service.providedServiceID == 9">Online Interviews with
+                            Freelancer</ng-container>
+                        <ng-container
+                            *ngIf="service.providedServiceID != 7 && service.providedServiceID != 8 && service.providedServiceID != 9">{{service.providedServiceName}}</ng-container>
+                        <br>
+                        <span class="credits-step-credits">{{service.deductionPoints}} Credits<ng-container
+                                *ngIf="service.providedServiceID == 4"> + freelancer charge</ng-container></span>
                     </div>
                 </div>
-                <div class="row justify-content-center">
-                    <div class="foot d-flex justify-content-center">
-                        <button><span>{{service.deductionPoints}} </span>Credits <ng-container *ngIf="service.providedServiceID == 4">+ freelancer charge</ng-container></button>
-                    </div>
-                </div>
-            </div>
-        </ng-container>
+            </ng-container>
+        </div>
     </div>
 </div>
 
-<div class="container">
-    <div class="row">
-        <div class="col-lg-12 mt-4">
-            <button pButton type="button" label="Continue" class="p-button-primary  me-2" (click)="onContinue()"></button>
-        </div>
-    </div>
+<div class="next-btn-wrapper">
+    <!-- <button type="button" class="btn btn-outline-success" (click)="onBack()">Back</button> -->
+    <button type="button" class="btn btn-success" (click)="onContinue()">Next</button>
 </div>
+
 <p-toast></p-toast>
 <hb-spinner></hb-spinner>

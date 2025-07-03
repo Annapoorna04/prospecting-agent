@@ -27,7 +27,7 @@ import { CountryService } from '../../../features/company/services/country.servi
 export class SignupComponent implements OnInit {
   terms: boolean = false;
   showPassword: boolean = false;
-  showConfirmPassword: boolean = true;
+  showConfirmPassword: boolean = false;
   countries: ICountry[] = [];
   companies: ICompany[] = [];
   pageType?: string = '';
