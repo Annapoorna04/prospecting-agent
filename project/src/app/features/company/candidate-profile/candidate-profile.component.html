@@ -148,10 +148,15 @@
                                             </button>
                                             <p class="fw-medium" style="margin: 0; display: flex; flex-direction: column;">
                                                 <span style="color:black;">
-                                                    {{userSkill.skillName }}
-                                                    <i
-                                                    class="fw-small">({{userSkill.formatedYearsOfExperience}}&nbsp;of
-                                                    Experience)</i>
+                                                    <ng-container *ngIf="userSkill.skillName?.trim(); else resolveById">
+                                                        {{ userSkill.skillName }}
+                                                      </ng-container>
+                                                      <ng-template #resolveById>
+                                                        {{ userSkill.skillID | idToNamePipe : 'skillID' | async }}
+                                                      </ng-template>
+                                                      <i class="fw-small">
+                                                        ({{ userSkill.formatedYearsOfExperience }}&nbsp;of Experience)
+                                                      </i>
                                                 </span>
                                             </p>
                                         </span>

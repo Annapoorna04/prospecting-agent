@@ -345,6 +345,9 @@ export class UserService {
         url += 'superAdminLogin';
         payload.userType = loginType;
         break;
+      case 'virtualInterview':
+        url += 'interivewlogin';
+        break;
     }
 
     // const headers = new HttpHeaders({
