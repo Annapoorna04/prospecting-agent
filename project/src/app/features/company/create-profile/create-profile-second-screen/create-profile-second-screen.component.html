@@ -60,7 +60,11 @@
                      <label class="form-label">Date of Birth<span class="required">*</span></label>
                      <p-calendar formControlName="dateOfBirth" [showIcon]="true" placeholder="Select Date of Birth"
                         [maxDate]="maxDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()"
-                        appendTo="body"></p-calendar>
+                        appendTo="body"
+                        [monthNavigator]="true"
+                        [yearNavigator]="true"
+                        [yearRange]="'1900:' + maxDate.getFullYear()">
+                     </p-calendar>
                   </div>
                   <div class="form-group" style="position: relative;">
                      <label for="street-address" class="form-label">Street Address<span class="required">*</span></label>

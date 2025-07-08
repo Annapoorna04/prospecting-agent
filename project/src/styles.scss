@@ -746,8 +746,10 @@ textarea {
   color: rgb(255 255 255);
 }
 
-.p-calendar-w-btn:not(.p-calendar-disabled):hover {
-  border-color: rgb(189 189 189);
+.p-calendar-w-btn:not(.p-calendar-disabled).p-focus {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 .p-chips .p-chips-multiple-container .p-chips-token {
@@ -2112,7 +2114,6 @@ description-group {
   }
 }
 
-/* Global Toggle Switch Styles */
 .toggle-label {
   padding: 2rem 0 0 0;
   display: flex;
@@ -2169,13 +2170,11 @@ input:checked+.slider:before {
   transform: translateX(16px);
 }
 
-/* Error state for form controls */
 .error {
   border: 1px solid #e74c3c !important;
   box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
 }
 
-/* Error state for phone code dropdown */
 .phone-code-dropdown.error {
   border: 1px solid #e74c3c !important;
   box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
@@ -2189,9 +2188,8 @@ input:checked+.slider:before {
   outline: none;
 }
 
-/* Make PrimeNG Calendar smaller globally */
 .p-calendar {
-  font-size: 0.85rem; /* Adjust as needed */
+  font-size: 0.85rem;
 }
 
 .p-calendar .p-inputtext {
@@ -2210,10 +2208,9 @@ input:checked+.slider:before {
 }
 
 .p-datepicker {
-  font-size: 0.85rem; /* Smaller datepicker popup */
+  font-size: 0.85rem;
 }
 
-/* Make PrimeNG Calendar popup smaller and more compact */
 .p-datepicker {
   min-width: 220px !important;
   width: 260px !important;
@@ -2221,7 +2218,7 @@ input:checked+.slider:before {
   padding: 0.5rem !important;
 }
 
-.p-datepicker table td > span {
+.p-datepicker table td>span {
   width: 2rem !important;
   height: 2rem !important;
   line-height: 2rem !important;
@@ -2242,6 +2239,44 @@ input:checked+.slider:before {
 }
 
 .ng-select .ng-clear-wrapper {
-    width: 6px !important;
-    padding-top: 3px !important;
+  width: 6px !important;
+  padding-top: 3px !important;
+}
+
+.p-datepicker {
+  width: 287px !important;
+  min-width: 287px !important;
+  max-width: 287px !important;
+  font-size: 13px !important;
+}
+
+.p-datepicker * {
+  font-size: 13px !important;
+}
+
+@media (min-width: 1780px) {
+  .p-datepicker {
+    width: 100% !important;
+    max-width: 445px !important;
+    min-width: 0 !important;
+    font-size: 16px !important;
+  }
+  .p-datepicker * {
+    font-size: 16px !important;
+  }
+}
+
+.p-datepicker .p-datepicker-calendar {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.p-datepicker .p-datepicker-calendar td {
+  width: 14.28% !important;
+  max-width: 40px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.5rem 0 !important;
 }
