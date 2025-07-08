@@ -2,10 +2,7 @@ import { Component, ElementRef, afterRender } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import {
-  pageTypeConstants,
-  userRoleConstants,
-} from '../../constants/shared.constants';
+import { pageTypeConstants, userRoleConstants} from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 import { Store } from '@ngrx/store';

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild  } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -21,7 +21,7 @@ import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
   templateUrl: './create-profile-second-screen.component.html',
   styleUrls: ['./create-profile-second-screen.component.scss'],
 })
-export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit  {
+export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit {
   isVerified: string = '';
   selectedCountry: any;
   selectedStep = 0;
@@ -89,6 +89,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   dropdownOpen = false;
   searchTerm: string = '';
+  isMasterDataLoaded = false;
 
   constructor(
     private router: Router,
@@ -109,16 +110,16 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   ngOnInit() {
 
     this.obs = this.createCompanyUserForm?.controls['address']?.valueChanges
-    .pipe(debounceTime(500))
-    .subscribe((data: any) => {
+      .pipe(debounceTime(500))
+      .subscribe((data: any) => {
 
-      if (this.currentSelectedLocation?.name === data) {
-        this.showSuggestionDropdown = false
-        return
-      }
-      let temp = data
-      this.serachLocations(temp)
-    });
+        if (this.currentSelectedLocation?.name === data) {
+          this.showSuggestionDropdown = false
+          return
+        }
+        let temp = data
+        this.serachLocations(temp)
+      });
 
 
 
@@ -126,9 +127,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
-
-
-
+      this.isMasterDataLoaded = !!masterData;
 
       if (!!this.loginData?.mobile) {
         const codenmobile = this.loginData?.mobile?.split("-");
@@ -150,7 +149,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     );
     if (index !== -1) {
       this.userSkills[index].yearsOfExperience =
-      this.calculateYearsOfExpInMonths(this.createCompanyUserForm.controls.yearsOfExperience.value, this.createCompanyUserForm.controls.monthsOfExperience.value);
+        this.calculateYearsOfExpInMonths(this.createCompanyUserForm.controls.yearsOfExperience.value, this.createCompanyUserForm.controls.monthsOfExperience.value);
     } else {
       skills = {
         userProfileID: 0,
@@ -185,9 +184,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       return;
     }
     this.loadingService.showLoading();
-    
+
     // If no image file is selected, proceed with null
-    const uploadObservable = this.imageFile ? 
+    const uploadObservable = this.imageFile ?
       this.companyService.uploadUserProfilePhoto(this.loggedInUser.userID, this.imageFile) :
       new Observable(subscriber => {
         subscriber.next({ statusCode: 200, data: null });
@@ -286,14 +285,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       userprofileID: 0,
     };
   }
-  
+
 
   setStates(countryId: number): void {
     this.states = this.masterData?.states
       ?.filter((s: any) => s.countryID === countryId)
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
     this.setCities(this.createCompanyUserForm.controls.stateID.value);
-    
+
     const postalControl = this.createCompanyUserForm.controls.postalCode;
     postalControl.setValue('');
     postalControl.markAsPristine();
@@ -328,18 +327,18 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.selectedCountry = e.countryCode.substring(1);
     this.number = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
+    } else if (this.selectedCountryName !== "United States") {
       this.isCanada = true;
-    }else{
+    } else {
       this.isCanada = false;
     }
   }
 
   handleFileUpload(event: any) {
-    
+
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     const allowedExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -405,7 +404,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
-    
+
     this.createCompanyUserForm.get('countryID')?.setValue(this.loginData?.countryID)
     this.createCompanyUserForm.get('stateID')?.setValue(null)
     this.createCompanyUserForm.get('cityID')?.setValue(null)
@@ -417,84 +416,84 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
           this.currentSelectedLocation.place_id
         )
       );
-    this.showSuggestionDropdown = false
-    this.currentSelectedLocation = result?.result
-    this.createCompanyUserForm.get('address')?.setValue(result?.result?.name)
+      this.showSuggestionDropdown = false
+      this.currentSelectedLocation = result?.result
+      this.createCompanyUserForm.get('address')?.setValue(result?.result?.name)
 
-    let temp = result?.result
-    let countryListTemp: any = this.masterData?.countries
-    let selectedCountry: any;
-  
-    temp.address_components.forEach((e: any) => {
-      if (e?.types?.includes("country")) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        if (selectedCountry.length > 0) {
-          this.createCompanyUserForm.get('countryID')?.setValue(selectedCountry[0]?.countryID)
-          this.setStates(selectedCountry[0]?.countryID)
+      let temp = result?.result
+      let countryListTemp: any = this.masterData?.countries
+      let selectedCountry: any;
+
+      temp.address_components.forEach((e: any) => {
+        if (e?.types?.includes("country")) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+          if (selectedCountry.length > 0) {
+            this.createCompanyUserForm.get('countryID')?.setValue(selectedCountry[0]?.countryID)
+            this.setStates(selectedCountry[0]?.countryID)
+          }
+        }
+      })
+
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID
+      })
+
+      let selectedState: any
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("administrative_area_level_1")) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
+          })
+
+
+          if (selectedState.length > 0) {
+            this.createCompanyUserForm.get('stateID')?.setValue(selectedState[0].stateID)
+            this.setCities(selectedState[0].stateID)
+          }
+        }
+      })
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID
+      })
+
+
+
+      let selectedCity: any
+      for (const e of temp.address_components) {
+        if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+
+          if (selectedCity.length > 0) {
+            this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[0].cityID);
+            break; // Exit the loop once the condition is met
+          }
         }
       }
-    })
 
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID
-    })
-
-    let selectedState: any
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("administrative_area_level_1")) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase()
-        })
-        
-
-        if (selectedState.length > 0) {
-          this.createCompanyUserForm.get('stateID')?.setValue(selectedState[0].stateID)
-          this.setCities(selectedState[0].stateID)
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes("postal_code")) {
+          this.createCompanyUserForm.get('postalCode')?.setValue(e?.long_name)
         }
-      }
-    })
+      })
 
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID
-    })
-
-    
-
-    let selectedCity: any
-    for (const e of temp.address_components) {
-      if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        
-        if (selectedCity.length > 0) {
-          this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+    } catch { }
+    finally {
+      this.loadingService.hideLoading()
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes("postal_code")) {
-        this.createCompanyUserForm.get('postalCode')?.setValue(e?.long_name)
-      }
-    })
-
-  } catch {}
-  finally {
-    this.loadingService.hideLoading()
-  }
 
 
   }
 
   async serachLocations(data: any) {
-    
+
     if (!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
-    
+
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
@@ -542,61 +541,61 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
   }
-  
-   onDropdownOpen(): void {
-        setTimeout(() => {
-          this.dropdownOpen = true;
-        }, 0);
-      }
-  
-      onFilter(event: any): void {
-        this.searchTerm = event?.filter || '';
-      }
-    
-  
-      @HostListener('document:click', ['$event'])
-      async onOutsideClick(event: MouseEvent): Promise<void> {
-        const targetElement = event.target as HTMLElement;
-      
-        const isInsideDropdown =
-          this.newskilladdedRef?.nativeElement.contains(targetElement) ||
-          !!targetElement.closest('p-dropdown')|| !!targetElement.closest('p-dropdown-panel');            
-  
-        if (!isInsideDropdown && this.dropdownOpen) {
-          this.dropdownOpen = false;
-          await this.onDropdownClose(this.createCompanyUserForm);
-        }
-      }
-      onDropdownClose(targetFormGroup: FormGroup): void {
-        const search = (this.searchTerm || '').trim();
-        if (!search) return;
-      
-        const alreadyExists = this.masterData.skills?.some(
-          (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
-        );
-      
-        if (!alreadyExists) {
-          this.newSkillUtilService
-            .addSkillAndUpdateMasterData(search, this.loginData)
-            .then((skill) => {
-              if (skill) {
-                targetFormGroup.get('userSkills')?.setValue(skill.skillID);
-                this.searchTerm = '';
-              }
-            })
-            .catch(() => {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: 'Failed to add skill.',
-              });
-            });
-        }
-      }
+
+  onDropdownOpen(): void {
+    setTimeout(() => {
+      this.dropdownOpen = true;
+    }, 0);
+  }
+
+  onFilter(event: any): void {
+    this.searchTerm = event?.filter || '';
+  }
+
+
+  @HostListener('document:click', ['$event'])
+  async onOutsideClick(event: MouseEvent): Promise<void> {
+    const targetElement = event.target as HTMLElement;
+
+    const isInsideDropdown =
+      this.newskilladdedRef?.nativeElement.contains(targetElement) ||
+      !!targetElement.closest('p-dropdown') || !!targetElement.closest('p-dropdown-panel');
+
+    if (!isInsideDropdown && this.dropdownOpen) {
+      this.dropdownOpen = false;
+      await this.onDropdownClose(this.createCompanyUserForm);
+    }
+  }
+  onDropdownClose(targetFormGroup: FormGroup): void {
+    const search = (this.searchTerm || '').trim();
+    if (!search) return;
+
+    const alreadyExists = this.masterData.skills?.some(
+      (s: ISkill) => s.skillName.trim().toLowerCase() === search.toLowerCase()
+    );
+
+    if (!alreadyExists) {
+      this.newSkillUtilService
+        .addSkillAndUpdateMasterData(search, this.loginData)
+        .then((skill) => {
+          if (skill) {
+            targetFormGroup.get('userSkills')?.setValue(skill.skillID);
+            this.searchTerm = '';
+          }
+        })
+        .catch(() => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add skill.',
+          });
+        });
+    }
+  }
 
   onPostalCodeKeyPress(event: KeyboardEvent): void {
     const selectedCountryId = this.createCompanyUserForm.controls['countryID'].value;
-    
+
     if (selectedCountryId !== 39) { // If not Canada
       const isDigit = /^[0-9]$/.test(event.key);
       if (!isDigit) {

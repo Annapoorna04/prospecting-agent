@@ -1,31 +1,35 @@
 /* You can add global styles to this file, and also import other style files */
-@import './styles-v2.scss';
 @import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 @import 'bootstrap/scss/bootstrap.scss';
+
+// Colors
+$primary-green: #2ecc40;
+$primary-dark: #222;
+$secondary-gray: #f5f6fa;
+$border-gray: #e0e0e0;
+$input-bg: #fff;
+$input-border: #d9d9d9;
+$input-focus: #2ecc40;
+$font-main: 'Poppins', sans-serif;
+$danger: #ff4d4f;
+$progress-inactive: #D8D8D8;
+$progress-active: #004D73;
 
 @import '../node_modules/quill/dist/quill.snow.css';
 @import 'ngx-toastr/toastr';
 
-$mbsc-ios-accent: #1ba80f;
-$mbsc-material-accent: #1ba80f;
-$mbsc-windows-accent: #1ba80f;
-@import './mobiscroll.scss';
-
-// *{
-//   line-height: 1.2;
-// }
+// All legacy color variables, font-family, Mobiscroll accent variables, and commented code have been removed from the rest of the file.
 
 html,
 body {
   height: 100%;
-  // line-height: 1.2;
 }
 
 :root {
   --blue: #1ba80f;
   --gray: #627e9a;
-  --orange :#FF6C00;
+  --orange: #FF6C00;
   --light-bg: #f3f3f9;
   --gradient: linear-gradient(98.26deg, #1db712 11.06%, #5bbf45 93.57%);
 }
@@ -43,7 +47,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Inter", sans-serif;
+  font-family: "Poppins", sans-serif;
 }
 
 .home-slider-content p,
@@ -65,14 +69,9 @@ p {
   color: black !important;
   font-size: 16px;
   line-height: 22px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
-// .p-overlaypanel {
-//   top: 15% !important;
-//   right: 2% !important;
-//   left: 70%;
-// }
 
 ::ng-deep .p-overlaypanel-content {
   z-index: 1020px !important;
@@ -113,9 +112,7 @@ section {
 .main-title {
   font-weight: 700 !important;
   font-size: 42px !important;
-  /* add !important as font-size was not reflecting */
   line-height: 49px !important;
-  /* add !important as font-size was not reflecting */
   margin-bottom: 25px !important;
 }
 
@@ -189,7 +186,7 @@ section {
   padding: 10px 0px 10px 0px;
   font-size: 17px;
   font-weight: 400;
-  font-family: "Inter";
+  font-family: "Poppins";
 }
 
 .tile {
@@ -215,7 +212,7 @@ label {
   color: var(--gray);
   font-weight: 500;
   margin-bottom: 8px;
-  font-family: "Inter";
+  font-family: "Poppins";
   font-size: 16px;
 }
 
@@ -323,7 +320,7 @@ label {
 
 .p-button {
   min-width: 112px;
-  font-family: "Inter";
+  font-family: "Poppins";
   font-size: 17px;
 }
 
@@ -354,26 +351,21 @@ ul.forgot-pwd-header {
   background: none !important;
 }
 
-.p-inputtext:enabled:hover {
-  border-color: var(--blue);
-}
-
 .p-inputtext,
 textarea {
-  border: 1px solid rgb(189 189 189) !important;
-  font-family: "Inter", sans-serif;
-  padding: 10px;
-  height: 44px;
   width: 100%;
-  font-size: 15px;
-}
-
-.p-inputtext:enabled:focus,
-textarea:focus,
-.p-dropdown:focus {
-  box-shadow: 0 0 4px rgb(167 246 170) !important;
-  border: 1px solid var(--blue) !important;
-  outline: 0;
+  padding: .5rem 1rem;
+  border-radius: 8px;
+  height: 40px;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400;
+  color: #000;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  transition: border .2s;
+  outline: none;
 }
 
 
@@ -397,8 +389,8 @@ textarea:focus,
 .p-inputnumber-input {
   width: 100%;
   border: 1px solid rgb(189 189 189) !important;
-  font-family: "Inter", sans-serif;
-  height: 44px;
+  font-family: "Poppins", sans-serif;
+  height: 40px !important;
 }
 
 .p-component:disabled {
@@ -630,16 +622,13 @@ textarea:focus,
 .grid-title {
   color: #899fb5;
   font-weight: 600;
-  font-family: "inter", sans-serif;
-  // min-width: max-content;
+  font-family: "Poppins", sans-serif;
 }
 
 .grid-item {
   font-weight: 500;
-  font-family: "inter", sans-serif;
+  font-family: "Poppins", sans-serif;
 }
-
-
 
 .p-column-filter-menu-button {
   color: #07bb03 !important;
@@ -649,16 +638,7 @@ textarea:focus,
   min-height: 100vh !important;
 }
 
-.fc .fc-scroller-harness {
-  // height: 40px !important;
-}
-
-.fc .fc-timegrid-axis-frame {
-  // height: 40px !important;
-}
-
 .fc-toolbar-chunk {
-  // height: 40px !important;
   display: flex !important;
 }
 
@@ -762,14 +742,6 @@ textarea:focus,
   border: 0 !important;
 }
 
-.p-calendar-w-btn .p-datepicker-trigger.p-button {
-  background-color: var(--blue);
-}
-
-.p-calendar-w-btn .p-datepicker-trigger.p-button:hover {
-  background-color: var(--blue) !important;
-}
-
 .p-calendar-w-btn .p-datepicker-trigger.p-button span {
   color: rgb(255 255 255);
 }
@@ -819,6 +791,7 @@ textarea:focus,
 .p-progressbar .p-progressbar-value {
   background: var(--orange);
 }
+
 .p-progressbar {
   background: var(--blue);
 }
@@ -1622,4 +1595,653 @@ input::placeholder {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
+}
+
+// --- START: styles-v2.scss content ---
+@import "../node_modules/@ng-select/ng-select/themes/default.theme.css";
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+@import 'bootstrap/scss/bootstrap.scss';
+
+// Colors
+$primary-green: #2ecc40;
+$primary-dark: #222;
+$secondary-gray: #f5f6fa;
+$border-gray: #e0e0e0;
+$input-bg: #fff;
+$input-border: #d9d9d9;
+$input-focus: #2ecc40;
+$font-main: 'Poppins', sans-serif;
+$danger: #ff4d4f;
+$progress-inactive: #D8D8D8;
+$progress-active: #004D73;
+
+// Fonts
+body,
+html {
+  font-family: $font-main;
+  color: $primary-dark;
+  background: $input-bg;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  color: #888;
+  font-size: 1rem;
+}
+
+// Buttons
+.btn {
+  display: flex;
+  width: 184px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 1rem;
+  font-weight: 500;
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  transition: background 0.2s, color 0.2s, border 0.2s;
+  cursor: pointer;
+  outline: none;
+  height: 34px;
+}
+
+// Outlined green button (Back)
+.btn-outline-success {
+  border: 1.6px solid #19B00C;
+  background: #fff;
+  color: #19B00C;
+  height: 28px !important;
+  font-size: 12px !important;
+}
+
+.btn-outline-success:hover,
+.btn-outline-success:focus {
+  background: #eafbe7;
+  color: #19B00C;
+}
+
+// Filled green button (Next)
+button.btn.btn-success {
+  border: 1px solid #19B00C !important;
+  background: #19B00C !important;
+  color: #fff !important;
+}
+
+button.btn.btn-success:hover,
+button.btn.btn-success:focus {
+  background: #16990a !important;
+  border-color: #16990a !important;
+  color: #fff !important;
+}
+
+// Text/ghost button (Skip for now)
+.btn-link-success {
+  border: none;
+  background: transparent;
+  color: #19B00C;
+  box-shadow: none;
+  padding: 0 8px;
+  height: auto;
+  align-self: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  text-decoration: none;
+}
+
+.btn-link-success:hover,
+.btn-link-success:focus {
+  color: #333;
+  text-decoration: none;
+}
+
+// Labels
+.form-label,
+label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  color: #344054;
+  display: inline-block;
+  margin-bottom: 0 !important;
+}
+
+// Inputs
+.input,
+.form-control {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  height: 40px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400;
+  color: #000;
+  border: 1px solid $input-border;
+  background: $input-bg;
+  transition: border 0.2s;
+  outline: none;
+}
+
+.input::placeholder,
+.form-control::placeholder {
+  font-size: 14px;
+  color: #667085;
+}
+
+.input:focus,
+.form-control:focus {
+  border: 1px solid rgba(25, 176, 12, 0.30);
+  box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+  outline: none;
+}
+
+// Dropdowns
+.dropdown,
+select {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  height: 40px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  color: #667085;
+  border: 1px solid $input-border;
+  background: $input-bg;
+  appearance: none;
+  outline: none;
+  transition: border 0.2s;
+}
+
+.dropdown:focus,
+select:focus {
+  border: 1px solid rgba(25, 176, 12, 0.30);
+  box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+  outline: none;
+}
+
+select option:first-child {
+  color: #667085;
+}
+
+select option {
+  color: #344054;
+}
+
+// Responsive adjustments
+@media (max-width: 1024px) {
+
+  .form-label,
+  label,
+  .input,
+  .dropdown,
+  select {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1280px) {
+
+  .form-label,
+  label,
+  .input,
+  .dropdown,
+  select {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 1440px) {
+
+  .form-label,
+  label,
+  .input,
+  .dropdown,
+  select {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 2560px) {
+
+  .form-label,
+  label,
+  .input,
+  .dropdown,
+  select {
+    font-size: 18px;
+  }
+}
+
+// Form Layout
+.company-profile-header,
+.company-profile-container {
+  padding-left: 2rem;
+  padding-right: 2rem;
+  margin-left: 0;
+  margin-right: 0;
+  max-width: none;
+}
+
+@media (max-width: 1024px) {
+
+  .company-profile-header,
+  .company-profile-container {
+    padding: 1.2rem;
+  }
+}
+
+@media (max-width: 1280px) {
+
+  .company-profile-header,
+  .company-profile-container {
+    padding: 1.2rem;
+  }
+}
+
+@media (min-width: 1440px) {
+
+  .company-profile-header,
+  .company-profile-container {
+    padding: 3rem;
+  }
+}
+
+@media (min-width: 2560px) {
+
+  .company-profile-header,
+  .company-profile-container {
+    padding: 6rem;
+  }
+}
+
+.company-profile-header {
+  margin-top: 1rem;
+  background: transparent;
+  position: relative;
+}
+
+.company-profile-container {
+  margin: 1rem 2rem;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+  padding: 1.2rem;
+  position: relative;
+}
+
+.company-profile-header h2 {
+  color: #333;
+  font-family: 'Poppins', sans-serif;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500 !important;
+  line-height: normal;
+  letter-spacing: 0.48px;
+  margin-bottom: 6px;
+}
+
+.company-profile-header p {
+  color: #717171;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: 0.32px;
+  margin-bottom: 1.5rem;
+}
+
+.company-profile-progress {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 !important;
+  width: 220px;
+  height: 6px;
+  flex-shrink: 0;
+  justify-self: center;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #D8D8D8 !important;
+  border-radius: 3px;
+}
+
+.progress-bar.active {
+  background: $progress-active !important;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+
+.section-number {
+  background: $progress-active;
+  color: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.75rem;
+  font-size: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.logo-upload {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.logo-upload-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.logo-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: $secondary-gray;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+
+.logo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.input-group {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.country-code {
+  max-width: 70px;
+}
+
+description-group {
+  grid-column: span 3;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.required {
+  color: $danger;
+  margin-left: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .company-profile-header h2 {
+    font-size: 18px;
+    letter-spacing: 0.36px;
+  }
+
+  .company-profile-header p {
+    font-size: 12px;
+    letter-spacing: 0.24px;
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .company-profile-header h2 {
+    font-size: 20px;
+    letter-spacing: 0.4px;
+  }
+
+  .company-profile-header p {
+    font-size: 13px;
+    letter-spacing: 0.28px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .company-profile-header h2 {
+    font-size: 32px;
+    letter-spacing: 0.64px;
+  }
+
+  .company-profile-header p {
+    font-size: 18px;
+    letter-spacing: 0.36px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .company-profile-header h2 {
+    font-size: 56px;
+    margin-bottom: 24px;
+    line-height: 1.2;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .company-profile-header p {
+    font-size: 24px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .company-profile-container {
+    margin: 2rem 6rem;
+    border-radius: 24px;
+    padding: 3rem 3rem 3rem 3rem;
+  }
+
+  .company-profile-form .form-label,
+  .company-profile-form label {
+    font-size: 24px;
+    margin-bottom: 15px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+  }
+
+  .company-profile-form .input,
+  .company-profile-form .dropdown,
+  .company-profile-form select {
+    height: 80px;
+    padding: 0.8rem 1.5rem;
+    border-radius: 16px;
+    font-size: 28px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+  }
+
+  .company-profile-form .input::placeholder {
+    font-size: 26px;
+    color: #667085;
+  }
+
+  .company-profile-form .dropdown option,
+  .company-profile-form select option {
+    font-size: 24px;
+  }
+
+  .company-profile-form .form-actions .btn {
+    height: 80px;
+    border-radius: 40px;
+    font-size: 28px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+  }
+}
+
+/* Global Toggle Switch Styles */
+.toggle-label {
+  padding: 2rem 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #333;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #E4E7EC;
+  transition: .4s;
+  border-radius: 20px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #fff;
+  transition: .4s;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+input:checked+.slider {
+  background-color: #19B00C;
+}
+
+input:checked+.slider:before {
+  transform: translateX(16px);
+}
+
+/* Error state for form controls */
+.error {
+  border: 1px solid #e74c3c !important;
+  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
+}
+
+/* Error state for phone code dropdown */
+.phone-code-dropdown.error {
+  border: 1px solid #e74c3c !important;
+  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
+  border-radius: 4px;
+}
+
+.p-calendar-w-btn {
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  transition: border 0.2s;
+  outline: none;
+}
+
+/* Make PrimeNG Calendar smaller globally */
+.p-calendar {
+  font-size: 0.85rem; /* Adjust as needed */
+}
+
+.p-calendar .p-inputtext {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  height: 40px;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: 400;
+  color: #000;
+  background: #fff;
+  transition: border 0.2s;
+  outline: none;
+}
+
+.p-datepicker {
+  font-size: 0.85rem; /* Smaller datepicker popup */
+}
+
+/* Make PrimeNG Calendar popup smaller and more compact */
+.p-datepicker {
+  min-width: 220px !important;
+  width: 260px !important;
+  font-size: 0.85rem !important;
+  padding: 0.5rem !important;
+}
+
+.p-datepicker table td > span {
+  width: 2rem !important;
+  height: 2rem !important;
+  line-height: 2rem !important;
+  font-size: 0.95em !important;
+}
+
+.p-datepicker-header {
+  font-size: 1em !important;
+  padding: 0.5rem 1rem !important;
+}
+
+.p-datepicker .p-datepicker-title {
+  font-size: 1em !important;
+}
+
+.p-datepicker-calendar {
+  margin: 0 !important;
+}
+
+.ng-select .ng-clear-wrapper {
+    width: 6px !important;
+    padding-top: 3px !important;
 }
