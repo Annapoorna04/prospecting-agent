@@ -15,7 +15,7 @@
                     <img [src]="country?.flags?.svg" style="width: 22px; height: 18px;" alt="flag-icon" />
                 </span>
                 ({{country.dial_code}})
-                <span style="display: none;">{{country.name.common}}</span> </ng-option>
+                <span style="display: none;">{{country.name?.common}}</span> </ng-option>
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
             <input
@@ -42,7 +42,7 @@
         </div>
     </div>
     <div *ngIf=" ( (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired  && !valid)"
-        style="font-size: 14px; color:red">
+        style="font-size: 14px; color: #ff4d4f">
         @if(fb.get('searchControl')?.errors?.['required'])
         {
         <span>Phone is required.</span>
@@ -53,7 +53,7 @@
         </span>
         }
     </div>
-    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:red">
+    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:#ff4d4f">
         Invalid phone number
     </div>
 </div>
@@ -61,7 +61,7 @@
 <p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }"
     [draggable]="false" [resizable]="false" [modal]="true">
     <hb-otp-verification [phone]="fb.get('searchControl')?.value"
-        [countryCode]="selectedCountry?.dial_code?.replace('+', '')" [countryName]="selectedCountry?.name.common"
+        [countryCode]="selectedCountry?.dial_code?.replace('+', '')" [countryName]="selectedCountry?.name?.common"
         (cancellation)="handleOtpClosure($event)">
     </hb-otp-verification>
 </p-dialog>

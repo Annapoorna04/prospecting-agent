@@ -88,6 +88,9 @@ a {
   margin-bottom: 0px !important;
 }
 
+.formInValid {
+  border: 1px solid #ff4d4f !important;
+}
 
 .text-right {
   text-align: right;
@@ -135,7 +138,7 @@ section {
   min-width: 161px;
   box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
   z-index: 1000;
-  padding: 12px 0px 5px 0px;
+  padding:10px 0px 5px 0px;
   right: 0;
 }
 
@@ -191,7 +194,7 @@ section {
 
 .tile {
   background: white;
-  box-shadow: 0px 0px 14px #bdd6f1;
+  box-shadow: 0px 0px 12px #bdd6f1;
   padding: 26px 20px 26px 20px;
 }
 
@@ -289,13 +292,13 @@ label {
   }
 
   .p-tabview-title {
-    font-size: 14px;
+    font-size: 12px;
   }
 
 }
 
 .p-tabview-title {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .home-slider .p-carousel .p-carousel-content .p-carousel-next {
@@ -356,9 +359,9 @@ textarea {
   width: 100%;
   padding: .5rem 1rem;
   border-radius: 8px;
-  height: 40px;
+  height: 34px;
   font-family: "Poppins", sans-serif;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-style: normal;
   font-weight: 400;
   color: #000;
@@ -552,7 +555,6 @@ textarea {
 .page-container {
   display: flex;
   flex-wrap: nowrap;
-  // height: 100vh;
 }
 
 .page-content {
@@ -885,7 +887,7 @@ p-inputnumber,
   color: #343a40;
   border: 1px solid #dee2e6;
   border-width: 1px 0 1px 0;
-  padding: 1rem 1rem;
+  padding: 1rem 5rem;
   font-weight: 700;
 }
 
@@ -975,17 +977,6 @@ ul {
 hb-email-footer {
   margin-top: auto;
 }
-
-// .dropdown-profile-location {
-//     overflow: visible;
-//   }
-//   .p-dropdown-items-wrapper {
-//     display: inline-block;
-//     position: relative;
-//   }
-//     .p-dropdown-items-wrapper ul {
-//         overflow: visible;
-//   }
 
 .p-steps-number::after {
   border-collapse: separate !important;
@@ -1235,7 +1226,7 @@ ul {
   color: #fff;
   border-radius: 4px;
   padding: 8px;
-  font-size: 14px;
+  font-size: 12px;
   border: 1px solid #666;
 }
 
@@ -1662,7 +1653,7 @@ p {
   background: #fff;
   color: #19B00C;
   height: 28px !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
 }
 
 .btn-outline-success:hover,
@@ -1712,7 +1703,7 @@ button.btn.btn-success:focus {
 .form-label,
 label {
   font-family: 'Poppins', sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 400;
   color: #344054;
@@ -1726,9 +1717,9 @@ label {
   width: 100%;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  height: 40px;
+  height: 34px;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-style: normal;
   font-weight: 400;
   color: #000;
@@ -1740,7 +1731,7 @@ label {
 
 .input::placeholder,
 .form-control::placeholder {
-  font-size: 14px;
+  font-size: 12px;
   color: #667085;
 }
 
@@ -1757,9 +1748,9 @@ select {
   width: 100%;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  height: 40px;
+  height: 34px;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
   color: #667085;
@@ -1793,7 +1784,7 @@ select option {
   .input,
   .dropdown,
   select {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 
@@ -1804,7 +1795,7 @@ select option {
   .input,
   .dropdown,
   select {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 
@@ -1815,7 +1806,7 @@ select option {
   .input,
   .dropdown,
   select {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
 
@@ -1901,7 +1892,7 @@ select option {
 .company-profile-header p {
   color: #717171;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
@@ -2025,14 +2016,14 @@ description-group {
   }
 
   .company-profile-header p {
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 0.24px;
   }
 }
 
 @media (min-width: 601px) and (max-width: 1024px) {
   .company-profile-header h2 {
-    font-size: 20px;
+    font-size: 18px;
     letter-spacing: 0.4px;
   }
 
@@ -2121,7 +2112,7 @@ description-group {
   gap: 0.5rem;
   color: #333;
   font-family: 'Poppins', sans-serif;
-  font-size: 14px;
+  font-size: 12px;
 }
 
 .switch {
@@ -2196,9 +2187,9 @@ input:checked+.slider:before {
   width: 100%;
   padding: 0.5rem 1rem;
   border-radius: 8px;
-  height: 40px;
+  height: 34px;
   font-family: "Poppins", sans-serif;
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-style: normal;
   font-weight: 400;
   color: #000;

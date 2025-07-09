@@ -21,16 +21,16 @@
   }
 
   .selected-option {
-    padding: 8px 12px;
+    padding: 6px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    min-height: 38px;
+    min-height: 30px;;
 
     span {
       font-family: Poppins;
       color: #667085;
-      font-size: 14px;
+      font-size: 12px;
       font-style: normal;
       font-weight: 400;
 
@@ -77,12 +77,12 @@
 
       input {
         width: 100%;
-        padding: 8px 12px;
+        padding: 6px 12px;
         border: 1px solid #dee2e6;
         border-radius: 4px;
         outline: none;
         font-family: Poppins;
-        font-size: 14px;
+        font-size: 12px;
         font-style: normal;
         font-weight: 400;
         color: #101828;
@@ -118,7 +118,7 @@
     }
 
     .option {
-      padding: 8px 12px;
+      padding: 6px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -127,7 +127,7 @@
       span {
         color: #101828;
         font-family: Poppins;
-        font-size: 14px;
+        font-size: 12px;
         font-style: normal;
         font-weight: 400;
       }
@@ -173,7 +173,7 @@
 .custom-dropdown.phone-code-dropdown .option span {
   color: #101828;
   font-family: Poppins, sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 400;
 }

@@ -14,7 +14,9 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() searchable: boolean = false;
   @Input() customClass: string = '';
   @Input() showCheckmark: boolean = true;
+  @Input() compareWith: ((a: any, b: any) => boolean) | null = null;
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() newValue = new EventEmitter<any>();
 
   isDropdownOpen = false;
   searchText: string = '';
@@ -67,8 +69,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   selectOption(option: any) {
-    this.selectedOption = option;
-    this.selectionChange.emit(this.selectedOption);
+    this.selectionChange.emit(option);
     this.isDropdownOpen = false;
   }
 
@@ -80,5 +81,38 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
     this.filteredOptions = this.options.filter(option =>
       option.label.toLowerCase().includes(this.searchText.toLowerCase())
     );
+  }
+
+  isSelected(option: any): boolean {
+    if (this.compareWith) {
+      return this.compareWith(this.selectedOption, option);
+    }
+    // Default comparison by value
+    return this.selectedOption?.value === option.value || this.selectedOption === option.value || this.selectedOption === option;
+  }
+
+  isSearchTextInOptions(): boolean {
+    return this.options.some(option => option.label.toLowerCase() === this.searchText.toLowerCase());
+  }
+
+  onSearchKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter' && this.searchText && !this.isSearchTextInOptions()) {
+      this.addNewValue();
+      event.preventDefault();
+    }
+  }
+
+  onSearchBlur() {
+    if (this.searchText && !this.isSearchTextInOptions()) {
+      this.addNewValue();
+    }
+  }
+
+  addNewValue() {
+    const newValue = { label: this.searchText, value: this.searchText, isNew: true };
+    this.selectionChange.emit(newValue);
+    this.isDropdownOpen = false;
+    this.searchText = '';
+    this.filterOptions();
   }
 } 

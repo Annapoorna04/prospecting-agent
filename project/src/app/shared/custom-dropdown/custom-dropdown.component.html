@@ -9,6 +9,8 @@
                    placeholder="Search..." 
                    [(ngModel)]="searchText" 
                    (input)="filterOptions()"
+                   (keydown)="onSearchKeydown($event)"
+                   (blur)="onSearchBlur()"
                    (click)="$event.stopPropagation()">
         </div>
         <div class="options-container">
@@ -21,6 +23,9 @@
                     src="../../../../assets/images-v2/check.svg"
                     alt="Selected"
                     class="check-mark">
+            </div>
+            <div class="option add-new" *ngIf="searchText && !isSearchTextInOptions()" (mousedown)="addNewValue(); $event.stopPropagation()">
+                <span>Add "{{searchText}}" as a new skill</span>
             </div>
         </div>
     </div>

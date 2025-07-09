@@ -41,7 +41,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
   // @Input() placeHolder: any = 'Enter the phone number'
-  @Input() placeHolder: any = 'Phone No.'
+  @Input() placeHolder: any = 'Phone Number'
   @Input() fromSignUp: boolean = false
   @Input() fromResumeUpload: boolean = false
   @Input() isCanada: boolean = false
