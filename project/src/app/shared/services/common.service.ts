@@ -70,7 +70,7 @@ export class CommonService {
       userType: new FormControl(''),
       terms: new FormControl(false),
       mobile: new FormControl(''),
-      phoneISDCode: new FormControl(null, [Validators.required])
+      phoneISDCode: new FormControl(null)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
 

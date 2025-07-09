@@ -402,13 +402,21 @@ export class SignupComponent implements OnInit {
   }
 
   onCountrySelected(selected: any) {
-    const countryID = typeof selected === 'object'
-      ? selected.countryID || selected.value || selected
-      : selected;
-    this.signupForm.get('countryID').setValue(Number(countryID));
+    let countryID: any = null;
+    if (selected) {
+      if (typeof selected === 'object') {
+        countryID = selected.countryID || selected.value || selected.id || null;
+      } else {
+        countryID = selected;
+      }
+    }
+    if (countryID !== null && countryID !== undefined && countryID !== '') {
+      this.signupForm.get('countryID').setValue(Number(countryID));
+    } else {
+      this.signupForm.get('countryID').setValue(null);
+    }
     this.selectedCountry = selected;
     this.selectedCountryObject = selected;
-    // Do NOT update selectedPhoneCountry here!
   }
 
   onPhoneCountrySelected(selected: any) {
