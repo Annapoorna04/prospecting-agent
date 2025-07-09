@@ -33,7 +33,7 @@
                 <small class="password-error-message" *ngIf="loginForm.get('password')?.errors?.['minlength'] || loginForm.get('password')?.errors?.['maxlength']">Please enter valid password.</small>
               </div>
             </div>
-            <div class="col-md-12 d-flex align-items-center justify-content-between">
+            <div class="col-md-12 d-flex mb-3 align-items-center justify-content-between">
               <div class="terms-container mb-0">
                 <label class="custom-checkbox mb-0">
                   <input type="checkbox" id="rememberMe" name="rememberMe" formControlName="rememberMe">
@@ -50,7 +50,7 @@
           <div *ngIf="pageType?.toLowerCase() !== 'company'" class="or-divider">
             <span>or</span>
           </div>
-          <button *ngIf="pageType?.toLowerCase() !== 'company'" type="button" class="btn-linkedin" (click)="onLinkedInLogin(pageType?.toUpperCase() || 'CANDIDATE')">
+          <button *ngIf="pageType?.toLowerCase() !== 'company'" type="button" class="btn-linkedin" (click)="onLinkedInLogin(pageType.toUpperCase() || 'CANDIDATE')">
             <img src="../../../../assets/images-v2/linkedin.svg" alt="LinkedIn" class="linkedin-icon"> Sign in with LinkedIn
           </button>
         </form>

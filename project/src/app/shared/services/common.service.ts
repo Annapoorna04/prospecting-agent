@@ -68,7 +68,9 @@ export class CommonService {
       firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
-      terms: new FormControl(false)
+      terms: new FormControl(false),
+      mobile: new FormControl(''),
+      phoneISDCode: new FormControl(null, [Validators.required])
     }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
 

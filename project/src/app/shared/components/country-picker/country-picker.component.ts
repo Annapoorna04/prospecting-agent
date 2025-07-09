@@ -70,9 +70,10 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   elementKeydownErrorShow: boolean = false;
   countryListAll: ICountry[] = countryListAll;
   countryListFiltered: ICountry[] = countryListAll;
-  otpPopup: boolean = false; // Flag to control OTP popup visibility
-  selectedCountryName: string = ''; // To store the selected country name for OTP verification
+  otpPopup: boolean = false; 
+  selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
+  private initializedFromDefaultCountry = false;
 
   
   constructor(
@@ -123,7 +124,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       }
       this.countryList = mappedData;
       if (this.defaultCountry) {
-        if (!this.defaultCountry.startsWith('+')) {
+        if (typeof this.defaultCountry === 'string' && !this.defaultCountry.startsWith('+')) {
           this.defaultCountry = `+${this.defaultCountry}`;
         }
         let temp = [...this.countryList];
@@ -300,9 +301,10 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    if ((changes["defaultCountry"] && !changes["defaultCountry"].firstChange) || (changes['isCanada'] && !changes["isCanada"].firstChange)) {
-      this.selectedCountry = changes?.["defaultCountry"]?.currentValue ? changes?.["defaultCountry"]?.currentValue : "1"
-      this.ngOnInit()
+    if (changes["defaultCountry"] && !this.initializedFromDefaultCountry) {
+      this.selectedCountry = changes["defaultCountry"].currentValue ? changes["defaultCountry"].currentValue : null;
+      this.initializedFromDefaultCountry = true;
+      this.ngOnInit();
     }
     if (this.defaultNumber) {
       if(!this.isRequired) {

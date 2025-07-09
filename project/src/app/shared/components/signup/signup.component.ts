@@ -39,7 +39,8 @@ export class SignupComponent implements OnInit {
   signupType: string | null = null;
   isCanada: boolean = false;
   signupForm!: any
-  selectedCountry: any = null
+  selectedCountry: any = null;
+  selectedPhoneCountry: any = null;
   selectedPhoneCode: any = null
   ciID = null;
   iid = null;
@@ -136,6 +137,7 @@ export class SignupComponent implements OnInit {
     const initialCountryID = this.signupForm.get('countryID')?.value;
     if (initialCountryID) {
       this.selectedCountry = this.countries.find(c => c.countryID === initialCountryID || (c as any).value === initialCountryID);
+      this.selectedPhoneCountry = this.selectedCountry; // Set initial phone picker country to match
     }
 
     switch (this.pageType) {
@@ -164,13 +166,11 @@ export class SignupComponent implements OnInit {
         temp = temp.filter((e: any) => {
           return e.countryID == newValue
         })
-        this.selectedCountry = temp[0].isdCode
         if(temp[0].countryName == 'Canada'){
           this.isCanada = true;
         } else {
           this.isCanada = false;
         }
-
       }
     })
   }
@@ -408,6 +408,11 @@ export class SignupComponent implements OnInit {
     this.signupForm.get('countryID').setValue(Number(countryID));
     this.selectedCountry = selected;
     this.selectedCountryObject = selected;
+    // Do NOT update selectedPhoneCountry here!
+  }
+
+  onPhoneCountrySelected(selected: any) {
+    this.selectedPhoneCountry = selected;
   }
 
   onPhoneCodeChange(selected: any) {

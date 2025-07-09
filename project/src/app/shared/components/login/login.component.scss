@@ -164,7 +164,6 @@
             .form-select {
                 padding: 0.5rem 1rem;
                 border-radius: 8px;
-                height: 40px;
                 font-family: Poppins;
                 font-size: 14px;
                 font-style: normal;
@@ -184,7 +183,6 @@
             }
 
             .terms-container {
-                margin: 24px 0;
 
                 .custom-checkbox {
                     display: flex;
@@ -307,6 +305,40 @@
     }
 }
 
+@media (min-width: 1280px) and (max-width: 1779px) {
+  .auth-container {
+    .right-side {
+      .form-container {
+        .form-control, .form-select {
+          &::placeholder {
+            font-size: 13px !important;
+          }
+        }
+        .form-label {
+          font-size: 11px !important;
+        }
+        .create-account-title {
+          font-size: 28px !important;
+        }
+        .form-description {
+          font-size: 12px !important;
+        }
+        .terms-text {
+          font-size: 12px !important;
+        }
+      }
+    }
+    .back-button {
+      a {
+        font-size: 14px !important;
+      }
+      .back-arrow {
+        width: 18px !important;
+        height: 18px !important;
+      }
+    }
+  }
+}
 
 @media (min-width: 1780px) {
     .back-button {
@@ -481,7 +513,7 @@
     border: 1px solid #bdbdbd;
     border-radius: 24px;
     padding: 0.5rem;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     height: 40px;
     display: flex;
@@ -490,7 +522,7 @@
     transition: border-color 0.2s;
 
     .linkedin-icon {
-        width: 24px;
+        width: 17px;
         margin-right: 8px;
     }
 
