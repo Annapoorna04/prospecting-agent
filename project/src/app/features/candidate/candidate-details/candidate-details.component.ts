@@ -326,18 +326,17 @@ export class CandidateDetailsComponent implements OnInit {
 
     this.activeSection = targetSection;
 
-    if (this.activeSection >= 1) {
+    if (this.activeSection === 1) {
       this.resumeParserPopup = true;
       this.buildFristPageData();
-    }
-    if (this.activeSection >= 2) {
+    } else if (this.activeSection === 2) {
       this.resumeParserPopup = true;
       this.buildSecondPageData();
       if (this.isParsedResumeFlow) {
         this.watchFormStatusForParsedFlow();
       }
-    }
-    if (this.activeSection >= 3) {
+    } else if (this.activeSection === 3) {
+      this.resumeParserPopup = false;
       this.buildThirdPageData();
     }
   }
