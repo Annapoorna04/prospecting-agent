@@ -42,7 +42,7 @@
         </div>
     </div>
     <div *ngIf=" ( (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired  && !valid)"
-        style="font-size: 14px; color: #ff4d4f">
+        style="font-size: 12px; color: #ff4d4f">
         @if(fb.get('searchControl')?.errors?.['required'])
         {
         <span>Phone is required.</span>
@@ -53,7 +53,7 @@
         </span>
         }
     </div>
-    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:#ff4d4f">
+    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 12px; color:#ff4d4f">
         Invalid phone number
     </div>
 </div>

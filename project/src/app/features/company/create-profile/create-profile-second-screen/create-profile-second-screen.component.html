@@ -4,14 +4,14 @@
 </div>
 <div *ngIf="isMasterDataLoaded">
    <div class="color-bg">
-      <div class="company-profile-header">
+      <div class="company-profile-header mobile-hide">
          <h2>Set up your profile as an administrator</h2>
          <p>Fill in your details to complete your admin profile. This information will help manage your company account
             and enable interviewer access.</p>
       </div>
       <div class="company-profile-progress">
-         <div class="progress-bar" [ngClass]="{'active': selectedStep >= 1}"></div>
-         <div class="progress-bar" [ngClass]="{'active': selectedStep >= 2}"></div>
+         <div class="progress-bar" [ngClass]="{'active': selectedStep === 0}"></div>
+         <div class="progress-bar" [ngClass]="{'active': selectedStep === 1}"></div>
       </div>
       <div class="company-profile-container">
          <form [formGroup]="createCompanyUserForm" class="company-profile-form">
@@ -67,8 +67,8 @@
                      <label for="street-address" class="form-label">Street Address<span
                            class="required">*</span></label>
                      <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px;">
-                        <input id="street-address" class="w-100 input" placeholder="Enter street address" formControlName="address"
-                           (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                        <input id="street-address" class="w-100 input" placeholder="Enter street address"
+                           formControlName="address" (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
                         <div
                            *ngIf="(createCompanyUserForm.get('address')?.errors?.['required'] && createCompanyUserForm.get('address')?.touched) ||
                            (createCompanyUserForm.get('address')?.errors?.['maxlength'] && createCompanyUserForm.get('address')?.touched)"
@@ -126,14 +126,13 @@
                <div class="form-group" style="max-width: 220px;">
                   <label class="form-label">Total Experience</label>
                   <app-custom-dropdown [options]="experienceOptions" [selectedOption]="overallExperience"
-                     [searchable]="true" [placeholder]="'Select'"
-                     (selectionChange)="onOverallExperienceChange($event)">
+                     [searchable]="true" [placeholder]="'Select'" (selectionChange)="onOverallExperienceChange($event)">
                   </app-custom-dropdown>
                </div>
                <div class="skills-list">
                   <div class="skill-label-row skill-row">
-                     <label class="form-label" style="flex:1;">Skill Name</label>
-                     <label class="form-label" style="flex:1;">Experience (in years)</label>
+                     <label class="form-label" style="flex:0.93;">Skill Name</label>
+                     <label class="form-label" style="flex:0.93;">Experience (in years)</label>
                      <label class="form-label" style="flex:1;">Experience (in months)</label>
                      <span style="flex:0.7;"></span>
                      <span style="flex:0.3;"></span>
@@ -151,10 +150,11 @@
                         [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
                      </app-custom-dropdown>
                      <label class="primary-checkbox">
-                        <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary" [ngModelOptions]="{standalone: true}" /> Primary skill
+                        <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary"
+                           [ngModelOptions]="{standalone: true}" /> Primary skill
                      </label>
                      <button type="button" class="delete-btn" (click)="removeSkill(skill)"
-                        *ngIf="userSkills.length > 1">
+                        *ngIf="userSkills.length >= 1">
                         <i class="pi pi-trash"></i>
                      </button>
                   </div>
@@ -173,8 +173,7 @@
          <div class="right-btns">
             <button type="button" class="btn btn-success" (click)="selectedStep === 1 ? onSave() : selectedStep = 1"
                [disabled]="selectedStep === 0 && createCompanyUserForm.invalid">{{ selectedStep === 1 ? 'Save &
-               Continue' :
-               'Next' }}</button>
+               Continue' : 'Next' }}</button>
          </div>
       </div>
    </div>

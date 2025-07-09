@@ -1,32 +1,26 @@
 <div class="custom-dropdown" [ngClass]="customClass" [class.active]="isDropdownOpen">
     <div class="selected-option" (click)="toggleDropdown()">
-        <span [class.selected]="selectedOption">{{ (selectedOption ? (selectedOption.dial ? selectedOption.dial + ' (' + selectedOption.value + ')' : selectedOption.label) : placeholder) }}</span>
+        <span [class.selected]="selectedOption">{{ (selectedOption ? (selectedOption.dial ? selectedOption.dial + ' (' +
+            selectedOption.value + ')' : selectedOption.label) : placeholder) }}</span>
         <i class="dropdown-arrow"></i>
     </div>
     <div class="dropdown-menu" [class.show]="isDropdownOpen">
         <div *ngIf="searchable" class="search-box">
-            <input type="text" 
-                   placeholder="Search..." 
-                   [(ngModel)]="searchText" 
-                   (input)="filterOptions()"
-                   (keydown)="onSearchKeydown($event)"
-                   (blur)="onSearchBlur()"
-                   (click)="$event.stopPropagation()">
+            <input type="text" placeholder="Search..." [(ngModel)]="searchText" (input)="filterOptions()"
+                (keydown)="onSearchKeydown($event)" (blur)="onSearchBlur()" (click)="$event.stopPropagation()">
         </div>
         <div class="options-container">
-            <div class="option"
-                *ngFor="let option of filteredOptions"
+            <div class="option" *ngFor="let option of filteredOptions"
                 (click)="selectOption(option); $event.stopPropagation()"
                 [ngClass]="{'selected': selectedOption?.value === option.value}">
                 <span>{{ option.dial ? option.dial + ' (' + option.value + ')' : option.label }}</span>
                 <img *ngIf="showCheckmark && selectedOption?.value === option.value"
-                    src="../../../../assets/images-v2/check.svg"
-                    alt="Selected"
-                    class="check-mark">
+                    src="../../../../assets/images-v2/check.svg" alt="Selected" class="check-mark">
             </div>
-            <div class="option add-new" *ngIf="searchText && !isSearchTextInOptions()" (mousedown)="addNewValue(); $event.stopPropagation()">
+            <div class="option add-new" *ngIf="searchText && !isSearchTextInOptions()"
+                (mousedown)="addNewValue(); $event.stopPropagation()">
                 <span>Add "{{searchText}}" as a new skill</span>
             </div>
         </div>
     </div>
-</div> 
+</div>

@@ -393,7 +393,7 @@ textarea {
   width: 100%;
   border: 1px solid rgb(189 189 189) !important;
   font-family: "Poppins", sans-serif;
-  height: 40px !important;
+  height: 30px !important;
 }
 
 .p-component:disabled {
@@ -410,10 +410,6 @@ textarea {
   right: 100%;
   top: 50%;
   transform: translateY(-50%);
-}
-
-.fc .fc-daygrid-event {
-  z-index: unset !important;
 }
 
 .tooltip-container.right {
@@ -1123,7 +1119,7 @@ button {
 }
 
 .p-inputtext {
-  border-radius: 5px !important;
+  border-radius: 8px !important;
 }
 
 .add-more {
@@ -1588,6 +1584,10 @@ input::placeholder {
   display: flex;
   justify-content: flex-end;
   gap: 16px;
+  margin: 0 2rem;
+  @media (min-width: 1780px) {
+    margin: 0 4rem;
+  }
 }
 
 // --- START: styles-v2.scss content ---
@@ -1638,8 +1638,8 @@ p {
   flex-shrink: 0;
   border-radius: 24px !important;
   font-family: 'Poppins', sans-serif !important;
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 400;
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
   transition: background 0.2s, color 0.2s, border 0.2s;
   cursor: pointer;
@@ -1924,7 +1924,7 @@ select option {
 .section-title {
   display: flex;
   align-items: center;
-  font-size: 1.1rem;
+  font-size: 15px;
   font-weight: 600;
   margin-bottom: 1.5rem;
 }
@@ -1933,8 +1933,8 @@ select option {
   background: $progress-active;
   color: #fff;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2177,6 +2177,7 @@ input:checked+.slider:before {
   background: #fff;
   transition: border 0.2s;
   outline: none;
+  border-radius: 8px;
 }
 
 .p-calendar {
@@ -2185,7 +2186,7 @@ input:checked+.slider:before {
 
 .p-calendar .p-inputtext {
   width: 100%;
-  padding: 0.5rem 1rem;
+  padding: 0 0 0 1rem;
   border-radius: 8px;
   height: 34px;
   font-family: "Poppins", sans-serif;
@@ -2270,4 +2271,57 @@ input:checked+.slider:before {
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 0.5rem 0 !important;
+}
+
+/* Remove padding from PrimeNG datepicker trigger button globally */
+.p-datepicker-trigger {
+  padding: 0 !important;
+}
+
+/* Set font size for ng-select single value container and value */
+.ng-select.ng-select-single .ng-select-container .ng-value-container,
+.ng-select.ng-select-single .ng-select-container .ng-value {
+  font-size: 12px;
+}
+
+/* Set height for ng-select single container */
+.ng-select.ng-select-single .ng-select-container {
+  height: 30px !important;
+}
+
+.ng-select .ng-select-container {
+  border-top-left-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  min-height: 34px !important;
+}
+
+.input-group app-country-picker {
+  width: 100%;
+  display: block;
+}
+
+.input-group app-custom-dropdown {
+  width: 100%;
+  display: block;
+}
+
+.mobile-hide {
+  display: block;
+  @media (max-width: 600px) {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .phone-section {
+    width: 75% !important;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  ng-select {
+    flex-basis: 90px !important;
+  }
 }

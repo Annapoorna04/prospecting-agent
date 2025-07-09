@@ -4,7 +4,7 @@
 }
 
 .ng-select.ng-select-single .ng-select-container {
-    height: 40px !important;
+    height: 30px !important;
 }
 
 .formValid {
@@ -52,8 +52,8 @@
 
 @media screen and (max-width: 547px) {
     .phone-main-section {
+        gap: 0px !important;
         flex-direction: row !important;
-        gap: 10px !important;
     }
 
     .country {
@@ -91,4 +91,10 @@ input:focus, input:active {
 .ng-select .ng-select-container .ng-value-container .ng-placeholder {
     color: #999;
     padding: 0 10px !important;
+}
+
+.phoneNumberInput {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  background: rgb(215 215 215 / 50%) !important;
 }

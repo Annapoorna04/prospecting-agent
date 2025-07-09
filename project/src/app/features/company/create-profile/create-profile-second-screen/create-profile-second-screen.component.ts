@@ -312,31 +312,52 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     });
   }
 
-  preparePayload(image: string) {
+  preparePayload(image: string | null) {
+    // Helper to extract value if object, else return as is
+    const extractValue = (val: any) => (val && typeof val === 'object' && 'value' in val ? val.value : val);
+
+    // Format dateOfBirth as ISO string if present
+    const dateOfBirth = this.createCompanyUserForm.controls.dateOfBirth.value
+      ? new Date(this.createCompanyUserForm.controls.dateOfBirth.value).toISOString()
+      : null;
+
+    // Format createdDate and modifiedDate as ISO string
+    const nowISOString = new Date().toISOString();
+
+    // Map userSkills to required structure
+    const userSkills = (this.userSkills || []).map((skill: any) => ({
+      userProfileID: skill.userProfileID ?? 0,
+      skillID: extractValue(skill.skillID),
+      yearsOfExperience: skill.yearsOfExperience ?? 0,
+      modifiedBy: skill.modifiedBy ?? null,
+      modifiedDate: skill.modifiedDate ?? null,
+      isActive: skill.isActive ?? true,
+    }));
+
     return {
       gender: this.createCompanyUserForm.controls.gender.value,
       maritalStatus: null,
-      dateOfBirth: this.createCompanyUserForm.controls.dateOfBirth.value,
+      dateOfBirth: dateOfBirth,
       language: null,
       address: this.createCompanyUserForm.controls.address.value,
-      stateID: this.createCompanyUserForm.controls.stateID.value || null,
-      cityID: this.createCompanyUserForm.controls.cityID.value || null,
+      stateID: extractValue(this.createCompanyUserForm.controls.stateID.value),
+      cityID: extractValue(this.createCompanyUserForm.controls.cityID.value),
       postalCode: this.createCompanyUserForm.controls.postalCode.value,
       professionalSummary: '',
       executiveSummary: null,
-      industryRoleID: this.createCompanyUserForm.controls.industryRoleID.value || null,
-      departmentID: this.createCompanyUserForm.controls.departmentID.value || null,
+      industryRoleID: extractValue(this.createCompanyUserForm.controls.industryRoleID.value),
+      departmentID: extractValue(this.createCompanyUserForm.controls.departmentID.value),
       userID: this.loggedInUser.userID,
       phone: '',
-      profilePhoto: image,
+      profilePhoto: image ?? null,
       mobile: this.number,
-      countryID: this.createCompanyUserForm.controls.countryID.value,
-      userSkills: this.userSkills,
+      countryID: extractValue(this.createCompanyUserForm.controls.countryID.value),
+      userSkills: userSkills,
       overallExperience: this.createCompanyUserForm.controls.overallExperience.value,
       createdBy: null,
-      createdDate: new Date(),
+      createdDate: nowISOString,
       modifiedBy: null,
-      modifiedDate: new Date(),
+      modifiedDate: nowISOString,
       isActive: true,
       detailID: 0,
       userprofileID: 0,
