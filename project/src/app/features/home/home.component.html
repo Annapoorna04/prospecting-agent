@@ -13,29 +13,27 @@
                 <h1 class="home-title">Tell us who you are to personalize your experience.</h1>
                 <div class="role-selection">
                     <div class="role-card" [class.selected]="selectedRole === 'company'"
-                        (click)="selectRole('company')">
+                        (click)="onRoleSelected('company')">
                         <img src="assets/images-v2/company.svg" alt="Company">
                         <div class="role-label">Company</div>
                         <div class="role-check" *ngIf="selectedRole === 'company'"><img
                                 src="assets/images-v2/white-check.svg" alt="Selected"></div>
                     </div>
                     <div class="role-card" [class.selected]="selectedRole === 'jobseeker'"
-                        (click)="selectRole('jobseeker')">
+                        (click)="onRoleSelected('jobseeker')">
                         <img src="assets/images-v2/jobseeker.svg" alt="Jobseeker">
                         <div class="role-label">Jobseeker</div>
                         <div class="role-check" *ngIf="selectedRole === 'jobseeker'"><img
                                 src="assets/images-v2/white-check.svg" alt="Selected"></div>
                     </div>
                     <div class="role-card" [class.selected]="selectedRole === 'interviewer'"
-                        (click)="selectRole('interviewer')">
+                        (click)="onRoleSelected('interviewer')">
                         <img src="assets/images-v2/interviewer.svg" alt="Freelance interviewer">
                         <div class="role-label">Freelance interviewer</div>
                         <div class="role-check" *ngIf="selectedRole === 'interviewer'"><img
                                 src="assets/images-v2/white-check.svg" alt="Selected"></div>
                     </div>
                 </div>
-                <button class="btn btn-success get-started-btn" [disabled]="!selectedRole" (click)="onGetStarted()">Get
-                    started</button>
             </div>
         </div>
     </div>

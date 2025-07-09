@@ -114,7 +114,7 @@
     .role-card {
         flex: 1 1 0;
         background: #fff;
-        border: 2px solid #E0E0E0;
+        border: 2px solid #e0e0e052;
         border-radius: 16px;
         padding: 2.2rem 1.2rem 1.2rem 1.2rem;
         display: flex;
@@ -164,14 +164,14 @@
         }
 
         &.selected {
-            border: 1px solid rgba(25, 176, 12, 0.3);
-            box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+            border: 1px solid rgb(25 176 12 / 37%);
+            box-shadow: 0px 2px 3px 3px rgb(25 176 12 / 22%);
             outline: none;
         }
 
         &:hover {
-            border: 1px solid rgba(25, 176, 12, 0.3);
-            box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15);
+            border: 1px solid rgb(25 176 12 / 37%);
+            box-shadow: 0px 2px 3px 3px rgb(25 176 12 / 22%);
             outline: none;
         }
     }
@@ -236,7 +236,7 @@
 
         .role-card {
             min-width: 160px;
-            min-height: 180px;
+            min-height: 230px;
             padding: 1.5rem 0.8rem 1rem 0.8rem;
         }
 

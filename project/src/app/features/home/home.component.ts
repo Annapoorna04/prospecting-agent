@@ -215,12 +215,13 @@ export class HomeComponent implements OnInit {
     this.selectedRole = role;
   }
 
-  onGetStarted() {
-    if (this.selectedRole === 'company') {
+  onRoleSelected(role: 'company' | 'jobseeker' | 'interviewer') {
+    this.selectedRole = role;
+    if (role === 'company') {
       this.router.navigate(['/login/company']);
-    } else if (this.selectedRole === 'jobseeker') {
+    } else if (role === 'jobseeker') {
       this.router.navigate(['/login/candidate']);
-    } else if (this.selectedRole === 'interviewer') {
+    } else if (role === 'interviewer') {
       this.router.navigate(['/login/interviewer']);
     }
   }

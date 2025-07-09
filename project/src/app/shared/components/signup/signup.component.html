@@ -4,7 +4,8 @@
     <div class="right-side">
       <div class="form-container">
         <div class="back-button">
-          <a (click)="goToLogin()"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back</a>
+          <a (click)="goToLogin()"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow">
+            Back</a>
         </div>
         <h1 class="create-account-title">Create new account</h1>
         <p class="form-description">Fill out the form below to initiate the process of creating a new account.</p>
@@ -13,59 +14,77 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
-              <input type="text" id="firstName" class="form-control" formControlName="firstName" placeholder="Enter first name" aria-required="true" autocomplete="given-name">
-              <div *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched" class="text-danger" style="font-size: 12px;">First name is required</div>
+              <input type="text" id="firstName" class="form-control" formControlName="firstName"
+                placeholder="Enter first name" aria-required="true" autocomplete="given-name">
+              <div *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
+                class="text-danger" style="font-size: 12px;">First name is required</div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
-              <input type="text" id="lastName" class="form-control" formControlName="lastName" placeholder="Enter last name" aria-required="true" autocomplete="family-name">
-              <div *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched" class="text-danger" style="font-size: 12px;">Last name is required</div>
+              <input type="text" id="lastName" class="form-control" formControlName="lastName"
+                placeholder="Enter last name" aria-required="true" autocomplete="family-name">
+              <div *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
+                class="text-danger" style="font-size: 12px;">Last name is required</div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
-              <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter your email" aria-required="true" autocomplete="email">
-              <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger" style="font-size: 12px;">Valid email is required</div>
-              <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used. Please use your organization email to sign up.</div>
+              <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter your email"
+                aria-required="true" autocomplete="email">
+              <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger"
+                style="font-size: 12px;">Valid email is required</div>
+              <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used.
+                Please use your organization email to sign up.</div>
             </div>
             <div class="col-md-6">
               <label for="companyName" class="form-label">Company<span class="text-danger">*</span></label>
-              <input type="text" id="companyName" class="form-control" formControlName="companyName" placeholder="Enter company name" aria-required="true" autocomplete="organization">
-              <div *ngIf="signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched" class="text-danger" style="font-size: 12px;">Company name is required</div>
+              <input type="text" id="companyName" class="form-control" formControlName="companyName"
+                placeholder="Enter company name" aria-required="true" autocomplete="organization">
+              <div *ngIf="signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched"
+                class="text-danger" style="font-size: 12px;">Company name is required</div>
             </div>
             <div class="col-md-6">
               <label for="countryID" class="form-label">Country<span class="text-danger">*</span></label>
-              <app-custom-dropdown
-                [options]="countries"
-                [selectedOption]="selectedCountry"
-                (selectionChange)="onCountrySelected($event)"
-                placeholder="Choose country"
-                [searchable]="true"
+              <app-custom-dropdown [options]="countries" [selectedOption]="selectedCountry"
+                (selectionChange)="onCountrySelected($event)" placeholder="Choose country" [searchable]="true"
                 [required]="true">
               </app-custom-dropdown>
-              <div *ngIf="signupForm.get('countryID')?.invalid && (signupForm.get('countryID')?.touched || signupForm.get('countryID')?.dirty)"
-                   class="text-danger" style="font-size: 12px;">
+              <div
+                *ngIf="signupForm.get('countryID')?.invalid && (signupForm.get('countryID')?.touched || signupForm.get('countryID')?.dirty)"
+                class="text-danger" style="font-size: 12px;">
                 Country is required
               </div>
-            </div>            
+            </div>
             <div class="col-md-6">
               <label for="password" class="form-label">Password<span class="text-danger">*</span>
                 <hb-custom-tooltip>
-                  Password must include at least one each - uppercase letter, lowercase letter, number, and special character
+                  Password must include at least one each - uppercase letter, lowercase letter, number, and special
+                  character
                 </hb-custom-tooltip>
               </label>
-              <div class="password-input-wrapper" [ngClass]="{'error': signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
-                <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control" formControlName="password" placeholder="Enter password" aria-required="true" autocomplete="new-password">
-                <img [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'" alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
+              <div class="password-input-wrapper"
+                [ngClass]="{'error': signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
+                <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
+                  formControlName="password" placeholder="Enter password" aria-required="true"
+                  autocomplete="new-password">
+                <img
+                  [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
+                  alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
               </div>
-              <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched" class="text-danger" style="font-size: 12px;">Password must be valid</div>
+              <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
+                class="text-danger" style="font-size: 12px;">Password must be valid</div>
             </div>
             <div class="col-md-6">
               <label for="confirmPassword" class="form-label">Confirm Password<span class="text-danger">*</span></label>
               <div class="password-input-wrapper">
-              <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control" formControlName="confirmPassword" placeholder="Confirm password" aria-required="true" autocomplete="new-password">
-                <img [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'" alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
+                <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control"
+                  formControlName="confirmPassword" placeholder="Confirm password" aria-required="true"
+                  autocomplete="new-password">
+                <img
+                  [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
+                  alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
               </div>
-              <div *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched" class="text-danger" style="font-size: 12px;">Passwords must match</div>
+              <div *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
+                class="text-danger" style="font-size: 12px;">Passwords must match</div>
             </div>
           </div>
           <div class="terms-container">
@@ -74,10 +93,12 @@
               <span class="checkbox-mark">
                 <img src="../../../../assets/images-v2/check.svg" alt="Checkmark" class="check-icon">
               </span>
-              <span class="terms-text">Please confirm that you agree to our <a href="#" (click)="showDialog(); $event.preventDefault()">Terms and Conditions.</a></span>
+              <span class="terms-text">Please confirm that you agree to our <a href="#"
+                  (click)="showDialog(); $event.preventDefault()">Terms and Conditions.</a></span>
             </label>
           </div>
-          <button type="submit" class="btn btn-succes" [disabled]="signupForm.invalid || !signupForm.get('terms')?.value">Get started</button>
+          <button type="submit" class="btn btn-succes"
+            [disabled]="signupForm.invalid || !signupForm.get('terms')?.value">Get started</button>
         </form>
       </div>
     </div>
@@ -90,7 +111,8 @@
     <div class="right-side">
       <div class="form-container">
         <div class="back-button">
-          <a (click)="goToLogin()"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow"> Back</a>
+          <a (click)="goToLogin()"><img src="../../../../assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow">
+            Back</a>
         </div>
         <h1 class="create-account-title">Create new account</h1>
         <p class="form-description">Fill out the form below to initiate the process of creating a new account.</p>
@@ -99,65 +121,80 @@
           <div class="row g-3">
             <div class="col-md-6">
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
-              <input type="text" id="firstName" class="form-control" formControlName="firstName" placeholder="Enter first name" aria-required="true" autocomplete="given-name">
-              <div *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched" class="text-danger" style="font-size: 12px;">First name is required</div>
+              <input type="text" id="firstName" class="form-control" formControlName="firstName"
+                placeholder="Enter first name" aria-required="true" autocomplete="given-name">
+              <div *ngIf="signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
+                class="text-danger" style="font-size: 12px;">First name is required</div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
-              <input type="text" id="lastName" class="form-control" formControlName="lastName" placeholder="Enter last name" aria-required="true" autocomplete="family-name">
-              <div *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched" class="text-danger" style="font-size: 12px;">Last name is required</div>
+              <input type="text" id="lastName" class="form-control" formControlName="lastName"
+                placeholder="Enter last name" aria-required="true" autocomplete="family-name">
+              <div *ngIf="signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
+                class="text-danger" style="font-size: 12px;">Last name is required</div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
-              <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter email id" aria-required="true" autocomplete="email">
-              <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger" style="font-size: 12px;">Valid email is required</div>
-              <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used. Please use your organization email to sign up.</div>
+              <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter email id"
+                aria-required="true" autocomplete="email">
+              <div *ngIf="signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger"
+                style="font-size: 12px;">Valid email is required</div>
+              <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used.
+                Please use your organization email to sign up.</div>
             </div>
             <div class="col-md-6">
               <label for="mobile" class="form-label">Phone number<span class="text-danger">*</span></label>
               <div class="input-group">
-                <app-custom-dropdown
-                  [options]="phoneCountries"
-                  [selectedOption]="selectedPhoneCode"
-                  (selectionChange)="onPhoneCodeChange($event)"
-                  [placeholder]="'Select Code'"
-                  customClass="phone-code-dropdown"
-                  [showCheckmark]="false">
+                <app-custom-dropdown [options]="phoneCountries" [selectedOption]="selectedPhoneCode"
+                  (selectionChange)="onPhoneCodeChange($event)" [placeholder]="'Select Code'"
+                  customClass="phone-code-dropdown" [showCheckmark]="false">
                 </app-custom-dropdown>
-                <input type="tel" id="mobile" class="form-control" formControlName="mobile" placeholder="Enter your phone number" aria-required="true" autocomplete="tel" maxlength="10" pattern="[0-9]*" inputmode="numeric" (input)="onPhoneInput($event)">
+                <input type="tel" id="mobile" class="form-control" formControlName="mobile"
+                  placeholder="Enter your phone number" aria-required="true" autocomplete="tel" maxlength="10"
+                  pattern="[0-9]*" inputmode="numeric" (input)="onPhoneInput($event)">
               </div>
-              <div *ngIf="signupForm.get('mobile')?.invalid && signupForm.get('mobile')?.touched" class="text-danger" style="font-size: 12px;">Phone number is required</div>
+              <div *ngIf="signupForm.get('mobile')?.invalid && signupForm.get('mobile')?.touched" class="text-danger"
+                style="font-size: 12px;">Phone number is required</div>
             </div>
             <div class="col-md-6">
               <label for="countryID" class="form-label">Country<span class="text-danger">*</span></label>
-              <app-custom-dropdown
-                [options]="countries"
-                [selectedOption]="selectedCountry"
-                (selectionChange)="onCountrySelected($event)"
-                placeholder="Choose country"
-                [searchable]="true">
+              <app-custom-dropdown [options]="countries" [selectedOption]="selectedCountry"
+                (selectionChange)="onCountrySelected($event)" placeholder="Choose country" [searchable]="true">
               </app-custom-dropdown>
-              <div *ngIf="signupForm.get('countryID')?.invalid && signupForm.get('countryID')?.touched" class="text-danger" style="font-size: 12px;">Country is required</div>
+              <div *ngIf="signupForm.get('countryID')?.invalid && signupForm.get('countryID')?.touched"
+                class="text-danger" style="font-size: 12px;">Country is required</div>
             </div>
             <div class="col-md-6">
               <label for="password" class="form-label">Password<span class="text-danger">*</span>
                 <hb-custom-tooltip>
-                  Password must include at least one each - uppercase letter, lowercase letter, number, and special character
+                  Password must include at least one each - uppercase letter, lowercase letter, number, and special
+                  character
                 </hb-custom-tooltip>
               </label>
-              <div class="password-input-wrapper" [ngClass]="{'error': signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
-                <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control" formControlName="password" placeholder="Enter password" aria-required="true" autocomplete="new-password">
-                <img [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'" alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
+              <div class="password-input-wrapper"
+                [ngClass]="{'error': signupForm.get('password')?.invalid && signupForm.get('password')?.touched}">
+                <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-control"
+                  formControlName="password" placeholder="Enter password" aria-required="true"
+                  autocomplete="new-password">
+                <img
+                  [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
+                  alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
               </div>
-              <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched" class="text-danger" style="font-size: 12px;">Password must be valid</div>
+              <div *ngIf="signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
+                class="text-danger" style="font-size: 12px;">Password must be valid</div>
             </div>
             <div class="col-md-6">
               <label for="confirmPassword" class="form-label">Confirm Password<span class="text-danger">*</span></label>
               <div class="password-input-wrapper">
-              <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control" formControlName="confirmPassword" placeholder="Confirm password" aria-required="true" autocomplete="new-password">
-                <img [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'" alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
+                <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="form-control"
+                  formControlName="confirmPassword" placeholder="Confirm password" aria-required="true"
+                  autocomplete="new-password">
+                <img
+                  [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
+                  alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
               </div>
-              <div *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched" class="text-danger" style="font-size: 12px;">Passwords must match</div>
+              <div *ngIf="signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
+                class="text-danger" style="font-size: 12px;">Passwords must match</div>
             </div>
           </div>
           <div class="terms-container">
@@ -166,10 +203,12 @@
               <span class="checkbox-mark">
                 <img src="../../../../assets/images-v2/check.svg" alt="Checkmark" class="check-icon">
               </span>
-              <span class="terms-text">Please confirm that you agree to our <a href="#" (click)="showDialog(); $event.preventDefault()">Terms and Conditions.</a></span>
+              <span class="terms-text">Please confirm that you agree to our <a href="#"
+                  (click)="showDialog(); $event.preventDefault()">Terms and Conditions.</a></span>
             </label>
           </div>
-          <button type="submit" class="btn btn-succes" [disabled]="signupForm.invalid || !signupForm.get('terms')?.value">Get started</button>
+          <button type="submit" class="btn btn-succes"
+            [disabled]="signupForm.invalid || !signupForm.get('terms')?.value">Get started</button>
         </form>
       </div>
     </div>
@@ -177,7 +216,8 @@
 </div>
 
 <!-- Terms & Conditions Dialog -->
-<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }" [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
+  [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">
   <div class="signup-tc mt-3">
     <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application
       HiperBrains. By using the Application, you agree to be bound by the terms
@@ -227,5 +267,5 @@
     <div class="signup-tc-btn mb-2">
       <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
     </div>
-  </div>  
+  </div>
 </p-dialog>

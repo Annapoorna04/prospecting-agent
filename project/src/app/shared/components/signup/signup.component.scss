@@ -492,3 +492,17 @@
     }
   }
 }
+
+@media (min-width: 1780px) {
+  .auth-container {
+    .right-side {
+      .form-container {
+        padding: 0 3rem;
+        .back-button {
+          position: absolute;
+          top: 36px;
+        }
+      }
+    }
+  }
+}
