@@ -375,7 +375,7 @@ isRecording: boolean = false;
 recordingStooppedByUser: boolean = false;
 
 private bufferChunks: Blob[] = [];
-private readonly MIN_CHUNK_SIZE =  6* 1024 * 1024; // 6 MB
+private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
 
 
   async startRecording() {
@@ -522,8 +522,7 @@ private readonly MIN_CHUNK_SIZE =  6* 1024 * 1024; // 6 MB
           this.startRecording(); // restart
         }
       };
-
-      this.mediaRecorder.start(1000); // 1-sec chunks
+      this.mediaRecorder.start(3000);
       this.isRecording = true;
 
     } catch (error) {
