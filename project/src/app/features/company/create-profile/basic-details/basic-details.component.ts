@@ -130,6 +130,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   IsPhoneHit: boolean = false;
   selectedCountry: any;
   selectedCountryName: string = '';
+  selectedCountryObj: any = null;
   obs: Subscription = new Subscription();
   isCanada = false;
 
@@ -176,6 +177,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   showSuggestionDropdowns: boolean[] = [];
   ignoreNextInputEvents: boolean[] = [];
+
+  // Add state for OTP dialog
+  otpDialogVisible = false;
+  otpPhoneNumber = '';
+  otpCountryCode = '';
+  otpCountryName = '';
+  otpVerified = false;
 
   constructor(
     private companyService: CompanyService,
@@ -433,10 +441,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   updateValue(e: any) {
     this.selectedCountryName = e?.countryName;
+    this.selectedCountryObj = e?.countryDetail;
     const checkPrevSetMobile = this.companyProfileForm?.get('phone')?.value;
     if (!e.validNumber) this.isVerified = '';
     ((this.companyProfileForm?.get('phone') as unknown) as FormControl<any>)?.setValue(e.number);
     ((this.companyProfileForm?.get('phoneISDCode') as unknown) as FormControl<any>)?.setValue(e.countryCode.substring(1));
+    ((this.companyProfileForm?.get('phoneCountry') as unknown) as FormControl<any>)?.setValue(e.countryCode); // keep in sync
     this.selectedCountry = e.countryCode.substring(1);
     this.isPhoneValid = e.validNumber;
     if (e.countryCode == '+91') {
@@ -525,6 +535,15 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   setValidators(): void {
     const additionalDetailsFormGroup =
       this.companyProfileForm.controls.additionalDetails;
+    // Ensure companyLogo and companyLogoFileType are NOT required
+    if (additionalDetailsFormGroup.get('companyLogo')) {
+      additionalDetailsFormGroup.get('companyLogo')?.clearValidators();
+      additionalDetailsFormGroup.get('companyLogo')?.updateValueAndValidity();
+    }
+    if (additionalDetailsFormGroup.get('companyLogoFileType')) {
+      additionalDetailsFormGroup.get('companyLogoFileType')?.clearValidators();
+      additionalDetailsFormGroup.get('companyLogoFileType')?.updateValueAndValidity();
+    }
     const currentCountryIsd =
       this.isdCodes?.find((i) => i.countryID === this.countryId)?.isdCode ?? 1;
   }
@@ -1062,8 +1081,22 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.submitted = true;
     if (this.currentPage === 1) {
       if (this.companyProfileForm.valid) {
-        this.currentPage = 2;
-        this.submitted = false;
+        const phoneNumber = this.companyForm.get('phone')?.value || '';
+        const countryObj = this.selectedCountryObj;
+        let dialCode = String(countryObj?.dial_code ?? countryObj?.CountryPhoneCode ?? '');
+        if (!dialCode.startsWith('+')) {
+          dialCode = '+' + dialCode;
+        }
+        const countryName = String(countryObj?.name?.common ?? countryObj?.countryName ?? countryObj?.Name ?? countryObj?.label ?? '');
+        if (dialCode.startsWith('+91') || this.otpVerified) {
+          this.currentPage = 2;
+          this.submitted = false;
+        } else {
+          this.otpPhoneNumber = phoneNumber;
+          this.otpCountryCode = dialCode;
+          this.otpCountryName = countryName;
+          this.otpDialogVisible = true;
+        }
       }
     } else if (this.currentPage === 2) {
       const locationsArray = this.locationForm.get('locations') as FormArray;
@@ -1089,8 +1122,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   skipForNow() {
-    this.currentPage = 3;
-    this.submitted = false;
+    if (this.currentPage === 3) {
+      this.onSave();
+    } else {
+      this.currentPage = 3;
+      this.submitted = false;
+    }
   }
 
   get countries() {
@@ -1187,6 +1224,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         ]
       ),
       phoneCountry: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null, [Validators.required]),
+      phoneISDCode: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null),
       industry: new FormControl(nestedForm.get('additionalDetails.industryId')?.value ?? null),
       companySize: new FormControl(nestedForm.get('additionalDetails.companySizeId')?.value ?? null),
       revenue: new FormControl(nestedForm.get('additionalDetails.revenueId')?.value ?? null),
@@ -1411,6 +1449,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.currentSelectedLocation = null;
     } finally {
       this.loadingService.hideLoading();
+    }
+  }
+
+  // Handle OTP dialog close/verification
+  onOtpDialogClose(verified: boolean) {
+    this.otpDialogVisible = false;
+    if (verified) {
+      this.otpVerified = true;
+      this.currentPage = 2;
+      this.submitted = false;
     }
   }
 }

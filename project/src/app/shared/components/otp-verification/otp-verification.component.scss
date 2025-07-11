@@ -1,41 +1,222 @@
-.otp_bottom{
-   text-align: center;
+.otp-modal-card {
+   border-radius: 16px;
+   background: #FFF;
+   box-sizing: border-box;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   position: relative;
+   padding: 24px 0 20px 0;
+   overflow: hidden;
+}
 
-   label {
-      font-size: 26px;
-      font-weight: 600;
-   }
+.otp-modal-content {
+   width: 100%;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+}
 
-   p{
-      font-size: 18px;
-      font-weight: 500;
-   
-      span{
-         color: #1BA80F;
-      }
+.otp-illustration {
+   margin-bottom: 12px;
+
+   img {
+      width: 150px;
+      height: 150px;  
+      display: block;
+      margin: 0 auto;
    }
 }
 
-.message{
-   font-size: 24px;
+.otp-title {
+   color: #333;
+   text-align: center;
+   font-family: Poppins;
+   font-size: 20px;
+   font-style: normal;
+   font-weight: 500;
+   margin-bottom: 11px;
+}
+
+.otp-subtitle {
+   margin-bottom: 18px;
+   color: #717171;
+   text-align: center;
+   font-family: Poppins;
+   font-size: 11px;
+   font-style: normal;
+   font-weight: 400;
+   line-height: normal;
+}
+
+.otp-phone {
+   color: #004D73;
    font-weight: 600;
 }
 
-.result{
+.otp-input-row {
+   display: flex;
+   justify-content: center;
+   gap: 10px;
+   margin-bottom: 10px;
+}
+
+.otp-input {
+   width: 36px;
+   height: 36px;
+   border: 2px solid #D0D5DD;
+   border-radius: 8px;
+   font-size: 18px;
+   text-align: center;
+   outline: none;
+   transition: border-color 0.2s;
+   background: #F9FAFB;
+}
+
+.otp-input:focus {
+   border-color: #004D73;
+   background: #fff;
+}
+
+.otp-error {
+   color: #FF4D4F;
+   font-size: 12px;
+   margin-bottom: 6px;
    text-align: center;
 }
 
-.resend-otp {
-   color: #007AFF;
-   font-weight: 500; 
-   font-size: 16px;
-   text-decoration: underline;
-   cursor: pointer;
+.otp-resend-row {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   font-size: 12px;
+   margin-bottom: 18px;
+   margin-top: 10px;
 }
 
-@media screen and (max-width: 490px) {
-   ::ng-deep .otp-input {
-      width: 30px !important;
-      // display: flex !important;
+.otp-resend-link {
+   color: #004D73;
+   cursor: pointer;
+   font-size: 12px;
+   font-style: normal;
+   font-weight: 500;
+   font-family: Poppins;
+}
+
+.otp-modal-actions {
+   width: 90%;
+   gap: 10px;
+   margin-top: 16px;
+   justify-content: center;
+   display: flex;
+}
+
+.otp-btn {
+   flex: 1 1 0;
+   height: 36px;
+   border-radius: 20px;
+   cursor: pointer;
+   transition: background 0.2s, color 0.2s, border 0.2s;
+   font-family: Poppins;
+   font-size: 14px;
+   font-style: normal;
+   font-weight: 500;
+}
+
+.otp-btn-cancel {
+   background: #fff;
+   border: 1px solid #19B00C;
+   color: #19B00C;
+}
+
+.otp-btn-cancel:hover {
+   background: #eafbe7;
+}
+
+.otp-btn-verify {
+   background: #19B00C;
+   color: #fff;
+   border: none;
+}
+
+.otp-btn-verify:disabled {
+   background: #b0b7c3;
+   color: #fff;
+   cursor: not-allowed;
+}
+
+.otp-success-message,
+.otp-fail-message {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   margin-top: 10px;
+   text-align: center;
+
+   img {
+      width: 32px;
+      height: 32px;
+      margin-bottom: 6px;
+   }
+
+   div {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+   }
+}
+
+.otp-modal-spinner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.354);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.otp-modal-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+   border: 4px solid #f3f3f3;
+   border-top: 4px solid #19B00C;
+   border-radius: 50%;
+   width: 48px;
+   height: 48px;
+   animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+   .otp-modal-card {
+      width: 95vw;
+      height: auto;
+      min-width: 0;
+      min-height: 0;
+      padding: 0 2vw;
+   }
+
+   .otp-input {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+   }
+
+   .otp-modal-actions {
+      width: 100%;
+      gap: 6px;
    }
 }

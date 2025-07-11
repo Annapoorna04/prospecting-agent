@@ -27,7 +27,7 @@
               <img [src]="companyLogoUrl || images.dummy" alt="Company Logo" />
             </div>
             <div class="logo-upload-details">
-              <label class="form-label">Company Logo<span class="required">*</span></label>
+              <label class="form-label">Company Logo</label>
               <input type="file" hidden #companyLogoInput (change)="uploadLogoFile($event)"
                 accept=".png, .jpg, .jpeg, .webp" />
               <button type="button" class="btn btn-upload" (click)="companyLogoInput.click()">
@@ -65,18 +65,18 @@
           <div class="form-group">
             <label class="form-label">Phone number<span class="required">*</span></label>
             <div class="input-group">
-              <app-custom-dropdown [options]="countries" [selectedOption]="selectedPhoneCountry"
-                (selectionChange)="onPhoneCountryChange($event)" [placeholder]="'select'"
-                customClass="phone-code-dropdown"
-                [ngClass]="{'error': submitted && companyForm.get('phoneCountry')?.invalid}"
-                [showCheckmark]="false">
-              </app-custom-dropdown>
-              <input type="tel" formControlName="phone" class="form-control" placeholder="Enter your phone number"
-                [ngClass]="{'error': submitted && companyForm.get('phone')?.errors}" maxlength="10" inputmode="numeric"
-                pattern="[0-9]*" (input)="onPhoneInput($event)" (blur)="onPhoneBlur()" />
-            </div>
-            <div *ngIf="isPhoneTenDigitsError()" class="text-danger" style="font-size: 12px; margin-top: 2px;">
-              Phone number must be 10 digits
+              <app-country-picker
+                [isRequired]="true"
+                [defaultCountry]="selectedPhoneCountry"
+                [isCanada]="isCanada"
+                [defaultNumber]="companyForm.get('phone')?.value || ''"
+                [formControlTouched]="companyForm.get('phone')?.touched"
+                (updateValue)="updateValue($event)"
+                [verifybutton]="isVerified"
+                [hideVerifyForIndia]="true"
+                [hideVerifyButton]="true"
+                (mobileVerifiedStatus)="onMobileVerified($event)">
+              </app-country-picker>
             </div>
           </div>
           <div class="form-group">
@@ -296,3 +296,13 @@
 <ng-template #loading>
   <hb-spinner></hb-spinner>
 </ng-template>
+
+<!-- Add OTP dialog at the root of the component, controlled by parent -->
+<p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false" [modal]="true">
+  <hb-otp-verification
+    [phone]="otpPhoneNumber"
+    [countryCode]="otpCountryCode"
+    [countryName]="otpCountryName"
+    (cancellation)="onOtpDialogClose($event)">
+  </hb-otp-verification>
+</p-dialog>

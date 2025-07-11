@@ -14,33 +14,32 @@ export class OtpVerificationService {
     if (isPlatformBrowser(this.platformId)) {
       this.loginData = this.userService.getLoginData();
     }
-   }
+  }
 
-  ismobileverified(mobile: string):Observable<DataResponseType<boolean>>{
+  ismobileverified(mobile: string): Observable<DataResponseType<boolean>> {
     const url = `${environment.aggBaseUrl}/Common/ismobileverified?userID=${this.loginData?.user?.userID || this.loginData?.userID || null}&mobile=${mobile}`;
     return this.http.get<DataResponseType<boolean>>(url);
-}
-
-sendotp(mobile: string, countryName: string):Observable<DataResponseType<boolean>>{
-  this.loginData = this.userService.getLoginData();
-  const url = `${environment.aggBaseUrl}/Common/sendotp`;
-  let payload = {
-    userID: this.loginData?.user?.userID || this.loginData?.userID || null,
-    phoneNumber: mobile,
-    country: countryName
   }
-  return this.http.post<DataResponseType<boolean>>(url,payload);
-} 
-  
-verifyotp(mobile:string, otpCode: string): Observable<DataResponseType<boolean>> {
-  const url = `${environment.aggBaseUrl}/Common/verifyotp`;
-  let payload = {
-    userID: this.loginData?.user?.userID || this.loginData?.userID || null,
-    otp: otpCode,
-    phoneNumber: mobile
-  }
-  return this.http.post<DataResponseType<boolean>>(url, payload);
-}
 
+  sendotp(mobile: string, countryName: string): Observable<DataResponseType<boolean>> {
+    this.loginData = this.userService.getLoginData();
+    const url = `${environment.aggBaseUrl}/Common/sendotp`;
+    let payload = {
+      userID: this.loginData?.user?.userID || this.loginData?.userID || null,
+      phoneNumber: mobile,
+      country: countryName
+    }
+    return this.http.post<DataResponseType<boolean>>(url, payload);
+  }
+
+  verifyotp(mobile: string, otpCode: string): Observable<DataResponseType<boolean>> {
+    const url = `${environment.aggBaseUrl}/Common/verifyotp`;
+    let payload = {
+      userID: this.loginData?.user?.userID || this.loginData?.userID || null,
+      otp: otpCode,
+      phoneNumber: mobile
+    }
+    return this.http.post<DataResponseType<boolean>>(url, payload);
+  }
 
 }

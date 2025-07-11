@@ -34,7 +34,7 @@
             <!-- <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
             <!-- <span  *ngIf="!fromSignUp || fromResumeUpload && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
             <span
-                *ngIf="!(fromSignUp || fromResumeUpload) && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"
+                *ngIf="!hideVerifyButton && !(fromSignUp || fromResumeUpload) && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"
                 class="word-inside-input" (click)="onVerifyClickInternal()">
                 Verify
             </span>
@@ -58,7 +58,7 @@
     </div>
 </div>
 
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }" [style]="{ width: '55vw' }"
+<p-dialog *ngIf="!hideVerifyButton" [(visible)]="otpPopup"
     [draggable]="false" [resizable]="false" [modal]="true">
     <hb-otp-verification [phone]="fb.get('searchControl')?.value"
         [countryCode]="selectedCountry?.dial_code?.replace('+', '')" [countryName]="selectedCountry?.name?.common"

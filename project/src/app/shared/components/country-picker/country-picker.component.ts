@@ -55,6 +55,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() disabledCountryPicker: boolean = false;
   @Input() countries?: any;
   @Input() hideVerifyForIndia: boolean = false;
+  @Input() hideVerifyButton: boolean = false;
   
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({
@@ -135,15 +136,21 @@ export class CountryPickerComponent implements OnInit, OnChanges {
             }
           });
         }
-        else {
+        else if (this.selectedCountryName) {
+          // Match both dial code and country name if available
           temp = temp.filter((e: any) => {
-            if (e.dial_code == this.defaultCountry) {
-              return e;
-            }
+            return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
+          });
+        }
+        else {
+          // Fallback: match by dial code only
+          temp = temp.filter((e: any) => {
+            return e.dial_code == this.defaultCountry;
           });
         }
 
         this.selectedCountry = temp[0];
+        this.selectedCountryName = temp[0]?.name?.common || '';
         if (this.defaultNumber) {
           if(!this.isRequired) {
             this.fb.get('searchControl')?.setValidators([]);
@@ -303,6 +310,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
     if (changes["defaultCountry"] && !this.initializedFromDefaultCountry) {
       this.selectedCountry = changes["defaultCountry"].currentValue ? changes["defaultCountry"].currentValue : null;
+      this.selectedCountryName = this.selectedCountry?.name?.common || '';
       this.initializedFromDefaultCountry = true;
       this.ngOnInit();
     }
