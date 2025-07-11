@@ -449,3 +449,99 @@ textarea[disabled],
     padding: 1rem 6rem !important;
   }
 }
+
+@media (max-width: 600px) {
+  .company-profile-header {
+    display: none !important;
+  }
+  .company-profile-header {
+    h2 {
+      font-size: 1.2rem;
+      text-align: center;
+    }
+    p {
+      font-size: 0.95rem;
+      text-align: center;
+    }
+  }
+
+  .company-profile-progress {
+    flex-direction: row;
+    .progress-bar {
+      height: 4px;
+      margin: 0 2px;
+    }
+  }
+
+  .company-profile-container {
+    padding: 10px !important;
+    margin: 50 !important;
+    .company-profile-form {
+      .form-grid {
+        display: block !important;
+        .form-group {
+          width: 100% !important;
+          margin-bottom: 16px !important;
+        }
+      }
+      .company-benefit-section {
+        .benefit-row {
+          flex-direction: column !important;
+          > div {
+            width: 100% !important;
+          }
+        }
+        .btn-outline-success {
+          width: 100% !important;
+        }
+      }
+    }
+  }
+
+  .location-form {
+    .location-grid {
+      display: block !important;
+      .form-group {
+        width: 100% !important;
+        margin-bottom: 16px !important;
+      }
+    }
+    .location-title {
+      font-size: 1rem !important;
+    }
+  }
+
+  .social-media-list {
+    .social-media-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      .social-icon {
+        margin-bottom: 8px !important;
+      }
+      .social-media-label {
+        margin-bottom: 4px !important;
+      }
+      input.input {
+        width: 100% !important;
+      }
+    }
+    .add-more-btn {
+      width: 100% !important;
+      margin-top: 10px !important;
+    }
+  }
+
+  .next-btn-wrapper {
+    flex-direction: column !important;
+    padding: 0 1rem !important;
+    height: auto !important;
+    .left-btns,
+    .right-btns {
+      width: 100% !important;
+      button {
+        width: 100% !important;
+        margin-bottom: 8px !important;
+      }
+    }
+  }
+}

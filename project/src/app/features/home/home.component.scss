@@ -368,3 +368,10 @@
         }
     }
 }
+
+@media (max-width: 600px) {
+  .home-title {
+    font-size: 22px !important;
+    margin: 0 0 25px !important;
+  }
+}

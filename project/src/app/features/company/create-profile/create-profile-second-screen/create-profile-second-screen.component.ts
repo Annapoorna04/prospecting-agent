@@ -37,7 +37,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   maxDate: Date = new Date();
   createCompanyUserForm = new FormGroup({
     userLogo: new FormControl(''),
-    phoneNumber: new FormControl(''),
+    phoneNumber: new FormControl('', [Validators.required]),
     jobTitle: new FormControl(''),
     departmentID: new FormControl(''),
     phoneISDCode: new FormControl(''),
@@ -94,6 +94,16 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   searchTerm: string = '';
   isMasterDataLoaded = false;
   overallExperience: any = null;
+  // OTP dialog state
+  otpDialogVisible = false;
+  otpPhoneNumber = '';
+  otpCountryCode = '';
+  otpCountryName = '';
+  otpVerified = false;
+  submitted = false;
+  dialCode: string = '';
+  countryName: string = '';
+  selectedCountryObj: any;
 
   constructor(
     private router: Router,
@@ -404,15 +414,21 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   updateValue(e: any) {
     this.selectedCountryName = e?.countryName;
-    if (!e.validNumber)
-      this.isVerified = '';
-    const checkPrevSetMobile = this.createCompanyUserForm?.get('phoneNumber')?.value;
-    this.createCompanyUserForm?.get('phoneNumber')?.setValue(e.number);
-    this.createCompanyUserForm?.get('phoneISDCode')?.setValue(e.countryCode.substring(1));
-    this.selectedCountry = e.countryCode.substring(1);
-    this.number = e.countryCode + '-' + e.number;
-    this.isPhoneValid = e.validNumber;
-    if (e.countryName === "Canada") {
+    this.selectedCountryObj = e?.countryDetail;
+    // Clean phone number
+    const cleanNumber = e && e.number ? e.number.replace(/[^0-9]/g, '') : '';
+    this.createCompanyUserForm.get('phoneNumber')?.setValue(cleanNumber);
+    this.createCompanyUserForm.get('phoneISDCode')?.setValue(e && e.countryCode ? e.countryCode.replace('+', '') : '');
+    this.selectedCountry = e && e.countryCode ? e.countryCode.replace('+', '') : '';
+    this.dialCode = e && e.countryCode ? e.countryCode : '';
+    this.countryName = e && e.countryName ? e.countryName : '';
+    this.isPhoneValid = e && e.validNumber ? e.validNumber : false;
+    // Optionally sync dropdown
+    const countryObj = (this.masterData?.countries || []).find((c: any) => c.countryName === (e && e.countryName ? e.countryName : ''));
+    if (countryObj) {
+      this.createCompanyUserForm.get('countryID')?.setValue(countryObj.countryID);
+    }
+    if (e && e.countryName === "Canada") {
       this.isCanada = true;
     } else {
       this.isCanada = false;
@@ -701,5 +717,35 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       yearsOfExperience: 0,
       primary: false
     });
+  }
+
+  // Replace Next button logic with OTP gating
+  nextStep() {
+    this.submitted = true;
+    if (this.selectedStep === 0) {
+      if (this.createCompanyUserForm.valid) {
+        // Pass only the raw phone number (digits), not dial code or dash
+        const phoneNumber = this.createCompanyUserForm.get('phoneNumber')?.value || '';
+        const countryName = this.countryName || '';
+        if ((this.dialCode && this.dialCode.startsWith('+91')) || this.otpVerified) {
+          this.selectedStep = 1;
+          this.submitted = false;
+        } else {
+          this.otpPhoneNumber = phoneNumber; // just digits
+          this.otpCountryCode = this.dialCode; // dial code only
+          this.otpCountryName = countryName;
+          this.otpDialogVisible = true;
+        }
+      }
+    }
+  }
+
+  onOtpDialogClose(verified: boolean) {
+    this.otpDialogVisible = false;
+    if (verified) {
+      this.otpVerified = true;
+      this.selectedStep = 1;
+      this.submitted = false;
+    }
   }
 }

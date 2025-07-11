@@ -554,3 +554,21 @@
         border-bottom: 1px solid #e0e0e0;
     }
 }
+
+@media (max-width: 600px) {
+  .auth-container {
+    padding: 0 !important;
+  }
+  .create-account-title {
+    font-size: 22px !important;
+  }
+  .form-description {
+    font-size: 12px !important;
+  }
+  .terms-text {
+    font-size: 12px !important;
+  }
+  .login-link {
+    font-size: 12px !important;
+  }
+}
