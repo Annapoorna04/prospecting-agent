@@ -352,8 +352,8 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     async submitInterviewAndStopRecording() {
   try {
     this.loadingService.showLoading();
-    await this.submitBotInterview();
     await this.stopRecording();
+    await this.submitBotInterview();
 
     this.loadingService.hideLoading();
   } catch (error) {
@@ -522,7 +522,7 @@ private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
           this.startRecording(); // restart
         }
       };
-      this.mediaRecorder.start(3000);
+      this.mediaRecorder.start(2000);
       this.isRecording = true;
 
     } catch (error) {
