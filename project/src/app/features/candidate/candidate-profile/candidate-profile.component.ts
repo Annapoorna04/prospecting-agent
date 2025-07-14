@@ -315,7 +315,17 @@ export class CandidateProfileComponent implements OnInit {
     this.route.queryParamMap.subscribe((e: any) => {
       this.transactionStatus = e.params.payment_status;
       this.paymentId = e.params.paymentid;
-
+       const userID = this.loginData?.user?.userID;
+     if (userID) {
+      this.candidateService.retrieveIDVerificationStatus({ userID }).subscribe({
+        next: (res: any) => {
+          console.log('Verification status retrieved successfully');
+        },
+        error: (err: any) => {
+          console.error('Failed to retrieve verification status');
+        }
+      });
+      }
       if (this.transactionStatus === 'success') {
         let userDetailObject = { ...this.loginData };
         userDetailObject.isPaymentDoneForIDVerification = true;
