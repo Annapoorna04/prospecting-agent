@@ -132,16 +132,17 @@
                </div>
                <div class="skills-list">
                   <div class="skill-label-row skill-row">
-                     <label class="form-label" style="flex:0.93;">Skill Name</label>
-                     <label class="form-label" style="flex:0.93;">Experience (in years)</label>
-                     <label class="form-label" style="flex:1;">Experience (in months)</label>
+                     <label class="form-label experience-label" style="flex:0.93;">Skill Name</label>
+                     <label class="form-label experience-label" style="flex:0.93;">Experience (in years)</label>
+                     <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
+                     <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and Experience</label>
                      <span style="flex:0.7;"></span>
                      <span style="flex:0.3;"></span>
                   </div>
                   <div *ngFor="let skill of userSkills; let i = index" class="skill-row">
                      <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
                         [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
-                        (selectionChange)="onSkillChange($event, i)">
+                        (selectionChange)="onSkillChange($event, i)" [allowAddNew]="true">
                      </app-custom-dropdown>
                      <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions"
                         [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'"

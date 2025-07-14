@@ -654,12 +654,6 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             localStorage.setItem('loginData', JSON.stringify(formObject));
             this.loginData = formObject;
 
-            this.toastService.add({
-              summary: 'Create Profile',
-              severity: 'success',
-              detail: response.message,
-            });
-
             const compData = {
               ...updatedCompany,
               companyBenefits: this.companyBenefits.controls.map((f: any) => {

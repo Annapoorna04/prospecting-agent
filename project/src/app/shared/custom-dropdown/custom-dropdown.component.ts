@@ -15,6 +15,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() customClass: string = '';
   @Input() showCheckmark: boolean = true;
   @Input() compareWith: ((a: any, b: any) => boolean) | null = null;
+  @Input() allowAddNew: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
 

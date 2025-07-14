@@ -149,7 +149,7 @@
             </h3>
             <div class="location-grid">
               <div class="form-group" style="position: relative;">
-                <label class="form-label">Address Line 1<span class="required">*</span></label>
+                <label class="form-label">Address Line 1</label>
                 <input type="text" class="input" formControlName="addressLine1"
                   placeholder="Enter floor/building number"
                   [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}"
@@ -169,27 +169,27 @@
                 <input type="text" class="input" formControlName="addressLine2" placeholder="Enter street name" />
               </div>
               <div class="form-group">
-                <label class="form-label">Country<span class="required">*</span></label>
+                <label class="form-label">Country</label>
                 <app-custom-dropdown [options]="locationCountries" [selectedOption]="location.get('country')?.value"
                   (selectionChange)="onLocationCountryChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
-                <label class="form-label">State<span class="required">*</span></label>
+                <label class="form-label">State</label>
                 <app-custom-dropdown [options]="getStatesForLocation(location)"
                   [selectedOption]="location.get('state')?.value"
                   (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
-                <label class="form-label">City<span class="required">*</span></label>
+                <label class="form-label">City</label>
                 <app-custom-dropdown [options]="getCitiesForLocation(location)"
                   [selectedOption]="location.get('city')?.value" (selectionChange)="location.patchValue({city: $event})"
                   placeholder="Select">
                 </app-custom-dropdown>
               </div>
               <div class="form-group">
-                <label class="form-label">Postal/Zip Code<span class="required">*</span></label>
+                <label class="form-label">Postal/Zip Code</label>
                 <input type="text" class="input" formControlName="postalCode" placeholder="Enter pincode"
                   [ngClass]="{'error': submitted && location.get('postalCode')?.errors}" />
               </div>

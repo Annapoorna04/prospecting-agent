@@ -168,7 +168,10 @@
 
         .back-button {
           margin-bottom: 1.5rem;
-          
+          position: absolute;
+          top: 31px;
+          right: 869px;
+
           a {
             font-size: 18px;
             
@@ -196,6 +199,7 @@
         }
 
         .verify-content {
+          margin: 5rem 0;
           .verify-icon {
             width: 260px;
             height: 230px;
@@ -208,8 +212,8 @@
           }
 
           .resend-link {
-            font-size: 18px;
-            padding: 14px;
+            font-size: 14px;
+            padding: 8px;
           }
         }
       }

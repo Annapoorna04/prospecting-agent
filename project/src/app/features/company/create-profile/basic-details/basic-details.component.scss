@@ -467,6 +467,7 @@ textarea[disabled],
 
   .company-profile-progress {
     flex-direction: row;
+    padding-top: 15px !important;
     .progress-bar {
       height: 4px;
       margin: 0 2px;
@@ -475,7 +476,8 @@ textarea[disabled],
 
   .company-profile-container {
     padding: 10px !important;
-    margin: 50 !important;
+    margin: 20px !important;
+    padding-bottom: 80px !important;
     .company-profile-form {
       .form-grid {
         display: block !important;
@@ -520,8 +522,9 @@ textarea[disabled],
       }
       .social-media-label {
         margin-bottom: 4px !important;
+        align-self: start;
       }
-      input.input {
+      div {
         width: 100% !important;
       }
     }
@@ -532,15 +535,14 @@ textarea[disabled],
   }
 
   .next-btn-wrapper {
-    flex-direction: column !important;
-    padding: 0 1rem !important;
+    padding: 0.5rem 1rem !important;
     height: auto !important;
     .left-btns,
     .right-btns {
       width: 100% !important;
       button {
-        width: 100% !important;
-        margin-bottom: 8px !important;
+        width: 65% !important;
+        font-size: 12px !important;
       }
     }
   }

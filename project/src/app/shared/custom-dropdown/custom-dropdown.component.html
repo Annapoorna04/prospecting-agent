@@ -17,7 +17,7 @@
                 <img *ngIf="showCheckmark && selectedOption?.value === option.value"
                     src="../../../../assets/images-v2/check.svg" alt="Selected" class="check-mark">
             </div>
-            <div class="option add-new" *ngIf="searchText && !isSearchTextInOptions()"
+            <div class="option add-new" *ngIf="allowAddNew && searchText && !isSearchTextInOptions()"
                 (mousedown)="addNewValue(); $event.stopPropagation()">
                 <span>Add "{{searchText}}" as a new skill</span>
             </div>
