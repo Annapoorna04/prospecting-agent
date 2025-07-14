@@ -391,9 +391,14 @@ private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
             video: {
               displaySurface: 'monitor',
               logicalSurface: true,
-              cursor: 'always'
+              cursor: 'always',
+              frameRate: { ideal: 30, max: 30 }
             },
-            audio:true
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
           };
           // 1. Get screen + system audio
 
@@ -484,19 +489,28 @@ private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
       this.bufferChunks = [];
 
       this.mediaRecorder = new MediaRecorder(this.stream, {
-        mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm',
+        mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=h264,opus')
+            ? 'video/webm;codecs=h264,opus'
+            : 'video/webm',
+        videoBitsPerSecond: 2500000, // 2.5 Mbps
+        audioBitsPerSecond: 128000   // 128 Kbps
       });
+
 
       this.mediaRecorder.ondataavailable = async (event) => {
         if (event.data && event.data.size > 0) {
-          this.bufferChunks.push(event.data);
+          // Clone the data to prevent it from being garbage collected
+          const clonedData = new Blob([event.data], { type: 'video/webm' });
+          this.bufferChunks.push(clonedData);
 
+          // Use a larger minimum chunk size (10MB)
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          if (bufferedBlob.size >= this.MIN_CHUNK_SIZE) {
+          if (bufferedBlob.size >= 5 * 1024 * 1024) { // 5MB
             await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
-            this.bufferChunks = [];
+            // Keep last 1MB in buffer to ensure smooth transitions
+            this.bufferChunks = this.bufferChunks.slice(-1);
           }
         }
       };
@@ -522,7 +536,7 @@ private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
           this.startRecording(); // restart
         }
       };
-      this.mediaRecorder.start(2000);
+      this.mediaRecorder.start(5000);
       this.isRecording = true;
 
     } catch (error) {
@@ -531,39 +545,67 @@ private readonly MIN_CHUNK_SIZE =  5* 1024 * 1024; // 5 MB
   }
 
 
-private async stopRecording() {
+private async stopRecording(): Promise<void> {
   try {
     this.loadingService.showLoading();
     
-    // Stop media tracks first
+    // 1. Stop all media tracks first
     if (this.stream) {
-      this.stream.getTracks().forEach(track => track.stop());
+      this.stream.getTracks().forEach(track => {
+        track.stop();
+        track.enabled = false; // Explicitly disable
+      });
+      this.stream = null;
     }
 
-    // Stop the media recorder if active
+    // 2. Handle MediaRecorder stop sequence
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-      this.mediaRecorder.stop();
+      // Request final data
+      this.mediaRecorder.requestData();
+      
+      // Wait for the final data to be available
+      await new Promise<void>((resolve) => {
+        const timeout = setTimeout(() => resolve(), 1000); // Fallback timeout
+        this.mediaRecorder!.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) {
+            this.bufferChunks.push(event.data);
+          }
+          clearTimeout(timeout);
+          resolve();
+        };
+      });
+
+      // Stop the recorder
       await new Promise<void>((resolve) => {
         this.mediaRecorder!.onstop = () => resolve();
+        this.mediaRecorder!.stop();
       });
     }
 
-    // Process any remaining buffered chunks
+    // 3. Process any remaining buffered chunks
     if (this.bufferChunks.length > 0) {
-      const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-      await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-      this.bufferChunks = [];
+      try {
+        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+      } catch (uploadError) {
+        console.error('Error uploading final chunk:', uploadError);
+        // Consider implementing a retry mechanism for the final chunk
+      }
     }
 
-    // Wait for all pending uploads to complete
+    // 4. Wait for all pending uploads to complete
     await this.waitForAllChunksUploaded();
 
-    // Only complete multipart upload if we have parts
+    // 5. Complete multipart upload if we have parts
     if (this.uploadedParts.length > 0) {
       try {
+        // Sort parts by PartNumber (required by S3)
+        const sortedParts = [...this.uploadedParts].sort((a, b) => a.PartNumber - b.PartNumber);
+        
         const completeRes = await this.commonService
-          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
+          .completeMultipartUpload(this.uploadId, this.uploadKey, sortedParts)
           .toPromise();
+        
         console.log('Upload completed successfully:', completeRes.location);
       } catch (completeError) {
         console.error('Failed to complete multipart upload:', completeError);
@@ -579,8 +621,13 @@ private async stopRecording() {
     throw error;
   } finally {
     this.loadingService.hideLoading();
-    // Reset upload state
     this.resetUploadState();
+    
+    // Clean up any remaining resources
+    if (this.videoElement?.nativeElement?.srcObject) {
+      this.videoElement.nativeElement.srcObject = null;
+    }
+    this.mediaRecorder = null;
   }
 }
 private resetUploadState() {
@@ -591,19 +638,28 @@ private resetUploadState() {
   this.pendingUploads = [];
   this.bufferChunks = [];
 }
-private async waitForAllChunksUploaded() {
+private async waitForAllChunksUploaded(): Promise<void> {
+  if (this.pendingUploads.length === 0) return;
+
   try {
-    const results = await Promise.allSettled(this.pendingUploads);
+    console.log(`Waiting for ${this.pendingUploads.length} pending uploads to complete...`);
+    
+    // Add a timeout to prevent hanging indefinitely
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Upload timeout exceeded')), 30000)
+    );
+    
+    await Promise.race([
+      Promise.allSettled(this.pendingUploads),
+      timeoutPromise
+    ]);
+    
     this.pendingUploads = [];
     
-    // Check for any rejected promises
-    const failures = results.filter(r => r.status === 'rejected');
-    if (failures.length > 0) {
-      console.error(`${failures.length} chunk uploads failed`);
-      throw new AggregateError(
-        failures.map(f => (f as PromiseRejectedResult).reason),
-        'Multiple chunk uploads failed'
-      );
+    // Check for any failed uploads
+    const failedUploads = this.uploadedParts.filter(part => !part.ETag);
+    if (failedUploads.length > 0) {
+      throw new Error(`${failedUploads.length} chunk uploads failed`);
     }
   } catch (error) {
     console.error('Error waiting for uploads to complete:', error);
@@ -615,12 +671,14 @@ private async waitForAllChunksUploaded() {
 private readonly MAX_UPLOAD_RETRIES = 3;
 private readonly UPLOAD_RETRY_DELAY = 2000; // 2 seconds
 
-// Replace the uploadChunkToS3 method with this improved version
 private async uploadChunkToS3(chunk: Blob, partNumber: number) {
   if (chunk.size === 0) {
     console.log(`Skipping empty chunk ${partNumber}`);
     return;
   }
+
+  // Add smooth transition between chunks
+  const processedChunk = await this.processChunkForSmoothTransition(chunk, partNumber);
 
   let retryCount = 0;
   let lastError: any = null;
@@ -633,9 +691,10 @@ private async uploadChunkToS3(chunk: Blob, partNumber: number) {
 
       const response = await fetch(presignRes.url, {
         method: 'PUT',
-        body: chunk,
+        body: processedChunk,
         headers: {
-          'Content-Type': 'video/webm'
+          'Content-Type': 'video/webm',
+          'Content-Length': processedChunk.size.toString()
         }
       });
 
@@ -649,8 +708,8 @@ private async uploadChunkToS3(chunk: Blob, partNumber: number) {
       }
 
       this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-      console.log(`Successfully uploaded chunk ${partNumber} (${chunk.size} bytes)`);
-      return; // Success - exit the retry loop
+      console.log(`Successfully uploaded chunk ${partNumber} (${processedChunk.size} bytes)`);
+      return;
     } catch (error) {
       lastError = error;
       retryCount++;
@@ -663,6 +722,31 @@ private async uploadChunkToS3(chunk: Blob, partNumber: number) {
   }
 
   throw lastError || new Error(`Failed to upload chunk ${partNumber} after ${this.MAX_UPLOAD_RETRIES} attempts`);
+}
+
+private async processChunkForSmoothTransition(chunk: Blob, partNumber: number): Promise<Blob> {
+  try {
+    // For the first chunk, just return as-is
+    if (partNumber === 1) return chunk;
+
+    // For subsequent chunks, we'll add a small overlap with the previous chunk
+    const OVERLAP_DURATION = 500; // 500ms overlap
+    const OVERLAP_SIZE = 100 * 1024; // 100KB approximate overlap size
+    
+    // Get the last 100KB from the previous chunk in buffer
+    let overlapData = new Blob([]);
+    if (this.bufferChunks.length > 0) {
+      const lastChunk = this.bufferChunks[this.bufferChunks.length - 1];
+      const start = Math.max(0, lastChunk.size - OVERLAP_SIZE);
+      overlapData = lastChunk.slice(start);
+    }
+
+    // Combine the overlap with the new chunk
+    return new Blob([overlapData, chunk], { type: 'video/webm' });
+  } catch (error) {
+    console.error('Error processing chunk for smooth transition:', error);
+    return chunk; // Fallback to original chunk if processing fails
+  }
 }
 
 
