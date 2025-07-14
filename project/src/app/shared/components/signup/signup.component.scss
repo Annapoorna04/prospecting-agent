@@ -253,7 +253,7 @@
 }
 
 .signup-tc-btn {
-    text-align: center;
+    place-self:  center;
 }
 
 .signup-tc p {
@@ -568,4 +568,121 @@
       }
     }
   }
+}
+
+.signup-tc {
+  font-family: 'Poppins', sans-serif;
+  color: #344054;
+  background: transparent;
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: #1ba80f;
+    text-align: center;
+  }
+  h5 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 18px;
+    margin-bottom: 8px;
+    color: #1ba80f;
+  }
+  ul {
+    padding-left: 20px;
+    margin-bottom: 12px;
+  }
+  li {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22px;
+    text-align: justify;
+    color: #627e9a;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 6px;
+    list-style: disc inside;
+  }
+  p {
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 300;
+    color: #344054;
+    margin-bottom: 10px;
+    text-align: justify;
+  }
+  a {
+    color: #1ba80f;
+    font-weight: 400;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+  body {
+    background: transparent !important;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.tc-section-title {
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+.tc-popup-list {
+  margin-left: 0;
+  padding-left: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.tc-list-item {
+  margin-bottom: 0.5em;
+  padding-left: 1.5em;
+  position: relative;
+  font-family: 'Poppins', sans-serif;
+}
+
+.tc-list-item::before {
+  content: "\2022";
+  position: absolute;
+  left: 0;
+  color: #333;
+}
+
+.tc-main-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 1.2em;
+  font-family: 'Poppins', sans-serif;
+}
+
+.tc-intro {
+  font-size: 1rem;
+  margin-bottom: 1.2em;
+  color: #444;
+  text-align: left;
+  font-family: 'Poppins', sans-serif;
+}
+
+.tc-contact {
+  font-size: 1rem;
+  margin-top: 1.5em;
+  color: #444;
+  text-align: left;
+  font-family: 'Poppins', sans-serif;
+}
+
+.tc-contact-link {
+  color: #1ba80f;
+  text-decoration: underline;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  transition: color 0.2s;
+}
+
+.tc-contact-link:hover, .tc-contact-link:focus {
+  color: #1ca80f8f; 
+  text-decoration: underline;
 }

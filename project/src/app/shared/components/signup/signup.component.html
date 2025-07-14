@@ -16,22 +16,25 @@
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
               <input type="text" id="firstName" class="form-control" formControlName="firstName"
                 placeholder="Enter first name" aria-required="true" autocomplete="given-name">
-              <div *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
+              <div
+                *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
                 class="text-danger" style="font-size: 12px;">First name is required</div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
               <input type="text" id="lastName" class="form-control" formControlName="lastName"
                 placeholder="Enter last name" aria-required="true" autocomplete="family-name">
-              <div *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
+              <div
+                *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
                 class="text-danger" style="font-size: 12px;">Last name is required</div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
               <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter your email"
                 aria-required="true" autocomplete="email">
-              <div *ngIf="signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger"
-                style="font-size: 12px;">Valid email is required</div>
+              <div
+                *ngIf="signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
+                class="text-danger" style="font-size: 12px;">Valid email is required</div>
               <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used.
                 Please use your organization email to sign up.</div>
             </div>
@@ -39,7 +42,8 @@
               <label for="companyName" class="form-label">Company<span class="text-danger">*</span></label>
               <input type="text" id="companyName" class="form-control" formControlName="companyName"
                 placeholder="Enter company name" aria-required="true" autocomplete="organization">
-              <div *ngIf="signupForm.get('companyName') && signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched"
+              <div
+                *ngIf="signupForm.get('companyName') && signupForm.get('companyName')?.invalid && signupForm.get('companyName')?.touched"
                 class="text-danger" style="font-size: 12px;">Company name is required</div>
             </div>
             <div class="col-md-6">
@@ -70,7 +74,8 @@
                   [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
                   alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
               </div>
-              <div *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
+              <div
+                *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
                 class="text-danger" style="font-size: 12px;">Password must be valid</div>
             </div>
             <div class="col-md-6">
@@ -83,7 +88,8 @@
                   [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
                   alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
               </div>
-              <div *ngIf="signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
+              <div
+                *ngIf="signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
                 class="text-danger" style="font-size: 12px;">Passwords must match</div>
             </div>
           </div>
@@ -123,22 +129,25 @@
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
               <input type="text" id="firstName" class="form-control" formControlName="firstName"
                 placeholder="Enter first name" aria-required="true" autocomplete="given-name">
-              <div *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
+              <div
+                *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
                 class="text-danger" style="font-size: 12px;">First name is required</div>
             </div>
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
               <input type="text" id="lastName" class="form-control" formControlName="lastName"
                 placeholder="Enter last name" aria-required="true" autocomplete="family-name">
-              <div *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
+              <div
+                *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
                 class="text-danger" style="font-size: 12px;">Last name is required</div>
             </div>
             <div class="col-md-12">
               <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
               <input type="email" id="email" class="form-control" formControlName="email" placeholder="Enter email id"
                 aria-required="true" autocomplete="email">
-              <div *ngIf="signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched" class="text-danger"
-                style="font-size: 12px;">Valid email is required</div>
+              <div
+                *ngIf="signupForm.get('email') && signupForm.get('email')?.invalid && signupForm.get('email')?.touched"
+                class="text-danger" style="font-size: 12px;">Valid email is required</div>
               <div *ngIf="invalidEmailError" class="text-danger" style="font-size: 12px;">This email can't be used.
                 Please use your organization email to sign up.</div>
             </div>
@@ -146,7 +155,7 @@
               <label for="mobile-num" class="form-label">Mobile Number<span class="text-danger">*</span></label>
               <app-country-picker [isRequired]="true" [formControlTouched]="signupForm.get('mobile').touched"
                 (updateValue)="updateValue($event)" [isCanada]="isCanada" [countries]="countries"
-                [defaultCountry]="selectedPhoneCountry" [fromSignUp]="true" [showFlag]="true"
+                [defaultCountry]="selectedPhoneCountry" [fromSignUp]="true" [hideVerifyButton]="true" [showFlag]="true"
                 (countryChange)="onPhoneCountrySelected($event)">
               </app-country-picker>
             </div>
@@ -155,7 +164,8 @@
               <app-custom-dropdown [options]="countries" [selectedOption]="selectedCountry"
                 (selectionChange)="onCountrySelected($event)" placeholder="Choose country" [searchable]="true">
               </app-custom-dropdown>
-              <div *ngIf="signupForm.get('countryID') && signupForm.get('countryID')?.invalid && signupForm.get('countryID')?.touched"
+              <div
+                *ngIf="signupForm.get('countryID') && signupForm.get('countryID')?.invalid && signupForm.get('countryID')?.touched"
                 class="text-danger" style="font-size: 12px;">Country is required</div>
             </div>
             <div class="col-md-6">
@@ -174,7 +184,8 @@
                   [src]="showPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
                   alt="Toggle Password Visibility" class="eye-icon" (click)="togglePassword()">
               </div>
-              <div *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
+              <div
+                *ngIf="signupForm.get('password') && signupForm.get('password')?.invalid && signupForm.get('password')?.touched"
                 class="text-danger" style="font-size: 12px;">Password must be valid</div>
             </div>
             <div class="col-md-6">
@@ -187,7 +198,8 @@
                   [src]="showConfirmPassword ? '../../../../assets/images-v2/eye-off.svg' : '../../../../assets/images-v2/eye.svg'"
                   alt="Toggle Confirm Password Visibility" class="eye-icon" (click)="toggleConfirmPassword()">
               </div>
-              <div *ngIf="signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
+              <div
+                *ngIf="signupForm.get('confirmPassword') && signupForm.get('confirmPassword')?.invalid && signupForm.get('confirmPassword')?.touched"
                 class="text-danger" style="font-size: 12px;">Passwords must match</div>
             </div>
           </div>
@@ -212,54 +224,8 @@
 <!-- Terms & Conditions Dialog -->
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">
-  <div class="signup-tc mt-3">
-    <p>These Terms and Conditions Agreement govern your access and use of the recruitment automation application
-      HiperBrains. By using the Application, you agree to be bound by the terms
-      and conditions outlined below:</p>
-    <h5>License Grant:</h5>
-    <ul class="tc-popup-list">
-      <li> 1.1. Provider grants you a non-exclusive, non-transferable, revocable license to use the Application for the
-        sole purpose of automating recruitment processes within your organization. </li>
-      <li> 1.2. The license is granted for the duration of your subscription to the Application and is subject to
-        compliance with the terms and conditions set forth in this Agreement.</li>
-    </ul>
-    <h5>User Responsibilities:</h5>
-    <ul class="tc-popup-list">
-      <li>2.1. You are responsible for maintaining the confidentiality of your account login credentials and for all
-        activities conducted through your account.</li>
-      <li>2.2. You agree not to use the Application for any illegal, unethical, or unauthorized purposes.</li>
-      <li>2.3. You will ensure that any data or information provided to the Application is accurate, complete, and does
-        not infringe any third-party rights.</li>
-    </ul>
-    <h5>Data Privacy: 3.1.</h5>
-    <ul class="tc-popup-list">
-      <li>3.1. Provider respects your privacy rights and handles personal data in accordance with applicable data
-        protection laws and its Privacy Policy.</li>
-      <li>3.2. You acknowledge and agree that the Application may collect, store, and process personal data as necessary
-        for the provision of services and functionalities. 3.3. Provider will implement reasonable security measures to
-        protect your data; however, no method of transmission or storage is completely secure, and Provider cannot
-        guarantee absolute data security.</li>
-    </ul>
-    <h5>Intellectual Property:</h5>
-    <ul class="tc-popup-list">
-      <li>4.1. All intellectual property rights in the Application, including but not limited to software, logos,
-        trademarks, and content, belong to Provider or its licensors.</li>
-      <li>4.2. You may not modify, reproduce, distribute, or create derivative works based on the Application without
-        prior written permission from Provider.</li>
-    </ul>
-    <h5>Limitation of Liability:</h5>
-    <ul class="tc-popup-list">
-      <li>5.1. The Application is provided on an "as is" and "as available" basis. Provider does not guarantee
-        uninterrupted, error-free, or secure access to the Application.</li>
-      <li>5.2. Provider shall not be liable for any direct, indirect, incidental, consequential, or punitive damages
-        arising out of or in connection with the use or inability to use the Application.</li>
-      <li>5.3. Provider's total liability under this Agreement, regardless of the cause of action, shall be limited to
-        the amount paid by you for the use of the Application during the six (6) months preceding the claim.</li>
-    </ul>
-    <p>If you have any questions or concerns regarding this Agreement, please contact <a
-        href="mailto:support@hiperbrains.com">{{'support@hiperbrains.com'}}</a></p>
-    <div class="signup-tc-btn mb-2">
-      <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
-    </div>
+  <div [innerHTML]="termsContent"></div>
+  <div class="signup-tc-btn mb-2">
+    <button pButton type="submit" (click)="agreeToTerms()" class="btn btn-success" label="I agree"></button>
   </div>
 </p-dialog>

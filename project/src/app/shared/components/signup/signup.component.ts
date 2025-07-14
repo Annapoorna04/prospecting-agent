@@ -48,6 +48,7 @@ export class SignupComponent implements OnInit {
   isPhoneValid: boolean = false;
   phoneCountries: ICountry[] = [];
   selectedCountryObject: any;
+  termsContent: string = '';
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
@@ -112,6 +113,15 @@ export class SignupComponent implements OnInit {
             ...c
           }));
       }
+      // Fetch Terms and Conditions for Signup
+      this.commonService.getTermsAndConditions('Signup')
+        .subscribe((res: any) => {
+          if (res?.data?.termsAndConditions) {
+            this.termsContent = res.data.termsAndConditions;
+          } else {
+            this.termsContent = '';
+          }
+        });
     }
     this.pageType = this.route.snapshot.params['type'];
 
@@ -347,9 +357,11 @@ export class SignupComponent implements OnInit {
   showDialog() {
     this.visible = true;
     this.terms = true;
+    // No need to fetch here, already fetched on init
   }
   agreeToTerms() {
     this.terms = true;
+    this.signupForm.get('terms')?.setValue(true); // Ensure checkbox is checked
     this.visible = false;
   }
 

@@ -340,23 +340,19 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   onVerifyClick() {
     if (this.fb?.get('searchControl')?.value)  {
       this.loadingService.showLoading();
-
       let countryName = this.selectedCountryName ? this.selectedCountryName : this.selectedCountry?.name.common ?? '';
-
       this.otpVerificationService.sendotp(`${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`,
         countryName
       ).subscribe(res => {
-
         this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Send OTP',
+          detail: `OTP has been send successfully.`
+        });
         this.loadingService.hideLoading();
       }, (error) => {
         this.loadingService.hideLoading();
-        // this.otpPopup = true;
         this.toastService.add({
           summary: 'Send OTP',
           severity: 'error',
@@ -419,8 +415,5 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         }
       );
     }
-  }
-  
-  
-
+  } 
 }
