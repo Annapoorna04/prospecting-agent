@@ -40,6 +40,8 @@ const IMAGEDATA = [
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
+  showToggle = environment.showHiperBrainsToggle;
+  hiperBrainsUrl = environment.hiperBrainsUrl;
 
   currentUser$: Observable<ICurrentUser | null>;
   imagesData = IMAGEDATA;
@@ -210,5 +212,10 @@ onRouteGuardedLinkClick(path: string): void {
       this.router.navigate([path]);
     }
   );
+}
+navigateToV2() {
+  if (this.hiperBrainsUrl) {
+    window.location.href = this.hiperBrainsUrl;
+  }
 }
 }

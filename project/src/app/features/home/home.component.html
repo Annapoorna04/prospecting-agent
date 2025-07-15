@@ -1,6 +1,15 @@
 <ng-container *ngIf="isBrowser">   
     <div class="container">
         <div class="row mt-4">
+            <div class="toggle-container" *ngIf="showToggle">
+                <label class="toggle-label">
+                  <span class="switch">
+                    <input type="checkbox" (change)="navigateToV2()" />
+                    <span class="slider round"></span>
+                  </span>
+                  Switch to beta
+                </label>
+              </div>   
             <div class="col-lg-4 col-md-6">  
                 <h2 class="mtc"><img [src]="images.banner2" class="logo" alt="bannerimage"></h2>
             </div>
