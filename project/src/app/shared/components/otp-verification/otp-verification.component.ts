@@ -38,8 +38,6 @@ export class OtpVerificationComponent implements OnInit {
 
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData();
-    // Send OTP automatically when modal opens
-    this.sendOtpOnOpen();
   }
 
   sendOtpOnOpen() {

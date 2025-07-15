@@ -16,7 +16,7 @@ import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
@@ -32,8 +32,15 @@ import { LoadingSpinnerService } from '../../services/loading-spinner.service';
   templateUrl: './country-picker.component.html',
   styleUrls: ['./country-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: CountryPickerComponent,
+      multi: true
+    }
+  ]
 })
-export class CountryPickerComponent implements OnInit, OnChanges {
+export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAccessor {
   @Input() notDisableForVerifiedToo: boolean = false;
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
@@ -75,6 +82,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
   private initializedFromDefaultCountry = false;
+  private onChange: any = () => {};
+  private onTouched: any = () => {};
 
   
   constructor(
@@ -202,6 +211,28 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     }
   }
   
+  writeValue(value: any): void {
+    this.fb.get('searchControl')?.setValue(value, { emitEvent: false });
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+    this.fb.get('searchControl')?.valueChanges.subscribe(fn);
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState?(isDisabled: boolean): void {
+    if (isDisabled) {
+      this.fb.disable();
+    } else {
+      this.fb.enable();
+    }
+  }
+
+  // Update validateInput to call onChange/onTouched
   validateInput(e: any) {
     this.fb.markAllAsTouched();
     const control = this.fb.get('searchControl');
@@ -243,6 +274,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     } else {
       this.valid = false;
     }
+    this.onChange(this.fb.get('searchControl')?.value);
   }
   
   onSearch(e: any) {
@@ -295,8 +327,10 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     this.elementKeydownErrorShow = true;
   }
 
+  // Call onTouched on blur
   handleBlur(event: any) {
     this.elementBlurred = true;
+    this.onTouched();
 
     const value = this.fb.get('searchControl')?.value?.trim()
     setTimeout(() => {

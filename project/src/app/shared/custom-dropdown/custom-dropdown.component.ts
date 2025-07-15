@@ -1,13 +1,21 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ElementRef, Renderer2, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 
 @Component({
   selector: 'app-custom-dropdown',
   templateUrl: './custom-dropdown.component.html',
-  styleUrls: ['./custom-dropdown.component.scss']
+  styleUrls: ['./custom-dropdown.component.scss'],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: CustomDropdownComponent,
+      multi: true
+    }
+  ]
 })
-export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
+export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, ControlValueAccessor {
   @Input() options: any[] = [];
   @Input() selectedOption: any;
   @Input() placeholder: string = 'Select an option';
@@ -15,6 +23,8 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   @Input() customClass: string = '';
   @Input() showCheckmark: boolean = true;
   @Input() compareWith: ((a: any, b: any) => boolean) | null = null;
+  @Input() optionLabel: string = 'label';
+  @Input() optionValue: string = 'value';
   @Input() allowAddNew: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
@@ -23,6 +33,8 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
   searchText: string = '';
   filteredOptions: any[] = [];
   private clickListener: (() => void) | null = null;
+  private onChange: any = () => {};
+  private onTouched: any = () => {};
 
   constructor(private elRef: ElementRef, private renderer: Renderer2) {}
 
@@ -69,7 +81,26 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
     this.removeClickOutsideListener();
   }
 
+  writeValue(value: any): void {
+    this.selectedOption = value;
+  }
+
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState?(isDisabled: boolean): void {
+    // Optionally handle disabled state
+  }
+
   selectOption(option: any) {
+    this.selectedOption = option;
+    this.onChange(option);
+    this.onTouched();
     this.selectionChange.emit(option);
     this.isDropdownOpen = false;
   }
@@ -80,7 +111,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
       return;
     }
     this.filteredOptions = this.options.filter(option =>
-      option.label.toLowerCase().includes(this.searchText.toLowerCase())
+      (option[this.optionLabel] || '').toLowerCase().includes(this.searchText.toLowerCase())
     );
   }
 
@@ -89,11 +120,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy {
       return this.compareWith(this.selectedOption, option);
     }
     // Default comparison by value
-    return this.selectedOption?.value === option.value || this.selectedOption === option.value || this.selectedOption === option;
+    return this.selectedOption?.[this.optionValue] === option[this.optionValue];
   }
 
   isSearchTextInOptions(): boolean {
-    return this.options.some(option => option.label.toLowerCase() === this.searchText.toLowerCase());
+    return this.options.some(option => (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase());
   }
 
   onSearchKeydown(event: KeyboardEvent) {
