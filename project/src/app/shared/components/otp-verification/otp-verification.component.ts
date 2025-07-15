@@ -6,6 +6,7 @@ import { MessageService } from 'primeng/api';
 import { UserService } from '../../services/user.service';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'hb-otp-verification',
@@ -31,50 +32,58 @@ export class OtpVerificationComponent implements OnInit {
   // New for 6-digit OTP UI
   otpDigits: string[] = ['', '', '', '', '', ''];
   isLoading: boolean = false;
+  @Input() redirectOnSuccess: boolean = false;
+  private otpSent = false;
 
   constructor(private otpVerificationService: OtpVerificationService,
-    private loadingService: LoadingSpinnerService, private toastService: MessageService, private userService: UserService) {
-  }
-
-  ngOnInit(): void {
+    private loadingService: LoadingSpinnerService, private toastService: MessageService, private userService: UserService,
+    private router: Router) {
     this.loginData = this.userService.getLoginData();
   }
 
+  ngOnInit(): void {
+    this.selectedCountryName = this.countryName || '';
+  }
+
   sendOtpOnOpen() {
-    this.isLoading = true;
-    // Use the @Input countryName if available, otherwise look up by dial_code
-    let countryName = this.countryName || '';
-    // Defensive: ensure countryCode is a string and not null/undefined
-    const safeCountryCode = (this.countryCode !== undefined && this.countryCode !== null) ? String(this.countryCode) : '';
-    if (!countryName) {
-      const dialCode = safeCountryCode.startsWith('+') ? safeCountryCode : ('+' + safeCountryCode);
-      const found = this.masterData.countries?.find((c: any) => c.dial_code === dialCode);
-      countryName = found?.countryName || '';
+    // Prevent multiple OTP calls
+    if (this.otpSent) {
+      console.log('[OTP] OTP already sent, skipping...');
+      return;
     }
-    // Defensive: ensure phone is a string and not null/undefined
+    
+    this.otpSent = true;
+    console.log('[OTP] Sending OTP...');
+    
+    // Defensive: ensure countryCode and phone are strings
+    const safeCountryCode = (this.countryCode !== undefined && this.countryCode !== null) ? String(this.countryCode) : '';
     const safePhone = (this.phone !== undefined && this.phone !== null) ? String(this.phone) : '';
     // Remove any space after the country code/dial code
     const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
+    
     this.otpVerificationService
-      .sendotp(
-        formattedPhoneNumber,
-        countryName
-      ).subscribe(res => {
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Resume Submitted',
-          detail: 'Your OTP has been successfully sent!\nPlease check your phone to continue.',
-          life: 4000,
-          styleClass: 'resume-success-toast'
-        });
-        this.isLoading = false;
-      }, (error) => {
-        this.isLoading = false;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
+      .sendotp(formattedPhoneNumber, this.countryName || '')
+      .subscribe({
+        next: (res: any) => {
+          console.log('[OTP] OTP sent successfully:', res);
+          this.toastService.add({
+            severity: 'success',
+            summary: 'OTP Sent',
+            detail: 'Verification code has been sent to your phone number.',
+            life: 3000
+          });
+        },
+        error: (err: any) => {
+          console.error('[OTP] Failed to send OTP:', err);
+          this.otpSent = false; // Reset flag on error
+          this.toastService.add({
+            severity: 'error',
+            summary: 'OTP Send Failed',
+            detail: 'Failed to send verification code. Please try again.',
+            life: 3000,
+            styleClass: 'otp-failure-toast'
+          });
+        }
       });
   }
 
@@ -110,44 +119,83 @@ export class OtpVerificationComponent implements OnInit {
   isOtpVerified() {
     if (this.userEnteredOtp) {
       this.isLoading = true;
+      console.log('[OTP] Starting verification for:', this.userEnteredOtp);
+      
       // Defensive: ensure countryCode and phone are strings
       const safeCountryCode = (this.countryCode !== undefined && this.countryCode !== null) ? String(this.countryCode) : '';
       const safePhone = (this.phone !== undefined && this.phone !== null) ? String(this.phone) : '';
       // Remove any space after the country code/dial code
       const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
+      
       this.otpVerificationService
         .verifyotp(
           formattedPhoneNumber,
           this.userEnteredOtp
-        ).subscribe(res => {
-          this.success = res.success;
-          this.isLoading = false;
-          if (!this.success) {
-            this.otpError = res.message;
-            this.otpDigits = ['', '', '', '', '', ''];
-            this.updateOtpValidity();
-          }
-          else {
-            this.otpError = '';
-            // Show success toast
+        ).subscribe({
+          next: (res) => {
+            console.log('[OTP] Verification response:', res);
+            this.success = res.success;
+            this.isLoading = false;
+            
+            if (!this.success) {
+              this.failed = true;
+              this.otpError = res.message || 'Invalid OTP. Please try again.';
+              this.otpDigits = ['', '', '', '', '', ''];
+              this.updateOtpValidity();
+              
+              // Show failure toast with red background
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Verification Failed',
+                detail: this.otpError,
+                life: 4000,
+                styleClass: 'otp-failure-toast'
+              });
+            } else {
+              this.otpError = '';
+              this.success = true;
+              
+              // Show success toast
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Phone Verified Successfully',
+                detail: 'Your phone number has been successfully verified!',
+                life: 4000,
+                styleClass: 'resume-success-toast'
+              });
+              
+              console.log('[OTP] Emitting success event to parent');
+              // Emit success to parent
+              this.cancellation.emit(true);
+              
+              // Auto-close success modal after 2 seconds
+              setTimeout(() => {
+                if (this.success) {
+                  this.onSuccessCloseBtnClicked();
+                }
+              }, 2000);
+              
+              if (this.redirectOnSuccess) {
+                this.router.navigate(['/jobseeker/jobseeker-registration/2']);
+              }
+            }
+          },
+          error: (error) => {
+            console.error('[OTP] Verification error:', error);
+            this.isLoading = false;
+            this.failed = true;
+            this.otpError = 'Verification failed. Please try again.';
+            
+            // Show failure toast with red background
             this.toastService.add({
-              severity: 'success',
-              summary: 'Phone Verified',
-              detail: 'Your phone number has been successfully verified!',
+              severity: 'error',
+              summary: 'Verification Failed',
+              detail: 'OTP verification failed. Please check your code and try again.',
               life: 4000,
-              styleClass: 'resume-success-toast'
+              styleClass: 'otp-failure-toast'
             });
-            // Emit success to parent
-            this.cancellation.emit(true);
           }
-        }, (error) => {
-          this.isLoading = false;
-          this.toastService.add({
-            summary: 'Send OTP',
-            severity: 'error',
-            detail: `Error ${this.userService.getErrorMassage()}`,
-          })
-        })
+        });
     }
   }
 
@@ -190,18 +238,26 @@ export class OtpVerificationComponent implements OnInit {
     this.isOtpVerified();
   }
 
+  onSuccessCloseBtnClicked() {
+    this.success = false;
+    this.otpDigits = ['', '', '', '', '', ''];
+    this.updateOtpValidity();
+    this.otpSent = false; // Reset flag
+    // Emit true to indicate success
+    this.cancellation.emit(true);
+  }
+
   onFailCloseBtnClicked() {
     this.failed = false;
     this.otpDigits = ['', '', '', '', '', ''];
     this.updateOtpValidity();
+    this.otpSent = false; // Reset flag
+    // Emit false to indicate failure/cancellation
+    this.cancellation.emit(false);
   }
 
   cancel(status: boolean = false) {
-    this.failed = false;
-    this.success = false;
-    this.otpDigits = ['', '', '', '', '', ''];
-    this.otpError = '';
-    this.updateOtpValidity();
+    this.otpSent = false; // Reset flag
     this.cancellation.emit(status);
   }
 

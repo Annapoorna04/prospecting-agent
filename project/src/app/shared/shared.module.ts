@@ -84,6 +84,7 @@ import { ChatComponent } from './components/chat/chat.component';
 import { AuthLeftSectionComponent } from './components/auth-left-section/auth-left-section.component';
 import { CustomTooltipComponent } from '../shared/custom-tooltip/custom-tooltip.component';
 import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdown.component';
+import { FileSizePipe } from './pipes/file-size.pipe';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -150,7 +151,8 @@ import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdo
     ChatComponent,
     AuthLeftSectionComponent,
     CustomTooltipComponent,
-    CustomDropdownComponent
+    CustomDropdownComponent,
+    FileSizePipe
   ],
   imports: [
     FullCalendarModule,
@@ -254,7 +256,8 @@ import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdo
     ChatComponent,
     AuthLeftSectionComponent,
     CustomTooltipComponent,
-    CustomDropdownComponent
+    CustomDropdownComponent,
+    FileSizePipe
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

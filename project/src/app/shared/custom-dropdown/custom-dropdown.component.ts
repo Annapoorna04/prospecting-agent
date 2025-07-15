@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ElementRef, Renderer2, OnDestroy } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 
 @Component({
   selector: 'app-custom-dropdown',
@@ -35,6 +35,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   private clickListener: (() => void) | null = null;
   private onChange: any = () => {};
   private onTouched: any = () => {};
+  isDisabled = false;
 
   constructor(private elRef: ElementRef, private renderer: Renderer2) {}
 
@@ -84,17 +85,14 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   writeValue(value: any): void {
     this.selectedOption = value;
   }
-
   registerOnChange(fn: any): void {
     this.onChange = fn;
   }
-
   registerOnTouched(fn: any): void {
     this.onTouched = fn;
   }
-
-  setDisabledState?(isDisabled: boolean): void {
-    // Optionally handle disabled state
+  setDisabledState(isDisabled: boolean): void {
+    this.isDisabled = isDisabled;
   }
 
   selectOption(option: any) {

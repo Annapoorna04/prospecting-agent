@@ -11,6 +11,7 @@ import {
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
+  forwardRef,
 } from '@angular/core';
 import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
@@ -82,8 +83,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
   private initializedFromDefaultCountry = false;
-  private onChange: any = () => {};
-  private onTouched: any = () => {};
+
+  private onChange: (value: any) => void = () => {};
+  private onTouched: () => void = () => {};
+  private isDisabled: boolean = false;
 
   
   constructor(
@@ -211,28 +214,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     }
   }
   
-  writeValue(value: any): void {
-    this.fb.get('searchControl')?.setValue(value, { emitEvent: false });
-  }
-
-  registerOnChange(fn: any): void {
-    this.onChange = fn;
-    this.fb.get('searchControl')?.valueChanges.subscribe(fn);
-  }
-
-  registerOnTouched(fn: any): void {
-    this.onTouched = fn;
-  }
-
-  setDisabledState?(isDisabled: boolean): void {
-    if (isDisabled) {
-      this.fb.disable();
-    } else {
-      this.fb.enable();
-    }
-  }
-
-  // Update validateInput to call onChange/onTouched
+  // Update value and propagate to Angular forms
   validateInput(e: any) {
     this.fb.markAllAsTouched();
     const control = this.fb.get('searchControl');
@@ -274,7 +256,8 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     } else {
       this.valid = false;
     }
-    this.onChange(this.fb.get('searchControl')?.value);
+    this.onChange(currentVal); // propagate value to Angular forms
+    this.onTouched(); // mark as touched
   }
   
   onSearch(e: any) {
@@ -449,5 +432,27 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         }
       );
     }
-  } 
+  }
+  
+  writeValue(value: any): void {
+    if (value !== undefined) {
+      this.fb.get('searchControl')?.setValue(value, { emitEvent: false });
+    }
+  }
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.isDisabled = isDisabled;
+    if (isDisabled) {
+      this.fb.disable();
+    } else {
+      this.fb.enable();
+    }
+  }
+  
+
 }

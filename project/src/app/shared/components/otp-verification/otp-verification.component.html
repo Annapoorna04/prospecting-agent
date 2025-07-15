@@ -1,51 +1,53 @@
-<div class="otp-modal-card">
-  <div *ngIf="isLoading" class="otp-modal-spinner-overlay">
-    <div class="otp-modal-spinner">
-      <div class="spinner"></div>
-    </div>
-  </div>
-   <div class="otp-modal-content">
-      <div class="otp-illustration">
-         <img src="assets/images-v2/otp.svg" alt="OTP Illustration" />
+<div class="otp-modal-overlay">
+  <div class="otp-modal-card">
+     <div *ngIf="isLoading" class="otp-modal-spinner-overlay">
+       <div class="otp-modal-spinner">
+         <div class="spinner"></div>
+       </div>
+     </div>
+      <div class="otp-modal-content">
+         <div class="otp-illustration">
+            <img src="assets/images-v2/otp.svg" alt="OTP Illustration" />
+         </div>
+         <div class="otp-title">Verify your OTP</div>
+         <div class="otp-subtitle">
+            We've sent a 6-digit verification code to your registered phone number
+            <span class="otp-phone">{{ countryCode }} {{ phone }}</span>.
+            Please enter it below to continue.
+         </div>
+         <form class="otp-input-row" autocomplete="off" (submit)="$event.preventDefault()">
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[0]" name="otp0"
+               (input)="onOtpInput($event, 0)" (keydown)="onOtpKeydown($event, 0)" #otp0>
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[1]" name="otp1"
+               (input)="onOtpInput($event, 1)" (keydown)="onOtpKeydown($event, 1)" #otp1>
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[2]" name="otp2"
+               (input)="onOtpInput($event, 2)" (keydown)="onOtpKeydown($event, 2)" #otp2>
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[3]" name="otp3"
+               (input)="onOtpInput($event, 3)" (keydown)="onOtpKeydown($event, 3)" #otp3>
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[4]" name="otp4"
+               (input)="onOtpInput($event, 4)" (keydown)="onOtpKeydown($event, 4)" #otp4>
+            <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[5]" name="otp5"
+               (input)="onOtpInput($event, 5)" (keydown)="onOtpKeydown($event, 5)" #otp5>
+         </form>
+         <div class="otp-error" *ngIf="!!otpError">{{ otpError }}</div>
+         <div class="otp-resend-row">
+            <span class="otp-hint-text">Didn't receive the code?</span>
+            <a class="otp-resend-link" (click)="onResendOtp()">Resend Code</a>
+         </div>
+         <div *ngIf="success" class="otp-success-message">
+            <img src="assets/images/tick.svg" alt="Success" />
+            <div>Verified Successfully.</div>
+            <button type="button" class="otp-btn otp-btn-verify" (click)="onSuccessCloseBtnClicked()">Close</button>
+         </div>
+         <div *ngIf="failed" class="otp-fail-message">
+            <img src="assets/images/cross.svg" alt="Failed" />
+            <div>Verification Failed.</div>
+            <button type="button" class="otp-btn otp-btn-verify" (click)="onFailCloseBtnClicked()">Close</button>
+         </div>
       </div>
-      <div class="otp-title">Verify your OTP</div>
-      <div class="otp-subtitle">
-         We've sent a 6-digit verification code to your registered phone number
-         <span class="otp-phone">{{ countryCode }} {{ phone }}</span>.
-         Please enter it below to continue.
+      <div class="otp-modal-actions">
+         <button type="button" class="otp-btn otp-btn-cancel" (click)="cancel()">Cancel</button>
+         <button type="button" class="otp-btn otp-btn-verify" [disabled]="!isOtpValid" (click)="onSubmit()">Verify</button>
       </div>
-      <form class="otp-input-row" autocomplete="off" (submit)="$event.preventDefault()">
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[0]" name="otp0"
-            (input)="onOtpInput($event, 0)" (keydown)="onOtpKeydown($event, 0)" #otp0>
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[1]" name="otp1"
-            (input)="onOtpInput($event, 1)" (keydown)="onOtpKeydown($event, 1)" #otp1>
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[2]" name="otp2"
-            (input)="onOtpInput($event, 2)" (keydown)="onOtpKeydown($event, 2)" #otp2>
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[3]" name="otp3"
-            (input)="onOtpInput($event, 3)" (keydown)="onOtpKeydown($event, 3)" #otp3>
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[4]" name="otp4"
-            (input)="onOtpInput($event, 4)" (keydown)="onOtpKeydown($event, 4)" #otp4>
-         <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[5]" name="otp5"
-            (input)="onOtpInput($event, 5)" (keydown)="onOtpKeydown($event, 5)" #otp5>
-      </form>
-      <div class="otp-error" *ngIf="!!otpError">{{ otpError }}</div>
-      <div class="otp-resend-row">
-         <span class="otp-hint-text">Didn't receive the code?</span>
-         <a class="otp-resend-link" (click)="onResendOtp()">Resend Code</a>
-      </div>
-      <div *ngIf="success" class="otp-success-message">
-         <img src="assets/images/tick.svg" alt="Success" />
-         <div>Verified Successfully.</div>
-         <button type="button" class="otp-btn otp-btn-verify" (click)="cancel(true)">Close</button>
-      </div>
-      <div *ngIf="failed" class="otp-fail-message">
-         <img src="assets/images/cross.svg" alt="Failed" />
-         <div>Verification Failed.</div>
-         <button type="button" class="otp-btn otp-btn-verify" (click)="onFailCloseBtnClicked()">Close</button>
-      </div>
-   </div>
-   <div class="otp-modal-actions">
-      <button type="button" class="otp-btn otp-btn-cancel" (click)="cancel()">Cancel</button>
-      <button type="button" class="otp-btn otp-btn-verify" [disabled]="!isOtpValid" (click)="onSubmit()">Verify</button>
    </div>
 </div>

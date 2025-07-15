@@ -178,6 +178,49 @@
   font-weight: 400;
 }
 
+.custom-dropdown.disabled-field {
+  background: #f6f7f9 !important;
+  color: #6b7280 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  cursor: default !important;
+  pointer-events: none;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  font-size: 15px;
+  padding: 0 12px !important;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.custom-dropdown.disabled-field .selected-option {
+  background: #f6f7f9 !important;
+  color: #6b7280 !important;
+  border: none !important;
+  cursor: default !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  max-height: 38px !important;
+  font-size: 15px;
+  padding: 0 !important;
+  line-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+.custom-dropdown.disabled-field .dropdown-arrow {
+  opacity: 0.5;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 @media (min-width: 2560px) {
   .custom-dropdown {
     height: 80px;
@@ -233,4 +276,20 @@
       transition: transform 0.2s;
     }
   }
+}
+
+.dropdown-search-input {
+  outline: none !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  background: transparent;
+  width: 100%;
+  font-size: 15px;
+  font-family: 'Poppins', Arial, sans-serif;
+  padding: 0 12px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  box-sizing: border-box;
+  color: #101828;
 } 
