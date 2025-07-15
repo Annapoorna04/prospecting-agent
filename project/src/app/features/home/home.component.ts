@@ -11,6 +11,7 @@ import { MessageService } from 'primeng/api';
 import { ScreenRecorderService } from '../../shared/services/screen-recording.service';
 import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
 import { CommonService } from '../../shared/services/common.service';
+import { environment } from '../../../environments/environment';
 
 const IMAGEDATA = [
   {
@@ -39,6 +40,8 @@ const IMAGEDATA = [
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
+  showOldToggle = environment.showOldHiperBrainsToggle;
+  oldHiperBrainsUrl = environment.oldHiperBrainsUrl;
 
   currentUser$: Observable<ICurrentUser | null>;
   imagesData = IMAGEDATA;
@@ -223,6 +226,11 @@ export class HomeComponent implements OnInit {
       this.router.navigate(['/login/candidate']);
     } else if (role === 'interviewer') {
       this.router.navigate(['/login/interviewer']);
+    }
+  }
+  navigateToV1() {
+    if (this.oldHiperBrainsUrl) {
+      window.location.href = this.oldHiperBrainsUrl;
     }
   }
 }

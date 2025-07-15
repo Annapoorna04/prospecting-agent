@@ -18,6 +18,8 @@ export const environment = {
   linkedIn: {
     clientId: '863zezt5c7zyon',
     scope: 'r_basicprofile openid profile email'
-  }
+  },
+  showOldHiperBrainsToggle: true,
+  oldHiperBrainsUrl: 'https://dev.hiperbrains.com'
 };
 
