@@ -85,11 +85,20 @@ export class VirtualInterviewLoginComponent implements OnInit {
     this.hidePassword = !this.hidePassword;
   }
 
-  onSubmit() {
+ async onSubmit() {
     if (this.loginForm.valid) {
       this.isLoading = true;
       this.loadingSpinner.showLoading();
       this.errorMessage = '';
+
+      // Wait for public key to be available if not already fetched
+      if (!this.publicKey || !this.guid) {
+        try {
+          await this.fetchPublicKeyWithPromise();
+        } catch (error) {
+          return;
+        }
+      }
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
@@ -134,4 +143,18 @@ export class VirtualInterviewLoginComponent implements OnInit {
       this.loginForm.markAllAsTouched();
     }
   }
+  private fetchPublicKeyWithPromise(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    this.userService.getPublicKey().subscribe({
+      next: (response) => {
+        this.publicKey = response.data.publicKey;
+        this.guid = response.data.keyGuid;
+        resolve();
+      },
+      error: (err) => {
+        reject(err);
+      }
+    });
+  });
+}
 }
