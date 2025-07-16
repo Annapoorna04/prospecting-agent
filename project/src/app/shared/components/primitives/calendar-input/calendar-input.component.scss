@@ -3,34 +3,5 @@
 }
 
 .p-calendar {
-    width: 100%;
-    height: 48px;
-    border: 1px solid #D0D5DD !important;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: none !important;
-    padding: 0 16px;
-    display: flex;
-    align-items: center;
-    font-size: 15px;
-    transition: border-color 0.2s;
-}
-
-.p-calendar .p-inputtext {
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0;
-    background: transparent;
-    height: 48px;
-    font-size: 15px;
-    display: flex;
-    align-items: center;
-}
-
-.p-calendar:focus-within {
-    border-color: #B0B7C3 !important;
-}
-
-.p-calendar .p-datepicker-trigger .pi {
-  color: #003366 !important;
+    display: block;
 }

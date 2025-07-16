@@ -100,14 +100,14 @@
                         placeholder="Select"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
-                     <label class="form-label">State</label>
+                     <label class="form-label">State<span class="required">*</span></label>
                      <app-custom-dropdown [options]="states ?? []"
                         [selectedOption]="createCompanyUserForm.get('stateID')?.value"
                         (selectionChange)="setCities($event); createCompanyUserForm.get('stateID')?.setValue($event)"
                         placeholder="Select state"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
-                     <label class="form-label">City</label>
+                     <label class="form-label">City <span class="required">*</span></label>
                      <app-custom-dropdown [options]="cities ?? []"
                         [selectedOption]="createCompanyUserForm.get('cityID')?.value"
                         (selectionChange)="createCompanyUserForm.get('cityID')?.setValue($event)"

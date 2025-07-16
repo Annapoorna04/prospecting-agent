@@ -43,8 +43,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     phoneISDCode: new FormControl(''),
     gender: new FormControl(''),
     countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null, []),
-    cityID: new FormControl(null, []),
+    stateID: new FormControl(null, [Validators.required]),
+    cityID: new FormControl(null, [Validators.required]),
     address: new FormControl('', []),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
@@ -376,8 +376,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   setStates(countryId: number | { label: string, value: number } | null): void {
     const countryIdValue = typeof countryId === 'object' && countryId !== null ? countryId.value : countryId;
-    console.log('setStates called with countryId:', countryId, 'countryIdValue:', countryIdValue);
-    console.log('masterData.states:', this.masterData?.states);
     if (!countryIdValue) {
       this.states = [];
       this.cities = [];
@@ -392,13 +390,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.createCompanyUserForm.get('stateID')?.setValue(null);
     this.createCompanyUserForm.get('cityID')?.setValue(null);
     this.cities = [];
-    console.log('Filtered states:', this.states);
   }
 
   setCities(stateId: number | { label: string, value: number } | null): void {
     const stateIdValue = typeof stateId === 'object' && stateId !== null ? stateId.value : stateId;
-    console.log('setCities called with stateId:', stateId, 'stateIdValue:', stateIdValue);
-    console.log('masterData.cities:', this.masterData?.cities);
     if (!stateIdValue) {
       this.cities = [];
       this.createCompanyUserForm.get('cityID')?.setValue(null);
@@ -409,7 +404,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       .map((c: any) => ({ label: c.cityName, value: c.cityID, stateID: c.stateID }))
       .sort((a: any, b: any) => a.label.localeCompare(b.label));
     this.createCompanyUserForm.get('cityID')?.setValue(null);
-    console.log('Filtered cities:', this.cities);
   }
 
   updateValue(e: any) {
@@ -723,8 +717,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   nextStep() {
     this.submitted = true;
     if (this.selectedStep === 0) {
-      if (this.createCompanyUserForm.valid) {
-        // Pass only the raw phone number (digits), not dial code or dash
+      if (this.createCompanyUserForm.valid &&
+        this.createCompanyUserForm.get('stateID')?.value &&
+        this.createCompanyUserForm.get('cityID')?.value) {
         const phoneNumber = this.createCompanyUserForm.get('phoneNumber')?.value || '';
         const countryName = this.countryName || '';
         if ((this.dialCode && this.dialCode.startsWith('+91')) || this.otpVerified) {
