@@ -186,20 +186,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     },
 
   ];
-  candiateItems = [
-    {
-      label: 'Push to next round',
-      command: (data: any) => {
-        // this.descModal = true
-      },
-    },
-    {
-      label: 'Special Round',
-      command: (data: any) => {
-        //this.showReasonForSpecialRoundPopup = true
-      },
-    },
-  ];
 
   parsedEmail: string = '';
   showEmailExistsDialog: boolean = false;
@@ -245,6 +231,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
   manuallyShortlistedUserIds: Set<string> = new Set();
   private skillMap: Map<string, any> = new Map();
+  expandedSkillsCandidates: Set<any> = new Set();
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -291,7 +278,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         interviewerEmail: [{ value: null, disabled: true }, [Validators.required,]],
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
-
       });
     }
     this.route.paramMap.subscribe(params => {
@@ -318,16 +304,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       })
       this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
 
-      this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
-      this.locationFilterList = this.locationFilterList.map((city: any) => {
-        let temp = { ...city }
-        temp.count = 0
-        temp.display = false
-        return temp
-      })
-      this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
+      // Filter locationFilterList to only show locations present in jobData.jobPostLocations
+      if (this.jobData && this.jobData.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.jobData.jobPostLocations.length > 0) {
+        const jobLocationIDs = this.jobData.jobPostLocations.map((l: any) => l.cityID);
+        this.locationFilterList = (this.masterData.cities || []).filter((city: any) => jobLocationIDs.includes(city.cityID));
+        this.locationFilterListMaster = [...this.locationFilterList];
+      } else {
+        this.locationFilterList = [];
+        this.locationFilterListMaster = [];
+      }
 
-      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
+      // Filter skillsFilterList to only show skills present in jobData.jobPostSkills
+      if (this.jobData && this.jobData.jobPostSkills && Array.isArray(this.jobData.jobPostSkills)) {
+        const jobSkillIDs = this.jobData.jobPostSkills.map((s: any) => s.skillID);
+        this.skillsFilterList = (this.masterData.skills || []).filter((skill: any) => jobSkillIDs.includes(skill.skillID));
+        this.skillsFilterListMaster = [...this.skillsFilterList];
+      } else {
+        this.skillsFilterList = [];
+        this.skillsFilterListMaster = [];
+      }
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
         let temp = { ...city }
         temp.count = 0
@@ -358,6 +353,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.addressDropdown();
     this.fetchAllCandidate()
     this.sortCheckedSkillsToTop();
+
+    // --- AUTO-APPLY FILTERS ON CHANGE ---
+    this.filterForm.valueChanges
+      .pipe(debounceTime(300))
+      .subscribe(() => {
+        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+        this.fetchAllCandidate();
+      });
+    // -------------------------------------
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -1084,22 +1088,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePane2.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePane2.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    if (this.toggleablePanel) {
+      this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel1) {
+      this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePane2) {
+      this.toggleablePane2.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePane2.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel3) {
+      this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel4) {
+      this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel5) {
+      this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel6) {
+      this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel7) {
+      this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    }
   }
 
   onApplyFilterClick() {
@@ -2073,5 +2093,83 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         });
       }
     );
+  }
+
+  // Add these methods for pill selection
+  toggleLocation(cityID: any) {
+    const locations = this.filterForm.get('location')?.value || [];
+    const idx = locations.indexOf(cityID);
+    if (idx > -1) {
+      locations.splice(idx, 1);
+    } else {
+      locations.push(cityID);
+    }
+    this.filterForm.get('location')?.setValue([...locations]);
+  }
+
+  toggleSkill(skillID: any) {
+    const skills = this.filterForm.get('skills')?.value || [];
+    const idx = skills.indexOf(skillID);
+    if (idx > -1) {
+      skills.splice(idx, 1);
+    } else {
+      skills.push(skillID);
+    }
+    this.filterForm.get('skills')?.setValue([...skills]);
+  }
+
+  // Returns a comma-separated string of the first 7 skill names for display, or all if expanded
+  getSkillsDisplay(appliedListData: any): string {
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
+    const isExpanded = this.expandedSkillsCandidates.has(appliedListData.userID);
+    const skillsToShow = isExpanded ? appliedListData.skills : appliedListData.skills.slice(0, 7);
+    return skillsToShow.map((s: any) => s.skillName).join(', ');
+  }
+
+  isSkillsExpanded(appliedListData: any): boolean {
+    return this.expandedSkillsCandidates.has(appliedListData.userID);
+  }
+
+  toggleSkillsExpand(appliedListData: any): void {
+    if (this.expandedSkillsCandidates.has(appliedListData.userID)) {
+      this.expandedSkillsCandidates.delete(appliedListData.userID);
+    } else {
+      this.expandedSkillsCandidates.add(appliedListData.userID);
+    }
+  }
+
+  // Returns menu items for the three dots menu, with conditional disabling
+  candiateItems(data: any) {
+    return [
+      {
+        label: 'Push to next round',
+        command: () => {
+          // this.descModal = true
+        },
+      },
+      {
+        label: 'Special Round',
+        command: () => {
+          //this.showReasonForSpecialRoundPopup = true
+        },
+      },
+      {
+        label: 'Shortlist Manually',
+        command: () => {
+          this.onManualShortlistForApplied(data);
+        },
+        disabled: !data?.status || data.status.toLowerCase() !== 'applied',
+      },
+    ];
+  }
+
+  getFirstSkills(appliedListData: any): string {
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
+    return appliedListData.skills.slice(0, 7).map((s: any) => s.skillName).join(', ');
+  }
+
+  getExtraSkills(appliedListData: any): string {
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
+    return appliedListData.skills.slice(7).map((s: any) => s.skillName).join(', ');
   }
 }

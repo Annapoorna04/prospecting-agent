@@ -43,8 +43,46 @@
 
 ::ng-deep {
   .p-tabview-title {
-    font-size: 18px;
-    color: #627E9A;
+    font-size: 14px !important;
+    font-family: 'Poppins', Arial, sans-serif !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+  }
+  .p-tabview-nav li .p-tabview-nav-link {
+    font-size: 14px !important;
+    font-family: 'Poppins', Arial, sans-serif !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    color: var(--Text-Subtext, #797979) !important;
+    background: none !important;
+    position: relative;
+    padding-bottom: 8px !important;
+  }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: var(--Text-Heading, #101828) !important;
+    font-weight: 400 !important;
+    background: none !important;
+  }
+  .p-tabview-nav .p-tabview-ink-bar {
+    display: none !important;
+  }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+    content: '';
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    height: 2.4px;
+    background: url('/assets/images-v2/Line 214.svg') no-repeat center/contain, var(--Success-Primary, #0FBB00);
+    min-width: 40px;
+    max-width: 160px;
+    /* fallback for browsers that don't support SVG as background */
+    border-bottom: 2.4px solid var(--Success-Primary, #0FBB00);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
 
   .p-tabview-panels {
@@ -76,7 +114,7 @@
         box-shadow: none !important;
 
         .p-tabview-title {
-          color: #18B50A
+          color: var(--Text-Heading, #101828);
         }
 
         :focus {
@@ -159,8 +197,6 @@
   color: #1BA80F;
   font-weight: 500;
   font-size: 18px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #D3CFCF;
 
 }
 
@@ -182,7 +218,6 @@
   background-color: white;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .grid-container-skill {
@@ -464,4 +499,460 @@ input:checked+.slider .off {
 
 .p-button-link:hover {
   text-decoration: underline;
+}
+
+.basic-info-box {
+  width: 1201px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Background, #F4F4F4);
+  background: #FFF;
+  margin: 2px auto 0 auto;
+  padding: 28px 14px 11px 25px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.job-title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.job-title {
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+  width: 362px;
+  height: 29px;
+  flex-shrink: 0;
+}
+
+.job-id {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+// Section Headings (Basic Information, Qualifications and Skills, Interview Rounds)
+.section-heading {
+  color: var(--Gray-700, #344054);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+  margin-bottom: 16px;
+  border-bottom: none !important;
+}
+
+// Field Labels (Job Type, Compensation, etc.)
+.field-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Field Values (e.g. Full Time, $50,000, etc.)
+.field-value {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Qualifications and Specialization Labels
+.qual-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Qualifications and Specialization Values
+.qual-value {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Required/Desired Skills Section Label
+.skills-section-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+
+// Skill Chip
+.skill-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 119px;
+  height: 28px;
+  width: max-content;
+  padding: 0 8px 0 14px;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Background, #F4F4F4);
+  margin-bottom: 8px;
+  position: relative;
+  padding-right: 50px;
+}
+
+// Skill Name
+.skill-name {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+// Skill Experience
+.skill-exp {
+  width: 34px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Light, #E9E9E9);
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+// Interview Rounds Table
+.interview-table-box {
+  display: flex;
+  width: 1051px;
+  height: 166px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-200, #EAECF0);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+// Interview Table Headers
+.interview-table-box th {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+// Interview Table Cells
+.interview-table-box td {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.job-description-label {
+  width: 1157px;
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-top: 0px;
+  margin-bottom: 4px;
+}
+
+.job-description-value {
+  width: 1157px;
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-top: 4px;
+}
+
+.job-description-value .view-more-link {
+  color: var(--Primary-Blue, #004D73);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 150%;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.view-more-link:hover {
+  text-decoration: underline;
+  color: #00334d;
+}
+
+.desc-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  width: 100%;
+}
+
+.desc-text,
+.desc-text * {
+  color: var(--Text-Paragraph, #444) !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 150% !important;
+}
+
+.field-value.desc-text {
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.qualifications-skills-box {
+  margin-bottom: -8px;
+}
+
+// Figma-style tab navigation for p-tabPanel headers
+.p-tabview-nav {
+  background: transparent !important;
+  border: none !important;
+  margin-bottom: 0;
+  padding-left: 0;
+  justify-content: flex-start;
+}
+
+.p-tabview-nav li {
+  margin-right: 40px !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link {
+  color: var(--Text-Subtext, #797979) !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 0 8px 0 !important;
+  margin: 0;
+  transition: color 0.2s;
+  box-shadow: none !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link.p-highlight,
+.p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: #1BA80F !important;
+  font-weight: 600 !important;
+  border-bottom: 3px solid #1BA80F !important;
+  background: none !important;
+  padding-bottom: 4px !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link:focus {
+  box-shadow: none !important;
+}
+
+// Job title and code (Figma)
+.job-header-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+.job-title-flex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-title-figma {
+  color: #101828;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 130%;
+}
+
+.job-code-figma {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.basic-info-flex-row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 40px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.basic-info-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  width: 200px;
+  box-sizing: border-box;
+}
+
+.qual-spec-flex-row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 40px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.qual-spec-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  width: 200px;
+  box-sizing: border-box;
+}
+
+.qual-spec-col:first-child {
+  width: 200px;
+}
+
+.qual-spec-col:last-child {
+  width: 200px;
+}
+
+.interview-table-figma {
+  display: flex;
+  width: 1160px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-200, #EAECF0);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.interview-table-figma table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.interview-header-cell {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px;
+  background: var(--Gray-50, #F9FAFB);
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.interview-type-cell {
+  color: var(--Gray-900, #101828);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 176%;
+  background: transparent;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-body-cell {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 33px;
+  background: transparent;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-table-figma tr {
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-table-figma tr:last-child {
+  border-bottom: none;
+}
+
+.back-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  vertical-align: middle;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.job-description-block {
+  margin-top: 8px;
 }

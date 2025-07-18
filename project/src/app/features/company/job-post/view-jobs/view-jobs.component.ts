@@ -177,6 +177,9 @@ export class ViewJobsComponent implements OnInit {
   workPlaceTypes: IWorkplace[] = [];
   companyUsers: ICompanyUser[] = [];
   loginData: any
+  showFullDescription: boolean = false;
+  showViewMore: boolean = false;
+  readonly DESCRIPTION_TRUNCATE_LENGTH = 300;
 
   constructor(
     private store: Store<IAppState>,
@@ -658,15 +661,28 @@ export class ViewJobsComponent implements OnInit {
     const months = year;
     const years = Math.floor(months / 12);
     const remainingMonths = months % 12;
-
-    let result = '';
-    if (years > 0) {
-      result += `${years} yr${years !== 1 ? 's' : ''}`;
-    }
-    if (remainingMonths > 0) {
-      result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
-    }
-    return result || '0 yrs 0 months';
+    const decimal = +(years + remainingMonths / 12).toFixed(1);
+    return `${decimal} yrs`;
   }
 
+  get descriptionWithViewMore(): string {
+    if (!this.jobPostData?.description) return '';
+    if (this.showFullDescription || this.jobPostData.description.length <= this.DESCRIPTION_TRUNCATE_LENGTH) {
+      this.showViewMore = false;
+      return this.jobPostData.description;
+    }
+    this.showViewMore = true;
+    return this.jobPostData.description.substring(0, this.DESCRIPTION_TRUNCATE_LENGTH) + '...';
+  }
+
+  get cleanedDescription(): string {
+    if (!this.descriptionWithViewMore) return '';
+    // Remove all <p> and </p> tags
+    return this.descriptionWithViewMore.replace(/<\/?p>/gi, '');
+  }
+
+  expandDescription() {
+    this.showFullDescription = true;
+    this.showViewMore = false;
+  }
 }
