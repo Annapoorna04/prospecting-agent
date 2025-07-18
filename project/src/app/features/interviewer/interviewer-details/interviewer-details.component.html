@@ -120,14 +120,14 @@
             </div>
             <div class="form-group" style="height: 39px;">
               <label class="form-label">Rate (Hourly)<span class="required">*</span></label>
-              <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0"
-              max="50" step="1" />
+              <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0" max="50" step="1" />
             </div>
             <div class="form-group">
               <label class="form-label">Currency<span class="required">*</span></label>
               <app-custom-dropdown [options]="currencyList" formControlName="currency"
                 [selectedOption]="interviewPreferanceFormGroup.get('currency')?.value"
-                (selectionChange)="interviewPreferanceFormGroup.get('currency').setValue($event)" [placeholder]="'Select'">
+                (selectionChange)="interviewPreferanceFormGroup.get('currency').setValue($event)"
+                [placeholder]="'Select'">
               </app-custom-dropdown>
             </div>
           </div>
@@ -136,154 +136,157 @@
         <div class="note-row blue-note">
           <div class="note"><b>Note :</b> A standard 30% platform fee will be deducted for every interview</div>
         </div>
+        <pre>{{ interviewerFormGroup?.value | json }}</pre>
+        <pre>Valid: {{ interviewerFormGroup?.valid }}</pre>
+        <pre>Errors: {{ interviewerFormGroup?.errors | json }}</pre>
       </form>
     </div>
-
-    <!-- Step 2: Experience -->
-    <div class="onboarding-card" *ngIf="activeSection === 2">
-      <form *ngIf="experienceFormGroup" [formGroup]="experienceFormGroup" class="company-profile-form"
-        style="width: 1073;">
-        <div class="section-title mb-3">
-          <span class="section-number">2</span>
-          <span>Experience</span>
-        </div>
-        <div formArrayName="experienceData">
-          <div class="form-grid experience-entry" *ngFor="let exp of experienceFormArray?.controls; let i = index"
-            [formGroupName]="i">
-            <div class="form-group">
-              <label>Company Name<span class="required">*</span></label>
-              <input type="text" class="input" formControlName="companyName" placeholder="Company Name" />
-            </div>
-
-            <div class="form-group">
-              <label>Designation<span class="required">*</span></label>
-              <input type="text" class="input" formControlName="jobTitle" placeholder="Designation" />
-            </div>
-
-            <div class="form-group">
-              <label>Employment Type<span class="required">*</span></label>
-              <app-custom-dropdown [options]="employmentType" [selectedOption]="exp.get('employmentType')?.value"
-                (selectionChange)="exp.get('employmentType')?.setValue($event)" placeholder="Select Employment Type">
-              </app-custom-dropdown>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Country </label>
-              <app-custom-dropdown *ngIf="asFormControl(exp.get('countryID')) as countryIDControl"
-                [options]="countryOptions" [formControl]="countryIDControl" [selectedOption]="countryIDControl.value"
-                [placeholder]="'Select Country'" [showCheckmark]="true"
-                (selectionChange)="countryIDControl.setValue($event)">
-              </app-custom-dropdown>
-            </div>
-
-
-            <div class="form-group">
-              <label>State</label>
-              <app-custom-dropdown *ngIf="asFormControl(exp.get('stateID')) as stateIDControl"
-                [options]="getStatesForExperience(i)" [formControl]="stateIDControl"
-                [selectedOption]="stateIDControl.value" placeholder="Select" [optionLabel]="'stateName'"
-                [optionValue]="'stateID'" (selectionChange)="stateIDControl.setValue($event)">
-              </app-custom-dropdown>
-            </div>
-
-            <div class="form-group">
-              <label>City</label>
-              <ng-container *ngIf="getCitiesForExperience(i) as cities">
-                {{ logCities(cities, i) }}
-                <app-custom-dropdown *ngIf="asFormControl(exp.get('cityID')) as cityIDControl" [options]="cities"
-                  [formControl]="cityIDControl" [selectedOption]="cityIDControl.value" placeholder="Select"
-                  [optionLabel]="'cityName'" [optionValue]="'cityID'"
-                  (selectionChange)="cityIDControl.setValue($event)">
-                </app-custom-dropdown>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <label>Start Date</label>
-              <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('startDate'))"
-                placeholder="Start Date" [showIcon]="true"></hb-calendar-input>
-            </div>
-            <div class="form-group">
-              <label>End Date</label>
-              <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))"
-                placeholder="End Date" [showIcon]="true"></hb-calendar-input>
-            </div>
-
-            <div class="delete-btn-container" *ngIf="i > 0">
-              <button type="button" class="delete-exp-btn" (click)="removexperienceData(i)">
-                <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
-              </button>
-            </div>
-          </div>
-
-          <div class="form-group full-width text-center mt-3">
-            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addexperience()">+ Add
-              More</button>
-          </div>
-        </div>
-      </form>
+    <div class="note-row blue-note">
+      <div class="note"><b>Note :</b> A standard 30% platform fee will be deducted for every interview</div>
     </div>
+  </div>
 
-    <!-- Step 3: Skills -->
-    <div class="onboarding-card" *ngIf="activeSection == 3">
-      <form *ngIf="keySkillsFormGroup" [formGroup]="keySkillsFormGroup" class="company-profile-form"
-        style="width: 1073;">
-        <div class="section-title">
-          <span class="section-number">3</span>
-          <span>Skills</span>
-        </div>
-        <div class="skills-list">
-          <div class="skill-label-row skill-row">
-            <label class="form-label" style="flex:1;">Skill Name</label>
-            <label class="form-label" style="flex:1;">Experience (in years)</label>
-            <label class="form-label" style="flex:1;">Experience (in months)</label>
-            <span style="flex:0.7;"></span>
-            <span style="flex:0.3;"></span>
+  <!-- Step 2: Experience -->
+  <div class="onboarding-card" *ngIf="activeSection === 2">
+    <form *ngIf="experienceFormGroup" [formGroup]="experienceFormGroup" class="company-profile-form"
+      style="width: 1073;">
+      <div class="section-title mb-3">
+        <span class="section-number">2</span>
+        <span>Experience</span>
+      </div>
+      <div formArrayName="experienceData">
+        <div class="form-grid experience-entry" *ngFor="let exp of experienceFormArray?.controls; let i = index"
+          [formGroupName]="i">
+          <div class="form-group">
+            <label>Company Name<span class="required">*</span></label>
+            <input type="text" class="input" formControlName="companyName" placeholder="Company Name" />
           </div>
 
-          <div *ngFor="let skill of userSkills; let i = index" class="skill-row">
-            <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
-              [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
-              (selectionChange)="onSkillChange($event, i)">
+          <div class="form-group">
+            <label>Designation<span class="required">*</span></label>
+            <input type="text" class="input" formControlName="jobTitle" placeholder="Designation" />
+          </div>
+
+          <div class="form-group">
+            <label>Employment Type<span class="required">*</span></label>
+            <app-custom-dropdown [options]="employmentType" [selectedOption]="exp.get('employmentType')?.value"
+              (selectionChange)="exp.get('employmentType')?.setValue($event)" placeholder="Select Employment Type">
             </app-custom-dropdown>
+          </div>
 
-            <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions" [selectedOption]="skill.years"
-              [searchable]="true" [placeholder]="'Years'" (selectionChange)="onYearsChange($event, i)">
+          <div class="form-group">
+            <label class="form-label">Country </label>
+            <app-custom-dropdown *ngIf="asFormControl(exp.get('countryID')) as countryIDControl"
+              [options]="countryOptions" [formControl]="countryIDControl" [selectedOption]="countryIDControl.value"
+              [placeholder]="'Select Country'" [showCheckmark]="true"
+              (selectionChange)="countryIDControl.setValue($event)">
             </app-custom-dropdown>
+          </div>
 
-            <app-custom-dropdown class="exp-dropdown" [options]="monthOptions" [selectedOption]="skill.months"
-              [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
+
+          <div class="form-group">
+            <label>State</label>
+            <app-custom-dropdown *ngIf="asFormControl(exp.get('stateID')) as stateIDControl"
+              [options]="getStatesForExperience(i)" [formControl]="stateIDControl"
+              [selectedOption]="stateIDControl.value" placeholder="Select" [optionLabel]="'stateName'"
+              [optionValue]="'stateID'" (selectionChange)="stateIDControl.setValue($event)">
             </app-custom-dropdown>
+          </div>
 
-            <label class="primary-checkbox">
-              <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary"
-                [ngModelOptions]="{standalone: true}" (change)="onPrimaryChange(i)" /> Primary skill
-            </label>
+          <div class="form-group">
+            <label>City</label>
+            <ng-container *ngIf="getCitiesForExperience(i) as cities">
+              {{ logCities(cities, i) }}
+              <app-custom-dropdown *ngIf="asFormControl(exp.get('cityID')) as cityIDControl" [options]="cities"
+                [formControl]="cityIDControl" [selectedOption]="cityIDControl.value" placeholder="Select"
+                [optionLabel]="'cityName'" [optionValue]="'cityID'" (selectionChange)="cityIDControl.setValue($event)">
+              </app-custom-dropdown>
+            </ng-container>
+          </div>
 
-            <button type="button" class="delete-btn" (click)="removeSkill(skill)" *ngIf="userSkills.length > 1">
-              <i class="pi pi-trash"></i>
+          <div class="form-group">
+            <label>Start Date</label>
+            <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('startDate'))"
+              placeholder="Start Date" [showIcon]="true"></hb-calendar-input>
+          </div>
+          <div class="form-group">
+            <label>End Date</label>
+            <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))"
+              placeholder="End Date" [showIcon]="true"></hb-calendar-input>
+          </div>
+
+          <div class="delete-btn-container" *ngIf="i > 0">
+            <button type="button" class="delete-exp-btn" (click)="removexperienceData(i)">
+              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
             </button>
           </div>
-          <button type="button" class="btn btn-outline-success" (click)="addSkillsRow()">
-            + Add More Skill
+        </div>
+
+        <div class="form-group full-width text-center mt-3">
+          <button type="button" class="btn btn-outline-success add-more-btn" (click)="addexperience()">+ Add
+            More</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Step 3: Skills -->
+  <div class="onboarding-card" *ngIf="activeSection == 3">
+    <form *ngIf="keySkillsFormGroup" [formGroup]="keySkillsFormGroup" class="company-profile-form" style="width: 1073;">
+      <div class="section-title">
+        <span class="section-number">3</span>
+        <span>Skills</span>
+      </div>
+      <div class="skills-list">
+        <div class="skill-label-row skill-row">
+          <label class="form-label" style="flex:1;">Skill Name</label>
+          <label class="form-label" style="flex:1;">Experience (in years)</label>
+          <label class="form-label" style="flex:1;">Experience (in months)</label>
+          <span style="flex:0.7;"></span>
+          <span style="flex:0.3;"></span>
+        </div>
+
+        <div *ngFor="let skill of userSkills; let i = index" class="skill-row">
+          <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
+            [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
+            (selectionChange)="onSkillChange($event, i)">
+          </app-custom-dropdown>
+
+          <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions" [selectedOption]="skill.years"
+            [searchable]="true" [placeholder]="'Years'" (selectionChange)="onYearsChange($event, i)">
+          </app-custom-dropdown>
+
+          <app-custom-dropdown class="exp-dropdown" [options]="monthOptions" [selectedOption]="skill.months"
+            [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
+          </app-custom-dropdown>
+
+          <label class="primary-checkbox">
+            <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary"
+              [ngModelOptions]="{standalone: true}" (change)="onPrimaryChange(i)" /> Primary skill
+          </label>
+
+          <button type="button" class="delete-btn" (click)="removeSkill(skill)" *ngIf="userSkills.length > 1">
+            <i class="pi pi-trash"></i>
           </button>
         </div>
-      </form>
-    </div>
-
-    <!-- Fixed Footer Navigation -->
-    <div class="next-btn-wrapper">
-      <div class="left-btns">
-        <button *ngIf="activeSection > 1" type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
-      </div>
-      <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="
-          (activeSection === 1 && (interviewerFormGroup?.invalid || interviewPreferanceFormGroup?.invalid)) ||
-          (activeSection === 2 && experienceFormGroup?.invalid)"
-          (click)="onNextOrSubmit()">
-          {{ activeSection === 3 ? 'Submit' : 'Next' }}
+        <button type="button" class="btn btn-outline-success" (click)="addSkillsRow()">
+          + Add More Skill
         </button>
       </div>
+    </form>
+  </div>
+
+  <!-- Fixed Footer Navigation -->
+  <div class="next-btn-wrapper">
+    <div class="left-btns">
+      <button *ngIf="activeSection > 1" type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
+    </div>
+    <div class="right-btns">
+      <button type="button" class="btn btn-success" [disabled]="
+          (activeSection === 1 && (interviewerFormGroup?.invalid || interviewPreferanceFormGroup?.invalid)) ||
+          (activeSection === 2 && experienceFormGroup?.invalid)" (click)="onNextOrSubmit()">
+        {{ activeSection === 3 ? 'Submit' : 'Next' }}
+      </button>
     </div>
   </div>
 </div>

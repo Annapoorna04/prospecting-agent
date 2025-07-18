@@ -65,6 +65,9 @@
     font-weight: 400 !important;
     background: none !important;
   }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link .p-tabview-title {
+    color: var(--Text-Heading, #101828) !important;
+  }
   .p-tabview-nav .p-tabview-ink-bar {
     display: none !important;
   }
@@ -955,4 +958,7 @@ input:checked+.slider .off {
 
 .job-description-block {
   margin-top: 8px;
+}
+.page-container, .color-bg, .page-content, body, html {
+  background: #fff !important;
 }

@@ -314,8 +314,8 @@
                             <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter" [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
                         </div>
                     </p-tabPanel>
-                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Scheduled Interviews">
-                        <div *ngIf="activeTabIndex == 2">
+                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Interviews">
+                        <!-- <div *ngIf="activeTabIndex == 2">
                             <p-tabView (onChange)="changeSubIndex($event);" [activeIndex]="activeTabSubIndex"> 
                                 <p-tabPanel header="All Interviews">
                                     <div *ngIf="activeTabSubIndex == 0">
@@ -330,7 +330,13 @@
                                     </div>
                                 </p-tabPanel>
                             </p-tabView>
-                        </div>
+                        </div> -->
+                        <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
+                        [isSpecial]="false"></hb-interviews>
+                    </p-tabPanel>
+
+                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Job Summary">
+                        <hb-round-wise-summary [jobPostID]="jobPostID"></hb-round-wise-summary>
                     </p-tabPanel>
                 </p-tabView>
             </div>
@@ -338,10 +344,11 @@
 
 
             <div class="row mt-4 mb-3">
-                <div class="col-6">
+                <!-- <div class="col-6">
                     <hb-spinner></hb-spinner>
-                    <!-- <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button> -->
-                </div>
+                    <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>
+                    <button type="button" class="p-button-link ms-2" (click)="onBack()">Back</button>
+                </div> -->
                 <!-- <div class="offset-5 col-1" *ngIf="user==='candidate'">
                     <button (click)="applyJob()" type="button" pButton
                class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>

@@ -48,7 +48,8 @@ export class InterviewsComponent implements OnInit {
 
   interviewList: InterviewSchedule[] = []
   paginationArray: any[] = []
-
+  isChecked = false;
+  dateOption: string = 'range';
   pageSize: any = 10
   pageSizeList = [
     { value: 10 },
@@ -64,8 +65,8 @@ export class InterviewsComponent implements OnInit {
 
   sortBy: any = 'PostedDate_Asc'
   sortByList = [
-    { name: 'Interview date asc', value: true },
-    { name: 'Interview date desc', value: false },
+    { name: 'Ascending by date', value: true },
+    { name: 'Descending by date', value: false },
   ]
 
   bulkActionList = [
@@ -224,6 +225,7 @@ export class InterviewsComponent implements OnInit {
   showExtraType = false
   first: number = 1;
   rows: number = 10;
+  currentPage: number = 1;
   slotSelectionPopup = false;
   slotData: any;
   interviewData: any;
@@ -257,7 +259,7 @@ export class InterviewsComponent implements OnInit {
       this.endDate = params?.endDate
     })
 
-
+ 
   }
 
   ngOnInit(): void {
@@ -442,8 +444,11 @@ export class InterviewsComponent implements OnInit {
           return formData
         })
         this.totalRecords = data.data.totalRecords;
+        this.currentPage = this.filterForm.value.pageOffSet || 1;
+        this.rows = this.filterForm.value.pageSize || 10;
+        
         for (let i = 1; i <= data.data.totalPages; i++) {
-          this.paginationArray.push(i)
+          this.paginationArray.push(i);
         }
         this.loader.hideLoading()
       },
@@ -459,21 +464,77 @@ export class InterviewsComponent implements OnInit {
       }
     })
   }
-
-  getColor(text: any): string {
-    switch (text) {
-      case 'Scheduled':
-        return '#1BA80F';
-      case 'Cancel':
-        return '#E0656B';
-      case 'Reject':
-        return '#E0656B';
-      case 'Not Shortlisted':
-        return '#0465CB';
-      case 'Re-Scheduled':
-        return '#0465CB';
+  isNumber(value: any): boolean {
+    return typeof value === 'number';
+  }
+  get totalPages(): number {
+    return Math.ceil(this.totalRecords / this.rows);
+  }
+  get visiblePages(): number[] {
+    const maxVisible = 3;
+    const pages: number[] = [];
+  
+    const start = Math.max(1, this.currentPage - 1);
+    const end = Math.min(this.totalPages, start + maxVisible - 1);
+  
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+  
+    return pages;
+  }
+  get showEllipsis(): boolean {
+    return this.visiblePages[this.visiblePages.length - 1] < this.totalPages;
+  }
+  goToPage(page: number): void {
+    const pageSize = this.filterForm.value.pageSize || 10;
+    const currentPage = this.filterForm.value.pageOffSet;
+  
+    if (page !== currentPage) {
+      this.filterForm.patchValue({
+        pageOffSet: page,
+        pageSize: pageSize
+      });
+  
+      this.fetchAllInterviews();
+    }
+  }
+  
+  
+  // Replace getColor to return both background and text color for each status
+  getStatusColors(status: any): { background: string; text: string } {
+    switch ((status || '').toLowerCase()) {
+      case 'rejected':
+      case 'reject':
+      case 'cancel':
+      case 'cancelledbycandidate':
+      case 'cancelledbyinterviewer':
+      case 'cancelledbycompany':
+        return { background: '#FFE9EA', text: '#9C080A' }; // light red bg, dark red text
+      case 'inprogress':
+      case 'pending':
+        return { background: '#FFF8E1', text: '#FFB300' }; // light yellow bg, dark yellow text
+      case 'selected':
+      case 'success':
+      case 'interviewcompleted':
+        return { background: '#EBF9FF', text: '#1273A2' }; // light green bg, dark green text
+      case 'noshow':
+        return { background: '#FFF8CF', text: '#AC9203' }; // light blue bg, dark blue text
+      case 'shortlisted':
+        return { background: '#E3F2FD', text: '#0465CB' }; // light blue bg, blue text
+      case 'notshortlisted':
+        return { background: '#F3F6FB', text: '#7B7EB4' }; // light gray bg, muted blue text
+      case 'onhold':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow
+      case 'rescheduled':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue
+      case 'decisonpending':
+      case 'decisionpending':
+        return { background: '#FFF8E1', text: '#FFB300' };
+      case 'interviewscheduled':
+        return { background: '#E3F2FD', text: '#0465CB' };
       default:
-        return '#1BA80F';
+        return { background: '#F3F6FB', text: '#004D73' }; // fallback: light blue bg, dark blue text
     }
   }
 
@@ -599,18 +660,35 @@ export class InterviewsComponent implements OnInit {
     return false
   }
 
-  RoundChecked(e: any, data: any) {
-    let temp: any = this.filterForm.value.interviewRound
-    if (e.target.checked) {
-      temp.push(data.interviewRound)
-      this.filterForm.get('interviewRound')?.setValue(temp)
+  // RoundChecked(e: any, data: any) {
+  //   let temp: any = this.filterForm.value.interviewRound
+  //   if (e.target.checked) {
+  //     temp.push(data.interviewRound)
+  //     this.filterForm.get('interviewRound')?.setValue(temp)
+  //   }
+  //   else {
+  //     let ind = 0
+  //     ind = temp.findIndex((element: any) => element === data.interviewRound)
+  //     temp.splice(ind, 1)
+  //     this.filterForm.get('interviewRound')?.setValue(temp)
+  //   }
+  //   this.onApplyFilterClick();
+  // }
+  RoundChecked(_: any, data: any): void {
+    let temp: any = this.filterForm.value.interviewRound || [];
+    const index = temp.findIndex((element: any) => element === data.interviewRound);
+  
+    if (index === -1) {
+      temp.push(data.interviewRound); // add if not present
+    } else {
+      temp.splice(index, 1); // remove if already present
     }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.interviewRound)
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewRound')?.setValue(temp)
-    }
+  
+    this.filterForm.get('interviewRound')?.setValue([...temp]);
+    this.onApplyFilterClick();
+  }
+  openJoinLink(url: string) {
+    window.open(url, '_blank');
   }
 
   searchRound(e: any) {
@@ -652,19 +730,34 @@ export class InterviewsComponent implements OnInit {
     return false
   }
 
-  TypeClicked(e: any, data: any) {
-    let temp: any = this.filterForm.value.interviewType
-    if (e.target.checked) {
-      temp.push(data.interviewTypeID)
-      this.filterForm.get('interviewType')?.setValue(temp)
+  // TypeClicked(e: any, data: any) {
+  //   let temp: any = this.filterForm.value.interviewType
+  //   if (e.target.checked) {
+  //     temp.push(data.interviewTypeID)
+  //     this.filterForm.get('interviewType')?.setValue(temp)
+  //   }
+  //   else {
+  //     let ind = 0
+  //     ind = temp.findIndex((element: any) => element === data.interviewTypeID)
+  //     temp.splice(ind, 1)
+  //     this.filterForm.get('interviewType')?.setValue(temp)
+  //   }
+  //   this.onApplyFilterClick();
+  // }
+  TypeClicked(_: any, data: any): void {
+    let temp: any = this.filterForm.value.interviewType || [];
+    const index = temp.findIndex((element: any) => element === data.interviewTypeID);
+  
+    if (index === -1) {
+      temp.push(data.interviewTypeID);
+    } else {
+      temp.splice(index, 1);
     }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.interviewTypeID)
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewType')?.setValue(temp)
-    }
+  
+    this.filterForm.get('interviewType')?.setValue([...temp]);
+    this.onApplyFilterClick();
   }
+  
 
   searchType(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewTypesListMaster))
@@ -939,14 +1032,19 @@ export class InterviewsComponent implements OnInit {
   }
 
 
-  onPageChange(event: any) {
-    if (event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.value.pageOffSet = event.page + 1;
-      this.filterForm.value.pageSize = event.rows;
-      this.fetchAllInterviews()
-    }
-
-  }
+  // onPageChange(event: any) {
+  //   const newPage = event.page + 1;
+  //   const newSize = event.rows;
+  
+  //   if (newPage !== this.filterForm.value.pageOffSet || newSize !== this.filterForm.value.pageSize) {
+  //     this.filterForm.value.pageOffSet = newPage;
+  //     this.filterForm.value.pageSize = newSize;
+  //     this.currentPage = newPage;
+  //     this.rows = newSize;
+  //     this.fetchAllInterviews();
+  //   }
+  // }
+  
 
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
@@ -1047,5 +1145,18 @@ export class InterviewsComponent implements OnInit {
         })
       }
     })
+  }
+
+  // Add a method to handle the toggle for special round only
+  onToggleSpecialRound(): void {
+    this.isChecked = !this.isChecked;
+    this.isSpecial = this.isChecked;
+    this.filterForm.patchValue({ IsSpecialRound: this.isSpecial });
+    this.fetchAllInterviews();
+  }
+  toggleStatus(data: any): void {
+    const event = { target: { checked: !this.getCheckedStatus(data.name) } };
+    this.statusChecked(event, data);
+    this.onApplyFilterClick();  
   }
 }

@@ -47,6 +47,7 @@ import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
 
 
 @NgModule({
@@ -95,7 +96,7 @@ import { ReactiveFormsModule } from '@angular/forms';
     InterviewsTabComponent,
     BulkUploadComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective,OverlayPanelModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
