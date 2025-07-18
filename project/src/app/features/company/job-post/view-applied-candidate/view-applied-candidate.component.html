@@ -1,7 +1,7 @@
-<div class="row" [formGroup]="filterForm" style="height: 100%;">
-    <div class="col-lg-9">
-        <!-- Top bar: Sort dropdown only -->
-        <div class="d-flex flex-row align-items-start mb-4 justify-content-between" style="width: 100%;">
+<div class="row" [formGroup]="filterForm" style="height: 100%; margin-right: 0;">
+    <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
+        <!-- Top bar and candidate cards here -->
+        <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
             <div class="sort-container d-flex align-items-center" style="gap: 8px;">
               <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
               <div class="figma-sort-dropdown">
@@ -11,7 +11,7 @@
                 </select>
               </div>
             </div>
-            <div class="topbar-actions d-flex flex-row align-items-center" style="gap: 12px;">
+            <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
               <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
                 <span class="excel-export-text">Export candidate list</span>
               </button>
@@ -29,8 +29,15 @@
             <div style="flex: 1; width: 100%;">
                 <div class="applied-jobs-head-group" style="display: flex; align-items: flex-start; width: 100%;">
                     <div class="applied-jobs-head-img">
-                        <img [src]="appliedListData?.profilePhoto" alt="profile"
-                            style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
+                        <ng-container *ngIf="appliedListData?.profilePhoto; else initialsAvatar">
+                            <img [src]="appliedListData?.profilePhoto" alt="profile"
+                                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
+                        </ng-container>
+                        <ng-template #initialsAvatar>
+                            <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+                                {{ getInitials(appliedListData?.name) }}
+                            </div>
+                        </ng-template>
                     </div>
                     <div class="applied-jobs-head-details" style="flex: 1;">
                         <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
@@ -47,12 +54,11 @@
                                 <button class="view-details-btn" (click)="redirectTo(appliedListData)">
                                   <span class="view-details-text">View details</span>
                                 </button>
-                                <div (click)="menu.toggle($event)" style="cursor: pointer;">
-                                    <span class="material-symbols-outlined">
-                                        more_vert
-                                    </span>
-                                </div>
-                                <p-menu #menu [model]="candiateItems(appliedListData)" [popup]="true" [appendTo]="block">
+                                <!-- Replace the three dots div with a button for menu trigger -->
+                                <button type="button" (click)="onMenuClick($event, menu)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 8px; cursor: pointer;">
+                                  <span class="material-symbols-outlined">more_vert</span>
+                                </button>
+                                <p-menu #menu [model]="candiateItems(appliedListData)" [popup]="true" appendTo="body">
                                     <ng-template pTemplate="item" let-item>
                                         <div style="padding: 10px; cursor: pointer; background-color: #fff;"
                                             (click)="onActionClick(item.label, appliedListData)" [pTooltip]="appliedListData?.status === 'SpecialInterviewScheduled' && item?.label === 'Special Round'
@@ -102,7 +108,9 @@
                       <div class="candidate-details-row">
                         <div class="candidate-details-col">
                           <div class="candidate-details-label">Experience</div>
-                          <div class="candidate-details-value">{{appliedListData?.totalExperience || 'N/A'}}</div>
+                          <div class="candidate-details-value">
+                            {{ appliedListData?.experience != null ? (appliedListData.experience + ' year' + (appliedListData.experience > 1 ? 's' : '')) : 'N/A' }}
+                          </div>
                         </div>
                         <div class="candidate-details-col">
                           <div class="candidate-details-label">Current Company</div>
@@ -257,7 +265,7 @@
             </div>
         </div>
     </div>
-    <div class="col-lg-3">
+    <div class="col-lg-3" style="margin-left: 0;">
         <!-- Filter box as a card -->
         <div class="custom-filter-box" [formGroup]="filterForm">
             <div class="filter-header">
@@ -316,6 +324,7 @@
             </div>
         </div>
     </div>
+</div>
 
 
 

@@ -1244,6 +1244,7 @@ input:checked+.slider .off {
 .In-w{
   margin-right: calc(0.5 * var(--bs-gutter-x)) !important;
     margin-left: calc(0.5 * var(--bs-gutter-x)) !important;
+    width: 100%;
 }
 .custom-pagination {
   .nav-btn, .page-btn {
@@ -1283,4 +1284,8 @@ input:checked+.slider .off {
   font-size: 14px;
   color: #999;
 }
+
+.p-tabview .p-tabview-panels{
+  background-color: #FCFCFC !important;
+  }
 

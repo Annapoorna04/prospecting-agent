@@ -4,7 +4,7 @@
       <div [ngClass]="fromInnerTab ? '' : 'container-fluid'" style="height: 100%;">
          <div [ngClass]="fromInnerTab ? '' : 'color-bg'">
             <div class="row In-w" [formGroup]="filterForm">
-               <div class="col-lg-9">
+               <div class="col-lg-9" style="padding: 0px 0px 0px!important">
                   <!-- <h2 class="mb-4">{{ isSpecial ? 'Special' : 'All' }} Interviews ({{ totalRecords || 0 }})</h2> -->
                   <div
                      style="gap: 20px;">
@@ -456,7 +456,7 @@
                              font-style: normal;
                              font-weight: 500;
                              color: #444;">
-                             Interview Status
+                             Interview Round/ Type
                            </span>
                          
                            <!-- Status Filter Pills -->

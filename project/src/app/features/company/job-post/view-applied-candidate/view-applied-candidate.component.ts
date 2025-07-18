@@ -50,6 +50,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+  @ViewChild('globalMenu') globalMenu: any;
 
   candidateList: any = []
   paginationArray: any[] = []
@@ -232,6 +233,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   manuallyShortlistedUserIds: Set<string> = new Set();
   private skillMap: Map<string, any> = new Map();
   expandedSkillsCandidates: Set<any> = new Set();
+  currentMenuModel: any[] = [];
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -2171,5 +2174,37 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   getExtraSkills(appliedListData: any): string {
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
     return appliedListData.skills.slice(7).map((s: any) => s.skillName).join(', ');
+  }
+
+  openMenu(event: MouseEvent, appliedListData: any) {
+    this.currentMenuModel = this.candiateItems(appliedListData);
+    setTimeout(() => {
+      if (this.globalMenu && this.globalMenu.toggle) {
+        this.globalMenu.toggle(event);
+      }
+    });
+  }
+
+  onMenuClick(event: MouseEvent, menu: any) {
+    event.preventDefault();
+    event.stopPropagation();
+    menu.toggle(event);
+  }
+
+  getInitials(name: string): string {
+    if (!name) return '';
+    const parts = name.trim().split(' ');
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+
+  getAvatarColor(data: any): string {
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#1BA80F'];
+    let str = data?.name || data?.userID || '';
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
   }
 }
