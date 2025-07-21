@@ -130,7 +130,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   languages: any[] = []
 
-  employmentTypeOptions: any[] = [];
 
   DegreeType: any[] = [
     { name: 'Bachelor', value: 'Bachelor' },
@@ -273,6 +272,8 @@ export class CandidateDetailsComponent implements OnInit {
   private _buildSecondPageDataCallCount = 0;
   private _secondPageDataBuilt = false;
 
+  filteredSkillOptions: any[] = [];
+
   constructor(private userService: UserService,
     private commonService: CommonService,
     private candidateservice: CandidateSharedService,
@@ -312,6 +313,9 @@ export class CandidateDetailsComponent implements OnInit {
         this.initiateIdCamera()
       }
     }]
+    this.keySkillsFormGroup = this.fb.group({
+      keySkillData: this.fb.array([])
+    });
   }
   formattedCity: any[] = []
   filteredFormatedCity: any[] = []
@@ -352,9 +356,10 @@ export class CandidateDetailsComponent implements OnInit {
       } else {
         this.buildFristPageData();
       }
-      this.employmentTypeOptions = masterData.jobTypes?.map(jt => ({ label: jt.jobTypeName, value: jt.jobTypeID })) || [];
+      // this.employmentTypeOptions = masterData.jobTypes?.map(jt => ({ label: jt.jobTypeName, value: jt.jobTypeID })) || [];
     });
 
+    // Defensive: always check for valid loginData and countryID
     const progress = JSON.parse(localStorage.getItem('registrationProgress') || '{}');
 
     if (progress.section3 && this.loginData?.isKYC) {
@@ -362,32 +367,30 @@ export class CandidateDetailsComponent implements OnInit {
       return;
     }
     this.primengConfig.ripple = true;
-    this.loginData = this.userService.getLoginData()
+    this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe(masterData => {
-      this.masterData = masterData
-      this.languages = this.masterData.languages
-      this.industry = masterData.industries
-      this.masterData.cities?.forEach((cityData: any) => {
-        let stateTemp: any = this.masterData.states.filter((stateData: any) => {
-          return stateData.stateID == cityData.stateID
-        })
-        let counterTemp: any = this.masterData.countries.filter((countryData: any) => {
-          return countryData.countryID == stateTemp[0].countryID
-        })
-        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
-      })
+      this.masterData = masterData;
+      this.languages = this.masterData.languages;
+      this.industry = masterData.industries;
+      (this.masterData.cities || []).forEach((cityData: any) => {
+        let stateTemp: any = (this.masterData.states || []).filter((stateData: any) => stateData.stateID == cityData.stateID);
+        if (!stateTemp[0]) return; // Defensive
+        let counterTemp: any = (this.masterData.countries || []).filter((countryData: any) => countryData.countryID == stateTemp[0].countryID);
+        if (!counterTemp[0]) return; // Defensive
+        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName });
+      });
       this.countries = this.getCountries();
       console.log('Countries:', this.countries);
-      const loginCountryID = this.loginData.user.countryID;
-      const countryList = this.masterData.countries;
+      const loginCountryID = this.loginData?.user?.countryID;
+      const countryList = this.masterData.countries || [];
       console.log('loginCountryID:', loginCountryID);
       console.log('countryList:', countryList);
       const userCountry = countryList.find(
-        c => String(c.countryID) === String(loginCountryID)
+        c => c && c.countryID !== undefined && String(c.countryID) === String(loginCountryID)
       );
       console.log('userCountry:', userCountry);
       this.countryName = userCountry ? userCountry.countryName : '';
-      this.lastName = this.loginData.user.lastname;
+      this.lastName = this.loginData?.user?.lastname || '';
       this.candidateFormGroup.patchValue({
         countryName: this.countryName,
         lastName: this.lastName
@@ -416,7 +419,7 @@ export class CandidateDetailsComponent implements OnInit {
         }
       }
     });
-    this.generateYears()
+    this.generateYears();
 
     this.route.queryParamMap.subscribe((e: any) => {
       this.transactionStatus = e.params.payment_status;
@@ -442,13 +445,14 @@ export class CandidateDetailsComponent implements OnInit {
           this.buildSecondPageData();
           // Defensive: always fill parsed data if present
           if (this.isParsedResumeFlow && this.parserDetails) {
-            this.setPageTwoValuesFromParser();
+            this.setPageTwoValuesFromParser(this.parserDetails);
           }
           this.watchFormStatusForParsedFlow();
           this.cd.detectChanges();
         } else if (this.activeSection == 3) {
           this.buildThirdPageData();
           this.cd.detectChanges();
+          this.setPageThreeValuesFromParser(this.parserDetails);
         }
       } else {
         this.activeSection = 1;
@@ -496,6 +500,8 @@ export class CandidateDetailsComponent implements OnInit {
         }
       });
     }
+
+    this.filteredSkillOptions = this.skillOptions;
   }
 
 
@@ -785,8 +791,8 @@ export class CandidateDetailsComponent implements OnInit {
       email: new FormControl(this.loginData?.user?.email || '', { nonNullable: true, validators: [Validators.required, Validators.email] }),
       phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [Validators.required, Validators.maxLength(10)] }),
       countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [Validators.required] }),
-      stateID: new FormControl(''),
-      cityID: new FormControl(''),
+      stateID: new FormControl('', { validators: [Validators.required] }),
+      cityID: new FormControl('', { validators: [Validators.required] }),
       postalCode: new FormControl('', { validators: [Validators.minLength(5), Validators.maxLength(10)] }),
       overallExperience: new FormControl(''),
       educationalArrayData: new FormArray([this.createEducationalQualificationArray()]),
@@ -835,7 +841,13 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   addEducationalQualification() {
-    this.EducationalQualificationArray.push(this.createEducationalQualificationArray());
+    const eduGroup = this.fb.group({
+      school: [''],
+      degreeID: [''],
+      startDateYear: [''],
+      endDateYear: ['']
+    });
+    this.EducationalQualificationArray.push(eduGroup);
   }
 
   removEducationalQualificationData(index: number) {
@@ -882,7 +894,7 @@ export class CandidateDetailsComponent implements OnInit {
       keySkillData: this.fb.array([], [Validators.required, Validators.minLength(1)])
     });
     // Always add at least one row
-    if (this.keySkillArray.length === 0) {
+    if (this.keySkillsFormArray.length === 0) {
       this.addSkillsRow();
     }
   }
@@ -912,9 +924,9 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   ///////////////////////////////////////////// Key Skill Form Group functions //////////////////////////////////////////////////////////
-  get keySkillsFormArray() {
-    return this.keySkillsFormGroup.get('keySkillData') as FormArray
-  }
+  // get keySkillsFormArray() {
+  //   return this.keySkillsFormGroup.get('keySkillData') as FormArray
+  // }
 
   createKeySkillFormArray() {
     return new FormGroup({
@@ -970,10 +982,10 @@ export class CandidateDetailsComponent implements OnInit {
       endDate: new FormControl({value: '', disabled: true}), // Disable by default
       jobTitle: new FormControl('', Validators.required),
       employmentType: new FormControl(''),
-      startDate: new FormControl(''),
+      startDate: new FormControl('', Validators.required),
       isWorkingCurrently: new FormControl(true),
       noticePeriod: new FormControl('', [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
-      noticeType: new FormControl('weeks'),
+      noticeType: new FormControl('days'),
       media: new FormControl(''),
       userProjects: new FormArray([])
     }, { validators: this.noticePeriodRequiredIfWorking() });
@@ -989,14 +1001,17 @@ export class CandidateDetailsComponent implements OnInit {
     const exp = this.experienceFormArray.at(index);
     const isWorking = exp.get('isWorkingCurrently')?.value;
     const noticePeriodControl = exp.get('noticePeriod');
+    const endDateControl = exp.get('endDate');
     if (isWorking) {
       noticePeriodControl?.enable();
       if (!noticePeriodControl?.value) {
         noticePeriodControl?.setValue('');
       }
+      endDateControl?.disable();
     } else {
       noticePeriodControl?.setValue(null);
       noticePeriodControl?.disable();
+      endDateControl?.enable();
     }
     exp.updateValueAndValidity();
     this.experienceFormGroup.updateValueAndValidity();
@@ -1022,34 +1037,115 @@ export class CandidateDetailsComponent implements OnInit {
 
 
   updateCandidateDetails(): void {
-    this.activeSection = this.activeSection + 1
+    this.activeSection++;
+    if (this.activeSection === 3) {
+      // Only initialize if not already filled
+      if (!this.keySkillsFormGroup || this.keySkillsFormArray.length === 0) {
+        this.populateSkillsFromParsedData();
+      }
+      // Always ensure at least one empty row
+      if (this.keySkillsFormArray.length === 0) {
+        this.addSkillsRow();
+      }
+    }
+  }
+
+  populateSkillsFromParsedData(): void {
+    if (!this.keySkillsFormGroup) {
+      this.keySkillsFormGroup = this.fb.group({
+        keySkillData: this.fb.array([])
+      });
+    }
+    const parsedSkills = this.parserDetails?.skills || [];
+    const skillControls = parsedSkills.map((skill: any) => this.fb.group({
+      skillID: [skill.skillID || null],
+      skillName: [skill.skillName || ''],
+      years: [skill.years || 0],
+      months: [skill.months || 0]
+    }));
+    const formArray = this.fb.array(skillControls);
+    this.keySkillsFormGroup.setControl('keySkillData', formArray);
+  }
+
+  get keySkillsFormArray(): FormArray {
+    return this.keySkillsFormGroup.get('keySkillData') as FormArray;
   }
 
   // Utility to clean payload: remove unused fields and convert empty strings to null
   cleanPayload(obj: any): any {
     if (Array.isArray(obj)) {
-      return obj.map(this.cleanPayload.bind(this));
+      return obj
+        .map(this.cleanPayload.bind(this))
+        .filter(item => item !== null);
     } else if (obj && typeof obj === 'object') {
       const cleaned: any = {};
+      const allowedKeys = [
+        'userEmploymentID',
+        'userProfileID',
+        'companyName',
+        'jobTitle',
+        'employmentType',
+        'industryID',
+        'jobDescription',
+        'countryID',
+        'stateID',
+        'cityID',
+        'startDate',
+        'endDate',
+        'startDateMonth',
+        'startDateYear',
+        'endDateMonth',
+        'endDateYear',
+        'isWorkingCurrently',
+        'noticePeriod',
+        'noticeType',
+        'media',
+        'userProjects'
+      ];
+  
       for (const key of Object.keys(obj)) {
+        if (!allowedKeys.includes(key)) continue;
+  
         let value = obj[key];
+  
+        // Handle empty strings
         if (typeof value === 'string' && value.trim() === '') {
           value = null;
-        } else if (typeof value === 'object') {
-          value = this.cleanPayload(value);
         }
-        // Remove unused fields: only keep companyName, jobTitle, noticePeriod, and required API fields for experience
-        if (obj.hasOwnProperty('companyName') &&
-            ['companyName','jobTitle','noticePeriod','userProfileID','userEmploymentID','employmentType','isWorkingCurrently','noticeType','userProjects','startDate','endDate','cityID','industryID','jobDescription','media'].includes(key)) {
-          cleaned[key] = value;
-        } else if (!obj.hasOwnProperty('companyName')) {
-          cleaned[key] = value;
+  
+        // Fix: Flatten employmentType object to just value
+        if (key === 'employmentType' && value !== null && typeof value === 'object') {
+          value = value.value ?? null;
         }
+  
+        // Convert noticePeriod to number
+        if (key === 'noticePeriod' && value !== null) {
+          value = Number(value);
+          if (isNaN(value)) value = null;
+        }
+  
+        // Format dates
+        if ((key === 'startDate' || key === 'endDate') && value) {
+          const dateObj = new Date(value);
+          value = isNaN(dateObj.getTime()) ? null : dateObj.toISOString();
+        }
+  
+        cleaned[key] = value;
       }
+  
+      // Filter out incomplete entries
+      if (
+        cleaned.hasOwnProperty('companyName') &&
+        (!cleaned.companyName || !cleaned.jobTitle || !cleaned.startDate)
+      ) {
+        return null;
+      }
+  
       return cleaned;
     }
+  
     return obj;
-  }
+  }  
 
   submitKycForm(formObject: any) {
     this.candidateservice.candidateKycDetailsSubmit(formObject).subscribe({
@@ -1479,9 +1575,9 @@ export class CandidateDetailsComponent implements OnInit {
         this.loginData.userDetail = this.loginData.userDetail || {};
         this.loginData.userDetail.userProfileID = 0;
   
-        this.setPageOneValuesFromParser();
+        this.setPageOneValuesFromParser(this.parserDetails);
         this.buildSecondPageData(); // if needed to init empty structures
-        this.setPageTwoValuesFromParser();
+        this.setPageTwoValuesFromParser(this.parserDetails);
         this.clearValidatorsForResumeParser();
           this.hideManualEntry = true;
   
@@ -1505,12 +1601,12 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   fillAllPagesFromParser() {
-    this.setPageOneValuesFromParser();
-    this.setPageTwoValuesFromParser();
-    this.setPageThreeValuesFromParser();
+    this.setPageOneValuesFromParser(this.parserDetails);
+    this.setPageTwoValuesFromParser(this.parserDetails);
+    this.setPageThreeValuesFromParser(this.parserDetails);
   }
 
-  setPageOneValuesFromParser() {
+  setPageOneValuesFromParser(parsedResume: any) {
     const basic = this.parserDetails?.basicDetails;
     if (!basic) return;
     // 1. Country parsing and mapping
@@ -1577,20 +1673,28 @@ export class CandidateDetailsComponent implements OnInit {
     eduArray.clear();
     for (const edu of educationData) {
       const eduForm = this.createEducationalQualificationArray();
-      const words = (edu?.degree || '').toLowerCase().replace(/['']/g, '').split(' ');
-      let matchedDegree: any = null;
-      for (const word of words) {
-        if (degreeMap.has(word)) {
-          matchedDegree = degreeMap.get(word);
-          break;
-        }
+      
+      // Match degree from parser
+      const parsedDegreeName = (edu?.degree || '').toLowerCase().trim();
+      const matchedDegree = degreeMap.get(parsedDegreeName);
+
+      let startYearDate = null;
+      if (edu?.startDate) {
+        const match = String(edu.startDate).match(/\d{4}/);
+        if (match) startYearDate = new Date(parseInt(match[0]), 0, 1);
       }
+  
+      let endYearDate = null;
+      if (edu?.endDate) {
+        const match = String(edu.endDate).match(/\d{4}/);
+        if (match) endYearDate = new Date(parseInt(match[0]), 0, 1);
+      }
+  
       eduForm.patchValue({
         school: edu?.institute ?? '',
-        degreeID: edu?.degree ?? '', // Use the degree string directly
-        fieldOfStudy: edu?.fieldOfStudy ?? '',
-        startDate: edu?.startDate ? new Date(edu.startDate) : null,
-        endDate: edu?.endDate ? new Date(edu.endDate) : null,
+        degreeID: matchedDegree?.degreeID ?? null,
+        startDateYear: startYearDate,
+        endDateYear: endYearDate,
       });
       eduArray.push(eduForm);
     }
@@ -1631,9 +1735,33 @@ export class CandidateDetailsComponent implements OnInit {
         unmatched: skill.unmatched
       }));
     }
+    // When parsing education, set startDateYear and endDateYear only
+    if (parsedResume.education && Array.isArray(parsedResume.education)) {
+      const eduArray = parsedResume.education.map((edu: any) => {
+        let startYear = '';
+        let endYear = '';
+        if (edu.startDate) {
+          const match = edu.startDate.match(/\d{4}/);
+          if (match) startYear = match[0];
+        }
+        if (edu.endDate) {
+          const match = edu.endDate.match(/\d{4}/);
+          if (match) endYear = match[0];
+        }
+        return {
+          school: edu.school || '',
+          degreeID: edu.degreeID || '',
+          startDateYear: startYear,
+          endDateYear: endYear
+        };
+      });
+      // Set the form array
+      const eduFormArray = this.fb.array(eduArray.map((e: any) => this.fb.group(e)));
+      this.educationalQualificationFormGroup.setControl('educationalArrayData', eduFormArray);
+    }
   }
 
-  setPageTwoValuesFromParser() {
+  setPageTwoValuesFromParser(parsedResume: any) {
     const experienceData: any[] = this.parserDetails?.experience || [];
     const cityMap = new Map<string, any>();
     (this.masterData?.cities || []).forEach((c: any) => {
@@ -1695,6 +1823,12 @@ export class CandidateDetailsComponent implements OnInit {
         expForm.get('noticePeriod')?.clearValidators();
         expForm.get('noticePeriod')?.updateValueAndValidity();
       }
+      // Enable/disable endDate based on isWorkingCurrently
+      if (expForm.get('isWorkingCurrently')?.value) {
+        expForm.get('endDate')?.disable();
+      } else {
+        expForm.get('endDate')?.enable();
+      }
       const projArray = expForm.get('userProjects') as FormArray;
       projArray.clear();
       for (const proj of exp?.userProjects || []) {
@@ -1710,7 +1844,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
 
-  setPageThreeValuesFromParser() {
+  setPageThreeValuesFromParser(parsedResume: any) {
     const skills = this.parserDetails?.skills || [];
     if (!this.keySkillsFormGroup) return;
     const keySkillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
@@ -1794,35 +1928,148 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   onNext() {
-    if (!this.isBasicDetailsInvalid()) {
+    if (this.activeSection === 1) {
+      console.log('[onNext] Section 1: Start');
+      // Validate only required fields for section 1
+      const requiredFields = [
+        'firstName', 'lastName', 'email', 'phoneNumber', 'countryID', 'stateID', 'cityID'
+      ];
+      if (!this.validateRequiredFields(this.candidateFormGroup, requiredFields)) {
+        console.log('[onNext] Section 1: Validation failed', this.candidateFormGroup.value);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please fill all required fields before proceeding.',
+          life: 4000
+        });
+        return;
+      }
+      // OTP verification logic for US/Canada
       const phoneCountry = this.selectedCountryDetail;
       const phoneCountryCode = phoneCountry?.dial_code || '';
-      let phoneCountryName = '';
-  
-      if (phoneCountry?.name) {
-        phoneCountryName = typeof phoneCountry.name === 'string'
-          ? phoneCountry.name.toLowerCase()
-          : (phoneCountry.name.common || phoneCountry.name.official || '').toLowerCase();
-      } else if (phoneCountry?.countryName) {
-        phoneCountryName = phoneCountry.countryName.toLowerCase();
-      }
-  
-      const isUsaOrCanada = phoneCountryName === 'united states' || phoneCountryName === 'canada' || phoneCountryCode === '+1';
-  
-      if (isUsaOrCanada && !this.isPhoneVerified) {
+      if (phoneCountryCode === '+1' && !this.isPhoneVerified) {
         this.showOtpModal = true;
         this.cd.detectChanges();
         setTimeout(() => this.otpComponent?.sendOtpOnOpen(), 0);
         this.toastService.add({
-          severity: 'error',
+          severity: 'warn',
           summary: 'Verification Required',
           detail: 'Please verify your phone number via OTP before proceeding.',
           life: 3000
         });
         return;
       }
-  
-      this.submitBasicDetails();
+      // Prepare payload for candidateDetails
+      const candidateProfilePayload = { ...this.candidateFormGroup.value, createdBy: this.candidateFormGroup.value.email };
+      console.log('[onNext] Section 1: API payload', candidateProfilePayload);
+      this.candidateservice.candidateProfileAdditionalDetails({ candidateDetails: candidateProfilePayload }).subscribe({
+        next: (res: any) => {
+          console.log('[onNext] Section 1: API success', res);
+          // FIX: Store the userProfileID from the response
+          if (res && res.data && typeof res.data !== 'string' && res.data.userProfileID) {
+            if (!this.loginData.userDetail) {
+              this.loginData.userDetail = {};
+            }
+            this.loginData.userDetail.userProfileID = res.data.userProfileID;
+            console.log('[onNext] Section 1: Updated userProfileID to', res.data.userProfileID);
+          } else {
+            console.warn('[onNext] Section 1: userProfileID not found in response. Subsequent steps may fail.');
+          }
+          // Now handle education
+          const educationArray = this.candidateFormGroup.value.educationalArrayData || [];
+          const userEducationPayload = {
+            userEducation: educationArray
+              .map((edu: any) => ({
+                ...edu,
+                userProfileID: this.loginData?.userDetail?.userProfileID || null,
+                degreeID: this.getDegreeIdFromValue(edu.degreeID),
+                startDateYear: edu.startDateYear ? new Date(edu.startDateYear).getFullYear() : null,
+                endDateYear: edu.endDateYear ? new Date(edu.endDateYear).getFullYear() : null
+              }))
+              .filter((edu: any) => typeof edu.degreeID === 'number' && !isNaN(edu.degreeID))
+          };
+          if (userEducationPayload.userEducation.length > 0) {
+            this.candidateservice.candidateProfileAdditionalDetails(userEducationPayload).subscribe({
+              next: (res) => {
+                console.log('[onNext] Section 1: Education API success', res);
+                this.goToSection(2);
+              },
+              error: (err) => {
+                console.error('[onNext] Section 1: Education API error', err);
+                this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
+              }
+            });
+          } else {
+            // No valid education entries, skip API call and proceed
+            this.goToSection(2);
+          }
+        },
+        error: (err) => {
+          console.error('[onNext] Section 1: API error', err);
+          this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
+        }
+      });
+    } else if (this.activeSection === 2) {
+      console.log('[onNext] Section 2: Start');
+      // Only require companyName, jobTitle, and noticePeriod (if isWorkingCurrently)
+      const experienceArray = this.experienceFormGroup.get('experienceData').value || [];
+      let invalid = false;
+      experienceArray.forEach((exp: any) => {
+        if (!exp.companyName || exp.companyName.trim() === '') invalid = true;
+        if (!exp.jobTitle || exp.jobTitle.trim() === '') invalid = true;
+        if (exp.isWorkingCurrently && (!exp.noticePeriod || exp.noticePeriod.toString().trim() === '')) invalid = true;
+      });
+      if (invalid) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please fill Company Name, Designation, and Notice Period (if required) before proceeding.',
+          life: 4000
+        });
+        return;
+      }
+      const todayIso = new Date().toISOString();
+      const cleanedEmployments = experienceArray
+        .map((exp: any) => {
+          let noticePeriodNum = exp.noticePeriod;
+          if (typeof noticePeriodNum === 'string') {
+            noticePeriodNum = parseInt(noticePeriodNum, 10);
+            if (isNaN(noticePeriodNum)) noticePeriodNum = null;
+          }
+          const cleanedExp = this.cleanEmploymentPayload(exp);
+          // Only include required fields in the payload (including userProfileID and employmentType, but not userProjects)
+          return {
+            companyName: cleanedExp.companyName,
+            jobTitle: cleanedExp.jobTitle,
+            employmentType: (cleanedExp.employmentType && typeof cleanedExp.employmentType === 'object') ? cleanedExp.employmentType.value : cleanedExp.employmentType,
+            countryID: (cleanedExp.countryID && typeof cleanedExp.countryID === 'object') ? cleanedExp.countryID.value : cleanedExp.countryID,
+            stateID: (cleanedExp.stateID && typeof cleanedExp.stateID === 'object') ? cleanedExp.stateID.value : cleanedExp.stateID,
+            cityID: (cleanedExp.cityID && typeof cleanedExp.cityID === 'object') ? cleanedExp.cityID.value : cleanedExp.cityID,
+            startDate: cleanedExp.startDate || todayIso,
+            endDate: cleanedExp.endDate || null,
+            noticePeriod: noticePeriodNum,
+            noticeType: 'days',
+            userProfileID: this.loginData?.userDetail?.userProfileID || 0
+          };
+        })
+        .filter((exp: any) => exp.companyName && exp.jobTitle);
+      const userEmploymentPayload = { userEmployments: cleanedEmployments };
+      console.log('[onNext] Section 2: API payload', userEmploymentPayload);
+      if (userEmploymentPayload.userEmployments.length > 0) {
+        this.candidateservice.candidateProfileAdditionalDetails(userEmploymentPayload).subscribe({
+          next: (res) => {
+            console.log('[onNext] Section 2: API success', res);
+            this.goToSection(3);
+          },
+          error: (err) => {
+            console.error('[onNext] Section 2: API error', err);
+            this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save experience details.' });
+          }
+        });
+      } else {
+        // No valid employments, skip API call and proceed
+        this.goToSection(3);
+      }
     }
   }
 
@@ -1849,7 +2096,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
   
       if (this.isParsedResumeFlow && this.parserDetails) {
-        this.setPageTwoValuesFromParser();
+        this.setPageTwoValuesFromParser(this.parserDetails);
       }
     } else {
       console.log('[onOtpModalClosed] OTP verification failed or cancelled');
@@ -1860,14 +2107,15 @@ export class CandidateDetailsComponent implements OnInit {
   getCountries() {
     const countryList = this.countryService.GetCountryList();
     const allowedCountries = ['Canada', 'India', 'United States'];
-    return countryList
+    return (countryList || [])
       .filter((c: any) => allowedCountries.includes(c.Name || c.name || c.countryName))
       .map((c: any) => ({
-        label: c.Name || c.name || c.countryName,
-        value: c.CountryID || c.countryID,
-        dial_code: c.dial_code || c.dialCode || c.dialCode || '',
+        label: c.Name || c.name || c.countryName || '',
+        value: c.CountryID || c.countryID || '',
+        dial_code: c.dial_code || c.dialCode || '',
         ...c
-      }));
+      }))
+      .filter((c: any) => c.value); // Only keep countries with a valid value
   }
 
   onCountrySelected(selected: any) {
@@ -1910,17 +2158,13 @@ export class CandidateDetailsComponent implements OnInit {
   // Helper to create a single educational qualification FormGroup
   createEducationalQualificationArray() {
     return new FormGroup({
-      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID),
+      userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID || null),
       userEducationID: new FormControl(0),
       school: new FormControl(''),
-      degreeID: new FormControl(''),
+      degreeID: new FormControl(null),
       fieldOfStudy: new FormControl(''),
-      startDateMonth: new FormControl(''),
-      startDateYear: new FormControl(''),
-      endDateMonth: new FormControl(''),
-      endDateYear: new FormControl(''),
-      startDate: new FormControl<Date | string | null>(''),
-      endDate: new FormControl<Date | string | null>('')
+      startDateYear: new FormControl<Date | null>(null),
+      endDateYear: new FormControl<Date | null>(null)
     });
   }
 
@@ -2451,7 +2695,7 @@ export class CandidateDetailsComponent implements OnInit {
             degreeID: this.getDegreeIdFromValue(edu.degreeID)
           }))
         };
-          this.candidateservice.candidateProfileAdditionalDetails({ candidateDetailsDTO: educationPayload }).subscribe(() => {
+          this.candidateservice.candidateProfileAdditionalDetails({ candidateDetails: educationPayload }).subscribe(() => {
           this.goToSection(2);
         });
       },
@@ -2461,122 +2705,179 @@ export class CandidateDetailsComponent implements OnInit {
     });
   }
   
-  submitExperience() {
-    const experienceData = this.experienceFormGroup.get('experienceData') as FormArray;
-    if (!experienceData.valid) return;
-
-    // Only validate required fields
-    const missingFields: string[] = [];
-    experienceData.value.forEach((exp: any, idx: number) => {
-      if (!exp.companyName) missingFields.push(`Company Name (Experience #${idx + 1})`);
-      if (!exp.jobTitle) missingFields.push(`Designation (Experience #${idx + 1})`);
-      if (exp.isWorkingCurrently && (!exp.noticePeriod || exp.noticePeriod === '')) {
-        missingFields.push(`Notice Period (Experience #${idx + 1})`);
-      }
+  submitExperience(): void {
+  if (!this.experienceFormGroup.valid) {
+    this.markAllAsTouched(this.experienceFormGroup);
+    this.toastService.add({
+      severity: 'error',
+      summary: 'Validation Error',
+      detail: 'Please fill all required fields in experience before proceeding.',
+      life: 4000
     });
+    return;
+  }
 
-    if (missingFields.length > 0) {
+  const formValue = this.experienceFormGroup.value;
+  const cleanedPayload = this.cleanPayload(formValue.experienceData);
+
+  const finalPayload = {
+    candidateDetailsDTO: {
+      userEmployments: cleanedPayload
+    }
+  };
+
+  console.log('Final Payload to Submit:', JSON.stringify(finalPayload, null, 2));
+
+  this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
+    next: () => {
+      this.updateCandidateDetails(); // Proceed to next section
+    },
+    error: (err) => {
+      console.error('submitExperience ERROR', err);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Submission Failed',
+        detail: 'Failed to save experience details.',
+        life: 3000
+      });
+    }
+  });
+}
+
+  submitSkills() {
+    // Validate all required fields across all sections
+    const section1Fields = [
+      'firstName', 'lastName', 'email', 'phoneNumber', 'countryID', 'stateID', 'cityID', 'postalCode'
+    ];
+    if (!this.validateRequiredFields(this.candidateFormGroup, section1Fields)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Validation Error',
-        detail: 'Please fill all required fields: ' + missingFields.join(', '),
+        detail: 'Please fill all required fields in Basic Details before submitting.',
+        life: 4000
+      });
+      this.activeSection = 1;
+      this.router.navigate([`/jobseeker/jobseeker-registration/1`]);
+      return;
+    }
+    // Validate experience section
+    const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
+    let invalidExp = false;
+    experienceArray.controls.forEach((ctrl: AbstractControl, idx: number) => {
+      const exp = ctrl as FormGroup;
+      const requiredFields = ['companyName', 'jobTitle'];
+      requiredFields.forEach(field => {
+        const control = exp.get(field);
+        control?.markAsTouched();
+        if (!control || !control.value || control.value === '') invalidExp = true;
+      });
+      if (exp.get('isWorkingCurrently')?.value && (!exp.get('noticePeriod')?.value || exp.get('noticePeriod')?.value === '')) {
+        exp.get('noticePeriod')?.markAsTouched();
+        invalidExp = true;
+      }
+    });
+    if (invalidExp) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill all required fields in Experience before submitting.',
+        life: 4000
+      });
+      this.activeSection = 2;
+      this.router.navigate([`/jobseeker/jobseeker-registration/2`]);
+      return;
+    }
+    // Validate skills section (already handled by isSkillFormValid)
+    if (!this.isSkillFormValid) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill all required fields in Skills before submitting.',
         life: 4000
       });
       return;
     }
-
-    // Clean up payload: convert empty strings to null for optional fields
+    // Build and submit the full payload
+    const userProfileID = this.loginData?.user?.userID || 
+      this.loginData?.userDetail?.userProfileID || 
+      this.loginData?.userProfileID || 
+      this.loginData?.userDetailID || 0;
+    const transformSkills = (skills: any) =>
+      skills.map((skill: any) => ({
+        skillID: typeof skill.skillID === 'object' ? skill.skillID.value : skill.skillID,
+        userSkillID: skill.userSkillID || 0,
+        userProfileID: userProfileID,
+        yearsOfExperience: (skill.years || 0) * 12 + (skill.months || 0),
+        isPrimary: !!skill.primary
+      }));
     const payload = {
-      userEmployments: experienceData.value.map((e: any) => ({
-        ...e,
-        countryID: e.countryID || null,
-        stateID: e.stateID || null,
-        cityID: e.cityID || null,
-        industryID: e.industryID || null,
-        jobDescription: e.jobDescription || null,
-        media: e.media || null,
-        userProfileID: this.loginData?.userDetail?.userProfileID
-      }))
+      candidateDetails: {
+        userID: this.loginData?.user?.userID,
+        userProfileID: userProfileID,
+        detailID: 0,
+        firstName: this.candidateFormGroup?.get('firstName')?.value || '',
+        lastName: this.candidateFormGroup?.get('lastName')?.value || '',
+        email: this.candidateFormGroup?.get('email')?.value || '',
+        phoneNumber: this.candidateFormGroup?.get('phoneNumber')?.value || '',
+        countryID: this.candidateFormGroup?.get('countryID')?.value || '',
+        stateID: this.candidateFormGroup?.get('stateID')?.value || '',
+        cityID: this.candidateFormGroup?.get('cityID')?.value || '',
+        postalCode: this.candidateFormGroup?.get('postalCode')?.value || '',
+        overallExperience: this.candidateFormGroup?.get('overallExperience')?.value || '',
+        address: this.candidateFormGroup?.get('address')?.value || '',
+        isFresher: this.candidateFormGroup?.get('isFresher')?.value || false,
+        gender: '',
+        maritalStatus: '',
+        dateOfBirth: '',
+        language: '',
+        professionalSummary: '',
+        executiveSummary: '',
+        profilePhoto: null,
+        resume: this.file || null,
+        createdBy: this.loginData?.user?.email || '',
+        createdDate: new Date().toISOString(),
+        modifiedBy: null,
+        modifiedDate: null,
+        isActive: true,
+        isDeleted: false,
+        isKYC: true
+      },
+      candidateProfile: {
+        userProfileID: userProfileID,
+        userID: this.loginData?.user?.userID,
+        userSkills: transformSkills(this.userSkills),
+        userEmployments: this.experienceFormGroup?.value?.experienceData || [],
+        userEducations: this.candidateFormGroup?.value?.educationalArrayData || [],
+        userJobPreferences: [],
+        userLocationPreferences: [],
+        userWorkPermits: [],
+        userQualifications: [],
+        userReferences: [],
+        userProjects: [],
+        userCareerBreak: [],
+        createdBy: this.loginData?.user?.email || '',
+        createdDate: new Date().toISOString(),
+        modifiedBy: null,
+        modifiedDate: null,
+        isActive: true,
+        isDeleted: false
+      },
+      resumeFile: this.file || null,
+      parserDetails: this.parserDetails || null
     };
-
-    this.candidateservice.candidateProfileAdditionalDetails(payload).subscribe(() => {
-      this.goToSection(3);
+    this.candidateservice.candidateProfileCreation(payload).subscribe({
+      next: () => {
+        this.router.navigate(['/jobseeker/candidate-dashboard']);
+      },
+      error: (err) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Submission Failed',
+          detail: 'Failed to save skills and complete profile.',
+          life: 3000
+        });
+      }
     });
-  }
-
-  submitSkills() {
-    try {
-      console.log('submitSkills called', this.keySkillsFormGroup.value);
-      if (!this.loginData?.userDetail?.userProfileID) {
-        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'User profile not found. Please complete the first page before submitting skills.', life: 4000 });
-        return;
-      }
-      this.keySkillsFormGroup.markAllAsTouched();
-      if (this.keySkillsFormGroup.invalid) {
-        const skills = this.keySkillsFormGroup.get('keySkillData')?.value || [];
-        const validSkills = skills.filter((s: any) => s && s.skillID && s.years !== null && s.years !== undefined && s.years !== '');
-        if (validSkills.length === 0) {
-          this.toastService.add({ severity: 'error', summary: 'Validation Error', detail: 'Please fill at least one skill with a skill name and either years or months of experience.', life: 4000 });
-          return;
-        }
-      }
-
-      // Filter out empty skill rows
-      const skills = (this.keySkillsFormGroup.get('keySkillData')?.value || [])
-        .filter((s: any) => s && s.skillID && s.years !== null && s.years !== undefined && s.years !== '');
-      const userID = this.loginData?.user?.userID;
-      const userProfileID = this.loginData?.userDetail?.userProfileID || this.loginData?.userProfileID;
-
-      // Prepare payload: only skills and required IDs
-      const payload = {
-        userSkills: skills.map((s: any) => ({
-          skillID: typeof s.skillID === 'object' ? s.skillID.value : s.skillID,
-          yearsOfExperience: (s.years || 0) * 12 + (s.months || 0),
-          monthsOfExperience: s.months || 0,
-          isPrimary: s.primary || false,
-          userProfileID: userProfileID
-        })),
-        userID,
-        userProfileID
-      };
-
-      this.candidateservice.candidateProfileAdditionalDetails(payload).subscribe({
-        next: () => {
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Skills Saved Successfully',
-            detail: 'Your skills have been saved!',
-            life: 4000,
-            styleClass: 'resume-success-toast'
-          });
-          // Update localStorage with completion status
-          localStorage.setItem('registrationProgress', JSON.stringify({
-            section1: true,
-            section2: true,
-            section3: true
-          }));
-          // Navigate to candidate dashboard
-          this.router.navigateByUrl('/jobseeker/candidate-dashboard');
-        },
-        error: (err: any) => {
-          let errorMsg = 'Failed to save skills';
-          if (err?.error?.message) {
-            errorMsg = err.error.message;
-          } else if (err?.message) {
-            errorMsg = err.message;
-          }
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: errorMsg,
-            life: 3000,
-            styleClass: 'otp-failure-toast'
-          });
-        }
-      });
-    } catch (error) {
-      this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to submit skills.', life: 3000 });
-    }
   }
 
   getDegreeIdFromValue(degree: any): number | null {
@@ -2667,6 +2968,92 @@ export class CandidateDetailsComponent implements OnInit {
     }
     event.target.value = num === 0 ? '' : num;
     this.keySkillArray.at(i).get('months')?.setValue(num, { emitEvent: false });
+  }
+
+  // Add a robust logout/session clear and go home method
+  logoutAndGoHome() {
+    // Clear all local/session storage and reset state
+    try {
+      localStorage.removeItem('loginData');
+      localStorage.removeItem('registrationProgress');
+      sessionStorage.clear();
+      // Optionally clear any other app-specific state here
+    } catch (e) {
+      // Ignore errors
+    }
+    // Optionally reset component state
+    this.loginData = null;
+    this.masterData = getDefaultMasterData();
+    this.candidateFormGroup?.reset();
+    this.keySkillsFormGroup?.reset();
+    this.experienceFormGroup?.reset();
+    this.educationalQualificationFormGroup?.reset();
+    // Navigate to home
+    this.router.navigate(['/']);
+  }
+
+  onSkillSearch(event: any) {
+    const searchTerm = (event && event.query) ? event.query.toLowerCase() : '';
+    this.filteredSkillOptions = this.skillOptions.filter(
+      skill => skill.label.toLowerCase().includes(searchTerm)
+    );
+    // Optionally, if no match, allow custom skill addition
+    if (this.filteredSkillOptions.length === 0 && searchTerm.trim() !== '') {
+      this.filteredSkillOptions = [{ label: `Add "${searchTerm}" as new skill`, value: null, custom: true }];
+    }
+  }
+
+  onSkillDropdownSelect(option: any, i: number) {
+    const skillControl = this.keySkillArray?.at(i);
+    if (!skillControl) return;
+    if (option.custom) {
+      // For custom skill, create a full object with label and value
+      const customLabel = option.label.replace('Add "', '').replace('" as new skill', '');
+      const customSkill = { label: customLabel, value: customLabel, custom: true };
+      skillControl.get('skillID')?.setValue(customSkill);
+    } else {
+      // Set the full option object, not just the value
+      skillControl.get('skillID')?.setValue(option);
+    }
+  }
+
+  // Helper: Validate required fields for a given form group and field list
+  validateRequiredFields(formGroup: FormGroup, requiredFields: string[]): boolean {
+    let invalid = false;
+    requiredFields.forEach(field => {
+      const control = formGroup.get(field);
+      control?.markAsTouched();
+      if (!control || !control.value || control.value === '') invalid = true;
+    });
+    return !invalid;
+  }
+
+  // Utility: Remove null/empty string fields from an object
+  private cleanEmploymentPayload(employment: any): any {
+    const cleaned: any = {};
+    Object.keys(employment).forEach(key => {
+      const value = employment[key];
+      if (
+        value !== null &&
+        value !== undefined &&
+        !(typeof value === 'string' && value.trim() === '')
+      ) {
+        cleaned[key] = value;
+      }
+    });
+    return cleaned;
+  }
+
+  get degreeOptions() {
+    return (this.masterData.degrees || []).map(d => ({ label: d.degreeName, value: d.degreeID }));
+  }
+
+  get EducationalQualificationFormGroups(): FormGroup[] {
+    return this.EducationalQualificationArray.controls as FormGroup[];
+  }
+
+  get employmentTypeOptions() {
+    return (this.masterData.jobTypes || []).map(jt => ({ label: jt.jobTypeName, value: jt.jobTypeID }));
   }
 }
 

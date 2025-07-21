@@ -57,6 +57,7 @@ export class HomeComponent implements OnInit {
   repeatCount = Array(100);
   isBrowser = false
   selectedRole: 'company' | 'jobseeker' | 'interviewer' | null = null;
+  isLoggedOut = false;
 
   constructor(
     private store: Store<IAppState>,
@@ -70,6 +71,18 @@ export class HomeComponent implements OnInit {
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
     this.isBrowser = isPlatformBrowser(this.platformId)
+  }
+
+  // Add a robust logout/session clear and go home method
+  logoutAndGoHome() {
+    try {
+      localStorage.removeItem('loginData');
+      localStorage.removeItem('registrationProgress');
+      sessionStorage.clear();
+    } catch (e) {}
+    this.userData = null;
+    this.isLoggedOut = true;
+    this.router.navigate(['/']);
   }
 
   ngOnInit(): void {
@@ -96,7 +109,7 @@ export class HomeComponent implements OnInit {
       }
     });
 
-    if (this.isBrowser) {
+    if (this.isBrowser && !this.isLoggedOut) {
       if (sessionStorage.getItem('status')) {
         setTimeout(() => {
           this.toastService.add({

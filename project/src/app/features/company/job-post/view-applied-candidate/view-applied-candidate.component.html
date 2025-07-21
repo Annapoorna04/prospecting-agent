@@ -29,9 +29,11 @@
             <div style="flex: 1; width: 100%;">
                 <div class="applied-jobs-head-group" style="display: flex; align-items: flex-start; width: 100%;">
                     <div class="applied-jobs-head-img">
-                        <ng-container *ngIf="appliedListData?.profilePhoto; else initialsAvatar">
-                            <img [src]="appliedListData?.profilePhoto" alt="profile"
-                                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;" />
+                        <ng-container *ngIf="!appliedListData.imageError && appliedListData?.profilePhoto && !isDummyPhoto(appliedListData?.profilePhoto); else initialsAvatar">
+                            <img [src]="appliedListData?.profilePhoto"
+                                 alt="profile"
+                                 style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;"
+                                 (error)="appliedListData.imageError = true" />
                         </ng-container>
                         <ng-template #initialsAvatar>
                             <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
@@ -39,7 +41,7 @@
                             </div>
                         </ng-template>
                     </div>
-                    <div class="applied-jobs-head-details" style="flex: 1;">
+                    <div class="applied-jobs-head-details" style="flex: 1; display: flex; flex-direction: column;">
                         <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                             <div style="display: flex; align-items: center; gap: 12px;">
                                 <span class="candidate-name" style="cursor: pointer;" (click)="redirectTo(appliedListData)">
@@ -55,8 +57,8 @@
                                   <span class="view-details-text">View details</span>
                                 </button>
                                 <!-- Replace the three dots div with a button for menu trigger -->
-                                <button type="button" (click)="onMenuClick($event, menu)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 8px; cursor: pointer;">
-                                  <span class="material-symbols-outlined">more_vert</span>
+                                <button type="button" (click)="menu.toggle($event)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 8px; cursor: pointer;">
+                                    <span class="material-symbols-outlined">more_vert</span>
                                 </button>
                                 <p-menu #menu [model]="candiateItems(appliedListData)" [popup]="true" appendTo="body">
                                     <ng-template pTemplate="item" let-item>
@@ -84,7 +86,28 @@
                         <div class="candidate-contact-info">
                           {{appliedListData?.email}} &bull; {{appliedListData?.number}}
                         </div>
-                        <div class="d-flex flex-wrap" style="gap: 10px;"></div>
+                        <div class="candidate-progress-flex" style="width: 100%;">
+                          <div class="progress-bar-container" style="width: 100%;">
+                            <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                              <!-- Blue line from start to before Final Selection -->
+                              <line x1="0" y1="1.5" [attr.x2]="getFinalSelectionX(getRoundsArray(appliedListData).length)" y2="1.5" stroke="#52ABD7" stroke-width="3" stroke-linecap="round"/>
+                              <!-- Gray or blue line from before Final Selection to end -->
+                              <line [attr.x1]="getFinalSelectionX(getRoundsArray(appliedListData).length)" y1="1.5" x2="100" y2="1.5" [attr.stroke]="getFinalLineColor(appliedListData)" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <div class="progress-bar-dots">
+                              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                                <div class="progress-dot"
+                                     [ngClass]="getDotClass(round, i, appliedListData)"
+                                     [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
+                              </ng-container>
+                            </div>
+                            <div class="progress-bar-labels">
+                              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                                <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">{{ round }}</div>
+                              </ng-container>
+                            </div>
+                          </div>
+                        </div>
                     </div>
                 </div>
                 <!-- Figma-style Progress Bar for Rounds, only if totalRounds > 1 -->
@@ -101,7 +124,6 @@
                     <span class="progress-label">Final Selection</span>
                   </div>
                 </div>
-                <div class="w-100 divider"></div>
                 <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
                     <!-- Redesigned candidate details section -->
                     <div class="candidate-details-vertical">
@@ -166,100 +188,6 @@
                           <ng-container *ngIf="appliedListData?.skills.length == 0">N/A</ng-container>
                         </div>
                       </div>
-                    </div>
-                </div>
-                <div class="w-100 divider"></div>
-                <div class="footer">
-
-                    <div
-                        style="display: flex;flex-direction: row;justify-content: space-between;flex-wrap:wrap;gap:10px;">
-                        <div
-                            style="display: flex; flex-direction: row; gap: 10px; align-items: center; flex-wrap: wrap;">
-                            <div>
-                                <span style="font-weight: 600; color: #686b70;">Total rounds:</span>
-                                {{ appliedListData?.totalRounds }} |
-                            </div>
-                            <div>
-                                <span style="font-weight: 600; color: #686b70;">Current round:</span>
-                                <span
-                                    *ngIf="appliedListData?.status === 'SpecialInterviewScheduled'; else specialRound">
-                                    <span style="font-weight: 600; color: #686b70;"> Special</span>
-                                </span>
-                                <ng-template #specialRound>
-                                    <span style="font-weight: 600; color: #686b70;"> {{
-                                        appliedListData?.currentRound }}</span>
-                                </ng-template>
-                            </div>
-                        </div>
-                    </div>
-                    <div
-                        style="display: flex;flex-direction: row;gap: 20px;align-items: center; justify-content: center;">
-                        <div>
-                            <button *ngIf="((appliedListData.status.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
-                                || appliedListData.status.toLowerCase() === 'emailsent') && appliedListData?.interviewType != 1 &&  appliedListData?.interviewType != 4
-                                || appliedListData.status.toLowerCase() === 'actionneeded'" pButton class="me-1"
-                                label="Schedule Manual" style="background: #1BA80F; border-radius: 4px;"
-                                (click)="redirectToManualScheduler(appliedListData)">
-                            </button>
-
-                            <button *ngIf="(((appliedListData.status?.toLowerCase() === 'shortlisted' && !appliedListData.isAutomatic)
-                                || appliedListData.status?.toLowerCase() === 'emailsent') && appliedListData?.interviewType !== 1 && appliedListData?.interviewType !== 2)
-                                || appliedListData.status?.toLowerCase() === 'actionneeded'" pButton class="me-1"
-                                label="Schedule Coding Test Manually"
-                                style="background: #1BA80F; border-radius: 4px;"
-                                (click)="redirectToManualScheduler(appliedListData)">
-                            </button>
-
-                            <ng-container
-                                *ngIf="appliedListData?.interviewType == 1 && ['pending', 'noshow'].includes(appliedListData.status.toLowerCase()) && this.jobData?.status == 'ACTIVE' ">
-                                <button pButton class="p-button-primary" label="Reinitiate Bot Interview"
-                                    (click)="reinitiateBot(appliedListData.interviewScheduleID)">
-
-                                </button>
-                            </ng-container>
-
-                            <ng-container
-                                *ngIf="appliedListData?.interviewType =='1'&& ['shortlisted'].includes(appliedListData.status.toLowerCase()) && !appliedListData.isAutomatic">
-
-                                <button pButton class="p-button-primary" label="Schedule Bot Interview Manually"
-                                    (click)="openConfirmationDialog(appliedListData)">
-                                </button>
-
-                                <p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog"
-                                    [modal]="true" [closable]="false" [style]="{width: '36vw'}">
-
-                                    <div class="p-fluid">
-                                        <label for="scheduleDateTime">Schedule bot interview on:</label>
-                                        <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)"
-                                            [showTime]="true" [hourFormat]="'12'" [showIcon]="true"
-                                            inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
-                                        </p-calendar>
-                                        <small *ngIf="dateTimeError" class="p-error">Please select a valid date and
-                                            time.</small>
-                                    </div>
-
-                                    <div *ngIf="scheduledDateTime" class="mt-3">
-                                        <p style="font-weight: 500;">
-                                            <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM
-                                            d,y,h:mm a' }}
-                                        </p>
-                                        <div
-                                            style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
-                                            <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
-                                            <small>The Ebot interview link is valid for 72 hours from the scheduled
-                                                time.</small>
-                                        </div>
-                                    </div>
-                                    <div class="p-dialog-footer">
-                                        <button pButton label="Confirm" class="confirm" icon="pi pi-check"
-                                            (click)="confirmSchedule()"></button>
-                                        <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times"
-                                            class="p-button-secondary"
-                                            (click)="showConfirmationDialog = false"></button>
-                                    </div>
-                                </p-dialog>
-                            </ng-container>
-                        </div>
                     </div>
                 </div>
             </div>

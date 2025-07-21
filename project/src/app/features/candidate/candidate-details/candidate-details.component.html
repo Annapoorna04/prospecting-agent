@@ -103,11 +103,11 @@
             </app-custom-dropdown>
           </div>
           <div class="form-group" style="height: 39px;">
-            <label class="form-label">State</label>
+            <label class="form-label">State<span class="required">*</span></label>
             <app-custom-dropdown [options]="stateOptions" formControlName="stateID" [placeholder]="'Select'" [searchable]="true" (selectionChange)="onStateChange($event)" [selectedOption]="selectedStateOption"></app-custom-dropdown>
           </div>
           <div class="form-group">
-            <label class="form-label">City</label>
+            <label class="form-label">City<span class="required">*</span></label>
             <app-custom-dropdown [options]="cityOptions" formControlName="cityID" [placeholder]="'Select'" [searchable]="true" (selectionChange)="onCityChange($event)" [selectedOption]="selectedCityOption"></app-custom-dropdown>
           </div>
           <div class="form-group">
@@ -115,35 +115,41 @@
             <input type="text" id="postalCode" formControlName="postalCode" class="form-control" maxlength="10" (input)="onPostalCodeInput($event)" />
           </div>
         </div>
-        <!-- Educational Details Section (always visible) -->
-        <div class="education-section">
-          <label class="form-label">Educational Details</label>
-          <div formArrayName="educationalArrayData">
-            <div *ngFor="let edu of EducationalQualificationArray.controls; let i = index" [formGroupName]="i"
-              class="education-row">
-              <div class="form-group">
-                <label>Institute</label>
-                <input type="text" class="input experience-field" formControlName="school" placeholder="Enter Institute" />
-              </div>
-              <div class="form-group">
-                <label>Degree</label>
-                <input type="text" class="input experience-field" formControlName="degreeID" placeholder="Enter degree" />
-              </div>
-              <div class="form-group">
-                <label>Start Date</label>
-                <hb-calendar-input class="experience-field calendar-bordered" [control]="asFormControl(edu.get('startDate'))" placeholder="Start Date" [showIcon]="true"></hb-calendar-input>
-              </div>
-              <div class="form-group">
-                <label>End Date</label>
-                <hb-calendar-input class="experience-field calendar-bordered" [control]="asFormControl(edu.get('endDate'))" placeholder="End Date" [showIcon]="true"></hb-calendar-input>
-              </div>
-              <button *ngIf="i > 0" type="button" class="delete-edu-btn" (click)="removEducationalQualificationData(i)">
-                <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
-              </button>
+        <!-- Educational Details Section (restored UI) -->
+        <label class="form-label">Educational Details</label>
+        <div formArrayName="educationalArrayData">
+          <div *ngFor="let edu of EducationalQualificationFormGroups; let i = index" [formGroupName]="i" class="education-row">
+            <div class="form-group">
+              <label>Institute</label>
+              <input type="text" class="input experience-field" formControlName="school" placeholder="Enter Institute" />
             </div>
-            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
-              Add More</button>
+            <div class="form-group">
+              <label>Degree</label>
+              <app-custom-dropdown
+                [options]="degreeOptions"
+                formControlName="degreeID"
+                [placeholder]="'Degree'"
+                [searchable]="true"
+                [ngClass]="{ 'ng-dirty ng-invalid': edu.get('degreeID')?.invalid && edu.get('degreeID')?.touched }">
+              </app-custom-dropdown>
+              <ng-container *ngIf="edu.get('degreeID')?.invalid && edu.get('degreeID')?.touched">
+                <small class="block text-danger">Please select a degree.</small>
+              </ng-container>
+            </div>
+            <div class="form-group">
+              <label>Start Year</label>
+              <p-calendar formControlName="startDateYear" view="year" dateFormat="yy" placeholder="Start Year" [showIcon]="true"></p-calendar>
+            </div>
+            <div class="form-group">
+              <label>End Year</label>
+              <p-calendar formControlName="endDateYear" view="year" dateFormat="yy" placeholder="End Year" [showIcon]="true"></p-calendar>
+            </div>
+            <button *ngIf="i > 0" type="button" class="delete-edu-btn" (click)="removEducationalQualificationData(i)">
+              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+            </button>
           </div>
+          <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
+            Add More</button>
         </div>
       </div>
     </form>
@@ -152,7 +158,7 @@
         <!-- No Back button on first page -->
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="isBasicDetailsInvalid()" (click)="submitBasicDetails()">
+        <button type="button" class="btn btn-success" (click)="onNext()">
           Next
         </button>
       </div>
@@ -187,9 +193,9 @@
               <label>Employment Type</label>
               <app-custom-dropdown
                 [options]="employmentTypeOptions"
-                [selectedOption]="exp.get('employmentType')?.value"
-                (selectionChange)="exp.get('employmentType')?.setValue($event)"
-                placeholder="Select Employment Type">
+                formControlName="employmentType"
+                [placeholder]="'Select Employment Type'"
+                [searchable]="true">
               </app-custom-dropdown>
             </div>
             <div class="form-group">
@@ -233,7 +239,7 @@
               </ng-container>
             </div>
             <div class="form-group">
-              <label>Start Date</label>
+              <label>Start Date<span class="required">*</span></label>
               <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('startDate'))" placeholder="Start Date" [showIcon]="true"></hb-calendar-input>
             </div>
             <div class="form-group">
@@ -268,7 +274,7 @@
         <button type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="experienceFormGroup.invalid" (click)="submitExperience()">
+        <button type="button" class="btn btn-success" (click)="submitExperience()">
           Next
         </button>
       </div>
@@ -294,14 +300,18 @@
           <div formArrayName="keySkillData">
             <div *ngFor="let skill of keySkillArray.controls; let i = index" [formGroupName]="i" class="skill-row">
               <app-custom-dropdown class="skill-dropdown"
-                [options]="skillOptions"
+                [options]="filteredSkillOptions"
                 formControlName="skillID"
                 [searchable]="true"
-                [placeholder]="'Select'"
+                [placeholder]="'Skill Name'"
+                [optionLabel]="'label'"
+                [optionValue]="'value'"
+                (search)="onSkillSearch($event)"
+                (selectionChange)="onSkillDropdownSelect($event, i)"
                 style="flex:1;">
               </app-custom-dropdown>
-              <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" formControlName="years" style="flex:1; height:34px;" (input)="onSkillYearsInput($event, i)" />
-              <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" formControlName="months" style="flex:1; height:34px;" (input)="onSkillMonthsInput($event, i)" />
+              <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" formControlName="years" style="flex:1; height:34px;" (input)="onSkillYearsInput($event, i)" placeholder="Years" />
+              <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" formControlName="months" style="flex:1; height:34px;" (input)="onSkillMonthsInput($event, i)" placeholder="Months" />
               <label class="primary-checkbox" style="flex:1; display:flex; align-items:center;">
                 <input type="checkbox" style="margin: 10px;" formControlName="primary" /> Primary skill
               </label>
@@ -334,7 +344,7 @@
       <!-- No Back button on first page -->
     </div>
     <div class="right-btns">
-      <button type="button" class="btn btn-success" [disabled]="isBasicDetailsInvalid()" (click)="onNext()">
+      <button type="button" class="btn btn-success" (click)="onNext()">
         Next
       </button>
     </div>
@@ -350,25 +360,29 @@
     </div>
   </div>
 
-  <hb-otp-verification
-    *ngIf="showOtpModal"
-    [phone]="candidateFormGroup.get('phoneNumber').value"
-    [countryCode]="getOtpCountryCode()"
-    [countryName]="getOtpCountryName()"
-    (cancellation)="onOtpModalClosed($event)">
-  </hb-otp-verification>
-</div>
-<!-- Resume Success Notification (Figma Style) -->
-<div *ngIf="showResumeSuccess" class="resume-success-toast">
-  <img src="assets/images-v2/Icon.svg" alt="Success" class="toast-icon" />
-  <div class="toast-content">
-    <div class="toast-title">Resume Submitted</div>
-    <div class="toast-message">
-      Your resume has been successfully submitted!<br>
-      Please review it before finalizing your application.
+  <!-- OTP Verification Modal -->
+  <div *ngIf="showOtpModal" class="otp-modal-backdrop">
+    <div class="otp-modal-content">
+      <hb-otp-verification
+        [phone]="candidateFormGroup.value.phoneNumber"
+        [countryCode]="selectedCountryDetail?.dial_code"
+        [countryName]="selectedCountryDetail?.Name || selectedCountryDetail?.name || selectedCountryDetail?.countryName"
+        (cancellation)="onOtpModalClosed($event)">
+      </hb-otp-verification>
     </div>
   </div>
-  <button class="toast-close" (click)="closeResumeSuccess()">
-    <img src="assets/images-v2/Close.svg" alt="Close" />
-  </button>
+  <!-- Resume Success Notification (Figma Style) -->
+  <div *ngIf="showResumeSuccess" class="resume-success-toast">
+    <img src="assets/images-v2/Icon.svg" alt="Success" class="toast-icon" />
+    <div class="toast-content">
+      <div class="toast-title">Resume Submitted</div>
+      <div class="toast-message">
+        Your resume has been successfully submitted!<br>
+        Please review it before finalizing your application.
+      </div>
+    </div>
+    <button class="toast-close" (click)="closeResumeSuccess()">
+      <img src="assets/images-v2/Close.svg" alt="Close" />
+    </button>
+  </div>
 </div>

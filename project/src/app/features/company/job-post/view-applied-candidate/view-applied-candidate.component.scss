@@ -857,3 +857,83 @@
   text-transform: uppercase;
   user-select: none;
 }
+
+.candidate-progress-flex {
+  width: 100%;
+  margin-bottom: 14px;
+  gap: 0;
+}
+.progress-bar-container {
+  position: relative;
+  width: calc(100% + 50px); /* extend bar to start at avatar edge */
+  margin-left: -50px; /* shift bar left to avatar edge */
+  margin-right: 32px; /* stop before menu */
+  height: 32px;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.progress-bar-line {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 1;
+}
+.progress-bar-dots {
+  position: absolute;
+  top: -7px;
+  left: 0;
+  width: 100%;
+  height: 24px;
+  z-index: 2;
+}
+.progress-bar-labels {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  width: 100%;
+  display: flex;
+  pointer-events: none;
+}
+.progress-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #797979;
+  font-family: Poppins;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.progress-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #004D73;
+}
+.dot-applied, .dot-completed, .dot-upcoming {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #004D73;
+  border: 1px solid #004D73;
+}
+.dot-current {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #E2C105;
+  border: 1px solid #004D73;
+}
+.dot-final {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #52ABD7;
+  border: 1px solid #52ABD7;
+}

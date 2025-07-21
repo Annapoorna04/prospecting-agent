@@ -61,8 +61,9 @@ export class OtpVerificationComponent implements OnInit {
     // Remove any space after the country code/dial code
     const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
     
+    // Always pass the full country object (or string) to the service
     this.otpVerificationService
-      .sendotp(formattedPhoneNumber, this.countryName || '')
+      .sendotp(formattedPhoneNumber, this.countryName)
       .subscribe({
         next: (res: any) => {
           console.log('[OTP] OTP sent successfully:', res);
@@ -127,10 +128,12 @@ export class OtpVerificationComponent implements OnInit {
       // Remove any space after the country code/dial code
       const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
       
+      // Always pass the full country object (or string) to the service
       this.otpVerificationService
         .verifyotp(
           formattedPhoneNumber,
-          this.userEnteredOtp
+          this.userEnteredOtp,
+          this.countryName
         ).subscribe({
           next: (res) => {
             console.log('[OTP] Verification response:', res);
@@ -202,17 +205,14 @@ export class OtpVerificationComponent implements OnInit {
   onResendOtp() {
     this.isLoading = true;
 
-    let countryName = this.countryName ||
-      (this.masterData?.countries?.find((c: any) => c.countryID === this.loginData?.user.countryID)?.countryName ?? '');
-    // Defensive: ensure countryCode and phone are strings
+    // Always pass the full country object (or string) to the service
     const safeCountryCode = (this.countryCode !== undefined && this.countryCode !== null) ? String(this.countryCode) : '';
     const safePhone = (this.phone !== undefined && this.phone !== null) ? String(this.phone) : '';
-    // Remove any space after the country code/dial code
     const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
     this.otpVerificationService
       .sendotp(
         formattedPhoneNumber,
-        countryName
+        this.countryName
       ).subscribe(res => {
         this.toastService.add({
           severity: 'success',

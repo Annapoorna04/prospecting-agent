@@ -2207,4 +2207,54 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
     return colors[Math.abs(hash) % colors.length];
   }
+
+  isDummyPhoto(photoUrl: string): boolean {
+    return photoUrl?.includes('/assets/app-images/dummy-user.png');
+  }
+
+  getRoundsArray(appliedListData: any): string[] {
+    const rounds = ['Applied'];
+    const totalRounds = appliedListData?.totalRounds || 0;
+    for (let i = 1; i <= totalRounds; i++) {
+      rounds.push('Round ' + i);
+    }
+    if (appliedListData?.status === 'SpecialInterviewScheduled' || appliedListData?.hasSpecialRound) {
+      rounds.push('Special Round');
+    }
+    rounds.push('Final Selection');
+    return rounds;
+  }
+
+  getDotClass(round: string, i: number, appliedListData: any): string {
+    // Applied and completed rounds: blue, current: yellow, final: light blue
+    const current = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    if (i === 0) return 'dot-applied';
+    if (round === 'Special Round') {
+      return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
+    }
+    if (round === 'Final Selection') return 'dot-final';
+    if (i === current) return 'dot-current';
+    if (i < current) return 'dot-completed';
+    return 'dot-upcoming';
+  }
+
+  getDotPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    return (i / (total - 1)) * 100;
+  }
+
+  getFinalSelectionX(total: number): number {
+    // Position of the last dot (Final Selection) as a percentage
+    if (total <= 1) return 100;
+    return ((total - 1) / (total - 1)) * 100;
+  }
+
+  getFinalLineColor(appliedListData: any): string {
+    const status = (appliedListData?.status || '').toLowerCase();
+    if (status === 'rejected' || status === 'shortlisted') {
+      return '#52ABD7'; // blue
+    }
+    return '#E9E9E9'; // gray
+  }
 }
