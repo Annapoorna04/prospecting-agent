@@ -14,7 +14,7 @@
 }
 
 .interviewer-profile-header {
-  margin-left: 48px;
+  margin-left: 65px;
   margin-top: 12px;
   margin-bottom: 8px;
   font-size: 20px;
@@ -273,15 +273,56 @@ app-custom-dropdown[disabled] ::ng-deep .custom-dropdown {
 }
 
 .onboarding-card {
-  background: #fff;
+  //
+  // 
+  // box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  // padding: 32px 60px 24px 32px;
+  // max-width: 1200px;
+  // margin-left: 48px;
+  // margin-right: 50px;
+  // margin-top: -16px;
+  // margin-bottom: 32px;
   border-radius: 16px;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
-  padding: 32px 60px 24px 32px;
-  max-width: 1200px;
-  margin-left: 48px;
-  margin-right: 50px;
-  margin-top: -16px;
-  margin-bottom: 32px;
+  background: #fff;
+    padding: 29px !important;
+    margin: 20px !important;
+    padding-bottom: 80px !important;
+    .company-profile-form {
+      .form-grid {
+        display: block !important;
+        .form-group {
+          width: 100% !important;
+          margin-bottom: 16px !important;
+        }
+      }
+      .company-benefit-section {
+        .benefit-row {
+          flex-direction: column !important;
+          > div {
+            width: 100% !important;
+          }
+        }
+        .btn-outline-success {
+          width: 100% !important;
+        }
+      }
+    }
+  
+}
+.onboarding-card {
+  padding-bottom: calc(76px + 2rem);
+  margin: 1rem 4rem !important;
+}
+@media (min-width: 1780px) and (max-width: 2559px) {
+  .onboarding-card {
+    padding-bottom: calc(76px + 2rem);
+    margin: 1rem 6rem !important;
+  }
+
+  .interviewer-profile-header {
+    margin-top: 0 !important;
+    padding: 1rem 6rem !important;
+  }
 }
 
 @media (max-width: 1024px) {
@@ -759,4 +800,30 @@ width:1081px;
   line-height: normal;
   letter-spacing: 0.32px;
   margin: 0;
+}
+.otp-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+ 
+.otp-modal-content {
+  width: 370px;
+  height: 450px;
+  border-radius: 24px;
+  background: #FFF;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 0;
 }

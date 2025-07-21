@@ -1,7 +1,6 @@
 <hb-header-navbar *ngIf="!registrationRoute" feature="interviewer"></hb-header-navbar>
 <hb-navbar *ngIf="registrationRoute" [customStyle]="registrationRoute"></hb-navbar>
 <div *ngIf="!loading">
-  <div class="interviewer-profile-container">
     <div class="interviewer-profile-header left-align">
       <h2>Create your profile for seamless onboarding</h2>
       <p>Set up your profile to unlock the full potential of Hiperbrain. This helps us tailor the experience to your
@@ -14,6 +13,7 @@
     </div>
 
     <!-- Step 1: Basic Details -->
+   
     <div class="onboarding-card" *ngIf="activeSection == 1">
       <form *ngIf="interviewerFormGroup" [formGroup]="interviewerFormGroup" class="company-profile-form"
         style="width: 1073;">
@@ -88,14 +88,14 @@
               max="50" step="1" />
           </div>
           <div class="form-group">
-            <label class="form-label">State</label>
+            <label class="form-label">State<span class="required">*</span></label>
             <app-custom-dropdown [options]="filteredStateOptions" [formControl]="interviewerFormGroup.get('stateID')"
               [placeholder]="'Select'" [searchable]="true" (selectionChange)="onStateChange($event)"
               [selectedOption]="selectedStateOption" [showCheckmark]="true">
             </app-custom-dropdown>
           </div>
           <div class="form-group">
-            <label class="form-label">City</label>
+            <label class="form-label">City<span class="required">*</span></label>
             <app-custom-dropdown [options]="filteredCityOptions" [formControl]="interviewerFormGroup.get('cityID')"
               [placeholder]="'Select'" [searchable]="true" (selectionChange)="onCityChange($event)"
               [selectedOption]="selectedCityOption" [showCheckmark]="true">
@@ -143,8 +143,6 @@
         </div>
       </form>
     </div>
-  </div>
-
   <!-- Step 2: Experience -->
   <div class="onboarding-card" *ngIf="activeSection === 2">
     <form *ngIf="experienceFormGroup" [formGroup]="experienceFormGroup" class="company-profile-form"
@@ -156,6 +154,7 @@
       <div formArrayName="experienceData">
         <div class="form-grid experience-entry" *ngFor="let exp of experienceFormArray?.controls; let i = index"
           [formGroupName]="i">
+          <div class="form-row">
           <div class="form-group">
             <label>Company Name<span class="required">*</span></label>
             <input type="text" class="input" formControlName="companyName" placeholder="Company Name" />
@@ -188,7 +187,7 @@
             <app-custom-dropdown *ngIf="asFormControl(exp.get('stateID')) as stateIDControl"
               [options]="getStatesForExperience(i)" [formControl]="stateIDControl"
               [selectedOption]="stateIDControl.value" placeholder="Select" [optionLabel]="'stateName'"
-              [optionValue]="'stateID'" (selectionChange)="stateIDControl.setValue($event)">
+              [optionValue]="'stateID'" [searchable]="true" (selectionChange)="stateIDControl.setValue($event)">
             </app-custom-dropdown>
           </div>
 
@@ -198,7 +197,7 @@
               {{ logCities(cities, i) }}
               <app-custom-dropdown *ngIf="asFormControl(exp.get('cityID')) as cityIDControl" [options]="cities"
                 [formControl]="cityIDControl" [selectedOption]="cityIDControl.value" placeholder="Select"
-                [optionLabel]="'cityName'" [optionValue]="'cityID'" (selectionChange)="cityIDControl.setValue($event)">
+                [optionLabel]="'cityName'" [searchable]="true" [optionValue]="'cityID'" (selectionChange)="cityIDControl.setValue($event)">
               </app-custom-dropdown>
             </ng-container>
           </div>
@@ -218,6 +217,7 @@
             <button type="button" class="delete-exp-btn" (click)="removexperienceData(i)">
               <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
             </button>
+          </div>
           </div>
         </div>
 
@@ -291,3 +291,13 @@
 </div>
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>
+<div *ngIf="showOtpModal" class="otp-modal-backdrop">
+  <div class="otp-modal-content">
+    <hb-otp-verification
+      [phone]="interviewerFormGroup.value.phoneNumber"
+      [countryCode]="selectedCountryOption?.dial_code"
+      [countryName]="selectedCountryOption?.Name || selectedCountryOption?.name || selectedCountryOption?.countryName"
+      (cancellation)="updateMobileValue($event)">
+    </hb-otp-verification>
+  </div>
+</div>

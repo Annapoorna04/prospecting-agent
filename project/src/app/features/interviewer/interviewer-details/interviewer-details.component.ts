@@ -28,7 +28,8 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { CountryService } from '../../company/services/country.service';
 import { CustomDropdownComponent } from '../../../shared/custom-dropdown/custom-dropdown.component';
 import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
-
+import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
 
 @Component({
   selector: 'hb-interviewer-details',
@@ -83,6 +84,10 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   maskValue: any = ''
   isMobileValid = false
   isTelValid = false
+  isOtpSuccess: boolean = false;
+  showOtpModal = false;
+  @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
+  private otpModalWasShown = false;
   loginData: any
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -246,6 +251,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     private toast: ToastrService,
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
+    private otpVerificationService: OtpVerificationService,
     private cdr: ChangeDetectorRef) {
     this.items = [{
       label: 'Upload Document',
@@ -391,6 +397,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       }
     }
   }
+  
 
   currentSelectedLocation: any
 
@@ -540,8 +547,8 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       userProfileID: new FormControl(0),
       detailID: new FormControl(0),
       address: new FormControl('', { nonNullable: true }),
-      cityID: new FormControl(''),
-      stateID: new FormControl(''),
+      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+      stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       postalCode: new FormControl('', { nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(10)] }),
       email: new FormControl(this.loginData?.user?.email),
       countryID: new FormControl(this.loginData?.user.countryID),
@@ -632,15 +639,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
 
     this.experienceFormArray.controls.forEach((data, index) => {
-      if (this.experienceFormArray.controls[index].get('isWorkingCurrently')) {
-        this.experienceFormArray.controls[index].get('endDate')?.disable()
+     {
         this.experienceFormArray.controls[index].get('endDate')?.setValue(null)
-        this.experienceFormArray.controls[index].get('noticePeriod')?.enable()
-      } else {
-        this.experienceFormArray.controls[index].get('endDate')?.enable()
-        this.experienceFormArray.controls[index].get('noticePeriod')?.setValue(null)
-        this.experienceFormArray.controls[index].get('noticePeriod')?.disable()
-      }
+      } 
     })
 
     // this.addInterviewPreference();
