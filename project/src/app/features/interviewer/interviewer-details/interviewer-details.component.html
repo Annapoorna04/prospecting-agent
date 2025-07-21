@@ -118,9 +118,14 @@
                 [placeholder]="'Select'">
               </app-custom-dropdown>
             </div>
-            <div class="form-group" style="height: 39px;">
+            <!-- <div class="form-group" style="height: 39px;">
               <label class="form-label">Rate (Hourly)<span class="required">*</span></label>
-              <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0" max="50" step="1" />
+              <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0" max="250" step="1" />
+            </div> -->
+            <div class="form-group">
+              <label >Rate (Hourly)<span class="required">*</span></label>
+              <input type="number" formControlName="hourlyRate" class="form-control" min="0"
+                max="250" step="1" maxlength="3"(input)="onHourlyRateInput($event)"/>
             </div>
             <div class="form-group">
               <label class="form-label">Currency<span class="required">*</span></label>
@@ -136,13 +141,7 @@
         <div class="note-row blue-note">
           <div class="note"><b>Note :</b> A standard 30% platform fee will be deducted for every interview</div>
         </div>
-        <pre>{{ interviewerFormGroup?.value | json }}</pre>
-        <pre>Valid: {{ interviewerFormGroup?.valid }}</pre>
-        <pre>Errors: {{ interviewerFormGroup?.errors | json }}</pre>
       </form>
-    </div>
-    <div class="note-row blue-note">
-      <div class="note"><b>Note :</b> A standard 30% platform fee will be deducted for every interview</div>
     </div>
   </div>
 

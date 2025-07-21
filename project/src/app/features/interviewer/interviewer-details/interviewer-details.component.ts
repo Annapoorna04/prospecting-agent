@@ -2561,4 +2561,24 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   onPrimaryChange(i: number) {
     this.syncUserSkillsToFormArray();
   }
+  onHourlyRateInput(event: any): void {
+    const input = event.target;
+    let value = input.value;
+  
+    // Remove non-digit characters
+    value = value.replace(/\D/g, '');
+  
+    // Limit to 3 digits
+    if (value.length > 3) {
+      value = value.substring(0, 3);
+    }
+  
+    // Limit to max 250
+    const numValue = Math.min(Number(value), 250);
+  
+    input.value = numValue;
+    // Update the form control explicitly
+    this.interviewerFormGroup.get('hourlyRate')?.setValue(numValue);
+  }
+  
 }

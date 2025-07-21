@@ -445,5 +445,15 @@ export class SignupComponent implements OnInit {
     const input = event.target.value.replace(/\D/g, '').slice(0, 10);
     this.signupForm.get('mobile').setValue(input, { emitEvent: false });
   }
-
+  
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    const allowedRegex = /^[a-zA-Z\s'-]$/;
+    const inputChar = event.key;
+    if (!allowedRegex.test(inputChar)) {
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
+  
 }

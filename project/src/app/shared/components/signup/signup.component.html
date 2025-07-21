@@ -15,7 +15,7 @@
             <div class="col-md-6">
               <label for="firstName" class="form-label">First Name<span class="text-danger">*</span></label>
               <input type="text" id="firstName" class="form-control" formControlName="firstName"
-                placeholder="Enter first name" aria-required="true" autocomplete="given-name">
+                placeholder="Enter first name" aria-required="true" autocomplete="given-name"(keypress)="allowOnlyLetters($event)">
               <div
                 *ngIf="signupForm.get('firstName') && signupForm.get('firstName')?.invalid && signupForm.get('firstName')?.touched"
                 class="text-danger" style="font-size: 12px;">First name is required</div>
@@ -23,7 +23,7 @@
             <div class="col-md-6">
               <label for="lastName" class="form-label">Last Name<span class="text-danger">*</span></label>
               <input type="text" id="lastName" class="form-control" formControlName="lastName"
-                placeholder="Enter last name" aria-required="true" autocomplete="family-name">
+                placeholder="Enter last name" aria-required="true" autocomplete="family-name"(keypress)="allowOnlyLetters($event)">
               <div
                 *ngIf="signupForm.get('lastName') && signupForm.get('lastName')?.invalid && signupForm.get('lastName')?.touched"
                 class="text-danger" style="font-size: 12px;">Last name is required</div>

@@ -65,8 +65,8 @@ export class CommonService {
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
-      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
+      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false),
       mobile: new FormControl(''),
@@ -82,8 +82,8 @@ export class CommonService {
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
-      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
+      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
