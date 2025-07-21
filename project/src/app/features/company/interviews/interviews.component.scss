@@ -1003,7 +1003,7 @@ input:checked+.slider .off {
   .sort-label {
     font-size: 12px;
     font-weight: 400;
-    color: #5f6368; // Light gray like Figma
+    color: #5f6368;
     font-family: 'Poppins', sans-serif;
   }
 
@@ -1033,8 +1033,18 @@ input:checked+.slider .off {
 
     .figma-select:focus {
       outline: none;
-      border-color: #1a73e8;
-      box-shadow: 0 0 0 1px #1a73e8;
+      border-color: #eeeff1;
+      box-shadow: 0 0 0 1px #ededee;
+    }
+    .figma-select option {
+      background-color: white; // or transparent (white looks cleaner)
+      color: #202124;
+    }
+    
+    .figma-select option:checked,
+    .figma-select option:hover {
+      background-color: transparent !important;
+      color: #202124;
     }
   }
 }
@@ -1042,7 +1052,7 @@ input:checked+.slider .off {
   width: 52px;
   height: 28px;
   border-radius: 999px;
-  background-color: #f5f7fa;
+  background-color: #e7e4e4;
   padding: 2px;
   display: flex;
   align-items: center;

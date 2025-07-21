@@ -350,27 +350,27 @@
                            <div class="radio-options d-flex align-items-center gap-3 mt-2">
                              <div class="form-check">
                                <!-- This one is for showing dropdown -->
-                               <input
-                                 type="radio"
-                                 id="selectDateRadio"
+                               <p-radioButton
+                                 inputId="selectDateRadio"
                                  name="dateOption"
                                  class="form-check-input"
-                                 [checked]="dateOption === 'range'"
-                                 (change)="dateOption = 'range'"
-                               />
+                                 [value]="'range'"
+                                 [(ngModel)]="dateOption"
+                                 [ngModelOptions]="{standalone: true}"
+                               ></p-radioButton>
                                <label for="selectDateRadio" class="form-check-label">Select a date</label>
                              </div>
                          
                              <div class="form-check">
                                <!-- This one is for showing start + end date -->
-                               <input
-                                 type="radio"
-                                 id="dateRangeRadio"
+                               <p-radioButton
+                                 inputId="dateRangeRadio"
                                  name="dateOption"
                                  class="form-check-input"
-                                 [checked]="dateOption === 'single'"
-                                 (change)="dateOption = 'single'"
-                               />
+                                 [value]="'single'"
+                                 [(ngModel)]="dateOption"
+                                 [ngModelOptions]="{standalone: true}"
+                               ></p-radioButton>
                                <label for="dateRangeRadio" class="form-check-label">Date range</label>
                              </div>
                            </div>
