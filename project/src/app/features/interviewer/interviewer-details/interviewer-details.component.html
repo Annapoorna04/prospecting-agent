@@ -291,13 +291,14 @@
 </div>
 <hb-spinner></hb-spinner>
 <p-toast></p-toast>
+<!-- OTP Verification Modal -->
 <div *ngIf="showOtpModal" class="otp-modal-backdrop">
   <div class="otp-modal-content">
     <hb-otp-verification
-      [phone]="interviewerFormGroup.value.phoneNumber"
-      [countryCode]="selectedCountryOption?.dial_code"
-      [countryName]="selectedCountryOption?.Name || selectedCountryOption?.name || selectedCountryOption?.countryName"
-      (cancellation)="updateMobileValue($event)">
+      [phone]="interviewerFormGroup.value.mobile"
+      [countryCode]="selectedCountryDetail?.dial_code"
+      [countryName]="selectedCountryDetail?.Name || selectedCountryDetail?.name || selectedCountryDetail?.countryName"
+      (cancellation)="onOtpModalClosed($event)">
     </hb-otp-verification>
   </div>
 </div>

@@ -46,6 +46,11 @@ import { OtpVerificationComponent } from '../../../shared/components/otp-verific
 export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor {
 
   isVerified: string = ''
+  selectedCountryDetail: any = null;
+  isPhoneVerified: boolean = false;
+  showOtpModal: boolean = false;
+  @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
+  private otpModalWasShown = false;
   @ViewChild('mymenu') mymenu!: Menu;
   @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
@@ -85,9 +90,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   isMobileValid = false
   isTelValid = false
   isOtpSuccess: boolean = false;
-  showOtpModal = false;
-  @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
-  private otpModalWasShown = false;
   loginData: any
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -209,7 +211,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   interviewTypes!: IInterviewType[];
   selectedCountryName: string = '';
   searchTerm: string = '';
-
+  otpDialogVisible = false;
+  otpPhoneNumber = '';
+  otpCountryCode = '';
+  otpCountryName = '';
+  otpVerified = false;
   @ViewChild('userResume') userResumeInput!: ElementRef;
   uploadedResumeUrl: string | null = null;
   resumeFileName: string = '';
@@ -1071,22 +1077,16 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   updateMobileValue(e: any) {
-    if (e.countryDetail && e.countryDetail.fifa !== 'CAN') {
-      this.isCanada = false;
-    }
-
-    if (!e.validNumber) {
-      this.isVerified = '';
-    }
-    const checkPrevSetMobile = this.interviewerFormGroup?.get('mobile')?.value;
+    if (!e.validNumber) this.isVerified = '';
     this.interviewerFormGroup?.get('mobile')?.setValue(e.number);
     this.interviewerFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
-    this.selectedCountryName = e.countryCode.slice(1);
+    this.selectedCountryDetail = e.countryDetail || null;
     this.isMobileValid = e.validNumber;
+    this.isPhoneVerified = false; // Reset if number changes
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    } else if (this.selectedCountryName !== "United States") {
+    } else if (this.selectedCountryDetail?.Name !== "United States") {
       this.isCanada = true;
     } else {
       this.isCanada = false;
@@ -2527,6 +2527,22 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
   onNextOrSubmit() {
     if (this.activeSection === 1) {
+      // ...validation logic...
+      const countryDetail = this.selectedCountryDetail;
+      const dialCode = countryDetail?.dial_code || '';
+      if ((dialCode === '+1' || dialCode === '1') && !this.isPhoneVerified) {
+        this.showOtpModal = true;
+        this.cdr.detectChanges();
+        setTimeout(() => this.otpComponent?.sendOtpOnOpen(), 0);
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Verification Required',
+          detail: 'Please verify your phone number via OTP before proceeding.',
+          life: 3000
+        });
+        return;
+      }
+      // For India, bypass OTP
       this.submitBasicDetails();
       this.submitInterviewPreferance();
       this.onNext();
@@ -2581,5 +2597,49 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     // Update the form control explicitly
     this.interviewerFormGroup.get('hourlyRate')?.setValue(numValue);
   }
-  
+
+
+  // Handle OTP dialog close/verification
+  onOtpDialogClose(verified: boolean) {
+    this.otpDialogVisible = false;
+    if (verified) {
+      this.otpVerified = true;
+      this.submitBasicDetails();
+      this.submitInterviewPreferance();
+      this.onNext();
+    }
+  }
+
+  onOtpModalClosed(event: boolean) {
+    this.showOtpModal = false;
+    if (event) {
+      this.isPhoneVerified = true;
+      setTimeout(() => {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Phone Verified Successfully',
+          detail: 'Your phone number has been successfully verified!',
+          life: 4000,
+          styleClass: 'resume-success-toast'
+        });
+      }, 100);
+      this.submitBasicDetails();
+      if (!this.experienceFormGroup) {
+        this.buildSecondPageData();
+      }
+    } else {
+      // Optionally handle failure/cancel
+    }
+  }
+
+  ngAfterViewChecked() {
+    if (this.showOtpModal && !this.otpModalWasShown && this.otpComponent) {
+      this.otpModalWasShown = true;
+      setTimeout(() => {
+        this.otpComponent?.sendOtpOnOpen();
+      }, 0);
+    } else if (!this.showOtpModal) {
+      this.otpModalWasShown = false;
+    }
+  }
 }
