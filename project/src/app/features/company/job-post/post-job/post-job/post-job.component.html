@@ -6,13 +6,13 @@
       <div class="company-profile-container">
         <div class="job-tabs-wrapper" style="width:100%;">
           <ul class="nav nav-tabs job-tabs w-100" style="width:100%;">
-            <li class="nav-item" [class.active]="activeTab === 0" (click)="onTabClick(0)">
+            <li class="nav-item" [class.active]="activeTab === 0">
               <a class="nav-link">Basic Job Details</a>
             </li>
-            <li class="nav-item" [class.active]="activeTab === 1" (click)="onTabClick(1)">
+            <li class="nav-item" [class.active]="activeTab === 1">
               <a class="nav-link">Qualifications and skills</a>
             </li>
-            <li class="nav-item" [class.active]="activeTab === 2" (click)="onTabClick(2)">
+            <li class="nav-item" [class.active]="activeTab === 2">
               <a class="nav-link">Interviews rounds</a>
             </li>
           </ul>
@@ -116,14 +116,15 @@
                     <app-custom-dropdown [options]="masterData.countries"
                       [selectedOption]="locationFormGroup.controls.countryID.value" [placeholder]="'Select Country'"
                       [optionLabel]="'countryName'" [optionValue]="'countryID'" (selectionChange)="locationFormGroup.controls.countryID.setValue($event);
-                      setCities($event); locationFormGroup.controls.cityID.setValue(null);">
+                      setCities($event); locationFormGroup.controls.cityID.setValue(null);"
+                      [disabled]="isRemoteMode">
                     </app-custom-dropdown>
                   </div>
                   <div class="form-group">
                     <label class="form-label">City<span class="required">*</span></label>
                     <app-custom-dropdown [options]="cities" [selectedOption]="null" [placeholder]="'Select City'"
                       [optionLabel]="'cityName'" [optionValue]="'cityID'" [searchable]="true"
-                      (selectionChange)="addCity($event)" [clearOnSelect]="true">
+                      (selectionChange)="addCity($event)" [clearOnSelect]="true" [disabled]="isRemoteMode">
                     </app-custom-dropdown>
                     <div class="selected-tags" *ngIf="jobPostLocations?.length">
                       <ng-container *ngIf="!showAllCities">
@@ -144,14 +145,14 @@
                       </ng-container>
                     </div>
                   </div>
-                  <!-- <div class="form-group">
+                  <div class="form-group">
                     <label class="form-label">Job benefit</label>
                     <app-custom-dropdown [options]="benefits"
                       [selectedOption]="jobPostFormGroup.controls.jobBenefits.value" [placeholder]="'Select'"
                       [optionLabel]="'benefitName'" [optionValue]="'benefitID'"
                       (selectionChange)="jobPostFormGroup.controls.jobBenefits.setValue($event)">
                     </app-custom-dropdown>
-                  </div> -->
+                  </div>
                   <div class="form-group" style="grid-column: span 4;">
                     <label class="form-label" for="job-desc">Job description<span class="required">*</span></label>
                     <quill-editor class="quillText job-description-editor" formControlName="jobDescription"

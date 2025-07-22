@@ -267,6 +267,7 @@ export class PostJobComponent implements OnInit {
   ];
   
   relatedSkillMode: 'automatic' | 'manual' = 'automatic';
+  isRemoteMode: boolean = false;
 
   constructor(
     private jobPostService: PostJobService,
@@ -719,6 +720,19 @@ export class PostJobComponent implements OnInit {
     }
     this.resetInterviewRoundArray();
     this.selectedPOCIDs = this.jobPostFormGroup?.controls?.POCIDs?.value || [];
+
+    this.jobPostFormGroup.controls.workPlace.valueChanges.subscribe((value) => {
+      this.isRemoteMode = value === 2; // 2 is Remote in workPlace enum
+      if (this.isRemoteMode) {
+        this.locationFormGroup.controls.countryID.disable();
+        this.locationFormGroup.controls.cityID.disable();
+        this.locationFormGroup.controls.countryID.setValue(null);
+        this.locationFormGroup.controls.cityID.setValue(null);
+      } else {
+        this.locationFormGroup.controls.countryID.enable();
+        this.locationFormGroup.controls.cityID.enable();
+      }
+    });
   }
 
   deleteRoundData: any;
@@ -2177,8 +2191,9 @@ export class PostJobComponent implements OnInit {
       return this.jobInterviewRounds && this.jobInterviewRounds.length > 0;
     }
     let isValid = true;
-    if (this.jobPostFormGroup.controls.workPlace.value !== RemoteLocationId) {
-      if (!this.companyLocations?.length) {
+    if (!this.isRemoteMode) {
+      // Not remote, require country and city
+      if (!this.locationFormGroup.controls.countryID.value || !this.locationFormGroup.controls.cityID.value) {
         return false;
       }
     }
@@ -3150,7 +3165,6 @@ export class PostJobComponent implements OnInit {
     if (!fg.currency.value) missing.push('Currency');
     if (!fg.compensation.value) missing.push('Compensation');
     if (!fg.requirement.value) missing.push('Open Positions');
-    if (!fg.expiryDate.value) missing.push('Valid Till');
     if (!fg.workPlace.value) missing.push('Work Mode');
     if (
       fg.workPlace.value !== RemoteLocationId &&

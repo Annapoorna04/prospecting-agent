@@ -29,6 +29,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() multiSelect: boolean = false;
   @Input() clearOnSelect: boolean = false;
   @Input() error: boolean = false;
+  @Input() disabled: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
 
