@@ -300,6 +300,10 @@
   margin-left: 2px;
 }
 
+.toggle-label {
+  padding: 1rem 0 !important;
+}
+
 .delete-benefit-btn {
   background: none;
   border: none;
@@ -454,11 +458,13 @@ textarea[disabled],
   .company-profile-header {
     display: none !important;
   }
+
   .company-profile-header {
     h2 {
       font-size: 1.2rem;
       text-align: center;
     }
+
     p {
       font-size: 0.95rem;
       text-align: center;
@@ -468,6 +474,7 @@ textarea[disabled],
   .company-profile-progress {
     flex-direction: row;
     padding-top: 15px !important;
+
     .progress-bar {
       height: 4px;
       margin: 0 2px;
@@ -478,21 +485,26 @@ textarea[disabled],
     padding: 10px !important;
     margin: 20px !important;
     padding-bottom: 80px !important;
+
     .company-profile-form {
       .form-grid {
         display: block !important;
+
         .form-group {
           width: 100% !important;
           margin-bottom: 16px !important;
         }
       }
+
       .company-benefit-section {
         .benefit-row {
           flex-direction: column !important;
-          > div {
+
+          >div {
             width: 100% !important;
           }
         }
+
         .btn-outline-success {
           width: 100% !important;
         }
@@ -503,11 +515,13 @@ textarea[disabled],
   .location-form {
     .location-grid {
       display: block !important;
+
       .form-group {
         width: 100% !important;
         margin-bottom: 16px !important;
       }
     }
+
     .location-title {
       font-size: 1rem !important;
     }
@@ -517,17 +531,21 @@ textarea[disabled],
     .social-media-row {
       flex-direction: column !important;
       align-items: flex-start !important;
+
       .social-icon {
         margin-bottom: 8px !important;
       }
+
       .social-media-label {
         margin-bottom: 4px !important;
         align-self: start;
       }
+
       div {
         width: 100% !important;
       }
     }
+
     .add-more-btn {
       width: 100% !important;
       margin-top: 10px !important;
@@ -537,9 +555,11 @@ textarea[disabled],
   .next-btn-wrapper {
     padding: 0.5rem 1rem !important;
     height: auto !important;
+
     .left-btns,
     .right-btns {
       width: 100% !important;
+
       button {
         width: 65% !important;
         font-size: 12px !important;

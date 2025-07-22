@@ -1,19 +1,13 @@
-<div class="custom-dropdown" [ngClass]="[customClass, searchable ? 'searchable' : '', error ? 'error' : '']" [class.active]="isDropdownOpen">
+<div class="custom-dropdown" [ngClass]="[customClass, searchable ? 'searchable' : '', error ? 'error' : '']"
+    [class.active]="isDropdownOpen">
     <div class="selected-option" *ngIf="!searchable" (click)="toggleDropdown()">
         <span [class.selected]="selectedObject">{{ selectedObject ? selectedObject[optionLabel] : placeholder }}</span>
         <i class="dropdown-arrow"></i>
     </div>
     <div class="selected-option" *ngIf="searchable">
-        <input type="text"
-               class="dropdown-search-input"
-               [placeholder]="placeholder"
-               [(ngModel)]="searchText"
-               (focus)="openDropdownOnInput()"
-               (input)="filterOptions()"
-               (keydown)="onSearchKeydown($event)"
-               (blur)="onInputBlur()"
-               autocomplete="off"
-        />
+        <input type="text" class="dropdown-search-input" [placeholder]="placeholder" [(ngModel)]="searchText"
+            (focus)="openDropdownOnInput()" (input)="filterOptions()" (keydown)="onSearchKeydown($event)"
+            (blur)="onInputBlur()" autocomplete="off" />
         <i class="dropdown-arrow" (mousedown)="toggleDropdown()"></i>
     </div>
     <div class="dropdown-menu" [class.show]="isDropdownOpen">
@@ -22,7 +16,7 @@
                 (mousedown)="selectOption(option); $event.stopPropagation()"
                 [ngClass]="{'selected': isSelected(option), 'highlighted': i === highlightedOptionIndex}">
                 <ng-container *ngIf="multiSelect">
-                  <input type="checkbox" [checked]="isSelected(option)" (click)="$event.stopPropagation()" />
+                    <input type="checkbox" [checked]="isSelected(option)" (click)="$event.stopPropagation()" />
                 </ng-container>
                 <span>{{ option[optionLabel] }}</span>
                 <img *ngIf="showCheckmark && isSelected(option) && !multiSelect"

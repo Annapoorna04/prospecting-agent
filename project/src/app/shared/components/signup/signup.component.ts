@@ -176,7 +176,7 @@ export class SignupComponent implements OnInit {
         temp = temp.filter((e: any) => {
           return e.countryID == newValue
         })
-        if(temp[0].countryName == 'Canada'){
+        if (temp[0].countryName == 'Canada') {
           this.isCanada = true;
         } else {
           this.isCanada = false;
@@ -222,7 +222,7 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
-                
+
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
@@ -282,6 +282,13 @@ export class SignupComponent implements OnInit {
             }
           });
         } else {
+          let countryID = this.signupForm.value.countryID;
+          if (typeof countryID === 'object') {
+            countryID = countryID.countryID || countryID.value;
+          }
+          this.signupForm.get('countryID').setValue(
+            countryID !== undefined && countryID !== null && countryID !== '' ? Number(countryID) : null
+          );
           this.userService.signUp(this.signupForm).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
@@ -293,7 +300,7 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
-                
+
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
@@ -303,7 +310,7 @@ export class SignupComponent implements OnInit {
               }
             },
             error: (error) => {
-              
+
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
@@ -456,7 +463,7 @@ export class SignupComponent implements OnInit {
     const input = event.target.value.replace(/\D/g, '').slice(0, 10);
     this.signupForm.get('mobile').setValue(input, { emitEvent: false });
   }
-  
+
   allowOnlyLetters(event: KeyboardEvent): boolean {
     const allowedRegex = /^[a-zA-Z\s'-]$/;
     const inputChar = event.key;
@@ -466,5 +473,4 @@ export class SignupComponent implements OnInit {
     }
     return true;
   }
-  
 }

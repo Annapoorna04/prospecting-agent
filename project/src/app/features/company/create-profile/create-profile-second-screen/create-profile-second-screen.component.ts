@@ -16,6 +16,7 @@ import { PostJobService } from '../../job-post/post-job.service';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { getDefaultMasterData } from '../../../../core/store/master-data/master-data.state';
+import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
@@ -114,7 +115,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private commonService: CommonService,
     private jobPostService: PostJobService,
     private newSkillUtilService: NewSkillUtilService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private otpVerificationService: OtpVerificationService
   ) { }
   ngAfterViewInit(): void {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
@@ -202,13 +204,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   onSkillChange(event: any, i: number) {
     if (event && event.isNew) {
       this.saveNewSkill(event.label).then((newSkill: any) => {
-        this.masterData.skills.push(newSkill);
-        this.userSkills[i].skillID = newSkill; // set to object
+        if (newSkill) {
+          this.masterData.skills.push(newSkill);
+          this.userSkills[i].skillID = newSkill;
+        }
       });
     } else if (event && event.label && event.value) {
-      this.userSkills[i].skillID = event; // set to object
+      this.userSkills[i].skillID = event;
     } else {
-      // fallback for legacy or direct value
       const found = this.masterData.skills.find((s: any) => s.value === event);
       this.userSkills[i].skillID = found || { label: event, value: event };
     }
@@ -235,9 +238,11 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   async saveNewSkill(label: string): Promise<any> {
-    // TODO: Implement backend save and return the new skill object { label, value }
-    // For now, just return a mock object
-    return Promise.resolve({ label, value: label });
+    const result = await this.newSkillUtilService.addSkillAndUpdateMasterData(label, this.loginData);
+    if (result) {
+      return { label: result.skillName, value: result.skillID };
+    }
+    return null;
   }
 
   onSave() {
@@ -323,18 +328,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   preparePayload(image: string | null) {
-    // Helper to extract value if object, else return as is
     const extractValue = (val: any) => (val && typeof val === 'object' && 'value' in val ? val.value : val);
 
-    // Format dateOfBirth as ISO string if present
     const dateOfBirth = this.createCompanyUserForm.controls.dateOfBirth.value
       ? new Date(this.createCompanyUserForm.controls.dateOfBirth.value).toISOString()
       : null;
 
-    // Format createdDate and modifiedDate as ISO string
     const nowISOString = new Date().toISOString();
 
-    // Map userSkills to required structure
     const userSkills = (this.userSkills || []).map((skill: any) => ({
       userProfileID: skill.userProfileID ?? 0,
       skillID: extractValue(skill.skillID),
@@ -493,7 +494,6 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
-    // Clear all location fields before setting
     this.createCompanyUserForm.get('countryID')?.setValue(null);
     this.createCompanyUserForm.get('stateID')?.setValue(null);
     this.createCompanyUserForm.get('cityID')?.setValue(null);
@@ -673,7 +673,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
         .addSkillAndUpdateMasterData(search, this.loginData)
         .then((skill) => {
           if (skill) {
-            targetFormGroup.get('userSkills')?.setValue(skill.skillID);
+            const newSkillObj = { label: skill.skillName, value: skill.skillID };
+            this.masterData.skills.push(newSkillObj);
+            targetFormGroup.get('userSkills')?.setValue(newSkillObj);
             this.searchTerm = '';
           }
         })
@@ -726,10 +728,35 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
           this.selectedStep = 1;
           this.submitted = false;
         } else {
-          this.otpPhoneNumber = phoneNumber; // just digits
-          this.otpCountryCode = this.dialCode; // dial code only
-          this.otpCountryName = countryName;
-          this.otpDialogVisible = true;
+          // Call OTP API here
+          const formattedPhoneNumber = `${this.dialCode}-${phoneNumber}`;
+          this.loadingService.showLoading();
+          this.otpVerificationService.sendotp(formattedPhoneNumber, countryName)
+            .subscribe({
+              next: (res: any) => {
+                this.loadingService.hideLoading();
+                // Show modal only after OTP is sent
+                this.otpPhoneNumber = phoneNumber;
+                this.otpCountryCode = this.dialCode;
+                this.otpCountryName = countryName;
+                this.otpDialogVisible = true;
+                this.toastService.add({
+                  severity: 'success',
+                  summary: 'OTP Sent',
+                  detail: 'Verification code has been sent to your phone number.',
+                  life: 3000
+                });
+              },
+              error: (err: any) => {
+                this.loadingService.hideLoading();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'OTP Send Failed',
+                  detail: 'Failed to send verification code. Please try again.',
+                  life: 3000
+                });
+              }
+            });
         }
       }
     }
