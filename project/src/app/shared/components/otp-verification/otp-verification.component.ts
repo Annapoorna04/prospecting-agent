@@ -61,7 +61,6 @@ export class OtpVerificationComponent implements OnInit {
     // Remove any space after the country code/dial code
     const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
     
-    // Always pass the full country object (or string) to the service
     this.otpVerificationService
       .sendotp(formattedPhoneNumber, this.countryName)
       .subscribe({
@@ -128,7 +127,6 @@ export class OtpVerificationComponent implements OnInit {
       // Remove any space after the country code/dial code
       const formattedPhoneNumber = `${safeCountryCode}-${safePhone}`.replace(/\+([0-9]+)\s*-/, '+$1-');
       
-      // Always pass the full country object (or string) to the service
       this.otpVerificationService
         .verifyotp(
           formattedPhoneNumber,

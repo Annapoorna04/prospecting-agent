@@ -77,33 +77,6 @@
     padding-left: 14px !important;
     justify-content: center;
 
-    .back-button {
-        margin-bottom: 1rem;
-        position: absolute;
-        top: 20px;
-
-        a {
-            color: #000;
-            font-family: Poppins;
-            font-size: 16px;
-            font-style: normal;
-            font-weight: 500;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-
-            .back-arrow {
-                width: 20px;
-                height: 20px;
-                object-fit: contain;
-            }
-
-            &:hover {
-                color: #333;
-            }
-        }
-    }
 
     // Right side styling
     .right-side {
@@ -328,41 +301,18 @@
         }
       }
     }
-    .back-button {
-      a {
-        font-size: 14px !important;
-      }
-      .back-arrow {
-        width: 18px !important;
-        height: 18px !important;
-      }
-    }
   }
 }
 
 @media (min-width: 1780px) {
-    .back-button {
-        top: 40px !important;
-        left: 975px !important;
-    }
+    // Removed .back-button responsive rules
 }
 
 @media (min-width: 2560px) {
     .auth-container {
         padding: 30px 60px;
 
-        .back-button {
-            margin-bottom: 2rem;
-
-            a {
-                font-size: 28px;
-
-                .back-arrow {
-                    width: 36px;
-                    height: 36px;
-                }
-            }
-        }
+        // Removed .back-button responsive rules
 
         .right-side {
 

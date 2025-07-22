@@ -12,6 +12,16 @@
   margin: 0px 5px 8px 0px;
 }
 
+.inner-title {
+  color: #222;
+  font-family: Poppins;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  margin: 1rem 2rem 0;
+
+}
+
 .skilllist {
   list-style: none;
   padding-left: 0;
@@ -24,7 +34,6 @@
   background: #effdef;
   padding: 4px 10px 6px 10px;
   border-radius: 20px;
-  // border: 1px dashed green;
   color: #066d06;
 }
 
@@ -70,9 +79,6 @@
   line-height: 12px;
 }
 
-p-radiobutton {
-  margin-right: 5px;
-}
 
 .radio-label {
   width: 250px;
@@ -111,84 +117,7 @@ p-radiobutton {
 }
 
 ///////////////
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 90px;
-  height: 34px;
-}
-
-.switch input {
-  display: none;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ca2222;
-  -webkit-transition: .4s;
-  transition: .4s;
-}
-
-.slider:before {
-  position: absolute;
-  content: "";
-  height: 26px;
-  width: 26px;
-  left: 4px;
-  bottom: 4px;
-  background-color: white;
-  -webkit-transition: .4s;
-  transition: .4s;
-}
-
-input:checked+.slider {
-  background-color: #2ab934;
-}
-
-input:checked+.slider.disabled{
-  background-color: #8c938c !important;
-}
-
-input:focus+.slider {
-  box-shadow: 0 0 1px #2196F3;
-}
-
-input:checked+.slider:before {
-  -webkit-transform: translateX(55px);
-  -ms-transform: translateX(55px);
-  transform: translateX(55px);
-}
-
-/*------ ADDED CSS ---------*/
-.on {
-  display: none;
-}
-
-.on,
-.off {
-  color: white;
-  position: absolute;
-  transform: translate(-50%, -50%);
-  top: 50%;
-  left: 50%;
-  font-size: 10px;
-  font-family: Verdana, sans-serif;
-}
-
-input:checked+.slider .on {
-  display: block;
-}
-
-input:checked+.slider .off {
-  display: none;
-}
-
-/*--------- END --------*/
+// All toggle switch styles have been moved to styles.scss (global). Remove any .switch, .slider, .slider.round, .slider:before, .switch input:checked + .slider, .switch input:checked + .slider:before, .on, .off from this file.
 
 /* Rounded sliders */
 .slider.round {
@@ -232,6 +161,7 @@ input:checked+.slider .off {
     text-align: center;
   }
 }
+
 .p-tooltip .p-tooltip-text {
   white-space: nowrap;
 }
@@ -360,4 +290,570 @@ input:checked+.slider .off {
   .responsoveDiv {
     width: 80vw !important;
   }
+}
+
+.job-tabs-wrapper {
+  width: 100%;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  border-bottom: none;
+  padding: 0;
+  margin-bottom: 0;
+  overflow: hidden;
+}
+
+.job-tabs {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1.5px solid #e0e0e0;
+  margin: 0;
+  padding: 0 24px 0 24px;
+  background: transparent;
+}
+
+.job-tabs .nav-item {
+  flex: 1 1 0;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+.job-tabs .nav-link {
+  display: block;
+  width: 100%;
+  padding: 18px 0 12px 0;
+  color: #C6C6C6;
+  background: none;
+  border: none;
+  border-radius: 0;
+  transition: color 0.2s;
+  cursor: pointer;
+  position: relative;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.job-tabs .nav-item.active .nav-link,
+.job-tabs .nav-link.active {
+  color: #004D73;
+  background: none;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.job-tabs .nav-item.active .nav-link::after,
+.job-tabs .nav-link.active::after {
+  content: "";
+  display: block;
+  margin: 0 auto;
+  width: 108%;
+  height: 3px;
+  background: #004D73;
+  border-radius: 2px;
+  position: absolute;
+  left: -2%;
+  bottom: -2px;
+}
+
+.job-tabs .nav-link:focus {
+  outline: none;
+  color: #004D73;
+}
+
+@media (max-width: 600px) {
+  .job-tabs {
+    padding: 0 8px;
+    font-size: 0.95rem;
+  }
+
+  .job-tabs .nav-link {
+    padding: 12px 0 8px 0;
+    font-size: 1rem;
+  }
+}
+
+.job-tab-content {
+  margin-top: 1.5rem;
+  min-height: 60vh;
+}
+
+.job-description-editor {
+  border-radius: 8px;
+  border: 1px solid #D0D5DD;
+  background: #FFF;
+}
+
+.job-description-editor ::ng-deep .ql-editor.ql-blank::before {
+  color: #667085;
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.job-description-editor ::ng-deep .ql-toolbar.ql-snow {
+  font-family: Poppins, sans-serif !important;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+
+.fixed-footer-btns {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100vw;
+  background: #fff;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.07);
+  padding: 16px 32px;
+  z-index: 100;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.fixed-footer-btns .right-btns {
+  display: flex;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .fixed-footer-btns {
+    padding: 12px 8px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fixed-footer-btns .right-btns {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.company-profile-container {
+  margin-bottom: 4.5rem;
+}
+
+// Remove border from quill-editor to avoid double border effect
+::ng-deep .quillText .ql-container {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.section-header {
+  color: #344054;
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.delete-benefit-btn {
+  img {
+    margin: 7px 0 !important;
+  }
+}
+
+.skills-list {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.skills-list .skill-label-row,
+.skills-list .skill-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.skill-dropdown,
+.exp-dropdown {
+  width: 100%;
+  min-width: 0;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #e74c3c;
+  cursor: pointer;
+  margin-left: 8px;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  justify-self: start;
+}
+
+.skill-label-row {
+  margin-bottom: 0 !important;
+}
+
+.interview-rounds-heading {
+  color: #101828;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.interview-rounds-description {
+  color: #797979;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  margin: 0 10rem;
+}
+
+.interview-rounds-image {
+  max-width: 260px;
+  margin: 2rem;
+}
+
+@media (max-width: 1280px) {
+  .qualifications-section {
+    overflow: auto;
+  }
+}
+
+.switch input:checked+.slider:before {
+  transform: translateX(24px);
+}
+
+.evaluation-criteria-label {
+  color: #344054;
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.bot-table-ui {
+  width: 100%;
+  margin: 24px 10px;
+  border: 1px solid #EAECF0;
+  background: #FFF;
+  box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+}
+
+.bot-table-ui input.form-control {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 15px;
+  box-shadow: none;
+  outline: none;
+  width: 100% !important;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+
+.bot-table-ui input.form-control:focus {
+  border-color: #4096ff;
+  box-shadow: 0 0 0 2px rgba(64, 150, 255, 0.1);
+}
+
+.bot-table-ui input.form-control::placeholder {
+  color: #bfbfbf;
+  opacity: 1;
+  font-size: 14px;
+}
+
+.bot-table-ui td {
+  vertical-align: middle;
+  padding: 10px 8px;
+  text-align: left !important;
+  color: #101828;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.bot-table-ui th {
+  background: #f7f7f7;
+  font-weight: 600;
+  text-align: left;
+  padding: 12px 8px;
+  font-size: 15px;
+}
+
+.table-heading {
+  color: #667085;
+  font-family: Poppins;
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 500 !important;
+}
+
+.related-skill-set-label {
+  color: #344054;
+  font-family: Poppins, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+  margin-bottom: 0.4rem;
+}
+
+.bot-table-ui input.form-control[formControlName="intRelExp"] {
+  max-width: 260px;
+}
+
+.bot-table-ui input.form-control[formControlName="intRelExp"]::placeholder {
+  font-size: 12px;
+}
+
+.bot-table-ui input.form-control[formControlName="beginner"]::placeholder,
+.bot-table-ui input.form-control[formControlName="intermediate"]::placeholder,
+.bot-table-ui input.form-control[formControlName="expert"]::placeholder,
+.bot-table-ui input.form-control[formControlName="passPercentage"]::placeholder {
+  font-size: 12px;
+}
+
+.selected-tags {
+  margin-top: 2px;
+}
+
+.tag {
+  border: 1px solid #D0D5DD;
+  padding: 2px;
+  font-size: 11px;
+  border-radius: 3px;
+  font-family: 'Poppins', sans-serif;
+  color: #667085;
+  cursor: default;
+  margin-right: 4px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tag-close {
+  margin-left: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.more-tag {
+  background: #f3f4f6;
+  color: #344054;
+  border: 1px solid #D0D5DD;
+  cursor: pointer;
+  font-weight: 500;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-family: 'Poppins', sans-serif;
+  display: inline-flex;
+  align-items: center;
+}
+
+.modal-title {
+  margin: 10px 0;
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.interview-rounds-card {
+  border-radius: 16px;
+  margin-top: 16px;
+  background: #fff;
+  min-height: 400px;
+  box-shadow: none;
+}
+
+.interview-round-details {
+  margin-bottom: 0;
+}
+
+.interview-round-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.interview-round-title {
+  color: #344054;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.edit-link {
+  cursor: pointer;
+  margin-left: auto;
+  color: #19B00C;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  margin-left: auto;
+}
+
+.edit-link:hover {
+  text-decoration: underline;
+}
+
+.interview-round-fields-row {
+  display: flex;
+  flex-direction: row;
+  gap: 30px 80px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.interview-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  margin-bottom: 0;
+}
+
+.field-label {
+  color: #686B89;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+.field-value {
+  color: #444;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+.delete-link {
+  color: #FF0004;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  margin-left: 8px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+.delete-link:hover {
+  text-decoration: underline;
+}
+
+.interviewer-exp-label {
+  color: #344054;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  margin: 8px 0 !important;
+  display: block;
+}
+
+.interviewer-exp-input {
+  max-width: 260px;
+}
+
+.custom-radio {
+  position: relative;
+  padding-left: 28px;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  color: #000;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+
+  input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+
+  .custom-radio-indicator {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 17px;
+    width: 17px;
+    background-color: #fff5f5 !important;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  &:hover .custom-radio-indicator {
+    border-color: #004D73;
+  }
+
+  input[type="radio"]:checked~.custom-radio-indicator {
+    border-color: #004D73;
+    background-color: #004D73;
+  }
+
+  input[type="radio"]:checked~.custom-radio-indicator:after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #004D73;
+    display: block;
+  }
+
+  input[type="radio"]:focus~.custom-radio-indicator {
+    outline: 1px solid #004D73;
+  }
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 0px;
+  right: 10px;
+  background: transparent;
+  border: none;
+  font-size: 2rem;
+  color: #d32f2f;
+  cursor: pointer;
+  z-index: 10;
+  line-height: 1;
+}
+
+.interviewer-count-message {
+  font-size: 14px;
+  font-family: "Poppins", sans-serif;
+  color: #000;
 }

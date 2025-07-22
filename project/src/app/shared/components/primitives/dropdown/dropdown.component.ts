@@ -7,7 +7,7 @@ import { FormControl } from '@angular/forms';
   styleUrls: ['./dropdown.component.scss'],
   styles: [`
   p-dropdown.ng-dirty.ng-invalid {
-    border-color: #B00020!important;
+    border-color: #FF0004!important;
   }
 `]
 })

@@ -116,22 +116,15 @@ export class PostJobService {
         const jobPostBenefits: IJobPostBenefit[] = this.getBenefitsPayload(params.formGroup);
 
         const jobPostLocations: any[] = params.formGroup.controls.workPlace.value === RemoteLocationId
-          ? [] : params.locations.filter(l =>
-            l?.country?.value ||
-            l?.state?.value ||
-            l?.city?.value ||
-            l?.countryID ||
-            l?.stateID
-          ).map(l => {
-            return {
-              jobPostID: l?.jobPostID ? l?.jobPostID : 0,
-              countryID: l?.countryID ? l?.countryID : l.country.value || null,
-              stateID: l?.stateID ? l?.stateID : l.state.value || null,
-              cityID: l?.cityID ? l?.cityID : l.city.value || null,
-              streetAddress: l?.streetAddress ? l?.streetAddress : l.streetAddress.value || null,
-              zipCode: l?.zipCode ? l?.zipCode : l.zipCode.value || ""
-            } as any;
-          });
+          ? []
+          : params.locations.map(l => ({
+              jobPostID: l?.jobPostID || 0,
+              countryID: l?.countryID || null,
+              stateID: l?.stateID || null,
+              cityID: l?.cityID || null,
+              streetAddress: l?.streetAddress || null,
+              zipCode: l?.zipCode || ""
+            }));
 
         const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);
         const jobPostInterviewDetails: any[] = this.getJobPostInterviewDetailsPayload(params.jobPostInterviewDetails);
@@ -406,8 +399,8 @@ export class PostJobService {
     return quali_ctrl;
   }
 
-  getQulaificationsPayload(qualifications: IJobPostQualificationControls[]) {
-    return qualifications.filter(f => f.qualification.value && f.qualification.value !== 0)
+  getQulaificationsPayload(qualifications: any[]) {
+    return qualifications.filter(f => f.qualificationID && f.qualificationID !== 0)
       .map(q => {
         return {
           createdBy: 'SYSTEM',
@@ -418,8 +411,8 @@ export class PostJobService {
           jobPostQualificationID: 0,
           modifiedBy: 'SYSTEM',
           modifiedDate: new Date(),
-          qualificationID: Number(q.qualification.value),
-          specializationID: Number(q.specialization.value) || null,
+          qualificationID: Number(q.qualificationID),
+          specializationID: Number(q.specializationID) || null,
           status: 'Active'
         } as IJobPostQualification;
       });

@@ -22,32 +22,6 @@
       margin: 0 auto;
       padding: 0 1rem;
 
-      .back-button {
-        margin-bottom: 1rem;
-        
-        a {
-          color: #000;
-          font-family: Poppins;
-          font-size: 16px;
-          font-style: normal;
-          font-weight: 500;
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          
-          .back-arrow {
-            width: 20px;
-            height: 20px;
-            object-fit: contain;
-          }
-          
-          &:hover {
-            color: #333;
-          }
-        }
-      }
-
       .create-account-title {
         font-family: 'Poppins', sans-serif;
         font-style: normal;
@@ -166,22 +140,6 @@
       .form-container {
         max-width: 800px;
 
-        .back-button {
-          margin-bottom: 1.5rem;
-          position: absolute;
-          top: 31px;
-          right: 869px;
-
-          a {
-            font-size: 18px;
-            
-            .back-arrow {
-              width: 24px;
-              height: 24px;
-            }
-          }
-        }
-
         .create-account-title {
           font-size: 36px;
         }
@@ -232,19 +190,6 @@
         img.logo {
           width: 320px;
           height: auto;
-        }
-
-        .back-button {
-          margin-bottom: 2rem;
-          
-          a {
-            font-size: 28px;
-            
-            .back-arrow {
-              width: 36px;
-              height: 36px;
-            }
-          }
         }
 
         .create-account-title {
@@ -334,26 +279,4 @@
       }
     }
   }
-}
-
-.back-button a {
-  color: #000;
-  font-family: Poppins;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.back-button a .back-arrow {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-}
-
-.back-button a:hover {
-  color: #333;
 }

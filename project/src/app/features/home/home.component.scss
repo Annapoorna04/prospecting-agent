@@ -29,29 +29,6 @@
         padding: 0 0.5rem;
     }
 
-    .back-button {
-        margin-bottom: 1rem;
-        color: #000;
-        font-family: Poppins, sans-serif;
-        font-size: 16px;
-        font-weight: 500;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-
-        .back-arrow {
-            width: 20px;
-            height: 20px;
-            object-fit: contain;
-        }
-
-        &:hover {
-            color: #333;
-        }
-    }
-
     .home-content {
         width: 100%;
         max-width: 420px;
@@ -297,10 +274,6 @@
         .login-link-row .login-link {
             font-size: 22px;
         }
-
-        .back-button {
-            margin-bottom: 2rem;
-        }
     }
 }
 
@@ -356,16 +329,6 @@
         .login-link-row .login-link {
             font-size: 28px;
         }
-
-        .back-button {
-            margin-bottom: 2.5rem;
-            font-size: 36px;
-
-            .back-arrow {
-                width: 48px;
-                height: 48px;
-            }
-        }
     }
 }
 
@@ -374,4 +337,14 @@
     font-size: 22px !important;
     margin: 0 0 25px !important;
   }
+}
+
+.toggle-container{
+    position: absolute;
+    right: 14px;
+    top: 20px;
+}
+
+.back-button{
+    top: 29px !important;
 }

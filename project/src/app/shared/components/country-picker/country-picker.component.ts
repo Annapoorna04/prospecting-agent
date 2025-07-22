@@ -83,6 +83,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
   private initializedFromDefaultCountry = false;
+  hasStoppedTyping: boolean = false;
 
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
@@ -105,9 +106,11 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     else {
       this.fb.get('searchControl')?.setValidators([Validators.required]);
     }
+    this.fb.get('searchControl')?.updateValueAndValidity();
     this.fb.get('searchControl')?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((value: any) => {
+        this.hasStoppedTyping = !!value;
         this.validateInput(value)
       });
     
@@ -204,8 +207,11 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         validNumber: this.valid,
         countryDetail: null,
       });
-      this.buttonverify.set('notverified'); // Reset Verify button state
+      this.buttonverify.set('notverified');
+      this.fb.get('searchControl')?.setValidators([Validators.required]);
+      this.fb.get('searchControl')?.updateValueAndValidity();
     }
+    this.hasStoppedTyping = false;
     this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
       setTimeout(() => {
@@ -216,7 +222,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   
   // Update value and propagate to Angular forms
   validateInput(e: any) {
-    this.fb.markAllAsTouched();
     const control = this.fb.get('searchControl');
     const currentVal = control?.value;
     const dialCode = this.selectedCountry?.dial_code?.replace('+', '');
@@ -308,11 +313,14 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
 
   handleKeyDown(event: any) {
     this.elementKeydownErrorShow = true;
+    this.hasStoppedTyping = false;
   }
 
   // Call onTouched on blur
   handleBlur(event: any) {
     this.elementBlurred = true;
+    this.fb.get('searchControl')?.markAsTouched();
+    this.fb.get('searchControl')?.updateValueAndValidity();
     this.onTouched();
 
     const value = this.fb.get('searchControl')?.value?.trim()
@@ -338,6 +346,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       else {
         this.fb.get('searchControl')?.setValidators([Validators.required]);
       }
+      this.fb.get('searchControl')?.updateValueAndValidity();
       this.fb.get('searchControl')?.setValue(this.defaultNumber)
       this.validateInput(this.defaultNumber);
     }

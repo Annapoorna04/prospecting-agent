@@ -241,7 +241,19 @@ export class SignupComponent implements OnInit {
             }
           });
         } else if (this.pageType === 'candidate') {
-          this.userService.candidatesignUp(this.signupForm.value).subscribe({
+          // Build correct payload for candidate
+          const formValue = { ...this.signupForm.value };
+          const countryID = typeof formValue.countryID === 'object' ? formValue.countryID.countryID || formValue.countryID.value : formValue.countryID;
+          const phoneISDCode = formValue.phoneISDCode || '';
+          const mobile = formValue.mobile || '';
+          const payload = {
+            ...formValue,
+            countryID: Number(countryID),
+            mobile: `${phoneISDCode}-${mobile}`,
+            cid: 0,
+            invitationFrom: 0
+          };
+          this.userService.candidatesignUp(payload).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
                 this.toastService.add({
@@ -261,7 +273,6 @@ export class SignupComponent implements OnInit {
               }
             },
             error: (error) => {
-              
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',

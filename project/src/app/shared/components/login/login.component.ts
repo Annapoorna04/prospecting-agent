@@ -2,7 +2,7 @@ import { Component, ElementRef, afterRender } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { pageTypeConstants, userRoleConstants} from '../../constants/shared.constants';
+import { pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
 import { ILoginRequestPayload } from '../../models/signup-model';
 import { UserService } from '../../services/user.service';
 import { Store } from '@ngrx/store';
@@ -103,7 +103,6 @@ export class LoginComponent {
   encryptPassword(password: string): string {
     if (!this.publicKey) {
       console.error('Public key not available');
-
     }
 
     try {
@@ -131,12 +130,10 @@ export class LoginComponent {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
-      console.log('k ssuchs', this.pageType)
       const userType = this.userService.getUserType(this.pageType);
       const fCMToken = sessionStorage.getItem('FCM_TOKEN')
       const loginPayload: ILoginRequestPayload = { email, password: encryptedPassword, userType, fCMToken, keyGuid: this.guid };
-      console.log('Final Payload:', loginPayload);
-      this.userService.loginPayload.next({email,userType});
+      this.userService.loginPayload.next({ email, userType });
       this.loadingService.showLoading();
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: async (response) => {
@@ -264,7 +261,6 @@ export class LoginComponent {
               if (response?.data) {
                 this.userService.saveToken(response.data.token);
                 if (response.data?.userID > 0) {
-                  console.log('hello ji', response)
                   this.router?.navigate(['/superAdmin/dashboard']);
                 }
                 if (this.loginForm.controls.rememberMe.value) {
@@ -383,11 +379,11 @@ export class LoginComponent {
     localStorage.removeItem('loginData');
     localStorage.removeItem('linkedinLoginUserType');
     localStorage.setItem('linkedinLoginUserType', safeUserType);
-    
+
     const clientId = environment.linkedIn.clientId;
     const redirectUri = `${window.location.origin}/linkedin`;
     const scope = environment.linkedIn.scope;
-  
+
     window.location.href =
       `https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
   }

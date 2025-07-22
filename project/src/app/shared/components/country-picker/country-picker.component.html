@@ -31,23 +31,18 @@
                 verified
             </span>
             }
-            <!-- Verify button removed for all countries -->
         </div>
     </div>
-    <div *ngIf="((fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired && !valid && fb.get('searchControl')?.value?.length === 10)"
-        style="font-size: 12px; color: #ff4d4f">
-        @if(fb.get('searchControl')?.errors?.['required'])
-        {
-        <span>Phone is required.</span>
-        }
-        @else {
-        <span>
-            Invalid phone number
+    <div *ngIf="fb.get('searchControl')?.touched || hasStoppedTyping">
+        <span class="text-danger" *ngIf="fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.touched">
+            Phone number is required.
         </span>
-        }
+        <span class="text-danger" *ngIf="!fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.value && !valid && hasStoppedTyping">
+            Invalid phone number.
+        </span>
     </div>
-    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid && fb.get('searchControl')?.value?.length === 10" style="font-size: 12px; color:#ff4d4f">
-        Invalid phone number
+    <div class="text-danger" *ngIf="!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping)">
+        Invalid phone number.
     </div>
 </div>
 

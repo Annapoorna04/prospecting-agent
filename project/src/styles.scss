@@ -243,7 +243,7 @@ label {
 }
 
 .field {
-  margin-bottom: 20px;
+  margin-bottom: 0 !important;
 
   label {
     font-size: 16px;
@@ -610,11 +610,11 @@ textarea {
 }
 
 .p-radiobutton .p-radiobutton-box.p-highlight {
-  border-color: var(--blue);
+  border-color: #004D73 !important;
 }
 
 .p-radiobutton .p-radiobutton-box .p-radiobutton-icon {
-  background-color: var(--blue);
+  background-color: #004D73 !important;
 }
 
 .grid-title {
@@ -2114,11 +2114,13 @@ description-group {
   font-size: 12px;
 }
 
+/* Global toggle switch styles */
 .switch {
   position: relative;
   display: inline-block;
-  width: 36px;
-  height: 20px;
+  width: 52px;
+  height: 28px;
+  margin-top: 5px;
 }
 
 .switch input {
@@ -2127,42 +2129,57 @@ description-group {
   height: 0;
 }
 
+.slider.round {
+  border-radius: 34px;
+  background: #004D73 !important;
+}
+
 .slider {
   position: absolute;
   cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #E4E7EC;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #004D73;
   transition: .4s;
-  border-radius: 20px;
 }
 
 .slider:before {
   position: absolute;
   content: "";
-  height: 16px;
-  width: 16px;
-  left: 2px;
-  bottom: 2px;
-  background-color: #fff;
+  height: 22px;
+  width: 22px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
   transition: .4s;
   border-radius: 50%;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 }
 
-input:checked+.slider {
-  background-color: #19B00C;
+.switch input:checked + .slider {
+  background-color: #004D73;
 }
 
-input:checked+.slider:before {
-  transform: translateX(16px);
+.switch input:checked + .slider:before {
+  transform: translateX(24px);
 }
 
-.error {
-  border: 1px solid #e74c3c !important;
-  box-shadow: 0 0 0 2px rgba(231, 76, 60, 0.1);
+.on, .off {
+  color: #fff;
+  font-size: 8px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50%;
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.on {
+  left: 0;
+}
+
+.off {
+  right: 0;
 }
 
 .phone-code-dropdown.error {
@@ -2204,7 +2221,7 @@ input:checked+.slider:before {
 
 .p-datepicker {
   padding: 0.5rem !important;
-  width: 264px !important;
+  width: 282px !important;
   min-width: 264px !important;
   max-width: 287px !important;
   font-size: 13px !important;
@@ -2333,7 +2350,7 @@ input:checked+.slider:before {
 .p-dialog-mask {
   background: rgb(40 40 40 / 67%) !important;
   backdrop-filter: blur(2px) !important;
-  z-index: 1002 !important;
+  z-index: 1002;
 }
 
 .p-dialog {
@@ -2438,11 +2455,18 @@ input:checked+.slider:before {
   text-decoration: underline;
 }
 
+.text-danger {
+  color: #FF0004 !important;
+  font-family: Poppins !important;
+  font-size: 10px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 17px !important;
+}
 // OTP-like input box style for all inputs inside p-dialog
 .p-dialog input[type="text"],
 .p-dialog input[type="number"],
 .p-dialog input[type="password"] {
-  width: 35px !important;
   height: 35px !important;
   outline: none !important;
   transition: border 0.2s;
@@ -2465,14 +2489,12 @@ input:checked+.slider:before {
   box-shadow: 0px 1px 2px 2px rgba(25, 176, 12, 0.15) !important;
 }
 
-// Group OTP inputs horizontally
 .p-dialog .otp-input-group {
   display: flex;
   justify-content: center;
   gap: 8px;
 }
 
-// Responsive adjustments for OTP inputs
 @media (max-width: 600px) {
 
   .p-dialog input[type="text"],
@@ -2485,7 +2507,6 @@ input:checked+.slider:before {
   }
 }
 
-// Style for 'Didn't receive the code?' text in modals
 .otp-hint-text {
   color: #717171;
   text-align: center;
@@ -2493,4 +2514,187 @@ input:checked+.slider:before {
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
+}
+
+.delete-benefit-btn {
+  background: none;
+  border: none;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  height: 100%;
+
+  img {
+    width: 17px;
+    height: 18px;
+    filter: none;
+    margin-top: 17px;
+    transition: filter 0.2s;
+  }
+  &:hover img {
+    filter: brightness(0) saturate(100%) invert(36%) sepia(99%) saturate(749%) hue-rotate(340deg) brightness(99%) contrast(101%);
+  }
+}
+
+.btn-outline {
+  display: flex;
+  height: 34px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  border: 1.6px solid #19B00C;
+  color: #19B00C;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: #eafbe7;
+    color: #19B00C;
+  }
+}
+
+.btn-success {
+  display: flex;
+  height: 34px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 24px;
+  background: #19B00C;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover,
+  &:focus {
+    background: #148a0a;
+    color: #fff;
+  }
+
+  &:disabled {
+    background: #e0e0e0;
+    color: #bdbdbd;
+    cursor: not-allowed;
+  }
+}
+
+.btn-outline-success:active, .btn-outline-success.active, .btn-outline-success:focus {
+  background-color: #19B00C !important;
+  border-color: #19B00C !important;
+  color: #fff !important;
+}
+
+.p-radiobutton .p-radiobutton-box {
+  border: 2px solid #D0D5DD;
+}
+
+.radioLabel {
+  color: #797979;
+}
+
+.p-dialog-mask[style*="z-index: 11101"] {
+  z-index: 11101 !important;
+}
+
+.back-button, .back-button a {
+  margin-bottom: 1rem;
+  color: #000;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  transition: color 0.2s;
+  position: absolute;
+  top: 15px;
+}
+
+.back-button .back-arrow, .back-button a .back-arrow {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-right: 4px;
+}
+
+.back-button:hover, .back-button a:hover {
+  color: #333;
+}
+
+// Responsive adjustments
+@media (max-width: 600px) {
+  .back-button, .back-button a {
+    font-size: 14px !important;
+    margin-bottom: 1rem;
+  }
+  .back-button .back-arrow, .back-button a .back-arrow {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1779px) {
+  .back-button, .back-button a {
+    font-size: 14px !important;
+  }
+  .back-button .back-arrow, .back-button a .back-arrow {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  .back-button, .back-button a {
+    font-size: 18px;
+    margin-bottom: 1.5rem;
+  }
+  .back-button .back-arrow, .back-button a .back-arrow {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@media (min-width: 1780px) {
+  .back-button, .back-button a {
+    font-size: 28px;
+    margin-bottom: 2rem;
+  }
+  .back-button .back-arrow, .back-button a .back-arrow {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .back-button, .back-button a {
+    font-size: 36px;
+    margin-bottom: 2.5rem;
+  }
+  .back-button .back-arrow, .back-button a .back-arrow {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.custom-dropdown.error {
+  border: 1.5px solid #dc3545 !important;
+  box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.08);
 }
