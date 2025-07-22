@@ -211,6 +211,13 @@ export class SignupComponent implements OnInit {
         this.signupThroughInvite();
       } else {
         if (this.pageType === 'interviewer') {
+          let countryID = this.signupForm.value.countryID;
+          if (typeof countryID === 'object') {
+            countryID = countryID.countryID || countryID.value;
+          }
+          this.signupForm.get('countryID').setValue(
+            countryID !== undefined && countryID !== null && countryID !== '' ? Number(countryID) : null
+          );
           this.userService.interviewerSignUp(this.signupForm).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
