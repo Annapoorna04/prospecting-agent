@@ -97,7 +97,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   userSkills: any[] = [];
   experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
-  activeSection = 2 // Set to 2 for debugging so Experience section is always visible
+  activeSection = 1 // Start with the first section
   routeData: any
   transactionStatus: any
   paymentId: any
@@ -602,6 +602,15 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.interviewerFormGroup.get('stateID')?.setValue('');
       this.interviewerFormGroup.get('cityID')?.setValue('');
     });
+
+    // Initialize interviewPreferanceFormGroup for the first section
+    if (!this.interviewPreferanceFormGroup) {
+      this.interviewPreferanceFormGroup = new FormGroup({
+        interviewPreferenceType: new FormControl('', Validators.required),
+        hourlyRate: new FormControl('', Validators.required),
+        currency: new FormControl('', Validators.required),
+      });
+    }
   }
 
   verifyExperience(e: any, formGrading?: any, index?: any) {
@@ -667,6 +676,18 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     // this.RefrenceVerificationFromGroup = new FormGroup({
     //   refrenceVerificationData: new FormArray([])
     // })
+    
+    // Initialize userSkills array if it's empty
+    if (!this.userSkills || this.userSkills.length === 0) {
+      this.userSkills = [{
+        skillID: null,
+        years: null,
+        months: null,
+        yearsOfExperience: 0,
+        primary: false
+      }];
+    }
+    
     this.skipVerification();
   }
 
@@ -1277,7 +1298,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     if (!file) return;
 
     const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-    const maxSize = 2 * 1024 * 1024; // 2MB
+    const maxSize = 5 * 1024 * 1024; // 5MB
 
     if (!allowedTypes.includes(file.type)) {
       this.toastService.add({
@@ -1292,7 +1313,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.toastService.add({
         severity: 'error',
         summary: 'File Too Large',
-        detail: 'Maximum allowed file size is 2MB.'
+        detail: 'Maximum allowed file size is 5MB.'
       });
       return;
     }
@@ -2577,6 +2598,20 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
 
   onPrimaryChange(i: number) {
     this.syncUserSkillsToFormArray();
+  }
+
+  // Helper method to check if the current section is valid
+  isCurrentSectionValid(): boolean {
+    switch (this.activeSection) {
+      case 1:
+        return !(this.interviewerFormGroup?.invalid || this.interviewPreferanceFormGroup?.invalid);
+      case 2:
+        return !this.experienceFormGroup?.invalid;
+      case 3:
+        return this.userSkills && this.userSkills.length > 0;
+      default:
+        return true;
+    }
   }
   onHourlyRateInput(event: any): void {
     const input = event.target;

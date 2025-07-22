@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
+ 
 @Component({
   selector: 'app-custom-dropdown',
   templateUrl: './custom-dropdown.component.html',
@@ -31,7 +31,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() error: boolean = false;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
-
+ 
   isDropdownOpen = false;
   searchText: string = '';
   filteredOptions: any[] = [];
@@ -40,16 +40,16 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   private onTouched: any = () => {};
   isDisabled = false;
   highlightedOptionIndex: number = -1;
-
+ 
   constructor(private elRef: ElementRef, private renderer: Renderer2) {}
-
+ 
   ngOnInit(): void {
     this.filteredOptions = [...this.options];
     if (!this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
     }
   }
-
+ 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['options']) {
       this.filteredOptions = [...this.options];
@@ -58,7 +58,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.searchText = this.selectedObject[this.optionLabel];
     }
   }
-
+ 
   toggleDropdown() {
     this.isDropdownOpen = !this.isDropdownOpen;
     if (this.isDropdownOpen) {
@@ -69,7 +69,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.removeClickOutsideListener();
     }
   }
-
+ 
   private addClickOutsideListener() {
     if (!this.clickListener) {
       this.clickListener = this.renderer.listen('document', 'click', (event: Event) => {
@@ -80,18 +80,18 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       });
     }
   }
-
+ 
   private removeClickOutsideListener() {
     if (this.clickListener) {
       this.clickListener();
       this.clickListener = null;
     }
   }
-
+ 
   ngOnDestroy(): void {
     this.removeClickOutsideListener();
   }
-
+ 
   writeValue(value: any): void {
     this.selectedOption = value;
   }
@@ -104,7 +104,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   setDisabledState(isDisabled: boolean): void {
     this.isDisabled = isDisabled;
   }
-
+ 
   selectOption(option: any) {
     if (this.multiSelect) {
       let selectedArr = Array.isArray(this.selectedOption) ? [...this.selectedOption] : [];
@@ -132,7 +132,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.isDropdownOpen = false;
     }
   }
-
+ 
   filterOptions() {
     if (!this.searchText) {
       this.filteredOptions = [...this.options];
@@ -144,7 +144,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     // Reset highlight if options change
     this.highlightedOptionIndex = this.filteredOptions.length > 0 ? 0 : -1;
   }
-
+ 
   isSelected(option: any): boolean {
     if (this.multiSelect) {
       return Array.isArray(this.selectedOption) && this.selectedOption.includes(option[this.optionValue]);
@@ -155,11 +155,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     // Default comparison by value
     return this.selectedOption?.[this.optionValue] === option[this.optionValue];
   }
-
+ 
   isSearchTextInOptions(): boolean {
     return this.options.some(option => (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase());
   }
-
+ 
   onSearchKeydown(event: KeyboardEvent) {
     if (event.key === 'ArrowDown') {
       if (!this.isDropdownOpen) {
@@ -184,13 +184,13 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       }
     }
   }
-
+ 
   onSearchBlur() {
     if (this.searchText && !this.isSearchTextInOptions()) {
       this.addNewValue();
     }
   }
-
+ 
   addNewValue() {
     const newValue = { label: this.searchText, value: this.searchText, isNew: true };
     this.selectionChange.emit(newValue);
@@ -198,24 +198,24 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     this.searchText = '';
     this.filterOptions();
   }
-
+ 
   get selectedObject() {
     if (this.selectedOption && typeof this.selectedOption === 'object') {
       return this.selectedOption;
     }
     return this.options.find(opt => opt[this.optionValue] === this.selectedOption) || null;
   }
-
+ 
   openDropdownOnInput() {
     this.isDropdownOpen = true;
     this.filterOptions();
     this.highlightedOptionIndex = -1;
   }
-
+ 
   onInputBlur() {
     setTimeout(() => {
       this.isDropdownOpen = false;
       this.onTouched();
     }, 150);
   }
-} 
+}

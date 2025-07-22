@@ -123,9 +123,19 @@
               <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0" max="250" step="1" />
             </div> -->
             <div class="form-group">
-              <label >Rate (Hourly)<span class="required">*</span></label>
-              <input type="number" formControlName="hourlyRate" class="form-control" min="0"
-                max="250" step="1" maxlength="3"(input)="onHourlyRateInput($event)"/>
+              <label>Rate (Hourly)<span class="required">*</span></label>
+              <input
+                type="number"
+                formControlName="hourlyRate"
+                class="form-control"
+                min="0"
+                max="1000000"
+                step="1"
+                (input)="onHourlyRateInput($event)"
+              />
+              <div *ngIf="interviewPreferanceFormGroup.get('hourlyRate')?.value > 250" class="text-danger" style="font-size: 13px; margin-top: 4px;">
+                Rate (Hourly) must not exceed 250.
+              </div>
             </div>
             <div class="form-group">
               <label class="form-label">Currency<span class="required">*</span></label>
@@ -281,9 +291,7 @@
       <button *ngIf="activeSection > 1" type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
     </div>
     <div class="right-btns">
-      <button type="button" class="btn btn-success" [disabled]="
-          (activeSection === 1 && (interviewerFormGroup?.invalid || interviewPreferanceFormGroup?.invalid)) ||
-          (activeSection === 2 && experienceFormGroup?.invalid)" (click)="onNextOrSubmit()">
+      <button type="button" class="btn btn-success" [disabled]="!isCurrentSectionValid()" (click)="onNextOrSubmit()">
         {{ activeSection === 3 ? 'Submit' : 'Next' }}
       </button>
     </div>
