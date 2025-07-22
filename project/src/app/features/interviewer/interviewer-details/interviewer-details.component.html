@@ -118,10 +118,6 @@
                 [placeholder]="'Select'">
               </app-custom-dropdown>
             </div>
-            <!-- <div class="form-group" style="height: 39px;">
-              <label class="form-label">Rate (Hourly)<span class="required">*</span></label>
-              <input type="number" formControlName="hourlyRate" placeholder="Enter Rate" min="0" max="250" step="1" />
-            </div> -->
             <div class="form-group">
               <label>Rate (Hourly)<span class="required">*</span></label>
               <input
@@ -132,9 +128,10 @@
                 max="1000000"
                 step="1"
                 (input)="onHourlyRateInput($event)"
+                [class.is-invalid]="interviewPreferanceFormGroup?.get('hourlyRate')?.value > 250"
               />
               <div *ngIf="interviewPreferanceFormGroup?.get('hourlyRate')?.value > 250" class="text-danger" style="font-size: 13px; margin-top: 4px;">
-                Rate (Hourly) must not exceed 250.
+                Hourly rate must not exceed $250.
               </div>
             </div>
             <div class="form-group">

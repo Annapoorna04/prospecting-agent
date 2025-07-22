@@ -2556,7 +2556,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   isCurrentSectionValid(): boolean {
     switch (this.activeSection) {
       case 1:
-        return !(this.interviewerFormGroup?.invalid || this.interviewPreferanceFormGroup?.invalid);
+        const basicFormsValid = !(this.interviewerFormGroup?.invalid || this.interviewPreferanceFormGroup?.invalid);
+        const hourlyRateValid = this.interviewPreferanceFormGroup?.get('hourlyRate')?.value <= 250;
+        return basicFormsValid && hourlyRateValid;
       case 2:
         return !this.experienceFormGroup?.invalid;
       case 3:
@@ -2577,8 +2579,8 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       value = value.substring(0, 3);
     }
   
-    // Limit to max 250
-    const numValue = Math.min(Number(value), 250);
+    // Allow values above 250 but show error message
+    const numValue = Number(value);
   
     input.value = numValue;
     // Update the form control explicitly
