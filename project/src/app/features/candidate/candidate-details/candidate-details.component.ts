@@ -346,6 +346,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   // Remove duplicate declaration and use only one
   resumeParsingCompleted = false;
+  isFadingOut = false;
   // private animationTimer: any;
 
   ngOnInit() {
@@ -658,28 +659,35 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   startParsingAnimation(): void {
+    // Clear any existing timer first
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    
     this.visibleParsingSteps = [];
     this.currentParsingStep = 0;
     this.isParsing = true;
     this.resumeParsingCompleted = false;
-    this.checkmarkStep = 0;
 
     const totalSteps = this.parsingSteps.length;
     let currentStep = 0;
 
-    // Initialize with only the first step visible and active
-    this.visibleParsingSteps = [{
-      ...this.parsingSteps[0],
-      status: 'active'
-    }];
-    this.checkmarkStep = 1; // Show checkmark on first step immediately
+    // Initialize with only the first step active
+    this.visibleParsingSteps = [
+      {
+        ...this.parsingSteps[0],
+        status: 'active'
+      }
+    ];
 
     this.animationTimer = setInterval(() => {
+      // Only proceed if parsing is not completed
       if (this.resumeParsingCompleted) {
         clearInterval(this.animationTimer);
-        // Show all as done for a moment, then fade out
-        this.visibleParsingSteps = this.parsingSteps.map(step => ({ ...step, status: 'done' }));
-        this.checkmarkStep = this.visibleParsingSteps.length;
+        // Mark the current step as done before showing completion
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'done';
+        }
         setTimeout(() => {
           this.isParsing = false;
           this.visibleParsingSteps = [];
@@ -687,7 +695,7 @@ export class CandidateDetailsComponent implements OnInit {
         return;
       }
 
-      // Dynamic animation: add new steps and remove old ones
+      // Progressive animation: move through steps one by one
       if (currentStep < totalSteps - 1) {
         // Mark current step as done
         if (this.visibleParsingSteps[currentStep]) {
@@ -703,29 +711,64 @@ export class CandidateDetailsComponent implements OnInit {
           status: 'active'
         });
         
-        // Remove old steps to keep only 4 visible at a time
-        if (this.visibleParsingSteps.length > 4) {
+        // Keep only the last 3 steps visible for better UX
+        if (this.visibleParsingSteps.length > 3) {
           this.visibleParsingSteps.shift();
         }
-
-        // Show checkmarks on all visible steps
-        this.checkmarkStep = this.visibleParsingSteps.length;
+        
+        // Update statuses for proper fade effects
+        if (this.visibleParsingSteps.length >= 3) {
+          // First step becomes done (fade out)
+          this.visibleParsingSteps[0].status = 'done';
+          // Second step becomes active (main highlight)
+          this.visibleParsingSteps[1].status = 'active';
+          // Third step becomes fade-in
+          this.visibleParsingSteps[2].status = 'fade-in';
+        } else if (this.visibleParsingSteps.length === 2) {
+          // First step becomes done (fade out)
+          this.visibleParsingSteps[0].status = 'done';
+          // Second step becomes active (main highlight)
+          this.visibleParsingSteps[1].status = 'active';
+        }
+        
+        // Force change detection to ensure UI updates
+        this.cd.detectChanges();
+        
+        // Debug logging
+        console.log('Step progression:', {
+          currentStep,
+          totalSteps,
+          visibleSteps: this.visibleParsingSteps.map(s => ({ text: s.text, status: s.status }))
+        });
       } else {
-        // Stay on the last step until parsing completes
+        // On the last step, keep it active until parsing completes
+        // Don't mark as done until parsing actually completes
         if (this.visibleParsingSteps[currentStep]) {
           this.visibleParsingSteps[currentStep].status = 'active';
         }
-        // Show checkmarks on all steps at the end
-        this.checkmarkStep = this.visibleParsingSteps.length;
       }
-    }, 3000); // 3 seconds per step
+    }, 3000); // 3 seconds per step to prevent getting stuck
   }
 
   endParsingAnimation(): void {
-    // Set all visible steps as done
-    this.visibleParsingSteps.forEach(step => step.status = 'done');
+    // Clear any existing timer
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    
+    // Mark the current step as done
+    if (this.visibleParsingSteps.length > 0) {
+      const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+      if (lastStep) {
+        lastStep.status = 'done';
+      }
+    }
+    
+    // Add fade out effect
+    this.isFadingOut = true;
     setTimeout(() => {
       this.isParsing = false;
+      this.isFadingOut = false;
       this.showResumeSuccess = true;
       // Show success toast after animation completes
       this.toastService.add({
@@ -736,13 +779,30 @@ export class CandidateDetailsComponent implements OnInit {
         styleClass: 'resume-success-toast'
       });
       setTimeout(() => this.showResumeSuccess = false, 3000);
-    }, 800); // 800ms delay for tick mark
+    }, 1500); // 1.5 second delay for fade out animation
   } 
 
-  viewResume(): void {
+  viewResume(event?: Event): void {
+    // Prevent any default behavior that might cause page refresh
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    
     // Add logging for debugging
     console.log('viewResume called. uploadedResume:', this.uploadedResume);
     console.log('Type of uploadedResume:', typeof this.uploadedResume);
+    
+    if (!this.uploadedResume) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Resume not available',
+        detail: 'No resume has been uploaded yet.',
+        life: 3000
+      });
+      return;
+    }
+    
     if (this.uploadedResume instanceof File || this.uploadedResume instanceof Blob) {
       const url = URL.createObjectURL(this.uploadedResume);
       console.log('Opening File/Blob resume at URL:', url);
@@ -1755,6 +1815,11 @@ export class CandidateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.closeFaceCamera()
     this.closeIdCamera()
+    
+    // Clean up animation timer
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
   }
 
   skipVerification() {
@@ -1832,19 +1897,20 @@ export class CandidateDetailsComponent implements OnInit {
     // File size validation
     if (fileSize > 5 * 1024 * 1024) {
       this.toastService.add({ summary: 'Error', severity: 'error', detail: 'Resume file size should be less than 5MB.' });
+      this.isParsing = false; // Stop animation if validation fails
       return;
     }
   
     // File type validation
     if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.toastService.add({ summary: 'Error', severity: 'error', detail: 'Only PDF, DOC, and DOCX files are allowed.' });
+      this.isParsing = false; // Stop animation if validation fails
       return;
     }
   
     this.loadingResume = true;
     this.isParsedResumeFlow = true;
-    this.isParsing = true;
-    this.startParsingAnimation(); 
+    // Don't restart animation - it's already running from onFileSelected
     this.currentParsingStep = 0;
   
     this.candidateservice.parseResume(this.file).subscribe({
@@ -1864,7 +1930,8 @@ export class CandidateDetailsComponent implements OnInit {
           this.clearValidatorsForResumeParser();
           this.hideManualEntry = true;
   
-          this.resumeParsingCompleted = true; // <-- Mark parsing as done
+          // Mark parsing as completed - this will trigger animation completion
+          this.resumeParsingCompleted = true;
           this.filledFormPopup = true;
   
           // Call endParsingAnimation to show success toast after animation completes
@@ -1873,8 +1940,12 @@ export class CandidateDetailsComponent implements OnInit {
       },
       error: () => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
-          this.loadingResume = false;
+        this.loadingResume = false;
         this.isParsing = false;
+        // Clear any existing timer on error
+        if (this.animationTimer) {
+          clearInterval(this.animationTimer);
+        }
       }
     });
   }
@@ -2276,14 +2347,21 @@ export class CandidateDetailsComponent implements OnInit {
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input?.files && input.files.length > 0) {
-      this.file = input.files[0]; // <-- ensure file is set
+      this.file = input.files[0];
       this.uploadedResume = this.file;
-      this.isParsing = true;
-      this.currentParsingStep = 0;
-      this.simulateParsingSteps(() => {
-        this.isParsing = false;
-        this.onFileUpload();
-      });
+      
+      // Prevent multiple animations from running
+      if (this.isParsing) {
+        // Reset the input to prevent multiple triggers
+        input.value = '';
+        return;
+      }
+      
+      // Start the parsing animation immediately
+      this.startParsingAnimation();
+      
+      // Start the actual file upload process immediately (don't wait for animation)
+      this.onFileUpload();
     }
   }
   
