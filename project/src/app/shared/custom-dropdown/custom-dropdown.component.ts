@@ -54,18 +54,8 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['options']) {
       this.filteredOptions = [...this.options];
-      
-      // If we have a selectedOption but it's not a full option object, try to find it in the new options
-      if (this.selectedOption && this.options && this.options.length > 0) {
-        if (typeof this.selectedOption === 'number' || typeof this.selectedOption === 'string') {
-          const foundOption = this.options.find(option => option[this.optionValue] === this.selectedOption);
-          if (foundOption) {
-            this.selectedOption = foundOption;
-          }
-        }
-      }
     }
-    if ((changes['selectedOption'] || changes['options']) && this.selectedObject) {
+    if ((changes['selectedOption'] || changes['options']) && !this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
     }
   }
@@ -104,23 +94,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   }
 
   writeValue(value: any): void {
-    if (value && this.options && this.options.length > 0) {
-      // If value is a primitive (like ID), find the corresponding option
-      if (typeof value === 'number' || typeof value === 'string') {
-        const foundOption = this.options.find(option => option[this.optionValue] === value);
-        this.selectedOption = foundOption || value;
-      } else {
-        // If value is already an option object, use it directly
-        this.selectedOption = value;
-      }
-    } else {
-      this.selectedOption = value;
-    }
-    
-    // Manually trigger searchText update for searchable dropdowns
-    if (this.searchable && this.selectedObject) {
-      this.searchText = this.selectedObject[this.optionLabel];
-    }
+    this.selectedOption = value;
   }
   registerOnChange(fn: any): void {
     this.onChange = fn;
@@ -230,9 +204,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.selectedOption && typeof this.selectedOption === 'object') {
       return this.selectedOption;
     }
-    
-    const foundOption = this.options.find(opt => opt[this.optionValue] === this.selectedOption);
-    return foundOption || null;
+    return this.options.find(opt => opt[this.optionValue] === this.selectedOption) || null;
   }
 
   openDropdownOnInput() {
@@ -246,15 +218,5 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.isDropdownOpen = false;
       this.onTouched();
     }, 150);
-  }
-
-  clearSelection(event: Event) {
-    event.stopPropagation(); // Prevent dropdown from opening
-    this.selectedOption = null;
-    this.searchText = '';
-    this.onChange(null);
-    this.onTouched();
-    this.selectionChange.emit(null);
-    this.filterOptions();
   }
 } 

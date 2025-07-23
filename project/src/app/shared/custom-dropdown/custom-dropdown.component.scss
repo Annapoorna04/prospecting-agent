@@ -47,33 +47,6 @@
       transform: rotate(45deg);
       transition: transform 0.2s;
     }
-
-    .clear-icon {
-      color: #999;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-right: 4px;
-      padding: 2px;
-      transition: color 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: transparent;
-      vertical-align: middle;
-
-      &:hover {
-        color: #666;
-        background-color: #f0f0f0;
-      }
-
-      &:active {
-        transform: scale(0.9);
-      }
-    }
   }
 
   &.active .dropdown-arrow {
@@ -260,10 +233,6 @@
 }
 
 .custom-dropdown.disabled .selected-option,
-.custom-dropdown.disabled .clear-icon,
-.custom-dropdown.disabled-field .clear-icon {
-  display: none !important;
-}
 .custom-dropdown.disabled .option,
 .custom-dropdown.disabled .dropdown-search-input {
   background: #f6f7f9 !important;

@@ -266,7 +266,7 @@ export class PostJobComponent implements OnInit {
     { label: 'Expert', value: 'expert' }
   ];
   
-  relatedSkillMode: 'automatic' | 'manual' = 'automatic';
+  relatedSkillMode: 'automatic' | 'manual' = 'manual';
   isRemoteMode: boolean = false;
 
   constructor(
@@ -865,18 +865,38 @@ export class PostJobComponent implements OnInit {
                     this.filteredSkillsRequired = this.filteredSkillsRequired.map((skill: any) =>
                       skill.skillName === searchedSkill ? realSkill : skill
                     );
-                    // Update the selection list with real data
-                    if (typeof i === 'number' && this.reqSkillSelectionList[i]) {
-                      this.reqSkillSelectionList[i].skillID = realSkill;
-                    }
+                    // Debug: log before replacement
+                    console.log('Before reqSkillSelectionList replacement:', JSON.stringify(this.reqSkillSelectionList));
+                    this.reqSkillSelectionList = this.reqSkillSelectionList.map(skill => {
+                      if (
+                        skill.skillID &&
+                        ((typeof skill.skillID === 'object' && (skill.skillID as any).skillName === searchedSkill) ||
+                        (typeof skill.skillID === 'number' && (skill as any).skillName === searchedSkill))
+                      ) {
+                        return { ...skill, skillID: realSkill };
+                      }
+                      return skill;
+                    });
+                    // Debug: log after replacement
+                    console.log('After reqSkillSelectionList replacement:', JSON.stringify(this.reqSkillSelectionList));
                   } else {
                     this.filteredSkillsDesired = this.filteredSkillsDesired.map((skill: any) =>
                       skill.skillName === searchedSkill ? realSkill : skill
                     );
-                    // Update the selection list with real data
-                    if (typeof i === 'number' && this.desSkillSelectionList[i]) {
-                      this.desSkillSelectionList[i].skillID = realSkill;
-                    }
+                    // Debug: log before replacement
+                    console.log('Before desSkillSelectionList replacement:', JSON.stringify(this.desSkillSelectionList));
+                    this.desSkillSelectionList = this.desSkillSelectionList.map(skill => {
+                      if (
+                        skill.skillID &&
+                        ((typeof skill.skillID === 'object' && (skill.skillID as any).skillName === searchedSkill) ||
+                        (typeof skill.skillID === 'number' && (skill as any).skillName === searchedSkill))
+                      ) {
+                        return { ...skill, skillID: realSkill };
+                      }
+                      return skill;
+                    });
+                    // Debug: log after replacement
+                    console.log('After desSkillSelectionList replacement:', JSON.stringify(this.desSkillSelectionList));
                   }
 
                   // Update skillOptions with real data
@@ -1579,75 +1599,6 @@ export class PostJobComponent implements OnInit {
           0
         ) {
           this.botInterviewRoundFromArray.clear();
-
-          this.reqSkillSelectionList.forEach((reqSkil: any) => {
-            let ind =
-              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.findIndex(
-                (tempReqSkill: any) => tempReqSkill.skillID == reqSkil.skillID
-              );
-            if (ind == -1) {
-              let fo = <any>{};
-              fo.beginner = null;
-              fo.beginnerTimeDuration = null;
-              fo.beginnerWeightage = null;
-              fo.expert = null;
-              fo.experience = reqSkil.experience;
-              fo.expertTimeDuration = null;
-              fo.expertWeightage = null;
-              fo.intermediate = null;
-              fo.intermediateTimeDuration = null;
-              fo.intermediateWeightage = null;
-              fo.jobPostBotInterviewRoundSkillDetailsID = null;
-              fo.jobPostInterviewDetailID = null;
-              fo.passPercentage = null;
-              fo.isRequired = true;
-              fo.skillID = reqSkil.skillID;
-              fo.skillName = reqSkil.skillName;
-              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.push(
-                fo
-              );
-              selectedData.skillMedia.interviewerRelevantExperience.push(
-                `${reqSkil.experience}`
-              );
-              selectedData.skillMedia.Mandatory.push(true);
-              selectedData.skillMedia.skills.push(reqSkil.skillID);
-            }
-          });
-
-          this.desSkillSelectionList.forEach((desired: any) => {
-            let ind =
-              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.findIndex(
-                (temDesired: any) => temDesired.skillID == desired.skillID
-              );
-            if (ind == -1) {
-              let fo = <any>{};
-              fo.beginner = null;
-              fo.beginnerTimeDuration = null;
-              fo.beginnerWeightage = null;
-              fo.expert = null;
-              fo.experience = desired.experience;
-              fo.expertTimeDuration = null;
-              fo.expertWeightage = null;
-              fo.intermediate = null;
-              fo.intermediateTimeDuration = null;
-              fo.intermediateWeightage = null;
-              fo.jobPostBotInterviewRoundSkillDetailsID = null;
-              fo.jobPostInterviewDetailID = null;
-              fo.passPercentage = null;
-              fo.isRequired = false;
-              fo.skillID = desired.skillID;
-              fo.skillName = desired.skillName;
-              selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.push(
-                fo
-              );
-              selectedData.skillMedia.interviewerRelevantExperience.push(
-                `${desired.experience}`
-              );
-              selectedData.skillMedia.Mandatory.push(false);
-              selectedData.skillMedia.skills.push(desired.skillID);
-            }
-          });
-
           selectedData.skillMedia.jobPostBotInterviewRoundSkillDetails.forEach(
             (x: any) => {
               this.addBotInterviewRoundArray(x, x.isRequired);
@@ -3149,12 +3100,8 @@ export class PostJobComponent implements OnInit {
         });
         return;
       }
-    } else {
-      canProceed = true;
     }
-    if (this.activeTab < 2 && canProceed) {
-      this.activeTab++;
-    }
+    this.activeTab++;
   }
 
   getPage0MissingFields(): string[] {
