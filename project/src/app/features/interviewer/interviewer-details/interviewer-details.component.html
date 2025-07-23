@@ -189,32 +189,17 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Country </label>
-            <app-custom-dropdown *ngIf="asFormControl(exp.get('countryID')) as countryIDControl"
-              [options]="countryOptions" [formControl]="countryIDControl" [selectedOption]="countryIDControl.value"
-              [placeholder]="'Select Country'" [showCheckmark]="true"
-              (selectionChange)="countryIDControl.setValue($event)">
+            <label for="location">Location<span class="mandatory">*</span></label>
+            <app-custom-dropdown [options]="formattedCity" [formControl]="asFormControl(exp.get('locationID'))"
+              [optionLabel]="'name'" [optionValue]="'id'"
+              [placeholder]="'Location'" [searchable]="true"
+              (selectionChange)="onLocationChange($event, i)">
             </app-custom-dropdown>
-          </div>
-
-
-          <div class="form-group">
-            <label>State</label>
-            <app-custom-dropdown *ngIf="asFormControl(exp.get('stateID')) as stateIDControl"
-              [options]="getStatesForExperience(i)" [formControl]="stateIDControl"
-              [selectedOption]="stateIDControl.value" placeholder="Select" [optionLabel]="'stateName'"
-              [optionValue]="'stateID'" [searchable]="true" (selectionChange)="stateIDControl.setValue($event)">
-            </app-custom-dropdown>
-          </div>
-
-          <div class="form-group">
-            <label>City</label>
-            <ng-container *ngIf="getCitiesForExperience(i) as cities">
-              {{ logCities(cities, i) }}
-              <app-custom-dropdown *ngIf="asFormControl(exp.get('cityID')) as cityIDControl" [options]="cities"
-                [formControl]="cityIDControl" [selectedOption]="cityIDControl.value" placeholder="Select"
-                [optionLabel]="'cityName'" [searchable]="true" [optionValue]="'cityID'" (selectionChange)="cityIDControl.setValue($event)">
-              </app-custom-dropdown>
+            <ng-container>
+              <small class="block text-danger"
+                *ngIf="experienceFormArray.controls[i].get('locationID')?.invalid && experienceFormArray.controls[i].get('locationID')?.touched || submittedStep2">Please
+                select Location.
+              </small>
             </ng-container>
           </div>
 

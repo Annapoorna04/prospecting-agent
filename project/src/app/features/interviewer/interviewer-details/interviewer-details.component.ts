@@ -692,6 +692,10 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       companyName: new FormControl('', Validators.required),
       jobTitle: new FormControl('', Validators.required),
       employmentType: new FormControl('', Validators.required),
+      locationID: new FormControl('', Validators.required),
+      IndustryID: new FormControl(1), // Default industry ID
+      jobDescription: new FormControl(''),
+      // Hidden fields for backward compatibility with API
       countryID: new FormControl(''),
       stateID: new FormControl(''),
       cityID: new FormControl(''),
@@ -700,8 +704,14 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       endDateMonth: new FormControl(''),
       endDateYear: new FormControl(''),
       noticePeriod: new FormControl(''),
-      isWorkingCurrently: new FormControl(false)
+      isWorkingCurrently: new FormControl(false),
+      isBuyoutAvailable: new FormControl(false),
+      media: new FormControl(''),
+      containerName: new FormControl(null),
+      userEmploymentID: new FormControl(0)
     });
+  
+    return group;
 
     // Subscribe to isWorkingCurrently changes
     group.get('isWorkingCurrently')!.valueChanges.subscribe((checked: boolean | null) => {
@@ -1328,32 +1338,39 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     });
   }
 
-  viewResume() {
+  viewResume(event?: Event): void {
+    // Prevent any default behavior that might cause page refresh
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+   
     if (!this.uploadedResumeUrl) {
       this.toastService.add({
-        severity: 'warn',
-        summary: 'No Resume',
-        detail: 'No resume uploaded yet.'
+        severity: 'error',
+        summary: 'Resume not available',
+        detail: 'No resume has been uploaded yet.',
+        life: 3000
       });
       return;
     }
-
-    const fileExt = this.uploadedResumeUrl.split('.').pop()?.toLowerCase();
-    const isPdf = fileExt === 'pdf';
-
-    if (isPdf) {
-      this.resumeViewerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.uploadedResumeUrl);
-      this.showResumeViewer = true;
-      window.open(this.uploadedResumeUrl, '_blank');
-    } else if (fileExt === 'docx' || fileExt === 'doc') {
-      const viewerUrl = `https://docs.google.com/gview?url=${encodeURIComponent(this.uploadedResumeUrl)}&embedded=true`;
-      this.resumeViewerUrl = this.sanitizer.bypassSecurityTrustResourceUrl(viewerUrl);
-      this.showResumeViewer = true;
-      window.open(this.uploadedResumeUrl, '_blank');
-    }
-    else {
-      window.open(this.uploadedResumeUrl, '_blank');
-    }
+   
+    // Use commonService.getFiles to fetch the file as a Blob and open it
+    this.commonService.getFiles(this.uploadedResumeUrl).subscribe({
+      next: (res: Blob) => {
+        const url = URL.createObjectURL(res);
+        window.open(url, '_blank');
+      },
+      error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Resume not available',
+          detail: 'Failed to view resume.',
+          life: 3000
+        });
+        console.error('Failed to fetch resume via commonService.getFiles:', err);
+      }
+    });
   }
 
   downloadResume() {
@@ -1906,24 +1923,28 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     this.experienceFormGroup.markAllAsTouched();
     if (this.experienceFormGroup.invalid) return;
 
-    const transformedPayload = this.experienceFormArray.value.map((exp: any) => ({
-      userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-      userEmploymentID: exp.userEmploymentID || 0,
-      companyName: exp.companyName,
-      industryID: exp.industryID,
-      jobDescription: exp.jobDescription || '',
-      cityID: exp.cityID?.value || exp.cityID?.cityID || exp.cityID || null,
-      startDateMonth: exp.startDateMonth,
-      startDateYear: exp.startDateYear,
-      endDateMonth: exp.endDateMonth,
-      endDateYear: exp.endDateYear,
-      jobTitle: exp.jobTitle,
-      employmentType: typeof exp.employmentType === 'object' ? exp.employmentType.label : exp.employmentType,
-      startDate: exp.startDate,
-      isWorkingCurrently: exp.isWorkingCurrently,
-      noticePeriod: exp.noticePeriod,
-      media: exp.media || ''
-    }));
+    const transformedPayload = this.experienceFormArray.value.map((exp: any) => {
+      const cityID = exp.cityID || exp.locationID || null;
+      
+      const payload = {
+        UserEmploymentID: exp.userEmploymentID || 0,
+        CompanyName: exp.companyName || '',
+        JobTitle: exp.jobTitle || '',
+        EmploymentType: typeof exp.employmentType === 'object' ? exp.employmentType.label : exp.employmentType || '',
+        CityID: typeof cityID === 'object' ? cityID.id : cityID,
+        IsWorkingCurrently: exp.isWorkingCurrently || false,
+        StartDate: exp.startDate || new Date(),
+        EndDate: exp.endDate || null,
+        IndustryID: exp.IndustryID || 1,
+        NoticePeriod: parseInt(exp.noticePeriod) || 0,
+        IsBuyoutAvailable: exp.isBuyoutAvailable || false,
+        JobDescription: exp.jobDescription || '',
+        Media: exp.media || '',
+        UserProfileID: this.loginData?.userDetail?.userProfileID || 0,
+        ContainerName: exp.containerName || null
+      };
+      return payload;
+    });
 
     this.interviewerservice.interviewerEmploymentDetailsSubmit(transformedPayload).subscribe({
       next: (data: any) => {
@@ -2187,7 +2208,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const countryObj = this.experienceFormArray.at(i).get('countryID')?.value;
     const countryID = countryObj?.value ?? countryObj;
     const states = (this.masterData?.states ?? []).filter((s: { countryID: number }) => s.countryID === +countryID);
-    console.log('Country selected:', countryObj, 'CountryID:', countryID, 'Filtered states:', states);
     return states;
   }
   
@@ -2304,6 +2324,48 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     this.experienceFormArray.at(i).patchValue({ cityID: selectedCity });
   }
 
+  onLocationChange(locationId: any, index: number) {
+    if (!locationId) {
+      
+      this.experienceFormArray.at(index).patchValue({
+        countryID: '',
+        stateID: '',
+        cityID: ''
+      });
+      return;
+    }
+    const selectedLocation = this.formattedCity.find(loc => loc.id === locationId);
+    
+    if (!selectedLocation) {
+
+      return;
+    }
+
+    // Extract city, state, and country from the location name
+    const locationParts = selectedLocation.name.split('-');
+    
+    if (locationParts.length >= 3) {
+      const cityName = locationParts[0].trim();
+      const stateName = locationParts[1].trim();
+      const countryName = locationParts[2].trim();
+
+
+      // Find the corresponding IDs from masterData
+      const country = this.masterData?.countries?.find((c: any) => c.countryName === countryName);
+      const state = this.masterData?.states?.find((s: any) => s.stateName === stateName && s.countryID === country?.countryID);
+      const city = this.masterData?.cities?.find((c: any) => c.cityName === cityName && c.stateID === state?.stateID);
+      
+      // Update the hidden fields
+      this.experienceFormArray.at(index).patchValue({
+        countryID: country?.countryID || '',
+        stateID: state?.stateID || '',
+        cityID: city?.cityID || ''
+      });
+      
+    } else {
+    }
+  }
+
   createxperienceFormArray() {
     const defaultCountry = this.getCountriesForExperience()[0]?.countryID ?? '';
     const defaultState = (this.masterData?.states ?? []).find(
@@ -2317,8 +2379,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       userProfileID: new FormControl(this.loginData.userDetail.userProfileID, { nonNullable: true }),
       userEmploymentID: new FormControl(0),
       companyName: new FormControl('', { nonNullable: true }),
-      industryID: new FormControl('', { nonNullable: true }),
+      IndustryID: new FormControl(1, { nonNullable: true }),
       jobDescription: new FormControl(''),
+      locationID: new FormControl('', { nonNullable: true }),
       countryID: new FormControl(defaultCountry),
       stateID: new FormControl(defaultState),
       cityID: new FormControl(defaultCity),
@@ -2333,6 +2396,8 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       isWorkingCurrently: new FormControl(true),
       noticePeriod: new FormControl(''),
       media: new FormControl(''),
+      isBuyoutAvailable: new FormControl(false),
+      containerName: new FormControl(null)
     });
   }
 
@@ -2360,6 +2425,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   compareById = (a: any, b: any) => a && b && a.jobTypeID === b.jobTypeID;
 
   async submitAllDetails() {
+    
     if (this.userSkills && this.keySkillsFormGroup && this.keySkillsFormArray) {
       while (this.keySkillsFormArray.length > 0) {
         this.keySkillsFormArray.removeAt(0);
@@ -2422,9 +2488,41 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       if (hasSkills) {
         this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value));
       }
-      // Await profile, preference, and employment APIs
+      
+      // Transform employment data to match the InterviewerEmployments model exactly
+      const employmentData = this.experienceFormArray.value.map((exp: any) => ({
+        UserEmploymentID: exp.userEmploymentID || 0,
+        CompanyName: exp.companyName || '',
+        JobTitle: exp.jobTitle || '',
+        EmploymentType: typeof exp.employmentType === 'object' ? exp.employmentType.label : exp.employmentType || '',
+        CityID: (() => {
+          const cityValue = exp.cityID || exp.locationID || null;
+          return typeof cityValue === 'object' ? cityValue.id : cityValue;
+        })(),
+        IsWorkingCurrently: exp.isWorkingCurrently || false,
+        StartDate: exp.startDate || new Date(),
+        EndDate: exp.endDate || null,
+        IndustryID: exp.IndustryID || 1,
+        NoticePeriod: parseInt(exp.noticePeriod) || 0,
+        IsBuyoutAvailable: exp.isBuyoutAvailable || false,
+        JobDescription: exp.jobDescription || '',
+        Media: exp.media || '',
+        UserProfileID: this.loginData?.userDetail?.userProfileID || 0,
+        ContainerName: exp.containerName || null
+      }));
+      
+      
+      // Debug CityID transformation
+      employmentData.forEach((emp: any, index: number) => {
+        console.log(`Employment ${index} - Original cityID:`, emp.CityID);
+        console.log(`Employment ${index} - CityID type:`, typeof emp.CityID);
+        if (typeof emp.CityID === 'object') {
+          console.log(`Employment ${index} - CityID object:`, emp.CityID);
+        }
+      });
+      
       await Promise.all([
-        lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit([...this.experienceFormArray.value])),
+        lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit(employmentData)),
         lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({
           interviewPreferenceType: this.interviewPreferanceFormGroup.value.interviewPreferenceType?.value || this.interviewPreferanceFormGroup.value.interviewPreferenceType,
           hourlyRate: Number(this.interviewPreferanceFormGroup.value.hourlyRate),
@@ -2463,12 +2561,10 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     const stateObj = this.experienceFormArray.at(i).get('stateID')?.value;
     const stateID = stateObj?.stateID ?? stateObj?.value ?? stateObj;
     const cities = (this.masterData?.cities ?? []).filter((c: any) => c.stateID === +stateID);
-    console.log('State selected:', stateObj, 'StateID:', stateID, 'Filtered cities:', cities);
     return cities;
   }
 
   logCities(cities: any[], i: number) {
-    console.log('Cities for experience index', i, ':', cities);
     return '';
   }
   onExperienceWorkingToggled(index: number) {
@@ -2511,7 +2607,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         this.onNext();
       } catch (error) {
         // Handle error if submitBasicDetails fails
-        console.error('Failed to submit basic details:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -2600,7 +2695,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         this.onNext();
       } catch (error) {
         // Handle error if submitBasicDetails fails
-        console.error('Failed to submit basic details after OTP verification:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -2630,7 +2724,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           this.buildSecondPageData();
         }
       } catch (error) {
-        console.error('Failed to submit basic details after OTP modal closed:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
