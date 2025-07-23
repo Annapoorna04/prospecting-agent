@@ -66,17 +66,13 @@
           <div class="form-group">
             <label class="form-label">Phone number<span class="required">*</span></label>
             <div class="input-group">
-              <app-country-picker
-                [isRequired]="true"
-                [defaultCountry]="selectedPhoneCountry"
-                [isCanada]="isCanada"
+              <app-country-picker [isRequired]="true" [defaultCountry]="companyForm.get('phoneCountry')?.value" [isCanada]="isCanada"
                 [defaultNumber]="companyForm.get('phone')?.value || ''"
-                [formControlTouched]="companyForm.get('phone')?.touched"
-                (updateValue)="updateValue($event)"
-                [verifybutton]="isVerified"
-                [hideVerifyForIndia]="true"
-                [hideVerifyButton]="true"
-                (mobileVerifiedStatus)="onMobileVerified($event)">
+                [formControlTouched]="companyForm.get('phone')?.touched" (updateValue)="updateValue($event)"
+                [verifybutton]="isVerified" [hideVerifyForIndia]="true" [hideVerifyButton]="true"
+                (mobileVerifiedStatus)="onMobileVerified($event)" [isPhoneVerified]="otpVerified"
+                [selectedCountryNameInput]="selectedCountryName"
+                >
               </app-country-picker>
             </div>
           </div>
@@ -299,11 +295,9 @@
 </ng-template>
 
 <!-- Add OTP dialog at the root of the component, controlled by parent -->
-<p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false" [modal]="true">
-  <hb-otp-verification
-    [phone]="otpPhoneNumber"
-    [countryCode]="otpCountryCode"
-    [countryName]="otpCountryName"
+<p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false"
+  [modal]="true">
+  <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
     (cancellation)="onOtpDialogClose($event)">
   </hb-otp-verification>
 </p-dialog>

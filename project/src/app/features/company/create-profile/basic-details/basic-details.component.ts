@@ -442,7 +442,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   updateValue(e: any) {
-    this.selectedCountryName = e?.countryName;
+    this.selectedCountryName = e?.countryName || e?.countryDetail?.countryName || '';
     this.selectedCountryObj = e?.countryDetail;
     const checkPrevSetMobile = this.companyProfileForm?.get('phone')?.value;
     if (!e.validNumber) this.isVerified = '';
@@ -536,13 +536,12 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   setValidators(): void {
     const additionalDetailsFormGroup =
-      this.companyProfileForm.controls.additionalDetails;
-    // Ensure companyLogo and companyLogoFileType are NOT required
-    if (additionalDetailsFormGroup.get('companyLogo')) {
+      this.nestedCompanyProfileForm.get('additionalDetails') as FormGroup;
+    if (additionalDetailsFormGroup && additionalDetailsFormGroup.get('companyLogo')) {
       additionalDetailsFormGroup.get('companyLogo')?.clearValidators();
       additionalDetailsFormGroup.get('companyLogo')?.updateValueAndValidity();
     }
-    if (additionalDetailsFormGroup.get('companyLogoFileType')) {
+    if (additionalDetailsFormGroup && additionalDetailsFormGroup.get('companyLogoFileType')) {
       additionalDetailsFormGroup.get('companyLogoFileType')?.clearValidators();
       additionalDetailsFormGroup.get('companyLogoFileType')?.updateValueAndValidity();
     }
