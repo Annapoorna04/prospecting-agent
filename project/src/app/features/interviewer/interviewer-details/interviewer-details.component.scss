@@ -612,7 +612,21 @@ width:1081px;
   font-weight: 500;
   line-height: 20px;
 }
-
+.disabled-field {
+  background: #f6f7f9 !important;
+  color: #6b7280 !important;
+  cursor: default !important;
+  border: 1px solid #e5e7eb !important;
+  opacity: 1 !important;
+}
+select.disabled-field {
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  font-size: 15px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
 .experience-entry {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
