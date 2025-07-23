@@ -19,7 +19,7 @@
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
             <input
-                [ngClass]="(isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' "
+                [ngClass]="(isRequired && (fb.get('searchControl')?.dirty && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' "
                 #phoneNumberSection class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
                 formControlName="searchControl" (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly

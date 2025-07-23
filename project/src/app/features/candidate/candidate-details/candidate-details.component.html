@@ -88,42 +88,77 @@
           </div>
           <div class="form-group">
             <label for="phoneNumber">Phone Number<span class="required">*</span></label>
-            <app-country-picker formControlName="phoneNumber" [isRequired]="true" [hideVerifyForIndia]="true"
+            <app-country-picker 
+              formControlName="phoneNumber" 
+              [isRequired]="true" 
+              [hideVerifyForIndia]="true"
+              [defaultCountry]="defaultPhoneCountryCode"
+              [defaultNumber]="candidateFormGroup?.get('phoneNumber')?.value"
+              [selectedCountryNameInput]="getSelectedCountryName()"
+              [isCanada]="isCurrentCountryCanada()"
+              [isPhoneVerified]="isPhoneVerified"
               verifybutton="notverified"
-              (updateValue)="updateMobileValue($event)" (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10"></app-country-picker>
+              (updateValue)="updateMobileValue($event)" 
+              (mobileVerifiedStatus)="onMobileVerified($event)" 
+              maxlength="10">
+            </app-country-picker>
           </div>
           <div class="form-group">
             <label for="country">Country<span class="required">*</span></label>
             <app-custom-dropdown
               [options]="countryOptions"
+              formControlName="countryID"
               [selectedOption]="selectedCountry"
               [placeholder]="'Select'"
+              (selectionChange)="onCountryChange($event)"
               class="experience-field"
               customClass="disabled-field">
             </app-custom-dropdown>
           </div>
           <div class="form-group" style="height: 39px;">
             <label class="form-label">State<span class="required">*</span></label>
-            <app-custom-dropdown [options]="stateOptions" formControlName="stateID" [placeholder]="'Select'" [searchable]="true" (selectionChange)="onStateChange($event)" [selectedOption]="selectedStateOption"></app-custom-dropdown>
+            <app-custom-dropdown 
+              [options]="stateOptions" 
+              formControlName="stateID" 
+              [selectedOption]="selectedStateOption"
+              [placeholder]="'Select'" 
+              [searchable]="true" 
+              (selectionChange)="onStateChange($event)">
+            </app-custom-dropdown>
+            <div *ngIf="candidateFormGroup.get('stateID')?.invalid && candidateFormGroup.get('stateID')?.touched" style="font-size: 12px; color: #ff4d4f">
+              Please select a state.
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">City<span class="required">*</span></label>
-            <app-custom-dropdown [options]="cityOptions" formControlName="cityID" [placeholder]="'Select'" [searchable]="true" (selectionChange)="onCityChange($event)" [selectedOption]="selectedCityOption"></app-custom-dropdown>
+            <app-custom-dropdown 
+              [options]="cityOptions" 
+              formControlName="cityID" 
+              [selectedOption]="selectedCityOption"
+              [placeholder]="'Select'" 
+              [searchable]="true" 
+              (selectionChange)="onCityChange($event)">
+            </app-custom-dropdown>
+            <div *ngIf="candidateFormGroup.get('cityID')?.invalid && candidateFormGroup.get('cityID')?.touched" style="font-size: 12px; color: #ff4d4f">
+              Please select a city.
+            </div>
           </div>
           <div class="form-group">
             <label for="postalCode">Postal Code</label>
-            <input type="text" id="postalCode" formControlName="postalCode" class="form-control" maxlength="10" (input)="onPostalCodeInput($event)" />
+            <input type="text" id="postalCode" formControlName="postalCode" class="form-control" maxlength="10" placeholder="Pin Code" (input)="onPostalCodeInput($event)" />
           </div>
         </div>
         <!-- Educational Details Section (restored UI) -->
-        <label class="form-label">Educational Details</label>
+        <div class="education-section">
+          <label class="form-label">Educational Details</label>
+        </div>
         <div formArrayName="educationalArrayData">
-          <div *ngFor="let edu of EducationalQualificationFormGroups; let i = index" [formGroupName]="i" class="education-row">
-            <div class="form-group">
+          <div *ngFor="let edu of EducationalQualificationFormGroups; let i = index" [formGroupName]="i" class="education-row d-flex gap-3 flex-wrap align-items-end">
+            <div class="form-group flex-fill institute-field">
               <label>Institute</label>
-              <input type="text" class="input experience-field" formControlName="school" placeholder="Enter Institute" />
+              <input type="text" class="input experience-field form-control" formControlName="school" placeholder="Enter Institute" />
             </div>
-            <div class="form-group">
+            <div class="form-group flex-fill degree-field">
               <label>Degree</label>
               <app-custom-dropdown
                 [options]="degreeOptions"
@@ -136,21 +171,22 @@
                 <small class="block text-danger">Please select a degree.</small>
               </ng-container>
             </div>
-            <div class="form-group">
+            <div class="form-group flex-fill">
               <label>Start Year</label>
               <p-calendar formControlName="startDateYear" view="year" dateFormat="yy" placeholder="Start Year" [showIcon]="true"></p-calendar>
             </div>
-            <div class="form-group">
+            <div class="form-group flex-fill">
               <label>End Year</label>
               <p-calendar formControlName="endDateYear" view="year" dateFormat="yy" placeholder="End Year" [showIcon]="true"></p-calendar>
             </div>
-            <button *ngIf="i > 0" type="button" class="delete-edu-btn" (click)="removEducationalQualificationData(i)">
-              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+          </div>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+ Add More</button>
+            <button *ngIf="EducationalQualificationFormGroups.length > 1" type="button" class="delete-btn" (click)="removeLastEducationalEntry()">
+              <i class="pi pi-trash"></i>
             </button>
           </div>
-          <button type="button" class="btn btn-outline-success add-more-btn" (click)="addEducationalQualification()">+
-            Add More</button>
-        </div>
+        </div>                
       </div>
     </form>
     <div class="next-btn-wrapper">
@@ -158,7 +194,7 @@
         <!-- No Back button on first page -->
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" (click)="onNext()">
+        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid" (click)="onNext()">
           Next
         </button>
       </div>
@@ -244,9 +280,9 @@
             </div>
             <div class="form-group">
               <label>End Date</label>
-              <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))" placeholder="End Date" [showIcon]="true" [disabled]="i === 0 ? true : exp.get('isWorkingCurrently')?.value"></hb-calendar-input>
+              <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('endDate'))" placeholder="End Date" [showIcon]="true" [disabled]="i === 0 && exp.get('isWorkingCurrently')?.value"></hb-calendar-input>
             </div>
-            <div class="form-group" *ngIf="exp.get('isWorkingCurrently')?.value">
+            <div class="form-group" *ngIf="i === 0 && exp.get('isWorkingCurrently')?.value">
               <label>Notice Period (in days)<span class="required">*</span></label>
               <input type="number" class="input experience-field" formControlName="noticePeriod" placeholder="Enter notice period" min="0" max="200" maxlength="3" (input)="onNoticePeriodInput($event, exp)" />
               <div class="field-error" *ngIf="exp.get('noticePeriod')?.errors?.['required'] && (exp.get('noticePeriod')?.touched || exp.get('noticePeriod')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
@@ -255,17 +291,36 @@
               <div class="field-error" *ngIf="exp.get('noticePeriod')?.errors?.['max'] && (exp.get('noticePeriod')?.touched || exp.get('noticePeriod')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
                 Notice Period cannot be over 200 days.
               </div>
+              <div class="checkbox-group" style="margin-top: 8px;">
+                <label class="checkbox-label-working">
+                  <div class="custom-checkbox-small">
+                    <input type="checkbox" formControlName="isWorkingCurrently" (change)="onExperienceWorkingToggled(i)" />
+                    <div class="checkbox-custom-small">
+                      <img src="assets/images-v2/check.svg" alt="check" class="check-icon-small" />
+                    </div>
+                  </div>
+                  I am currently working here
+                </label>
+              </div>
             </div>
-            <div class="form-group checkbox-group align-checkbox-bottom">
-              <label class="checkbox-label">
-                <input type="checkbox" formControlName="isWorkingCurrently" (change)="onExperienceWorkingToggled(i)" /> I am currently working here
+            <div class="form-group checkbox-group" *ngIf="i === 0 && !exp.get('isWorkingCurrently')?.value">
+              <label class="checkbox-label-working">
+                <div class="custom-checkbox-small">
+                  <input type="checkbox" formControlName="isWorkingCurrently" (change)="onExperienceWorkingToggled(i)" />
+                  <div class="checkbox-custom-small">
+                    <img src="assets/images-v2/check.svg" alt="check" class="check-icon-small" />
+                  </div>
+                </div>
+                I am currently working here
               </label>
             </div>
-            <button *ngIf="i > 0" type="button" class="delete-exp-btn" (click)="removexperienceData(i)">
-              <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
+          </div>
+          <div class="d-flex align-items-center gap-3 mt-3">
+            <button type="button" class="btn btn-outline-success add-more-btn" (click)="addexperience()">+ Add More</button>
+            <button *ngIf="experienceFormArray.length > 1" type="button" class="delete-btn" (click)="removexperienceData(experienceFormArray.length - 1)">
+              <i class="pi pi-trash"></i>
             </button>
           </div>
-          <button type="button" class="btn btn-outline-success add-more-btn" (click)="addexperience()">+ Add More</button>
         </div>
       </div>
     </form>
@@ -313,7 +368,13 @@
               <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" formControlName="years" style="flex:1; height:34px;" (input)="onSkillYearsInput($event, i)" placeholder="Years" />
               <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" formControlName="months" style="flex:1; height:34px;" (input)="onSkillMonthsInput($event, i)" placeholder="Months" />
               <label class="primary-checkbox" style="flex:1; display:flex; align-items:center;">
-                <input type="checkbox" style="margin: 10px;" formControlName="primary" /> Primary skill
+                <div class="custom-checkbox">
+                  <input type="checkbox" formControlName="primary" />
+                  <div class="checkbox-custom">
+                    <img src="assets/images-v2/check.svg" alt="check" class="check-icon" />
+                  </div>
+                </div>
+                Primary skill
               </label>
               <button type="button" class="delete-btn" (click)="removeSkill(i)" *ngIf="keySkillArray.length > 1">
                 <i class="pi pi-trash"></i>

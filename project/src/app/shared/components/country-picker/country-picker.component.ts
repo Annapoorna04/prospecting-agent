@@ -48,6 +48,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   @Input() formControlTouched: any = false;
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
+  @Input() selectedCountryNameInput: string = ''; // Add this input property
   // @Input() placeHolder: any = 'Enter the phone number'
   @Input() placeHolder: any = 'Phone Number'
   @Input() fromSignUp: boolean = false
@@ -64,6 +65,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   @Input() countries?: any;
   @Input() hideVerifyForIndia: boolean = false;
   @Input() hideVerifyButton: boolean = false;
+  @Input() isPhoneVerified: boolean = false;
   
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({
@@ -139,33 +141,75 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         }
       }
       this.countryList = mappedData;
-      if (this.defaultCountry) {
-        if (typeof this.defaultCountry === 'string' && !this.defaultCountry.startsWith('+')) {
-          this.defaultCountry = `+${this.defaultCountry}`;
-        }
-        let temp = [...this.countryList];
-        if (this.isCanada) {
-          temp = temp.filter((e: any) => {
-            if (e.name.common == "Canada") {
-              return e;
-            }
-          });
-        }
-        else if (this.selectedCountryName) {
-          // Match both dial code and country name if available
-          temp = temp.filter((e: any) => {
-            return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
-          });
-        }
-        else {
-          // Fallback: match by dial code only
-          temp = temp.filter((e: any) => {
-            return e.dial_code == this.defaultCountry;
-          });
-        }
+      this.updateSelectedCountryFromDefault();
+      
+      this.filteredCountryList = [...this.countryList];
+    });
+  }
 
+  private updateSelectedCountryFromDefault(): void {
+    if (this.defaultCountry && this.countryList.length > 0) {
+      if (typeof this.defaultCountry === 'string' && !this.defaultCountry.startsWith('+')) {
+        this.defaultCountry = `+${this.defaultCountry}`;
+      }
+      let temp = [...this.countryList];
+      
+      console.log('[updateSelectedCountryFromDefault] Starting with:', {
+        defaultCountry: this.defaultCountry,
+        selectedCountryName: this.selectedCountryName,
+        isCanada: this.isCanada,
+        countryListLength: this.countryList.length
+      });
+      
+      // First, try to find by both country code and country name if available
+      if (this.selectedCountryName) {
+        temp = temp.filter((e: any) => {
+          return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
+        });
+        console.log('[updateSelectedCountryFromDefault] After filtering by country code and name:', temp.length, 'results');
+      }
+      
+      // If no match found or no selectedCountryName, try to find by country code only
+      if (temp.length === 0) {
+        temp = temp.filter((e: any) => {
+          return e.dial_code == this.defaultCountry;
+        });
+        console.log('[updateSelectedCountryFromDefault] After filtering by country code only:', temp.length, 'results');
+        
+        // If multiple countries found with same dial code, prioritize based on common scenarios
+        if (temp.length > 1) {
+          console.log('[updateSelectedCountryFromDefault] Multiple countries found with dial code', this.defaultCountry, ':', temp.map(t => t.name.common));
+          
+          // For +1, prioritize Canada if isCanada flag is set, otherwise prefer US
+          if (this.defaultCountry === '+1') {
+            if (this.isCanada) {
+              temp = temp.filter((e: any) => e.name.common === 'Canada');
+              console.log('[updateSelectedCountryFromDefault] Filtered for Canada:', temp.length, 'results');
+            } else {
+              // Default to US for +1 if no specific preference
+              temp = temp.filter((e: any) => e.name.common === 'United States');
+              console.log('[updateSelectedCountryFromDefault] Filtered for United States:', temp.length, 'results');
+            }
+          }
+        }
+      }
+      
+      // Special handling for Canada if isCanada flag is set (fallback)
+      if (this.isCanada && temp.length === 0) {
+        temp = temp.filter((e: any) => {
+          return e.name.common == "Canada";
+        });
+        console.log('[updateSelectedCountryFromDefault] After filtering for Canada (fallback):', temp.length, 'results');
+      }
+      
+      if (temp.length > 0) {
         this.selectedCountry = temp[0];
         this.selectedCountryName = temp[0]?.name?.common || '';
+        console.log('[updateSelectedCountryFromDefault] Selected country:', {
+          name: this.selectedCountryName,
+          dial_code: temp[0]?.dial_code,
+          cca2: temp[0]?.cca2
+        });
         if (this.defaultNumber) {
           if(!this.isRequired) {
             this.fb.get('searchControl')?.setValidators([]);
@@ -176,9 +220,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
           this.fb.get('searchControl')?.setValue(this.defaultNumber)
           this.validateInput(this.defaultNumber);
         }
+      } else {
+        console.log('[updateSelectedCountryFromDefault] No matching country found');
       }
-      this.filteredCountryList = [...this.countryList];
-    });
+    }
   }
 
 
@@ -226,7 +271,15 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     const currentVal = control?.value;
     const dialCode = this.selectedCountry?.dial_code?.replace('+', '');
   
-    if (currentVal?.startsWith(dialCode) && currentVal.length > 10) {
+    // Store the previous value to check if number changed
+    const previousValue = this.fb.get('searchControl')?.value;
+  
+    if (currentVal && currentVal.startsWith('0') && currentVal.length > 1) {
+      const withoutZero = currentVal.substring(1);
+      control?.setValue(withoutZero, { emitEvent: false });
+      return;
+    }
+    if (currentVal?.startsWith(dialCode) && currentVal.length > 15) {
       const trimmed = currentVal.slice(dialCode.length);
       control?.setValue(trimmed, { emitEvent: false });
     }
@@ -261,6 +314,13 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     } else {
       this.valid = false;
     }
+    
+    // Reset verification status if phone number changed
+    if (previousValue !== currentVal && this.buttonverify() === 'verified') {
+      this.buttonverify.set('notverified');
+      this.mobileVerifiedStatus.emit(false);
+    }
+    
     this.onChange(currentVal); // propagate value to Angular forms
     this.onTouched(); // mark as touched
   }
@@ -333,12 +393,31 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    if (changes["defaultCountry"] && !this.initializedFromDefaultCountry) {
+    if (changes["defaultCountry"]) {
       this.selectedCountry = changes["defaultCountry"].currentValue ? changes["defaultCountry"].currentValue : null;
       this.selectedCountryName = this.selectedCountry?.name?.common || '';
-      this.initializedFromDefaultCountry = true;
-      this.ngOnInit();
+      
+      // Only set initializedFromDefaultCountry to true on the first initialization
+      if (!this.initializedFromDefaultCountry) {
+        this.initializedFromDefaultCountry = true;
+        this.ngOnInit();
+      } else {
+        // For subsequent changes, update the selected country without re-initializing
+        if (this.defaultCountry && this.countryList.length > 0) {
+          this.updateSelectedCountryFromDefault();
+        }
+      }
     }
+    
+    // Handle selectedCountryNameInput changes
+    if (changes['selectedCountryNameInput'] && changes['selectedCountryNameInput'].currentValue) {
+      this.selectedCountryName = changes['selectedCountryNameInput'].currentValue;
+      console.log('[ngOnChanges] Setting selectedCountryName from input:', this.selectedCountryName);
+      if (this.defaultCountry && this.countryList.length > 0) {
+        this.updateSelectedCountryFromDefault();
+      }
+    }
+    
     if (this.defaultNumber) {
       if(!this.isRequired) {
         this.fb.get('searchControl')?.clearValidators();
@@ -354,6 +433,11 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       if(this.countries?.length){
         this.countryListAll = this.countryListAll.filter(itemA => this.countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase()));
       }
+    }
+
+    // Handle phone verification status changes
+    if (changes['isPhoneVerified'] && changes['isPhoneVerified'].currentValue !== undefined) {
+      this.buttonverify.set(changes['isPhoneVerified'].currentValue ? 'verified' : 'notverified');
     }
 
   }

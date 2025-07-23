@@ -196,6 +196,18 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   align-self: stretch;
 }
 
+.education-row .form-group.degree-field {
+  flex: 0 0 256px;
+  min-width: 256px; 
+  max-width: 256px; 
+}
+
+.education-row .form-group.institute-field {
+  flex: 0 0 255.6px;
+  min-width: 255.6px;
+  max-width: 255.6px;
+}
+
 .input, select, .p-inputtext, .p-calendar {
   width: 100%;
   height: 48px;
@@ -306,11 +318,66 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   padding: 0;
 }
 
+.checkbox-group {
+  margin-top: 1rem;
+}
+
 .checkbox-label {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 8px;
+  cursor: pointer;
   font-size: 14px;
+  color: #333;
+}
+
+.custom-checkbox {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-checkbox input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkbox-custom {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid #004D73;
+  background: var(--Primary-50, #F9F5FF);
+  transition: all 0.2s ease;
+}
+
+.check-icon {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.custom-checkbox input[type="checkbox"]:checked + .checkbox-custom {
+  background: #004D73;
+  border-color: #004D73;
+}
+
+.custom-checkbox input[type="checkbox"]:checked + .checkbox-custom .check-icon {
+  opacity: 1;
+  filter: brightness(0) invert(1); /* Make the icon white */
+}
+
+.custom-checkbox input[type="checkbox"]:focus + .checkbox-custom {
+  outline: 2px solid #004D73;
+  outline-offset: 2px;
 }
 
 .btn-outline-success {
@@ -478,73 +545,6 @@ h3{
 ::ng-deep .key-skill .p-inputtext {
   padding-right: 20px;
 }
-
-// .input_fileupload--hidden{
-//   display:none;
-// }
-
-// .uploadzone {
-//  min-height: 400px;
-//  min-width: 400px;
-//  display: table;
-//  width: 100%;
-//  background-color:   #eee;
-//  border: grove 1px #111;
-// }
-
-// .text-wrapper {
-//  display: table-cell;
-//  vertical-align: middle;
-// }
-
-// .centered {
-//  font-family: sans-serif;
-//  font-size: 1.3em;
-//  font-weight: bold;
-//  text-align:center;
-// }
-
-
-
-
-// .text-wrapper {
-//  display: table-cell;
-//  vertical-align: middle;
-// }
-
-// .centered {
-//  font-family: sans-serif;
-//  font-size: 1.3em;
-//  text-align:center;
-// }
-
-// .dropzone {
-//    height: 200px;
-//    display: table;
-//    width: 65%;
-//    background-color: #eee;
-//    border: dotted 1px #aaa;
-// }
-
-// input[type="file"]{
-//  display:none;
-// }
-
-// .textLink{
-//  background-color: #f45e61;
-//  color:#fff;
-//  padding:10px;
-//  border-radius:5px;
-//  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
-// }
-// .textLink::before{
-//  content: "\f093";
-//    font-family: "Font Awesome 5 Free";
-//    font-weight: 900;
-//    color: #fff;
-//    font-size: large;
-//    margin-right: 10px;
-// }
 
 
 .field-radiobutton {
@@ -927,9 +927,10 @@ h3{
   align-items: center;
   padding: 24px;
   border-radius: 16px;
-  background: #f9f9f9;
+  background: #fff;
   margin-bottom: 24px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  border: 1px solid #D8D8D8;
 }
 
 .resume-upload-info > div:first-child {
@@ -1365,10 +1366,15 @@ select.disabled-field {
 .primary-checkbox {
   display: flex;
   align-items: center;
-  font-size: 12px;
-  margin-left: 0.5rem;
-  margin-right: 0.5rem;
-  white-space: nowrap;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  margin: 0;
+}
+
+.primary-checkbox .custom-checkbox {
+  margin: 0;
 }
 
 .delete-btn {
@@ -1741,4 +1747,101 @@ select.disabled-field {
   justify-content: center;
   position: relative;
   padding: 0;
+}
+
+.education-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .form-group {
+    flex: 1 1 20%;
+    min-width: 200px;
+  }
+
+  .delete-edu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+
+    .delete-edu-btn {
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      box-shadow: none;
+    
+      img {
+        width: 24px;
+        height: 24px;
+        display: block;
+      }
+    }       
+  }
+}
+
+.checkbox-label-working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  width: 721px;
+  color: #000;
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 34px; /* 212.5% */
+}
+
+.custom-checkbox-small {
+  position: relative;
+  display: inline-block;
+}
+
+.custom-checkbox-small input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkbox-custom-small {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1px solid #004D73;
+  background: var(--Primary-50, #F9F5FF);
+  transition: all 0.2s ease;
+}
+
+.check-icon-small {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small {
+  background: #004D73;
+  border-color: #004D73;
+}
+
+.custom-checkbox-small input[type="checkbox"]:checked + .checkbox-custom-small .check-icon-small {
+  opacity: 1;
+  filter: brightness(0) invert(1); /* Make the icon white */
+}
+
+.custom-checkbox-small input[type="checkbox"]:focus + .checkbox-custom-small {
+  outline: 2px solid #004D73;
+  outline-offset: 2px;
 }
