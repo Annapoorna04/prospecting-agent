@@ -3,13 +3,26 @@
   <!-- Parsing Overlay Animation -->
   <div class="parsing-overlay" *ngIf="isParsing">
     <div class="parsing-steps-list steps-vertical-center">
-      <div class="step" *ngFor="let step of visibleParsingSteps">
+      <div class="step" *ngFor="let step of visibleParsingSteps; let i = index" [ngClass]="step.status">
         <div class="circle">
-          <ng-container *ngIf="step.done">
-            <span class="checkmark">&#10003;</span>
+          <!-- Steps that are completed (done status) -->
+          <ng-container *ngIf="step.status === 'done'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="19.2" fill="white" stroke="white" stroke-width="1.6"/>
+            </svg>
+            <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="white"/>
+            </svg>
           </ng-container>
-          <ng-container *ngIf="!step.done">
-            <span class="dot green-dot"></span>
+          
+          <!-- Steps that are currently active (active status) -->
+          <ng-container *ngIf="step.status === 'active'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <circle cx="20" cy="20" r="19.2" stroke="white" stroke-width="1.6"/>
+            </svg>
+            <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="white"/>
+            </svg>
           </ng-container>
         </div>
         <div class="text">{{ step.text }}...</div>
@@ -214,14 +227,14 @@
             <div class="form-group">
               <label>Company Name<span class="required">*</span></label>
               <input type="text" class="input experience-field" formControlName="companyName" placeholder="Company Name" />
-              <div class="field-error" *ngIf="exp.get('companyName')?.invalid && (exp.get('companyName')?.touched || exp.get('companyName')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
+              <div class="field-error" *ngIf="exp.get('companyName')?.errors?.['required'] && (exp.get('companyName')?.touched || exp.get('companyName')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
                 Company Name is required.
               </div>
             </div>
             <div class="form-group">
               <label>Designation<span class="required">*</span></label>
               <input type="text" class="input experience-field" formControlName="jobTitle" placeholder="Designation" />
-              <div class="field-error" *ngIf="exp.get('jobTitle')?.invalid && (exp.get('jobTitle')?.touched || exp.get('jobTitle')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
+              <div class="field-error" *ngIf="exp.get('jobTitle')?.errors?.['required'] && (exp.get('jobTitle')?.touched || exp.get('jobTitle')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
                 Designation is required.
               </div>
             </div>
@@ -277,6 +290,9 @@
             <div class="form-group">
               <label>Start Date<span class="required">*</span></label>
               <hb-calendar-input class="experience-field" [control]="asFormControl(exp.get('startDate'))" placeholder="Start Date" [showIcon]="true"></hb-calendar-input>
+              <div class="field-error" *ngIf="exp.get('startDate')?.errors?.['required'] && (exp.get('startDate')?.touched || exp.get('startDate')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
+                Start Date is required.
+              </div>
             </div>
             <div class="form-group">
               <label>End Date</label>
@@ -290,6 +306,9 @@
               </div>
               <div class="field-error" *ngIf="exp.get('noticePeriod')?.errors?.['max'] && (exp.get('noticePeriod')?.touched || exp.get('noticePeriod')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
                 Notice Period cannot be over 200 days.
+              </div>
+              <div class="field-error" *ngIf="exp.errors?.['noticePeriodRequired'] && (exp.get('noticePeriod')?.touched || exp.get('noticePeriod')?.dirty)" style="font-size:12px; color:#ff4d4f; margin-top:2px;">
+                Notice Period is required when currently working.
               </div>
               <div class="checkbox-group" style="margin-top: 8px;">
                 <label class="checkbox-label-working">
@@ -376,7 +395,7 @@
                 </div>
                 Primary skill
               </label>
-              <button type="button" class="delete-btn" (click)="removeSkill(i)" *ngIf="keySkillArray.length > 1">
+              <button type="button" class="delete-btn" (click)="removeSkill(i)" [style.visibility]="keySkillArray.length > 1 ? 'visible' : 'hidden'">
                 <i class="pi pi-trash"></i>
               </button>
             </div>

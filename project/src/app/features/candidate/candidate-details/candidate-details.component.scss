@@ -1245,67 +1245,71 @@ select.disabled-field {
   max-height: 100vh;
   margin: 0;
   padding: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .steps-vertical-center .step {
   margin-bottom: 40px;
   display: flex;
   align-items: center;
-  transition: color 0.2s, font-weight 0.2s, opacity 1.2s, transform 1.2s, font-size 1.2s;
+  justify-content: center;
+  transition: all 0.5s ease-in-out;
+  width: 100%;
 }
 
+/* Steps that are completed (done status) */
 .steps-vertical-center .step.done .text {
-  font-size: 1.5rem;
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 22px;
+  font-style: normal;
   font-weight: 500;
-  color: #b0b7c3;
-  opacity: 0.4;
+  line-height: 24px;
+  opacity: 0.8;
 }
 
+/* Steps that are currently active (active status) */
 .steps-vertical-center .step.active .text {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: #fff;
-  opacity: 1;
-}
-
-.steps-vertical-center .step.next .text {
-  font-size: 1.5rem;
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 22px;
+  font-style: normal;
   font-weight: 500;
-  color: #b0b7c3;
-  opacity: 0.7;
+  line-height: 24px;
 }
 
 .steps-vertical-center .circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 3px solid #fff;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
   margin-right: 24px;
+  position: relative;
+  transition: all 0.5s ease-in-out;
 }
 
-.steps-vertical-center .checkmark {
-  color: #19B00C;
-  font-size: 2.1rem;
-  font-weight: bold;
+.steps-vertical-center .circle svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.5s ease-in-out;
 }
 
-.steps-vertical-center .dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  display: block;
-}
-
-.steps-vertical-center .green-dot {
-  background-color: #19B00C;
-}
-
-.steps-vertical-center .gray-dot {
-  background-color: #b0b7c3;
+.steps-vertical-center .check-icon {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.5s ease-in-out;
 }
 
 .skills-list {

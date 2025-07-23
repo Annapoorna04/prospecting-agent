@@ -327,14 +327,14 @@ export class CandidateDetailsComponent implements OnInit {
   filteredFormatedCityForJobPreferance: any[] = []
   parserDetails: any;
   parsingSteps = [
-    { text: 'Please Wait', done: false },
-    { text: 'Loading Your Resume', done: false },
-    { text: 'Parsing your Resume', done: false },
-    { text: 'Parsing Basic Details', done: false },
-    { text: 'Parsing Education Details', done: false },
-    { text: 'Parsing Experience Details', done: false },
-    { text: 'Parsing Skills', done: false },
-    { text: 'Almost Done...', done: false }
+    { text: 'Please wait', done: false },
+    { text: 'Loading your resume', done: false },
+    { text: 'Parsing your resume', done: false },
+    { text: 'Identifying core sections', done: false },
+    { text: 'Extracting personal information', done: false },
+    { text: 'Processing work experience', done: false },
+    { text: 'Analyzing skills and qualifications', done: false },
+    { text: 'Finalizing your profile', done: false }
   ];
   visibleParsingSteps: any[] = [];
   currentParsingStep = 0;
@@ -342,6 +342,7 @@ export class CandidateDetailsComponent implements OnInit {
   uploadedResume: any = null;
   parsingResume: boolean = false;
   parsingStep: number = 0;
+  checkmarkStep: number = 0; // Track which steps should show checkmarks
 
   // Remove duplicate declaration and use only one
   resumeParsingCompleted = false;
@@ -661,60 +662,70 @@ export class CandidateDetailsComponent implements OnInit {
     this.currentParsingStep = 0;
     this.isParsing = true;
     this.resumeParsingCompleted = false;
+    this.checkmarkStep = 0;
 
     const totalSteps = this.parsingSteps.length;
     let currentStep = 0;
 
-    // Helper to determine window size and index
-    const getWindow = (index: number) => {
-      let windowSize = 3;
-      if (index === 0) windowSize = 1;
-      else if (index === 1) windowSize = 2;
-      // For last window, ensure 'Almost Done...' is included
-      if (index >= totalSteps - 3) {
-        index = totalSteps - 3;
-        windowSize = 3;
-      }
-      // Clamp index to valid range
-      index = Math.max(0, Math.min(index, totalSteps - windowSize));
-      return this.parsingSteps.slice(index, index + windowSize).map((step, i) => {
-        if (i === 0 && index > 0) return { ...step, status: 'done' };
-        if (i === 0) return { ...step, status: 'active' };
-        return { ...step, status: 'queue' };
-      });
-    };
-
-    // Start with 1 step, then 2, then 3
-    this.visibleParsingSteps = getWindow(currentStep);
+    // Initialize with only the first step visible and active
+    this.visibleParsingSteps = [{
+      ...this.parsingSteps[0],
+      status: 'active'
+    }];
+    this.checkmarkStep = 1; // Show checkmark on first step immediately
 
     this.animationTimer = setInterval(() => {
       if (this.resumeParsingCompleted) {
         clearInterval(this.animationTimer);
         // Show all as done for a moment, then fade out
         this.visibleParsingSteps = this.parsingSteps.map(step => ({ ...step, status: 'done' }));
+        this.checkmarkStep = this.visibleParsingSteps.length;
         setTimeout(() => {
           this.isParsing = false;
           this.visibleParsingSteps = [];
         }, 1000);
         return;
       }
-      // Progress window: 1, 2, then 3 steps, then slide window
-      if (currentStep < 2) {
+
+      // Dynamic animation: add new steps and remove old ones
+      if (currentStep < totalSteps - 1) {
+        // Mark current step as done
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'done';
+        }
+        
+        // Move to next step
         currentStep++;
-      } else if (currentStep < totalSteps - 3) {
-        currentStep++;
+        
+        // Add new step to visible list
+        this.visibleParsingSteps.push({
+          ...this.parsingSteps[currentStep],
+          status: 'active'
+        });
+        
+        // Remove old steps to keep only 4 visible at a time
+        if (this.visibleParsingSteps.length > 4) {
+          this.visibleParsingSteps.shift();
+        }
+
+        // Show checkmarks on all visible steps
+        this.checkmarkStep = this.visibleParsingSteps.length;
       } else {
-        // Stay on the last 3 steps until parsing completes
-        currentStep = totalSteps - 3;
+        // Stay on the last step until parsing completes
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'active';
+        }
+        // Show checkmarks on all steps at the end
+        this.checkmarkStep = this.visibleParsingSteps.length;
       }
-      this.visibleParsingSteps = getWindow(currentStep);
-    }, 2000); // adjust timing as needed
+    }, 3000); // 3 seconds per step
   }
 
   endParsingAnimation(): void {
-    this.visibleParsingSteps.forEach(step => step.done = true);
-        setTimeout(() => {
-          this.isParsing = false;
+    // Set all visible steps as done
+    this.visibleParsingSteps.forEach(step => step.status = 'done');
+    setTimeout(() => {
+      this.isParsing = false;
       this.showResumeSuccess = true;
       // Show success toast after animation completes
       this.toastService.add({
@@ -1247,10 +1258,12 @@ export class CandidateDetailsComponent implements OnInit {
     });
   }  
 
-  markAllAsTouched(formGroup: FormGroup): void {
+  markAllAsTouched(formGroup: FormGroup | FormArray): void {
     Object.values(formGroup.controls).forEach(control => {
       control.markAsTouched();
       if (control instanceof FormGroup) {
+        this.markAllAsTouched(control);
+      } else if (control instanceof FormArray) {
         this.markAllAsTouched(control);
       }
     });
@@ -3084,8 +3097,22 @@ export class CandidateDetailsComponent implements OnInit {
 
   
   submitExperience(): void {
+  // Mark all form controls as touched to trigger error messages
+  this.markFormGroupTouched(this.experienceFormGroup);
+  
+  // Explicitly mark Start Date fields as touched since they use custom calendar component
+  const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
+  experienceArray.controls.forEach((ctrl: AbstractControl) => {
+    const exp = ctrl as FormGroup;
+    const startDateControl = exp.get('startDate');
+    if (startDateControl) {
+      startDateControl.markAsTouched();
+      startDateControl.updateValueAndValidity();
+    }
+  });
+  
+  // Check if form is valid after marking as touched
   if (!this.experienceFormGroup.valid) {
-    this.markAllAsTouched(this.experienceFormGroup);
     this.toastService.add({
       severity: 'error',
       summary: 'Validation Error',
@@ -3139,22 +3166,20 @@ export class CandidateDetailsComponent implements OnInit {
       return;
     }
     // Validate experience section
+    this.markFormGroupTouched(this.experienceFormGroup);
+    
+    // Explicitly mark Start Date fields as touched since they use custom calendar component
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
-    let invalidExp = false;
-    experienceArray.controls.forEach((ctrl: AbstractControl, idx: number) => {
+    experienceArray.controls.forEach((ctrl: AbstractControl) => {
       const exp = ctrl as FormGroup;
-      const requiredFields = ['companyName', 'jobTitle'];
-      requiredFields.forEach(field => {
-        const control = exp.get(field);
-        control?.markAsTouched();
-        if (!control || !control.value || control.value === '') invalidExp = true;
-      });
-      if (exp.get('isWorkingCurrently')?.value && (!exp.get('noticePeriod')?.value || exp.get('noticePeriod')?.value === '')) {
-        exp.get('noticePeriod')?.markAsTouched();
-        invalidExp = true;
+      const startDateControl = exp.get('startDate');
+      if (startDateControl) {
+        startDateControl.markAsTouched();
+        startDateControl.updateValueAndValidity();
       }
     });
-    if (invalidExp) {
+    
+    if (!this.experienceFormGroup.valid) {
       this.toastService.add({
         severity: 'error',
         summary: 'Validation Error',
