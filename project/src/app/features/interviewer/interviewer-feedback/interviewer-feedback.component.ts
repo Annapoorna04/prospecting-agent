@@ -146,30 +146,35 @@ export class InterviewerFeedbackComponent implements OnInit, OnDestroy{
     this.feedFormInterview.patchValue({
       overallopinion: [event ? 'Agree' : '']
     })
+        this.enableRatingFields();
   }
 
 swAgree(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Somewhat Agree' : '']
   })
+      this.enableRatingFields();
 }
 
 neutral(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Neutral' : '']
   })
+      this.enableRatingFields();
 }
 
 swDisagree(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Somewhat Disagree' : '']
   })
+      this.enableRatingFields();
 }
 
 disagree(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Disagree' : '']
   })
+      this.enableRatingFields();
 }
 
 
@@ -177,25 +182,58 @@ select(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Shortlisted' : '']
   })
+      this.enableRatingFields();
 }
 
 reject(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Rejected' : '']
   })
+      this.enableRatingFields();
 }
 
 onhold(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Onhold' : '']
   })
+      this.enableRatingFields();
 }
 onboard(event: any) {
   this.feedFormInterview.patchValue({
     overallopinion: [event ? 'Onboard' : '']
   })
+      this.enableRatingFields();
+}
+noShow(event: any) {
+    // When checked - set No Show and disable other fields
+    this.feedFormInterview.patchValue({
+      overallopinion: [event ? 'No Show' : ''],
+      communication: 0,
+      technicalAbilty: 0,
+      attitude: 0,
+      presentation: 0,
+      personalityFeedback: ''
+    });
+    
+    this.disableRatingFields();
 }
 
+// Helper methods
+private disableRatingFields() {
+  this.feedFormInterview.get('communication')?.disable();
+  this.feedFormInterview.get('technicalAbilty')?.disable();
+  this.feedFormInterview.get('attitude')?.disable();
+  this.feedFormInterview.get('presentation')?.disable();
+  this.feedFormInterview.get('personalityFeedback')?.disable();
+}
+
+private enableRatingFields() {
+  this.feedFormInterview.get('communication')?.enable();
+  this.feedFormInterview.get('technicalAbilty')?.enable();
+  this.feedFormInterview.get('attitude')?.enable();
+  this.feedFormInterview.get('presentation')?.enable();
+  this.feedFormInterview.get('personalityFeedback')?.enable();
+}
 
 onFeedbackInterviewSubmit() {
   if (!this.feedFormInterview.valid) {
