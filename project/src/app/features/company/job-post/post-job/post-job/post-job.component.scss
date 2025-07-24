@@ -452,6 +452,13 @@
   box-shadow: none !important;
 }
 
+::ng-deep .ql-editor p {
+    color: #000 !important;
+    font-size: 14px !important;
+    font-weight: 400;
+    font-family: 'Poppins';
+}
+
 .section-header {
   color: #344054;
   font-family: Poppins, sans-serif;
@@ -860,4 +867,75 @@
   font-size: 14px;
   font-family: "Poppins", sans-serif;
   color: #000;
+}
+
+.error-border {
+  border: 1px solid #FF0004 !important;
+  border-radius: 8px;
+}
+
+.error-message {
+  color: #FF0004;
+  font-size: 11px;
+  margin-top: 4px;
+  margin-left: 2px;
+  font-family: 'Poppins';
+  font-weight: 400;
+  display: block;
+  line-height: 1.2;
+}
+
+// Error message positioning for form groups
+.form-group .error-message {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+// Additional error styling for custom dropdowns
+::ng-deep .error-border .p-dropdown {
+  border-color: #FF0004 !important;
+}
+
+::ng-deep .error-border .p-dropdown:not(.p-disabled):hover {
+  border-color: #FF0004 !important;
+}
+
+::ng-deep .error-border .p-dropdown:not(.p-disabled).p-focus {
+  border-color: #FF0004 !important;
+  box-shadow: 0 0 0 1px #FF0004 !important;
+}
+
+// Error styling for custom dropdown component
+::ng-deep app-custom-dropdown.error-border {
+  .p-dropdown {
+    border-color: #FF0004 !important;
+  }
+  
+  .p-dropdown:not(.p-disabled):hover {
+    border-color: #FF0004 !important;
+  }
+  
+  .p-dropdown:not(.p-disabled).p-focus {
+    border-color: #FF0004 !important;
+    box-shadow: 0 0 0 1px #FF0004 !important;
+  }
+}
+
+// Error styling for form controls
+.form-control.error-border {
+  border-color: #FF0004 !important;
+}
+
+.form-control.error-border:focus {
+  border-color: #FF0004 !important;
+  box-shadow: 0 0 0 0.2rem rgba(255, 0, 4, 0.25) !important;
+}
+
+// Error styling for quill editor
+::ng-deep .quill-editor.error-border .ql-container {
+  border-color: #FF0004 !important;
+}
+
+::ng-deep .quill-editor.error-border .ql-toolbar {
+  border-color: #FF0004 !important;
 }

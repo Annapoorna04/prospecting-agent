@@ -73,6 +73,7 @@ type SkillRow = {
   years: { label: string, value: number } | null;
   months: { label: string, value: number } | null;
   experience?: number;
+  isDuplicate?: boolean;
 };
 
 @Component({
@@ -268,6 +269,10 @@ export class PostJobComponent implements OnInit {
   
   relatedSkillMode: 'automatic' | 'manual' = 'manual';
   isRemoteMode: boolean = false;
+
+  // Validation error tracking properties
+  validationErrors: { [key: string]: boolean } = {};
+  fieldErrorMessages: { [key: string]: string } = {};
 
   constructor(
     private jobPostService: PostJobService,
@@ -3076,32 +3081,106 @@ export class PostJobComponent implements OnInit {
   }
 
   goToNextTab(): void {
+    // Clear previous validation errors
+    this.validationErrors = {};
+    this.fieldErrorMessages = {};
+    
     let canProceed = false;
     let missingFields: string[] = [];
+    
     if (this.activeTab === 0) {
       missingFields = this.getPage0MissingFields();
       canProceed = missingFields.length === 0;
       if (!canProceed) {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Incomplete',
-          detail: 'Please fill the following required fields: ' + missingFields.join(', ')
-        });
+        // Set validation errors for each missing field
+        this.setPage0ValidationErrors(missingFields);
+        console.log('Page 0 validation errors:', this.validationErrors);
         return;
       }
     } else if (this.activeTab === 1) {
       missingFields = this.getPage1MissingFields();
       canProceed = missingFields.length === 0;
       if (!canProceed) {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Incomplete',
-          detail: 'Please fill the following required fields: ' + missingFields.join(', ')
-        });
+        // Set validation errors for each missing field
+        this.setPage1ValidationErrors(missingFields);
+        console.log('Page 1 validation errors:', this.validationErrors);
         return;
       }
     }
+    
     this.activeTab++;
+  }
+
+  setPage0ValidationErrors(missingFields: string[]): void {
+    const fg = this.jobPostFormGroup.controls;
+    
+    if (missingFields.includes('Job Title')) {
+      this.validationErrors['jobTitle'] = true;
+      this.fieldErrorMessages['jobTitle'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Job Type')) {
+      this.validationErrors['jobType'] = true;
+      this.fieldErrorMessages['jobType'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Currency')) {
+      this.validationErrors['currency'] = true;
+      this.fieldErrorMessages['currency'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Compensation')) {
+      this.validationErrors['compensation'] = true;
+      this.fieldErrorMessages['compensation'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Open Positions')) {
+      this.validationErrors['requirement'] = true;
+      this.fieldErrorMessages['requirement'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Work Mode')) {
+      this.validationErrors['workPlace'] = true;
+      this.fieldErrorMessages['workPlace'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Location')) {
+      this.validationErrors['location'] = true;
+      this.fieldErrorMessages['location'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Job Description')) {
+      this.validationErrors['jobDescription'] = true;
+      this.fieldErrorMessages['jobDescription'] = 'This field cannot be left blank.';
+    }
+  }
+
+  setPage1ValidationErrors(missingFields: string[]): void {
+    if (missingFields.includes('Qualification(s)')) {
+      this.validationErrors['qualifications'] = true;
+      this.fieldErrorMessages['qualifications'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Required Skill(s)')) {
+      this.validationErrors['requiredSkills'] = true;
+      this.fieldErrorMessages['requiredSkills'] = 'This field cannot be left blank.';
+    }
+    
+    if (missingFields.includes('Desired Skill(s)')) {
+      this.validationErrors['desiredSkills'] = true;
+      this.fieldErrorMessages['desiredSkills'] = 'This field cannot be left blank.';
+    }
+  }
+
+  // Methods to clear validation errors when fields are filled
+  clearFieldError(fieldName: string): void {
+    this.validationErrors[fieldName] = false;
+    delete this.fieldErrorMessages[fieldName];
+  }
+
+  clearAllValidationErrors(): void {
+    this.validationErrors = {};
+    this.fieldErrorMessages = {};
   }
 
   getPage0MissingFields(): string[] {
@@ -3183,6 +3262,7 @@ export class PostJobComponent implements OnInit {
         this.reqSkillSelectionList[i].skillID = found || event;
       }
     }
+    this.checkDuplicateSkills();
   }
   onRequiredYearsChange(event: any, i: number) {
     this.reqSkillSelectionList[i].years = event;
@@ -3211,6 +3291,7 @@ export class PostJobComponent implements OnInit {
         this.desSkillSelectionList[i].skillID = found || event;
       }
     }
+    this.checkDuplicateSkills();
   }
   onDesiredYearsChange(event: any, i: number) {
     this.desSkillSelectionList[i].years = event;
@@ -3349,6 +3430,10 @@ export class PostJobComponent implements OnInit {
 
   onTabClick(targetTab: number): void {
     if (targetTab === this.activeTab) return;
+    
+    // Clear validation errors when switching tabs
+    this.clearAllValidationErrors();
+    
     if (targetTab > this.activeTab) {
       let canProceed = false;
       let missingFields: string[] = [];
@@ -3356,22 +3441,14 @@ export class PostJobComponent implements OnInit {
         missingFields = this.getPage0MissingFields();
         canProceed = missingFields.length === 0;
         if (!canProceed) {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Incomplete',
-            detail: 'Please fill the following required fields: ' + missingFields.join(', ')
-          });
+          this.setPage0ValidationErrors(missingFields);
           return;
         }
       } else if (this.activeTab === 1) {
         missingFields = this.getPage1MissingFields();
         canProceed = missingFields.length === 0;
         if (!canProceed) {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Incomplete',
-            detail: 'Please fill the following required fields: ' + missingFields.join(', ')
-          });
+          this.setPage1ValidationErrors(missingFields);
           return;
         }
       } else {
@@ -3457,5 +3534,44 @@ export class PostJobComponent implements OnInit {
         ? q.specialization.value.specializationID
         : q.specialization.value,
     }));
+  }
+
+  checkDuplicateSkills() {
+    // Collect all selected skill IDs (number only)
+    const allSkills: (number | null)[] = [
+      ...this.reqSkillSelectionList.map(row => {
+        if (typeof row.skillID === 'object') return row.skillID?.skillID ?? null;
+        return row.skillID ?? null;
+      }),
+      ...this.desSkillSelectionList.map(row => {
+        if (typeof row.skillID === 'object') return row.skillID?.skillID ?? null;
+        return row.skillID ?? null;
+      }),
+    ];
+    const skillCount: Record<number, number> = {};
+    allSkills.forEach(id => {
+      if (id != null) {
+        skillCount[id] = (skillCount[id] || 0) + 1;
+      }
+    });
+    // Mark duplicates
+    this.reqSkillSelectionList.forEach(row => {
+      const id = typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null;
+      row.isDuplicate = id != null && skillCount[id] > 1;
+    });
+    this.desSkillSelectionList.forEach(row => {
+      const id = typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null;
+      row.isDuplicate = id != null && skillCount[id] > 1;
+    });
+  }
+
+  getFilteredSkills(currentIndex: number, type: 'required' | 'desired') {
+    // Get all selected skill IDs except the current row
+    const selectedSkillIDs = [
+      ...this.reqSkillSelectionList.map((row, i) => i !== currentIndex ? (typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null) : null),
+      ...this.desSkillSelectionList.map((row, i) => type === 'required' || i !== currentIndex ? (typeof row.skillID === 'object' ? row.skillID?.skillID ?? null : row.skillID ?? null) : null)
+    ].filter(id => id != null);
+    // Filter out already-selected skills
+    return this.skillOptions.filter((skill: any) => !selectedSkillIDs.includes(skill.skillID));
   }
 }

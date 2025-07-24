@@ -90,6 +90,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   isPhoneValid = false;
   loginData: any;
   selectedCountryName: string = '';
+  selectedCountryNameInput: string = '';
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
   dropdownOpen = false;
   searchTerm: string = '';
@@ -157,14 +158,42 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       if (!!this.loginData?.mobile) {
         const codenmobile = this.loginData?.mobile?.split("-");
         const mblno = codenmobile[1];
-        const isdcode = (this.loginData?.mobile?.startsWith('+')) ? (codenmobile[0].slice(1)) : (codenmobile[0]);
-        this.selectedCountry = isdcode;
-        this.createCompanyUserForm?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode })
+        let isdcode = codenmobile[0];
+        if (!isdcode.startsWith("+")) {
+          isdcode = "+" + isdcode;
+        }
+        // Try to get country name from masterData, fallback for +1
+        let countryName = '';
+        if (this.loginData?.user?.countryID && this.masterData?.countries) {
+          const foundCountry = this.masterData.countries.find((c: any) =>
+            c.value == this.loginData.user.countryID ||
+            c.countryID == this.loginData.user.countryID ||
+            (c.label && this.loginData?.user?.countryName && c.label.toLowerCase() === this.loginData.user.countryName.toLowerCase())
+          );
+          if (foundCountry) {
+            countryName = foundCountry.label || foundCountry.countryName;
+          }
+        }
+        // Fallback for +1
+        if (!countryName && isdcode === '+1') {
+          countryName = 'United States'; // or 'Canada' if needed
+        }
+        setTimeout(() => {
+          this.selectedCountry = isdcode;
+          this.selectedCountryNameInput = countryName;
+          this.createCompanyUserForm?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode.replace('+', '') });
+          if (this.otpVerified) {
+            this.createCompanyUserForm.get('phoneNumber')?.disable();
+          }
+        }, 0);
       }
     });
     this.loggedInUser = this.userService.getLoginData();
     if (this.userSkills.length === 0) {
       this.addSkillsRow();
+    }
+    if (this.otpVerified) {
+      this.createCompanyUserForm.get('phoneNumber')?.disable();
     }
   }
 
@@ -408,6 +437,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   updateValue(e: any) {
+    if (!e.countryCode) {
+      return;
+    }
     this.selectedCountryName = e?.countryName;
     this.selectedCountryObj = e?.countryDetail;
     // Clean phone number
@@ -451,7 +483,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     } else {
       let reader = new FileReader();
       this.imageFile = event.target.files;
-      reader.readAsDataURL(event.target.files[0]); // read file as data url
+      reader.readAsDataURL(event.target.files[0]);
       reader.onload = (e) => {
         this.userUploadImage = e.target?.result as string;
         this.toastService.add({
@@ -635,6 +667,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
+    if (status) {
+      this.otpVerified = true;
+      this.createCompanyUserForm.get('phoneNumber')?.disable();
+    }
   }
 
   onDropdownOpen(): void {
@@ -766,6 +802,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.otpDialogVisible = false;
     if (verified) {
       this.otpVerified = true;
+      this.createCompanyUserForm.get('phoneNumber')?.disable();
       this.selectedStep = 1;
       this.submitted = false;
     }

@@ -38,9 +38,11 @@
                         <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                            [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                            [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
+                           [selectedCountryNameInput]="selectedCountryNameInput"
                            (updateValue)="updateValue($event)" [verifybutton]="isVerified" [hideVerifyForIndia]="true"
                            [hideVerifyButton]="true"
-                           (mobileVerifiedStatus)="onMobileVerified($event)"></app-country-picker>
+                           (mobileVerifiedStatus)="onMobileVerified($event)"
+                           [isPhoneVerified]="otpVerified"></app-country-picker>
                      </div>
                   </div>
                   <div class="form-group">

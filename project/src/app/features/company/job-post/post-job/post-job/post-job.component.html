@@ -23,36 +23,59 @@
                   <div class="form-group">
                     <label class="form-label">Job title<span class="required">*</span></label>
                     <input type="text" class="form-control" [formControl]="jobPostFormGroup.controls.jobTitle"
-                      placeholder="Enter job title" required (input)="onCompensationInput($event)" />
+                      placeholder="Enter job title" required 
+                      [ngClass]="{'error-border': validationErrors['jobTitle']}"
+                      (input)="clearFieldError('jobTitle')" />
+                    <div *ngIf="validationErrors['jobTitle']" class="error-message">
+                      {{ fieldErrorMessages['jobTitle'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Job type<span class="required">*</span></label>
                     <app-custom-dropdown [options]="masterData.jobTypes"
                       [selectedOption]="jobPostFormGroup.controls.jobType.value" [placeholder]="'Select'"
                       [optionLabel]="'jobTypeName'" [optionValue]="'jobTypeID'"
-                      (selectionChange)="jobPostFormGroup.controls.jobType.setValue($event?.jobTypeID)">
+                      [ngClass]="{'error-border': validationErrors['jobType']}"
+                      (selectionChange)="jobPostFormGroup.controls.jobType.setValue($event?.jobTypeID); clearFieldError('jobType')">
                     </app-custom-dropdown>
+                    <div *ngIf="validationErrors['jobType']" class="error-message">
+                      {{ fieldErrorMessages['jobType'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Currency<span class="required">*</span></label>
                     <app-custom-dropdown [options]="currencyList"
                       [selectedOption]="jobPostFormGroup.controls.currency.value" [placeholder]="'Select'"
                       [optionLabel]="'name'" [optionValue]="'value'"
-                      (selectionChange)="jobPostFormGroup.controls.currency.setValue($event)">
+                      [ngClass]="{'error-border': validationErrors['currency']}"
+                      (selectionChange)="jobPostFormGroup.controls.currency.setValue($event); clearFieldError('currency')">
                     </app-custom-dropdown>
+                    <div *ngIf="validationErrors['currency']" class="error-message">
+                      {{ fieldErrorMessages['currency'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Compensation<span class="required">*</span></label>
                     <input type="number" class="form-control" [formControl]="jobPostFormGroup.controls.compensation"
-                      placeholder="Enter amount" required (input)="onCompensationInput($event)" />
+                      placeholder="Enter amount" required 
+                      [ngClass]="{'error-border': validationErrors['compensation']}"
+                      (input)="onCompensationInput($event); clearFieldError('compensation')" />
+                    <div *ngIf="validationErrors['compensation']" class="error-message">
+                      {{ fieldErrorMessages['compensation'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Open positions<span class="required">*</span></label>
                     <app-custom-dropdown [options]="openPositionsOptions"
                       [selectedOption]="jobPostFormGroup.controls.requirement.value" [placeholder]="'Select'"
                       [optionLabel]="'label'" [optionValue]="'value'"
-                      (selectionChange)="jobPostFormGroup.controls.requirement.setValue($event)">
+                      [searchable]="true"
+                      [ngClass]="{'error-border': validationErrors['requirement']}"
+                      (selectionChange)="jobPostFormGroup.controls.requirement.setValue($event); clearFieldError('requirement')">
                     </app-custom-dropdown>
+                    <div *ngIf="validationErrors['requirement']" class="error-message">
+                      {{ fieldErrorMessages['requirement'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Valid till</label>
@@ -108,23 +131,33 @@
                     <app-custom-dropdown [options]="workPlaceTypes"
                       [selectedOption]="jobPostFormGroup.controls.workPlace.value" [placeholder]="'Select'"
                       [optionLabel]="'workplaceType'" [optionValue]="'workplaceCode'"
-                      (selectionChange)="jobPostFormGroup.controls.workPlace.setValue($event?.workplaceCode)">
+                      [ngClass]="{'error-border': validationErrors['workPlace']}"
+                      (selectionChange)="jobPostFormGroup.controls.workPlace.setValue($event?.workplaceCode); clearFieldError('workPlace')">
                     </app-custom-dropdown>
+                    <div *ngIf="validationErrors['workPlace']" class="error-message">
+                      {{ fieldErrorMessages['workPlace'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">Country<span class="required">*</span></label>
                     <app-custom-dropdown [options]="masterData.countries"
                       [selectedOption]="locationFormGroup.controls.countryID.value" [placeholder]="'Select Country'"
-                      [optionLabel]="'countryName'" [optionValue]="'countryID'" (selectionChange)="locationFormGroup.controls.countryID.setValue($event);
-                      setCities($event); locationFormGroup.controls.cityID.setValue(null);"
+                      [optionLabel]="'countryName'" [optionValue]="'countryID'" 
+                      [ngClass]="{'error-border': validationErrors['location']}"
+                      (selectionChange)="locationFormGroup.controls.countryID.setValue($event);
+                      setCities($event); locationFormGroup.controls.cityID.setValue(null); clearFieldError('location')"
                       [disabled]="isRemoteMode">
                     </app-custom-dropdown>
+                    <div *ngIf="validationErrors['location']" class="error-message">
+                      {{ fieldErrorMessages['location'] }}
+                    </div>
                   </div>
                   <div class="form-group">
                     <label class="form-label">City<span class="required">*</span></label>
                     <app-custom-dropdown [options]="cities" [selectedOption]="null" [placeholder]="'Select City'"
                       [optionLabel]="'cityName'" [optionValue]="'cityID'" [searchable]="true"
-                      (selectionChange)="addCity($event)" [clearOnSelect]="true" [disabled]="isRemoteMode">
+                      [ngClass]="{'error-border': validationErrors['location']}"
+                      (selectionChange)="addCity($event); clearFieldError('location')" [clearOnSelect]="true" [disabled]="isRemoteMode">
                     </app-custom-dropdown>
                     <div class="selected-tags" *ngIf="jobPostLocations?.length">
                       <ng-container *ngIf="!showAllCities">
@@ -156,9 +189,14 @@
                   <div class="form-group" style="grid-column: span 4;">
                     <label class="form-label" for="job-desc">Job description<span class="required">*</span></label>
                     <quill-editor class="quillText job-description-editor" formControlName="jobDescription"
-                      (onEditorChanged)="changedEditor($event)" [style]="{width: '100%', height: '120px'}"
-                      placeholder="Enter job description" [modules]="quillConfig">
+                      [style]="{width: '100%', height: '120px'}"
+                      placeholder="Enter job description" [modules]="quillConfig"
+                      [ngClass]="{'error-border': validationErrors['jobDescription']}"
+                      (onEditorChanged)="changedEditor($event); clearFieldError('jobDescription')">
                     </quill-editor>
+                    <div *ngIf="validationErrors['jobDescription']" class="error-message">
+                      {{ fieldErrorMessages['jobDescription'] }}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -176,7 +214,8 @@
                         <app-custom-dropdown [options]="qual_ctrl.qualificationOptions"
                           [selectedOption]="qual_ctrl.qualification.value" [placeholder]="'Select'"
                           [optionLabel]="'qualificationName'" [optionValue]="'qualificationID'"
-                          (selectionChange)="qual_ctrl.qualification.setValue($event); setSpecializations(i)">
+                          [ngClass]="{'error-border': validationErrors['qualifications']}"
+                          (selectionChange)="qual_ctrl.qualification.setValue($event); setSpecializations(i); clearFieldError('qualifications')">
                         </app-custom-dropdown>
                       </div>
                       <div class="form-group" style="flex: 0 0 30%;">
@@ -196,6 +235,9 @@
                 </div>
                 <button type="button" class="btn btn-outline-success add-more-btn" (click)="addQualification()">+
                   Add More</button>
+                <div *ngIf="validationErrors['qualifications']" class="error-message">
+                  {{ fieldErrorMessages['qualifications'] }}
+                </div>
 
                 <div class="section-header mt-4">Required skills</div>
                 <div class="skills-list">
@@ -208,10 +250,11 @@
                     <span></span>
                   </div>
                   <div *ngFor="let skill of reqSkillSelectionList; let i = index" class="skill-row">
-                    <app-custom-dropdown class="skill-dropdown" [options]="filteredSkillsRequired"
+                    <app-custom-dropdown class="skill-dropdown" [options]="getFilteredSkills(i, 'required')"
                       [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
                       [optionLabel]="'skillName'" [optionValue]="'skillID'" [allowAddNew]="true"
-                      (selectionChange)="onRequiredSkillChange($event, i)">
+                      (selectionChange)="onRequiredSkillChange($event, i); clearFieldError('requiredSkills')"
+                      [ngClass]="{'error-border': validationErrors['requiredSkills'] || skill.isDuplicate}">
                     </app-custom-dropdown>
                     <app-custom-dropdown class="exp-dropdown" [options]="compensationOptions"
                       [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'"
@@ -226,10 +269,14 @@
                       (click)="removeSkill(skill, 'required')">
                       <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                     </button>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
                   </div>
                   <button type="button" class="btn btn-outline-success add-more-btn" (click)="addRequiredSkillRow()">
                     + Add More Skill
                   </button>
+                  <div *ngIf="validationErrors['requiredSkills']" class="error-message">
+                    {{ fieldErrorMessages['requiredSkills'] }}
+                  </div>
                 </div>
 
                 <div class="section-header mt-4">Desired skills</div>
@@ -243,10 +290,11 @@
                     <span></span>
                   </div>
                   <div *ngFor="let skill of desSkillSelectionList; let i = index" class="skill-row">
-                    <app-custom-dropdown class="skill-dropdown" [options]="filteredSkillsDesired"
+                    <app-custom-dropdown class="skill-dropdown" [options]="getFilteredSkills(i, 'desired')"
                       [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
                       [optionLabel]="'skillName'" [optionValue]="'skillID'" [allowAddNew]="true"
-                      (selectionChange)="onDesiredSkillChange($event, i)">
+                      (selectionChange)="onDesiredSkillChange($event, i); clearFieldError('desiredSkills')"
+                      [ngClass]="{'error-border': validationErrors['desiredSkills'] || skill.isDuplicate}">
                     </app-custom-dropdown>
                     <app-custom-dropdown class="exp-dropdown" [options]="compensationOptions"
                       [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'"
@@ -261,10 +309,14 @@
                       (click)="removeSkill(skill, 'desired')">
                       <img src="../../../assets/images-v2/delete.svg" alt="Delete" />
                     </button>
+                    <div *ngIf="skill.isDuplicate" class="error-message">Skill already selected</div>
                   </div>
                   <button type="button" class="btn btn-outline-success add-more-btn" (click)="addDesiredSkillRow()">
                     + Add More Skill
                   </button>
+                  <div *ngIf="validationErrors['desiredSkills']" class="error-message">
+                    {{ fieldErrorMessages['desiredSkills'] }}
+                  </div>
                 </div>
               </div>
             </div>
