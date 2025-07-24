@@ -3037,8 +3037,8 @@ export class PostJobComponent implements OnInit {
   interviewTypeChange(): void {
     const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
     const difficultyControl = this.jobPostInterviewFormGroup.get('difficultyLevels');
-
-
+    const selectedInterviewingTypeID = this.jobPostInterviewFormGroup.get('interviewingType')
+    selectedInterviewingTypeID?.setValue(null);
     if (selectedTypeID === 1) {
       this.jobPostInterviewFormGroup.patchValue({
         isCodeTest: false,
