@@ -43,9 +43,19 @@ export class ViewJobsComponent implements OnInit {
   isJobExpired: boolean = false;
   qualificationList: IQualification[] = [];
   specializationList: ISpecialization[] = [];
-  jobPostData!: any;
+  jobPostData: any = null;
   searchParameter!: string;
-  masterMapData: any = {};
+  masterMapData: any = {
+    qualifications: {},
+    specializations: {},
+    skills: {},
+    jobTypes: {},
+    industries: {},
+    countries: {},
+    cities: {},
+    states: {},
+    benefits: {}
+  };
   masterData!: IMasterData;
   isAutomatic: boolean = true
   companyId: number | undefined;

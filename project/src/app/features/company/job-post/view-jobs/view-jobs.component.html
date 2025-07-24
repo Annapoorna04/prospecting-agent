@@ -75,7 +75,7 @@
    </div>
 </p-dialog>
 
-<div class="page-container" style="overflow: unset;">
+<div class="page-container" style="overflow: unset;" *ngIf="jobPostData; else loading">
     <!-- <hb-sidebar *ngIf="user==='company'"></hb-sidebar> -->
 
     <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
@@ -118,7 +118,7 @@
                                   <div class="basic-info-col">
                                     <div class="field-label">Job Type</div>
                                     <div class="field-value">
-                                      {{ jobPostData ? masterMapData['jobTypes'][jobPostData?.jobTypeID] : '' }}
+                                      {{ jobPostData ? masterMapData['jobTypes']?.[jobPostData?.jobTypeID] : '' }}
                                     </div>
                                   </div>
                                   <div class="basic-info-col">
@@ -131,7 +131,7 @@
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Industry</div>
-                                    <div class="field-value">{{ jobPostData? masterMapData['industries'][jobPostData?.industryID]:'' }}</div>
+                                    <div class="field-value">{{ jobPostData? masterMapData['industries']?.[jobPostData?.industryID]:'' }}</div>
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Department</div>
@@ -172,19 +172,19 @@
                                   <div class="qual-spec-flex-row">
                                     <div class="qual-spec-col">
                                       <div class="qual-label">Qualification</div>
-                                      <div class="qual-value">{{ masterMapData['qualifications'][jobPostData?.jobPostQualifications[0]?.qualificationID] || '—' }}</div>
+                                      <div class="qual-value">{{ masterMapData['qualifications']?.[jobPostData?.jobPostQualifications[0]?.qualificationID] || '—' }}</div>
                                     </div>
                                     <div class="qual-spec-col">
                                       <div class="qual-label">Specialization</div>
-                                      <div class="qual-value">{{ masterMapData['specializations'][jobPostData?.jobPostQualifications[0]?.specializationID] || '—' }}</div>
+                                      <div class="qual-value">{{ masterMapData['specializations']?.[jobPostData?.jobPostQualifications[0]?.specializationID] || '—' }}</div>
                                     </div>
                                   </div>
                                   <div class="skills-section-label mt-2">Required Skills</div>
                                   <div class="d-flex flex-wrap gap-2 mb-2">
                                     <ng-container *ngIf="requiredListSkills.length; else noRequiredSkills">
                                       <div *ngFor="let reqSkill of requiredListSkills" class="skill-chip">
-                                        <span class="skill-name">{{ masterMapData['skills'][reqSkill.skillID] }}</span>
-                                        <span class="skill-exp">{{ applyMonthsToYearAndMonths(reqSkill.yearsOfExperience) }}</span>
+                                        <span class="skill-name">{{ masterMapData['skills']?.[reqSkill.skillID] }}</span>
+                                        <span class="skill-exp">{{ reqSkill.yearsOfExperience ? applyMonthsToYearAndMonths(reqSkill.yearsOfExperience) : '' }}</span>
                                       </div>
                                     </ng-container>
                                     <ng-template #noRequiredSkills>
@@ -195,8 +195,8 @@
                                   <div class="d-flex flex-wrap gap-2 mb-2">
                                     <ng-container *ngIf="desiredListSKills.length; else noDesiredSkills">
                                       <div *ngFor="let desSkill of desiredListSKills" class="skill-chip">
-                                        <span class="skill-name">{{ masterMapData['skills'][desSkill.skillID] }}</span>
-                                        <span class="skill-exp">{{ applyMonthsToYearAndMonths(desSkill.yearsOfExperience) }}</span>
+                                        <span class="skill-name">{{ masterMapData['skills']?.[desSkill.skillID] }}</span>
+                                        <span class="skill-exp">{{ desSkill.yearsOfExperience ? applyMonthsToYearAndMonths(desSkill.yearsOfExperience) : '' }}</span>
                                       </div>
                                     </ng-container>
                                     <ng-template #noDesiredSkills>
@@ -204,7 +204,7 @@
                                     </ng-template>
                                   </div>
                                 </div>
-                                <div *ngIf="this.loginData?.userType && (this.loginData?.userType[0] == 'COMPANY_USER' || this.loginData?.userType[0] == 'COMPANY_ADMIN')" class="row mt-4">
+                                <div *ngIf="loginData?.userType && (loginData?.userType[0] == 'COMPANY_USER' || loginData?.userType[0] == 'COMPANY_ADMIN')" class="row mt-4">
                                     <div class="skills-section">
                                         <div class="skills-head ">
                                             <div class="section-heading"><span>Interview Rounds</span></div>
@@ -339,3 +339,16 @@
     </div>
     <!-- <p-toast></p-toast> -->
 </div>
+
+<ng-template #loading>
+    <div class="page-container" style="overflow: unset;">
+        <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
+            <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
+            <div class="container-fluid">
+                <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
+                    <hb-spinner></hb-spinner>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-template>

@@ -83,6 +83,29 @@ body, html {
 .form-section {
   margin-bottom: 2rem;
 }
+
+.experience-entry {
+  margin-bottom: 2rem;
+}
+
+.experience-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.experience-divider {
+  height: 1px;
+  background-color: #E0E0E0;
+  margin: 2rem 0;
+}
+
+.delete-btn-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
 .section-title {
   display: flex;
   align-items: center;

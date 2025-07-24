@@ -387,14 +387,22 @@ export class InterviewsComponent implements OnInit {
   }
 
   ngAfterViewInit(): void {
-    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    if (this.toggleablePanel4) {
+      this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel5) {
+      this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel6) {
+      this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel7) {
+      this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    }
   }
 
   onApplyFilterClick() {

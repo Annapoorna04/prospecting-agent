@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { AbstractControl, FormGroup, FormArray, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -70,6 +70,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   currentUploadedUserID: number | null = null;
   uploadedFileName: string = '';
   file: any
+  private resumeUploadInProgress: boolean = false;
   parserDetails: any;
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
@@ -80,7 +81,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   filter = true;
   countryID: any
   countryName: string = '';
-  loadingResume = false;
+
   todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
@@ -92,6 +93,28 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   isMobileValid = false
   showSuggestionDropdown = false
   locationSuggestionList: any = []
+  
+  // Parsing Animation Properties
+  parsingSteps = [
+    { text: 'Please wait', done: false },
+    { text: 'Loading your resume', done: false },
+    { text: 'Parsing your resume', done: false },
+    { text: 'Identifying core sections', done: false },
+    { text: 'Extracting personal information', done: false },
+    { text: 'Processing work experience', done: false },
+    { text: 'Analyzing skills and qualifications', done: false },
+    { text: 'Finalizing your profile', done: false }
+  ];
+  visibleParsingSteps: any[] = [];
+  currentParsingStep = 0;
+  isParsing = false;
+  parsingResume: boolean = false;
+  parsingStep: number = 0;
+  checkmarkStep: number = 0;
+  resumeParsingCompleted = false;
+  isFadingOut = false;
+  private animationTimer: any;
+  
   gender: any[] = [
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
@@ -251,7 +274,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
-    private jobPostService: JobPostService) {
+    private jobPostService: JobPostService,
+    private cd: ChangeDetectorRef) {
     this.minDateTime = new Date();
   }
 
@@ -283,6 +307,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         interviewerType: ['', Validators.required],
       });
     }
+    // Initialize currentMenuModel
+    this.currentMenuModel = [];
     this.route.paramMap.subscribe(params => {
       this.selectedJobPostID = Number(params.get('jobpost_id'));
     });
@@ -395,6 +421,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       currentDesignation: [null],
       departmentAndRole: [[]],
       industry: [[]],
+      education: [null],
       pageOffSet: [1],
       pageSize: [10],
       jobPostID: [this.jobId],
@@ -412,7 +439,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
 
   onFileUpload() {
-    this.loadingResume = true;
     this.createInitialForms();
     this.addressDropdown();
 
@@ -421,15 +447,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     if (fileSize > 5 * 1024 * 1024) {
       this.showError('Resume file size should be less than 5MB.');
-      this.loadingResume = false;
       return;
     }
 
     if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.showError('Only PDF, DOC, and DOCX files are allowed.');
-      this.loadingResume = false;
       return;
     }
+    
+    // Start the parsing animation
+    this.startParsingAnimation();
+    
     this.isFromResumeParse = true;
     this.candidateService.parseResume(this.file).subscribe({
       next: (res: any) => {
@@ -442,13 +470,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.showError(this.userService.getErrorMassage());
+        // End animation on error
+        this.endParsingAnimation();
       }
     });
   }
 
   private showError(detail: string) {
     this.toastService.add({ summary: 'Error', severity: 'error', detail });
-    this.loadingResume = false;
   }
 
   private validateEmail(parsedEmail: string) {
@@ -463,18 +492,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           this.resumeParserPopup = false;
           this.filledFormPopup = true;
           this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Resume uploaded successfully!' });
+          // End the parsing animation when process is complete
+          this.endParsingAnimation();
         };
 
         if (emailExists) {
           this.showEmailExistsDialog = true;
+          // End animation even if email exists
+          this.endParsingAnimation();
         } else {
           proceed();
         }
 
-        this.loadingResume = false;
+
       },
       error: () => {
         this.showError('Unable to fetch candidate list to validate email.');
+        // End animation on error
+        this.endParsingAnimation();
       }
     });
   }
@@ -729,15 +764,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     const skillMap = new Map(
       (this.masterData?.skills || []).map((s: any) =>
-        [s.skillName.toLowerCase().trim(), s.skillID])
+        [s.skillName.toLowerCase().trim(), { skillID: s.skillID, skillName: s.skillName }])
     );
     const uniqueIDs = new Set<number>();
 
     for (const skillObj of p.skills || []) {
       const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
-      const skillID = skillMap.get(skillNameLower);
-      if (!skillID || uniqueIDs.has(skillID)) continue;
-      uniqueIDs.add(skillID);
+      const skillData = skillMap.get(skillNameLower);
+      if (!skillData || uniqueIDs.has(skillData.skillID)) continue;
+      uniqueIDs.add(skillData.skillID);
 
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
@@ -746,7 +781,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
 
       fg.patchValue({
-        skillID,
+        skillID: skillData.skillID,
+        skillName: skillData.skillName,
         yearsOfExperience: years,
         monthsOfExperience: months,
       });
@@ -755,6 +791,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     if (skillsFA.length === 0) {
       skillsFA.push(this.createKeySkillFormArray());
+    }
+
+    // Sync mobile country code if country was set from parser
+    if (countryID) {
+      this.syncMobileCountryCode(countryID);
     }
 
     this.autoFill = true;
@@ -767,6 +808,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   createKeySkillFormArray() {
     return new FormGroup({
       skillID: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      skillName: new FormControl<string>('', {
         nonNullable: true,
         validators: [Validators.required]
       }),
@@ -865,6 +910,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (countryId != null) {
       this.setStates(countryId); // <-- Ensure states are set on country change
       this.updatePostalCodeValidators(countryId);
+      
+      // Sync mobile country code with selected country
+      this.syncMobileCountryCode(countryId);
+    }
+  }
+
+  syncMobileCountryCode(countryId: number): void {
+    const selectedCountry = this.masterData?.countries?.find(c => c.countryID === countryId);
+    if (selectedCountry && selectedCountry.isdCode) {
+      // Update the selectedCountry property used by app-country-picker
+      this.selectedCountry = selectedCountry.isdCode;
+      
+      // Update the mobile ISD code in the form
+      this.candidateFormGroup?.get('mobileISDCode')?.setValue(selectedCountry.isdCode);
+      
+      console.log('Synced mobile country code:', {
+        countryId,
+        countryName: selectedCountry.countryName,
+        isdCode: selectedCountry.isdCode
+      });
     }
   }
 
@@ -931,6 +996,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onClose() {
     this.filledFormPopup = false;
     this.autoFill = false;
+    this.resumeUploadInProgress = false; // Reset upload flag when form is closed
     this.addressDropdown();
   }
 
@@ -1211,14 +1277,33 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
-        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail) {
+        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail && !this.resumeUploadInProgress) {
           const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
           const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
 
-          if (matched?.userID) {
+          if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
             this.currentUploadedUserID = matched.userID;
-            this.uploadParsedResumeFile(this.currentUploadedUserID);
+            this.resumeUploadInProgress = true; // Set flag to prevent multiple uploads
+            
+            console.log('Found matching candidate for resume upload:', {
+              email: parsedEmail,
+              userID: matched.userID,
+              candidate: matched
+            });
+            
+            // Add a small delay to ensure the candidate is fully created in the database
+            setTimeout(() => {
+              this.uploadParsedResumeFile(this.currentUploadedUserID);
+            }, 1000);
+          } else {
+            console.warn('No valid userID found for resume upload:', {
+              email: parsedEmail,
+              matched: matched,
+              userID: matched?.userID
+            });
           }
+        } else if (triggerResumeUpload && this.resumeUploadInProgress) {
+          console.log('Resume upload already in progress, skipping duplicate call');
         }
         this.loader.hideLoading()
       },
@@ -1235,18 +1320,105 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     })
   }
 
-  uploadParsedResumeFile(userID: number | null) {
+  uploadParsedResumeFile(userID: number | null, retryCount: number = 0) {
     if (!this.file || !userID) {
+      console.warn('Upload skipped: file or userID missing', { file: !!this.file, userID });
       return;
     }
+    
+    // Validate file object
+    if (!(this.file instanceof File)) {
+      console.error('Invalid file object:', this.file);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'Invalid file object. Please try uploading again.'
+      });
+      return;
+    }
+    
+    // Validate file size (5MB limit)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (this.file.size > maxSize) {
+      console.error('File too large:', this.file.size);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'File size should be less than 5MB.'
+      });
+      return;
+    }
+    
+    // Validate file type
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (!allowedTypes.includes(this.file.type)) {
+      console.error('Invalid file type:', this.file.type);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'Only PDF, DOC, and DOCX files are allowed.'
+      });
+      return;
+    }
+    
+    console.log('Attempting to upload resume for userID:', userID, 'File:', {
+      name: this.file.name,
+      size: this.file.size,
+      type: this.file.type
+    }, 'Retry count:', retryCount);
+    
     this.cs.uploadCanddiateResume(userID, this.file).subscribe({
       next: (uploadRes: any) => {
+        console.log('Resume upload successful:', uploadRes);
         this.uploadedFileName = this.file.name;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Resume uploaded successfully!'
+        });
       },
-      complete: () => {
-        this.isFromResumeParse = false;
-        this.loader.hideLoading();
-      }
+      error: (error: any) => {
+        console.error('Resume upload failed:', error);
+        
+        // Check if it's a 400 error (Bad Request)
+        if (error.status === 400) {
+          const errorMessage = error.error?.message || error.message || 'Unknown error';
+          
+          if (errorMessage.toLowerCase().includes('folder not exist') || errorMessage.toLowerCase().includes('folder not exits')) {
+            // Retry logic for folder not exists error
+            if (retryCount < 2) {
+              console.log(`Retrying upload due to folder not exists error. Attempt ${retryCount + 1}/3`);
+              setTimeout(() => {
+                this.uploadParsedResumeFile(userID, retryCount + 1);
+              }, 2000); // Wait 2 seconds before retry
+              return;
+            } else {
+              this.toastService.add({
+                severity: 'warn',
+                summary: 'Upload Skipped',
+                detail: 'Resume upload was skipped due to server configuration. The candidate information has been saved successfully.'
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Upload Skipped',
+              detail: 'Resume upload was skipped. The candidate information has been saved successfully.'
+            });
+          }
+        } else {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Upload Failed',
+            detail: 'Failed to upload resume. The candidate information has been saved successfully.'
+          });
+        }
+      },
+                        complete: () => {
+                    this.isFromResumeParse = false;
+                    this.resumeUploadInProgress = false; // Reset flag when upload completes
+                    this.loader.hideLoading();
+                  }
     });
   }
 
@@ -1596,6 +1768,134 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
+    // Clear animation timer
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    this.resumeUploadInProgress = false; // Reset upload flag on destroy
+  }
+
+  // Parsing Animation Methods
+  startParsingAnimation(): void {
+    // Clear any existing timer first
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    
+    this.visibleParsingSteps = [];
+    this.currentParsingStep = 0;
+    this.isParsing = true;
+    this.resumeParsingCompleted = false;
+
+    const totalSteps = this.parsingSteps.length;
+    let currentStep = 0;
+
+    // Initialize with only the first step active
+    this.visibleParsingSteps = [
+      {
+        ...this.parsingSteps[0],
+        status: 'active'
+      }
+    ];
+
+    this.animationTimer = setInterval(() => {
+      // Only proceed if parsing is not completed
+      if (this.resumeParsingCompleted) {
+        clearInterval(this.animationTimer);
+        // Mark the current step as done before showing completion
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'done';
+        }
+        setTimeout(() => {
+          this.isParsing = false;
+          this.visibleParsingSteps = [];
+        }, 1000);
+        return;
+      }
+
+      // Progressive animation: move through steps one by one
+      if (currentStep < totalSteps - 1) {
+        // Mark current step as done
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'done';
+        }
+        
+        // Move to next step
+        currentStep++;
+        
+        // Add new step to visible list
+        this.visibleParsingSteps.push({
+          ...this.parsingSteps[currentStep],
+          status: 'active'
+        });
+        
+        // Keep only the last 3 steps visible for better UX
+        if (this.visibleParsingSteps.length > 3) {
+          this.visibleParsingSteps.shift();
+        }
+        
+        // Update statuses for proper fade effects
+        if (this.visibleParsingSteps.length >= 3) {
+          // First step becomes done (fade out)
+          this.visibleParsingSteps[0].status = 'done';
+          // Second step becomes active (main highlight)
+          this.visibleParsingSteps[1].status = 'active';
+          // Third step becomes fade-in
+          this.visibleParsingSteps[2].status = 'fade-in';
+        } else if (this.visibleParsingSteps.length === 2) {
+          // First step becomes done (fade out)
+          this.visibleParsingSteps[0].status = 'done';
+          // Second step becomes active (main highlight)
+          this.visibleParsingSteps[1].status = 'active';
+        }
+        
+        // Force change detection to ensure UI updates
+        this.cd.detectChanges();
+        
+        // Debug logging
+        console.log('Step progression:', {
+          currentStep,
+          totalSteps,
+          visibleSteps: this.visibleParsingSteps.map(s => ({ text: s.text, status: s.status }))
+        });
+      } else {
+        // On the last step, keep it active until parsing completes
+        // Don't mark as done until parsing actually completes
+        if (this.visibleParsingSteps[currentStep]) {
+          this.visibleParsingSteps[currentStep].status = 'active';
+        }
+      }
+    }, 3000); // 3 seconds per step to prevent getting stuck
+  }
+
+  endParsingAnimation(): void {
+    // Clear any existing timer
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    
+    // Mark the current step as done
+    if (this.visibleParsingSteps.length > 0) {
+      const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+      if (lastStep) {
+        lastStep.status = 'done';
+      }
+    }
+    
+    // Add fade out effect
+    this.isFadingOut = true;
+    setTimeout(() => {
+      this.isParsing = false;
+      this.isFadingOut = false;
+      // Show success toast after animation completes
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Resume Parsed Successfully',
+        detail: 'Your resume has been successfully parsed and details have been auto-filled!',
+        life: 4000,
+        styleClass: 'resume-success-toast'
+      });
+    }, 1500); // 1.5 second delay for fade out animation
   }
   onInterviewerTypeChange(event: any): void {
     const selectedType = event.value;
@@ -2143,27 +2443,53 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   // Returns menu items for the three dots menu, with conditional disabling
   candiateItems(data: any) {
-    return [
+    const menuItems = [
       {
         label: 'Push to next round',
         command: () => {
-          // this.descModal = true
+          this.onActionClick('Push to next round', data);
         },
+        disabled: !['rejected', 'notshortlisted'].includes(data?.status?.toLowerCase()),
       },
       {
         label: 'Special Round',
         command: () => {
-          //this.showReasonForSpecialRoundPopup = true
+          this.onActionClick('Special Round', data);
         },
+        disabled: data?.status === 'SpecialInterviewScheduled',
       },
       {
         label: 'Shortlist Manually',
         command: () => {
           this.onManualShortlistForApplied(data);
         },
-        disabled: !data?.status || data.status.toLowerCase() !== 'applied',
+        disabled: !['applied'].includes(data?.status?.toLowerCase()) || data?.isAutomatic,
+      },
+      {
+        label: 'Reinitiate Bot Interview',
+        command: () => {
+          this.reinitiateBot(data.interviewScheduleID);
+        },
+        disabled: !(data?.interviewType == 1 && ['pending', 'noshow'].includes(data.status.toLowerCase()) && this.jobData?.status == 'ACTIVE'),
+      },
+      {
+        label: 'Schedule Bot Interview Manually',
+        command: () => {
+          this.openConfirmationDialog(data);
+        },
+        disabled: !(data?.interviewType == '1' && ['shortlisted'].includes(data.status.toLowerCase()) && !data.isAutomatic),
+      },
+      {
+        label: 'Schedule Manual Interview',
+        command: () => {
+          this.rescheduleInterview(this.candidateList.findIndex((c: any) => c.userID === data.userID));
+        },
+        disabled: false, // Always available, but you can add conditions if needed
       },
     ];
+    
+    const filteredItems = menuItems.filter(item => !item.disabled);
+    return filteredItems;
   }
 
   getFirstSkills(appliedListData: any): string {
@@ -2178,11 +2504,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   openMenu(event: MouseEvent, appliedListData: any) {
     this.currentMenuModel = this.candiateItems(appliedListData);
-    setTimeout(() => {
-      if (this.globalMenu && this.globalMenu.toggle) {
-        this.globalMenu.toggle(event);
-      }
-    });
+    if (this.globalMenu && this.globalMenu.toggle) {
+      this.globalMenu.toggle(event);
+    }
   }
 
   onMenuClick(event: MouseEvent, menu: any) {
@@ -2221,7 +2545,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (appliedListData?.status === 'SpecialInterviewScheduled' || appliedListData?.hasSpecialRound) {
       rounds.push('Special Round');
     }
-    rounds.push('Final Selection');
+    
+    // Show actual interview status instead of "Final Selection"
+    const status = appliedListData?.status || '';
+    let finalStatus = 'Final Selection';
+    
+    if (status) {
+      switch (status.toLowerCase()) {
+        case 'decisionpending':
+          finalStatus = 'Decision Pending';
+          break;
+        case 'shortlisted':
+          finalStatus = 'Shortlisted';
+          break;
+        case 'rejected':
+          finalStatus = 'Rejected';
+          break;
+        case 'hired':
+          finalStatus = 'Hired';
+          break;
+        case 'notshortlisted':
+          finalStatus = 'Not Shortlisted';
+          break;
+        default:
+          finalStatus = status;
+          break;
+      }
+    }
+    
+    rounds.push(finalStatus);
     return rounds;
   }
 
@@ -2233,7 +2585,27 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (round === 'Special Round') {
       return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
     }
-    if (round === 'Final Selection') return 'dot-final';
+    
+    // Check if this is the final status round (not "Final Selection" anymore)
+    const rounds = this.getRoundsArray(appliedListData);
+    const isFinalStatusRound = i === rounds.length - 1 && round !== 'Final Selection';
+    
+    if (isFinalStatusRound) {
+      const status = appliedListData?.status || '';
+      switch (status.toLowerCase()) {
+        case 'shortlisted':
+        case 'hired':
+          return 'dot-completed'; // Blue for positive outcomes
+        case 'rejected':
+        case 'notshortlisted':
+          return 'dot-rejected'; // Red for negative outcomes
+        case 'decisionpending':
+          return 'dot-current'; // Yellow for pending
+        default:
+          return 'dot-final'; // Default light blue
+      }
+    }
+    
     if (i === current) return 'dot-current';
     if (i < current) return 'dot-completed';
     return 'dot-upcoming';
@@ -2252,9 +2624,40 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   getFinalLineColor(appliedListData: any): string {
     const status = (appliedListData?.status || '').toLowerCase();
-    if (status === 'rejected' || status === 'shortlisted') {
+    const currentRound = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    
+    // If the interview process is still ongoing (current round is less than total rounds)
+    // or if the status is pending/applied, show grey line
+    if (currentRound < totalRounds || status === 'decisionpending' || status === 'applied') {
+      return '#E9E9E9'; // grey
+    }
+    
+    // If the process is complete, show blue line for positive outcomes
+    if (status === 'shortlisted' || status === 'hired') {
       return '#52ABD7'; // blue
     }
-    return '#E9E9E9'; // gray
+    
+    // For negative outcomes, also show blue line
+    if (status === 'rejected' || status === 'notshortlisted') {
+      return '#52ABD7'; // blue
+    }
+    
+    return '#E9E9E9'; // grey (default)
+  }
+
+  // New method to get line color for each segment based on current position
+  getLineColorForSegment(segmentIndex: number, appliedListData: any): string {
+    const currentRound = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    const status = (appliedListData?.status || '').toLowerCase();
+    
+    // If this segment is before or at the current round, show blue
+    if (segmentIndex <= currentRound) {
+      return '#52ABD7'; // blue
+    }
+    
+    // If this segment is after the current round, show grey
+    return '#E9E9E9'; // grey
   }
 }
