@@ -85,6 +85,7 @@ import { AuthLeftSectionComponent } from './components/auth-left-section/auth-le
 import { CustomTooltipComponent } from '../shared/custom-tooltip/custom-tooltip.component';
 import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdown.component';
 import { FileSizePipe } from './pipes/file-size.pipe';
+import { CustomPaginationComponent } from '../shared/components/custom-pagination/custom-pagination.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -152,7 +153,8 @@ import { FileSizePipe } from './pipes/file-size.pipe';
     AuthLeftSectionComponent,
     CustomTooltipComponent,
     CustomDropdownComponent,
-    FileSizePipe
+    FileSizePipe,
+    CustomPaginationComponent
   ],
   imports: [
     FullCalendarModule,
@@ -257,7 +259,8 @@ import { FileSizePipe } from './pipes/file-size.pipe';
     AuthLeftSectionComponent,
     CustomTooltipComponent,
     CustomDropdownComponent,
-    FileSizePipe
+    FileSizePipe,
+    CustomPaginationComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })
