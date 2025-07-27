@@ -2,7 +2,7 @@
 <div class="page-container">
    @if(!this.userLoginType || (this.userLoginType.toLowerCase() !== 'interviewer' && this.userLoginType.toLowerCase()
    !== 'jobseeker')) {
-   <hb-sidebar></hb-sidebar>
+   <!-- <hb-sidebar></hb-sidebar> -->
    }
    <div class='color-bg page-content'>
       <hb-header-navbar *ngIf="this.userLoginType !== 'jobseeker'" [feature]="this.featureType()"></hb-header-navbar>

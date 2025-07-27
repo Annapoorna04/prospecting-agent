@@ -17,7 +17,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { selectCountryById } from '../../../core/store/master-data/master-data.selectors';
 import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
-import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup } from '../models/company.model';
+import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup, ITopRecruiterResponse, ITopRecruiterItem } from '../models/company.model';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
@@ -1212,6 +1212,20 @@ export class CompanyService {
   downloadFileDetails(fileID: number): Observable<Blob> {
     const url = `${environment.aggBaseUrl}/Company/download-file-errordetails?fileID=${fileID}`;
     return this.http.get(url, { responseType: 'blob' });
+  }
+
+  getCandidatePipeline(companyID: number) {
+    const url = `${environment.aggBaseUrl}/Company/getcandidatepipeline?companyID=${companyID}`;
+    return this.http.get<any>(url);
+  }
+
+  getTopRecruiters(companyID: number): Observable<ITopRecruiterResponse> {
+    const url = `${environment.apiUrl}/Company/gettoprecruiter?companyID=${companyID}`;
+    return this.http.get<ITopRecruiterResponse>(url);
+  }
+  getInterviewCount(companyId: number, month: number, year: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Company/getinterviewcount?companyId=${companyId}&month=${month}&year=${year}`;
+    return this.http.get<any>(url);
   }
 
 }

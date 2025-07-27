@@ -232,7 +232,10 @@ export interface InterviewSchedule {
     name: string;
     userType: string;
   }[];
-   interviewScheduledBY : number;
+  interviewScheduledBY : number;
+  showJoinNow?: boolean;
+  showReminder?: boolean;
+  reminderText?: string;
 }
 
 export interface CandidateDetails {
@@ -264,4 +267,16 @@ export interface JobDetails {
 export interface CompanyFeatures {
   featureID: number,
   featureName: string
+}
+export interface ITopRecruiterItem {
+  name: string;
+  interviewCount: number;
+  recruiterID: number;
+}
+
+export interface ITopRecruiterResponse {
+  success: boolean;
+  statusCode: number;
+  data: ITopRecruiterItem[];
+  message: string;
 }

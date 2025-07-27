@@ -1,0 +1,277 @@
+.job-postings-container {
+  background: #fff;
+  border-radius: 24px;
+  max-width: 1600px;
+  margin: 13px auto;
+  border: 1px solid #e6e6e6;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.job-postings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  color: #222;
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.legend-dot.technical {
+  background: #b59a1b;
+  width: 8px;
+  height: 8px;
+}
+
+.legend-dot.hr {
+  background: #0fbb00;
+  width: 8px;
+  height: 8px;
+}
+
+.legend-dot.coding {
+  background: #52ABD7;
+  width: 8px;
+  height: 8px;
+}
+
+.legend-label {
+  margin-right: 12px;
+  color: #667085;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+}
+
+.calendar-legend-nav {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 12px;
+}
+
+.calendar-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #d9d9d9;
+  background: #fff;
+  color: #222;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border 0.2s;
+}
+
+.calendar-nav-btn:hover {
+  border: 2px solid #1ba80f;
+}
+
+.calendar-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+.calendar-table th {
+  color: #444;
+  padding: 12px 0 16px 0;
+  border-bottom: 2px solid #f0f0f0;
+  font-size: 12px;
+  text-align: center;
+  font-family: Poppins;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.calendar-table th:not(:last-child) {
+  border-right: 1px solid #f0f0f0;
+}
+
+.calendar-table td {
+  height: 70px;
+  vertical-align: top;
+  border-right: 1.5px solid #f0f0f0;
+  border-bottom: 1.5px solid #f0f0f0;
+  background: #fff;
+  padding: 10px 8px 0 12px;
+  font-size: 1.15rem;
+  position: relative;
+}
+
+.calendar-table tr td:last-child,
+.calendar-table tr th:last-child {
+  border-right: none;
+}
+
+.calendar-table tr:last-child td {
+  border-bottom: none;
+}
+
+.calendar-table .calendar-weekend {
+  background: #F4F4F4 !important;
+}
+
+.date-num {
+  color: #202020;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.date-num.today {
+  border: 1.5px solid #004D73;
+  border-radius: 50%;
+  color: #004D73;
+  font-weight: 600 !important;
+  width: 24px;
+  height: 24px;
+  justify-self: center;
+  line-height: inherit;
+}
+
+.calendar-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.count {
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+}
+
+.count.technical {
+  color: #AC9203;
+}
+
+.count.hr {
+  color: #22BD52;
+}
+
+.count.coding {
+  color: #52ABD7;
+}
+
+.count-divider {
+  color: #bfc3c9;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .calendar-header {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .calendar-legend-nav {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .calendar-legend {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+  }
+  .legend-dot.technical,
+  .legend-dot.hr,
+  .legend-dot.coding {
+    width: 6px;
+    height: 6px;
+  }
+  .legend-label {
+    margin-right: 6px;
+    font-size: 11px;
+  }
+  .calendar-nav {
+    gap: 6px;
+  }
+  .calendar-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    padding: 0;
+  }
+  .calendar-table {
+    min-width: 480px;
+    font-size: 0.95rem;
+  }
+  .calendar-table th {
+    padding: 6px 0 8px 0;
+    font-size: 11px;
+  }
+  .calendar-table td {
+    height: 44px;
+    padding: 6px 4px 0 6px;
+    font-size: 11px;
+  }
+  .date-num {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+  .calendar-counts {
+    gap: 4px;
+    font-size: 10px;
+  }
+  .count {
+    font-size: 10px;
+  }
+  .count-divider {
+    font-size: 0.9rem;
+  }
+}
+  

@@ -47,6 +47,17 @@ import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { DashboardAllJobPostingsComponent } from './company-dashboard/dashboard-pages/dashboard-all-job-postings/dashboard-all-job-postings.component';
+import { CandidatePipelineComponent } from './company-dashboard/dashboard-pages/candidate-pipeline/candidate-pipeline.component';
+import { DashboardAllInterviewsComponent } from './company-dashboard/dashboard-pages/dashboard-all-interviews/dashboard-all-interviews.component';
+import { DashboardJobPostingsComponent } from './company-dashboard/dashboard-pages/dashboard-job-postings/dashboard-job-postings.component';
+import { PostNewJobComponent } from './company-dashboard/dashboard-pages/post-new-job/post-new-job.component';
+import { RecentActivitiesComponent } from './company-dashboard/dashboard-pages/recent-activities/recent-activities.component';
+import { TopRecruiterComponent } from './company-dashboard/dashboard-pages/top-recruiter/top-recruiter.component';
+import { UpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/upcoming-interviews.component';
+import { PendingProfileInformationComponent } from './company-dashboard/dashboard-pages/pending-profile-information/pending-profile-information.component';
+import { MaterialModule } from "../../shared/material.module";
+import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 
 
@@ -94,9 +105,19 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
     InviteJobseekersComponent,
     ReinitiateInterviewComponent,
     InterviewsTabComponent,
-    BulkUploadComponent
+    BulkUploadComponent,
+    DashboardAllJobPostingsComponent,
+    CandidatePipelineComponent,
+    DashboardAllInterviewsComponent,
+    DashboardJobPostingsComponent,
+    PostNewJobComponent,
+    RecentActivitiesComponent,
+    TopRecruiterComponent,
+    UpcomingInterviewsComponent,
+    PendingProfileInformationComponent,
+    WidgetDashboardComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective,OverlayPanelModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,

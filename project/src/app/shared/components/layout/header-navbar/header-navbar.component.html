@@ -1,8 +1,35 @@
-<nav class="navbar sticky-top navbar-expand-lg topnavbar c-panel-overlay" style="z-index: 999; padding:15px 0px"
+<nav class="navbar sticky-top navbar-expand-lg topnavbar c-panel-overlay" style="z-index: 999; padding:10px 30px; background-color: #ffffff !important;
+    border-bottom: 1px solid #E9E9E9;"
     [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
     [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar || feature === 'SUPER_ADMIN') && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
     <div style="display: flex; justify-content: space-between; gap: 10px;   align-items: start; width: 100%;">
         <div class="main-nav-wrapper" style="display: flex; gap: 10px;justify-content: space-between;width: 100%;">
+            <div style="display: flex;gap: 10px;align-items: center;">
+                <div
+                    [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}" style="gap: 10px;display: none">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" style="height: fit-content; padding: 7px;width: fit-content"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+                <div class="navbar-brand company-logo logo-clickable" (click)="onLogoClick()">
+                    <img [src]="images.logo" class="logo" alt="hiperbrains-log">
+                </div>
+                <!-- <div *ngIf="temporaryPass !== 'true'">
+                    <div class="d-flex">
+                        <div class="collapse-icon" *ngIf="feature === 'company' || showSidebar || feature === 'SUPER_ADMIN' ; else nonCompany "
+                            (click)="sidebarCollapse()">
+                            <i class="pi pi-align-right" *ngIf="page !=='/home'"></i>
+                        </div>
+                        <ng-template #nonCompany>
+                            <a class="navbar-brand company-logo" [routerLink]="dashboardLink">
+                                <img [src]="images.logo" class="logo" alt="hiperbrains-log">
+                            </a>
+                        </ng-template>
+                    </div>
+                </div> -->
+               
+            </div>
             <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; flex-wrap: wrap;justify-content: space-between;">
                 <div class="nav-label-section" >
                     <ul class="navbar-nav" *ngIf="Temppage !== '/change-password/temp-password'"
@@ -15,7 +42,9 @@
                     </ul>
                 </div>
                 <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin' || (loggedInUser?.userType?.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))" routerLink="/company/credit-point">
-                    <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span><span class="label">Credit Balance</span>
+                    <img src="assets/images/credit-balance.svg" alt="credit-balance">
+                    <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span>
+                    <!-- <span class="label">Credit Balance</span> -->
                 </div>
                 <ul class="navbar-nav"
                     style="display: flex; align-items: center;gap:14px;justify-content: center; flex-direction: row;margin: auto;">

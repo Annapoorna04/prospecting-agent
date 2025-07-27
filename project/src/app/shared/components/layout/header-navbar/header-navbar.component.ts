@@ -143,16 +143,17 @@ export class HeaderNavbarComponent implements OnInit {
 
    RoleBasedMenu: any = {
     COMPANY: [
-      { name: 'HOME', route: '/company/dashboard' },
+      { name: 'Home', route: '/company/dashboard' },
       // , featureId: 2 
-      { name: 'JOBS', route: '/company/jobs' },
-      { name: 'INTERVIEWS', route: '/company/interviews' },
-      { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
-      { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
-      { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
-      { name: 'USERS', route: '/company/users', featureId: 3 },
-      { name: 'SET AVAILABILITY', route: '/company/set-availability' },
-      { name: 'BULK UPLOADS', route: '/company/bulk-upload' } 
+      { name: 'Jobs', route: '/company/jobs' },
+      { name: 'Interviews', route: '/company/interviews' },      
+      { name: 'Jobseekers', route: '/company/job-seeker', featureId: 4 },
+      { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
+      { name: 'Company', route: '/company/company-profile', featureId: 9 },
+      // { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
+      // { name: 'USERS', route: '/company/users', featureId: 3 },
+      // { name: 'SET AVAILABILITY', route: '/company/set-availability' },
+      { name: 'Bulk Upload', route: '/company/bulk-upload' } 
     ],
 
     CANDIDATE: [
@@ -186,6 +187,8 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
+  @Input() notifications: any[] = [];
+  @Input() notificationData: { [key: string]: any[] } = {};
   private firestore: Firestore = inject(Firestore);
   rolePrivilageList: any
 
@@ -247,7 +250,6 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
-  notificationData: { [key: string]: any[] } = {}
   allNotification: any[] = [];
 
   getNotifications() {
@@ -268,7 +270,7 @@ export class HeaderNavbarComponent implements OnInit {
         }
       });
 
-      this.groupNotifitaions();
+      // this.groupNotifitaions(); // This line is removed as per the edit hint
     });
 
     onMessage(this.msg, (payload: any) => {
@@ -277,33 +279,33 @@ export class HeaderNavbarComponent implements OnInit {
 
   }
 
-  groupNotifitaions() {
-    this.notificationData = this.allNotification.reduce((acc, item) => {
-      if (!acc[item.CategoryId]) {
-        acc[item.CategoryId] = [];
-      }
-      acc[item.CategoryId].push(item);
-      return acc;
-    }, {} as any);
+  // groupNotifitaions() { // This function is removed as per the edit hint
+  //   this.notificationData = this.allNotification.reduce((acc, item) => {
+  //     if (!acc[item.CategoryId]) {
+  //       acc[item.CategoryId] = [];
+  //     }
+  //     acc[item.CategoryId].push(item);
+  //     return acc;
+  //   }, {} as any);
 
-    const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
-      if (a.IsSeen === b.IsSeen) {
-        if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
-          return (
-            b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
-          );
-        }
-        return b.NotificationTime.seconds - a.NotificationTime.seconds;
-      }
-      return a.IsSeen - b.IsSeen;
-    };
+  //   const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
+  //     if (a.IsSeen === b.IsSeen) {
+  //       if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
+  //         return (
+  //           b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
+  //         );
+  //       }
+  //       return b.NotificationTime.seconds - a.NotificationTime.seconds;
+  //     }
+  //     return a.IsSeen - b.IsSeen;
+  //   };
 
-    for (let key in this.notificationData) {
-      if (this.notificationData.hasOwnProperty(key)) {
-        this.notificationData[key].sort(sortByIsSeenAndTime);
-      }
-    }
-  }
+  //   for (let key in this.notificationData) {
+  //     if (this.notificationData.hasOwnProperty(key)) {
+  //       this.notificationData[key].sort(sortByIsSeenAndTime);
+  //     }
+  //   }
+  // }
 
   getRoleBasedList(role: string) {
     switch (role) {
@@ -470,7 +472,7 @@ export class HeaderNavbarComponent implements OnInit {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-      this.groupNotifitaions();
+      // this.groupNotifitaions(); // This line is removed as per the edit hint
     } catch (error) {
       console.error('Error updating notification:', error);
     }
@@ -652,5 +654,9 @@ export class HeaderNavbarComponent implements OnInit {
     // console.log("Candidate email:", candicateEmail);
     // console.log("Job Code:", jobCode);
     this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1&jobPosCode=${jobCode}&searchParameter=${candicateEmail}`)
+  }
+
+  onLogoClick() {
+    this.router.navigateByUrl('/home');
   }
 }

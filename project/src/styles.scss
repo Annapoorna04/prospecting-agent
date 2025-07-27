@@ -197,10 +197,11 @@ section {
 }
 
 .inner-title {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 49px;
   margin-bottom: 25px;
+  font-family: 'Poppins';
 }
 
 .inner-page-title {
@@ -605,6 +606,7 @@ textarea {
 
 .p-badge.p-badge-danger {
   background-color: #ff8181;
+  margin: 5px;
 }
 
 .p-radiobutton .p-radiobutton-box.p-highlight {

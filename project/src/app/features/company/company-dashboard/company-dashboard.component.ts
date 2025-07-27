@@ -16,6 +16,10 @@ import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { collection, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Messaging, onMessage } from '@angular/fire/messaging';
+import { inject } from '@angular/core';
+
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -123,6 +127,10 @@ export class CompanyDashboardComponent implements OnInit {
   ]
   plan: number = 0;
   isEnterprise: boolean = false;
+  notifications: any[] = [];
+  notificationData: { [key: string]: any[] } = {};
+  private firestore: Firestore = inject(Firestore);
+  private msg: Messaging = inject(Messaging);
 
   constructor(
     private store: Store<IAppState>,
@@ -146,6 +154,7 @@ export class CompanyDashboardComponent implements OnInit {
     this.updateChartOptions();
     this.updateStackedBarOptions();
     this.updateStackedLineBarOption();
+    this.initNotifications();
   
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -847,6 +856,50 @@ export class CompanyDashboardComponent implements OnInit {
   resetRoute() {
     const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
     this.router.navigate([currentPath], { queryParams: {} });
+  }
+
+  initNotifications() {
+    const userService = this.userSrvc;
+    const loginData: any = userService.getLoginData();
+    const loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
+    const userProfileCollection = collection(this.firestore, 'notifications');
+    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
+      this.notifications = [];
+      snapshot.docChanges().forEach((change) => {
+        if (change.doc.data().UserId == loggedInUserID) {
+          let data = change.doc.data();
+          data.id = change.doc.id;
+          this.notifications.push(data);
+        }
+      });
+      this.groupNotifications();
+    });
+  }
+
+  groupNotifications() {
+    this.notificationData = this.notifications.reduce((acc, item) => {
+      if (!acc[item.CategoryId]) {
+        acc[item.CategoryId] = [];
+      }
+      acc[item.CategoryId].push(item);
+      return acc;
+    }, {} as any);
+    const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
+      if (a.IsSeen === b.IsSeen) {
+        if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
+          return (
+            b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
+          );
+        }
+        return b.NotificationTime.seconds - a.NotificationTime.seconds;
+      }
+      return a.IsSeen - b.IsSeen;
+    };
+    for (let key in this.notificationData) {
+      if (this.notificationData.hasOwnProperty(key)) {
+        this.notificationData[key].sort(sortByIsSeenAndTime);
+      }
+    }
   }
 
 }
