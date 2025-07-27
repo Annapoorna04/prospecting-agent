@@ -87,8 +87,20 @@
                                 <span class="candidate-name" style="cursor: pointer;" (click)="redirectTo(appliedListData)">
                                   {{appliedListData?.name | customtitlecase}}
                                 </span>
-                                <span class="interview-status-box">
-                                  <span class="interview-status-text">{{ getStatus(appliedListData.status) }}</span>
+                                <span class="interview-status-box" [ngStyle]="{
+                                  'background-color': getStatusColors(appliedListData.status).background,
+                                  'color': getStatusColors(appliedListData.status).text,
+                                  'border-radius': '16px',
+                                  'padding': '7px 18px',
+                                  'font-size': '14px',
+                                  'font-weight': '600',
+                                  'display': 'inline-flex',
+                                  'align-items': 'center',
+                                  'justify-content': 'center',
+                                  'letter-spacing': '0.5px',
+                                  'line-height': '1.2',
+                                }">
+                                  <span class="interview-status-text" [ngStyle]="{'color': getStatusColors(appliedListData.status).text}">{{ getStatus(appliedListData.status) }}</span>
                                 </span>
                             </div>
                             <div #block style="display: flex; align-items: center; gap: 8px;">
@@ -97,11 +109,26 @@
                                   <span class="view-details-text">View details</span>
                                 </button>
                                 <!-- Replace the three dots div with a button for menu trigger -->
-                                <div style="position: relative;">
-                                    <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer;">
+                                <div class="menu-container" style="position: relative;">
+                                    <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer; z-index: 1;" onmousedown="event.preventDefault();">
                                         <span class="material-symbols-outlined">more_vert</span>
                                     </button>
-                                    <p-menu #globalMenu [model]="currentMenuModel" [popup]="true" appendTo="body">
+                                    
+                                    <!-- Custom dropdown menu -->
+                                    <div *ngIf="isMenuOpen && currentMenuData === appliedListData" 
+                                         class="custom-dropdown-menu" 
+                                         [style.left.px]="menuPosition.x" 
+                                         [style.top.px]="menuPosition.y">
+                                        <div *ngFor="let item of currentMenuModel" 
+                                             class="menu-item"
+                                             [class.disabled]="item.disabled"
+                                             (click)="onActionClick(item.label, appliedListData)">
+                                            <span>{{ item.label }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Keep PrimeNG menu as fallback -->
+                                    <p-menu #globalMenu [model]="currentMenuModel" [popup]="true" appendTo="body" styleClass="custom-menu">
                                         <ng-template pTemplate="item" let-item>
                                             <div style="padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid #eee;"
                                                 (click)="onActionClick(item.label, appliedListData)">
@@ -195,19 +222,29 @@
                       </div>
                       <div class="candidate-details-row skills-row">
                         <div class="candidate-details-label">Skills :</div>
-                        <div class="candidate-details-value skills-value ellipsis">
+                        <div class="candidate-details-value skills-value">
                           <ng-container *ngIf="appliedListData?.skills.length > 0">
-                            <span>
-                              {{ getFirstSkills(appliedListData) }}
-                              <ng-container *ngIf="appliedListData?.skills.length > 7 && !isSkillsExpanded(appliedListData)">
-                                <span class="skills-more" (click)="toggleSkillsExpand(appliedListData)">... {{appliedListData?.skills.length - 7}} more</span>
+                            <div class="skills-container" [ngClass]="{'expanded': isSkillsExpanded(appliedListData)}">
+                              <!-- Show limited skills initially, all when expanded -->
+                              <ng-container *ngFor="let skill of (isSkillsExpanded(appliedListData) ? appliedListData.skills : appliedListData.skills.slice(0, 7)); let last = last">
+                                <span class="skill-item">{{ skill.skillName }}</span>
+                                <ng-container *ngIf="!last && !isSkillsExpanded(appliedListData)">, </ng-container>
                               </ng-container>
-                            </span>
-                            <ng-container *ngIf="appliedListData?.skills.length > 7 && isSkillsExpanded(appliedListData)">
-                              <br />
-                              <span>{{ getExtraSkills(appliedListData) }}</span>
-                              <span class="skills-more" (click)="toggleSkillsExpand(appliedListData)">show less</span>
-                            </ng-container>
+                              
+                              <!-- Show "show more" button if there are more than 7 skills and not expanded -->
+                              <ng-container *ngIf="appliedListData.skills.length > 7 && !isSkillsExpanded(appliedListData)">
+                                <span class="show-more-btn" (click)="toggleSkillsExpand(appliedListData)">
+                                  ... show more
+                                </span>
+                              </ng-container>
+                              
+                              <!-- Show "show less" button if expanded -->
+                              <ng-container *ngIf="isSkillsExpanded(appliedListData)">
+                                <span class="show-less-btn" (click)="toggleSkillsExpand(appliedListData)">
+                                  ... show less
+                                </span>
+                              </ng-container>
+                            </div>
                           </ng-container>
                           <ng-container *ngIf="appliedListData?.skills.length == 0">N/A</ng-container>
                         </div>

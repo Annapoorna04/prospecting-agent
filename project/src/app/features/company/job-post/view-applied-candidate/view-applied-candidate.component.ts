@@ -252,11 +252,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   reasonForSpecialRound: string = '';
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
-  pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
+  pushToNextRoundTooltip: string = "Will be enabled for 'Reject' or 'Not Shortlisted' Candidates!";
   manuallyShortlistedUserIds: Set<string> = new Set();
   private skillMap: Map<string, any> = new Map();
   expandedSkillsCandidates: Set<any> = new Set();
   currentMenuModel: any[] = [];
+  isMenuOpen: boolean = false;
+  currentMenuData: any = null;
+  menuPosition: { x: number; y: number } = { x: 0, y: 0 };
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -390,6 +393,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
         this.fetchAllCandidate();
       });
+
+    // Add click outside listener to close menu
+    if (isPlatformBrowser(this.platformId)) {
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.menu-trigger-btn') && !target.closest('.custom-dropdown-menu')) {
+          this.closeMenu();
+        }
+      });
+    }
     // -------------------------------------
 
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -1749,6 +1762,50 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     return this.jobStatus.find((status: any) => status?.value == statusName)?.name || statusName;
   }
 
+  getStatusColors(status: any): { background: string; text: string } {
+    switch ((status || '').toLowerCase()) {
+      case 'rejected':
+      case 'reject':
+      case 'cancel':
+      case 'cancelledbycandidate':
+      case 'cancelledbyinterviewer':
+      case 'cancelledbycompany':
+        return { background: '#FFE9EA', text: '#9C080A' }; // light red bg, dark red text
+      case 'inprogress':
+      case 'pending':
+        return { background: '#FFF8E1', text: '#FFB300' }; // light yellow bg, dark yellow text
+      case 'selected':
+      case 'success':
+      case 'interviewcompleted':
+        return { background: '#EBF9FF', text: '#1273A2' }; // light green bg, dark green text
+      case 'noshow':
+        return { background: '#FFF8CF', text: '#AC9203' }; // light blue bg, dark blue text
+      case 'shortlisted':
+        return { background: '#E3F2FD', text: '#0465CB' }; // light blue bg, blue text
+      case 'notshortlisted':
+        return { background: '#F3F6FB', text: '#7B7EB4' }; // light gray bg, muted blue text
+      case 'onhold':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow
+      case 'rescheduled':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue
+      case 'decisonpending':
+      case 'decisionpending':
+        return { background: '#FFF8E1', text: '#FFB300' };
+      case 'interviewscheduled':
+        return { background: '#E3F2FD', text: '#0465CB' };
+      case 'applied':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for applied
+      case 'emailsent':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for email sent
+      case 'feedbackpending':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow for feedback pending
+      case 'specialinterviewscheduled':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for special interview scheduled
+      default:
+        return { background: '#F3F6FB', text: '#004D73' }; // fallback: light blue bg, dark blue text
+    }
+  }
+
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
       '/company/job-seeker-profile',
@@ -2503,16 +2560,120 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   openMenu(event: MouseEvent, appliedListData: any) {
+    console.log('[openMenu] Opening menu for:', appliedListData);
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    
+    // Prevent page scroll
+    const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    
     this.currentMenuModel = this.candiateItems(appliedListData);
-    if (this.globalMenu && this.globalMenu.toggle) {
-      this.globalMenu.toggle(event);
+    console.log('[openMenu] Menu items:', this.currentMenuModel);
+    
+    // Close any existing menu
+    if (this.isMenuOpen && this.currentMenuData !== appliedListData) {
+      this.isMenuOpen = false;
+      this.currentMenuData = null;
     }
+    
+    // Toggle menu
+    if (this.isMenuOpen && this.currentMenuData === appliedListData) {
+      this.isMenuOpen = false;
+      this.currentMenuData = null;
+    } else {
+      this.isMenuOpen = true;
+      this.currentMenuData = appliedListData;
+      
+      // Prevent scroll on the candidate card when menu is open
+      const cardElement = (event.currentTarget as HTMLElement).closest('.applied-candidate-box') as HTMLElement;
+      if (cardElement) {
+        cardElement.style.overflow = 'visible';
+      }
+      
+      // Calculate position - place menu directly under the button (relative to candidate card)
+      const button = event.currentTarget as HTMLElement;
+      const candidateCard = button.closest('.applied-candidate-box') as HTMLElement;
+      
+      console.log('[openMenu] Button element:', button);
+      console.log('[openMenu] Candidate card found:', !!candidateCard);
+      
+      if (candidateCard) {
+        // Get the button's position relative to the candidate card
+        const buttonOffsetLeft = button.offsetLeft;
+        const buttonOffsetTop = button.offsetTop;
+        const buttonHeight = button.offsetHeight;
+        
+        console.log('[openMenu] Button offsetLeft:', buttonOffsetLeft);
+        console.log('[openMenu] Button offsetTop:', buttonOffsetTop);
+        console.log('[openMenu] Button height:', buttonHeight);
+        
+        // Position menu directly under the button, centered
+        this.menuPosition = {
+          x: buttonOffsetLeft - 75, // Center the menu under the button (150px menu width / 2 = 75px)
+          y: buttonOffsetTop + buttonHeight + 5  // 5px gap below the button
+        };
+        
+        console.log('[openMenu] Calculated position:', this.menuPosition);
+        
+        // Ensure menu doesn't go outside the candidate card
+        const menuWidth = 200;
+        const cardWidth = candidateCard.offsetWidth;
+        
+        console.log('[openMenu] Card width:', cardWidth);
+        
+        // Adjust if menu would go outside the card to the left
+        if (this.menuPosition.x < 10) {
+          this.menuPosition.x = 10;
+        }
+        
+        // Adjust if menu would go outside the card to the right
+        if (this.menuPosition.x + menuWidth > cardWidth - 10) {
+          this.menuPosition.x = cardWidth - menuWidth - 10;
+        }
+        
+        console.log('[openMenu] Final position after adjustments:', this.menuPosition);
+      } else {
+        // Fallback to original calculation if candidate card not found
+        const rect = button.getBoundingClientRect();
+        this.menuPosition = {
+          x: rect.left - 75,
+          y: rect.bottom + 5
+        };
+        console.log('[openMenu] Fallback position:', this.menuPosition);
+      }
+    }
+    
+    // Try PrimeNG menu as fallback
+    if (this.globalMenu && this.globalMenu.toggle) {
+      console.log('[openMenu] Toggling PrimeNG menu...');
+      this.globalMenu.toggle(event);
+    } else {
+      console.error('[openMenu] globalMenu or toggle method not found');
+    }
+    
+    // Restore scroll position to prevent auto-scroll
+    setTimeout(() => {
+      window.scrollTo(0, currentScrollTop);
+    }, 0);
   }
 
   onMenuClick(event: MouseEvent, menu: any) {
     event.preventDefault();
     event.stopPropagation();
+    console.log('[onMenuClick] Menu clicked:', menu);
     menu.toggle(event);
+  }
+
+  // Add method to check menu visibility
+  isMenuVisible(): boolean {
+    return this.globalMenu && this.globalMenu.visible;
+  }
+
+  // Close menu when clicking outside
+  closeMenu() {
+    this.isMenuOpen = false;
+    this.currentMenuData = null;
   }
 
   getInitials(name: string): string {
@@ -2559,7 +2720,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           finalStatus = 'Shortlisted';
           break;
         case 'rejected':
-          finalStatus = 'Rejected';
+          finalStatus = 'Reject';
           break;
         case 'hired':
           finalStatus = 'Hired';
@@ -2578,15 +2739,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   getDotClass(round: string, i: number, appliedListData: any): string {
-    // Applied and completed rounds: blue, current: yellow, final: light blue
+    // Applied and completed rounds: dark blue, current: yellow, final: light blue
     const current = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
+    
+    // Applied step (first step)
     if (i === 0) return 'dot-applied';
+    
+    // Special Round handling
     if (round === 'Special Round') {
       return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
     }
     
-    // Check if this is the final status round (not "Final Selection" anymore)
+    // Check if this is the final status round
     const rounds = this.getRoundsArray(appliedListData);
     const isFinalStatusRound = i === rounds.length - 1 && round !== 'Final Selection';
     
@@ -2595,19 +2760,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       switch (status.toLowerCase()) {
         case 'shortlisted':
         case 'hired':
-          return 'dot-completed'; // Blue for positive outcomes
+          return 'dot-completed'; // Dark blue for positive outcomes
         case 'rejected':
         case 'notshortlisted':
           return 'dot-rejected'; // Red for negative outcomes
         case 'decisionpending':
           return 'dot-current'; // Yellow for pending
         default:
-          return 'dot-final'; // Default light blue
+          return 'dot-final'; // Light blue for other statuses
       }
     }
     
-    if (i === current) return 'dot-current';
-    if (i < current) return 'dot-completed';
+    // Regular round logic
+    if (i === current) {
+      // Current round - check if it's active or completed
+      const isRoundCompleted = this.isRoundCompleted(appliedListData);
+      return isRoundCompleted ? 'dot-completed' : 'dot-current';
+    }
+    
+    if (i < current) {
+      // Past rounds - always completed (dark blue)
+      return 'dot-completed';
+    }
+    
+    // Future rounds - upcoming (grey)
     return 'dot-upcoming';
   }
 
@@ -2633,14 +2809,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       return '#E9E9E9'; // grey
     }
     
-    // If the process is complete, show blue line for positive outcomes
-    if (status === 'shortlisted' || status === 'hired') {
-      return '#52ABD7'; // blue
-    }
-    
-    // For negative outcomes, also show blue line
-    if (status === 'rejected' || status === 'notshortlisted') {
-      return '#52ABD7'; // blue
+    // If the process is complete, show light blue line for all outcomes
+    if (status === 'shortlisted' || status === 'hired' || status === 'rejected' || status === 'notshortlisted') {
+      return '#52ABD7'; // light blue for completed process
     }
     
     return '#E9E9E9'; // grey (default)
@@ -2652,12 +2823,43 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const totalRounds = appliedListData?.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
     
-    // If this segment is before or at the current round, show blue
-    if (segmentIndex <= currentRound) {
-      return '#52ABD7'; // blue
+    // If this segment is before the current round, show light blue (completed)
+    if (segmentIndex < currentRound) {
+      return '#52ABD7'; // light blue for completed segments
     }
     
-    // If this segment is after the current round, show grey
+    // If this segment is at the current round, check if round is completed
+    if (segmentIndex === currentRound) {
+      // Check if the current round is completed based on status
+      const isRoundCompleted = this.isRoundCompleted(appliedListData);
+      if (isRoundCompleted) {
+        return '#52ABD7'; // light blue for completed round
+      } else {
+        return '#E9E9E9'; // grey for incomplete round
+      }
+    }
+    
+    // If this segment is after the current round, always show grey
     return '#E9E9E9'; // grey
+  }
+
+  // Helper method to determine if the current round is completed
+  private isRoundCompleted(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    
+    // If current round is less than total rounds, the round is not completed
+    if (currentRound < totalRounds) {
+      return false;
+    }
+    
+    // If we're at the final round or beyond, check if the process is complete
+    // These statuses indicate the round/process is complete
+    const completedStatuses = [
+      'shortlisted', 'rejected', 'notshortlisted', 'hired', 'decisionpending'
+    ];
+    
+    return completedStatuses.includes(status);
   }
 }

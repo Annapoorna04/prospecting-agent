@@ -81,6 +81,70 @@
     color: #1BA80F;
 }
 
+// Custom Dropdown Menu Styles - Matching the provided image
+.custom-dropdown-menu {
+  position: absolute;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.12);
+  border: none;
+  min-width: 180px;
+  z-index: 1000;
+  overflow: hidden;
+  font-family: 'Poppins', sans-serif;
+  padding: 4px 0;
+}
+
+.menu-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.15s ease;
+  white-space: nowrap;
+  border: none;
+  background: transparent;
+
+  &:hover {
+    background-color: #f5f5f5;
+  }
+
+  span {
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  // Remove any border or divider between menu items
+  &:not(:last-child) {
+    border-bottom: none;
+  }
+}
+
+.menu-trigger-btn {
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background-color: #f0f0f0;
+  }
+
+  .material-symbols-outlined {
+    color: #666;
+    font-size: 20px;
+  }
+}
+
+.menu-container {
+  position: relative;
+}
+
 .phone-display-button {
     padding: 2px 10px;
     color: white !important;
@@ -789,6 +853,9 @@
   font-style: normal;
   font-weight: 400;
   line-height: 150%;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: unset !important;
 }
 .skills-more {
   color: #004D73;
@@ -798,6 +865,48 @@
   font-weight: 600;
   line-height: 150%;
   cursor: pointer;
+}
+
+.show-more-btn,
+.show-less-btn {
+  color: #004D73;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 150%;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    color: #1BA80F;
+    text-decoration: underline;
+  }
+}
+
+.skills-container {
+  display: inline;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  
+  &.expanded {
+    display: block;
+    white-space: normal;
+    line-height: 1.4;
+    
+    .skill-item {
+      display: inline;
+      
+      &:after {
+        content: ", ";
+      }
+      
+      &:last-child:after {
+        content: "";
+      }
+    }
+  }
 }
 
 .initials-avatar {
@@ -905,13 +1014,23 @@
 
 // Menu styles to ensure visibility
 :host ::ng-deep .p-menu-overlay {
-  z-index: 9999 !important;
+  z-index: 99999 !important;
   position: fixed !important;
 }
 
 :host ::ng-deep .p-menu {
-  z-index: 9999 !important;
+  z-index: 99999 !important;
   position: relative !important;
+}
+
+:host ::ng-deep .custom-menu {
+  z-index: 99999 !important;
+  position: absolute !important;
+}
+
+:host ::ng-deep .custom-menu .p-menu-overlay {
+  z-index: 99999 !important;
+  position: fixed !important;
 }
 
 :host ::ng-deep .p-menuitem-link {
@@ -931,6 +1050,71 @@
 :host ::ng-deep .p-menuitem-link:disabled {
   opacity: 0.5 !important;
   cursor: not-allowed !important;
+}
+
+// Additional menu button styles
+.menu-trigger-btn {
+  position: relative !important;
+  z-index: 10 !important;
+  pointer-events: auto !important;
+  outline: none !important;
+  scroll-behavior: auto !important;
+}
+
+// Menu container styles
+.menu-container {
+  position: relative !important;
+}
+
+.menu-trigger-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+  border-radius: 4px !important;
+}
+
+// Ensure menu overlay is above everything
+:host ::ng-deep .p-component-overlay {
+  z-index: 99999 !important;
+}
+
+// Custom dropdown menu styles
+.custom-dropdown-menu {
+  position: absolute !important;
+  background: white !important;
+  border: 1px solid #ddd !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  z-index: 999999 !important;
+  min-width: 150px !important;
+  max-width: 200px !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
+.menu-item {
+  padding: 10px 15px !important;
+  cursor: pointer !important;
+  border-bottom: 1px solid #eee !important;
+  transition: background-color 0.2s !important;
+  font-size: 14px !important;
+  color: #333 !important;
+}
+
+.menu-item:last-child {
+  border-bottom: none !important;
+}
+
+.menu-item:hover {
+  background-color: #f5f5f5 !important;
+}
+
+.menu-item.disabled {
+  opacity: 0.5 !important;
+  cursor: not-allowed !important;
+  background-color: #f9f9f9 !important;
+}
+
+.menu-item.disabled:hover {
+  background-color: #f9f9f9 !important;
 }
 
 // Parsing Animation Styles
@@ -1188,7 +1372,6 @@
   border-top: 1px solid var(--Gray-200, #EAECF0);
   background: var(--Base-White, #FFF);
 }
-
 .pagination-wrapper {
   display: flex;
   align-items: center;
@@ -1283,3 +1466,4 @@
   align-items: center;
   gap: 4px;
 }
+

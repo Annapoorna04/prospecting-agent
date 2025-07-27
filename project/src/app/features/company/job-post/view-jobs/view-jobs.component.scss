@@ -505,7 +505,7 @@ input:checked+.slider .off {
 }
 
 .basic-info-box {
-  width: 1201px;
+  // width: 1201px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid var(--Gray-Background, #F4F4F4);
@@ -841,9 +841,10 @@ input:checked+.slider .off {
 }
 
 .basic-info-flex-row {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 40px;
+  gap: 24px;
   width: 100%;
   margin-bottom: 16px;
 }
@@ -851,15 +852,17 @@ input:checked+.slider .off {
 .basic-info-col {
   display: flex;
   flex-direction: column;
-  min-width: 200px;
-  width: 200px;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
   box-sizing: border-box;
 }
 
 .qual-spec-flex-row {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 40px;
+  gap: 24px;
   width: 100%;
   margin-bottom: 12px;
 }
@@ -867,17 +870,22 @@ input:checked+.slider .off {
 .qual-spec-col {
   display: flex;
   flex-direction: column;
-  min-width: 200px;
-  width: 200px;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
   box-sizing: border-box;
 }
 
 .qual-spec-col:first-child {
-  width: 200px;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
 }
 
 .qual-spec-col:last-child {
-  width: 200px;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
 }
 
 .interview-table-figma {
@@ -961,4 +969,58 @@ input:checked+.slider .off {
 }
 .page-container, .color-bg, .page-content, body, html {
   background: #FCFCFC !important;
+}
+
+// Responsive breakpoints for basic info layout
+@media screen and (max-width: 1200px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 160px;
+    max-width: 220px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 20px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 140px;
+    max-width: 200px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 16px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 120px;
+    max-width: 180px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 12px;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 100%;
+    max-width: 100%;
+    flex: 1 0 100%;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 16px;
+  }
 }
