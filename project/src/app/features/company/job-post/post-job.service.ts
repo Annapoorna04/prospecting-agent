@@ -25,6 +25,13 @@ export class PostJobService {
   constructor(private store: Store<IAppState>, private http: HttpClient) { }
 
   getJobPostFormGroup(jobPostData: IJobPost | null = null): FormGroup<IJobPostFormGroup> {
+    // Calculate default expiry date (today + 30 days)
+    const getDefaultExpiryDate = () => {
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 30);
+      return defaultDate;
+    };
+
     return new FormGroup<IJobPostFormGroup>({
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
@@ -38,7 +45,7 @@ export class PostJobService {
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData?.poc : 0, disabled: false }, { nonNullable: true, validators: [] }),
       POCIDs: new FormControl({ value: jobPostData ? jobPostData?.POCIDs : [], disabled: false }, { nonNullable: true, validators: [] }),
       departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
-      expiryDate: new FormControl({ value: jobPostData ? jobPostData.expiryDate : null, disabled: false }, { nonNullable: false }),
+      expiryDate: new FormControl({ value: getDefaultExpiryDate(), disabled: false }, { nonNullable: false }),
       requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobDescription: new FormControl({ value: jobPostData ? jobPostData.description : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       status: new FormControl({ value: jobPostData ? jobPostData.status : '', disabled: false }, { nonNullable: true }),
@@ -117,7 +124,7 @@ export class PostJobService {
 
         const jobPostLocations: any[] = params.formGroup.controls.workPlace.value === RemoteLocationId
           ? []
-          : params.locations.map(l => ({
+          : params.jobPostLocations.map((l: any) => ({
               jobPostID: l?.jobPostID || 0,
               countryID: l?.countryID || null,
               stateID: l?.stateID || null,
@@ -175,7 +182,7 @@ export class PostJobService {
           departmentID: Number(params.formGroup.controls.departmentID.value) || null,
           compensation: Number(params.formGroup.controls.compensation.value) || 0,
           currency: params.formGroup.controls.currency?.value || '1',
-          expiryDate: params.formGroup.controls.expiryDate.value || (function() { let d = new Date(); d.setDate(d.getDate() + 30); return d; })(),
+          expiryDate: params.formGroup.controls.expiryDate.value,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
           // isAutomatic: Boolean(params.formGroup.controls.isAutomatic.value),
           requirement: Number(params.formGroup.controls.requirement.value) || 1,

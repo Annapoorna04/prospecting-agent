@@ -11,8 +11,7 @@
 
                      <div class="d-flex flex-row align-items-center gap-4 flex-wrap"
                         style=" justify-content: space-between;">
-                        <div class="d-flex align-items-center gap-2
-                        ">
+                        <div class="d-flex align-items-center gap-2">
                            <div class="p-input-icon-right w-100">
                               <i class="pi pi-search" (click)="onApplyFilterClick()" style="cursor:pointer"></i>
                               <input pInputText type="text" formControlName="searchParameter"
@@ -21,20 +20,6 @@
                                  (keydown.enter)="onApplyFilterClick()" />
                            </div>
                         </div>
-                        <!-- Bulk Actions -->
-                        <!-- <div class="d-flex align-items-center gap-2">
-                          <label class="applied-jobs-body mb-0">Bulk Actions</label>
-                          <app-custom-dropdown
-                            [options]="interviewStatusForBulkActions"
-                            optionLabel="name"
-                            formControlName="bulkAction"
-                            optionValue="value"
-                            placeholder="Select"
-                            (onChange)="onBulkAction()"
-                          ></app-custom-dropdown>
-                        </div> -->
-                        
-
                         <!-- Sort By -->
                         <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style="gap: 1px !important;">
                            <div class="sort-container">
@@ -70,11 +55,8 @@
                         <div class="d-flex flex-row gap-3 w-100">
                            <!-- Avatar -->
                            <div class="d-flex flex-column align-items-start" style="width: 50px; flex-shrink: 0;">
-                              <div style="
-                        width: 50px;
-                        height: 50px;
-                        border-radius: 50%;
-                        background: url('assets/images-v2/Avatar.PNG') center center / cover no-repeat, #D4B5AD;">
+                              <div
+                                 style="width: 50px;height: 50px;border-radius: 50%;background: url('assets/images-v2/Avatar.PNG') center center / cover no-repeat, #D4B5AD;">
                               </div>
                            </div>
 
@@ -91,15 +73,8 @@
                                     </div>
 
                                     <!-- Status Badge -->
-                                    <div *ngIf="interviewData?.status" [ngStyle]="{
-                                 'background-color': getStatusColors(interviewData?.status).background,
-                                 'color': getStatusColors(interviewData?.status).text,
-                                 'border-radius': '12px',
-                                 'padding': '4px 10px',
-                                 'font-size': '11px',
-                                 'min-width': '80px',
-                                 'text-align': 'center'
-                              }">
+                                    <div *ngIf="interviewData?.status"
+                                       [ngStyle]="{'background-color': getStatusColors(interviewData?.status).background,'color': getStatusColors(interviewData?.status).text,'border-radius': '12px','padding': '4px 10px','font-size': '11px','min-width': '80px','text-align': 'center'}">
                                        {{ getStatusDisplayName(interviewData?.status) }}
                                     </div>
 
@@ -112,9 +87,7 @@
                                     *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink"
                                     style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                                     <a [href]="interviewData?.joinLink" target="_blank"
-                                       style="
-                                   padding: 6px 16px; border: 1px solid #1BA80F; border-radius: 20px; background: #1BA80F; color: white; font-size: 12px; margin-right: 10px;">
-                                       <!-- <span class="material-symbols-outlined" style="font-size: 22px;">video_call</span> -->
+                                       style="padding: 6px 16px; border: 1px solid #1BA80F; border-radius: 20px; background: #1BA80F; color: white; font-size: 12px; margin-right: 10px;">
                                        Join now
                                     </a>
                                  </div>
@@ -136,12 +109,8 @@
                                              pTooltip="Cancel Interview" tooltipPosition="top"
                                              (click)="onCancelInterview(interviewData)"
                                              [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                             [ngStyle]="{
-                                 'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F',
-                                 'cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer',
-                                 'background': 'none',
-                                 'border': 'none'
-                              }" style="font-size: 16px;">
+                                             [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
+                                             style="font-size: 16px;">
                                              <span class="material-symbols-outlined"
                                                 style="font-size: 18px;">cancel</span>
                                              Cancel
@@ -152,12 +121,8 @@
                                              pTooltip="Reschedule Interview" tooltipPosition="left"
                                              (click)="rescheduleInterviewSlotSelection(interviewData)"
                                              [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                             [ngStyle]="{
-                                 'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F',
-                                 'cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer',
-                                 'background': 'none',
-                                 'border': 'none'
-                              }" style="font-size: 16px;">
+                                             [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
+                                             style="font-size: 16px;">
                                              <span class="material-symbols-outlined"
                                                 [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
                                                 [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
@@ -237,8 +202,6 @@
                            </div>
                         </div>
                      </div>
-
-
                   </div>
                   <ng-container *ngIf="paginationArray.length > 0">
                      <div
@@ -270,7 +233,6 @@
                      </div>
                   </ng-container>
 
-
                </div>
                <div class="col-lg-3 ">
                   <div class="sticky-filter">
@@ -282,7 +244,6 @@
                               <span>Clear all</span>
                            </button>
                         </div>
-
 
                         <div class="date-posted-section">
                            <label class="section-label">Date Posted</label>
@@ -346,7 +307,6 @@
                                  </ng-container>
                               </ng-container>
                            </div>
-
 
                            <!-- Show More / Hide -->
                            <div class="toggle-status-list mt-2">

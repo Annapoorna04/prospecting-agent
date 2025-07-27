@@ -249,6 +249,7 @@ export interface IEditJobPostQualification {
 export interface ICreateJobPostParams {
     formGroup: FormGroup<IJobPostFormGroup>;
     locations: any[];
+    jobPostLocations: any[];
     qualifications: IJobPostQualificationControls[];
     reqSkillSelectionList: ISkill[];
     desSkillSelectionList: ISkill[];

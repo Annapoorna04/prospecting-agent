@@ -35,7 +35,6 @@ interface FilterParametersJobDashboard {
 })
 export class JobPostDashboardComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
-  @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
   private destroy$: Subject<void> = new Subject<void>();
@@ -522,8 +521,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   ngAfterViewInit(): void {
     this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel2.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel2.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
@@ -569,7 +566,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   public postJob(): void {
-    this.router.navigate(['/company/jobs/post-job']);
+    this.loadingService.showLoading();
+    setTimeout(() => {
+      this.router.navigate(['/company/jobs/post-job']).then(() => {
+        this.loadingService.hideLoading();
+      }).catch((error) => {
+        this.loadingService.hideLoading();
+      });
+    }, 50);
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {

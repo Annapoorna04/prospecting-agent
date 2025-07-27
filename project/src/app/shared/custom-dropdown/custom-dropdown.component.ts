@@ -30,6 +30,8 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   @Input() clearOnSelect: boolean = false;
   @Input() error: boolean = false;
   @Input() disabled: boolean = false;
+  @Input() maxlength: number | null = null;
+  @Input() inputValidation: 'months' | 'years' | null = null;
   @Output() selectionChange = new EventEmitter<any>();
   @Output() newValue = new EventEmitter<any>();
 
@@ -162,6 +164,15 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   }
 
   onSearchKeydown(event: KeyboardEvent) {
+    // Handle numeric validation for years and months input
+    if (this.inputValidation === 'years' || this.inputValidation === 'months') {
+      const allowedKeys = ['Backspace', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Delete'];
+      if (!allowedKeys.includes(event.key) && !/^\d$/.test(event.key)) {
+        event.preventDefault();
+        return;
+      }
+    }
+
     if (event.key === 'ArrowDown') {
       if (!this.isDropdownOpen) {
         this.isDropdownOpen = true;
@@ -218,5 +229,48 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.isDropdownOpen = false;
       this.onTouched();
     }, 150);
+  }
+
+  validateInput(value: string): string {
+    if (this.inputValidation === 'months') {
+      // Only allow numeric values for months
+      const numericValue = value.replace(/[^0-9]/g, '');
+      const numValue = parseInt(numericValue, 10);
+      if (isNaN(numValue) || numValue < 0 || numValue > 11) {
+        return '';
+      }
+      return numericValue;
+    }
+    if (this.inputValidation === 'years') {
+      // Only allow numeric values for years
+      const numericValue = value.replace(/[^0-9]/g, '');
+      const numValue = parseInt(numericValue, 10);
+      if (isNaN(numValue) || numValue < 0 || numValue > 100) {
+        return '';
+      }
+      return numericValue;
+    }
+    return value;
+  }
+
+  onInputChange(event: any) {
+    const inputValue = event.target.value;
+    const validatedValue = this.validateInput(inputValue);
+    
+    if (validatedValue !== inputValue) {
+      this.searchText = validatedValue;
+      event.target.value = validatedValue;
+    }
+    
+    this.filterOptions();
+  }
+
+  onPaste(event: ClipboardEvent) {
+    if (this.inputValidation === 'years' || this.inputValidation === 'months') {
+      const pastedInput = event.clipboardData?.getData('text') || '';
+      if (!/^\d+$/.test(pastedInput)) {
+        event.preventDefault();
+      }
+    }
   }
 } 
