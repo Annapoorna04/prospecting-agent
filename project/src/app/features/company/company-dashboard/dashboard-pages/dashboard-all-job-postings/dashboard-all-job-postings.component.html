@@ -34,7 +34,7 @@
                         </div>
                     </td>
                     <td>{{ job.postedDate ? (job.postedDate | date:'MMM d, y') : '-' }}</td>
-                    <td><span class="status-badge" [ngClass]="getStatusClass(job.status)">{{ job.status }}</span></td>
+                    <td><span class="status-badge" [ngClass]="getStatusClass(job.status)">{{ formatStatus(job.status) }}</span></td>
                     <td>{{ job.requirement || job.rounds || '-' }}</td>
                     <td>{{ job.appliedCount }}</td>
                     <td>{{ job.interviewCount }}</td>

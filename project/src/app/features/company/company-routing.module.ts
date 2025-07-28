@@ -41,6 +41,7 @@ import { JobSeekerTabComponent } from './job-seeker-tab/job-seeker-tab.component
 import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
+import { CompanyManagementComponent } from './company-management/company-management.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -91,6 +92,10 @@ const routes: Routes = [
   {
     path: 'interviewer-feedback/:id',
     component: InterviewerFeedbackComponent
+  },
+  {
+    path: 'company-management',
+    component: CompanyManagementComponent
   },
   {
     path: 'view-interviewer-feedback/:id',

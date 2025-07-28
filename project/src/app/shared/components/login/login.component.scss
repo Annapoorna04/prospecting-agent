@@ -305,7 +305,10 @@
 }
 
 @media (min-width: 1780px) {
-    // Removed .back-button responsive rules
+    .auth-container{
+        padding-left: 100px !important;
+        justify-content: start !important;
+    }
 }
 
 @media (min-width: 2560px) {

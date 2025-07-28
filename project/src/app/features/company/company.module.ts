@@ -59,6 +59,7 @@ import { PendingProfileInformationComponent } from './company-dashboard/dashboar
 import { MaterialModule } from "../../shared/material.module";
 import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { CompanyManagementComponent } from './company-management/company-management.component';
 
 
 @NgModule({
@@ -115,7 +116,8 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
     TopRecruiterComponent,
     UpcomingInterviewsComponent,
     PendingProfileInformationComponent,
-    WidgetDashboardComponent
+    WidgetDashboardComponent,
+    CompanyManagementComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
   exports: [

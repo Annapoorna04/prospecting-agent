@@ -83,6 +83,11 @@ export class DashboardAllJobPostingsComponent implements OnInit {
     }
   }
 
+  formatStatus(status: string): string {
+    if (!status) return '';
+    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
+  }
+
   get pageNumbers(): number[] {
     const pages: number[] = [];
     const maxPagesToShow = 5;

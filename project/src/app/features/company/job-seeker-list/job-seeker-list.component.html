@@ -4,8 +4,7 @@
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
 
-        <div>
-            <!-- Page Header with Controls -->
+        <div style="padding: 1.25rem;">
             <div class="page-header" [formGroup]="filterForm">
                 <h1 class="page-title">Jobseekers</h1>
                 <div class="d-flex flex-row align-items-center" style="gap: 16px;">
@@ -25,8 +24,8 @@
                 </div>
             </div>
             
-            <div class="row candidate-filter-row" style="margin-right: 0;">
-                <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
+            <div class="row candidate-filter-row">
+                <div class="col-lg-9 candidate-list-wrapper">
                     
                     <!-- Candidate cards -->
                     <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
@@ -177,7 +176,7 @@
                 </div>
 
                 <!-- Filter Section - Aligned with candidate list only -->
-                <div class="col-lg-3 filter-sidebar-wrapper" style="margin-left: -16px;">
+                <div class="col-lg-3 filter-sidebar-wrapper">
                     <div class="custom-filter-box" [formGroup]="filterForm">
                         <div class="filter-header">
                             <span class="filter-title">Filters</span>

@@ -2673,13 +2673,16 @@ description-group {
 }
 
 @media (min-width: 1780px) {
+  .back-button{
+    left: 964px !important;
+  }
   .back-button, .back-button a {
-    font-size: 28px;
+    font-size: 20px !important;
     margin-bottom: 2rem;
   }
   .back-button .back-arrow, .back-button a .back-arrow {
-    width: 36px;
-    height: 36px;
+    width: 24px !important;
+    height: 24px !important;
   }
 }
 
