@@ -30,6 +30,8 @@ import { CustomDropdownComponent } from '../../../shared/custom-dropdown/custom-
 import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
 import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
+import { PostJobService } from '../../company/job-post/post-job.service';
+import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 
 @Component({
   selector: 'hb-interviewer-details',
@@ -253,6 +255,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     private route: ActivatedRoute,
     private paymentService: PaymentService,
     private newSkillUtilService: NewSkillUtilService,
+    private jobPostService: PostJobService,
     @Inject(PLATFORM_ID) private platformId: Object,
     private toast: ToastrService,
     private sanitizer: DomSanitizer,
@@ -308,8 +311,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         this.commonService.getMasterData().subscribe((data: IMasterData) => {
           this.masterData = {
             ...data,
-            skills: (masterData?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
+            skills: (data?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
           };
+          console.log('Skills data loaded:', this.masterData.skills);
           // Bind employmentType to jobTypes from masterData
           this.employmentType = (this.masterData.jobTypes || []).map((jt: any) => ({ label: jt.jobTypeName, value: jt.jobTypeID }));
           this.setInterviewTypeOptions();
@@ -324,6 +328,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           ...masterData,
           skills: (masterData?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
         };
+        console.log('Skills data loaded from store:', this.masterData.skills);
         // Bind employmentType to jobTypes from masterData
         this.employmentType = (this.masterData.jobTypes || []).map((jt: any) => ({ label: jt.jobTypeName, value: jt.jobTypeID }));
         this.setInterviewTypeOptions();
@@ -1711,6 +1716,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
 
   submitSkills() {
     this.keySkillsFormGroup.markAllAsTouched();
+    
+    // Debug current state
+    console.log('=== SUBMIT SKILLS DEBUG ===');
+    console.log('userSkills before transform:', this.userSkills);
+    console.log('keySkillsFormArray before transform:', this.keySkillsFormArray.value);
+    
     // If no skills or all skills are empty, skip API call and redirect
     const skillsArray = this.keySkillsFormArray.value;
     const hasSkills = skillsArray.some((skill: any) => skill.skillID);
@@ -1721,16 +1732,74 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     }
     // If skills are present, transform and submit
     const transformSkills = (skills: any[]) => {
-      return skills.map((skill: any) => ({
-        skillID: typeof skill.skillID === 'object' ? skill.skillID.value : skill.skillID,
-        userSkillID: skill.userSkillID,
-        userProfileID: skill.userProfileID,
-        yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
-        monthsOfExperience: skill.monthsOfExperience,
-        isPrimary: skill.isPrimary
-      }));
+      return skills.map((skill: any) => {
+        // Extract skillID properly
+        let skillID = null;
+        if (skill.skillID) {
+          if (typeof skill.skillID === 'object') {
+            // Handle both old format (skillID.skillID) and new format (skillID.value)
+            if (skill.skillID.skillID !== undefined) {
+              skillID = skill.skillID.skillID;
+            } else if (skill.skillID.value !== undefined) {
+              skillID = skill.skillID.value;
+            }
+          } else if (typeof skill.skillID === 'number' || typeof skill.skillID === 'string') {
+            skillID = skill.skillID;
+          }
+        }
+
+        // Calculate experience properly from userSkills array
+        // Check multiple possible structures for years and months
+        let years = 0;
+        let months = 0;
+        
+        if (skill.years) {
+          if (typeof skill.years === 'object' && skill.years.value !== undefined) {
+            years = skill.years.value;
+          } else if (typeof skill.years === 'number') {
+            years = skill.years;
+          } else if (typeof skill.years === 'string') {
+            years = parseInt(skill.years) || 0;
+          }
+        }
+        
+        if (skill.months) {
+          if (typeof skill.months === 'object' && skill.months.value !== undefined) {
+            months = skill.months.value;
+          } else if (typeof skill.months === 'number') {
+            months = skill.months;
+          } else if (typeof skill.months === 'string') {
+            months = parseInt(skill.months) || 0;
+          }
+        }
+        
+        // Also check for direct properties
+        if (years === 0 && skill.yearsOfExperience !== undefined) {
+          years = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience) || 0;
+        }
+        
+        if (months === 0 && skill.monthsOfExperience !== undefined) {
+          months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
+        }
+
+        console.log('Transforming skill:', skill);
+        console.log('Skill years object:', skill.years);
+        console.log('Skill months object:', skill.months);
+        console.log('Skill yearsOfExperience:', skill.yearsOfExperience);
+        console.log('Skill monthsOfExperience:', skill.monthsOfExperience);
+        console.log('Final Years:', years, 'Final Months:', months);
+
+        return {
+          skillID: skillID,
+          userSkillID: skill.userSkillID || 0,
+          userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+          yearsOfExperience: years,
+          monthsOfExperience: months,
+          isPrimary: skill.primary || false
+        };
+      }).filter((skill: any) => skill.skillID !== null); // Filter out skills without valid skillID
     };
-    const transformedSkills = transformSkills(this.keySkillsFormArray.value);
+    const transformedSkills = transformSkills(this.userSkills);
     this.keySkillsFormArray.setValue(transformedSkills);
     this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]).subscribe({
       next: (data: any) => {
@@ -1870,20 +1939,78 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       if (this.interviewPreferanceFormGroup.valid) {
         await lastValueFrom(this.interviewerservice.interviewerPreferanceDetailsSubmit({ ...this.interviewPreferanceFormGroup.value }));
       }
-      const skillsArray = this.keySkillsFormArray.value;
+      const skillsArray = this.userSkills;
       const hasSkills = skillsArray.some((skill: any) => skill.skillID);
       if (hasSkills) {
         const transformSkills = (skills: any) => {
-          return skills.map((skill: any) => ({
-            skillID: skill.skillID,
-            userSkillID: skill.userSkillID,
-            userProfileID: skill.userProfileID,
-            yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
-            monthsOfExperience: skill.monthsOfExperience,
-            isPrimary: skill.isPrimary
-          }));
+          return skills.map((skill: any) => {
+            // Extract skillID properly
+            let skillID = null;
+            if (skill.skillID) {
+              if (typeof skill.skillID === 'object') {
+                // Handle both old format (skillID.skillID) and new format (skillID.value)
+                if (skill.skillID.skillID !== undefined) {
+                  skillID = skill.skillID.skillID;
+                } else if (skill.skillID.value !== undefined) {
+                  skillID = skill.skillID.value;
+                }
+              } else if (typeof skill.skillID === 'number' || typeof skill.skillID === 'string') {
+                skillID = skill.skillID;
+              }
+            }
+
+            // Calculate experience properly from userSkills array
+            // Check multiple possible structures for years and months
+            let years = 0;
+            let months = 0;
+            
+            if (skill.years) {
+              if (typeof skill.years === 'object' && skill.years.value !== undefined) {
+                years = skill.years.value;
+              } else if (typeof skill.years === 'number') {
+                years = skill.years;
+              } else if (typeof skill.years === 'string') {
+                years = parseInt(skill.years) || 0;
+              }
+            }
+            
+            if (skill.months) {
+              if (typeof skill.months === 'object' && skill.months.value !== undefined) {
+                months = skill.months.value;
+              } else if (typeof skill.months === 'number') {
+                months = skill.months;
+              } else if (typeof skill.months === 'string') {
+                months = parseInt(skill.months) || 0;
+              }
+            }
+            
+            // Also check for direct properties
+            if (years === 0 && skill.yearsOfExperience !== undefined) {
+              years = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience) || 0;
+            }
+            
+            if (months === 0 && skill.monthsOfExperience !== undefined) {
+              months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
+            }
+
+            console.log('Transforming skill in submitAdditionlaDetails:', skill);
+            console.log('Skill years object:', skill.years);
+            console.log('Skill months object:', skill.months);
+            console.log('Skill yearsOfExperience:', skill.yearsOfExperience);
+            console.log('Skill monthsOfExperience:', skill.monthsOfExperience);
+            console.log('Final Years:', years, 'Final Months:', months);
+
+            return {
+              skillID: skillID,
+              userSkillID: skill.userSkillID || 0,
+              userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+              yearsOfExperience: years,
+              monthsOfExperience: months,
+              isPrimary: skill.primary || false
+            };
+          }).filter((skill: any) => skill.skillID !== null); // Filter out skills without valid skillID
         };
-        this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value));
+        this.keySkillsFormArray.setValue(transformSkills(this.userSkills));
         await lastValueFrom(this.interviewerservice.interviewerSkillsDetailsSubmit([...this.keySkillsFormArray.value]));
       }
       if (this.interviewPreferanceFormGroup.invalid) {
@@ -2019,9 +2146,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value.map((skill: any) => skill?.skillID);
-    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
-    return (this.masterData?.skills ?? []).filter((skill: any) => !selectedSkills?.includes(skill.value))
+    const selectedSkills = this.userSkills.map((s: any) => s.skillID?.value || s.skillID);
+    const currentSkillID = this.userSkills[index]?.skillID?.value || this.userSkills[index]?.skillID;
+
+    return this.masterData?.skills?.filter(
+      (skill: any) => !selectedSkills?.includes(skill?.value) || skill?.value === currentSkillID
+    ) || [];
   }
 
   twelveDigitValidator(control: AbstractControl): ValidationErrors | null {
@@ -2241,18 +2371,191 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   onSkillChange(event: any, i: number) {
+    console.log('onSkillChange called with event:', event, 'index:', i);
+    console.log('Current userSkills[i] before change:', this.userSkills[i]);
+    
     if (event && event.isNew) {
-      this.saveNewSkill(event.label).then((newSkill: any) => {
-        this.masterData.skills.push(newSkill);
-        this.userSkills[i].skillID = newSkill;
-        this.syncUserSkillsToFormArray();
+      console.log('Adding new skill:', event.label);
+      
+      // Check for duplicate skills before adding
+      const isDuplicate = this.userSkills.some((skill: any, index: number) => {
+        if (index === i) return false; // Skip current index
+        const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+        return skillName?.toLowerCase() === event.label?.toLowerCase();
       });
-    } else if (event && event.label && event.value) {
-      this.userSkills[i].skillID = event;
-      this.syncUserSkillsToFormArray();
+      
+      if (isDuplicate) {
+        console.log('Duplicate skill detected:', event.label);
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Skill',
+          detail: `Skill "${event.label}" is already added. Please select a different skill.`,
+          life: 3000
+        });
+        return; // Prevent adding duplicate
+      }
+      
+      // Store the current experience values before adding the skill
+      const currentYears = this.userSkills[i].years;
+      const currentMonths = this.userSkills[i].months;
+      const currentPrimary = this.userSkills[i].primary;
+      
+      console.log('Preserving experience - Years:', currentYears, 'Months:', currentMonths);
+      
+      // Use the onDropdownClose logic for adding new skills
+      const search = event.label.trim();
+      
+      if (!search) return;
+      
+      const alreadyExists = this.masterData.skills?.some(
+        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+      );
+      
+      if (!alreadyExists) {
+        const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+        
+        this.newSkillUtilService.addNewSkill(search, i, formArray, this.loginData)
+          .then(() => {
+            console.log('New skill added successfully via newSkillUtilService');
+            
+            // Update the userSkills with the new skill and preserve experience values
+            const formControlGroup = formArray.at(i) as FormGroup;
+            const newSkillID = formControlGroup.get('skillID')?.value;
+            
+            console.log('Form control skillID value:', newSkillID);
+            console.log('Current masterData.skills:', this.masterData.skills);
+            
+            if (newSkillID) {
+              // Find the skill in masterData to get the full skill object
+              const skillInMasterData = this.masterData.skills.find((s: any) => s.skillID === newSkillID);
+              
+              console.log('Found skill in masterData:', skillInMasterData);
+              
+              if (skillInMasterData) {
+                // Update the userSkills with the new skill and preserve experience values
+                this.userSkills[i] = {
+                  ...this.userSkills[i],
+                  skillID: { label: skillInMasterData.skillName, value: skillInMasterData.skillID },
+                  years: currentYears, // Preserve years
+                  months: currentMonths, // Preserve months
+                  primary: currentPrimary // Preserve primary status
+                };
+                
+                // Create a new reference to trigger change detection
+                this.userSkills = [...this.userSkills];
+                
+                // Force change detection to update the dropdown display
+                this.cdr.detectChanges();
+                
+                // Update the form array to reflect changes
+                this.syncUserSkillsToFormArray();
+                
+                console.log('Updated userSkills[i]:', this.userSkills[i]);
+                console.log('Updated masterData.skills:', this.masterData.skills);
+                
+                // Trigger another change detection after a short delay to ensure dropdown updates
+                setTimeout(() => {
+                  this.cdr.detectChanges();
+                }, 100);
+                
+                setTimeout(() => {
+                  this.cdr.detectChanges();
+                  
+                  // Log the current state to debug
+                  console.log('Final state - userSkills[i]:', this.userSkills[i]);
+                  console.log('Final state - masterData.skills:', this.masterData.skills);
+                }, 200);
+              } else {
+                // Fallback: create skill object from the search term
+                this.userSkills[i] = {
+                  ...this.userSkills[i],
+                  skillID: { label: search, value: newSkillID || search },
+                  years: currentYears,
+                  months: currentMonths,
+                  primary: currentPrimary
+                };
+                
+                this.userSkills = [...this.userSkills];
+                this.cdr.detectChanges();
+                this.syncUserSkillsToFormArray();
+              }
+            } else {
+              console.log('No skillID found in form control. Creating fallback skill object.');
+              // Fallback: create skill object from the search term
+              this.userSkills[i] = {
+                ...this.userSkills[i],
+                skillID: { label: search, value: search },
+                years: currentYears,
+                months: currentMonths,
+                primary: currentPrimary
+              };
+              
+              this.userSkills = [...this.userSkills];
+              this.cdr.detectChanges();
+              this.syncUserSkillsToFormArray();
+              
+              console.log('Fallback userSkills[i]:', this.userSkills[i]);
+            }
+          })
+          .catch((error) => {
+            console.error('Error adding new skill via newSkillUtilService:', error);
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to add new skill. Please try again.',
+              life: 3000
+            });
+          });
+      } else {
+        // Skill already exists, just select it
+        const existingSkill = this.masterData.skills.find(
+          (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+        );
+        
+        if (existingSkill) {
+          this.userSkills[i] = {
+            ...this.userSkills[i],
+            skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
+            years: currentYears,
+            months: currentMonths,
+            primary: currentPrimary
+          };
+          
+          this.userSkills = [...this.userSkills];
+          this.cdr.detectChanges();
+          this.syncUserSkillsToFormArray();
+        }
+      }
     } else {
-      const found = this.masterData.skills.find((s: any) => s.value === event);
-      this.userSkills[i].skillID = found || { label: event, value: event };
+      // Check for duplicate skills when selecting existing skills
+      const selectedSkillName = event?.label || event?.skillName;
+      const isDuplicate = this.userSkills.some((skill: any, index: number) => {
+        if (index === i) return false; // Skip current index
+        const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+        return skillName?.toLowerCase() === selectedSkillName?.toLowerCase();
+      });
+      
+      if (isDuplicate) {
+        console.log('Duplicate skill detected:', selectedSkillName);
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Skill',
+          detail: `Skill "${selectedSkillName}" is already added. Please select a different skill.`,
+          life: 3000
+        });
+        return; // Prevent adding duplicate
+      }
+      
+      if (event && event.value !== undefined) {
+        // If event is the full skill object from dropdown
+        console.log('Selected existing skill:', event);
+        this.userSkills[i].skillID = event;
+      } else {
+        // If event is just the skillID value
+        const found = this.masterData.skills.find((s: any) => s.value === event);
+        console.log('Found skill by value:', found);
+        this.userSkills[i].skillID = found || event;
+      }
       this.syncUserSkillsToFormArray();
     }
   }
@@ -2265,6 +2568,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[i].years?.value,
       this.userSkills[i].months?.value
     );
+    console.log(`onYearsChange - Skill ${i}:`, this.userSkills[i]);
     this.syncUserSkillsToFormArray();
   }
 
@@ -2276,6 +2580,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[i].years?.value,
       this.userSkills[i].months?.value
     );
+    console.log(`onMonthsChange - Skill ${i}:`, this.userSkills[i]);
     this.syncUserSkillsToFormArray();
   }
 
@@ -2284,8 +2589,92 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   async saveNewSkill(label: string): Promise<any> {
-    // Mock save - replace with actual API call
-    return Promise.resolve({ label, value: label });
+    return new Promise((resolve, reject) => {
+      if (!label || !label.trim()) {
+        reject('Invalid skill name');
+        return;
+      }
+
+      // Use the exact same payload format as post-job component
+      const payload = {
+        skillName: label.trim(),
+        skillCategoryID: 0,
+        createdBy: this.loginData?.email || 'system',
+      };
+
+      console.log('Add skill payload:', payload);
+
+      this.loadingService.showLoading();
+
+      // Use the job post service to add the skill
+      this.jobPostService.getAddSkill(payload).subscribe({
+        next: (response: any) => {
+          console.log('Full API response:', response);
+          console.log('Response data:', response?.data);
+          console.log('Response success:', response?.success);
+          
+          if (response?.success) {
+            this.loadingService.hideLoading();
+            
+            // Create temporary skill first (same as post-job component)
+            const tempSkill = {
+              skillID: response.data?.skillID || response.data?.id || Date.now(),
+              skillName: label.trim(),
+            };
+            
+            console.log('API response:', response);
+            console.log('Temp skill created:', tempSkill);
+            
+            // Refresh master data to get the real skill (same as post-job component)
+            this.commonService.getMasterData().subscribe({
+              next: (masterData) => {
+                const updatedSkills = masterData?.skills || [];
+                const matchedSkill = updatedSkills.find(
+                  (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
+                );
+
+                if (matchedSkill) {
+                  const realSkill = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                  };
+                  this.masterData = {
+                    ...this.masterData,
+                    skills: updatedSkills.map((item: any) => ({ label: item.skillName, value: item.skillID }))
+                  };
+                  this.store.dispatch(loadMasterDataAction({ masterData: this.masterData }));
+                  
+                  resolve(realSkill);
+                } else {
+                  resolve(tempSkill);
+                }
+              },
+              error: () => {
+                resolve(tempSkill);
+              }
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to add skill.',
+            });
+            reject('Failed to add skill');
+          }
+        },
+        error: (error: any) => {
+          this.loadingService.hideLoading();
+          console.error('Add skill API error:', error);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add skill.',
+          });
+          reject(error);
+        }
+      });
+    });
   }
 
   addSkills() {
@@ -2473,20 +2862,71 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     try {
       // Prepare skills payload
       const transformSkills = (skills: any) => {
-        return skills.map((skill: any) => ({
-          skillID: skill.skillID,
-          userSkillID: skill.userSkillID,
-          userProfileID: skill.userProfileID,
-          yearsOfExperience: (skill.yearsOfExperience * 12) + (typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : 0),
-          monthsOfExperience: skill.monthsOfExperience,
-          isPrimary: skill.isPrimary
-        }));
+        return skills.map((skill: any) => {
+          // Extract skillID properly
+          let skillID = null;
+          if (skill.skillID) {
+            if (typeof skill.skillID === 'object') {
+              // Handle both old format (skillID.skillID) and new format (skillID.value)
+              if (skill.skillID.skillID !== undefined) {
+                skillID = skill.skillID.skillID;
+              } else if (skill.skillID.value !== undefined) {
+                skillID = skill.skillID.value;
+              }
+            } else if (typeof skill.skillID === 'number' || typeof skill.skillID === 'string') {
+              skillID = skill.skillID;
+            }
+          }
+
+          // Calculate experience properly from userSkills array
+                     // Check multiple possible structures for years and months
+           let years = 0;
+           let months = 0;
+           
+           if (skill.years) {
+             if (typeof skill.years === 'object' && skill.years.value !== undefined) {
+               years = skill.years.value;
+             } else if (typeof skill.years === 'number') {
+               years = skill.years;
+             } else if (typeof skill.years === 'string') {
+               years = parseInt(skill.years) || 0;
+             }
+           }
+           
+           if (skill.months) {
+             if (typeof skill.months === 'object' && skill.months.value !== undefined) {
+               months = skill.months.value;
+             } else if (typeof skill.months === 'number') {
+               months = skill.months;
+             } else if (typeof skill.months === 'string') {
+               months = parseInt(skill.months) || 0;
+             }
+           }
+           
+           // Also check for direct properties
+           if (years === 0 && skill.yearsOfExperience !== undefined) {
+             years = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience) || 0;
+           }
+           
+           if (months === 0 && skill.monthsOfExperience !== undefined) {
+             months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
+           }
+
+          return {
+            skillID: skillID,
+            userSkillID: skill.userSkillID || 0,
+            userProfileID: skill.userProfileID || this.loginData?.userDetail?.userProfileID,
+            yearsOfExperience: years,
+            monthsOfExperience: months,
+            isPrimary: skill.primary || false
+          };
+        }).filter((skill: any) => skill.skillID !== null); // Filter out skills without valid skillID
       };
       // Only submit skills if present
-      const skillsArray = this.keySkillsFormArray.value;
+      const skillsArray = this.userSkills;
       const hasSkills = skillsArray.some((skill: any) => skill.skillID);
       if (hasSkills) {
-        this.keySkillsFormArray.setValue(transformSkills(this.keySkillsFormArray.value));
+        this.keySkillsFormArray.setValue(transformSkills(this.userSkills));
       }
       
       // Transform employment data to match the InterviewerEmployments model exactly
@@ -2624,18 +3064,56 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
 
   // Add this method to sync userSkills to keySkillsFormArray
   syncUserSkillsToFormArray() {
+    console.log('syncUserSkillsToFormArray called with userSkills:', this.userSkills);
+    
     // Clear the form array
     while (this.keySkillsFormArray.length > 0) {
       this.keySkillsFormArray.removeAt(0);
     }
-    // Repopulate from userSkills
-    this.userSkills.forEach(skill => {
+          // Repopulate from userSkills
+      this.userSkills.forEach((skill, index) => {
+        // Check multiple possible structures for years and months
+        let yearsValue = 0;
+        let monthsValue = 0;
+        
+        if (skill.years) {
+          if (typeof skill.years === 'object' && skill.years.value !== undefined) {
+            yearsValue = skill.years.value;
+          } else if (typeof skill.years === 'number') {
+            yearsValue = skill.years;
+          } else if (typeof skill.years === 'string') {
+            yearsValue = parseInt(skill.years) || 0;
+          }
+        }
+        
+        if (skill.months) {
+          if (typeof skill.months === 'object' && skill.months.value !== undefined) {
+            monthsValue = skill.months.value;
+          } else if (typeof skill.months === 'number') {
+            monthsValue = skill.months;
+          } else if (typeof skill.months === 'string') {
+            monthsValue = parseInt(skill.months) || 0;
+          }
+        }
+        
+        // Also check for direct properties
+        if (yearsValue === 0 && skill.yearsOfExperience !== undefined) {
+          yearsValue = typeof skill.yearsOfExperience === 'number' ? skill.yearsOfExperience : parseInt(skill.yearsOfExperience) || 0;
+        }
+        
+        if (monthsValue === 0 && skill.monthsOfExperience !== undefined) {
+          monthsValue = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
+        }
+        
+        console.log(`Skill ${index} - Years: ${yearsValue}, Months: ${monthsValue}`);
+        console.log(`Skill ${index} - Original years:`, skill.years, 'Original months:', skill.months);
+      
       this.keySkillsFormArray.push(new FormGroup({
         skillID: new FormControl(skill.skillID, Validators.required),
         userSkillID: new FormControl(skill.userSkillID || 0),
         userProfileID: new FormControl(this.loginData?.userDetail?.userProfileID || 0),
-        yearsOfExperience: new FormControl(skill.years?.value || 0, Validators.required),
-        monthsOfExperience: new FormControl(skill.months?.value || 0),
+        yearsOfExperience: new FormControl(yearsValue, Validators.required),
+        monthsOfExperience: new FormControl(monthsValue),
         isPrimary: new FormControl(skill.primary || false),
       }));
     });
@@ -2645,6 +3123,53 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
 
   onPrimaryChange(i: number) {
     this.syncUserSkillsToFormArray();
+  }
+
+  // Helper method to check for duplicate skills
+  private hasDuplicateSkills(): boolean {
+    const skillNames = this.userSkills
+      .filter((skill: any) => skill.skillID) // Only check skills that have been selected
+      .map((skill: any) => {
+        const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+        return skillName?.toLowerCase();
+      })
+      .filter(name => name); // Remove null/undefined values
+
+    const uniqueSkillNames = new Set(skillNames);
+    const hasDuplicates = skillNames.length !== uniqueSkillNames.size;
+    
+    // Show warning if duplicates are found
+    if (hasDuplicates) {
+      // Find duplicate skill names for better feedback
+      const duplicateSkills = this.getDuplicateSkillNames();
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Skills Detected',
+        detail: `Duplicate skills found: ${duplicateSkills.join(', ')}. Please remove duplicates before proceeding.`,
+        life: 5000
+      });
+    }
+    
+    return hasDuplicates;
+  }
+
+  // Helper method to get list of duplicate skill names
+  private getDuplicateSkillNames(): string[] {
+    const skillNameCounts = new Map<string, number>();
+    
+    this.userSkills
+      .filter((skill: any) => skill.skillID)
+      .forEach((skill: any) => {
+        const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+        if (skillName) {
+          const normalizedName = skillName.toLowerCase();
+          skillNameCounts.set(normalizedName, (skillNameCounts.get(normalizedName) || 0) + 1);
+        }
+      });
+    
+    return Array.from(skillNameCounts.entries())
+      .filter(([name, count]) => count > 1)
+      .map(([name]) => name);
   }
 
   // Helper method to check if the current section is valid
@@ -2657,7 +3182,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       case 2:
         return !this.experienceFormGroup?.invalid;
       case 3:
-        return this.userSkills && this.userSkills.length > 0;
+        const hasSkills = this.userSkills && this.userSkills.length > 0;
+        const noDuplicates = !this.hasDuplicateSkills();
+        return hasSkills && noDuplicates;
       default:
         return true;
     }

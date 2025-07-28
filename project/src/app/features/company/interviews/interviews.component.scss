@@ -97,6 +97,21 @@ ul {
   display: block;
 }
 
+// Custom styling for the sort dropdown with 24px border-radius
+::ng-deep .figma-sort-dropdown .custom-dropdown {
+  .p-dropdown {
+    border-radius: 24px !important;
+  }
+  
+  .p-dropdown-trigger {
+    border-radius: 24px !important;
+  }
+  
+  .p-dropdown-panel {
+    border-radius: 12px !important;
+  }
+}
+
 .green-button {
   background-color: #1ba80f;
   color: white;

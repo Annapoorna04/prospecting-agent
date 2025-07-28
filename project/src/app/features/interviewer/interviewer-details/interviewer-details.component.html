@@ -244,6 +244,7 @@
           <div class="col-md-3">
           <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
             [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
+            [optionLabel]="'label'" [optionValue]="'value'" [allowAddNew]="true"
             (selectionChange)="onSkillChange($event, i)">
           </app-custom-dropdown>
         </div>

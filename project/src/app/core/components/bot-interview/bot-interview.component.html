@@ -1,11 +1,32 @@
 <div class="h-100 d-flex flex-col justify-content-between">
    <div>
       <header class="d-flex justify-between align-items-center">
-         <div>
-            <img [src]="images.white_logo" class="logo" alt="Logo">
+         <div class="header-left">
+            <div class="logo-section">
+               <img [src]="images.hiperbrains_logo" class="logo" alt="HiperBrains Logo">
+            </div>
+            <div class="welcome-message" *ngIf="!viewTermAndConditions">
+               Welcome {{userName}}, to the ebot interview
+            </div>
          </div>
          <div class="text" *ngIf="!viewTermAndConditions">
             <!-- <span class="me-3">Total Marks : {{apiresponse?.data?.totalMarks}}</span> <span>Pass Marks : {{apiresponse?.data?.passMarks}}</span> -->
+         </div>
+         <!-- Timer moved to top right corner -->
+         <div class="top-right-timer" *ngIf="!viewTermAndConditions">
+            <div class="timer-container">
+               <div class="tag">
+                  <img [src]="images.stopwatch_icon" class="timer-icon" alt="Timer">
+                  <div class="timer-text">
+                     <span class="timer-label">Total timer</span>
+                     @if(!interviewStarted){
+                     <span class="timer-value">{{ getFormattedTime() }} Minutes</span>
+                     }@else {
+                     <span class="timer-value" [ngClass]="{'red': timeLeft < 10 * 60}">{{ getFormattedTime() }}</span>
+                     }
+                  </div>
+               </div>
+            </div>
          </div>
       </header>
 
@@ -17,73 +38,162 @@
             <p [innerHTML]="termsContent"></p>
          </div>
          } @else {
-         <div *ngIf="interviewStarted" class="stepper">
-            <p-steps class="steps" [model]="questionset" [(activeIndex)]="selectedSkillIdIndex" [readonly]="false"
-               (click)="stepperClick($event)" />
-         </div>
-         <div class="row align-items-center w-100 main-body">
-            <div class="col-md-5">
+         <div class="main-body">
+            <div class="left-column">
+               <div class="video-container">
                <video #videoElement controls autoplay></video>
-            </div>
-            <div *ngIf="!interviewStarted" class="col-md-7">
-               <div class="mt-2">
-
-                  <ng-container *ngFor="let data of questionset">
-                     <div [ngStyle]="{'border-color': selectedSkillId === data?.skillID ? '#1BA80F' : 'transparent'}"
-                        class="mt-3 d-flex justify-content-between align-items-center tab choiceTab "
-                        (click)="selectedSkillId = data?.skillID;">
-                        <span class="name">{{data.skillID | idToNamePipe:'skillID' | async}}</span> <span
-                           class="tag">{{data.questions?.length}} questions</span>
-                     </div>
-                  </ng-container>
-               </div>
-            </div>
-
-            <div *ngIf="interviewStarted" class="col-md-7">
-               <div class="d-flex align-items-center justify-content-between">
-                  <div class="d-flex justify-content-between" style="width: 90%">
-                     <ng-container *ngFor="let skill of this.getSelectedSkillQuestion()?.questions">
-                        <div [ngClass]="skill.answer ? 'black-stepper-line' : 'stepper-line'"></div>
+               </div>               
+               <!-- Question Modules below video -->
+               <div class="question-modules-section">
+                  <h5>Question Modules</h5>
+                  <div class="question-modules">
+                     <ng-container *ngFor="let skillData of questionset; let skillIndex = index">
+                        <div class="question-module" 
+                             [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
+                             (click)="selectSkillAndStart(skillData.skillID)">
+                           <div class="module-content d-flex justify-content-between align-items-center">
+                              <div class="skill-name">{{(skillData.skillID | idToNamePipe:'skillID' | async) || 'Skill ' + skillData.skillID}}</div>
+                              <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}} Questions Attempted</div>
+                           </div>
+                           <div class="arrow-icon">
+                              <span class="material-symbols-outlined">chevron_right</span>
+                           </div>
+                        </div>
                      </ng-container>
-                  </div>
-                  <div class="circle d-flex align-items-center justify-content-center">
-                     {{currentSelectedQuestion + 1}}/{{this.getSelectedSkillQuestion()?.questions?.length}}
-                  </div>
+                  </div>                  
+                  <!-- <button 
+                  pButton 
+                  class="p-button-primary final-submit-btn" 
+                  label="Submit Answers" 
+                  (click)="finalSubmit()" 
+                  [disabled]="!isLastQuestion()">
+               </button> -->
                </div>
-               <div class="mt-2">
-                  <ng-container *ngFor="let data of  this.getSelectedSkillQuestion()?.questions;let i = index">
-                     <ng-container *ngIf="currentSelectedQuestion == i">
-                        <label for="qns">{{i+1}}. {{data?.questionText}}</label>
-                        <ng-container>
-                           <div
-                              [ngStyle]="{'border-color': data?.answer === data?.answerAID ? '#1BA80F' : 'transparent'}"
-                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                              (click)="setAnswer(data.questionID,data?.answerAID, data)">
-                              <span class="name">{{data.answerAText}}</span>
-                           </div>
-                           <div
-                              [ngStyle]="{'border-color': data?.answer === data?.answerBID ? '#1BA80F' : 'transparent'}"
-                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                              (click)="setAnswer(data.questionID,data?.answerBID, data)">
-                              <span class="name">{{data.answerBText}}</span>
-                           </div>
-                           <div
-                              [ngStyle]="{'border-color': data?.answer === data?.answerCID ? '#1BA80F' : 'transparent'}"
-                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                              (click)="setAnswer(data.questionID,data?.answerCID, data)">
-                              <span class="name">{{data.answerCText}}</span>
-                           </div>
-                           <div
-                              [ngStyle]="{'border-color': data?.answer === data?.answerDID ? '#1BA80F' : 'transparent'}"
-                              class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                              (click)="setAnswer(data.questionID,data?.answerDID, data)">
-                              <span class="name">{{data.answerDText}}</span>
+            </div>
+
+            <div class="right-column">
+               <!-- Show questions when a skill is selected -->
+               <div *ngIf="selectedSkillId && getSelectedSkillQuestion()">
+                  <!-- <div class="d-flex align-items-center justify-content-between mb-3"> -->
+                     <!-- <h4 class="selected-skill-title">{{getSelectedSkillQuestion()?.skillID | idToNamePipe:'skillID' | async}}</h4> -->
+                     <!-- <div class="d-flex align-items-center"> -->
+                        <!-- <div class="d-flex justify-content-between me-3" style="width: 200px">
+                           <ng-container *ngFor="let skill of this.getSelectedSkillQuestion()?.questions">
+                              <div [ngClass]="skill.answer ? 'black-stepper-line' : 'stepper-line'"></div>
+                           </ng-container>
+                        </div> -->
+                        <!-- <div class="circle d-flex align-items-center justify-content-center">
+                           {{currentSelectedQuestion + 1}}/{{this.getSelectedSkillQuestion()?.questions?.length}}
+                        </div>
+                     </div> -->
+                  <!-- </div> -->
+                  
+                  <div class="question-container">
+                     <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index">
+                        <ng-container *ngIf="currentSelectedQuestion == i">
+                           <label for="qns" class="question-text">{{i+1}}. {{data?.questionText}}</label>
+                           <div class="answer-options">
+                              <div
+                                 [ngStyle]="data?.answer === data?.answerAID ? {
+                                   'border-radius': '12px',
+                                   'border': '1px solid #E9E9E9',
+                                   'background': '#EBF9FF',
+                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
+                                 } : {}"
+                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                 (click)="setAnswer(data.questionID,data?.answerAID, data)">
+                                 <span class="name">{{data.answerAText}}</span>
+                                 <img *ngIf="data?.answer === data?.answerAID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                              </div>
+                              <div
+                                 [ngStyle]="data?.answer === data?.answerBID ? {
+                                   'border-radius': '12px',
+                                   'border': '1px solid #E9E9E9',
+                                   'background': '#EBF9FF',
+                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
+                                 } : {}"
+                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                 (click)="setAnswer(data.questionID,data?.answerBID, data)">
+                                 <span class="name">{{data.answerBText}}</span>
+                                 <img *ngIf="data?.answer === data?.answerBID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                              </div>
+                              <div
+                                 [ngStyle]="data?.answer === data?.answerCID ? {
+                                   'border-radius': '12px',
+                                   'border': '1px solid #E9E9E9',
+                                   'background': '#EBF9FF',
+                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
+                                 } : {}"
+                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                 (click)="setAnswer(data.questionID,data?.answerCID, data)">
+                                 <span class="name">{{data.answerCText}}</span>
+                                 <img *ngIf="data?.answer === data?.answerCID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                              </div>
+                              <div
+                                 [ngStyle]="data?.answer === data?.answerDID ? {
+                                   'border-radius': '12px',
+                                   'border': '1px solid #E9E9E9',
+                                   'background': '#EBF9FF',
+                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
+                                 } : {}"
+                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                 (click)="setAnswer(data.questionID,data?.answerDID, data)">
+                                 <span class="name">{{data.answerDText}}</span>
+                                 <img *ngIf="data?.answer === data?.answerDID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                              </div>
                            </div>
                         </ng-container>
                      </ng-container>
-                  </ng-container>
+                  </div>
+
+                  <!-- Pagination -->
+                  <div class="pagination-container">
+                     <button class="pagination-btn previous-btn" 
+                             [disabled]="(currentSelectedQuestion == 0 && !isLastQuestion()) || interviewCompleted" 
+                             (click)="previous()">
+                        Previous
+                     </button>
+                     
+                     <div class="pagination-dots">
+                        <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index">
+                           <div *ngIf="dot.type === 'number'" 
+                                class="pagination-dot" 
+                                [ngClass]="getPaginationDotClass(dot.index)"
+                                (click)="goToQuestion(dot.index)">
+                              {{dot.value}}
+                           </div>
+                           <div *ngIf="dot.type === 'ellipsis'" 
+                                class="pagination-ellipsis">
+                              {{dot.value}}
+                           </div>
+                        </ng-container>
+                     </div>
+                     
+                     <ng-container *ngIf="interviewStarted && !interviewCompleted">
+                        @if(!isLastQuestion()){
+                           <button class="pagination-btn next-btn"
+                                   (click)="currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length - 1 ? changeSkillIndex() : next()">
+                              Next
+                           </button>
+                        }
+                     </ng-container>
+                     <ng-container *ngIf="isLastQuestion() && !interviewCompleted">
+                        <button class="pagination-btn next-btn" 
+                                (click)="finalSubmit()">
+                           Submit Answers
+                        </button>
+                     </ng-container>
+                  </div>
                </div>
 
+               <!-- Show message when no skill is selected -->
+               <div *ngIf="!selectedSkillId" class="no-skill-selected">
+                  <div class="text-center">
+                     <span class="material-symbols-outlined" style="font-size: 64px; color: #ccc;">quiz</span>
+                     <h4 class="mt-3">Select a skill to start answering questions</h4>
+                     <p class="text-muted">Choose a question module from the left to begin your interview</p>
+                  </div>
+               </div>
             </div>
 
          </div>
@@ -92,50 +202,28 @@
 
    </div>
 
-   <footer class="d-flex justify-content-between align-items-center">
-      @if(viewTermAndConditions){
+   <footer
+      *ngIf="viewTermAndConditions"
+      class="d-flex justify-content-between align-items-center"
+   >
       <div class="d-flex align-items-center">
-         <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox><label for="temrsconfirm">I confirm that I have
-            read and accept the terms and condtions and privacy policy.</label>
+         <p-checkbox [binary]="true" [(ngModel)]="TandCChecked" class="me-1"></p-checkbox>
+         <label for="temrsconfirm">
+            I confirm that I have read and accept the terms and conditions and privacy policy.
+         </label>
       </div>
-      <div>
-         <button pButton class="p-button-text me-2" label="Cancel"></button>
-         <button pButton class="p-button-primary" label="Accept" (click)="visible = true"
-            [disabled]="!TandCChecked"></button>
+      <div class="d-flex align-items-center">
+         <div>
+         <button pButton class="p-button-text me-2" label="Cancel"></button></div>
+         <div>
+         <button
+            pButton
+            class="p-button-primary"
+            label="Accept"
+            (click)="visible = true"
+            [disabled]="!TandCChecked"
+         ></button></div>
       </div>
-      } @else {
-      <div>
-         <div class="tag d-flex align-items-center"><span class="me-2 material-symbols-outlined">
-               timer
-            </span>Total Timer :
-            @if(!interviewStarted){
-            <span>&nbsp;{{ getFormattedTime() }} Minutes</span>
-            }@else {
-            <div [ngClass]="{'red': timeLeft < 10 * 60}">
-               <span>{{ getFormattedTime() }}</span>
-            </div>
-            }
-         </div>
-      </div>
-      <div style="display: flex;flex-direction: row;gap: 8px;">
-         <button *ngIf="!interviewStarted" pButton class="p-button-primary" label="Get Started"
-            (click)="startInterview()"></button>
-         <ng-container *ngIf="interviewStarted">
-            <button pButton class="p-button-primary" [disabled]="currentSelectedQuestion == 0" label="Previous"
-               icon="pi pi-arrow-left" (click)="previous()"></button>
-               @if(!isLastQuestion()){
-                  <button pButton class="p-button-primary"
-               label="Next" icon="pi pi-arrow-right"
-               (click)=" currentSelectedQuestion ==  this.getSelectedSkillQuestion()?.questions?.length -1 ? changeSkillIndex() :  next()"></button>
-               }
-         </ng-container>
-         <ng-container
-            *ngIf="isLastQuestion()">
-            <button pButton class="p-button-primary" label="Submit Answers" (click)="finalSubmit()"></button>
-         </ng-container>
-
-      </div>
-      }
    </footer>
 </div>
 

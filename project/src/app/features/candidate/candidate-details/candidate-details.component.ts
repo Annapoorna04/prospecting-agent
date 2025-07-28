@@ -3853,6 +3853,27 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
 
+  async addNewSkill(skillName: string, index: number): Promise<void> {
+    try {
+      const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(skillName, this.loginData);
+      if (newSkill) {
+        const skillControl = this.keySkillArray?.at(index);
+        if (skillControl) {
+          skillControl.get('skillID')?.setValue(newSkill);
+        }
+        // Update the filtered options to include the new skill
+        this.updateFilteredSkillOptions();
+      }
+    } catch (error) {
+      console.error('Failed to add new skill:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Failed to add new skill. Please try again.',
+      });
+    }
+  }
+
   // Helper: Validate required fields for a given form group and field list
   validateRequiredFields(formGroup: FormGroup, requiredFields: string[]): { isValid: boolean; missingFields: string[] } {
     const missingFields: string[] = [];
