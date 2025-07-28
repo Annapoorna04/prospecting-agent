@@ -189,6 +189,15 @@ handlePasteEvent = (event: ClipboardEvent): void => {
       this.questionset = this.questionset?.map((dat: any) => {
         const val = data?.core?.masterData?.skills?.find((e: any) => e.skillID == dat?.skillID)
         dat.label = val?.skillName
+        
+        // Initialize submission status for all questions
+        if (dat.questions && dat.questions.length > 0) {
+          dat.questions = dat.questions.map((question: any) => ({
+            ...question,
+            submissionStatus: 'not-submitted' // Default status
+          }));
+        }
+        
         return dat
       })
       
@@ -346,6 +355,16 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     const selectedSkillQuestion = this.getSelectedSkillQuestion();
     if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
       selectedSkillQuestion.questions[ind].answer = answerid;
+      
+      // Immediately set submission status based on whether answer is selected
+      if (answerid) {
+        selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
+      } else {
+        selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
+      }
+      
+      // Trigger change detection immediately
+      this.cdr.detectChanges();
     }
     
   }
@@ -731,21 +750,22 @@ private handleStopSharing() {
     const question = this.getSelectedSkillQuestion()?.questions[questionIndex];
     
     if (questionIndex === this.currentSelectedQuestion) {
-      return 'current'; // Blue border for current question
-    } else if (question?.answer) {
-      return 'attempted'; // Light blue for attempted questions
+      return 'current'; // Current question with black border
+    } else if (question?.submissionStatus === 'submitted-answered' || (question?.answer && question?.submissionStatus !== 'submitted-null')) {
+      return 'attempted'; // Blue for questions with answered submissions
+    } else if (question?.submissionStatus === 'submitted-null') {
+      return 'unanswered'; // Red for questions with null answer submissions
     } else {
-      return 'not-attempted'; // Red for not attempted questions
+      return 'not-attempted'; // Grey for not attempted questions
     }
   }
 
   getSmartPaginationDots(): any[] {
     const questions = this.getSelectedSkillQuestion()?.questions || [];
     const totalQuestions = questions.length;
-    const currentQuestion = this.currentSelectedQuestion;
     
-    if (totalQuestions <= 7) {
-      // If 7 or fewer questions, show all
+    // For better UX, show all questions if 30 or fewer, otherwise use smart pagination
+    if (totalQuestions <= 30) {
       return questions.map((_: any, index: number) => ({
         index,
         type: 'number',
@@ -763,8 +783,8 @@ private handleStopSharing() {
     });
     
     // Calculate range around current question
-    const start = Math.max(1, currentQuestion - 1);
-    const end = Math.min(totalQuestions - 2, currentQuestion + 1);
+    const start = Math.max(1, this.currentSelectedQuestion - 2);
+    const end = Math.min(totalQuestions - 2, this.currentSelectedQuestion + 2);
     
     // Add ellipsis if there's a gap after first question
     if (start > 1) {
@@ -835,14 +855,26 @@ private handleStopSharing() {
     
     if (!answer?.questionID) return
     if(this.apiresponse?.data?.tokenUsedCount > 0 && answer?.isViewed) return;
+    
     let payload: any = {
       botInterviewQuestionID: answer?.botInterviewQuestionID,
-      answerID: answer?.answer ? answer?.answer : null,
+      answerID: answer?.answer || null,
       token: this.token
     }
     this.commonService.submitanswer(payload).subscribe({
       next: (res: any) => {
-
+        // Update submission status based on API response
+        let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == this.currentQuestionID)
+        const selectedSkillQuestion = this.getSelectedSkillQuestion();
+        if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
+          if (payload.answerID === null) {
+            selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
+          } else {
+            selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
+          }
+          // Trigger change detection to update pagination colors immediately
+          this.cdr.detectChanges();
+        }
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
           if (isPlatformBrowser(this.platformId)) {

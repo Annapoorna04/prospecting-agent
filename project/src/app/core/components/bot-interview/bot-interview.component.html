@@ -52,8 +52,8 @@
                              [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
                              (click)="selectSkillAndStart(skillData.skillID)">
                            <div class="module-content d-flex justify-content-between align-items-center">
-                              <div class="skill-name">{{(skillData.skillID | idToNamePipe:'skillID' | async) || 'Skill ' + skillData.skillID}}</div>
-                              <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}} Questions Attempted</div>
+                              <div class="skill-name">{{skillData.label || (skillData.skillID | idToNamePipe:'skillID' | async) || 'Skill ' + skillData.skillID}}</div>
+                              <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}}</div>
                            </div>
                            <div class="arrow-icon">
                               <span class="material-symbols-outlined">chevron_right</span>
@@ -148,41 +148,63 @@
 
                   <!-- Pagination -->
                   <div class="pagination-container">
-                     <button class="pagination-btn previous-btn" 
-                             [disabled]="(currentSelectedQuestion == 0 && !isLastQuestion()) || interviewCompleted" 
-                             (click)="previous()">
-                        Previous
-                     </button>
-                     
-                     <div class="pagination-dots">
-                        <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index">
-                           <div *ngIf="dot.type === 'number'" 
-                                class="pagination-dot" 
-                                [ngClass]="getPaginationDotClass(dot.index)"
-                                (click)="goToQuestion(dot.index)">
-                              {{dot.value}}
-                           </div>
-                           <div *ngIf="dot.type === 'ellipsis'" 
-                                class="pagination-ellipsis">
-                              {{dot.value}}
-                           </div>
+                     <div class="pagination-buttons">
+                        <button class="pagination-btn previous-btn" 
+                                [disabled]="(currentSelectedQuestion == 0 && !isLastQuestion()) || interviewCompleted" 
+                                (click)="previous()">
+                           Previous question
+                        </button>
+                        
+                        <ng-container *ngIf="interviewStarted && !interviewCompleted">
+                           @if(!isLastQuestion()){
+                              <button class="pagination-btn next-btn"
+                                      (click)="currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length - 1 ? changeSkillIndex() : next()">
+                                 Next question
+                              </button>
+                           }
+                        </ng-container>
+                        <ng-container *ngIf="isLastQuestion() && !interviewCompleted">
+                           <button class="pagination-btn next-btn" 
+                                   (click)="finalSubmit()">
+                              Submit Answers
+                           </button>
                         </ng-container>
                      </div>
                      
-                     <ng-container *ngIf="interviewStarted && !interviewCompleted">
-                        @if(!isLastQuestion()){
-                           <button class="pagination-btn next-btn"
-                                   (click)="currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length - 1 ? changeSkillIndex() : next()">
-                              Next
-                           </button>
-                        }
-                     </ng-container>
-                     <ng-container *ngIf="isLastQuestion() && !interviewCompleted">
-                        <button class="pagination-btn next-btn" 
-                                (click)="finalSubmit()">
-                           Submit Answers
-                        </button>
-                     </ng-container>
+                     <div class="question-status-section">
+                        <div class="question-status-header">
+                           <h4 class="question-status-title">Question Status</h4>
+                           <div class="question-status-legend">
+                              <div class="legend-item">
+                                 <div class="legend-dot answered"></div>
+                                 <span>Answered</span>
+                              </div>
+                              <div class="legend-item">
+                                 <div class="legend-dot unanswered"></div>
+                                 <span>Unanswered</span>
+                              </div>
+                              <div class="legend-item">
+                                 <div class="legend-dot not-attempted"></div>
+                                 <span>Not attempted</span>
+                              </div>
+                           </div>
+                        </div>
+                        
+                        <div class="pagination-dots">
+                           <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index">
+                              <div *ngIf="dot.type === 'number'" 
+                                   class="pagination-dot" 
+                                   [ngClass]="getPaginationDotClass(dot.index)"
+                                   (click)="goToQuestion(dot.index)">
+                                 {{dot.value}}
+                              </div>
+                              <div *ngIf="dot.type === 'ellipsis'" 
+                                   class="pagination-ellipsis">
+                                 {{dot.value}}
+                              </div>
+                           </ng-container>
+                        </div>
+                     </div>
                   </div>
                </div>
 
