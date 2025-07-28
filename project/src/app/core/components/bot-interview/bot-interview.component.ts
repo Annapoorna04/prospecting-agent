@@ -85,6 +85,11 @@ export class BotInterviewComponent  {
         this.viewTermAndConditions = false;
       }
     });
+    this.loadingService.showLoading()
+        this.commonService.getMasterData().subscribe(masterData => {
+          this.loadingService.hideLoading()
+          this.store.dispatch(loadMasterDataAction({ masterData }));
+        })
   } 
 
   ngOnDestroy(): void {
@@ -159,13 +164,6 @@ handlePasteEvent = (event: ClipboardEvent): void => {
         data = JSON.parse(data)
       }
 
-      if (!data?.core?.masterData) {
-        this.loadingService.showLoading()
-        this.commonService.getMasterData().subscribe(masterData => {
-          this.loadingService.hideLoading()
-          this.store.dispatch(loadMasterDataAction({ masterData }));
-        })
-      }
 
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
