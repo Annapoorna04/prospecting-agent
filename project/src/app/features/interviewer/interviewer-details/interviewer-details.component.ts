@@ -2407,12 +2407,78 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       
       if (!search) return;
       
+      // Check if skill already exists in master data
       const alreadyExists = this.masterData.skills?.some(
         (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
       );
       
+      // Also check if skill already exists in userSkills to prevent duplicates
+      const alreadyInUserSkills = this.userSkills.some((skill: any, index: number) => {
+        if (index === i) return false; // Skip current index
+        const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+        return skillName?.toLowerCase() === search.toLowerCase();
+      });
+      
+      if (alreadyInUserSkills) {
+        console.log('Skill already exists in user skills:', search);
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Duplicate Skill',
+          detail: `Skill "${search}" is already added. Please select a different skill.`,
+          life: 3000
+        });
+        return; // Prevent adding duplicate
+      }
+      
       if (!alreadyExists) {
+        // Double-check if the skill exists in the master data before making API call
+        const skillExistsInMaster = this.masterData.skills?.some(
+          (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+        );
+        
+        if (skillExistsInMaster) {
+          // Skill already exists, just select it
+          const existingSkill = this.masterData.skills.find(
+            (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+          );
+          
+          if (existingSkill) {
+            this.userSkills[i] = {
+              ...this.userSkills[i],
+              skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
+              years: currentYears,
+              months: currentMonths,
+              primary: currentPrimary
+            };
+            
+            this.userSkills = [...this.userSkills];
+            this.cdr.detectChanges();
+            this.syncUserSkillsToFormArray();
+            return;
+          }
+        }
+        
         const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+        
+        // Ensure form array exists and has enough elements
+        if (!formArray) {
+          console.error('FormArray is undefined');
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Form initialization error. Please refresh the page and try again.',
+            life: 3000
+          });
+          return;
+        }
+        
+        // Ensure the form array has enough elements
+        while (formArray.length <= i) {
+          formArray.push(this.createKeySkillFormArray());
+        }
+        
+        // Ensure form array is properly initialized
+        this.ensureFormArrayInitialized();
         
         this.newSkillUtilService.addNewSkill(search, i, formArray, this.loginData)
           .then(() => {
@@ -2420,6 +2486,48 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
             
             // Update the userSkills with the new skill and preserve experience values
             const formControlGroup = formArray.at(i) as FormGroup;
+            
+            // Check if formControlGroup exists
+            if (!formControlGroup) {
+              console.error('FormControlGroup not found at index:', i);
+              console.log('FormArray length:', formArray.length);
+              console.log('FormArray controls:', formArray.controls);
+              
+              // Try to get the skill from master data as fallback
+              const skillInMasterData = this.masterData.skills?.find((s: any) => 
+                s.skillName?.toLowerCase() === search.toLowerCase()
+              );
+              
+              if (skillInMasterData) {
+                this.userSkills[i] = {
+                  ...this.userSkills[i],
+                  skillID: { label: skillInMasterData.skillName, value: skillInMasterData.skillID },
+                  years: currentYears,
+                  months: currentMonths,
+                  primary: currentPrimary
+                };
+                
+                this.userSkills = [...this.userSkills];
+                this.cdr.detectChanges();
+                this.syncUserSkillsToFormArray();
+                return;
+              } else {
+                // Create a fallback skill object
+                this.userSkills[i] = {
+                  ...this.userSkills[i],
+                  skillID: { label: search, value: search },
+                  years: currentYears,
+                  months: currentMonths,
+                  primary: currentPrimary
+                };
+                
+                this.userSkills = [...this.userSkills];
+                this.cdr.detectChanges();
+                this.syncUserSkillsToFormArray();
+                return;
+              }
+            }
+            
             const newSkillID = formControlGroup.get('skillID')?.value;
             
             console.log('Form control skillID value:', newSkillID);
@@ -2595,6 +2703,19 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         return;
       }
 
+      // Check if skill already exists in master data before making API call
+      const skillExists = this.masterData.skills?.some(
+        (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
+      );
+      
+      if (skillExists) {
+        const existingSkill = this.masterData.skills.find(
+          (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
+        );
+        resolve(existingSkill);
+        return;
+      }
+
       // Use the exact same payload format as post-job component
       const payload = {
         skillName: label.trim(),
@@ -2666,11 +2787,26 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         error: (error: any) => {
           this.loadingService.hideLoading();
           console.error('Add skill API error:', error);
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to add skill.',
-          });
+          
+          // Check if the error is due to duplicate skill
+          const errorMessage = error?.error?.message || error?.message || '';
+          const isDuplicateError = errorMessage.toLowerCase().includes('duplicate') || 
+                                  errorMessage.toLowerCase().includes('already exists') ||
+                                  errorMessage.toLowerCase().includes('already exist');
+          
+          if (isDuplicateError) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Skill Already Exists',
+              detail: 'This skill already exists in the system. Please select it from the dropdown instead.',
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: errorMessage || 'Failed to add skill. Please try again.',
+            });
+          }
           reject(error);
         }
       });
@@ -3272,5 +3408,40 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     } else if (!this.showOtpModal) {
       this.otpModalWasShown = false;
     }
+  }
+
+  // Method to refresh master data skills
+  private refreshMasterDataSkills(): void {
+    this.commonService.getMasterData().subscribe({
+      next: (masterData) => {
+        this.masterData = masterData;
+        this.store.dispatch(loadMasterDataAction({ masterData }));
+        console.log('Master data refreshed:', masterData);
+      },
+      error: (error) => {
+        console.error('Error refreshing master data:', error);
+      }
+    });
+  }
+
+  // Method to ensure form array is properly initialized
+  private ensureFormArrayInitialized(): void {
+    if (!this.keySkillsFormGroup) {
+      console.error('keySkillsFormGroup is not initialized');
+      return;
+    }
+
+    const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
+    if (!formArray) {
+      console.error('FormArray is not initialized');
+      return;
+    }
+
+    // Ensure form array has enough elements to match userSkills
+    while (formArray.length < this.userSkills.length) {
+      formArray.push(this.createKeySkillFormArray());
+    }
+
+    console.log('Form array initialized with length:', formArray.length);
   }
 }

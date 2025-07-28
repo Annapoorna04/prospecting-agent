@@ -48,6 +48,9 @@ export class NewSkillUtilService {
                 this.store.dispatch(loadMasterDataAction({ masterData }));
                 this.loadingService.hideLoading();
 
+                // Update the masterData property in the service
+                this.masterData = masterData;
+
                 setTimeout(() => {
                   let localState: any = localStorage.getItem('hiperbrains-state');
                   if (localState) localState = JSON.parse(localState);
@@ -112,11 +115,26 @@ export class NewSkillUtilService {
         },
         error: (error) => {
           this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error?.error?.message || 'Failed to add skill.',
-          });
+          
+          // Check if the error is due to duplicate skill
+          const errorMessage = error?.error?.message || error?.message || '';
+          const isDuplicateError = errorMessage.toLowerCase().includes('duplicate') || 
+                                  errorMessage.toLowerCase().includes('already exists') ||
+                                  errorMessage.toLowerCase().includes('already exist');
+          
+          if (isDuplicateError) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Skill Already Exists',
+              detail: 'This skill already exists in the system. Please select it from the dropdown instead.',
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: errorMessage || 'Failed to add skill. Please try again.',
+            });
+          }
           reject();
         },
       });
@@ -154,6 +172,9 @@ export class NewSkillUtilService {
               next: (masterData: any) => {
                 this.store.dispatch(loadMasterDataAction({ masterData }));
                 this.loadingService.hideLoading();
+
+                // Update the masterData property in the service
+                this.masterData = masterData;
 
                 setTimeout(() => {
                   const localStateStr = localStorage.getItem('hiperbrains-state');
@@ -206,11 +227,26 @@ export class NewSkillUtilService {
         },
         error: (error: any) => {
           this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error?.error?.message || 'Failed to add skill.',
-          });
+          
+          // Check if the error is due to duplicate skill
+          const errorMessage = error?.error?.message || error?.message || '';
+          const isDuplicateError = errorMessage.toLowerCase().includes('duplicate') || 
+                                  errorMessage.toLowerCase().includes('already exists') ||
+                                  errorMessage.toLowerCase().includes('already exist');
+          
+          if (isDuplicateError) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Skill Already Exists',
+              detail: 'This skill already exists in the system. Please select it from the dropdown instead.',
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: errorMessage || 'Failed to add skill. Please try again.',
+            });
+          }
           reject();
         },
       });
@@ -238,7 +274,7 @@ export class NewSkillUtilService {
         next: (response: any) => {
           if (response?.success) {
             this.commonService.getMasterData().subscribe({
-              next: (masterData: any) => {
+                            next: (masterData: any) => {
                 const uniqueSkills = (masterData?.skills || []).filter(
                   (skill: ISkill, index: number, self: ISkill[]) =>
                     index === self.findIndex(
@@ -249,8 +285,11 @@ export class NewSkillUtilService {
                 this.store.dispatch(
                   loadMasterDataAction({ masterData: { ...masterData, skills: uniqueSkills } })
                 );
-  
+
                 this.loadingService.hideLoading();
+
+                // Update the masterData property in the service
+                this.masterData = { ...masterData, skills: uniqueSkills };
   
                 const matchedSkill = uniqueSkills.find(
                   (s: ISkill) => s.skillName.trim().toLowerCase() === lowerSearched
@@ -292,11 +331,26 @@ export class NewSkillUtilService {
         },
         error: (error: any) => {
           this.loadingService.hideLoading();
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: error?.error?.message || 'Failed to add skill.',
-          });
+          
+          // Check if the error is due to duplicate skill
+          const errorMessage = error?.error?.message || error?.message || '';
+          const isDuplicateError = errorMessage.toLowerCase().includes('duplicate') || 
+                                  errorMessage.toLowerCase().includes('already exists') ||
+                                  errorMessage.toLowerCase().includes('already exist');
+          
+          if (isDuplicateError) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Skill Already Exists',
+              detail: 'This skill already exists in the system. Please select it from the dropdown instead.',
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: errorMessage || 'Failed to add skill. Please try again.',
+            });
+          }
           reject();
         },
       });
