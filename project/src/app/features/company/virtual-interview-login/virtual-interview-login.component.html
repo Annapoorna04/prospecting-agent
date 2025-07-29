@@ -26,10 +26,13 @@
           <label>Email <span class="required">*</span></label>
           <div class="input-icon">
             <i class="material-icons">mail</i>
-            <input type="email" formControlName="email" placeholder="Enter your email" />
+            <input type="email" formControlName="email" placeholder="Enter your email" [readonly]="hasPassword !== null || notRegistered" />
           </div>
         </div>
-        <div class="form-group">
+        <div *ngIf="notRegistered" class="form-group">
+          <div class="error-message">Your Account is not registered in Hiperbrains. Please Register/SignUp !</div>
+        </div>
+        <div *ngIf="hasPassword === true" class="form-group">
           <label>Password <span class="required">*</span></label>
           <div class="input-icon">
             <i class="material-icons">lock</i>
@@ -39,7 +42,47 @@
             </button>
           </div>
         </div>
-        <button class="login-btn" type="submit" [disabled]="loginForm.invalid">Login</button>
+        <div *ngIf="hasPassword === false">
+          <div class="form-group">
+            <label>Set New Password <span class="required">*</span></label>
+            <div class="input-icon">
+              <i class="material-icons">lock</i>
+              <input [type]="hidePassword ? 'password' : 'text'" formControlName="newPassword" placeholder="Set new password" />
+              <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+                <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password <span class="required">*</span></label>
+            <div class="input-icon">
+              <i class="material-icons">lock</i>
+              <input [type]="hidePassword ? 'password' : 'text'" formControlName="confirmPassword" placeholder="Confirm new password" />
+            </div>
+            <div *ngIf="loginForm.errors?.['passwordsMismatch'] && loginForm.get('confirmPassword')?.touched" class="error-message">
+              Passwords do not match.
+            </div>
+          </div>
+        </div>
+        <button
+          class="login-btn"
+          type="button"
+          *ngIf="hasPassword === null && !notRegistered"
+          [disabled]="!loginForm.get('email')?.value"
+          (click)="onNextClicked()"
+        >Next</button>
+        <button
+          class="login-btn"
+          type="submit"
+          *ngIf="hasPassword === true && !notRegistered"
+          [disabled]="loginForm.invalid"
+        >Login</button>
+        <button
+          class="login-btn"
+          type="submit"
+          *ngIf="hasPassword === false && !notRegistered"
+          [disabled]="loginForm.invalid"
+        >Set Password</button>
       </form>
     </div>
   </div>

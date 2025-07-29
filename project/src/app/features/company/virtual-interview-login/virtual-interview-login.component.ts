@@ -7,11 +7,12 @@ import * as forge from 'node-forge';
 import { environment } from '../../../../environments/environment';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'hb-virtual-interview-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './virtual-interview-login.component.html',
   styleUrl: './virtual-interview-login.component.scss'
 })
@@ -23,6 +24,11 @@ export class VirtualInterviewLoginComponent implements OnInit {
   errorMessage: string = '';
   isLoading = false;
   interviewId: string | null = null;
+
+  // New state for email check
+  hasPassword: boolean | null = null; // null = not checked, true = has password, false = needs set password
+  setPasswordToken: string | null = null;
+  notRegistered: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -39,11 +45,94 @@ export class VirtualInterviewLoginComponent implements OnInit {
     });
   }
 
-  async ngOnInit() {
+  ngOnInit() {
     this.fetchPublicKey();
     this.route.paramMap.subscribe(params => {
       this.interviewId = params.get('interviewId');
     });
+  }
+
+  // Called when email field loses focus
+  onEmailBlur() {
+    const email = this.loginForm.get('email')?.value;
+    if (!email || !this.loginForm.get('email')?.valid) {
+      this.hasPassword = null;
+      this.notRegistered = false;
+      if (email && !this.loginForm.get('email')?.valid) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid Email',
+          detail: 'Not a valid email.',
+          life: 3000
+        });
+      }
+      return;
+    }
+    this.userService.userHasPassword(email).subscribe({
+      next: (res) => {
+        if (res.success && res.statusCode === 200 && res.data && res.data.token) {
+          // User does not have a password, needs to set
+          this.hasPassword = false;
+          this.setPasswordToken = res.data.token;
+          this.notRegistered = false;
+          this.setSetPasswordForm();
+        } else if (res.success && res.statusCode === 200 && res.message === 'User already has a password.') {
+          this.hasPassword = true;
+          this.setPasswordToken = null;
+          this.notRegistered = false;
+          this.setLoginPasswordForm();
+        } else if (!res.success && res.statusCode === 400 && res.message && res.message.includes('not registered')) {
+          this.hasPassword = null;
+          this.setPasswordToken = null;
+          this.notRegistered = true;
+          this.setLoginPasswordForm();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: res.message || 'Bad request.',
+            life: 3000
+          });
+        } else {
+          this.hasPassword = null;
+          this.setPasswordToken = null;
+          this.notRegistered = false;
+          this.setLoginPasswordForm();
+        }
+      },
+      error: (err) => {
+        this.hasPassword = null;
+        this.setPasswordToken = null;
+        this.notRegistered = false;
+        this.setLoginPasswordForm();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: err?.error?.message || 'Bad request.',
+          life: 3000
+        });
+      }
+    });
+  }
+
+  setSetPasswordForm() {
+    this.loginForm = this.fb.group({
+      email: [this.loginForm.get('email')?.value, [Validators.required, Validators.email]],
+      newPassword: ['', [Validators.required, Validators.minLength(6)]],
+      confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
+    }, { validators: this.passwordsMatchValidator });
+  }
+
+  setLoginPasswordForm() {
+    this.loginForm = this.fb.group({
+      email: [this.loginForm.get('email')?.value, [Validators.required, Validators.email]],
+      password: ['', Validators.required],
+    });
+  }
+
+  passwordsMatchValidator(form: FormGroup) {
+    const newPassword = form.get('newPassword')?.value;
+    const confirmPassword = form.get('confirmPassword')?.value;
+    return newPassword === confirmPassword ? null : { passwordsMismatch: true };
   }
 
   fetchPublicKey() {
@@ -85,8 +174,50 @@ export class VirtualInterviewLoginComponent implements OnInit {
     this.hidePassword = !this.hidePassword;
   }
 
+  onNextClicked() {
+    this.onEmailBlur();
+  }
+
  async onSubmit() {
     if (this.loginForm.valid) {
+      if (this.hasPassword === false && this.setPasswordToken) {
+        // User needs to set password, call reset password endpoint
+        const email = this.loginForm.get('email')?.value;
+        const newPassword = this.loginForm.get('newPassword')?.value;
+        const confirmPassword = this.loginForm.get('confirmPassword')?.value;
+        // Call reset password API (implement this in UserService if not present)
+        this.isLoading = true;
+        this.loadingSpinner.showLoading();
+        this.userService.resetPasswordWithToken({
+          email,
+          token: this.setPasswordToken,
+          newPassword,
+          confirmPassword
+        }).subscribe({
+          next: (res) => {
+            this.isLoading = false;
+            this.loadingSpinner.hideLoading();
+            if (res.success && res.statusCode === 200) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Password Set',
+                detail: 'Your password has been set. Please log in.',
+                life: 3000
+              });
+              this.hasPassword = true;
+              this.setLoginPasswordForm();
+            } else {
+              this.errorMessage = res.message || 'Failed to set password.';
+            }
+          },
+          error: () => {
+            this.isLoading = false;
+            this.loadingSpinner.hideLoading();
+            this.errorMessage = 'Failed to set password.';
+          }
+        });
+        return;
+      }
       this.isLoading = true;
       this.loadingSpinner.showLoading();
       this.errorMessage = '';
