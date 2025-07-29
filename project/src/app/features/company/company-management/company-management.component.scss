@@ -1,0 +1,172 @@
+.page-container {
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.page-content {
+  min-height: 100vh;
+}
+
+.company-header {
+    margin-bottom: 10px;
+    margin-left: 5px;
+  
+  .company-title {
+    color: #222;
+    font-family: Poppins;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 130%;
+    margin: 0;
+  }
+}
+
+.tab-navigation-container {
+  margin-bottom: 0;
+}
+
+.tab-navigation {
+  display: flex;
+  background: #FCFCFC;
+  border-bottom: 1px solid #C6C6C6;
+  position: relative;
+  justify-content: flex-start;
+}
+
+.tab-button {
+  flex: 0 0 auto;
+  padding-right: 30px;
+  background: none;
+  border: none;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  color: #797979;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  text-align: center;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: #333333;
+  }
+
+  &.active {
+    color: #101828;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: #1BA80F;
+      border-radius: 0;
+    }
+  }
+}
+
+.tab-content {
+  background: white;
+  min-height: 400px;
+}
+
+.tab-panel {
+  padding: 16px 0;
+  background: #FCFCFC;
+  
+  .content-placeholder {
+    h3 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    p {
+      color: #666;
+      margin-bottom: 0;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+    }
+  }
+}
+
+.tab-panel {
+  ::ng-deep {
+    .page-container {
+      background: transparent;
+      min-height: auto;
+    }
+    
+    .page-content {
+      background: transparent;
+      min-height: auto;
+    }
+    
+    .inner-page-title,
+    .inner__page_subtitle {
+      display: none;
+    }
+    
+    .container-fluid {
+      padding: 0 !important;
+    }
+    
+    .row.pt-3.mb-4 {
+      display: none;
+    }
+    
+    .tile.mt-3 {
+      display: none;
+    }
+    
+    .companyUser__title {
+      box-shadow: none;
+      background: transparent;
+      margin-top: 0;
+    }
+    
+    .companyUser__content {
+      padding: 0;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .tab-navigation {
+    flex-direction: column;
+  }
+  
+  .tab-button {
+    border-radius: 0;
+    min-height: 48px;
+    font-size: 14px;
+  }
+  
+  .company-title {
+    font-size: 24px;
+  }
+}
+
+:root {
+  --primary-color: #1BA80F;
+  --text-dark: #333333;
+  --text-muted: #999999;
+  --border-color: #e0e0e0;
+  --background-light: #ffffff;
+}

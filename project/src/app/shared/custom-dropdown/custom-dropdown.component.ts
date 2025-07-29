@@ -56,6 +56,13 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['options']) {
       this.filteredOptions = [...this.options];
+      // Update search text when options change and we have a selected value
+      if (this.selectedOption && this.options && this.options.length > 0) {
+        const selectedObj = this.selectedObject;
+        if (selectedObj && !this.searchText) {
+          this.searchText = selectedObj[this.optionLabel];
+        }
+      }
     }
     if ((changes['selectedOption'] || changes['options']) && !this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
@@ -97,6 +104,13 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   writeValue(value: any): void {
     this.selectedOption = value;
+    // Update search text if we have a value and options are available
+    if (value && this.options && this.options.length > 0) {
+      const selectedObj = this.selectedObject;
+      if (selectedObj) {
+        this.searchText = selectedObj[this.optionLabel];
+      }
+    }
   }
   registerOnChange(fn: any): void {
     this.onChange = fn;
@@ -126,10 +140,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       this.filterOptions();
       // Keep dropdown open for multi-select
     } else {
-      this.selectedOption = option;
-      this.onChange(option);
+      const value = option[this.optionValue];
+      this.selectedOption = value;
+      this.onChange(value);
       this.onTouched();
-      this.selectionChange.emit(option);
+      this.selectionChange.emit(value);
       this.searchText = this.clearOnSelect ? '' : option[this.optionLabel];
       this.filterOptions();
       this.isDropdownOpen = false;
@@ -155,7 +170,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.compareWith) {
       return this.compareWith(this.selectedOption, option);
     }
-    // Default comparison by value
+    // Handle both string and object selectedOption
+    if (typeof this.selectedOption === 'string') {
+      return this.selectedOption === option[this.optionValue];
+    }
+    // Default comparison by value for object
     return this.selectedOption?.[this.optionValue] === option[this.optionValue];
   }
 

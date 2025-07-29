@@ -1,2 +1,63 @@
-<hb-header-navbar></hb-header-navbar>
-<h1>Working on Company Management</h1>
+<hb-header-navbar feature="company"></hb-header-navbar>
+
+<div class="container-fluid p-4" style="background: #FCFCFC !important;">
+  <!-- Company Header -->
+  <div class="company-header">
+    <h1 class="company-title">Company</h1>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation-container">
+    <div class="tab-navigation">
+      <button class="tab-button" [class.active]="isActiveTab('billing')" (click)="setActiveTab('billing')">
+        Billing & Subscription
+      </button>
+      <button class="tab-button" [class.active]="isActiveTab('role-management')"
+        (click)="setActiveTab('role-management')">
+        Role Management
+      </button>
+      <button class="tab-button" [class.active]="isActiveTab('user-management')"
+        (click)="setActiveTab('user-management')">
+        User Management
+      </button>
+      <button class="tab-button" [class.active]="isActiveTab('company-profile')"
+        (click)="setActiveTab('company-profile')">
+        Company profile
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+    <!-- Billing & Subscription Tab -->
+    <div *ngIf="isActiveTab('billing')" class="tab-panel">
+      <div class="content-placeholder">
+        <h3>Billing & Subscription</h3>
+        <p>Manage your subscription plans and billing information.</p>
+      </div>
+    </div>
+
+    <!-- Role Management Tab -->
+    <div *ngIf="isActiveTab('role-management')" class="tab-panel">
+      <div class="content-placeholder">
+        <h3>Role Management</h3>
+        <p>Configure user roles and permissions.</p>
+      </div>
+    </div>
+
+    <!-- User Management Tab -->
+    <div *ngIf="isActiveTab('user-management')" class="tab-panel">
+      <hb-company-users></hb-company-users>
+    </div>
+
+    <!-- Company Profile Tab -->
+    <div *ngIf="isActiveTab('company-profile')" class="tab-panel">
+      <div class="content-placeholder">
+        <h3>Company Profile</h3>
+        <p>Manage your company information and settings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hb-email-footer></hb-email-footer>

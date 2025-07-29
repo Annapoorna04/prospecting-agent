@@ -1,246 +1,200 @@
-<div class="page-container">
-    <!-- SIDEBAR SECTION -->
-    <!-- <hb-sidebar></hb-sidebar> -->
-    <!-- END OF SIDE BAR SECTION -->
-
-    <!-- PAGE CONTENT SECTION -->
-    <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
-        <!-- END OF DASHBOARD HEADER -->
-
-        <div class="container-fluid p-4">
-            <div class="row pt-3 mb-4">
-                <div class="col-md-12">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <h3 class="inner-page-title m-0">Company User</h3>
-                        <div class="d-flex gap-2 align-items-center" style="cursor: pointer;"
-                            routerLink="/company/dashboard">
-                            <span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
-                                home
-                            </span>
-                            <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
-                        </div>
+<div class="company-users-container">
+    <form [formGroup]="searchForm" class="header-section">
+        <div class="title-section">
+            <h2 class="page-title">Company Users</h2>
+        </div>
+        <div class="filters-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                <!-- Search input on the left -->
+                <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
+                    <div class="p-input-icon-left w-100">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" class="form-control" placeholder="Search by Name, Email..."
+                            [formControlName]="'searchStr'">
                     </div>
                 </div>
-            </div>
-            <div class="tile mt-3" *ngIf="companyService.getRoleManagementPrivilege(3,'Update')">
-                <label class="mb-3" style="color: black; font-size: 18px;" for="bulk-upload">Bulk Upload</label>
-                <form action="">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-4 col-md-5 col-12 d-flex flex-lg-row flex-md-row flex-column">
-                            <div class="input-group ">
-                                <input type="text" class="form-control" id="form-control" placeholder="Upload File"
-                                    aria-label="Upload File" readonly aria-describedby="basic-addon2"
-                                    (click)="initFileUpload()">
-                                <span class="input-group-text uploadFile__svg" id="basic-addon2">
-                                    <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M23.301 2.04L21.4635 0H6.993C5.949 0 5.5455 0.774 5.5455 1.3785V6.8235H7.575V2.4795C7.575 2.2485 7.77 2.0535 7.995 2.0535H18.3495C18.5775 2.0535 18.6915 2.094 18.6915 2.2815V9.5115H26.061C26.3505 9.5115 26.463 9.6615 26.463 9.8805V27.5355C26.463 27.9045 26.313 27.96 26.088 27.96H7.995C7.88343 27.9573 7.77727 27.9113 7.69892 27.8319C7.62056 27.7524 7.57613 27.6456 7.575 27.534V25.92H5.559V28.4625C5.532 29.3625 6.012 30 6.993 30H27.09C28.14 30 28.4985 29.2395 28.4985 28.5465V7.7805L27.9735 7.2105L23.2995 2.0415L23.301 2.04ZM20.754 2.28L21.3345 2.931L25.2285 7.2105L25.443 7.47H21.4635C21.1635 7.47 20.973 7.4205 20.8935 7.32C20.814 7.2225 20.7675 7.065 20.754 6.8505V2.28ZM19.119 16.0005H25.9845V18.0015H19.1175V16.0005H19.119ZM19.119 12.0015H25.9845V14.001H19.1175V12L19.119 12.0015ZM19.119 20.001H25.9845V22.002H19.1175V20.001H19.119ZM1.5 8.439V24.4395H17.1975V8.439H1.5ZM9.3495 17.745L8.3895 19.212H9.3495V21H4.524L8.025 15.735L4.923 11.001H7.515L9.351 13.755L11.1855 11.001H13.776L10.668 15.735L14.1735 21H11.484L9.3495 17.745Z"
-                                            fill="white" />
-                                    </svg>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-lg-4 col-md-4 col-12">
-                            <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
-                        </div>
-                        <div
-                            class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
-                            <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Invite User"
-                                class="p-button-primary " routerLink="/company/users/add-user"></button>
-                        </div>
+                <!-- Filters on the right -->
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <div class="filter-group">
+                        <app-custom-dropdown [formControlName]="'accessLevel'" [options]="allRoles"
+                            [optionLabel]="'companyRoleName'" [optionValue]="'companyRoleName'"
+                            placeholder="Access Level" [customClass]="'filter-select'"
+                            (selectionChange)="getCompanyUsers()">
+                        </app-custom-dropdown>
                     </div>
-                </form>
-            </div>
-            <!-- table-------------------------------------------------------------- -->
-            <div class="companyUser__title mt-3">
-                <form [formGroup]="searchForm" class="companyUser__content">
-                    <div class="row g-4">
-                        <div class="col-lg-6 col-md-6 col-12 d-flex flex-column flex-lg-row flex-md-row align-items-start align-items-lg-center align-items-md-center gap-3"
-                            style="margin-top: 24px;">
-                            <label for="" class="m-0" style="color: black;"> Search:</label>
-                            <input type="text" [formControlName]="'searchStr'" placeholder="Ex: Name, Email..."
-                                class="search__input">
-                        </div>
-                        <div class="col-lg-6 col-md-6 col-12">
-                            <div class="row g-4">
-                                <div class="col-lg-6 col-md-6 col-12">
-                                    <ng-select [formControlName]="'accessLevel'"  (change)="getCompanyUsers()" placeholder="Access Level">
-                                        <ng-option *ngFor="let role of allRoles"
-                                            [value]="role?.companyRoleName">{{role?.companyRoleName}}</ng-option>
-                                    </ng-select>
-                                </div>
-                                <div class="col-lg-6 col-md-6 col-12">
-                                    <ng-select [formControlName]="'action'" placeholder="Action"
-                                        (change)="getCompanyUsers()">
-                                        <ng-option value="active">Active</ng-option>
-                                        <ng-option value="inactive">Inactive</ng-option>
-                                        <ng-option value="reject">Rejected</ng-option>
-                                        <ng-option value="pending">Pending</ng-option>
-                                        <ng-option value="deleted">Deleted</ng-option>
-                                    </ng-select>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="filter-group">
+                        <app-custom-dropdown [formControlName]="'action'" [options]="actionOptions"
+                            [optionLabel]="'label'" [optionValue]="'value'" placeholder="Status"
+                            [customClass]="'filter-select'" (selectionChange)="getCompanyUsers()">
+                        </app-custom-dropdown>
                     </div>
-                </form>
-
-                <div class="card">
-                    <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th scope="col" style="width:10%;text-align: center;">
-                                    <span>
-                                        <p-checkbox name="groupname" value="a"></p-checkbox>
-                                    </span>
-                                </th>
-                                <th scope="col" pSortableColumn="firstName" style="width:20%;text-align: center;">First Name
-                                    <p-sortIcon field="firstName"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="lastName" style="width:20%;text-align: center;">Last Name
-                                    <p-sortIcon field="lastName"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="email" style="width:20%;text-align: center;">Email <p-sortIcon
-                                        field="email"></p-sortIcon></th>
-                                <th scope="col" pSortableColumn="roleName" style="width:20%;text-align: center;">Access Level
-                                    <p-sortIcon field="roleName"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="invitationStatus" style="width:20%;text-align: center;">Invitation Status
-                                    <p-sortIcon field="invitationStatus"></p-sortIcon>
-                                </th>
-                                <th scope="col" style="width:20%;text-align: center;">Status</th>
-                                <th scope="col" style="width:20%;text-align: center;"
-                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
-                                    Action </th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-user let-i="rowIndex">
-                            <tr>
-                                <td style="text-align: center;">
-                                    <p-checkbox name="groupname" value="a"></p-checkbox>
-                                </td>
-                                <td>{{user?.firstName | customtitlecase}}</td>
-                                <td>{{user?.lastName | customtitlecase}}</td>
-                                <td>{{user?.email}}</td>
-                                <td style="cursor: pointer;">
-                                    @if(user?.userID > 0){
-                                        <ng-container *ngIf="user?.companyUserRoles?.length > 0">
-                                            <span *ngFor="let data of user?.companyUserRoles;let last = last">
-                                                {{data?.companyRoleName}}
-                                                <span *ngIf="!last">,</span>
-                                            </span>
-                                        </ng-container>
-                                    } @else {
-                                        {{user?.designation}}
-                                    }
-                                    <ng-container *ngIf="user?.companyUserRoleIDs?.length == 0">
-                                        {{user?.roleName}}
-                                    </ng-container>
-                                </td>
-                                <td>
-                                    {{user?.invitationStatus}}
-                                </td>
-                                <td>
-                                    <span>
-                                        <span [ngClass]="{
-                                                'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected
-                                              }">
-                                            {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
-                                            !user?.isApproved ? 'Pending&nbsp;Approval' : user?.isActive ? 'Active' :
-                                            'Inactive' }}
-                                        </span>
-                                    </span>
-                                </td>
-                                <td *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
-                                    @if(user?.userID > 0){
-                                        <div *ngIf="!user?.isDeleted" class="d-flex gap-2">
-                                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' && companyService.getRoleManagementPrivilege(3,'Update')) ||
-                                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
-                                            <div style="cursor: pointer;" (click)="updateUser(i)" pTooltip="Edit"
-                                                tooltipPosition="top">
-                                                <span class="material-symbols-outlined">
-                                                    edit_square
-                                                </span>
-                                            </div>
-                                            }
-    
-                                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
-                                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
-                                            @if(user.isActive){
-    
-                                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                                class="me-2 p-button-danger actionButtons" type="button" pButton
-                                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Deactivate"></button>
-                                            } @else {
-                                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                                class="me-2 p-button-primary actionButtons" type="button" pButton
-                                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )" label="Activate"></button>
-                                            }
-                                            }
-                                            <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted )"
-                                                style="cursor: pointer;">
-                                                <svg (click)="approveUser(i)" width="100" height="31" viewBox="0 0 100 31"
-                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <rect width="100" height="31" rx="5" fill="#1BA80F" />
-                                                    <path d="M11 15.6229L14.7486 19.3714L24.12 10" stroke="white"
-                                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                                    <text x="60%" y="50%" dominant-baseline="middle" text-anchor="middle"
-                                                        fill="white" font-size="12" font-family="Arial">
-                                                        Approve
-                                                    </text>
-                                                </svg>
-    
-                                            </div>
-                                            <div *ngIf="!(user?.isApproved || user?.isRejected || user?.isDeleted)"
-                                                style="cursor: pointer;">
-                                                <svg (click)="rejectUser(i)" width="80" height="31" viewBox="0 0 80 31"
-                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <rect width="80" height="31" rx="5" fill="#EF1010" />
-                                                    <path
-                                                        d="M13.2344 21.44L18.6452 15.72M18.6452 15.72L24.056 10M18.6452 15.72L13.2344 10M18.6452 15.72L24.056 21.44"
-                                                        stroke="white" stroke-width="2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                    <text x="60%" y="50%" dominant-baseline="middle" text-anchor="middle"
-                                                        fill="white" font-size="12" font-family="Arial">
-                                                        Reject
-                                                    </text>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                        <div *ngIf="user?.isDeleted" style="text-align: center;">
-                                            User Deleted
-                                        </div>
-                                    }
-                                </td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
-                    <div style="    width: 100%;
-                    display: flex;
-                    justify-content: end;
-                    align-items: end;">
-                        <p-paginator (onPageChange)="onPageChange($event)" [first]="0" [rows]="rowPerpage"
-                            [totalRecords]="totalRecord" [rowsPerPageOptions]="[10,20,30]"></p-paginator>
-                    </div>
-
+                    <button type="button" class="btn btn-success" (click)="openAddUserDialog()">
+                        <i class="pi pi-plus"></i> Invite new user
+                    </button>
                 </div>
             </div>
         </div>
+    </form>
 
-        <hb-email-footer></hb-email-footer>
+    <div class="table-container">
+        <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '100%'}" class="custom-table">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col" pSortableColumn="firstName">First name
+                        <p-sortIcon field="firstName"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="lastName">Last name
+                        <p-sortIcon field="lastName"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+                    <th scope="col" pSortableColumn="accessLevel">Access level
+                        <p-sortIcon field="accessLevel"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="status">Status
+                        <p-sortIcon field="status"></p-sortIcon>
+                    </th>
+                    <th scope="col"
+                        *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
+                        Actions </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-user let-i="rowIndex">
+                <tr>
+                    <td>{{user?.firstName | customtitlecase}}</td>
+                    <td>{{user?.lastName | customtitlecase}}</td>
+                    <td>{{user?.email}}</td>
+                    <td>
+                        @if(user?.userID > 0){
+                        <ng-container *ngIf="user?.companyUserRoles?.length > 0">
+                            <span *ngFor="let data of user?.companyUserRoles;let last = last">
+                                {{data?.companyRoleName}}
+                                <span *ngIf="!last">,</span>
+                            </span>
+                        </ng-container>
+                        } @else {
+                        {{user?.designation}}
+                        }
+                        <ng-container *ngIf="user?.companyUserRoleIDs?.length == 0">
+                            {{user?.roleName}}
+                        </ng-container>
+                    </td>
+                    <td>
+                        <span>
+                            <span [ngClass]="{
+                                    'pending-approval': !user?.isApproved && !user.isDeleted && !user.isRejected,
+                                    'active-status': user?.isActive && user?.isApproved && !user.isDeleted && !user.isRejected,
+                                    'rejected-status': user.isRejected && !user.isDeleted,
+                                    'inactive-status': !user?.isActive && user?.isApproved
+                                  }">
+                                {{ user.isDeleted ? 'Deleted' : user.isRejected ? 'Rejected' :
+                                !user?.isApproved ? 'Pending&nbsp;Review' : user?.isActive ? 'Active' :
+                                'Inactive' }}
+                            </span>
+                        </span>
+                    </td>
+                    <td
+                        *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
+                        @if(user?.userID > 0){
+                        <div *ngIf="!user?.isDeleted" class="actions-container">
+                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' &&
+                            companyService.getRoleManagementPrivilege(3,'Update')) ||
+                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
+                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Update')"
+                                class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
+                                tooltipPosition="top">
+                                Edit
+                            </button>
+                            }
+
+                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
+                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
+                            @if(user.isActive){
+
+                            <button
+                                *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
+                                class="action-btn deactivate-btn" type="button"
+                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                Deactivate
+                            </button>
+                            } @else {
+                            <button
+                                *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
+                                class="action-btn" [ngClass]="user.isRejected ? 'reactivate-btn' : 'activate-btn'"
+                                type="button"
+                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                {{ user.isRejected ? 'Reactivate' : 'Activate' }}
+                            </button>
+                            }
+                            }
+                            <div *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted && (user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
+                                class="approval-buttons">
+                                <div class="approval-icon-custom" (click)="approveUser(i)" pTooltip="Approve">
+                                    <img src="assets/images-v2/check-circle.svg" alt="Approve" width="30" height="30">
+                                </div>
+                                <div class="approval-icon-custom" (click)="rejectUser(i)" pTooltip="Reject">
+                                    <img src="assets/images-v2/x-circle.svg" alt="Reject" width="30" height="30">
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngIf="user?.isDeleted" class="deleted-text">
+                            User Deleted
+                        </div>
+                        }
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        <div class="pagination-container">
+            <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
+                (pageChange)="onPageChange($event)">
+            </app-custom-pagination>
+        </div>
     </div>
-
-    <p-dialog [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
-        <h5>Are you sure?</h5>
-        <p>Please give a valid reason</p>
-        <hb-textarea></hb-textarea>
-        <button pButton class="p-button-danger me-2 mb-3" label="Reject"></button>
-        <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary mb-3"></button>
-    </p-dialog>
 </div>
+
+<!-- bulk upload -->
+
+<!-- <div class="tile mt-3" *ngIf="companyService.getRoleManagementPrivilege(3,'Update')">
+    <label class="mb-3" style="color: black; font-size: 18px;" for="bulk-upload">Bulk Upload</label>
+    <form action="">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-4 col-md-5 col-12 d-flex flex-lg-row flex-md-row flex-column">
+                <div class="input-group ">
+                    <input type="text" class="form-control" id="form-control" placeholder="Upload File"
+                        aria-label="Upload File" readonly aria-describedby="basic-addon2"
+                        (click)="initFileUpload()">
+                    <span class="input-group-text uploadFile__svg" id="basic-addon2">
+                        <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M23.301 2.04L21.4635 0H6.993C5.949 0 5.5455 0.774 5.5455 1.3785V6.8235H7.575V2.4795C7.575 2.2485 7.77 2.0535 7.995 2.0535H18.3495C18.5775 2.0535 18.6915 2.094 18.6915 2.2815V9.5115H26.061C26.3505 9.5115 26.463 9.6615 26.463 9.8805V27.5355C26.463 27.9045 26.313 27.96 26.088 27.96H7.995C7.88343 27.9573 7.77727 27.9113 7.69892 27.8319C7.62056 27.7524 7.57613 27.6456 7.575 27.534V25.92H5.559V28.4625C5.532 29.3625 6.012 30 6.993 30H27.09C28.14 30 28.4985 29.2395 28.4985 28.5465V7.7805L27.9735 7.2105L23.2995 2.0415L23.301 2.04ZM20.754 2.28L21.3345 2.931L25.2285 7.2105L25.443 7.47H21.4635C21.1635 7.47 20.973 7.4205 20.8935 7.32C20.814 7.2225 20.7675 7.065 20.754 6.8505V2.28ZM19.119 16.0005H25.9845V18.0015H19.1175V16.0005H19.119ZM19.119 12.0015H25.9845V14.001H19.1175V12L19.119 12.0015ZM19.119 20.001H25.9845V22.002H19.1175V20.001H19.119ZM1.5 8.439V24.4395H17.1975V8.439H1.5ZM9.3495 17.745L8.3895 19.212H9.3495V21H4.524L8.025 15.735L4.923 11.001H7.515L9.351 13.755L11.1855 11.001H13.776L10.668 15.735L14.1735 21H11.484L9.3495 17.745Z"
+                                fill="white" />
+                        </svg>
+                    </span>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-4 col-12">
+                <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
+            </div>
+            <div
+                class="col-lg-4 col-md-3 col-12 d-flex justify-content-start justify-content-lg-end justify-content-md-end">
+                <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Invite User"
+                    class="p-button-primary " routerLink="/company/users/add-user"></button>
+            </div>
+        </div>
+    </form>
+</div> -->
+
+
+<p-dialog [(visible)]="displayActionModal" [modal]="true" [style]="{width: '30vw'}" class="reject-modal">
+    <h5>Are you sure?</h5>
+    <p>Please give a valid reason</p>
+    <hb-textarea></hb-textarea>
+    <button class="btn btn-danger me-2 mb-3">Reject</button>
+    <button type="button" class="btn btn-secondary mb-3">Cancel</button>
+</p-dialog>
 
 <p-dialog header="Title" header="Confirm Delete" [(visible)]="deleteUserModal" [modal]="true"
     [breakpoints]="{'960px': '50vw', '640px': '100vw'}" [style]="{width: '40vw'}" [baseZIndex]="10000"
@@ -252,10 +206,10 @@
 
     <ng-template pTemplate="footer">
         <div style="display: flex;flex-direction: row;gap: 4px;justify-content: end;">
-            <button [disabled]="disableDelete" pButton class="p-button-danger" type="button" label="Delete"
-                (click)="onUserDelete()"></button>
-            <button [disabled]="disableDelete" pButton type="button" label="Cancel" (click)="toggleDeleteUserModal()"
-                class="p-button-outlined p-button-tertiary"></button>
+            <button [disabled]="disableDelete" class="btn btn-danger" type="button"
+                (click)="onUserDelete()">Delete</button>
+            <button [disabled]="disableDelete" type="button" class="btn btn-secondary"
+                (click)="toggleDeleteUserModal()">Cancel</button>
         </div>
 
     </ng-template>
@@ -276,12 +230,11 @@
         </div>
         <small class="block text-danger" *ngIf="showRoleError">Select one access level</small>
     </ng-template>
-    8852
+
     <ng-template pTemplate="footer">
         <div style="display: flex; flex-direction: row; gap: 4px;">
-            <button pButton class="p-button-primary" type="button" label="Update " (click)="updateRole()"></button>
-            <button pButton type="button" label="Cancel" (click)="toggleAssignRolePopup()"
-                class="p-button-outlined p-button-tertiary"></button>
+            <button class="btn btn-primary" type="button" (click)="updateRole()">Update</button>
+            <button type="button" class="btn btn-secondary" (click)="toggleAssignRolePopup()">Cancel</button>
         </div>
 
     </ng-template>
@@ -390,9 +343,8 @@
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button pButton class="p-button-primary" type="button" label="Update" (click)="onUserUpdate()"></button>
-        <button pButton type="button" label="Cancel" (click)="toggleEditUserModal()"
-            class="p-button-outlined p-button-tertiary"></button>
+        <button class="btn btn-primary" type="button" (click)="onUserUpdate()">Update</button>
+        <button type="button" class="btn btn-secondary" (click)="toggleEditUserModal()">Cancel</button>
     </ng-template>
 </p-dialog>
 
@@ -407,15 +359,15 @@
             (click)="cd.accept()"></button>
     </ng-template></p-confirmDialog>
 
-<p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true" [style]="{width: 'clamp(40vw,80%,700px)'}"
-    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+<p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true"
+    [style]="{width: 'clamp(40vw,80%,700px)'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
     <ng-template pTemplate="body">
         <input type="file" accept=".xlsx, .xls" (change)="onFileSelected($event)">
         <div style="font-size: 12px;padding-left: 10px;color:#D32F2F;">*Only XLSX files are supported.</div>
         <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
-            <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="uploadClicked()"
-                [disabled]="!fileSelected"></button>
-            <button pButton type="button" label="Back" class="p-button-danger" (click)="closeBulkUpload()"></button>
+            <button class="btn btn-primary mx-2" type="submit" (click)="uploadClicked()"
+                [disabled]="!fileSelected">Upload</button>
+            <button type="button" class="btn btn-danger" (click)="closeBulkUpload()">Back</button>
         </div>
     </ng-template>
 
@@ -541,11 +493,11 @@
 
             <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
 
-                <button pButton class="p-button-primary mx-2" type="submit" label="Upload" (click)="reUploadData()"
-                    [disabled]="!fileSelected"></button>
+                <button class="btn btn-primary mx-2" type="submit" (click)="reUploadData()"
+                    [disabled]="!fileSelected">Upload</button>
 
-                <button pButton type="button" label="Close" class="p-button-danger" (click)="closeErrorPopup()"
-                    (click)="ngOnInit()"></button>
+                <button type="button" class="btn btn-danger" (click)="closeErrorPopup()"
+                    (click)="ngOnInit()">Close</button>
             </div>
         </div>
 
@@ -554,3 +506,13 @@
 </p-dialog>
 
 <hb-spinner></hb-spinner>
+
+<!-- Add User Dialog -->
+<p-dialog header="Invite new user" [(visible)]="showAddUserDialog" [modal]="true" [style]="{width: '600px'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false" [closable]="true">
+    <ng-template pTemplate="body">
+        <div class="invite-user-form">
+            <hb-company-user (userCreated)="onUserCreated()" (dialogClosed)="closeAddUserDialog()"></hb-company-user>
+        </div>
+    </ng-template>
+</p-dialog>

@@ -63,6 +63,7 @@ export class CompanyUsersComponent {
   totalRecord: any = null
   currentPage: any = 1
   rowPerpage: any = 10
+  totalPages: number = 1
 
   roleList = [
     { name: 'Company Admin', value: 'Company_Admin', checked: false },
@@ -90,6 +91,15 @@ export class CompanyUsersComponent {
     { userType: userRoleConstants.companyUser, role: 'User' }
   ];
 
+  actionOptions = [
+    { label: 'All', value: 'all' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+    { label: 'Rejected', value: 'reject' },
+    { label: 'Pending', value: 'pending' },
+    { label: 'Deleted', value: 'deleted' }
+  ];
+
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   obs: Subscription = new Subscription;
@@ -97,6 +107,7 @@ export class CompanyUsersComponent {
   showFileUpload: boolean = false;
   fileSelected: boolean = false;
   selectedFile: any;
+  showAddUserDialog: boolean = false;
   ngOnInit() {
 
     this.gridColumns = [
@@ -143,7 +154,10 @@ export class CompanyUsersComponent {
 
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
-        this.allRoles = res.data
+        this.allRoles = [
+          { companyRoleName: 'All'},
+          ...res.data
+        ];
       }, error: (err: Error) => {
         this.toastService.add({
           severity: 'error',
@@ -158,7 +172,7 @@ export class CompanyUsersComponent {
       }
     });
   }
-  allRoles: any
+  allRoles: any[] = []
 
   roleChanged(roleValue: string, ev: any) {
     this.roleList.forEach(role => {
@@ -192,8 +206,8 @@ export class CompanyUsersComponent {
     const formValue = this.searchForm.value || {};
     const formObject = {
       searchParameter: formValue.searchStr?.trim() || null,
-      accessLevel: formValue.accessLevel || null,
-      action: formValue.action || null,
+      accessLevel: formValue.accessLevel === 'All' ? null : formValue.accessLevel || null,
+      action: formValue.action === 'all' ? null : formValue.action || null,
       companyID: this.loginData.companyID,
       pageOffSet: this.currentPage,
       pageSize: this.rowPerpage,
@@ -220,10 +234,34 @@ export class CompanyUsersComponent {
         })
       )
       .subscribe((response: any) => {
-        this.users = response?.data?.companyUsers || [];
+        this.users = (response?.data?.companyUsers || []).map((user: any) => ({
+          ...user,
+          accessLevel: this.getAccessLevelForSorting(user),
+          status: this.getStatusForSorting(user)
+        }));
         this.totalRecord = response?.data?.totalRecords || 0;
+        this.totalPages = Math.ceil(this.totalRecord / this.rowPerpage);
         this.loadingService.hideLoading();
       });
+  }
+
+  private getAccessLevelForSorting(user: any): string {
+    if (user?.userID > 0) {
+      if (user?.companyUserRoles?.length > 0) {
+        return user.companyUserRoles.map((role: any) => role.companyRoleName).join(', ');
+      }
+    } else {
+      return user?.designation || '';
+    }
+    return user?.roleName || '';
+  }
+
+  private getStatusForSorting(user: any): string {
+    if (user.isDeleted) return 'Deleted';
+    if (user.isRejected) return 'Rejected';
+    if (!user?.isApproved) return 'Pending Review';
+    if (user?.isActive) return 'Active';
+    return 'Inactive';
   }
   approveUser(index: any) {
     this.loadingService.showLoading()
@@ -455,9 +493,8 @@ export class CompanyUsersComponent {
     })
   }
 
-  onPageChange(e: any) {
-    this.currentPage = e.page + 1
-    this.rowPerpage = e.rows
+  onPageChange(page: number) {
+    this.currentPage = page
     this.getCompanyUsers()
   }
 
@@ -693,6 +730,19 @@ export class CompanyUsersComponent {
   closeErrorPopup() {
     this.showBulkErrorReportTrue = false
     this.userListArray.clear();
+  }
+
+  openAddUserDialog() {
+    this.showAddUserDialog = true;
+  }
+
+  closeAddUserDialog() {
+    this.showAddUserDialog = false;
+  }
+
+  onUserCreated() {
+    this.closeAddUserDialog();
+    this.getCompanyUsers(); // Refresh the user list
   }
 
   reUploadData() {

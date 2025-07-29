@@ -29,6 +29,11 @@
     color: #9ca3af;
     pointer-events: none;
     background: transparent;
+    
+    .arrow-icon {
+      opacity: 0.5;
+      filter: grayscale(100%);
+    }
   }
 
   &.ellipsis {
@@ -47,6 +52,7 @@
   height: 18px;
   margin: 0 4px;
   vertical-align: middle;
+  transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
 .custom-pagination li:first-child {
