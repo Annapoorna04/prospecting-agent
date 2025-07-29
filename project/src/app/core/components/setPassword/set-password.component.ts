@@ -127,12 +127,12 @@ export class SetPassword {
             detail: response?.message,
           });
           if(this.userType === 'EXTERNAL_INTERVIEWER'){
-            this.rotuer.navigate(['/login/interviewer'])
+            this.rotuer.navigateByUrl(`/login/interviewer`)
           } else if(this.userType === 'CANDIDATE'){
-            this.rotuer.navigate(['/login/candidate'])
+            this.rotuer.navigateByUrl(`/login/candidate`);
           }
           else {
-            this.rotuer.navigate(['/login/company'])
+            this.rotuer.navigateByUrl(`/login/company`)
           }
         },
         error: (error: any) => {
