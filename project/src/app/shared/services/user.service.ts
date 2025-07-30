@@ -590,4 +590,26 @@ export class UserService {
     };
     return this.http.post<any>(url, body);
   }
+
+  /**
+   * Checks if a user has a password set or needs to set a new one
+   */
+  userHasPassword(email: string): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/userhaspassword?email=${encodeURIComponent(email)}`;
+    return this.http.get<any>(url);
+  }
+
+  /**
+   * Resets the password using a token (for users who need to set a new password)
+   */
+  resetPasswordWithToken(payload: { email: string; token: string; newPassword: string; confirmPassword: string }): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/resetpassword`;
+    // The API expects: { password, confirmPassword, email, token }
+    return this.http.post<any>(url, {
+      email: payload.email,
+      token: payload.token,
+      password: payload.newPassword,
+      confirmPassword: payload.confirmPassword
+    });
+  }
 }
