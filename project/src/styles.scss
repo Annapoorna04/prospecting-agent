@@ -47,7 +47,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Poppins", sans-serif;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .home-slider-content p,
@@ -56,6 +56,7 @@ h6 {
   font-size: 21px;
   line-height: 29px;
   font-weight: 300;
+  font-family: "Poppins" !important;
 }
 
 p {
@@ -63,6 +64,7 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 300;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .ql-editor p {
@@ -70,6 +72,7 @@ p {
   font-size: 16px;
   line-height: 22px;
   font-weight: 400;
+  font-family: "Poppins", sans-serif !important;
 }
 
 
@@ -81,11 +84,13 @@ p {
 a {
   font-size: 15px;
   text-decoration: none !important;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .logo {
   width: 260px;
   margin-bottom: 0px !important;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .formInValid {
@@ -98,6 +103,7 @@ a {
 
 .text-center {
   text-align: center;
+  font-family: "Poppins", sans-serif !important;
 }
 
 :host .p-overlaypanel .p-overlaypanel-close {
@@ -117,6 +123,7 @@ section {
   font-size: 42px !important;
   line-height: 49px !important;
   margin-bottom: 25px !important;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .sub-title {
@@ -124,6 +131,7 @@ section {
   font-size: 25px;
   line-height: 30px;
   margin-bottom: 20px !important;
+  font-family: "Poppins", sans-serif !important;
 }
 
 .navdropdown {
@@ -201,13 +209,14 @@ section {
   font-weight: 700;
   line-height: 49px;
   margin-bottom: 25px;
-  font-family: 'Poppins';
+  font-family: "Poppins" !important;
 }
 
 .inner-page-title {
   font-size: 28px;
   font-weight: 700;
   margin: 0;
+  font-family: "Poppins" !important;
 }
 
 label {
@@ -216,6 +225,7 @@ label {
   margin-bottom: 8px;
   font-family: "Poppins";
   font-size: 16px;
+  font-family: "Poppins" !important;
 }
 
 .mandatory {
@@ -228,6 +238,7 @@ label {
   line-height: 20px;
   font-weight: 600 !important;
   color: var(--gray);
+  font-family: "Poppins" !important;
 }
 
 .gray-btn {

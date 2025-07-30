@@ -6,7 +6,8 @@
     <div class="selected-option" *ngIf="searchable">
         <input type="text" class="dropdown-search-input" [placeholder]="placeholder" [(ngModel)]="searchText"
             (focus)="!disabled && openDropdownOnInput()" (input)="!disabled && onInputChange($event)" (keydown)="onSearchKeydown($event)"
-            (paste)="onPaste($event)" (blur)="onInputBlur()" autocomplete="off" [disabled]="disabled" [maxlength]="maxlength" />
+            (paste)="onPaste($event)" (blur)="onInputBlur()" autocomplete="off" [disabled]="disabled" [maxlength]="maxlength" 
+            data-lpignore="true" data-form-type="other" />
         <i class="dropdown-arrow" (mousedown)="!disabled && toggleDropdown()"></i>
     </div>
     <div class="dropdown-menu" [class.show]="isDropdownOpen">
