@@ -379,18 +379,15 @@ export class CandidateDetailsComponent implements OnInit {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData;
-        console.log('[MasterData] Received master data, activeSection:', this.activeSection);
         
       if (!this.masterData.countries || this.masterData.countries.length === 0) {
         this.commonService.getMasterData().subscribe((data: IMasterData) => {
           this.masterData = data;
-            console.log('[MasterData] Fetched master data, activeSection:', this.activeSection);
+
             // Only build first page data if we're in section 1
             if (this.activeSection === 1) {
-              console.log('[MasterData] Building first page data for section 1');
           this.buildFristPageData();
             } else {
-              console.log('[MasterData] Skipping first page data build - not in section 1');
             }
         });
       } else {
@@ -1003,6 +1000,15 @@ export class CandidateDetailsComponent implements OnInit {
       overallExperience: new FormControl(''),
     });
 
+    // Subscribe to stateID changes to debug the issue
+    this.candidateFormGroup.get('stateID')?.valueChanges.subscribe((value: any) => {
+      console.log('[FormControl] stateID value changed to:', value);
+      if (value && this.masterData?.cities) {
+        console.log('[FormControl] Triggering setCities from form control change');
+        this.setCities(value);
+      }
+    });
+
     // Initialize educational qualification form group for section 1
     this.buildEducationalQualificationFormGroup();
 
@@ -1032,6 +1038,7 @@ export class CandidateDetailsComponent implements OnInit {
     // Patch from userDetail if available
     if (this.loginData?.userDetail) {
       const detail = this.loginData.userDetail;
+      console.log('[buildFristPageData] Patching from userDetail:', detail);
       this.candidateFormGroup.patchValue({
         address: detail.address,
         cityID: detail.cityID,
@@ -1041,6 +1048,8 @@ export class CandidateDetailsComponent implements OnInit {
         overallExperience: detail.overallExperience,
         isFresher: detail.isFresher
       });
+      console.log('[buildFristPageData] After patching - stateID:', this.candidateFormGroup.get('stateID')?.value);
+      console.log('[buildFristPageData] After patching - cityID:', this.candidateFormGroup.get('cityID')?.value);
     }
 
     // Auto-fill phone number from login data
@@ -1119,10 +1128,15 @@ export class CandidateDetailsComponent implements OnInit {
     }
 
     const countryID = this.candidateFormGroup.value.countryID;
+    console.log('[buildFristPageData] countryID from form:', countryID);
     if (countryID) {
+      console.log('[buildFristPageData] Setting states for countryID:', countryID);
       this.setStates(countryID);
-      if (this.candidateFormGroup.get('stateID')?.value) {
-        this.setCities(this.candidateFormGroup.get('stateID')?.value);
+      const stateID = this.candidateFormGroup.get('stateID')?.value;
+      console.log('[buildFristPageData] stateID from form:', stateID);
+      if (stateID) {
+        console.log('[buildFristPageData] Setting cities for stateID:', stateID);
+        this.setCities(stateID);
       }
       }
 
@@ -1763,16 +1777,38 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   setStates(countryId: any): void {
+    console.log('[setStates] Called with countryId:', countryId);
+    console.log('[setStates] masterData.states:', this.masterData?.states);
+    
     // Store current state and city values before updating
     const currentStateID = this.candidateFormGroup.get('stateID')?.value;
     const currentCityID = this.candidateFormGroup.get('cityID')?.value;
+    
+    // Debug: Check if masterData.states exists and has data
+    if (!this.masterData?.states || this.masterData.states.length === 0) {
+      console.error('[setStates] ERROR: No states data available in masterData');
+      return;
+    }
     
     // Only filter states for the selected country, do not auto-select
     this.states = (this.masterData?.states || [])
       .filter((s: any) => s.countryID === Number(countryId))
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName));
+    
+    console.log('[setStates] Filtered states for countryId', countryId, ':', this.states);
+    
+    // Debug: Look for Assam specifically
+    const assamState = this.states.find((s: any) => s.stateName === 'Assam');
+    if (assamState) {
+      console.log('[setStates] Found Assam state:', assamState);
+    } else {
+      console.log('[setStates] Assam state not found in filtered states');
+    }
+    
     // Update stateOptions for dropdown
     this.stateOptions = this.states.map((s: any) => ({ label: s.stateName, value: s.stateID }));
+    
+    console.log('[setStates] stateOptions:', this.stateOptions);
     
     // Check if current state is valid for the new country
     const isCurrentStateValid = this.states.some((s: any) => s.stateID === currentStateID);
@@ -1796,15 +1832,32 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   setCities(stateId: any): void {
+    console.log('[setCities] Called with stateId:', stateId);
+    console.log('[setCities] masterData.cities:', this.masterData?.cities);
+    
     // Store current city value before updating
     const currentCityID = this.candidateFormGroup.get('cityID')?.value;
     
+    // Debug: Check if masterData.cities exists and has data
+    if (!this.masterData?.cities || this.masterData.cities.length === 0) {
+      console.error('[setCities] ERROR: No cities data available in masterData');
+      return;
+    }
+    
+    // Debug: Check what cities exist for this state
+    const citiesForState = this.masterData.cities.filter((c: any) => c.stateID === Number(stateId));
+    console.log('[setCities] Cities found for stateId', stateId, ':', citiesForState);
+    
     // Only filter cities for the selected state, do not auto-select
-    this.cities = (this.masterData?.cities || [])
-      .filter((c: any) => c.stateID === Number(stateId))
+    this.cities = citiesForState
       .sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
+    
+    console.log('[setCities] Filtered cities for stateId', stateId, ':', this.cities);
+    
     // Update cityOptions for dropdown
     this.cityOptions = this.cities.map((c: any) => ({ label: c.cityName, value: c.cityID }));
+    
+    console.log('[setCities] cityOptions:', this.cityOptions);
     
     // Check if current city is valid for the new state
     const isCurrentCityValid = this.cities.some((c: any) => c.cityID === currentCityID);
@@ -1951,15 +2004,19 @@ export class CandidateDetailsComponent implements OnInit {
 
   onStateChange(option: any) {
     console.log('[onStateChange] State changed:', option);
-    if (option && option.value) {
+    console.log('[onStateChange] option.value:', option?.value);
+    console.log('[onStateChange] option.label:', option?.label);
+    console.log('[onStateChange] option type:', typeof option);
+    
+    let stateId: any = null;
+    
+    // Handle different option formats
+    if (option && typeof option === 'object' && option.value) {
       // option is the full option object from custom dropdown
-      this.candidateFormGroup.get('stateID')?.setValue(option.value);
-      this.setCities(option.value);
-      
-      // ✅ ENHANCED: Update phone picker based on state context for better accuracy
-      setTimeout(() => {
-        this.updatePhonePickerFromFormContext();
-      }, 100); // Small delay to ensure form values are updated
+      stateId = option.value;
+    } else if (option && (typeof option === 'number' || typeof option === 'string')) {
+      // option is a primitive value (number or string)
+      stateId = option;
     } else if (option === null) {
       // Handle clear event
       this.candidateFormGroup.get('stateID')?.setValue(null);
@@ -1967,6 +2024,29 @@ export class CandidateDetailsComponent implements OnInit {
       this.cities = [];
       this.cityOptions = [];
       this.selectedCity = null;
+      return;
+    }
+    
+    if (stateId) {
+      console.log('[onStateChange] Processing stateId:', stateId);
+      this.candidateFormGroup.get('stateID')?.setValue(stateId);
+      console.log('[onStateChange] Set stateID to:', stateId);
+      
+      // Force cities to be set immediately
+      this.setCities(stateId);
+      
+      // Also try setting cities again after a small delay to ensure master data is loaded
+      setTimeout(() => {
+        console.log('[onStateChange] Retrying setCities after delay');
+        this.setCities(stateId);
+      }, 500);
+      
+      // ✅ ENHANCED: Update phone picker based on state context for better accuracy
+      setTimeout(() => {
+        this.updatePhonePickerFromFormContext();
+      }, 100); // Small delay to ensure form values are updated
+    } else {
+      console.error('[onStateChange] Could not determine stateId from option:', option);
     }
   }
 
@@ -3801,6 +3881,57 @@ export class CandidateDetailsComponent implements OnInit {
       // Handle clear event
       this.candidateFormGroup.get('cityID').setValue(null);
       this.selectedCity = null;
+    }
+  }
+
+  // Debug method to manually check city data
+  debugCityData() {
+    console.log('[debugCityData] Current stateID:', this.candidateFormGroup.get('stateID')?.value);
+    console.log('[debugCityData] masterData.cities:', this.masterData?.cities);
+    console.log('[debugCityData] cityOptions:', this.cityOptions);
+    console.log('[debugCityData] cities array:', this.cities);
+    
+    const currentStateID = this.candidateFormGroup.get('stateID')?.value;
+    if (currentStateID && this.masterData?.cities) {
+      const citiesForState = this.masterData.cities.filter((c: any) => c.stateID === Number(currentStateID));
+      console.log('[debugCityData] Cities for current state:', citiesForState);
+    }
+    
+    // Try to find Assam state and its cities
+    if (this.masterData?.states && this.masterData?.cities) {
+      const assamState = this.masterData.states.find((s: any) => s.stateName === 'Assam');
+      if (assamState) {
+        console.log('[debugCityData] Found Assam state:', assamState);
+        const assamCities = this.masterData.cities.filter((c: any) => c.stateID === assamState.stateID);
+        console.log('[debugCityData] Cities for Assam:', assamCities);
+        
+        // Manually set cities for Assam
+        this.cities = assamCities.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
+        this.cityOptions = this.cities.map((c: any) => ({ label: c.cityName, value: c.cityID }));
+        console.log('[debugCityData] Manually set cityOptions for Assam:', this.cityOptions);
+      } else {
+        console.log('[debugCityData] Assam state not found in master data');
+      }
+    }
+  }
+
+  // Method to manually load cities for Assam
+  loadAssamCities() {
+    if (this.masterData?.states && this.masterData?.cities) {
+      const assamState = this.masterData.states.find((s: any) => s.stateName === 'Assam');
+      if (assamState) {
+        console.log('[loadAssamCities] Found Assam state:', assamState);
+        const assamCities = this.masterData.cities.filter((c: any) => c.stateID === assamState.stateID);
+        console.log('[loadAssamCities] Cities for Assam:', assamCities);
+        
+        // Set the state ID and cities
+        this.candidateFormGroup.get('stateID')?.setValue(assamState.stateID);
+        this.cities = assamCities.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
+        this.cityOptions = this.cities.map((c: any) => ({ label: c.cityName, value: c.cityID }));
+        console.log('[loadAssamCities] Set cityOptions for Assam:', this.cityOptions);
+      } else {
+        console.log('[loadAssamCities] Assam state not found in master data');
+      }
     }
   }
 
