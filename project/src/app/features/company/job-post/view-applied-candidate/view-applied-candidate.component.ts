@@ -1718,7 +1718,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
+    // Navigate to the new applied candidate details component with job code
+    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}`);
   }
 
   redirectToScheduler() {
@@ -2707,83 +2708,64 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       rounds.push('Special Round');
     }
     
-    // Show actual interview status instead of "Final Selection"
-    const status = appliedListData?.status || '';
-    let finalStatus = 'Final Selection';
-    
-    if (status) {
-      switch (status.toLowerCase()) {
-        case 'decisionpending':
-          finalStatus = 'Decision Pending';
-          break;
-        case 'shortlisted':
-          finalStatus = 'Shortlisted';
-          break;
-        case 'rejected':
-          finalStatus = 'Reject';
-          break;
-        case 'hired':
-          finalStatus = 'Hired';
-          break;
-        case 'notshortlisted':
-          finalStatus = 'Not Shortlisted';
-          break;
-        default:
-          finalStatus = status;
-          break;
-      }
-    }
-    
-    rounds.push(finalStatus);
+    // Remove "Final Selection" - now the last round is the actual last round
     return rounds;
   }
 
   getDotClass(round: string, i: number, appliedListData: any): string {
-    // Applied and completed rounds: dark blue, current: yellow, final: light blue
     const current = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
+    const status = (appliedListData?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = i === rounds.length - 1; // Last round (not Final Selection)
     
-    // Applied step (first step)
-    if (i === 0) return 'dot-applied';
+    // Applied step (first step) - yellow if still in applied status, dark blue if moved to any round
+    if (i === 0) {
+      return current > 0 ? 'dot-completed' : 'dot-applied';
+    }
+    
+    // If status is "Applied", all other dots should be grey
+    if (status === 'applied') {
+      return 'dot-upcoming';
+    }
     
     // Special Round handling
     if (round === 'Special Round') {
       return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
     }
     
-    // Check if this is the final status round
-    const rounds = this.getRoundsArray(appliedListData);
-    const isFinalStatusRound = i === rounds.length - 1 && round !== 'Final Selection';
-    
-    if (isFinalStatusRound) {
-      const status = appliedListData?.status || '';
-      switch (status.toLowerCase()) {
-        case 'shortlisted':
-        case 'hired':
-          return 'dot-completed'; // Dark blue for positive outcomes
-        case 'rejected':
-        case 'notshortlisted':
-          return 'dot-rejected'; // Red for negative outcomes
-        case 'decisionpending':
-          return 'dot-current'; // Yellow for pending
-        default:
-          return 'dot-final'; // Light blue for other statuses
+    // Last round logic - grey until reached, yellow when reached, green when decision pending
+    if (isLastRound) {
+      if (i < current) {
+        // Past last round - should not happen, but if it does, show as completed
+        return 'dot-completed';
+      } else if (i === current) {
+        // Current last round - check if decision is pending
+        if (status === 'decisionpending') {
+          return 'dot-selected'; // green for decision pending only
+        }
+        return 'dot-current'; // yellow for current last round
+      } else {
+        // Future last round - grey
+        return 'dot-upcoming';
       }
     }
     
     // Regular round logic
     if (i === current) {
-      // Current round - check if it's active or completed
-      const isRoundCompleted = this.isRoundCompleted(appliedListData);
-      return isRoundCompleted ? 'dot-completed' : 'dot-current';
+      // Current round - always yellow except when status is "Applied"
+      if (status === 'applied') {
+        return 'dot-upcoming'; // grey when still in applied status
+      }
+      return 'dot-current'; // yellow for all other statuses
     }
     
     if (i < current) {
-      // Past rounds - always completed (dark blue)
+      // Past rounds - dark blue (completed)
       return 'dot-completed';
     }
     
-    // Future rounds - upcoming (grey)
+    // Future rounds - grey
     return 'dot-upcoming';
   }
 
@@ -2792,29 +2774,20 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     return (i / (total - 1)) * 100;
   }
 
-  getFinalSelectionX(total: number): number {
-    // Position of the last dot (Final Selection) as a percentage
-    if (total <= 1) return 100;
-    return ((total - 1) / (total - 1)) * 100;
-  }
-
   getFinalLineColor(appliedListData: any): string {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = currentRound === rounds.length - 1;
     
-    // If the interview process is still ongoing (current round is less than total rounds)
-    // or if the status is pending/applied, show grey line
-    if (currentRound < totalRounds || status === 'decisionpending' || status === 'applied') {
-      return '#E9E9E9'; // grey
+    // If candidate is on the last round and decision is pending, show blue line
+    if (isLastRound && status === 'decisionpending') {
+      return '#52ABD7'; // blue
     }
     
-    // If the process is complete, show light blue line for all outcomes
-    if (status === 'shortlisted' || status === 'hired' || status === 'rejected' || status === 'notshortlisted') {
-      return '#52ABD7'; // light blue for completed process
-    }
-    
-    return '#E9E9E9'; // grey (default)
+    // Otherwise show grey line
+    return '#E9E9E9'; // grey
   }
 
   // New method to get line color for each segment based on current position
@@ -2822,44 +2795,114 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const currentRound = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(appliedListData);
     
-    // If this segment is before the current round, show light blue (completed)
-    if (segmentIndex < currentRound) {
-      return '#52ABD7'; // light blue for completed segments
-    }
-    
-    // If this segment is at the current round, check if round is completed
-    if (segmentIndex === currentRound) {
-      // Check if the current round is completed based on status
-      const isRoundCompleted = this.isRoundCompleted(appliedListData);
-      if (isRoundCompleted) {
-        return '#52ABD7'; // light blue for completed round
-      } else {
-        return '#E9E9E9'; // grey for incomplete round
+    // If candidate is in "Applied" status, show partial blue line (15%) from Applied to Round 1
+    if (status === 'applied') {
+      if (segmentIndex === 0) {
+        return '#52ABD7'; // blue for first 15% of the segment to show round started
       }
+      return '#E9E9E9'; // grey for all other segments when in applied status
     }
     
-    // If this segment is after the current round, always show grey
+    // Show blue line up to current round (including current round)
+    if (segmentIndex < currentRound) {
+      return '#52ABD7'; // blue for completed segments only
+    }
+    
+    // For current round, show blue only for active/progressing statuses
+    if (segmentIndex === currentRound) {
+      // No statuses show blue line for current round - all show grey
+      return '#E9E9E9'; // grey for current round for all statuses
+    }
+    
+    // For last round segment, always show grey line until manually selected
+    if (segmentIndex === rounds.length - 2) { // Segment before last round
+      return '#E9E9E9'; // always grey until manually selected
+    }
+    
+    // Default: grey for all other segments
     return '#E9E9E9'; // grey
   }
 
-  // Helper method to determine if the current round is completed
-  private isRoundCompleted(appliedListData: any): boolean {
+  // New method to get partial line position for Applied status (5% progress)
+  getPartialLinePosition(segmentIndex: number, appliedListData: any): number {
     const status = (appliedListData?.status || '').toLowerCase();
-    const currentRound = appliedListData?.currentRound || 0;
-    const totalRounds = appliedListData?.totalRounds || 0;
+    const rounds = this.getRoundsArray(appliedListData);
     
-    // If current round is less than total rounds, the round is not completed
-    if (currentRound < totalRounds) {
-      return false;
+    // If Applied status and first segment, return 5% position
+    if (status === 'applied' && segmentIndex === 0) {
+      const startPos = this.getDotPosition(0, rounds.length);
+      const endPos = this.getDotPosition(1, rounds.length);
+      const segmentLength = endPos - startPos;
+      return startPos + (segmentLength * 0.05); // 5% of the segment
     }
     
-    // If we're at the final round or beyond, check if the process is complete
-    // These statuses indicate the round/process is complete
-    const completedStatuses = [
-      'shortlisted', 'rejected', 'notshortlisted', 'hired', 'decisionpending'
+    // For all other cases, return the normal end position
+    return this.getDotPosition(segmentIndex + 1, rounds.length);
+  }
+
+  // Helper method to determine if blue segment should be shown
+  shouldShowBlueSegment(segmentIndex: number, appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    return status === 'applied' && segmentIndex === 0;
+  }
+
+  // Helper method to determine if grey segment should be shown
+  shouldShowGreySegment(segmentIndex: number, appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    return status === 'applied' && segmentIndex === 0;
+  }
+
+
+
+  // Helper method to determine if an interview is scheduled for the current round
+  private isInterviewScheduled(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    
+    // Check if there's an interview scheduled for the current round
+    const interviewScheduledStatuses = [
+      'interviewscheduled', 'specialinterviewscheduled', 'botinterviewscheduled',
+      'round1scheduled', 'round2scheduled', 'round3scheduled', 'round4scheduled', 'round5scheduled'
     ];
     
-    return completedStatuses.includes(status);
+    // Check if the candidate has moved beyond "Applied" status
+    const hasMovedFromApplied = currentRound > 0;
+    
+    // Check if there's an interview scheduled for this round
+    const hasInterviewScheduled = interviewScheduledStatuses.includes(status) || 
+                                 appliedListData?.interviewScheduled || 
+                                 appliedListData?.scheduledDateTime ||
+                                 appliedListData?.roundScheduled;
+    
+    return hasMovedFromApplied && hasInterviewScheduled;
+  }
+
+
+
+  // Helper method to determine if candidate has moved to next round
+  private hasMovedToNextRound(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    
+    // Check if candidate has been pushed to next round
+    const nextRoundStatuses = [
+      'pushedtonextround', 'shortlistedfornextround', 'movedtonextround'
+    ];
+    
+    return nextRoundStatuses.includes(status) || 
+           appliedListData?.movedToNextRound || 
+           appliedListData?.nextRoundScheduled;
+  }
+
+  // Helper method to determine if candidate is on the last round with decision pending
+  private isLastRoundDecisionPending(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = currentRound === rounds.length - 1;
+    
+    return isLastRound && status === 'decisionpending';
   }
 }

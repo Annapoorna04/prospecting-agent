@@ -166,13 +166,13 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
 
-              case !loginData?.educations || loginData?.educations?.length < 1:
-                this.navigateTo('/jobseeker/jobseeker-registration/2');
-                break;
+              // case !loginData?.userEducation || loginData?.userEducation?.length < 1:
+              //   this.navigateTo('/jobseeker/jobseeker-registration/2');
+              //   break;
 
-              case !loginData.isKYC:
-                this.navigateTo('/jobseeker/jobseeker-registration/3');
-                break;
+              // case !loginData.isKYC:
+              //   this.navigateTo('/jobseeker/jobseeker-registration/3');
+              //   break;
 
               default:
                 if (

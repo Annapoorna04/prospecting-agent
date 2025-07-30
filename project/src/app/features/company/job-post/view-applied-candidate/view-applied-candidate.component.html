@@ -142,38 +142,62 @@
                         <div class="candidate-contact-info">
                           {{appliedListData?.email}} &bull; {{appliedListData?.number}}
                         </div>
-                        <div class="candidate-progress-flex" style="width: 100%;">
-                          <div class="progress-bar-container" style="width: 100%;">
-                            <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <!-- Dynamic line segments based on current round -->
-                              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                                <line 
-                                  *ngIf="i < getRoundsArray(appliedListData).length - 1"
-                                  [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" 
-                                  y1="1.5" 
-                                  [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" 
-                                  y2="1.5" 
-                                  [attr.stroke]="getLineColorForSegment(i, appliedListData)" 
-                                  stroke-width="3" 
-                                  stroke-linecap="round"/>
-                              </ng-container>
-                            </svg>
-                            <div class="progress-bar-dots">
-                              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                                <div class="progress-dot"
-                                     [ngClass]="getDotClass(round, i, appliedListData)"
-                                     [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
-                              </ng-container>
-                            </div>
-                            <div class="progress-bar-labels">
-                              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                                <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">{{ round }}</div>
-                              </ng-container>
-                            </div>
-                          </div>
-                        </div>
+                        
                     </div>
                 </div>
+                <div class="candidate-progress-flex">
+                    <div class="progress-bar-container">
+                      <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Dynamic line segments based on current round -->
+                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                          <!-- Blue line segment (5%) for Applied status -->
+                          <line 
+                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowBlueSegment(i, appliedListData)"
+                            [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" 
+                            y1="1.5" 
+                            [attr.x2]="getPartialLinePosition(i, appliedListData)" 
+                            y2="1.5" 
+                            stroke="#52ABD7"
+                            stroke-width="3" 
+                            stroke-linecap="round"/>
+                          
+                          <!-- Grey line segment (remaining 85%) for Applied status -->
+                          <line 
+                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowGreySegment(i, appliedListData)"
+                            [attr.x1]="getPartialLinePosition(i, appliedListData)" 
+                            y1="1.5" 
+                            [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" 
+                            y2="1.5" 
+                            stroke="#E9E9E9"
+                            stroke-width="3" 
+                            stroke-linecap="round"/>
+                          
+                          <!-- Regular line segment for other statuses -->
+                          <line 
+                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && !shouldShowBlueSegment(i, appliedListData) && !shouldShowGreySegment(i, appliedListData)"
+                            [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" 
+                            y1="1.5" 
+                            [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" 
+                            y2="1.5" 
+                            [attr.stroke]="getLineColorForSegment(i, appliedListData)" 
+                            stroke-width="3" 
+                            stroke-linecap="round"/>
+                        </ng-container>
+                      </svg>
+                      <div class="progress-bar-dots">
+                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                          <div class="progress-dot"
+                               [ngClass]="getDotClass(round, i, appliedListData)"
+                               [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
+                        </ng-container>
+                      </div>
+                      <div class="progress-bar-labels">
+                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                          <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">{{ round }}</div>
+                        </ng-container>
+                      </div>
+                    </div>
+                  </div>
 
                 <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
                     <!-- Redesigned candidate details section -->

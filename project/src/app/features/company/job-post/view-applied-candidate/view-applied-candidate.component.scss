@@ -672,8 +672,8 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
+  width: 10px;
+  height: 10px;
   background: #FFF;
   border: 2px solid #E6E6E6;
   border-radius: 50%;
@@ -925,15 +925,16 @@
 }
 
 .candidate-progress-flex {
-  width: 100%;
-  margin-bottom: 14px;
+  // width: 100%;
+  // margin-bottom: 14px;
   gap: 0;
+  margin: 10px 5px 14px 10px;
 }
 .progress-bar-container {
   position: relative;
-  width: calc(100% + 50px); /* extend bar to start at avatar edge */
-  margin-left: -50px; /* shift bar left to avatar edge */
-  margin-right: 32px; /* stop before menu */
+  /* width: calc(100% + 50px); */
+  /* margin-left: -50px; */
+  /* margin-right: 32px; */
   height: 32px;
   margin-top: 0;
   margin-bottom: 0;
@@ -971,10 +972,15 @@
   font-weight: 400;
   white-space: nowrap;
 }
+
+.progress-label:last-child {
+  margin-left: -22px;
+  align-items: flex-end;
+}
 .progress-dot {
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -982,11 +988,23 @@
   justify-content: center;
   border: 1px solid #004D73;
 }
-.dot-applied, .dot-completed, .dot-upcoming {
+.dot-upcoming {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #97a1a4;
+  border: 1px solid #97a1a4;
+}
+.dot-completed {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #004D73;
+  border: 1px solid #004D73;
+}
+
+.dot-applied {
+  background: #E2C105;
   border: 1px solid #004D73;
 }
 .dot-current {
@@ -996,20 +1014,13 @@
   background: #E2C105;
   border: 1px solid #004D73;
 }
-.dot-final {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #52ABD7;
-  border: 1px solid #52ABD7;
-}
 
-.dot-rejected {
+.dot-selected {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #FF6B6B;
-  border: 1px solid #FF6B6B;
+  background: #28a745;
+  border: 1px solid #28a745;
 }
 
 // Menu styles to ensure visibility

@@ -177,6 +177,17 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   border-color: #FF4D4F;
 }
 
+// Add error field styling for red border highlighting
+.error-field {
+  border-color: #FF4D4F !important;
+  border-width: 1.5px !important;
+}
+
+.error-field:focus {
+  border-color: #FF4D4F !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
 .education-section {
   margin-top: 32px;
   margin-bottom: 24px;
@@ -1269,6 +1280,22 @@ select.disabled-field {
   outline: none;
 }
 
+// ✅ NEW: Download icon styling for DOC/DOCX files
+.custom-resume-view-link .download-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  aspect-ratio: 1/1;
+  stroke-width: 1.6px;
+  stroke: var(--Primary-Green, #22BD52);
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+.custom-resume-view-link:hover .download-icon {
+  transform: translateY(2px);
+}
+
 .steps-vertical-center {
   display: flex;
   flex-direction: column;
@@ -1313,6 +1340,19 @@ select.disabled-field {
   }
 }
 
+/* Enhanced step animations with staggered timing */
+.steps-vertical-center .step:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.steps-vertical-center .step:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.steps-vertical-center .step:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
 .steps-vertical-center .step.ng-enter {
   opacity: 0;
   transform: translateY(20px);
@@ -1340,6 +1380,7 @@ select.disabled-field {
   width: 100%;
   text-align: left;
   margin-left: 24px;
+  white-space: nowrap;
 }
 
 /* Steps that are completed (done status) - Fade out effect */
@@ -1349,10 +1390,10 @@ select.disabled-field {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-family: Poppins;
-  font-size: 22px;
+  font-size: 18px;
   font-style: normal;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   opacity: 0.7;
   transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1361,10 +1402,10 @@ select.disabled-field {
 .steps-vertical-center .step.active .text {
   color: #FFFFFF;
   font-family: Poppins;
-  font-size: 22px;
+  font-size: 18px;
   font-style: normal;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1375,10 +1416,10 @@ select.disabled-field {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-family: Poppins;
-  font-size: 22px;
+  font-size: 18px;
   font-style: normal;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1405,6 +1446,68 @@ select.disabled-field {
   }
 }
 
+/* Enhanced circle animations with pulse effect */
+.steps-vertical-center .circle svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: circlePulse 2s ease-in-out infinite;
+}
+
+@keyframes circlePulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+/* Circle animations for different states */
+.steps-vertical-center .step.done .circle {
+  animation: circleComplete 0.8s ease-out;
+}
+
+.steps-vertical-center .step.active .circle {
+  animation: circleActive 0.8s ease-out;
+}
+
+.steps-vertical-center .step.fade-in .circle {
+  animation: circleFadeIn 0.8s ease-out;
+}
+
+@keyframes circleComplete {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes circleActive {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .steps-vertical-center .circle svg {
   position: absolute;
   top: 50%;
@@ -1422,21 +1525,105 @@ select.disabled-field {
   left: 50%;
   transform: translate(-50%, -50%) scale(1);
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: checkmarkAppear 0.8s ease-out;
 }
 
 .steps-vertical-center .done-check {
-  opacity: 0.7;
+  opacity: 1;
   transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: checkmarkGlow 2s ease-in-out infinite;
 }
 
 .steps-vertical-center .active-check {
-  opacity: 0.3;
+  opacity: 1;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: checkmarkPulse 1.5s ease-in-out infinite;
 }
 
 .steps-vertical-center .fade-in-check {
-  opacity: 0.1;
+  opacity: 0.6;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: checkmarkFade 2s ease-in-out infinite;
+}
+
+@keyframes checkmarkGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 2px #00E676);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px #00E676) drop-shadow(0 0 8px #00E676);
+  }
+}
+
+@keyframes checkmarkPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: drop-shadow(0 0 3px #00E676);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+    filter: drop-shadow(0 0 5px #00E676) drop-shadow(0 0 7px #00E676);
+  }
+}
+
+@keyframes checkmarkFade {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+
+/* Animated dots for all steps */
+.animated-dots {
+  display: inline;
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+  margin-left: 0;
+  padding-left: 0;
+  letter-spacing: 0;
+  word-spacing: 0;
+}
+
+/* Active dots animation */
+.animated-dots.active {
+  animation: dotsAnimation 1.5s infinite;
+}
+
+@keyframes dotsAnimation {
+  0% {
+    opacity: 0.3;
+  }
+  25% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/* Individual dot animation for more dynamic effect */
+.animated-dots.active::before {
+  content: '';
+  animation: dotPulse 1.5s infinite;
+}
+
+@keyframes dotPulse {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes checkmarkAppear {
@@ -1612,6 +1799,38 @@ select.disabled-field {
 }
 .exp-dropdown:focus {
   border: 1.5px solid #19B00C;
+}
+
+.exp-dropdown.error-field {
+  border-color: #FF4D4F !important;
+  border-width: 1.5px !important;
+}
+
+.exp-dropdown.error-field:focus {
+  border-color: #FF4D4F !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
+// Error styling for custom dropdown components
+::ng-deep app-custom-dropdown.error-field .custom-dropdown {
+  border-color: #FF4D4F !important;
+  border-width: 1.5px !important;
+}
+
+::ng-deep app-custom-dropdown.error-field .custom-dropdown:focus-within {
+  border-color: #FF4D4F !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
+}
+
+// Error styling for calendar input components
+::ng-deep hb-calendar-input.error-field .p-calendar {
+  border-color: #FF4D4F !important;
+  border-width: 1.5px !important;
+}
+
+::ng-deep hb-calendar-input.error-field .p-calendar:focus-within {
+  border-color: #FF4D4F !important;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2) !important;
 }
 
 .next-btn-wrapper .btn-success {
@@ -1879,9 +2098,6 @@ select.disabled-field {
   .candidate-profile-container {
     margin: 1rem 0rem !important;
   }
-  .candidate-profile-header {
-    padding: 1rem 6rem;
-  }
   .candidate-profile-header h2 {
     font-size: 26px;
   }
@@ -1977,7 +2193,7 @@ select.disabled-field {
   width: 721px;
   color: #000;
   font-family: Poppins;
-  font-size: 16px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
   line-height: 34px; /* 212.5% */

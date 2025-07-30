@@ -262,4 +262,16 @@ export class OtpVerificationComponent implements OnInit {
   ngOnDestroy() {
     this.success = false;
   }
+
+  // ✅ NEW: Method to reset OTP component state when phone number changes
+  resetOtpState() {
+    this.otpSent = false;
+    this.userEnteredOtp = '';
+    this.otpDigits = ['', '', '', '', '', ''];
+    this.isOtpValid = false;
+    this.success = false;
+    this.failed = false;
+    this.isLoading = false;
+    console.log('[OTP] Component state reset for new phone number');
+  }
 }
