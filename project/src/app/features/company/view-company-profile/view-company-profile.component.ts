@@ -132,14 +132,19 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.obs = this.locationFormGroup?.controls['streetAddress']?.valueChanges
-      .pipe(debounceTime(500))
+      .pipe(debounceTime(300)) // Reduced debounce time for better responsiveness
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false;
           return;
         }
-        let temp = data;
-        this.serachLocations(temp);
+        if (data && data.trim().length > 0) {
+          let temp = data;
+          this.serachLocations(temp);
+        } else {
+          this.showSuggestionDropdown = false;
+          this.locationSuggestionList = [];
+        }
       });
 
     this.loadingService.showLoading();
@@ -962,6 +967,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
     //console.log("currentSelectedLocation", data);
+    this.showSuggestionDropdown = false; // Hide dropdown immediately when item is selected
     this.locationFormGroup
       .get('countryID')
       ?.setValue(this.loginData?.countryID);
@@ -1074,9 +1080,18 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   showSuggestionDropdown = false;
 
   hideDropdown() {
-    setTimeout(() => {
-      this.showSuggestionDropdown = false;
-    }, 200);
+    // Remove the timeout to make dropdown more responsive
+    this.showSuggestionDropdown = false;
+  }
+
+  onInputFocus() {
+    // Show dropdown when input is focused and there's existing text
+    const streetAddressControl = this.locationFormGroup.get('streetAddress');
+    if (streetAddressControl?.value && 
+        typeof streetAddressControl.value === 'string' && 
+        streetAddressControl.value.trim().length > 0) {
+      this.showSuggestionDropdown = true;
+    }
   }
 
   async validateLocal(data: any) {

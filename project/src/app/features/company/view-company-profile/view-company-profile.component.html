@@ -523,7 +523,7 @@
       <div class="col-lg-8 col-md-6" style="position: relative">
         <label for="street-address">Street Address<span class="mandatory">*</span></label>
         <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px">
-          <input class="w-100" pInputText formControlName="streetAddress" (focus)="showSuggestionDropdown = true"
+          <input class="w-100" pInputText formControlName="streetAddress" (focus)="onInputFocus()"
             (blur)="hideDropdown()" />
           <div style="height: 20px; display: flex; align-items: center">
             <small class="block text-danger"
@@ -537,21 +537,10 @@
           </div>
         </div>
         @if(locationFormGroup.controls.streetAddress.value){
-        <div *ngIf="
-            locationSuggestionList.length > 0 && showSuggestionDropdown
-          " style="
-            background-color: white;
-            height: 30vh;
-            position: absolute;
-            top: 80%;
-            right: 1% !important;
-            left: 1%;
-            z-index: 99 !important;
-            overflow: auto;
-            border-radius: 8px;
-          ">
+        <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown
+          " class="location-suggestion-dropdown">
           <div *ngFor="let data of locationSuggestionList" style="padding: 14px; cursor: pointer"
-            (click)="getPlaceDetails(data)">
+            (click)="getPlaceDetails(data)" (mousedown)="$event.preventDefault()">
             {{ data?.description }}
           </div>
         </div>
@@ -613,9 +602,7 @@
         </hb-textinput>
       </div>
     </div>
-  </form>
-  <ng-template pTemplate="footer">
-    <div class="d-flex justify-content-between align-items-center" id="location-modal-footer">
+    <div class="d-flex justify-content-between align-items-center" id="location-modal-footer" style="margin-top: 20px;">
       <button type="button" class="btn btn-outline" id="cancel-location-btn"
         (click)="showLocations = false">Cancel</button>
       <div class="d-flex gap-2" id="location-action-buttons">
@@ -626,6 +613,9 @@
           [disabled]="locationFormGroup.invalid" (click)="addLocation('addmore')">Add more</button>
       </div>
     </div>
+  </form>
+  <ng-template pTemplate="footer">
+    <!-- Footer template is now empty since buttons are inside the form -->
   </ng-template>
 </p-dialog>
   <!-- Edit Company Benefits modal================================================================================ -->

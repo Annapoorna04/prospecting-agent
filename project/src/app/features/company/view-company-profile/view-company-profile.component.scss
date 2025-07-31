@@ -1264,3 +1264,22 @@ hr {
     padding: 1rem 2rem !important;
   }
 }
+
+// Location suggestion dropdown styles
+.location-suggestion-dropdown {
+  background-color: white;
+  height: 30vh;
+  position: absolute;
+  top: 80%;
+  right: 1% !important;
+  left: 1%;
+  z-index: 99 !important;
+  overflow: auto;
+  border-radius: 8px;
+  color: #101828 !important;
+  font-family: Poppins !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
+}
