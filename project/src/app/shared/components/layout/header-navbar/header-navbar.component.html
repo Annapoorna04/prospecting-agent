@@ -195,13 +195,13 @@
                                             [ngIf]="loggedInUser?.userType === 'COMPANY_ADMIN' || loggedInUser?.userType === 'COMPANY_USER'">
                                             <a *ngIf="page === '/home'" routerLink="/company/dashboard"><i
                                                     class="pi pi-desktop"></i>Dashboard</a>
-                                            <a *ngIf="companyService.getRoleManagementPrivilege(3,'View' )"
+                                            <!-- <a *ngIf="companyService.getRoleManagementPrivilege(3,'View' )"
                                                 routerLink="/company/users"><i class="pi pi-user"></i>Users</a>
                                             <a *ngIf="loggedInUser.userType == 'COMPANY_ADMIN' "
                                                 routerLink="/company/view-profile"><i
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Company
-                                                Profile</a>
+                                                Profile</a> -->
                                             <a *ngIf="loggedInUser.userType == 'COMPANY_USER' || loggedInUser.userType == 'COMPANY_ADMIN' "
                                                 routerLink="/company/view-user"><i class="pi pi-user-edit"></i>View/Edit
                                                 User
