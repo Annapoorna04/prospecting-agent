@@ -215,17 +215,34 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           });
 
           this.loginData.mobile = this.currentCompany.phone;
-          if (!!this.loginData?.mobile) {
-            const codenmobile = this.currentCompany?.phone?.split('-');
-            const mblno = codenmobile[1];
-            const isdcode = this.currentCompany?.phone?.startsWith('+')
-              ? codenmobile[0].slice(1)
-              : codenmobile[0];
-            this.selectedCountry = isdcode;
-            this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
-              phoneNumber: mblno,
-              phoneISDCode: isdcode,
-            });
+          if (!!this.currentCompany?.phone) {
+            let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+            if (match) {
+              const currentCountryIsd = match[1];
+              const remainingNumbers = match[2];
+              this.selectedCountry = currentCountryIsd;
+              
+              // Find the country name based on ISD code
+              let country = this.masterData?.countries?.find((c: any) => c.isdCode?.toString() === currentCountryIsd);
+              
+              // Handle US/Canada distinction (both have ISD code +1)
+              if (currentCountryIsd === '1' && country) {
+                // If we have a user preference or can determine from context, use that
+                // For now, default to US unless explicitly set to Canada
+                if (this.isCanada) {
+                  country = this.masterData?.countries?.find((c: any) => c.countryName === 'Canada');
+                } else {
+                  country = this.masterData?.countries?.find((c: any) => c.countryName === 'United States of America');
+                }
+              }
+              
+              this.selectedCountryName = this.mapCountryName(country?.countryName || '') || '';
+              
+              this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
+                phoneNumber: remainingNumbers,
+                phoneISDCode: currentCountryIsd,
+              });
+            }
           }
         }
       },
@@ -278,17 +295,34 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   toggleBasicDetailsModal() {
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
-    if (!!this.loginData?.mobile) {
-      const codenmobile = this.loginData?.mobile?.split('-');
-      const mblno = codenmobile[1];
-      const isdcode = this.loginData?.mobile?.startsWith('+')
-        ? codenmobile[0].slice(1)
-        : codenmobile[0];
-      this.selectedCountry = isdcode;
-      this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
-        phoneNumber: mblno,
-        phoneISDCode: isdcode,
-      });
+    if (!!this.currentCompany?.phone) {
+      let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+      if (match) {
+        const currentCountryIsd = match[1];
+        const remainingNumbers = match[2];
+        this.selectedCountry = currentCountryIsd;
+        
+        // Find the country name based on ISD code
+        let country = this.masterData?.countries?.find((c: any) => c.isdCode?.toString() === currentCountryIsd);
+        
+        // Handle US/Canada distinction (both have ISD code +1)
+        if (currentCountryIsd === '1' && country) {
+          // If we have a user preference or can determine from context, use that
+          // For now, default to US unless explicitly set to Canada
+          if (this.isCanada) {
+            country = this.masterData?.countries?.find((c: any) => c.countryName === 'Canada');
+          } else {
+            country = this.masterData?.countries?.find((c: any) => c.countryName === 'United States of America');
+          }
+        }
+        
+        this.selectedCountryName = this.mapCountryName(country?.countryName || '') || '';
+        
+        this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
+          phoneNumber: remainingNumbers,
+          phoneISDCode: currentCountryIsd,
+        });
+      }
     }
   }
 
@@ -922,14 +956,19 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       .get('phoneISDCode')
       ?.setValue(e.countryCode.substring(1));
     this.selectedCountry = e.countryCode.substring(1);
-    this.currentCompany['phone'] = this.loginData.mobile;
+    this.currentCompany['phone'] = e.countryCode + '-' + e.number;
     this.phone = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
     if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    } else if (this.selectedCountryName !== "United States") {
-      this.isCanada = true;
+    } else if (e.countryCode == '+1') {
+      // For +1 countries, check the specific country name
+      if (this.selectedCountryName === "Canada") {
+        this.isCanada = true;
+      } else {
+        this.isCanada = false;
+      }
     } else {
       this.isCanada = false;
     }
@@ -1104,6 +1143,17 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
+  }
+
+  private mapCountryName(masterDataCountryName: string): string {
+    if (!masterDataCountryName) return '';
+    const countryNameMap: { [key: string]: string } = {
+      'United States of America': 'United States',
+      'India': 'India',
+      'Canada': 'Canada',
+    };
+    
+    return countryNameMap[masterDataCountryName] || masterDataCountryName;
   }
 
   scrollToSection(sectionId: string) {
