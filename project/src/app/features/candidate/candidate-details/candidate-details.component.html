@@ -394,12 +394,14 @@
   <!-- OTP Verification Modal -->
   <div *ngIf="showOtpModal" class="otp-modal-backdrop">
     <div class="otp-modal-content">
+      <!-- OTP VERIFICATION - TEMPORARILY DISABLED
       <hb-otp-verification
         [phone]="getCurrentPhoneNumberForOtp()"
         [countryCode]="getCurrentCountryCodeForOtp()"
         [countryName]="getSelectedCountryName()"
         (cancellation)="onOtpVerified($event)">
       </hb-otp-verification>
+      -->
     </div>
   </div>
   <!-- Resume Success Notification (Figma Style) -->

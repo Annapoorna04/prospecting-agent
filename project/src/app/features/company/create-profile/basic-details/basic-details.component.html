@@ -297,7 +297,9 @@
 <!-- Add OTP dialog at the root of the component, controlled by parent -->
 <p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false"
   [modal]="true">
-  <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
-    (cancellation)="onOtpDialogClose($event)">
-  </hb-otp-verification>
+          <!-- OTP VERIFICATION - TEMPORARILY DISABLED
+        <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
+          (cancellation)="onOtpDialogClose($event)">
+        </hb-otp-verification>
+        -->
 </p-dialog>

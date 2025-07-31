@@ -294,11 +294,13 @@
 <!-- OTP Verification Modal -->
 <div *ngIf="showOtpModal" class="otp-modal-backdrop">
   <div class="otp-modal-content">
+    <!-- OTP VERIFICATION - TEMPORARILY DISABLED
     <hb-otp-verification
       [phone]="interviewerFormGroup.value.mobile"
       [countryCode]="selectedCountryDetail?.dial_code"
       [countryName]="selectedCountryDetail?.Name || selectedCountryDetail?.name || selectedCountryDetail?.countryName"
       (cancellation)="onOtpModalClosed($event)">
     </hb-otp-verification>
+    -->
   </div>
 </div>

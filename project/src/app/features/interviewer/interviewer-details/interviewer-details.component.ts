@@ -28,8 +28,8 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { CountryService } from '../../company/services/country.service';
 import { CustomDropdownComponent } from '../../../shared/custom-dropdown/custom-dropdown.component';
 import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/master-data.model';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
-import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
+// import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+// import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 
@@ -51,7 +51,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   selectedCountryDetail: any = null;
   isPhoneVerified: boolean = false;
   showOtpModal: boolean = false;
-  @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
+  // @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
   private otpModalWasShown = false;
   @ViewChild('mymenu') mymenu!: Menu;
   @ViewChild('imageUpload') imageUpload!: ElementRef<HTMLInputElement>;
@@ -260,7 +260,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
     private toast: ToastrService,
     private sanitizer: DomSanitizer,
     private store: Store<IAppState>,
-    private otpVerificationService: OtpVerificationService,
+    // private otpVerificationService: OtpVerificationService,
     private cdr: ChangeDetectorRef) {
     this.items = [{
       label: 'Upload Document',
@@ -3161,21 +3161,8 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   async onNextOrSubmit() {
     if (this.activeSection === 1) {
       // ...validation logic...
-      const countryDetail = this.selectedCountryDetail;
-      const dialCode = countryDetail?.dial_code || '';
-      if ((dialCode === '+1' || dialCode === '1') && !this.isPhoneVerified) {
-        this.showOtpModal = true;
-        this.cdr.detectChanges();
-        setTimeout(() => this.otpComponent?.sendOtpOnOpen(), 0);
-        this.toastService.add({
-          severity: 'warn',
-          summary: 'Verification Required',
-          detail: 'Please verify your phone number via OTP before proceeding.',
-          life: 3000
-        });
-        return;
-      }
-      // For India, bypass OTP
+      // OTP VERIFICATION - TEMPORARILY DISABLED
+      // Since OTP is disabled, always proceed without verification
       try {
         await this.submitBasicDetails();
         // Only call submitInterviewPreferance after submitBasicDetails completes successfully
@@ -3369,45 +3356,14 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   async onOtpModalClosed(event: boolean) {
-    this.showOtpModal = false;
-    if (event) {
-      this.isPhoneVerified = true;
-      setTimeout(() => {
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Phone Verified Successfully',
-          detail: 'Your phone number has been successfully verified!',
-          life: 4000,
-          styleClass: 'resume-success-toast'
-        });
-      }, 100);
-      try {
-        await this.submitBasicDetails();
-        if (!this.experienceFormGroup) {
-          this.buildSecondPageData();
-        }
-      } catch (error) {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Failed to submit basic details after verification. Please try again.',
-          life: 3000
-        });
-      }
-    } else {
-      // Optionally handle failure/cancel
-    }
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // OTP modal functionality has been disabled
+    console.log('OTP modal closed disabled');
   }
 
   ngAfterViewChecked() {
-    if (this.showOtpModal && !this.otpModalWasShown && this.otpComponent) {
-      this.otpModalWasShown = true;
-      setTimeout(() => {
-        this.otpComponent?.sendOtpOnOpen();
-      }, 0);
-    } else if (!this.showOtpModal) {
-      this.otpModalWasShown = false;
-    }
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // OTP modal logic has been disabled
   }
 
   // Method to refresh master data skills

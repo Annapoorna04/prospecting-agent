@@ -185,9 +185,11 @@
 <!-- OTP Dialog at the root, controlled by component state -->
 <p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false"
    [modal]="true">
-   <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
-      (cancellation)="onOtpDialogClose($event)">
-   </hb-otp-verification>
+           <!-- OTP VERIFICATION - TEMPORARILY DISABLED
+        <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
+          (cancellation)="onOtpDialogClose($event)">
+        </hb-otp-verification>
+        -->
 </p-dialog>
 <p-toast></p-toast>
 <hb-spinner></hb-spinner>

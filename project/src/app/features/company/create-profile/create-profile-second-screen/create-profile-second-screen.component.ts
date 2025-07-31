@@ -16,7 +16,7 @@ import { PostJobService } from '../../job-post/post-job.service';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { getDefaultMasterData } from '../../../../core/store/master-data/master-data.state';
-import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-create-profile-second-screen',
@@ -117,7 +117,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private jobPostService: PostJobService,
     private newSkillUtilService: NewSkillUtilService,
     private loadingService: LoadingSpinnerService,
-    private otpVerificationService: OtpVerificationService
+    // private otpVerificationService: OtpVerificationService
   ) { }
   ngAfterViewInit(): void {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
@@ -760,40 +760,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
         this.createCompanyUserForm.get('cityID')?.value) {
         const phoneNumber = this.createCompanyUserForm.get('phoneNumber')?.value || '';
         const countryName = this.countryName || '';
-        if ((this.dialCode && this.dialCode.startsWith('+91')) || this.otpVerified) {
-          this.selectedStep = 1;
-          this.submitted = false;
-        } else {
-          // Call OTP API here
-          const formattedPhoneNumber = `${this.dialCode}-${phoneNumber}`;
-          this.loadingService.showLoading();
-          this.otpVerificationService.sendotp(formattedPhoneNumber, countryName)
-            .subscribe({
-              next: (res: any) => {
-                this.loadingService.hideLoading();
-                // Show modal only after OTP is sent
-                this.otpPhoneNumber = phoneNumber;
-                this.otpCountryCode = this.dialCode;
-                this.otpCountryName = countryName;
-                this.otpDialogVisible = true;
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'OTP Sent',
-                  detail: 'Verification code has been sent to your phone number.',
-                  life: 3000
-                });
-              },
-              error: (err: any) => {
-                this.loadingService.hideLoading();
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'OTP Send Failed',
-                  detail: 'Failed to send verification code. Please try again.',
-                  life: 3000
-                });
-              }
-            });
-        }
+        // OTP VERIFICATION - TEMPORARILY DISABLED
+        // Since OTP is disabled, always proceed to next step
+        this.selectedStep = 1;
+        this.submitted = false;
       }
     }
   }

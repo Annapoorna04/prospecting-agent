@@ -24,7 +24,7 @@ import { getDefaultMasterData, IMasterDataState } from '../../../../core/store/m
 import { ConfigurationOptions, ContentOptionsEnum } from 'intl-input-phone';
 import { UserService } from '../../../../shared/services/user.service';
 import { CountryService } from '../../services/country.service';
-import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
   selector: 'hb-basic-details',
@@ -196,7 +196,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     private countryService: CountryService,
     private fb: FormBuilder,
-    private otpVerificationService: OtpVerificationService
+    // private otpVerificationService: OtpVerificationService
   ) {
     this.configOption.SelectorClass = 'InputValidation2';
     this.configOption.OptionTextTypes.push(ContentOptionsEnum.Flag);
@@ -1083,40 +1083,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           dialCode = '+' + dialCode;
         }
         const countryName = String(countryObj?.name?.common ?? countryObj?.countryName ?? countryObj?.Name ?? countryObj?.label ?? '');
-        if (dialCode.startsWith('+91') || this.otpVerified) {
-          this.currentPage = 2;
-          this.submitted = false;
-        } else {
-          // Call OTP API here (same as create-profile-second-screen)
-          const formattedPhoneNumber = `${dialCode}-${phoneNumber}`;
-          this.loadingService.showLoading();
-          this.otpVerificationService.sendotp(formattedPhoneNumber, countryName)
-            .subscribe({
-              next: (res: any) => {
-                this.loadingService.hideLoading();
-                // Show modal only after OTP is sent
-                this.otpPhoneNumber = phoneNumber;
-                this.otpCountryCode = dialCode;
-                this.otpCountryName = countryName;
-                this.otpDialogVisible = true;
-                this.toastService.add({
-                  severity: 'success',
-                  summary: 'OTP Sent',
-                  detail: 'Verification code has been sent to your phone number.',
-                  life: 3000
-                });
-              },
-              error: (err: any) => {
-                this.loadingService.hideLoading();
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'OTP Send Failed',
-                  detail: 'Failed to send verification code. Please try again.',
-                  life: 3000
-                });
-              }
-            });
-        }
+        // OTP VERIFICATION - TEMPORARILY DISABLED
+        // Since OTP is disabled, always proceed to next step
+        this.currentPage = 2;
+        this.submitted = false;
       }
     } else if (this.currentPage === 2) {
       const locationsArray = this.locationForm.get('locations') as FormArray;

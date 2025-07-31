@@ -11,7 +11,7 @@ import { MessageService } from 'primeng/api';
 import { NavigationExtras, NavigationStart, Router, Event, ActivatedRoute } from '@angular/router';
 import { debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { PostJobService } from '../job-post/post-job.service';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { CommonService } from '../../../shared/services/common.service';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 import { Renderer2, ElementRef, AfterViewInit } from '@angular/core';
@@ -145,7 +145,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     private route: ActivatedRoute,
     private jobPostService: PostJobService,
     private fb: FormBuilder,
-    private otpVerificationService: OtpVerificationService,
+    // private otpVerificationService: OtpVerificationService,
     private CommonService: CommonService,
     private commonService: CommonService,
     private newSkillUtilService: NewSkillUtilService,

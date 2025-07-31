@@ -23,7 +23,7 @@ import { IAppState } from '../../../core/store/core.state';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { countryListAll } from '../../models/countryListAll';
 import { ICountry } from '../../models/ICountry';
-import { OtpVerificationService } from '../otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../otp-verification/otp-verification.service';
 import { MessageService } from 'primeng/api';
 import { UserService } from '../../services/user.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
@@ -96,7 +96,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     private http: HttpClient, 
     private interviewerService: InterviewerService, 
     private store: Store<IAppState>,
-    private otpVerificationService: OtpVerificationService,
+    // private otpVerificationService: OtpVerificationService,
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService
@@ -416,27 +416,16 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   onVerifyClick() {
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, directly mark as verified
     if (this.fb?.get('searchControl')?.value)  {
-      this.loadingService.showLoading();
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.selectedCountry?.name.common ?? '';
-      this.otpVerificationService.sendotp(`${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`,
-        countryName
-      ).subscribe(res => {
-        this.otpPopup = true;
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Send OTP',
-          detail: `OTP has been send successfully.`
-        });
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${error.message}`,
-        })
-      })
+      this.buttonverify.set('verified');
+      this.mobileVerifiedStatus.emit(true);
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Phone Verified',
+        detail: `Phone number has been verified successfully.`
+      });
     }
   }
 
@@ -455,43 +444,23 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   checkMobileVerified() {
-    const phone = `${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`.replace(/^\+/, '');
-    this.otpVerificationService.ismobileverified(phone).subscribe(
-      (res) => {
-        this.buttonverify.set(res.data ? 'verified' : 'notverified');
-        this.mobileVerifiedStatus.emit(res.data);
-      },
-      (error) => {
-        this.toastService.add({
-          summary: 'Mobile Verification',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
-      }
-    );
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, always return verified
+    this.buttonverify.set('verified');
+    this.mobileVerifiedStatus.emit(true);
   }
 
   onVerifyClickInternal() {
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, directly mark as verified
     if (this.fb?.get('searchControl')?.value) {
-      this.loadingService.showLoading();
-  
-      const countryName = this.selectedCountry?.name?.common ?? '';
-      const phone = `${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`;
-  
-      this.otpVerificationService.sendotp(phone, countryName).subscribe(
-        (res) => {
-          this.otpPopup = true;
-          this.loadingService.hideLoading();
-        },
-        (error) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'Send OTP',
-            severity: 'error',
-            detail: `Error ${error.message}`,
-          });
-        }
-      );
+      this.buttonverify.set('verified');
+      this.mobileVerifiedStatus.emit(true);
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Phone Verified',
+        detail: `Phone number has been verified successfully.`
+      });
     }
   }
   

@@ -18,7 +18,7 @@ import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
 import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
-import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { PaymentService } from '../../company/services/payment.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
@@ -28,7 +28,7 @@ import { CountryService } from '../../company/services/country.service';
 import { Location } from '@angular/common';
 import { trigger, transition, style, animate, query, stagger, state } from '@angular/animations';
 import { FormBuilder } from '@angular/forms';
-import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
+// import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
 
 
 @Component({
@@ -272,7 +272,7 @@ export class CandidateDetailsComponent implements OnInit {
 
   selectedCountryID: number | null = null;
 
-  @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
+  // @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
   private otpModalWasShown = false;
   private _buildSecondPageDataCallCount = 0;
   private _secondPageDataBuilt = false;
@@ -295,7 +295,7 @@ export class CandidateDetailsComponent implements OnInit {
     private router: Router,
     private companyService: CompanyService,
     private route: ActivatedRoute,
-    private otpVerificationService: OtpVerificationService,
+    // private otpVerificationService: OtpVerificationService,
     private paymentService: PaymentService,
     private jobPostService: PostJobService ,
     private newSkillUtilService: NewSkillUtilService,
@@ -1697,7 +1697,9 @@ export class CandidateDetailsComponent implements OnInit {
         console.log('[updateMobileValue] Phone number changed, reset verification status');
       }
       
-      // ✅ FIXED: Reset OTP component when phone number changes
+      // OTP VERIFICATION - TEMPORARILY DISABLED
+      // Reset OTP component when phone number changes
+      /*
       if (this.otpComponent) {
         // Reset the OTP component state for new phone number
         this.otpComponent.resetOtpState();
@@ -1709,6 +1711,7 @@ export class CandidateDetailsComponent implements OnInit {
           }
         }, 100);
       }
+      */
     }
     
     console.log('[updateMobileValue] Updated values:', {
@@ -3408,16 +3411,8 @@ export class CandidateDetailsComponent implements OnInit {
             selectedCountryDetail: this.selectedCountryDetail
           });
           
-          this.showOtpModal = true;
-          this.cd.detectChanges();
-          setTimeout(() => this.otpComponent?.sendOtpOnOpen(), 0);
-          this.toastService.add({
-            severity: 'warn',
-            summary: 'Verification Required',
-            detail: phoneNumberChanged ? 'Phone number has changed. Please verify the new number via OTP before proceeding.' : 'Please verify your phone number via OTP before proceeding.',
-            life: 3000
-          });
-          return;
+          // OTP VERIFICATION - TEMPORARILY DISABLED
+          // Since OTP is disabled, always proceed without verification
         } else {
           console.log('[onNext] Phone already verified for US/Canada, proceeding');
         }
@@ -4212,6 +4207,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   ngAfterViewChecked() {
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // OTP modal logic has been disabled
+    /*
     if (this.showOtpModal && !this.otpModalWasShown && this.otpComponent) {
       this.otpModalWasShown = true;
       setTimeout(() => {
@@ -4220,6 +4218,7 @@ export class CandidateDetailsComponent implements OnInit {
     } else if (!this.showOtpModal) {
       this.otpModalWasShown = false;
     }
+    */
     
     if (this.masterData?.countries && this.candidateFormGroup && !this.isRestoringFormData) {
       if (!this.phonePickerFixed) {
