@@ -1671,7 +1671,15 @@ export class CandidateDetailsComponent implements OnInit {
     
     if (!e.validNumber)
       this.isVerified = '';
-    this.defaultPhoneCountryCode = e.countryCode; // Update the default country code
+    
+    // ✅ CRITICAL FIX: Don't override defaultPhoneCountryCode during resume parsing
+    // Only update if this is a user-initiated change, not during form restoration or resume parsing
+    if (!this.isRestoringFormData && !this.preservedFormData && !this.isParsedResumeFlow) {
+      this.defaultPhoneCountryCode = e.countryCode; // Update the default country code
+    } else {
+      console.log('[updateMobileValue] Skipping defaultPhoneCountryCode update during resume parsing/restoration');
+    }
+    
     this.candidateFormGroup?.get('phoneNumber')?.setValue(e.number); // <-- use phoneNumber only
     this.isMobileValid = e.validNumber;
     
@@ -1987,14 +1995,12 @@ export class CandidateDetailsComponent implements OnInit {
         console.log('[syncPhoneCountryWithDropdown] Updating phone country code to:', newCountryCode);
         this.defaultPhoneCountryCode = newCountryCode;
         
-        // Also update the selectedCountryDetail to match
         this.selectedCountryDetail = {
           dial_code: newCountryCode,
           countryName: selectedCountry.countryName,
           name: selectedCountry.countryName
         };
         
-        // Reset phone verification since country changed
         this.isPhoneVerified = false;
       } else {
         console.log('[syncPhoneCountryWithDropdown] Phone country already matches, no update needed');
@@ -2003,22 +2009,14 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   onStateChange(option: any) {
-    console.log('[onStateChange] State changed:', option);
-    console.log('[onStateChange] option.value:', option?.value);
-    console.log('[onStateChange] option.label:', option?.label);
-    console.log('[onStateChange] option type:', typeof option);
     
     let stateId: any = null;
     
-    // Handle different option formats
     if (option && typeof option === 'object' && option.value) {
-      // option is the full option object from custom dropdown
       stateId = option.value;
     } else if (option && (typeof option === 'number' || typeof option === 'string')) {
-      // option is a primitive value (number or string)
       stateId = option;
     } else if (option === null) {
-      // Handle clear event
       this.candidateFormGroup.get('stateID')?.setValue(null);
       this.candidateFormGroup.get('cityID')?.setValue(null);
       this.cities = [];
@@ -2028,23 +2026,11 @@ export class CandidateDetailsComponent implements OnInit {
     }
     
     if (stateId) {
-      console.log('[onStateChange] Processing stateId:', stateId);
-      this.candidateFormGroup.get('stateID')?.setValue(stateId);
-      console.log('[onStateChange] Set stateID to:', stateId);
-      
-      // Force cities to be set immediately
+      this.candidateFormGroup.get('stateID')?.setValue(stateId);   
       this.setCities(stateId);
-      
-      // Also try setting cities again after a small delay to ensure master data is loaded
       setTimeout(() => {
-        console.log('[onStateChange] Retrying setCities after delay');
         this.setCities(stateId);
       }, 500);
-      
-      // ✅ ENHANCED: Update phone picker based on state context for better accuracy
-      setTimeout(() => {
-        this.updatePhonePickerFromFormContext();
-      }, 100); // Small delay to ensure form values are updated
     } else {
       console.error('[onStateChange] Could not determine stateId from option:', option);
     }
@@ -2556,19 +2542,17 @@ export class CandidateDetailsComponent implements OnInit {
       // Trigger state and city updates for the new country
       this.setStates(countryID);
       
-      // Update phone country code based on the selected country from resume
-      if (this.masterData?.countries) {
-        const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === countryID);
-        if (selectedCountry && selectedCountry.isdCode) {
-          this.defaultPhoneCountryCode = `+${selectedCountry.isdCode}`;
-        }
-      }
+      // ❌ REMOVED: Phone country code should be determined by phone number validation, not by resume country
+      // The phone picker should use the country code that matches the actual phone number format
     }
     
-    // Parse phone number from Mobile field with enhanced logic
-    if (basic.Mobile) {
-      const phoneNumber = basic.Mobile;
-      console.log('[setPageOneValuesFromParser] Parsing phone from resume:', phoneNumber);
+      // Parse phone number from Mobile field with enhanced logic
+  if (basic.Mobile) {
+    const phoneNumber = basic.Mobile;
+    console.log('[setPageOneValuesFromParser] Parsing phone from resume:', phoneNumber);
+    
+    // ✅ CRITICAL FIX: Set flag to prevent phone picker from overriding validated country code
+    this.isParsedResumeFlow = true;
       
       // Use the enhanced parsePhoneNumber method for consistent parsing
       const phoneData = this.parsePhoneNumber(phoneNumber);
@@ -2659,6 +2643,12 @@ export class CandidateDetailsComponent implements OnInit {
               validatedData.number, 
               validatedData.preferredCountry
             );
+            
+            // ✅ CRITICAL FIX: Reset the flag after phone parsing is complete
+            setTimeout(() => {
+              this.isParsedResumeFlow = false;
+              console.log('[setPageOneValuesFromParser] Reset isParsedResumeFlow flag');
+            }, 500);
           }, 100);
         } else {
           // Fallback to original parsed data
@@ -2667,6 +2657,12 @@ export class CandidateDetailsComponent implements OnInit {
           this.cd.detectChanges();
           setTimeout(() => {
             this.forceUpdatePhonePicker(phoneData.countryCode, phoneData.number);
+            
+            // ✅ CRITICAL FIX: Reset the flag after phone parsing is complete
+            setTimeout(() => {
+              this.isParsedResumeFlow = false;
+              console.log('[setPageOneValuesFromParser] Reset isParsedResumeFlow flag (fallback)');
+            }, 500);
           }, 100);
         }
       } else {
@@ -2695,6 +2691,12 @@ export class CandidateDetailsComponent implements OnInit {
             // Force update the phone picker
             setTimeout(() => {
               this.forceUpdatePhonePicker(validatedPhoneData.countryCode, validatedPhoneData.number, validatedPhoneData.preferredCountry);
+              
+              // ✅ CRITICAL FIX: Reset the flag after phone parsing is complete
+              setTimeout(() => {
+                this.isParsedResumeFlow = false;
+                console.log('[setPageOneValuesFromParser] Reset isParsedResumeFlow flag (validation fallback)');
+              }, 500);
             }, 100);
       } else {
             // Fallback: use the number as is
@@ -5095,7 +5097,14 @@ export class CandidateDetailsComponent implements OnInit {
     // If no pattern matches, try to extract just the number and validate against all countries
     if (numberOnly.length >= 10) {
       console.log('[parsePhoneNumber] No country code pattern found, validating number against all countries:', numberOnly);
-      return this.validateNumberAgainstCountries(numberOnly);
+      const validatedResult = this.validateNumberAgainstCountries(numberOnly);
+      if (validatedResult) {
+        console.log('[parsePhoneNumber] Validation result:', validatedResult);
+        return {
+          countryCode: validatedResult.countryCode,
+          number: validatedResult.number
+        };
+      }
     }
     
     console.log('[parsePhoneNumber] Could not parse mobile number:', mobileNumber);
@@ -5129,6 +5138,13 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Test the number against each validation rule
     for (const rule of validationRules) {
+      console.log('[validateNumberAgainstCountries] Testing rule:', {
+        countryCode: rule.countryCode,
+        pattern: rule.pattern.toString(),
+        phoneNumber: phoneNumber,
+        testResult: rule.pattern.test(phoneNumber)
+      });
+      
       if (rule.pattern.test(phoneNumber)) {
         console.log('[validateNumberAgainstCountries] Valid match found:', {
           countryCode: rule.countryCode,
@@ -5716,6 +5732,8 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Update the changed country code to force the phone picker to update
     this.changedCountryCode = countryCode;
+    
+    this.defaultPhoneCountryCode = countryCode;
     
     // Update the selected country detail
     if (this.masterData?.countries) {
@@ -6350,6 +6368,28 @@ export class CandidateDetailsComponent implements OnInit {
     const fileType = this.uploadedResume.type || '';
     
     return fileName.toLowerCase().endsWith('.pdf') || fileType === 'application/pdf';
+  }
+
+  // ✅ NEW: Debug method to test phone number validation
+  testPhoneNumberValidation(phoneNumber: string = '9700268509'): void {
+    console.log('[testPhoneNumberValidation] Testing phone number:', phoneNumber);
+    
+    // Test the validation directly
+    const result = this.validateNumberAgainstCountries(phoneNumber);
+    console.log('[testPhoneNumberValidation] Validation result:', result);
+    
+    // Test the parsePhoneNumber method
+    const parsed = this.parsePhoneNumber(phoneNumber);
+    console.log('[testPhoneNumberValidation] Parse result:', parsed);
+    
+    // Test the Indian pattern specifically
+    const indianPattern = /^[6-9]\d{9}$/;
+    const isIndian = indianPattern.test(phoneNumber);
+    console.log('[testPhoneNumberValidation] Indian pattern test:', {
+      pattern: indianPattern.toString(),
+      phoneNumber: phoneNumber,
+      result: isIndian
+    });
   }
 }
 

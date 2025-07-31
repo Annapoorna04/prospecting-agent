@@ -1719,7 +1719,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
     // Navigate to the new applied candidate details component with job code
-    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}`);
+    // this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}`);
+    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`);
   }
 
   redirectToScheduler() {
