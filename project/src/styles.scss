@@ -383,7 +383,9 @@ textarea {
 
 
 .p-dropdown:not(.p-disabled).p-focus {
-  box-shadow: 0 0 4px rgb(167 246 170) !important;
+  outline: 0 none;
+  outline-offset: 0;
+  border-color: #D0D5DD !important;
 }
 
 .p-datepicker:not(.p-datepicker-inline) {
@@ -398,12 +400,94 @@ textarea {
   }
 }
 
-.p-dropdown,
-.p-inputnumber-input {
-  width: 100%;
-  border: 1px solid rgb(189 189 189) !important;
-  font-family: "Poppins", sans-serif;
-  height: 30px !important;
+.p-dropdown, .p-inputnumber-input {
+    width: 100%;
+    font-family: "Poppins", sans-serif;
+    height: 35px !important;
+    border-radius: 8px;
+    background: #FFF;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    display: flex;
+    align-items: flex-start;
+    align-self: stretch;
+    border: 1px solid #D0D5DD !important;
+    .p-inputtext, textarea {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      height: 33px;
+      font-family: "Poppins", sans-serif !important;
+      font-size: 12px !important;
+      border: none !important;
+      background: #fff !important;
+      transition: border 0.2s;
+      outline: none;
+      color: #000;
+      font-style: normal;
+      font-weight: 400;
+  }
+}
+
+.p-dropdown .p-dropdown-label.p-placeholder,
+.p-inputnumber-input::placeholder {
+  color: #667085;
+  font-family: Poppins;
+  font-size: 12px !important;
+  font-style: normal;
+  font-weight: 400;
+  border: none !important;
+}
+
+.p-dropdown:hover,
+.p-dropdown:active,
+.p-inputnumber-input:hover,
+.p-inputnumber-input:active {
+    border-radius: 8px;
+    border: 1px solid rgba(25, 176, 12, 0.30);
+    background: var(--Base-White, #FFF);
+    box-shadow: 0 1px 2px 2px rgba(25, 176, 12, 0.15);
+}
+
+.p-dropdown .p-inputtext,
+.p-dropdown .p-dropdown-trigger {
+    background-image: none;
+    background: transparent;
+    align-self: center !important;
+}
+
+.p-icon {
+    width: 10px;
+    height: 10px;
+}
+
+.p-dropdown-panel .p-dropdown-items {
+    padding: 0 !important;
+    margin-bottom: 5px !important;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0 none;
+    background: transparent;
+    transition: none;
+    border-radius: 0;
+    color: #101828;
+    font-family: 'Poppins';
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px;
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-empty-message {
+    padding: 0.5rem 8px 0.75rem;
+    background: transparent;
+    color: #101828;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px;
+    font-family: Poppins;
 }
 
 .p-component:disabled {
@@ -744,7 +828,7 @@ textarea {
 
 .p-dropdown .p-inputtext,
 .p-calendar-w-btn .p-inputtext {
-  border: 0.5px solid #d9d9d9 !important;
+  // border: 0.5px solid #d9d9d9 !important;
   border-right: none !important;
   border-top-right-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
@@ -752,6 +836,13 @@ textarea {
 
 .p-calendar-w-btn .p-inputtext:focus {
   border: 0.5px solid #d9d9d9 !important;
+}
+
+.p-inputtext:enabled:focus {
+  border-radius: 8px;
+  border: 1px solid rgba(25, 176, 12, 0.30);
+  background: #FFF;
+  box-shadow: 0 1px 2px 2px rgba(25, 176, 12, 0.15);
 }
 
 .p-calendar-w-btn .p-datepicker-trigger.p-button span {
@@ -2478,17 +2569,17 @@ description-group {
 .p-dialog input[type="text"],
 .p-dialog input[type="number"],
 .p-dialog input[type="password"] {
-  height: 35px !important;
-  outline: none !important;
-  transition: border 0.2s;
-  border-radius: 8px;
-  border: 1px solid #D0D5DD;
-  background: #FFF;
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-  font-family: Poppins;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
+  // height: 35px !important;
+  // outline: none !important;
+  // transition: border 0.2s;
+  // border-radius: 8px;
+  // border: 1px solid #D0D5DD;
+  // background: #FFF;
+  // box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  // font-family: Poppins;
+  // font-size: 14px;
+  // font-style: normal;
+  // font-weight: 400;
 }
 
 .p-dialog input[type="text"]:focus,
