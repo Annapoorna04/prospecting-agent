@@ -61,32 +61,12 @@
                         </div>
                      </ng-container>
                   </div>                  
-                  <!-- <button 
-                  pButton 
-                  class="p-button-primary final-submit-btn" 
-                  label="Submit Answers" 
-                  (click)="finalSubmit()" 
-                  [disabled]="!isLastQuestion()">
-               </button> -->
                </div>
             </div>
 
             <div class="right-column">
-               <!-- Show questions when a skill is selected -->
                <div *ngIf="selectedSkillId && getSelectedSkillQuestion()">
-                  <!-- <div class="d-flex align-items-center justify-content-between mb-3"> -->
-                     <!-- <h4 class="selected-skill-title">{{getSelectedSkillQuestion()?.skillID | idToNamePipe:'skillID' | async}}</h4> -->
-                     <!-- <div class="d-flex align-items-center"> -->
-                        <!-- <div class="d-flex justify-content-between me-3" style="width: 200px">
-                           <ng-container *ngFor="let skill of this.getSelectedSkillQuestion()?.questions">
-                              <div [ngClass]="skill.answer ? 'black-stepper-line' : 'stepper-line'"></div>
-                           </ng-container>
-                        </div> -->
-                        <!-- <div class="circle d-flex align-items-center justify-content-center">
-                           {{currentSelectedQuestion + 1}}/{{this.getSelectedSkillQuestion()?.questions?.length}}
-                        </div>
-                     </div> -->
-                  <!-- </div> -->
+                 
                   
                   <div class="question-container">
                      <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index">
@@ -252,7 +232,7 @@
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false">
-   <div class="signup-tc mt-3">
+   <div class="signup-tc mt-3" style="padding: 1rem !important;">
       <p>
          To start the interview, you need to share your entire screen as well as open your camera. Please donot try to
          stop recording manually. Please be seated in proper lightining place where your face is clearly visible.
@@ -268,37 +248,55 @@
 </p-dialog>
 
 @if(timerExpired) {
-<p-dialog [(visible)]="timerExpired" [style]="{ width: '45vw', height: '350px' }"
+<p-dialog [(visible)]="timerExpired" [style]="{ height: '350px' }"
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false">
-   <div class="mt-3 text-center" style="padding: 10% 0;">
-      <div style="font-size: 20px; font-weight: 500;">
-         Your interview time has expired!
+   <div class="timer-expired-dialog">
+      <div class="timer-expired-content">
+         <div class="timer-animation-container">
+            <div class="timer-animation">
+               <img src="assets/images-v2/timer-expired-animation.gif" alt="Timer Expired Animation" class="timer-gif" />
+            </div>
+         </div>
+         
+         <h3 class="timer-expired-title">Time's Up!</h3>
+         <p class="timer-expired-message">Your eBot interview has ended as the allotted time is over, your responses have been submitted for review.</p>
+         
+         <div class="timer-expired-button-container">
+            <button pButton type="button" 
+                    (click)="onTimeExpired()" 
+                    class="timer-expired-button"
+                    label="Exit">
+            </button>
+         </div>
       </div>
-
-      <div class="signup-tc-btn mb-2 mt-4">
-         <button pButton type="submit" (click)="onTimeExpired()" class="hb-btn p-button-primary mt-3"
-            label="Ok"></button>
-      </div>
-
    </div>
 </p-dialog>
 }
 
 @if(interviewCompleted) {
-<p-dialog [(visible)]="interviewCompleted" [style]="{ width: '45vw', height: '350px' }"
+<p-dialog [(visible)]="interviewCompleted" [style]="{  height: '350px' }"
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false">
-   <div class="mt-3 text-center" style="padding: 10% 0;">
-      <div style="font-size: 20px; font-weight: 500;">
-         Your interview has been completed successfully!
+   <div class="interview-completion-dialog">
+      <div class="success-animation-container">
+         <div class="success-animation">
+            <img src="assets/images-v2/success-animation.gif" alt="Success Animation" class="success-gif" />
+         </div>
       </div>
-
-      <div class="signup-tc-btn mb-2 mt-4">
-         <button pButton type="submit" (click)="onInterviewCompleted()" class="hb-btn p-button-primary mt-3"
-            label="Ok"></button>
+      
+      <div class="completion-content">
+         <h3 class="completion-title">Ebot Interview Successfully Completed</h3>
+         <p class="completion-message">Our team will review your responses and get back to you shortly.</p>
+         
+         <div class="completion-button-container">
+            <button pButton type="button" 
+                    (click)="onInterviewCompleted()" 
+                    class="exit-button"
+                    label="Exit">
+            </button>
+         </div>
       </div>
-
    </div>
 </p-dialog>
 }
@@ -318,5 +316,32 @@
             class="p-button-danger mt-3"
             (click)="showWarningPopup = false">
     </button>
+  </div>
+</p-dialog>
+
+<!-- Submit Confirmation Dialog -->
+<p-dialog [(visible)]="showSubmitConfirmation"
+          header="Submit Answers"
+          [style]="{ width: '35vw' }"
+          [modal]="true"
+          [closable]="false"
+          [dismissableMask]="false"
+          [contentStyle]="{'text-align': 'center'}"
+>
+  <div class="submit-confirmation-dialog">
+    <p class="submit-confirmation-title">Submit Answers</p>
+    <p class="submit-confirmation-message">Are you sure you want to submit your answers for the ebot interview?</p>
+    <div class="submit-confirmation-buttons">
+      <button pButton type="button"
+              label="Cancel"
+              class="cancel-btn"
+              (click)="cancelSubmit()">
+      </button>
+      <button pButton type="button"
+              label="Confirm"
+              class="confirm-btn"
+              (click)="confirmSubmit()">
+      </button>
+    </div>
   </div>
 </p-dialog>

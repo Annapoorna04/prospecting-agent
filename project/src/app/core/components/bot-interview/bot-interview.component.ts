@@ -30,7 +30,7 @@ export class BotInterviewComponent  {
   viewTermAndConditions: boolean = true;
   TandCChecked: boolean = false;
   termsContent: string = ''
-  userName: string = 'User'; // Default user name
+  userName: string = 'User';
 
   skillsSelected = false
   selectedSkillId: any = null
@@ -43,8 +43,8 @@ export class BotInterviewComponent  {
   currentQuestionID!: number;
   interviewCompleted: boolean = false;
 
-  totalMinutes = 30;  // Set the initial countdown time
-  timeLeft!: number;   // Time left in seconds
+  totalMinutes = 30;
+  timeLeft!: number;  
   interval: any;
   timerExpired: boolean = false;
   lastQuestion: any
@@ -52,6 +52,7 @@ export class BotInterviewComponent  {
   showWarningPopup: boolean = false;
   warningMessage: string = 'Warning! Unusual activity detected. Please avoid switching tabs or pasting content.';
   interviewScheduleID :number = 0 ;
+  showSubmitConfirmation: boolean = false;
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
@@ -86,10 +87,9 @@ export class BotInterviewComponent  {
         this.viewTermAndConditions = true;
       } else {
         this.viewTermAndConditions = false;
-        // Set up camera immediately if no terms are required
         setTimeout(async () => {
           await this.setupDevicesid();
-        }, 1000); // Small delay to ensure component is fully loaded
+        }, 1000); 
       }
     });
   } 
@@ -127,14 +127,11 @@ handlePasteEvent = (event: ClipboardEvent): void => {
           this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
           this.interviewScheduleID = res.data.interviewScheduleID;
           
-          console.log('Timer initialized - totalMinutes:', this.totalMinutes, 'timeLeft:', this.timeLeft);
-          
-          // Set up camera if terms are not being shown
           if (!this.viewTermAndConditions) {
             await this.setupDevicesid();
           }
           
-          // Start timer if interview is already in progress
+         
           if (this.interviewStarted && !this.interval) {
             this.startCountdown();
           }
@@ -142,7 +139,7 @@ handlePasteEvent = (event: ClipboardEvent): void => {
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
           if(err.status == 401){
-             //   this.userService.clearLoginUser();
+           
                 this.loadingService.hideLoading()
                 this.rotuer.navigate(['/home']);
                 if (!this.isExpiredToastDisplayed) {
@@ -190,11 +187,10 @@ handlePasteEvent = (event: ClipboardEvent): void => {
         const val = data?.core?.masterData?.skills?.find((e: any) => e.skillID == dat?.skillID)
         dat.label = val?.skillName
         
-        // Initialize submission status for all questions
         if (dat.questions && dat.questions.length > 0) {
           dat.questions = dat.questions.map((question: any) => ({
             ...question,
-            submissionStatus: 'not-submitted' // Default status
+            submissionStatus: 'not-submitted'
           }));
         }
         
@@ -205,7 +201,6 @@ handlePasteEvent = (event: ClipboardEvent): void => {
       const questions = lastSkill.questions;
       this.lastQuestion = questions[questions.length - 1];
       
-      // Set user name from API response if available
       if (this.apiresponse?.data?.userName) {
         this.userName = this.apiresponse.data.userName;
       } else if (this.apiresponse?.data?.candidateName) {
@@ -313,7 +308,6 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     this.visible = false
     await this.setupDevicesid();
     this.startRecording()
-    // Automatically start the interview flow after accepting terms
     this.interviewStarted = true;
   }
 
@@ -332,10 +326,8 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
     
-    // Start interview and timer
     this.interviewStarted = true;
     this.startCountdown();
-    console.log('Interview started via selectSkillAndStart');
   }
 
   setAnswer(questionid: any, answerid: any, data: any) {
@@ -356,14 +348,11 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
       selectedSkillQuestion.questions[ind].answer = answerid;
       
-      // Immediately set submission status based on whether answer is selected
       if (answerid) {
         selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
       } else {
         selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
       }
-      
-      // Trigger change detection immediately
       this.cdr.detectChanges();
     }
     
@@ -412,22 +401,35 @@ handlePasteEvent = (event: ClipboardEvent): void => {
 
 
   finalSubmit() {
-    this.interviewStarted = false
-    this.submitInterviewAndStopRecording()
+    this.showSubmitConfirmation = true;
   }
+  confirmSubmit() {
+    this.showSubmitConfirmation = false;
+    this.interviewStarted = false;
+    this.interviewCompleted = true;
+    
+    this.submitInterviewAndStopRecording();
+  }
+  cancelSubmit() {
+    this.showSubmitConfirmation = false;
+  }
+
     async submitInterviewAndStopRecording() {
   try {
     this.loadingService.showLoading();
-    await this.stopRecording();
-    await this.submitBotInterview();
+    
+    this.submitBotInterview();
+    this.stopRecording().catch(error => {
+    });
+    
     this.loadingService.hideLoading();
   } catch (error) {
-    console.error('Failed to complete interview:', error);
     this.toastService.add({
       severity: 'error',
       summary: 'Upload Error',
-      detail: 'Failed to complete recording upload'
+      detail: 'Failed to complete interview submission'
     });
+    this.loadingService.hideLoading();
   }
 }
 
@@ -445,7 +447,7 @@ isRecording: boolean = false;
 recordingStooppedByUser: boolean = false;
 
 private bufferChunks: Blob[] = [];
-private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
+private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; 
 
 
   async startRecording() {
@@ -465,21 +467,16 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
             },
             audio:true
           };
-          // 1. Get screen + system audio
 
           const displayStream = await navigator.mediaDevices.getDisplayMedia(constraints);
-
-          // 2. Get microphone audio
           const micStream = await navigator.mediaDevices.getUserMedia({
             audio: true,
           });
 
-          // 3. Check entire screen selected
           const videoTrack = displayStream.getVideoTracks()[0];
           const surface = videoTrack.getSettings().displaySurface;
           const isEntireScreen = surface === 'monitor';
 
-          // 4. Check both audio tracks exist and are live
           const displayAudioTrack = displayStream.getAudioTracks()[0];
           const micAudioTrack = micStream.getAudioTracks()[0];
 
@@ -487,9 +484,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
           const hasMicAudio = micAudioTrack && micAudioTrack.enabled && micAudioTrack.readyState === 'live';
 
           if (isEntireScreen && hasDisplayAudio && hasMicAudio) {
-            console.log('✅ Entire screen, system audio, and microphone access granted.');
 
-            // ✅ Merge mic + system audio via AudioContext
             const context = new AudioContext();
             const destination = context.createMediaStreamDestination();
 
@@ -499,7 +494,6 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
             systemSource.connect(destination);
             micSource.connect(destination);
 
-            // Build final stream: video + mixed audio
             const combinedStream = new MediaStream([
               ...displayStream.getVideoTracks(),
               ...destination.stream.getAudioTracks()
@@ -507,20 +501,18 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 
             this.stream = combinedStream;
 
-            // ❗Restart recording if manually stopped
             this.stream.getTracks().forEach(track => {
               track.onended = async () => {
                 this.recordingStooppedByUser = true;
                 alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
                 await this.stopRecording();
-                this.startRecording(); // auto restart
+                this.startRecording();
               };
             });
 
-            break; // ✅ Success
+            break; 
           }
 
-          // ❌ Stop and retry if invalid selection
           [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
           this.stream = null;
 
@@ -542,7 +534,6 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
         return;
       }
 
-      // ▶️ Begin Recording
       const fileName = `session-${Date.now()}.webm`;
       const initRes = await this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID).toPromise();
       this.uploadId = initRes.uploadId;
@@ -584,20 +575,17 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
           .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
           .toPromise();
 
-        console.log('✅ Upload complete:', completeRes.location);
-
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
-          this.startRecording(); // restart
+          this.startRecording(); 
         }
       };
 
-      this.mediaRecorder.start(10000); // 10-sec chunks
+      this.mediaRecorder.start(10000); 
       this.isRecording = true;
 
     } catch (error) {
-      console.error('❌ Error starting screen recording:', error);
     }
   }
 
@@ -605,30 +593,24 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 private async stopRecording() {
   try {
      this.loadingService.showLoading();
-    // Stop media tracks first
     if (this.stream) {
       this.stream.getTracks().forEach(track => track.stop());
     }
 
-    // Stop the media recorder if active
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       this.mediaRecorder.stop();
       await new Promise<void>((resolve) => {
         this.mediaRecorder!.onstop = () => resolve();
       });
     }
-
-    // Process any remaining buffered chunks
     if (this.bufferChunks.length > 0) {
       const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
       await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
       this.bufferChunks = [];
     }
 
-    // Wait for all pending uploads to complete
     await this.waitForAllChunksUploaded();
 
-    // Only complete multipart upload if we have parts
     if (this.uploadedParts.length > 0) {
       const completeRes = await this.commonService
         .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
@@ -641,7 +623,7 @@ private async stopRecording() {
     this.isRecording = false;
   } catch (error) {
     console.error('Error during recording stop:', error);
-    throw error; // Re-throw to handle in calling function
+    throw error; 
   }
   finally {
     this.loadingService.hideLoading(); 
@@ -651,7 +633,7 @@ private async stopRecording() {
 private async waitForAllChunksUploaded() {
   try {
     await Promise.all(this.pendingUploads);
-    this.pendingUploads = []; // Clear the pending uploads array
+    this.pendingUploads = []; 
   } catch (error) {
     console.error('Error waiting for uploads to complete:', error);
     throw error;
@@ -660,7 +642,7 @@ private async waitForAllChunksUploaded() {
 
 private async uploadChunkToS3(chunk: Blob, partNumber: number) {
   try {
-    // Skip empty chunks
+
     if (chunk.size === 0) {
       console.log(`Skipping empty chunk ${partNumber}`);
       return;
@@ -701,7 +683,6 @@ private handleStopSharing() {
 }
 
   stepperClick(event: any) {
-    // Handle both index and event object
     let skillIndex: number;
     if (typeof event === 'number') {
       skillIndex = event;
@@ -714,10 +695,8 @@ private handleStopSharing() {
     this.currentSelectedQuestion = 0;
     this.calculateSelectedSkillQuestionSubmittedAnswer();
     
-    // Set current question ID for the selected skill
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     
-    // Start interview and timer if not already started
     if (!this.interviewStarted) {
       this.interviewStarted = true;
       this.startCountdown();
@@ -750,13 +729,13 @@ private handleStopSharing() {
     const question = this.getSelectedSkillQuestion()?.questions[questionIndex];
     
     if (questionIndex === this.currentSelectedQuestion) {
-      return 'current'; // Current question with black border
+      return 'current'; 
     } else if (question?.submissionStatus === 'submitted-answered' || (question?.answer && question?.submissionStatus !== 'submitted-null')) {
-      return 'attempted'; // Blue for questions with answered submissions
+      return 'attempted'; 
     } else if (question?.submissionStatus === 'submitted-null') {
-      return 'unanswered'; // Red for questions with null answer submissions
+      return 'unanswered'; 
     } else {
-      return 'not-attempted'; // Grey for not attempted questions
+      return 'not-attempted'; 
     }
   }
 
@@ -764,7 +743,6 @@ private handleStopSharing() {
     const questions = this.getSelectedSkillQuestion()?.questions || [];
     const totalQuestions = questions.length;
     
-    // For better UX, show all questions if 30 or fewer, otherwise use smart pagination
     if (totalQuestions <= 30) {
       return questions.map((_: any, index: number) => ({
         index,
@@ -775,18 +753,15 @@ private handleStopSharing() {
     
     const dots: any[] = [];
     
-    // Always show first question
     dots.push({
       index: 0,
       type: 'number',
       value: 1
     });
     
-    // Calculate range around current question
     const start = Math.max(1, this.currentSelectedQuestion - 2);
     const end = Math.min(totalQuestions - 2, this.currentSelectedQuestion + 2);
     
-    // Add ellipsis if there's a gap after first question
     if (start > 1) {
       dots.push({
         type: 'ellipsis',
@@ -794,7 +769,6 @@ private handleStopSharing() {
       });
     }
     
-    // Add questions around current question
     for (let i = start; i <= end; i++) {
       dots.push({
         index: i,
@@ -803,15 +777,13 @@ private handleStopSharing() {
       });
     }
     
-    // Add ellipsis if there's a gap before last question
     if (end < totalQuestions - 2) {
       dots.push({
         type: 'ellipsis',
         value: '...'
       });
     }
-    
-    // Always show last question if not already included
+
     if (totalQuestions > 1) {
       dots.push({
         index: totalQuestions - 1,
@@ -841,12 +813,11 @@ private handleStopSharing() {
       
       for (let question of skill.questions) {
         if (!question.answer) {
-          return false; // Found an unanswered question
+          return false; 
         }
       }
-    }
-    
-    return true; // All questions answered
+    } 
+    return true; 
   }
 
   submitAnswer() {
@@ -863,7 +834,6 @@ private handleStopSharing() {
     }
     this.commonService.submitanswer(payload).subscribe({
       next: (res: any) => {
-        // Update submission status based on API response
         let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == this.currentQuestionID)
         const selectedSkillQuestion = this.getSelectedSkillQuestion();
         if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
@@ -872,14 +842,12 @@ private handleStopSharing() {
           } else {
             selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
           }
-          // Trigger change detection to update pagination colors immediately
           this.cdr.detectChanges();
         }
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
           if (isPlatformBrowser(this.platformId)) {
             if(err.status == 401){
-                //  this.userService.clearLoginUser();
                   this.loadingService.hideLoading()
                   this.rotuer.navigate(['/home']);
                    console.error('bot interview submit failed ');
@@ -929,31 +897,31 @@ private handleStopSharing() {
         }
       }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
-          if (isPlatformBrowser(this.platformId)) {
-            if(err.status == 401){
-                 // this.userService.clearLoginUser();
-                  this.loadingService.hideLoading()
-
-                  this.rotuer.navigate(['/home']);
-                  if (!this.isExpiredToastDisplayed) {
-                    setTimeout(() => {
-                      this.toastService.add({
-                        summary: 'Error',
-                        severity: 'error',
-                        detail: 'Token has expired'
-                      });
-                      this.isExpiredToastDisplayed = true; 
-                    })
-                  }
-            } else {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error: Bot Interview',
-                detail: this.userService.getErrorMassage()
+          if(err.status == 401){
+            this.loadingService.hideLoading();
+            this.stopCamera();
+            this.stopRecording().catch(error => {
+              console.error('Failed to stop recording:', error);
+            });
+            this.rotuer.navigate(['/home']);
+            if (!this.isExpiredToastDisplayed) {
+              setTimeout(() => {
+                this.toastService.add({
+                  summary: 'Error',
+                  severity: 'error',
+                  detail: 'Token has expired'
+                });
+                this.isExpiredToastDisplayed = true; 
               });
             }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error: Bot Interview',
+              detail: this.userService.getErrorMassage()
+            });
           }
-      }
+        }
       }
     })
   }
@@ -961,6 +929,8 @@ private handleStopSharing() {
   onInterviewCompleted(){
     this.interviewCompleted = false;
     this.stopCamera();
+    this.stopRecording().catch(error => {
+    });
     this.loadingService?.hideLoading?.();
     this.rotuer.navigateByUrl('/home');
   }
@@ -975,8 +945,12 @@ private handleStopSharing() {
   }
 
   onTimeExpired(){
-    this.interviewCompleted = true;
     this.timerExpired = false;
+    this.stopCamera();
+    this.stopRecording().catch(error => {
+    });
+    this.loadingService?.hideLoading?.();
+    this.rotuer.navigateByUrl('/home');
   }
 
   isTimerRunning(): boolean {
@@ -984,31 +958,21 @@ private handleStopSharing() {
   }
 
   startCountdown() {
-    console.log('Starting countdown with timeLeft:', this.timeLeft);
-    console.log('Interview started status:', this.interviewStarted);
     
-    this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes); // Convert minutes to seconds
-    console.log('Converted timeLeft:', this.timeLeft);
-    
-    // Clear any existing interval
+    this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes); 
     if (this.interval) {
       clearInterval(this.interval);
     }
     
     this.interval = setInterval(() => {
-      console.log('Timer tick - timeLeft:', this.timeLeft);
       if (this.timeLeft > 0) {
         this.timeLeft--;
-        this.cdr.detectChanges(); // Force change detection to update UI
-        console.log('Updated timeLeft:', this.timeLeft);
+        this.cdr.detectChanges();
       } else {
-        console.log('Timer expired');
         this.triggerTimerEndEvent();
         clearInterval(this.interval);
       }
     }, 1000);
-    
-    console.log('Timer interval set:', this.interval);
   }
 
   getFormattedTime(): string {
@@ -1023,7 +987,6 @@ private handleStopSharing() {
 
   triggerTimerEndEvent() {
     this.timerExpired = true;
-    this.finalSubmit()
   }
 
   isLastQuestion(): boolean{
@@ -1040,11 +1003,10 @@ private handleStopSharing() {
     
     for (let question of currentSkillQuestions) {
       if (!question.answer) {
-        return false; // Found an unanswered question
+        return false; 
       }
-    }
-    
-    return true; // All questions in current skill are answered
+    } 
+    return true; 
   }
 
 }

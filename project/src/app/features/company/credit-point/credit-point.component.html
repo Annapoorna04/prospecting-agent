@@ -1,117 +1,176 @@
 <div class="page-container">
-    <!-- <hb-sidebar></hb-sidebar> -->
     <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
         <div class="container-fluid p-4">
-            <div class="creditHead">
-                <div class="creditBar">
-                    <label for="credit-balance">Credit Balance</label>
-                    <div style="position: relative;">
-                        <p-progressBar [value]="this.currentPlanDetails?.userPointsInPercentage"
-                            [style]="{ height: '36px'}">
-                        </p-progressBar>
-                        <div class="used-points" *ngIf="currentPlanDetails?.usedPoints > 0" pTooltip="Used Points"
-                            tooltipPosition="top">
-                            {{currentPlanDetails?.usedPoints}}
+            <div class="credit-points-layout">
+                <div class="left-section">
+                    <div class="credit-summary-card">
+                        <div class="credit-icon">
+                            <img src="assets/images-v2/Group_credit.svg">
                         </div>
-                        <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="top">
-                            {{currentPlanDetails?.remainingPoints}}</div>
+                        <div class="credit-content">
+                            <div class="credit-header">
+                                <h2 class="credit-title">Credit Points</h2>
+                                <div class="credit-stats">
+                                    {{currentPlanDetails?.remainingPoints || 0}}/{{currentPlanDetails?.totalPoints || 1000}} <span class="left-text">left</span>
+                                </div>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" [style.width.%]="currentPlanDetails?.userPointsInPercentage || 0"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plan-info">
+                            <div class="info-item">
+                                <span class="label">Current Plan :</span>
+                                <span class="value">{{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}</span>
+                            </div>
+                            <div class="info-item">
+                                @if(isPayAsYouGoPlan()){
+                                <span class="label">Credit points last added :</span>
+                                <span class="value">{{currentPlanDetails?.companySubscriptionPlan?.planStartDate | date: 'd MMMM y'}}</span>
+                                } @else {
+                                <span class="label">Next renewal date :</span>
+                                <span class="value">
+                                    {{getRenewalDateDisplay().date}}
+                                    @if(getRenewalDateDisplay().isWarning){
+                                    <span class="warning-text">{{getRenewalDateDisplay().daysLeft}}</span>
+                                    }
+                                </span>
+                                }
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            @if(companyService.getRoleManagementPrivilege(6,'Update')){
+                            @if(isPayAsYouGoPlan()){
+                            <button pButton class="add-credits-btn" label="Add credit points" (click)="addCredits()"></button>
+                            } @else {
+                            <button pButton class="renew-subscription-btn" label="Renew subscription" (click)="renewSubscription()"></button>
+                            }
+                            }
+                        </div>
                     </div>
-                </div>
-                <div class="creditButton">
-                    <!-- [disabled]="this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID == 8" -->
+
+                    <!-- Secondary Action Buttons - Positioned to the right of the card -->
                     @if(companyService.getRoleManagementPrivilege(6,'Update')){
-                    <button pButton class="p-button-primary" label="Renew Subscription" (click)="renewSubscription()"
-                        disabled></button>
-                    <button pButton class="add-credits" icon="pi pi-plus" label="Add Credits"
-                        (click)="addCredits()"></button>
-                    <button pButton class="p-button-primary" label="Change Subscription" (click)="changeSubscription()"
-                        disabled></button>
+                    <div class="secondary-actions-standalone">
+                        <div class="action-link disabled" (click)="changeSubscription()">
+                            <span class="change-subscription-text">Change Subscription</span>
+                            <img src="assets/images-v2/Icon_right.svg" alt="arrow" class="action-arrow">
+                        </div>
+                        <div class="action-link" (click)="viewPlanPopup = true">
+                            <span class="credit-points-used-text">How credit points are used?</span>
+                            <img src="assets/images-v2/Icon_right.svg" alt="arrow" class="action-arrow">
+                        </div>
+                    </div>
                     }
                 </div>
-            </div>
-            <div class="mt-4">
-                <div class="d-flex align-items-center justify-content-between table_header">
-                    <div>
-                        Current Plan: {{getPackageName(currentPlanDetails?.companySubscriptionPlan?.subscriptionName)}}
-                        <i style="color: grey"
-                            *ngIf="currentPlanDetails?.companySubscriptionPlan?.onHold">(Inactive)</i>
+
+                <!-- Right Section - Usage History -->
+                <div class="usage-history-section">
+                    <div class="tabs-container">
+                        <div class="tab" [class.active]="activeTab === 'usage'" (click)="switchTab('usage')">Credit point usage</div>
+                        <div class="tab" [class.active]="activeTab === 'history'" (click)="switchTab('history')">Subscription/credit history</div>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <div style="position: relative;">
-                            <p-calendar #calendarRef inputId="calendarInput" [(ngModel)]="selectedDateRange"
-                                (ngModelChange)="onDateRangeChange()" selectionMode="range" dateFormat="yy-mm-dd" [numberOfMonths]="2"
-                                placeholder="Select Date Range for Report" showIcon="true" class="compact-calendar"
-                                [style]="{ width: '270px', height: '40.57px' }">
-                                <ng-template pTemplate="footer">
-                                    <div class="calendar-footer-wrapper">
-                                        <div class="calendar-quick-select">
-                                            <button type="button" pButton label="Last 7 Days" class="p-button-text p-button-sm"
-                                                (click)="setQuickRange(7)"></button>
-                                            <button type="button" pButton label="Last 15 Days" class="p-button-text p-button-sm"
-                                                (click)="setQuickRange(15)"></button>
-                                            <button type="button" pButton label="Last 30 Days" class="p-button-text p-button-sm"
-                                                (click)="setQuickRange(30)"></button>
-                                            <button type="button" pButton label="Custom Date" class="p-button-text p-button-sm"
-                                                (click)="clearRange()"></button>
+                    
+                    <div class="table-controls">
+                        <div class="date-range-container">
+                            <div class="date-picker-wrapper">
+                                <p-calendar #calendarRef inputId="calendarInput" [(ngModel)]="selectedDateRange"
+                                    (ngModelChange)="onDateRangeChange()" (onShow)="onCalendarShow()" selectionMode="range" dateFormat="yy-mm-dd" [numberOfMonths]="2"
+                                    placeholder="Select date range" showIcon="false" class="date-picker"
+                                    [style]="{ width: '217px', height: '32px' }">
+                                    <ng-template pTemplate="footer">
+                                        <div class="calendar-footer-wrapper">
+                                            <div class="calendar-quick-select">
+                                                <button type="button" pButton label="Last 7 Days" class="p-button-text p-button-sm"
+                                                    (click)="setQuickRange(7)"></button>
+                                                <button type="button" pButton label="Last 15 Days" class="p-button-text p-button-sm"
+                                                    (click)="setQuickRange(15)"></button>
+                                                <button type="button" pButton label="Last 30 Days" class="p-button-text p-button-sm"
+                                                    (click)="setQuickRange(30)"></button>
+                                                <button type="button" pButton label="Custom Date" class="p-button-text p-button-sm"
+                                                    (click)="clearRange()"></button>
+                                            </div>
                                         </div>
-                                    </div>
+                                    </ng-template>
+                                </p-calendar>
+                                <img src="/assets/images-v2/calendar.svg" alt="Calendar" class="custom-calendar-icon" />
+                            </div>
+                        </div>
+                        
+                        <button pButton class="export-btn" label="Export list" icon="pi "
+                            (click)="excelExport()"></button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <!-- Credit Point Usage Table -->
+                        <div *ngIf="activeTab === 'usage'">
+                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                styleClass="credit-table" [paginator]="false">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Used by</th>
+                                        <th>Points used</th>
+                                        <th>Activity</th>
+                                    </tr>
                                 </ng-template>
-                            </p-calendar>
+                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                    <tr>
+                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                        <td>{{plan.createdByName}}</td>
+                                        <td class="points-cell" [class.credit]="plan.isCredit" [class.debit]="!plan.isCredit">
+                                            {{plan.point}}
+                                        </td>
+                                        <td>{{plan.description}}</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
                         </div>
-                    
-                        <!-- Export button -->
-                        <button pButton class="add-credits p-button-success export-btn" label="Excel Export" icon="pi pi-file-excel"
-                            (click)="excelExport()">
-                        </button>
-                    
-                        <div class="view-plan" (click)="viewPlanPopup = true">
-                            View Plan Features
+
+                        <!-- Subscription/Credit History Table -->
+                        <div *ngIf="activeTab === 'history'">
+                            <p-table [value]="plans" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                styleClass="credit-table" [paginator]="false">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Subscription plan</th>
+                                        <th>Date</th>
+                                        <th>Duration</th>
+                                        <th>Points credited</th>
+                                        <th>Credited by</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-plan let-i="rowIndex">
+                                    <tr>
+                                        <td>{{getSubscriptionPlan(plan)}}</td>
+                                        <td>{{plan.createdDate | date: 'MMM d, y' }}</td>
+                                        <td>{{getDuration(plan)}}</td>
+                                        <td class="points-cell credit">{{plan.point}}</td>
+                                        <td>{{plan.createdByName}}</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
                         </div>
-                        <div class="date-error-text" [class.visible]="showDateError">
-                            Select Date Range
+
+                        <div class="pagination-controls mt-3">
+                            <app-custom-pagination 
+                                [currentPage]="currentPage" 
+                                [totalPages]="totalPages" 
+                                (pageChange)="onPageChange($event)">
+                            </app-custom-pagination>
                         </div>
                     </div>
-                      
-                </div>
-                <div class="mt-3">
-                    <p-table [value]="plans" [tableStyle]="{'min-width': '60rem'}" [rows]="10"
-                        styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th scope="col">S.No</th>
-                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon
-                                        field="modifiedDate"></p-sortIcon></th>
-                                <th scope="col" pSortableColumn="createdByName">Created By<p-sortIcon
-                                        field="createdBy"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="point">Points<p-sortIcon
-                                        field="totalPoints"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="description">Activity<p-sortIcon
-                                        field="remarks"></p-sortIcon></th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                            <tr>
-                                <td>{{i + 1}}</td>
-                                <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
-                                <td>{{plan.createdByName}}</td>
-                                <td [style.color]="plan.isCredit ? '#1ba80f' : 'red'" style="font-weight: 500;">
-                                    {{plan.point}}</td>
-                                <td>{{plan.description}}</td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
                 </div>
             </div>
         </div>
-        <hb-email-footer></hb-email-footer>
     </div>
 </div>
 
 <hb-spinner></hb-spinner>
 
+<!-- Add Credits Dialog -->
 <p-dialog [(visible)]="addCreditsPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}"
     header="Add Credits">
     <div class="row mt-2">
@@ -135,7 +194,6 @@
         </ng-container>
     </div>
     <div class="mt-4 mb-3">
-
         <button pButton [disabled]="!topUpAmount || topUpControl.invalid" class="p-button-primary me-3" label="Pay Now"
             (click)="topupPayment()"></button>
         <button pButton class="p-button-danger" label="Cancel" (click)="topUpControl.setValue(null)"
@@ -143,6 +201,7 @@
     </div>
 </p-dialog>
 
+<!-- View Plan Dialog -->
 @if(viewPlanPopup){
 <p-dialog [(visible)]="viewPlanPopup" [style]="{ width: '65vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}"
     [header]="">
@@ -189,6 +248,7 @@
 </p-dialog>
 }
 
+<!-- Renew Subscription Dialog -->
 <p-confirmDialog #cd [style]="{ width: '45vw'}" header="Renew Subscription"
     [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
     <ng-template pTemplate="message">

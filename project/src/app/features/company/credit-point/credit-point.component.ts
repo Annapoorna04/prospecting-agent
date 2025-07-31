@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild, OnDestroy } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../services/payment.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -16,7 +16,7 @@ import { Calendar } from 'primeng/calendar';
   templateUrl: './credit-point.component.html',
   styleUrl: './credit-point.component.scss'
 })
-export class CreditPointComponent {
+export class CreditPointComponent implements OnDestroy {
 
   addCreditsPopup: boolean = false;
   viewPlanPopup: boolean = false;
@@ -43,6 +43,10 @@ export class CreditPointComponent {
   loginData: any;
   currentPlanDetails: any;
   plans: any
+  allPlansData: any[] = []; // Store all data for client-side pagination
+  currentPage: number = 1;
+  totalPages: number = 1;
+  pageSize: number = 10;
   topUpAmount: number = 0;
   topupQuantity: number = 1
   routeData: any;
@@ -50,6 +54,15 @@ export class CreditPointComponent {
   providedServices: any;
   paymentDetails: any;
   selectedDateRange: Date[] = [];
+
+  // Add properties for tab switching and filtered data
+  activeTab: 'usage' | 'history' = 'usage';
+  usageData: any[] = [];
+  historyData: any[] = [];
+  usageCurrentPage: number = 1;
+  historyCurrentPage: number = 1;
+  usageTotalPages: number = 1;
+  historyTotalPages: number = 1;
 
   quickSelectOptions = [
     { label: 'Last 7 Days', value: 'last7' },
@@ -92,6 +105,13 @@ export class CreditPointComponent {
   ngOnInit() {
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
+    
+    // Add window resize listener for responsive calendar positioning
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('resize', () => {
+        this.adjustCalendarPosition();
+      });
+    }
     this.paymentService.GetCompanySubscriptionPlanDetails(this.loginData?.companyID).subscribe({
       next: (res: any) => {
         if (res.success) {
@@ -138,14 +158,16 @@ export class CreditPointComponent {
       }
     });
 
-    this.paymentService
-      .getCompanyPointLogDetail(this.loginData.companyID)
-      .subscribe({
-        next: (res: any) => {
-          this.plans = res.data;
-        },
-        error: (err: Error) => {},
+    this.loadCreditPointLogs();
+  }
+
+  ngOnDestroy() {
+    // Clean up event listeners
+    if (isPlatformBrowser(this.platformId)) {
+      window.removeEventListener('resize', () => {
+        this.adjustCalendarPosition();
       });
+    }
   }
 
   addCredits() {
@@ -204,6 +226,59 @@ export class CreditPointComponent {
   onDateRangeChange() {
     if (this.selectedDateRange && this.selectedDateRange[0] && this.selectedDateRange[1]) {
       this.showDateError = false;
+      this.updateInputClass();
+    } else {
+      this.updateInputClass();
+    }
+  }
+
+  private updateInputClass() {
+    if (isPlatformBrowser(this.platformId)) {
+      const inputElement = this.document.querySelector('.date-picker .p-inputtext') as HTMLElement;
+      if (inputElement) {
+        if (this.selectedDateRange && this.selectedDateRange[0] && this.selectedDateRange[1]) {
+          inputElement.classList.add('has-value');
+        } else {
+          inputElement.classList.remove('has-value');
+        }
+      }
+    }
+  }
+
+
+
+  onCalendarShow() {
+    // Adjust calendar positioning after it's shown
+    setTimeout(() => {
+      this.adjustCalendarPosition();
+    }, 100);
+  }
+
+  private adjustCalendarPosition() {
+    if (isPlatformBrowser(this.platformId)) {
+      const calendarElement = this.document.querySelector('.p-datepicker') as HTMLElement;
+      const inputElement = this.document.querySelector('.date-picker .p-calendar') as HTMLElement;
+      
+      if (calendarElement && inputElement) {
+        const calendarRect = calendarElement.getBoundingClientRect();
+        const inputRect = inputElement.getBoundingClientRect();
+        const viewportWidth = window.innerWidth;
+        
+        // Check if calendar would overflow to the right
+        if (calendarRect.right > viewportWidth) {
+          calendarElement.classList.add('p-datepicker-right-aligned');
+          calendarElement.classList.remove('p-datepicker-left-aligned');
+        }
+        // Check if calendar would overflow to the left
+        else if (calendarRect.left < 0) {
+          calendarElement.classList.add('p-datepicker-left-aligned');
+          calendarElement.classList.remove('p-datepicker-right-aligned');
+        }
+        // Center the calendar if it fits
+        else {
+          calendarElement.classList.remove('p-datepicker-right-aligned', 'p-datepicker-left-aligned');
+        }
+      }
     }
   }
 
@@ -243,22 +318,24 @@ export class CreditPointComponent {
       this.calendarRef.hideOverlay();
     }
     this.onDateRangeChange();
+    this.updateInputClass();
   }
 
   clearRange() {
     this.selectedDateRange = [];
     this.onDateRangeChange();
+    this.updateInputClass();
   }
   
   getPackageName(name: string): string {
     if (name?.toLowerCase() == 'payasyougo') {
-      return 'Pay-as-you-go'
+      return 'Pay as you go'
     } else if (name?.toLowerCase() == 'starter') {
-      return 'Starter Talent Hub'
+      return 'Starter plan'
     } else if (name?.toLowerCase() == 'pro') {
-      return 'Pro Talent Hub'
+      return 'Pro plan'
     } else if (name?.toLowerCase() == 'enterprise') {
-      return ' Enterprise Talent Mastery'
+      return ' Enterprise plan'
     } else return ''
   }
 
@@ -462,6 +539,18 @@ export class CreditPointComponent {
     return newDate;
   }
 
+  calculatePageSize(dataLength: number): number {
+    if (dataLength <= 5) {
+      return dataLength; // Show all data in 1 page
+    } else if (dataLength <= 10) {
+      return dataLength; // Show all data in 1 page
+    } else if (dataLength <= 20) {
+      return dataLength; // Show all data in 1 page
+    } else {
+      return 10; // Show 10 per page for data > 20
+    }
+  }
+
   resetRoute() {
     const currentPath = this.router.url.split('?')[0]; // Strip query params from URL
     this.router.navigate([currentPath], { queryParams: {} });
@@ -531,4 +620,196 @@ export class CreditPointComponent {
     return differenceInDays >= 0;
   }
 
+  loadCreditPointLogs() {
+    this.loadingService.showLoading();
+    
+    // Always fetch all data and implement client-side pagination
+    this.paymentService
+      .getCompanyPointLogDetail(this.loginData.companyID)
+      .subscribe({
+        next: (res: any) => {
+          const allData = res.data || res;
+          this.implementClientSidePagination(allData);
+          this.loadingService.hideLoading();
+        },
+        error: (err: Error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: this.userService.getErrorMassage()
+          });
+        },
+      });
+  }
+
+  private implementClientSidePagination(allData: any[]) {
+    if (!Array.isArray(allData)) {
+      this.plans = [];
+      this.totalPages = 1;
+      return;
+    }
+
+    // Store all data for client-side pagination
+    this.allPlansData = allData;
+    
+    // Filter data for both tables
+    this.filterDataForTables(allData);
+  }
+
+  // Add new methods for tab functionality
+  switchTab(tab: 'usage' | 'history') {
+    this.activeTab = tab;
+    this.updateTableData();
+  }
+
+  filterDataForTables(allData: any[]) {
+    // Filter for Usage table (exclude credited amounts - green ones)
+    this.usageData = allData.filter(item => !item.isCredit);
+    
+    // Filter for History table (only credited amounts - green ones)
+    this.historyData = allData.filter(item => item.isCredit);
+    
+    // Calculate pagination for both tables
+    const calculatedPageSize = this.calculatePageSize(this.usageData.length);
+    this.usageTotalPages = Math.ceil(this.usageData.length / calculatedPageSize);
+    
+    const historyPageSize = this.calculatePageSize(this.historyData.length);
+    this.historyTotalPages = Math.ceil(this.historyData.length / historyPageSize);
+    
+    // Set initial data based on active tab
+    this.updateTableData();
+  }
+
+  updateTableData() {
+    if (this.activeTab === 'usage') {
+      const calculatedPageSize = this.calculatePageSize(this.usageData.length);
+      const startIndex = (this.usageCurrentPage - 1) * calculatedPageSize;
+      const endIndex = startIndex + calculatedPageSize;
+      this.plans = this.usageData.slice(startIndex, endIndex);
+      this.totalPages = this.usageTotalPages;
+      this.currentPage = this.usageCurrentPage;
+    } else {
+      const historyPageSize = this.calculatePageSize(this.historyData.length);
+      const startIndex = (this.historyCurrentPage - 1) * historyPageSize;
+      const endIndex = startIndex + historyPageSize;
+      this.plans = this.historyData.slice(startIndex, endIndex);
+      this.totalPages = this.historyTotalPages;
+      this.currentPage = this.historyCurrentPage;
+    }
+  }
+
+  onPageChange(page: number) {
+    if (page !== this.currentPage) {
+      // Update the appropriate tab's current page
+      if (this.activeTab === 'usage') {
+        this.usageCurrentPage = page;
+      } else {
+        this.historyCurrentPage = page;
+      }
+      
+      // Update the table data
+      this.updateTableData();
+    }
+  }
+
+  getDuration(plan: any): string {
+    // Check if the plan has subscription information from various sources
+    let subscriptionName = plan.subscriptionName || 
+                          plan.companySubscriptionPlan?.subscriptionName ||
+                          plan.subscription?.subscriptionName;
+    
+    // If no subscription data, try to extract from description
+    if (!subscriptionName && plan.description) {
+      const firstWord = plan.description.split(' ')[0];
+      if (firstWord) {
+        subscriptionName = firstWord;
+      }
+    }
+    
+    // Return 'n/a' for pay-as-you-go, otherwise show the duration
+    if (subscriptionName?.toLowerCase() === 'payasyougo') {
+      return 'n/a';
+    }
+    
+    // Try to get duration from different possible locations
+    return plan.paymentCycle || 
+           plan.companySubscriptionPlan?.paymentCycle || 
+           plan.subscription?.paymentCycle || 
+           'n/a';
+  }
+
+  getSubscriptionPlan(plan: any): string {
+    // First try to get from subscription data
+    const subscriptionName = plan.subscriptionName || 
+                           plan.companySubscriptionPlan?.subscriptionName ||
+                           plan.subscription?.subscriptionName;
+    
+    if (subscriptionName) {
+      return this.getPackageName(subscriptionName);
+    }
+    
+    // If no subscription data, try to extract from description
+    if (plan.description) {
+      // Extract the first word from description (e.g., "PayAsYouGo" from "PayAsYouGo Topup recharge for Amount: $20")
+      const firstWord = plan.description.split(' ')[0];
+      if (firstWord) {
+        return this.getPackageName(firstWord);
+      }
+    }
+    
+    return 'n/a';
+  }
+
+  // Helper method to check if current plan is Pay-as-you-go
+  isPayAsYouGoPlan(): boolean {
+    const planName = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionName;
+    return planName?.toLowerCase() === 'payasyougo';
+  }
+
+  // Helper method to calculate days until renewal
+  getDaysUntilRenewal(): number {
+    const endDate = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionEndDate;
+    if (!endDate) return 0;
+    
+    const today = new Date();
+    const renewalDate = new Date(endDate);
+    
+    // Normalize both dates to remove time
+    const normalizedToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const normalizedRenewal = new Date(renewalDate.getFullYear(), renewalDate.getMonth(), renewalDate.getDate());
+    
+    const diffTime = normalizedRenewal.getTime() - normalizedToday.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return diffDays;
+  }
+
+  // Helper method to format renewal date display
+  getRenewalDateDisplay(): { date: string; daysLeft: string; isWarning: boolean } {
+    const endDate = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionEndDate;
+    if (!endDate) {
+      return { date: 'N/A', daysLeft: '', isWarning: false };
+    }
+    
+    const daysUntilRenewal = this.getDaysUntilRenewal();
+    const formattedDate = new Date(endDate).toLocaleDateString('en-US', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    
+    let daysLeft = '';
+    let isWarning = false;
+    
+    if (daysUntilRenewal <= 0) {
+      daysLeft = '(Expired)';
+      isWarning = true;
+    } else if (daysUntilRenewal <= 10) {
+      daysLeft = `(${daysUntilRenewal} day${daysUntilRenewal === 1 ? '' : 's'} left)`;
+      isWarning = true;
+    }
+    
+    return { date: formattedDate, daysLeft, isWarning };
+  }
 }

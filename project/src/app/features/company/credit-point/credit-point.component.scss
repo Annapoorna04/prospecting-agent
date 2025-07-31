@@ -1,120 +1,1059 @@
-.add-credits {
-  background-color: #627e9a;
-  border-radius: 5px;
+// Import Poppins font
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+// Global styles
+* {
+  font-family: 'Poppins', sans-serif;
 }
 
-// :host ::ng-deep .p-dialog-header {
-//   display: none;
-// }
-
-.creditHead {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
+.page-container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
 }
 
-.creditBar {
-  width: 450px;
-}
-
-.creditButton {
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-}
-
-@media (max-width: 470px) {
-  .creditButton {
-    flex-direction: column;
+.page-content {
+  padding: 0;
+  
+  .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
 
-@media (max-width: 560px) {
-  .creditBar {
+// Main layout
+.credit-points-layout {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 17px;
+  margin: 0;
+}
+
+.left-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Left Sidebar - Credit Summary Card
+.credit-summary-card {
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  background: #FFF;
+  padding: 34px 24px;
+  height: fit-content;
+  position: sticky;
+  
+}
+
+.credit-icon-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.credit-icon {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+
+ 
+  
+  .credit-svg {
+    width: 48px;
+    height: 48px;
+    filter: brightness(0) invert(1); // Makes the SVG white
+  }
+}
+
+.sparkle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: #FFD700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  i {
+    font-size: 12px;
+    color: white;
+  }
+  
+  &.sparkle-left {
+    top: 10px;
+    left: 20px;
+  }
+  
+  &.sparkle-right {
+    top: 10px;
+    right: 20px;
+  }
+}
+
+.credit-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #101828;
+  text-align: left;
+  margin: 0;
+}
+
+.credit-content {
+}
+
+.credit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 40px;
+}
+
+.credit-stats {
+  font-size: 17px;
+  font-weight: 500;
+  color: #004D73;
+  text-align: right;
+  margin-bottom: 1px;
+  
+  .left-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: #004D73;
+    font-family: 'Poppins';
+  }
+}
+
+.progress-container {
+}
+
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  background-color: #e9ecef;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #52ABD7, #52ABD7);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  font-size: 16px;
+    color: #004D73;
+    text-align: end;
+    font-weight: 500;
+}
+
+.plan-info {
+  margin-bottom: 16px;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f3f4;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  .label {
+    font-size: 12px;
+    color: #797979;
+    font-weight: 400;
+  }
+  
+  .value {
+    font-size: 12px;
+    color: #444;
+    font-weight: 500;
+  }
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.add-credits-btn {
+  background: #28a745 !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 8px 24px !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  color: white !important;
+  transition: all 0.2s ease !important;
+  font-family: 'Poppins';
+  
+  &:hover {
+    background: #218838 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  }
+}
+
+.renew-subscription-btn {
+  background: #28a745 !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 8px 24px !important;
+  font-weight: 500 !important;
+  font-size: 12px !important;
+  color: white !important;
+  transition: all 0.2s ease !important;
+  font-family: 'Poppins';
+  
+  &:hover {
+    background: #218838 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+  }
+}
+
+.warning-text {
+  color: #dc3545 !important;
+  font-weight: 600 !important;
+  margin-left: 8px;
+}
+
+.secondary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.secondary-actions-standalone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 0;
+}
+
+.action-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #FFF;
+  border-radius: 12px;
+  border: 1px solid #E9E9E9;
+  box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: #f8f9fa;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+  }
+  
+  span {
+    font-size: 14px;
+    color: #495057;
+    font-weight: 500;
+  }
+  
+  .action-arrow {
+    width: 16px;
+    height: 16px;
+    opacity: 0.6;
+  }
+  
+  // Specific styling for "How credit points are used?" text
+  .credit-points-used-text {
+    color: #000;
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  // Specific styling for "Change Subscription" text
+  .change-subscription-text {
+    color: #000;
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  
+  // Disabled state styling
+  &.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    background: #f8f9fa;
+    border-color: #dee2e6;
+    
+    &:hover {
+      background: #f8f9fa;
+      transform: none;
+      box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+    }
+    
+    .change-subscription-text {
+      color: #6c757d;
+    }
+    
+    .action-arrow {
+      opacity: 0.3;
+    }
+  }
+}
+
+// Right Section - Usage History
+.usage-history-section {
+  background: white ;
+  border-radius: 24px;
+  padding: 10px 0px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.tabs-container {
+  display: flex;
+  
+  margin-bottom: 6px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.tab {
+  padding: 7px 19px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #6c757d;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    color: #495057;
+  }
+  
+  &.active {
+    color: #101828;;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #28a745;
+      border-radius: 1px;
+    }
+  }
+}
+
+.table-controls {
+  display: flex;
+  justify-self: self-end;
+  align-items: center;
+  margin-bottom: 6px;
+  gap: 16px;
+  margin-right: 14px;
+}
+
+.date-range-container {
+  position: relative !important;
+  z-index: 1001 !important;
+  display: inline-block !important;
+  width: auto !important;
+}
+
+.date-picker-wrapper {
+  position: relative !important;
+  display: inline-block !important;
+}
+
+.date-picker {
+  position: relative !important;
+  
+  .p-inputtext {
+    border: 1px solid #e0e0e0 !important;
+    border-radius: 24px !important;
+    padding: 6px 45px 7px 15px !important;
+    font-size: 14px !important;
+    font-family: 'Poppins', sans-serif !important;
+    background: white !important;
+    color: #333 !important;
+    min-height: 36px !important;
+    transition: all 0.3s ease !important;
+    
+    &:focus {
+      border-color: #004D73 !important;
+      box-shadow: 0 0 0 3px rgba(0, 77, 115, 0.1) !important;
+      outline: none !important;
+    }
+    
+    &:hover {
+      border-color: #004D73 !important;
+    }
+    
+    &::placeholder {
+      color: var(--Text-Paragraph, #444) !important;
+      text-align: center !important;
+      font-family: Poppins !important;
+      font-size: 12px !important;
+      font-style: normal !important;
+      font-weight: 400 !important;
+    }
+    
+    // Hide placeholder when date range is selected
+    &.has-value::placeholder {
+      opacity: 0 !important;
+    }
+  }
+}
+
+.custom-calendar-icon {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 18px !important;
+  height: 18px !important;
+  pointer-events: none !important;
+  opacity: 0.6 !important;
+  transition: opacity 0.3s ease !important;
+  z-index: 10 !important;
+  
+  // Apply the stroke styling you specified
+  filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(187deg) brightness(104%) contrast(97%) !important;
+}
+
+.date-picker-wrapper:hover .custom-calendar-icon {
+  opacity: 0.8 !important;
+}
+
+.date-picker-wrapper:focus-within .custom-calendar-icon {
+  opacity: 1 !important;
+}
+
+
+
+.export-btn {
+  background: #28a745 !important;
+  border: none !important;
+  border-radius: 34px !important;
+  padding: 4px 18px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: white !important;
+  transition: all 0.3s ease !important;
+  cursor: pointer !important;
+  box-shadow: 0 2px 6px rgba(40, 167, 69, 0.15) !important;
+  min-height: 31px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  
+  &:hover {
+    background: #218838 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 3px 12px rgba(40, 167, 69, 0.25) !important;
+  }
+  
+  &:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 2px 6px rgba(40, 167, 69, 0.15) !important;
+  }
+  
+  &:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.2) !important;
+  }
+}
+
+.table-container {
+  .table-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 20px;
+  }
+}
+
+// Table styling
+:host ::ng-deep .credit-table {
+  .p-datatable-wrapper {
+    
+    overflow: hidden;
+    border: 1px solid #e9ecef;
+  }
+  
+  .p-datatable-thead > tr > th {
+    background: #f8f9fa;
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+    padding: 16px 12px;
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+  }
+  
+  .p-datatable-tbody > tr {
+    border-bottom: 1px solid #f1f3f4;
+    transition: background-color 0.2s ease;
+    
+    &:hover {
+      background-color: #f8f9fa;
+    }
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+  
+  .p-datatable-tbody > tr > td {
+    border: none;
+    padding: 16px 12px;
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 400;
+    vertical-align: middle;
+  }
+  
+  .points-cell {
+    font-weight: 500;
+    
+    &.credit {
+      color: #444;
+    }
+    
+    &.debit {
+      color: #444;
+    }
+  }
+  
+  // Pagination styling
+  .p-paginator {
+    background: white;
+    border: none;
+    border-top: 1px solid #e9ecef;
+    padding: 16px;
+    
+    .p-paginator-pages {
+      .p-paginator-page {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid #dee2e6;
+        background: white;
+        color: #495057;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background: #e9ecef;
+          border-color: #adb5bd;
+        }
+        
+        &.p-highlight {
+          background: #28a745;
+          border-color: #28a745;
+          color: white;
+        }
+      }
+    }
+    
+    .p-paginator-prev,
+    .p-paginator-next {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #dee2e6;
+      background: white;
+      color: #495057;
+      
+      &:hover {
+        background: #e9ecef;
+        border-color: #adb5bd;
+      }
+      
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+// Global calendar overrides - Force override PrimeNG defaults
+:host ::ng-deep {
+  // Override PrimeNG's default positioning
+  .p-calendar-panel {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    z-index: 1000 !important;
+    margin-top: 4px !important;
+  }
+  
+  // Ensure the calendar container is properly positioned
+  .p-calendar {
+    position: relative !important;
+    
+    &.p-calendar-w-btn {
+      position: relative !important;
+    }
+  }
+  .p-calendar {
+    .p-inputtext {
+      border: 1px solid #dee2e6 !important;
+      border-radius: 24px !important;
+      padding: 6px 45px 7px 15px !important;
+      font-size: 14px !important;
+      background: white !important;
+      
+      &:focus {
+        border-color: #004D73 !important;
+        box-shadow: 0 0 0 0.2rem rgba(0, 77, 115, 0.25) !important;
+        outline: none !important;
+      }
+      
+      &::placeholder {
+        color: var(--Text-Paragraph, #444) !important;
+        text-align: center !important;
+        font-family: Poppins !important;
+        font-size: 12px !important;
+        font-style: normal !important;
+        font-weight: 400 !important;
+      }
+    }
+    
+    .p-calendar-w-btn {
+      display: none !important;
+    }
+  }
+  
+  // Force override PrimeNG datepicker table styles
+  .p-datepicker table {
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    table-layout: fixed !important;
+    
+    th {
+      padding: 6px 1px !important;
+      text-align: center !important;
+      font-weight: 500 !important;
+      color: #6c757d !important;
+      font-size: 11px !important;
+      border: none !important;
+      min-width: 30px !important;
+      width: 30px !important;
+      height: 30px !important;
+      vertical-align: middle !important;
+    }
+    
+    td {
+      padding: 1px !important;
+      text-align: center !important;
+      border: none !important;
+      min-width: 30px !important;
+      width: 30px !important;
+      height: 30px !important;
+      vertical-align: middle !important;
+      
+      .p-datepicker-day {
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 50% !important;
+        border: none !important;
+        background: transparent !important;
+        color: #495057 !important;
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        transition: all 0.2s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 auto !important;
+        cursor: pointer !important;
+        line-height: 1 !important;
+        padding: 0 !important;
+        position: relative !important;
+        
+        &:hover {
+          background: #e9ecef !important;
+          color: #495057 !important;
+        }
+        
+        &.p-highlight {
+          background: #28a745 !important;
+          color: white !important;
+          font-weight: 500 !important;
+        }
+        
+        &.p-datepicker-range-start {
+          background: #28a745 !important;
+          color: white !important;
+          font-weight: 500 !important;
+          border-top-right-radius: 0 !important;
+          border-bottom-right-radius: 0 !important;
+        }
+        
+        &.p-datepicker-range-end {
+          background: #28a745 !important;
+          color: white !important;
+          font-weight: 500 !important;
+          border-top-left-radius: 0 !important;
+          border-bottom-left-radius: 0 !important;
+        }
+        
+        &.p-datepicker-range {
+          background: rgba(40, 167, 69, 0.1) !important;
+          color: #28a745 !important;
+          font-weight: 500 !important;
+          border-radius: 0 !important;
+        }
+        
+        &.p-datepicker-today {
+          background: #fff3cd !important;
+          color: #856404 !important;
+          font-weight: 500 !important;
+        }
+        
+        &.p-disabled {
+          color: #adb5bd !important;
+          cursor: not-allowed !important;
+          
+          &:hover {
+            background: transparent !important;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Calendar styling - Additional overrides
+:host ::ng-deep .p-datepicker {
+  border-radius: 12px !important;
+  border: 1px solid #e9ecef !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  background: white !important;
+  padding: 0 !important;
+  width: 520px !important;
+  max-width: 90vw !important;
+  position: absolute !important;
+  top: 100% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 1000 !important;
+  margin-top: 4px !important;
+  
+  // Responsive positioning - if calendar would be cut off at bottom, show above
+  &.p-datepicker-flipped {
+    top: auto !important;
+    bottom: 100% !important;
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+  }
+  
+  // If calendar would overflow to the right, align it to the right edge
+  &.p-datepicker-right-aligned {
+    left: auto !important;
+    right: 0 !important;
+    transform: none !important;
+  }
+  
+  // If calendar would overflow to the left, align it to the left edge
+  &.p-datepicker-left-aligned {
+    left: 0 !important;
+    transform: none !important;
+  }
+  
+  // Responsive adjustments for smaller screens
+  @media (max-width: 768px) {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+  }
+  
+  .p-datepicker-header {
+    background: #f8f9fa !important;
+    border-bottom: 1px solid #e9ecef !important;
+    padding: 8px 12px !important;
+    border-radius: 12px 12px 0 0 !important;
+    
+    .p-datepicker-title {
+      .p-datepicker-year,
+      .p-datepicker-month {
+        font-weight: 500 !important;
+        color: #495057 !important;
+      }
+    }
+    
+    .p-datepicker-prev,
+    .p-datepicker-next {
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 50% !important;
+      border: 1px solid #dee2e6 !important;
+      background: white !important;
+      color: #495057 !important;
+      transition: all 0.2s ease !important;
+      
+      &:hover {
+        background: #e9ecef !important;
+        border-color: #adb5bd !important;
+      }
+    }
+  }
+  
+  .p-datepicker-calendar {
+    padding: 12px !important;
+    
+    .p-datepicker-calendar-container {
+      display: flex !important;
+      
+      .p-datepicker-panel {
+        flex: 1 !important;
+        border: none !important;
+        background: white !important;
+        
+        &:first-child {
+          border-right: 1px solid #e9ecef !important;
+        }
+      }
+    }
+  }
+  
+  .calendar-footer-wrapper {
+    border-top: 1px solid #e9ecef !important;
+    background: #f8f9fa !important;
+    border-radius: 0 0 12px 12px !important;
+  
+  .calendar-quick-select {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      padding: 12px !important;
+    
+    button {
+          text-align: left !important;
+          padding: 8px 12px !important;
+          border: 1px solid #dee2e6 !important;
+          border-radius: 6px !important;
+          background: white !important;
+          color: #495057 !important;
+          font-size: 12px !important;
+          font-weight: 500 !important;
+          transition: all 0.2s ease !important;
+          cursor: pointer !important;
+          font-family: 'Poppins', sans-serif !important;
+      
+      &:hover {
+          background: #e9ecef !important;
+          border-color: #adb5bd !important;
+          color: #495057 !important;
+          transform: translateY(-1px) !important;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        &:focus {
+          outline: none !important;
+          border-color: #28a745 !important;
+          box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+        }
+        
+        &:active {
+          transform: translateY(0) !important;
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+        }
+      }
+    }
+  }
+}
+
+// Date range picker specific styling - Additional overrides
+:host ::ng-deep .date-picker {
+  position: relative !important;
+  
+  .p-calendar {
+    position: relative !important;
+    
+    .p-inputtext {
+      border: 1px solid #dee2e6 !important;
+      border-radius: 24px !important;
+      padding: 6px 45px 7px 15px !important;
+      font-size: 12px !important;
+      background: white !important;
+      
+      &:focus {
+        border-color: #004D73 !important;
+        box-shadow: 0 0 0 0.2rem rgba(0, 77, 115, 0.25) !important;
+        outline: none !important;
+      }
+      
+      &::placeholder {
+        color: var(--Text-Paragraph, #444) !important;
+        text-align: center !important;
+        font-family: Poppins !important;
+        font-size: 12px !important;
+        font-style: normal !important;
+        font-weight: 400 !important;
+      }
+    }
+    
+    .p-calendar-w-btn {
+      display: none !important;
+    }
+  }
+  
+  .p-datepicker {
+    width: 520px !important;
+    max-width: 90vw !important;
+    position: absolute !important;
+    top: 100% !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 1000 !important;
+    margin-top: 4px !important;
+    
+    .p-datepicker-calendar-container {
+      display: flex !important;
+      
+      .p-datepicker-panel {
+        flex: 1 !important;
+        border: none !important;
+        background: white !important;
+        
+        &:first-child {
+          border-right: 1px solid #e9ecef !important;
+        }
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 1200px) {
+  .credit-points-layout {
+    grid-template-columns: 350px 1fr;
+    gap: 24px;
+    padding: 16px;
+  }
+  
+  .credit-summary-card {
+    padding: 24px 20px;
+  }
+  
+  .usage-history-section {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 992px) {
+  .credit-points-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  
+  .credit-summary-card {
+    position: static;
+  }
+  
+  .table-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .date-range-container {
+    width: 100%;
+  }
+  
+  .export-btn {
     width: 100%;
   }
 }
 
-@media (max-width: 940px) {
-  .creditHead {
-    flex-direction: column;
-    gap: 10px;
-    justify-content: start;
-    align-items: start;
+@media (max-width: 768px) {
+  .credit-points-layout {
+    padding: 12px;
+  }
+  
+  .credit-summary-card {
+    padding: 20px 16px;
+  }
+  
+  .usage-history-section {
+    padding: 20px 16px;
+  }
+  
+  .tabs-container {
+    gap: 16px;
+  }
+  
+  .tab {
+    font-size: 14px;
+  }
+  
+  .credit-icon {
+    width: 60px;
+    height: 60px;
+    
+    .credit-svg {
+      width: 36px;
+      height: 36px;
+    }
+  }
+  
+  .sparkle {
+    width: 20px;
+    height: 20px;
+    
+    i {
+      font-size: 10px;
+    }
   }
 }
 
-.label {
-  color: #1ba80f;
-  font-size: 20px;
-  font-weight: 500;
+@media (max-width: 480px) {
+  .credit-points-layout {
+    padding: 8px;
+  }
+  
+  .credit-summary-card {
+    padding: 16px 12px;
+  }
+  
+  .usage-history-section {
+    padding: 16px 12px;
+  }
+  
+  .tabs-container {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .table-controls {
+    flex-direction: column;
+    gap: 8px;
+  }
 }
 
-hr {
-  color: #627e9a;
-}
-
-:host ::ng-deep .p-progressbar .p-progressbar-label {
-  display: flex !important;
-}
-
-:host ::ng-deep .p-progressbar {
-  background-color: var(--blue);
-}
-
-:host ::ng-deep .p-progressbar .p-progressbar-value {
-  background: #ff6c00 !important;
-}
-
-.used-points {
-  position: absolute;
-  left: 22px;
-  top: 50%;
-  transform: translatey(-50%);
-  font-size: 20px;
-  color: white;
-  font-weight: 500;
-}
-
-.remaining-points {
-  position: absolute;
-  right: 22px;
-  top: 50%;
-  transform: translatey(-50%);
-  font-size: 20px;
-  color: white;
-  font-weight: 500;
-}
-
-.table_header {
-  font-size: 18px;
-  font-weight: 500;
-}
-
-td {
-  text-align: center;
-  border: 1px solid black;
-  border-collapse: collapse;
-  padding: 12px 20px;
-}
-
-tr {
-  width: 100%;
-  border: 1px solid black;
-}
-
-th {
-  border: 1px solid black !important;
-  text-align: center;
-}
-
-.view-plan {
-  cursor: pointer;
-}
-
-.view-plan:hover {
-  text-decoration: underline;
+// Keep existing dialog styles
+.add-credits {
+  background-color: #627e9a;
+  border-radius: 5px;
 }
 
 .wrapper {
@@ -124,88 +1063,8 @@ th {
   min-height: 210px;
 }
 
-
-
-/* For small devices (less than 576px) */
-@media (max-width: 575.98px) {
-  .wrapper {
-    grid-template-columns: repeat(1, 1fr);
-  }
-
-  .wrapper-tile {
-    grid-template-columns: repeat(2, 1fr);
-
-  }
-
-  .w2 .grid {
-    border-bottom: 1px dashed #627E9A !important;
-  }
-
-  .amount-section {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    margin-top: 8px;
-
-  }
-}
-
-/* For medium devices (576px to 991px) */
-@media (min-width: 576px) and (max-width: 991.98px) {
-  .wrapper {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .wrapper-tile {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .w2 .grid {
-    border-bottom: 1px dashed #627E9A !important;
-  }
-
-  .amount-section {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    margin-top: 8px;
-  }
-}
-
-/* For large devices (992px to 1199px) */
-@media (min-width: 992px) and (max-width: 1199.98px) {
-  .wrapper {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .wrapper-tile {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-
-  .w2 .grid {
-    border-bottom: 1px dashed #627E9A !important;
-  }
-
-  .amount-section {
-    display: flex;
-    flex-direction: column;
-  }
-}
-
-/* For extra-large devices (1200px and above) */
-@media (min-width: 1200px) {
-  .wrapper {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .wrapper-tile {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-
-  .amount-section {
-    display: flex;
-    flex-direction: column;
-  }
+.wrapper-tile {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 .wrapper .grid {
@@ -220,7 +1079,6 @@ th {
   color: #000000;
   font-size: 16px;
   font-weight: 600;
-
   padding: 4px 14px 7px 14px;
   border: 1px solid #b6e9b6;
   cursor: default;
@@ -265,122 +1123,72 @@ th {
   border-radius: 5px;
 }
 
-.popup-header{
+.popup-header {
   font-weight: 500;
-    font-size: 1.25rem;
+  font-size: 1.25rem;
 }
 
-:host ::ng-deep .p-dialog-header-close-icon{
+:host ::ng-deep .p-dialog-header-close-icon {
   color: white;
 }
 
-:host ::ng-deep .p-dialog-header-icon{
+:host ::ng-deep .p-dialog-header-icon {
   color: white !important;
 }
 
-
-:host ::ng-deep .p-dialog-content{
+:host ::ng-deep .p-dialog-content {
   display: unset;
 }
 
-:host ::ng-deep .p-datepicker {
-  display: flex;
-  flex-direction: row;
-  padding: 8px;
-
-  .calendar-quick-select {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 36px;
-    min-width: 150px;
-    padding: 108px 20px;
-    border-right: 1px solid #ccc;
-    margin-right: 16px;
-    background: #f9f9f9;
-
-    button {
-      text-align: left;
-      width: 100%;
-      padding: 8px 12px;
-      background-color: white;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-
-      &:hover {
-        background-color: #e6e6e6;
-      }
-    }
+// Responsive grid adjustments
+@media (max-width: 575.98px) {
+  .wrapper {
+    grid-template-columns: repeat(1, 1fr);
   }
 
-  .p-datepicker-group {
-    flex: 1;
+  .wrapper-tile {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .calendar-footer-wrapper {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: flex-start;
-    width: 100%;
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
   }
 }
 
-.export-btn {
-  background-color: #00b300 !important;
-  border-color: #00b300 !important;
-  color: white !important;
-  height: 40.57px;
-  display: flex;
-  align-items: center;
-}
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .wrapper {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-.calendar-quick-select {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
+  .wrapper-tile {
+    grid-template-columns: repeat(3, 1fr);
+  }
 
-  button {
-    text-align: left;
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
   }
 }
 
-.d-flex.gap-2 > * + * {
-  margin-left: 4px;
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .wrapper {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .wrapper-tile {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .w2 .grid {
+    border-bottom: 1px dashed #627E9A !important;
+  }
 }
 
-:host ::ng-deep .p-datepicker-trigger {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-}
+@media (min-width: 1200px) {
+  .wrapper {
+    grid-template-columns: repeat(4, 1fr);
+  }
 
-:host ::ng-deep .p-datepicker-trigger .p-button-icon {
-  color: #333 !important;
-}
-
-:host ::ng-deep .p-inputwrapper .p-button {
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-}
-
-.date-error-text {
-  position: absolute;
-  top: 45px;
-  left: 0;
-  font-size: 12px;
-  color: red;
-  min-height: 18px;
-  visibility: hidden;
-}
-
-.date-error-text.visible {
-  visibility: visible;
+  .wrapper-tile {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
 }
