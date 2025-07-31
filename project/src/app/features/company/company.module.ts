@@ -60,8 +60,6 @@ import { MaterialModule } from "../../shared/material.module";
 import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { CompanyManagementComponent } from './company-management/company-management.component';
-import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
-import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
 
 
 @NgModule({
@@ -119,9 +117,7 @@ import { AppliedCandidateDetailsPageComponent } from './applied-candidate-detail
     UpcomingInterviewsComponent,
     PendingProfileInformationComponent,
     WidgetDashboardComponent,
-    CompanyManagementComponent,
-    AppliedCandidateDetailsComponent,
-    AppliedCandidateDetailsPageComponent
+    CompanyManagementComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
   exports: [

@@ -217,18 +217,11 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       }
       let temp = [...this.countryList];
       
-      console.log('[CountryPicker] updateSelectedCountryFromDefault:', {
-        defaultCountry: this.defaultCountry,
-        selectedCountryName: this.selectedCountryName,
-        countryListLength: this.countryList.length
-      });
-      
       // ✅ CRITICAL FIX: Fixed the filtering logic
       if (this.selectedCountryName) {
         temp = temp.filter((e: any) => {
           return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
         });
-        console.log('[CountryPicker] Filtered by name and dial code:', temp.length);
       }
       
       // ✅ CRITICAL FIX: Fixed the empty array filtering issue
@@ -236,7 +229,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         temp = [...this.countryList].filter((e: any) => {
           return e.dial_code == this.defaultCountry;
         });
-        console.log('[CountryPicker] Filtered by dial code only:', temp.length);
         
         if (temp.length > 1) {
           if (this.defaultCountry === '+1') {
@@ -258,11 +250,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       if (temp.length > 0) {
         this.selectedCountry = temp[0];
         this.selectedCountryName = temp[0]?.name?.common || '';
-        console.log('[CountryPicker] Selected country:', {
-          name: this.selectedCountry?.name?.common,
-          dial_code: this.selectedCountry?.dial_code,
-          cca2: this.selectedCountry?.cca2
-        });
         
         if (this.defaultNumber) {
           if(!this.isRequired) {
@@ -275,7 +262,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
           this.validateInput(this.defaultNumber);
         }
       } else {
-        console.log('[CountryPicker] No country found for:', this.defaultCountry);
       }
     }
   }
@@ -326,13 +312,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   
     const previousValue = this.fb.get('searchControl')?.value;
     
-    console.log('[CountryPicker] validateInput called:', {
-      currentVal,
-      selectedCountry: this.selectedCountry?.name?.common,
-      selectedCountryDialCode: this.selectedCountry?.dial_code,
-      selectedCountryCca2: this.selectedCountry?.cca2
-    });
-  
     if (currentVal && currentVal.startsWith('0') && currentVal.length > 1) {
       const withoutZero = currentVal.substring(1);
       control?.setValue(withoutZero, { emitEvent: false });
@@ -344,18 +323,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     }
   
     if (this.selectedCountry) {
-      // ✅ ENHANCED: Intelligent validation that detects the correct country based on phone number format
       if (currentVal && currentVal.length >= 10) {
-        // First, try to detect the country based on the phone number format
         let detectedCountry = this.detectCountryFromPhoneNumber(currentVal);
         
         if (detectedCountry && detectedCountry.cca2 !== this.selectedCountry.cca2) {
-          console.log('[CountryPicker] Phone number format suggests different country:', {
-            phoneNumber: currentVal,
-            currentCountry: this.selectedCountry.cca2,
-            detectedCountry: detectedCountry.cca2,
-            detectedCountryName: detectedCountry.name?.common
-          });
           
           // Update the selected country to match the detected country
           this.selectedCountry = detectedCountry;
@@ -367,20 +338,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       if (this.selectedCountry.cca2 === 'IN' && currentVal) {
         const indianPattern = /^[6-9]\d{9}$/;
         this.valid = indianPattern.test(currentVal);
-        console.log('[CountryPicker] Custom Indian validation:', {
-          phoneNumber: currentVal,
-          pattern: indianPattern.toString(),
-          isValid: this.valid
-        });
       } else if (this.selectedCountry.cca2 === 'US' && currentVal) {
         // Custom US validation
         const usPattern = /^[2-9]\d{9}$/;
         this.valid = usPattern.test(currentVal);
-        console.log('[CountryPicker] Custom US validation:', {
-          phoneNumber: currentVal,
-          pattern: usPattern.toString(),
-          isValid: this.valid
-        });
       } else {
         // Use Google libphonenumber for other countries
         try {
@@ -411,7 +372,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         countryDetail: this.selectedCountry,
       };
       
-      console.log('[CountryPicker] Emitting updateValue:', emitData);
       this.updateValue.emit(emitData);
     } else {
       this.valid = false;

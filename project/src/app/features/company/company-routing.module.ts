@@ -42,8 +42,6 @@ import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedbac
 import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { CompanyManagementComponent } from './company-management/company-management.component';
-import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
-import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -98,12 +96,6 @@ const routes: Routes = [
   {
     path: 'company-management',
     component: CompanyManagementComponent
-  },
-  {
-    path: 'applied-candidate-details/:id',
-    component: AppliedCandidateDetailsPageComponent,
-    canActivate: [AuthGuard],
-    data: { roles: roles.company }
   },
   {
     path: 'view-interviewer-feedback/:id',
