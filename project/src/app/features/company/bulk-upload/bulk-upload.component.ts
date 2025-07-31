@@ -1,13 +1,13 @@
-import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
 import { CompanyService } from '../services/company.service';
 import { getDefaultCompany, ICompany } from '../../../core/interfaces/company';
 import { ICountry } from '../../../shared/models/master-data.model';
 import { MessageService, ConfirmationService } from 'primeng/api';
-import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+
 import { NavigationStart, Router } from '@angular/router';
-import { Subscription, debounceTime } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import { UserService } from '../../../shared/services/user.service';
 import * as XLSX from 'xlsx';
 import saveAs from 'file-saver';
@@ -15,22 +15,20 @@ import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-va
 import { isPlatformBrowser } from "@angular/common";
 import { Calendar } from 'primeng/calendar';
 
-
 @Component({
   selector: 'hb-bulk-upload',
   templateUrl: './bulk-upload.component.html',
   styleUrl: './bulk-upload.component.scss'
 })
-export class BulkUploadComponent {
+export class BulkUploadComponent implements OnInit, OnDestroy {
 
   public routerSubscription: Subscription | undefined;
+  private searchSubscription: Subscription = new Subscription();
 
   constructor(
     public companyService: CompanyService,
     private toastService: MessageService,
-    private loadingService: LoadingSpinnerService,
     private fb: FormBuilder,
-
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (this.loginData) {
@@ -41,7 +39,9 @@ export class BulkUploadComponent {
       }
     }
   }
+
   @ViewChild('calendarRef') calendarRef!: Calendar;
+  @ViewChild('fileInput') fileInput!: any;
   company: ICompany = getDefaultCompany();
   loginData: any = localStorage.getItem('loginData')
   selectedOption: string | null = null;
@@ -61,8 +61,9 @@ export class BulkUploadComponent {
   users: any[] = []
   allUsers: any[] = [];
   totalRecord: any = null
-  currentPage: any = 1
-  rowPerpage: any = 10
+  currentPage: number = 1
+  rowPerpage: number = 10
+  totalPages: number = 1
   showRoleError = false;
   displayActionModal: boolean = false;
   identityUserID: string | undefined = '';
@@ -75,6 +76,8 @@ export class BulkUploadComponent {
   showFileUpload: boolean = false;
   fileSelected: boolean = false;
   selectedFile: any;
+  isDragOver: boolean = false;
+  isUploading: boolean = false;
   allRoles: any;
   searchForm: FormGroup = new FormGroup({})
   editUserForm!: FormGroup<IEditCompanyUserFormGroup>;
@@ -89,28 +92,34 @@ export class BulkUploadComponent {
   fromDate: Date | null = null;
   toDate: Date | null = null;
   searchFileName: string | null = null;
-  statustype: { label: string; value: string } = { label: 'All', value: 'ALL' };
-  selectedSourceType: { label: string; value: string } = { label: 'All', value: 'ALL' };
+  statustype: any = null;
+  selectedSourceType: any = null;
+  
+  // Add watchers for dropdown changes
+  private previousStatusType: string = '';
+  private previousSourceType: string = '';
   sourcetype = [
-    { label: 'All', value: 'ALL' },
+    { label: 'All', value: 'All' },
     { label: 'API', value: 'API' },
     { label: 'BulkJobPost', value: 'BulkJobPost' },
   ]
 
   statustypes = [
-    { label: 'All', value: 'ALL' },
+    { label: 'All', value: 'All' },
     { label: 'Successful', value: 'Successful' },
-    { label: 'Failed', value: 'Failed' }
+    { label: 'Failed', value: 'Failed' },
+    { label: 'Completed', value: 'Completed' },
+    { label: 'Processing', value: 'Processing' }
   ];
 
   uploadTypes = [
-    { label: 'Select Upload Type', value: null },
     { label: 'Bulk Job Order', value: 'bulkJobOrder' },
     { label: 'Bulk Users', value: 'bulkUsers' }
   ];
 
   ngOnInit() {
-
+    console.log('Component initialized, login data:', this.loginData);
+    
     this.gridColumns = [
       { title: 'uploadedAt', field: 'uploadedAt', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'fileName', field: 'fileName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -125,20 +134,41 @@ export class BulkUploadComponent {
       companyID: [this.loginData?.companyID],
     });
 
-    this.searchForm.get('searchStr')?.valueChanges
-      .pipe(debounceTime(300))
-      .subscribe(() => {
-        this.currentPage = 1;
-        this.getFileMasters();
-      });
+    // Setup search with debouncing
+    const searchControl = this.searchForm.get('searchStr');
+    if (searchControl) {
+      this.searchSubscription = searchControl.valueChanges
+        .pipe(
+          debounceTime(500),
+          distinctUntilChanged()
+        )
+        .subscribe(() => {
+          this.currentPage = 1;
+          this.getFileMasters();
+        });
+    }
 
+    // Load data on component initialization
     this.getFileMasters();
   }
 
-  initFileUpload() {
-    if (!this.selectedOption) return;
-    this.showFileUpload = true;
-    this.fileSelected = false;
+  ngOnDestroy() {
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+  }
+
+  openFileManager() {
+    if (!this.selectedOption) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Upload Type Required',
+        detail: 'Please select an upload type first.',
+        life: 3000
+      });
+      return;
+    }
+    this.fileInput.nativeElement.click();
   }
 
   clearRange() {
@@ -174,30 +204,120 @@ export class BulkUploadComponent {
       this.showDateError = false;
     }
 
+    this.currentPage = 1;
     this.getFileMasters();
   }
-
 
   onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
 
     if (input.files && input.files.length > 0) {
-      this.fileSelected = true;
       const file = input.files[0];
+      
+      // Validate file type
+      if (!file.name.toLowerCase().endsWith('.xlsx')) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid File Type',
+          detail: 'Please select only .xlsx files.',
+          life: 3000
+        });
+        this.resetFileInput();
+        return;
+      }
+
+      // Validate file size (max 10MB)
+      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+      if (file.size > maxSize) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: 'File size must be less than 10MB.',
+          life: 3000
+        });
+        this.resetFileInput();
+        return;
+      }
+
       this.selectedFile = file;
-    } else {
-      this.fileSelected = false;
+      this.uploadBulkJobs(); // Automatically upload the file
+    }
+  }
+
+  private resetFileInput() {
+    if (this.fileInput && this.fileInput.nativeElement) {
+      this.fileInput.nativeElement.value = '';
+    }
+  }
+
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.selectedOption) {
+      this.isDragOver = true;
+    }
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragOver = false;
+
+    if (!this.selectedOption) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Upload Type Required',
+        detail: 'Please select an upload type first.',
+        life: 3000
+      });
+      return;
+    }
+
+    const files = event.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const file = files[0];
+      
+      // Check file type
+      if (!file.name.toLowerCase().endsWith('.xlsx')) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Invalid File Type',
+          detail: 'Please upload only .xlsx files.',
+          life: 3000
+        });
+        return;
+      }
+
+      // Check file size (max 10MB)
+      const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+      if (file.size > maxSize) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'File Too Large',
+          detail: 'File size must be less than 10MB.',
+          life: 3000
+        });
+        return;
+      }
+
+      this.selectedFile = file;
+      this.uploadBulkJobs(); // Automatically upload the file
     }
   }
 
   uploadBulkJobs() {
-    this.loadingService.showLoading();
+    this.isUploading = true;
     const companyCode = this.loginData?.companyCode;
     const createdBy = this.loginData?.email;
 
     if (!this.selectedFile || !companyCode || !createdBy) {
-      this.loadingService.hideLoading();
-      this.showFileUpload = false;
+      this.isUploading = false;
       this.toastService.add({
         severity: 'error',
         summary: 'Missing Information',
@@ -208,23 +328,25 @@ export class BulkUploadComponent {
 
     this.companyService.uploadBulkJobsFile(companyCode, createdBy, this.selectedFile).subscribe({
       next: (response) => {
-        this.showFileUpload = false;
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
         this.toastService.add({
           summary: 'Bulk Upload',
           severity: 'success',
           detail: response.message
         });
-        this.loadingService.hideLoading();
-        this.ngOnInit();
+        this.getFileMasters(); // Refresh the data after upload
       },
       error: (error) => {
-        this.showFileUpload = false;
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
         this.toastService.add({
           summary: 'Bulk Upload Error',
           severity: 'error',
           detail: 'There was an error uploading the bulk jobs.'
         });
-        this.loadingService.hideLoading();
       }
     });
   }
@@ -267,15 +389,24 @@ export class BulkUploadComponent {
   }
 
   getFileMasters(): void {
-    this.loadingService.showLoading();
+    console.log('Loading file masters...');
 
     const companyID = this.loginData?.companyID || 0;
     const fromDate = this.fromDate ? this.formatDateToLocalISOString(this.fromDate) : undefined;
     const toDate = this.toDate ? this.formatDateToLocalISOString(this.toDate) : undefined;
     const fileNameSearch = this.searchForm.get('searchStr')?.value || undefined;
-    const status = this.statustype?.value && this.statustype.value !== 'ALL' ? this.statustype.value : "";
-    const source = this.selectedSourceType?.value !== 'ALL' ? this.selectedSourceType?.value : "";
+    const status = this.statustype?.value && this.statustype.value !== 'All' ? this.statustype.value : "";
+    const source = this.selectedSourceType?.value && this.selectedSourceType.value !== 'All' ? this.selectedSourceType.value : "";
     const largePageSize = 10000;
+
+    console.log('API Parameters:', {
+      companyID,
+      fromDate,
+      toDate,
+      fileNameSearch,
+      status,
+      source
+    });
 
     this.companyService.getAllFileMasters(
       1,
@@ -289,6 +420,7 @@ export class BulkUploadComponent {
       source
     ).subscribe({
       next: (response: any) => {
+        console.log('API Response:', response);
         const items = response?.data?.items || [];
 
         this.allUsers = Array.isArray(items)
@@ -296,18 +428,23 @@ export class BulkUploadComponent {
           : [];
 
         this.totalRecord = this.allUsers.length;
+        this.totalPages = Math.ceil(this.totalRecord / this.rowPerpage);
         this.setPageData(this.currentPage);
-        this.loadingService.hideLoading();
+        console.log('Data loaded:', {
+          totalRecord: this.totalRecord,
+          totalPages: this.totalPages,
+          currentPage: this.currentPage,
+          usersCount: this.users.length
+        });
       },
-      error: () => {
-        const errorMessage = sessionStorage.getItem('errorMassage') || 'Unable to load file masters.';
+      error: (error) => {
+        console.error('Error loading file masters:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'File Masters',
-          detail: errorMessage,
+          detail: 'Unable to load file masters. Please try again.',
           life: 3000
         });
-        this.loadingService.hideLoading();
       }
     });
   }
@@ -319,18 +456,71 @@ export class BulkUploadComponent {
     this.users = this.allUsers.slice(start, end);
   }
 
-  onPageChange(event: any) {
-    const newPage = Math.floor(event.first / event.rows) + 1;
-    this.rowPerpage = event.rows;
-    this.setPageData(newPage);
+  onPageChange(page: number) {
+    this.currentPage = page;
+    this.setPageData(page);
   }
 
   downloadCSVTemplate() {
-    this.companyService.bulkuploadjobposttemplate().subscribe((data: any) => {
-      if (data) {
-        saveAs(data, 'bulk_upload_template.xlsx')
-      }
-    })
+    if (!this.selectedOption) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Selection Required',
+        detail: 'Please select an upload type first.',
+        life: 3000
+      });
+      return;
+    }
+
+    // Download different templates based on selection
+    if (this.selectedOption === 'bulkJobOrder') {
+      this.companyService.bulkuploadjobposttemplate().subscribe((data: any) => {
+        if (data) {
+          saveAs(data, 'bulk_job_order_template.xlsx')
+        }
+      })
+    } else if (this.selectedOption === 'bulkUsers') {
+      this.companyService.bulkuploadusertemplate(this.loginData?.companyID).subscribe((data: any) => {
+        if (data) {
+          saveAs(data, 'bulk_users_template.xlsx')
+        }
+      })
+    }
   }
+
+  // Filter bar methods
+  onStatusChange(event: any) {
+    // Handle null/empty selection
+    if (!event || event === '') {
+      this.statustype = null;
+    } else if (typeof event === 'string') {
+      const selectedOption = this.statustypes.find(option => option.value === event);
+      if (selectedOption) {
+        this.statustype = selectedOption;
+      }
+    }
+    this.currentPage = 1;
+    this.getFileMasters();
+  }
+
+  onUploadTypeFilterChange(event: any) {
+    // Handle null/empty selection
+    if (!event || event === '') {
+      this.selectedSourceType = null;
+    } else if (typeof event === 'string') {
+      const selectedOption = this.sourcetype.find(option => option.value === event);
+      if (selectedOption) {
+        this.selectedSourceType = selectedOption;
+      }
+    }
+    this.currentPage = 1;
+    this.getFileMasters();
+  }
+
+  // Getter for search form control
+  get searchControl(): FormControl {
+    return this.searchForm.get('searchStr') as FormControl;
+  }
+
 
 }

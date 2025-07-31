@@ -3,13 +3,26 @@
     pointer-events: none;
 }
 
+.upload-box.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    cursor: not-allowed !important;
+}
+
 .username {
     font-weight: 300;
 }
 
 .csv-btn {
-    color: var(--blue);
+    color: #045275;
     text-decoration: underline;
+    font-size: 10px;
+    font-family: Poppins, sans-serif;
+    font-weight: 400;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
 }
 
 ::ng-deep p-badge {
@@ -74,8 +87,8 @@
 }
 
 .companyUser__title {
-    background: white;
-    box-shadow: 0px 0px 14px #bdd6f1;
+    background: #fcfcfc;
+    // box-shadow: 0px 0px 14px #ffffff;
 }
 
 .companyUser__content {
@@ -102,7 +115,7 @@
 
 tr {
     width: 100%;
-    border: 1px solid black;
+    border-bottom: 1px solid #EAECF0;
 }
 
 .labelHead_text {
@@ -164,19 +177,21 @@ input[type=file]::file-selector-button:hover {
     color: white;
 }
 
-::ng-deep .p-inputtext, textarea {
+::ng-deep .p-inputtext,
+textarea {
     padding: 13px !important;
 }
 
-::ng-deep .p-dropdown, .p-inputnumber-input {
+::ng-deep .p-dropdown,
+.p-inputnumber-input {
     height: 54px !important;
 }
 
 ::ng-deep .custom-status-dropdown .p-dropdown {
-  height: 47px !important;
+    height: 47px !important;
 }
 
-.input-field{
+.input-field {
     width: 263.33px;
     padding: 8px;
     height: 47px;
@@ -186,6 +201,681 @@ input[type=file]::file-selector-button:hover {
     border-radius: 5px !important;
 }
 
-::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+::ng-deep .p-datatable .p-datatable-tbody>tr>td {
     text-align: left !important;
+}
+
+.bulk-upload-container-fluid {
+    max-width: 100%;
+    margin: 0 auto;
+    font-family: 'Segoe UI', sans-serif;
+
+    h2 {
+        font-family: Poppins;
+        font-size: 20px;
+        font-weight: 500;
+        color: #222222;
+        margin-bottom: 0;
+    }
+
+    .subtitle {
+        font-family: Poppins;
+        font-size: 12px;
+        color: #797979;
+        margin-bottom: 1rem;
+        font-weight: 400;
+    }
+
+    .step-section {
+        display: flex;
+        align-items: stretch; // Ensures indicator and box are same height
+        margin-bottom: 0;
+    }
+
+    .step-indicator {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-right: 1rem;
+
+        .circle {
+            width: 40px;
+            height: 40px;
+            background-color: #045275;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            color: #FFF;
+            text-align: center;
+            font-family: Poppins;
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: normal;
+        }
+
+        .line {
+            flex: 1 1 auto;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom,
+                    #045275,
+                    #045275 6px,
+                    transparent 6px,
+                    transparent 12px);
+            z-index: 0;
+        }
+    }
+
+    .step-section:last-child .line {
+        display: none;
+    }
+
+    .step-box {
+        background: #EBF9FF;
+        border-radius: 24px;
+        padding: 1rem;
+        flex: 1;
+        margin-bottom: 1.5rem;
+
+        h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #222222;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            font-size: 12px;
+            color: #797979;
+            font-weight: 400;
+            width: 90%;
+        }
+
+        select {
+            width: 200px;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: flex-end;
+
+            .download-btn {
+                background-color: #e6fff4;
+                color: #00b894;
+                padding: 0.5rem 1rem;
+                border: 1px solid #00b894;
+                border-radius: 6px;
+                font-weight: 500;
+                cursor: pointer;
+            }
+        }
+
+        .upload-box {
+            border: 2px dashed #007aff;
+            padding: 1rem 2.5rem;
+            text-align: center;
+            border-radius: 8px;
+            background-color: #f7fbff;
+            color: #007aff;
+            cursor: pointer;
+
+            span {
+                font-weight: 600;
+            }
+
+            small {
+                display: block;
+            }
+        }
+    }
+}
+
+.step-box-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+}
+
+.step-box-left {
+    flex: 1;
+    min-width: 0;
+}
+
+.step-box-right {
+    min-width: 200px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.step-label {
+    font-family: Poppins;
+    min-width: 44px;
+    text-align: right;
+    margin-right: 1.2rem;
+    font-size: 14px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    color: #797979;
+}
+
+::ng-deep .custom-dropdown{
+    width: 210px !important;
+    // border-radius: 24px !important;
+}
+
+::ng-deep .custom-dropdown .placeholder {
+    color: #444;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    /* 15.6px */
+}
+
+.step-box,
+.step-box-flex {
+    background: #eaf8fe;
+    border-radius: 24px;
+    padding: 1.5rem 2rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.download-btn {
+    background: transparent;
+    color: #22BD52;
+    border: 1.5px solid #22BD52;
+    border-radius: 20px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.download-btn:hover {
+    background: #22BD52;
+    color: #fff;
+}
+
+.download-btn.disabled,
+.download-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.download-btn.disabled:hover,
+.download-btn:disabled:hover {
+    background: transparent;
+    color: #22BD52;
+}
+
+.upload-box-flex {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed #00b894;
+    border-radius: 12px;
+    padding: 1.5rem 2.5rem;
+    min-width: 260px;
+    min-height: 100px;
+    background: #fff;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+}
+
+.upload-box-flex:hover {
+    border-color: #045275;
+}
+
+.upload-box-flex.drag-over {
+    border-color: #045275;
+    background-color: #f0f8ff;
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(4, 82, 117, 0.15);
+}
+
+.upload-box-flex.uploading {
+    border-color: #045275;
+    background-color: #f0f8ff;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+.upload-spinner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #045275;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.upload-content {
+    text-align: center;
+}
+
+.uploading-message {
+    text-align: center;
+}
+
+.uploading-text {
+    color: #045275;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.upload-icon {
+    margin-bottom: 8px;
+}
+
+.upload-link {
+    color: #004D73;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 130%;
+    /* 15.6px */
+    cursor: pointer;
+}
+
+.upload-content {
+    text-align: center;
+
+    /* Style for "or drag and drop" text */
+    span:not(.upload-link) {
+        color: #004D73;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 130%;
+        /* 15.6px */
+    }
+
+    /* Style for ".xlsx file only" text */
+    small {
+        color: #004D73;
+        text-align: center;
+        font-family: Poppins;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 130%;
+        /* 13px */
+    }
+}
+
+.upload-box-flex small {
+    display: block;
+    margin-top: 4px;
+    color: #999;
+    font-size: 13px;
+}
+
+.step-box-right select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: #fff url("data:image/svg+xml;utf8,<svg fill='gray' height='16' viewBox='0 0 20 20' width='16' xmlns='http://www.w3.org/2000/svg'><path d='M5.516 7.548a.75.75 0 0 1 1.06 0L10 10.97l3.424-3.423a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 0-1.06z'/></svg>") no-repeat right 0.75rem center/1rem 1rem;
+    padding-right: 2.5rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    height: 40px;
+    font-size: 14px;
+}
+
+// Add/override styles for table to match company users table
+.table-container {
+    background: #FFF;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+    margin-top: 1rem;
+}
+
+::ng-deep .custom-table {
+    .p-datatable-thead>tr>th {
+        background-color: #F9FAFB;
+        border: none;
+        border: 1px solid #f9fafb;
+        color: #667085;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        text-align: left;
+        padding: 16px 24px 16px 20px;
+    }
+
+    .p-datatable-tbody>tr {
+        border-bottom: 1px solid #EAECF0;
+
+        &:hover {
+            background-color: #f9fafb;
+        }
+
+        >td {
+            border: none;
+            padding: 16px 24px 16px 20px;
+            text-align: left;
+            vertical-align: middle;
+            color: #101828;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 130%;
+        }
+    }
+
+    .p-sortable-column {
+        cursor: pointer;
+
+        &:hover {
+            background-color: #f3f4f6;
+        }
+    }
+
+    .p-sorticon {
+        color: #9ca3af;
+        margin-left: 4px;
+    }
+}
+
+::ng-deep .p-datatable .p-sortable-column .p-sortable-column-icon {
+    color: #A0AEC0 !important;
+}
+
+// Table header sort icons gray by default, colored when active/hovered
+::ng-deep .custom-table .p-sorticon {
+    color: #A0AEC0 !important;
+    transition: color 0.2s;
+}
+
+::ng-deep .custom-table th.p-highlight .p-sorticon,
+::ng-deep .custom-table th:hover .p-sorticon {
+    color: #1BA80F !important;
+}
+
+.pagination-container {
+    padding: 16px 0;
+    margin-top: 16px;
+}
+
+.pending-approval {
+    border-radius: 16px;
+    background: #FFF7E6;
+    color: #D97706;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.active-status {
+    border-radius: 16px;
+    background: #E6F4EA;
+    color: #1B8A3A;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.rejected-status {
+    border-radius: 16px;
+    background: #FFE9EA;
+    color: #FF0004;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.inactive-status {
+    border-radius: 16px;
+    background: #F3F4F6;
+    color: #6B7280;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.completed-status {
+    border-radius: 16px;
+    background: #E6F4EA;
+    color: #1B8A3A;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.processing-status {
+    border-radius: 16px;
+    background: #E6F0FF;
+    color: #1A56DB;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.successful-status {
+    border-radius: 16px;
+    background: #F0FFF4;
+    color: #059669;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.failed-status {
+    border-radius: 16px;
+    background: #FFE9EA;
+    color: #FF0004;
+    text-align: center;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    padding: 3px 7px;
+    display: inline-block;
+    min-width: 80px;
+}
+
+.csv-btn .pi-download {
+    color: #A0AEC0;
+    /* neutral gray */
+    transition: color 0.2s;
+}
+
+.csv-btn:hover .pi-download {
+    color: #1BA80F;
+    /* primary green on hover */
+}
+
+.bulk-upload-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    .title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1c1c1c;
+        margin-right: 2rem;
+    }
+
+    .filters {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+
+        .filter-item {
+            min-width: 180px;
+            ::ng-deep .custom-dropdown {
+                width: 180px !important;
+                border-radius: 24px !important;
+            }
+            ::ng-deep .p-dropdown-label {
+                height: 34px !important;
+            }
+            ::ng-deep app-custom-dropdown {
+                .custom-dropdown {
+                    border: 1px solid #D1D5DB;
+                    border-radius: 8px;
+                    background: white;
+                    transition: border-color 0.2s, box-shadow 0.2s;
+
+                    &:hover {
+                        border-color: #9CA3AF;
+                    }
+
+                    &:focus-within {
+                        border-color: #3B82F6;
+                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                    }
+                }
+            }
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 0 12px;
+            height: 34px;
+            min-width: 200px;
+            border-radius: 24px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+
+            &:hover {
+                border-color: #9CA3AF;
+            }
+
+            &:focus-within {
+                border-color: #3B82F6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+
+            input {
+                border: none;
+                outline: none;
+                background: transparent;
+                flex: 1;
+                padding-left: 8px;
+                color: #374151;
+                color: #BCBCBC;
+                text-align: center;
+                font-family: Poppins;
+                font-size: 12px;
+                font-style: normal;
+                font-weight: 400;
+                line-height: 130%;
+
+                &::placeholder {
+                    color: #BCBCBC;
+                    text-align: center;
+                    font-family: Poppins;
+                    font-size: 12px;
+                    font-style: normal;
+                    font-weight: 400;
+                    line-height: 130%;
+                }
+            }
+
+            .pi-search {
+                color: #9CA3AF;
+                font-size: 14px;
+            }
+        }
+    }
+}
+
+::ng-deep .p-calendar .p-inputtext {
+    border-bottom-left-radius: 24px !important;
+    border-top-left-radius: 24px !important;
+    height: 34px !important;
+}
+
+::ng-deep .p-calendar .p-datepicker-trigger {
+    border-bottom-right-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+    height: 34px !important;
 }
