@@ -1,5 +1,7 @@
 <div style="width: 100%;">
-    <div class="phone-main-section" style="justify-content: start;">
+    <div class="phone-main-section" 
+         [ngClass]="{'error': (isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.errors?.['required'])) || (!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping))}"
+         style="justify-content: start;">
         <ng-select style="flex-basis:155px" #Selecter placeholder="Select"
             [disabled]="disableBothField || disabledCountryPicker" class="country"
             [(ngModel)]="selectedCountry" (ngModelChange)="onCountryChange($event)" (open)="openDropdown()"

@@ -235,6 +235,16 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.inputValidation === 'months') {
       // Only allow numeric values for months
       const numericValue = value.replace(/[^0-9]/g, '');
+      
+      // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
+      if (numericValue.length > 1 && numericValue.startsWith('0')) {
+        const withoutLeadingZero = numericValue.substring(1);
+        const numValue = parseInt(withoutLeadingZero, 10);
+        if (numValue >= 0 && numValue <= 11) {
+          return withoutLeadingZero;
+        }
+      }
+      
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 11) {
         return '';
@@ -244,6 +254,16 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.inputValidation === 'years') {
       // Only allow numeric values for years
       const numericValue = value.replace(/[^0-9]/g, '');
+      
+      // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
+      if (numericValue.length > 1 && numericValue.startsWith('0')) {
+        const withoutLeadingZero = numericValue.substring(1);
+        const numValue = parseInt(withoutLeadingZero, 10);
+        if (numValue >= 0 && numValue <= 100) {
+          return withoutLeadingZero;
+        }
+      }
+      
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 100) {
         return '';

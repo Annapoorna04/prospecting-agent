@@ -99,3 +99,9 @@ input:focus, input:active {
 //   background: rgb(215 215 215 / 50%) !important;
   background: none !important;
 }
+
+// Add error styling for phone-main-section when validation fails
+.phone-main-section.error {
+  border: 1.5px solid #F04438 !important;
+  border-radius: 8px;
+}

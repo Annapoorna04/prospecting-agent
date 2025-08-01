@@ -3324,7 +3324,18 @@ export class PostJobComponent implements OnInit {
     if (event && event.value !== undefined && (event.value < 0 || event.value > 11)) {
       this.reqSkillSelectionList[i].months = { label: '0', value: 0 };
     } else {
-      this.reqSkillSelectionList[i].months = event;
+      // Handle leading zero case for months
+      if (event && event.label && event.label.startsWith('0') && event.label.length > 1) {
+        // If the label starts with 0 and has more than one character, remove the leading 0
+        const numericValue = parseInt(event.label, 10);
+        if (numericValue >= 0 && numericValue <= 11) {
+          this.reqSkillSelectionList[i].months = { label: numericValue.toString(), value: numericValue };
+        } else {
+          this.reqSkillSelectionList[i].months = { label: '0', value: 0 };
+        }
+      } else {
+        this.reqSkillSelectionList[i].months = event;
+      }
     }
     this.updateRequiredExperience(i);
   }
@@ -3361,7 +3372,18 @@ export class PostJobComponent implements OnInit {
     if (event && event.value !== undefined && (event.value < 0 || event.value > 11)) {
       this.desSkillSelectionList[i].months = { label: '0', value: 0 };
     } else {
-      this.desSkillSelectionList[i].months = event;
+      // Handle leading zero case for months
+      if (event && event.label && event.label.startsWith('0') && event.label.length > 1) {
+        // If the label starts with 0 and has more than one character, remove the leading 0
+        const numericValue = parseInt(event.label, 10);
+        if (numericValue >= 0 && numericValue <= 11) {
+          this.desSkillSelectionList[i].months = { label: numericValue.toString(), value: numericValue };
+        } else {
+          this.desSkillSelectionList[i].months = { label: '0', value: 0 };
+        }
+      } else {
+        this.desSkillSelectionList[i].months = event;
+      }
     }
     this.updateDesiredExperience(i);
   }
@@ -3757,5 +3779,18 @@ export class PostJobComponent implements OnInit {
       this.jobPostInterviewFormGroup.controls.interviewerExperence.setValue(+value);
       this.jobPostInterviewFormGroup.controls.interviewerExperence.setErrors(null);
     }
+  }
+
+  handleNumberInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+    
+    value = value.replace(/[^0-9]/g, '');
+    
+    if (value.length > 1 && value.startsWith('0')) {
+      value = value.substring(1);
+    }
+    
+    input.value = value;
   }
 }

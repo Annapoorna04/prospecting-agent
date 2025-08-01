@@ -2233,15 +2233,15 @@ description-group {
 
 .slider.round {
   border-radius: 34px;
-  background: #004D73 !important;
 }
 
 .slider {
   position: absolute;
   cursor: pointer;
   top: 0; left: 0; right: 0; bottom: 0;
-  background-color: #004D73;
+  background-color: #E9E9E9;
   transition: .4s;
+  border-radius: 34px;
 }
 
 .slider:before {
@@ -2262,26 +2262,6 @@ description-group {
 
 .switch input:checked + .slider:before {
   transform: translateX(24px);
-}
-
-.on, .off {
-  color: #fff;
-  font-size: 8px;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 50%;
-  text-align: center;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.on {
-  left: 0;
-}
-
-.off {
-  right: 0;
 }
 
 .phone-code-dropdown.error {
@@ -2560,7 +2540,7 @@ description-group {
 .text-danger {
   color: #FF0004 !important;
   font-family: Poppins !important;
-  font-size: 10px !important;
+  font-size: 11px !important;
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 17px !important;

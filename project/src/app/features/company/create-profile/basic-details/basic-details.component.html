@@ -71,8 +71,7 @@
                 [formControlTouched]="companyForm.get('phone')?.touched" (updateValue)="updateValue($event)"
                 [verifybutton]="isVerified" [hideVerifyForIndia]="true" [hideVerifyButton]="true"
                 (mobileVerifiedStatus)="onMobileVerified($event)" [isPhoneVerified]="otpVerified"
-                [selectedCountryNameInput]="selectedCountryName"
-                >
+                [selectedCountryNameInput]="selectedCountryName">
               </app-country-picker>
             </div>
           </div>

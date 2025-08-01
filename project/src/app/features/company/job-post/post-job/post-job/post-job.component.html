@@ -172,6 +172,17 @@
                       (selectionChange)="jobPostFormGroup.controls.jobBenefits.setValue($event)">
                     </app-custom-dropdown>
                   </div>
+                  <div class="form-group">
+                    <div>
+                      <label class="form-label">ID Verified Job Seekers</label>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedCandidate"
+                        (ngModelChange)="addCandidateIdVerified()" [ngModelOptions]="{standalone: true}">
+                      <div class="slider round">
+                      </div>
+                    </label>
+                  </div>
                   <div class="form-group" style="grid-column: span 4;">
                     <label class="form-label" for="job-desc">Job description<span class="required">*</span></label>
                     <quill-editor class="quillText job-description-editor" formControlName="jobDescription"
@@ -241,15 +252,15 @@
                       (selectionChange)="onRequiredSkillChange($event, i); clearFieldError('requiredSkills'); clearSkillFieldError('required', 'skill', i); clearDuplicateSkillError('required', i)"
                       [ngClass]="{'error-border': skill.isDuplicate || hasSkillFieldError('required', 'skill', i) || hasDuplicateSkillError('required', i)}">
                     </app-custom-dropdown>
-                    <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions"
-                      [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'"
-                      [optionValue]="'value'" [maxlength]="2" [inputValidation]="'years'"
+                    <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions" [selectedOption]="skill.years"
+                      [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'" [optionValue]="'value'"
+                      [maxlength]="2" [inputValidation]="'years'"
                       (selectionChange)="onRequiredYearsChange($event, i); clearSkillFieldError('required', 'years', i)"
                       [ngClass]="{'error-border': hasSkillFieldError('required', 'years', i)}">
                     </app-custom-dropdown>
-                    <app-custom-dropdown class="exp-dropdown" [options]="monthsOptions"
-                      [selectedOption]="skill.months" [searchable]="true" [placeholder]="'Months'"
-                      [optionLabel]="'label'" [optionValue]="'value'" [maxlength]="2" [inputValidation]="'months'"
+                    <app-custom-dropdown class="exp-dropdown" [options]="monthsOptions" [selectedOption]="skill.months"
+                      [searchable]="true" [placeholder]="'Months'" [optionLabel]="'label'" [optionValue]="'value'"
+                      [maxlength]="2" [inputValidation]="'months'"
                       (selectionChange)="onRequiredMonthsChange($event, i); clearSkillFieldError('required', 'months', i)"
                       [ngClass]="{'error-border': hasSkillFieldError('required', 'months', i)}">
                     </app-custom-dropdown>
@@ -292,15 +303,15 @@
                       (selectionChange)="onDesiredSkillChange($event, i); clearFieldError('desiredSkills'); clearSkillFieldError('desired', 'skill', i); clearDuplicateSkillError('desired', i)"
                       [ngClass]="{'error-border': skill.isDuplicate || hasSkillFieldError('desired', 'skill', i) || hasDuplicateSkillError('desired', i)}">
                     </app-custom-dropdown>
-                    <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions"
-                      [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'"
-                      [optionValue]="'value'" [maxlength]="2" [inputValidation]="'years'"
+                    <app-custom-dropdown class="exp-dropdown" [options]="yearsOptions" [selectedOption]="skill.years"
+                      [searchable]="true" [placeholder]="'Years'" [optionLabel]="'label'" [optionValue]="'value'"
+                      [maxlength]="2" [inputValidation]="'years'"
                       (selectionChange)="onDesiredYearsChange($event, i); clearSkillFieldError('desired', 'years', i)"
                       [ngClass]="{'error-border': hasSkillFieldError('desired', 'years', i)}">
                     </app-custom-dropdown>
-                    <app-custom-dropdown class="exp-dropdown" [options]="monthsOptions"
-                      [selectedOption]="skill.months" [searchable]="true" [placeholder]="'Months'"
-                      [optionLabel]="'label'" [optionValue]="'value'" [maxlength]="2" [inputValidation]="'months'"
+                    <app-custom-dropdown class="exp-dropdown" [options]="monthsOptions" [selectedOption]="skill.months"
+                      [searchable]="true" [placeholder]="'Months'" [optionLabel]="'label'" [optionValue]="'value'"
+                      [maxlength]="2" [inputValidation]="'months'"
                       (selectionChange)="onDesiredMonthsChange($event, i); clearSkillFieldError('desired', 'months', i)"
                       [ngClass]="{'error-border': hasSkillFieldError('desired', 'months', i)}">
                     </app-custom-dropdown>
@@ -505,8 +516,6 @@
           <input type="checkbox" id="automatic-schedule" [(ngModel)]="isAutomatic" (ngModelChange)="checkAutomatic()"
             [ngModelOptions]="{standalone: true}">
           <div class="slider round">
-            <span class="on">YES</span>
-            <span class="off">NO</span>
           </div>
         </label>
       </div>
@@ -521,10 +530,8 @@
           placeholder="Select internal interviewers"></app-custom-dropdown>
         <ng-container errorMessages>
           <small class="block text-danger"
-            *ngIf="jobPostInterviewFormGroup.controls.internalInterviewerIds?.errors?.['required']">This field
-            cannot be
-            left
-            blank.</small>
+            *ngIf="jobPostInterviewFormGroup.controls.internalInterviewerIds?.errors?.['required']">
+            This field cannot be left blank.</small>
         </ng-container>
         @if((this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value ?
         this.jobPostInterviewFormGroup.controls.internalInterviewerIds.value.length : 0)>5){
@@ -547,8 +554,6 @@
           <input type="checkbox" id="togBtn" [(ngModel)]="byPassSkillSet" (ngModelChange)="byPassSkillToggle()"
             [ngModelOptions]="{standalone: true}">
           <div class="slider round">
-            <span class="on">YES</span>
-            <span class="off">NO</span>
           </div>
         </label>
       </div>
@@ -560,8 +565,6 @@
           <input type="checkbox" id="coding-test-toggle" [(ngModel)]="isCodingTestEnabled"
             (ngModelChange)="onCodingTestToggleChange()" [ngModelOptions]="{ standalone: true }" />
           <div class="slider round">
-            <span class="on">YES</span>
-            <span class="off">NO</span>
           </div>
         </label>
       </div>
@@ -634,8 +637,6 @@
                       <input type="checkbox" pInputText id="togBtn" formControlName="isMandatory"
                         (ngModelChange)="addInterviewerMandatory($event)" (change)="resetRateData()">
                       <div class="slider round">
-                        <span class="on">YES</span>
-                        <span class="off">NO</span>
                       </div>
                     </label>
                   </td>
@@ -648,7 +649,8 @@
         <div class="col-lg-3 col-md-6"
           *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value != 1 && jobPostInterviewFormGroup.get('interviewingType')?.value !== 'Non-Technical'">
           <label class="form-label">Interviewer Overall Experience (Yr)<span class="required">*</span></label>
-          <input type="number" class="form-control" [formControl]="jobPostInterviewFormGroup.controls.interviewerExperence"
+          <input type="number" class="form-control"
+            [formControl]="jobPostInterviewFormGroup.controls.interviewerExperence"
             placeholder="Enter years of experience" min="1" step="1"
             [ngClass]="{'error-border': validationErrors['interviewerExperence']}"
             (input)="onInterviewerExperienceInput($event); clearFieldError('interviewerExperence')" />
@@ -665,8 +667,6 @@
               <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="ExternalInterviewer"
                 (ngModelChange)="addExternalInterviewer()" [ngModelOptions]="{standalone: true}">
               <div class="slider round">
-                <span class="on">YES</span>
-                <span class="off">NO</span>
               </div>
             </label>
             <ng-container errorMessages>
@@ -714,10 +714,7 @@
           <label class="switch">
             <input type="checkbox" id="togBtn" [required]="true" [(ngModel)]="IsVerifiedExternalInterviewer"
               (ngModelChange)="addExternalInterviewerIdVerified()" [ngModelOptions]="{standalone: true}">
-            <div class="slider round">
-              <span class="on">YES</span>
-              <span class="off">NO</span>
-            </div>
+            <div class="slider round"></div>
           </label>
         </div>
       </div>
@@ -833,22 +830,22 @@
                     <td>
                       <input type="number" class="form-control" formControlName="beginner"
                         placeholder="Enter number of questions" min="0" step="1"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                        (input)="handleNumberInput($event)" />
                     </td>
                     <td>
                       <input type="number" class="form-control" formControlName="intermediate"
                         placeholder="Enter number of questions" min="0" step="1"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                        (input)="handleNumberInput($event)" />
                     </td>
                     <td>
                       <input type="number" class="form-control" formControlName="expert"
                         placeholder="Enter number of questions" min="0" step="1"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                        (input)="handleNumberInput($event)" />
                     </td>
                     <td>
                       <input type="number" class="form-control" formControlName="passPercentage"
                         placeholder="Enter percentage" min="0" step="1"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                        (input)="handleNumberInput($event)" />
                     </td>
                   </tr>
                 </ng-container>
@@ -856,28 +853,28 @@
                 <tr>
                   <td>Scores (per question)</td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerWeightage"
-                      placeholder="1" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="1" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateWeightage"
-                      placeholder="2" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="2" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertWeightage"
-                      placeholder="3" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="3" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td></td>
                 </tr>
                 <!-- Time row -->
                 <tr>
                   <td>Time (sec per question)</td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerTimeDuration"
-                      placeholder="30" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateTimeDuration"
-                      placeholder="60" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertTimeDuration"
-                      placeholder="90" min="0" step="1" [ngModelOptions]="{standalone: true}" 
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" /></td>
+                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
                   <td></td>
                 </tr>
               </tbody>
@@ -907,22 +904,22 @@
                   <td>
                     <input type="number" class="form-control" formControlName="beginner"
                       placeholder="Enter number of questions" min="0" step="1"
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                      (input)="handleNumberInput($event)" />
                   </td>
                   <td>
                     <input type="number" class="form-control" formControlName="intermediate"
                       placeholder="Enter number of questions" min="0" step="1"
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                      (input)="handleNumberInput($event)" />
                   </td>
                   <td>
                     <input type="number" class="form-control" formControlName="expert"
                       placeholder="Enter number of questions" min="0" step="1"
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                      (input)="handleNumberInput($event)" />
                   </td>
                   <td>
                     <input type="number" class="form-control" formControlName="passPercentage"
                       placeholder="Enter percentage" min="0" step="1"
-                      oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                      (input)="handleNumberInput($event)" />
                   </td>
                 </tr>
               </ng-container>
@@ -930,22 +927,28 @@
               <tr>
                 <td>Scores (per question)</td>
                 <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerWeightage"
-                    placeholder="1" [ngModelOptions]="{standalone: true}" /></td>
+                    placeholder="1" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
                 <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateWeightage"
-                    placeholder="2" [ngModelOptions]="{standalone: true}" /></td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertWeightage" placeholder="3"
-                    [ngModelOptions]="{standalone: true}" /></td>
+                    placeholder="2" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertWeightage"
+                    placeholder="3" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
                 <td></td>
               </tr>
               <!-- Time row -->
               <tr>
                 <td>Time (sec per question)</td>
                 <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerTimeDuration"
-                    placeholder="30" [ngModelOptions]="{standalone: true}" /></td>
+                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
                 <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateTimeDuration"
-                    placeholder="60" [ngModelOptions]="{standalone: true}" /></td>
+                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
                 <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertTimeDuration"
-                    placeholder="90" [ngModelOptions]="{standalone: true}" /></td>
+                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
                 <td></td>
               </tr>
             </tbody>

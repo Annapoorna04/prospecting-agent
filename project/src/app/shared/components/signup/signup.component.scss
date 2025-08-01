@@ -173,6 +173,12 @@
           }
         }
       }
+      .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
       .password-input-wrapper {
         position: relative;
         display: flex;
@@ -186,8 +192,14 @@
           height: 20px;
           cursor: pointer;
         }
-        &.error input {
-          border-color: #FF0004;
+      }
+
+      .input-wrapper.error,
+      .password-input-wrapper.error {
+        .form-control {
+          border: 1.5px solid #F04438 !important;
+          background: #FFF;
+          box-shadow: none;
         }
       }
       .text-danger {
