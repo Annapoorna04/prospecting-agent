@@ -17,7 +17,7 @@
                 </div>
             </div>
 
-            <div class="dashboard-cardlist-section">
+            <div *ngIf="!isMobileView" class="dashboard-cardlist-section">
                 <div class="dashboard-cardlist-parent">
                     <div class="dashboard-summary-container">
                         <div class="dashboard-summary-row">
@@ -140,6 +140,140 @@
                     <hb-recent-activities [notifications]="notifications" [notificationData]="notificationData"></hb-recent-activities>
                     <hb-candidate-pipeline></hb-candidate-pipeline>
                     <hb-top-recruiter></hb-top-recruiter>
+                </div>
+            </div>
+            <div *ngIf="isMobileView" class="dashboard-cardlist-section row">
+                <div class="dashboard-cardlist-parent col-md-12">
+                    <div class="dashboard-summary-container">
+                        <div class="dashboard-summary-row">
+                            <!-- Total Job Posted -->
+                            <div class="dashboard-summary-col">
+                                <div class="summary-total-card"
+                                    [ngStyle]="{ 'cursor' : getJobSumTotal() > 0 ? 'pointer' : 'default' }"
+                                    (click)=" getJobSumTotal() > 0 ? navigateToJob('') : ''">
+                                    <div class="summary-total-value">
+                                        {{ getJobSumTotal() }}
+                                    </div>
+                                    <div class="summary-total-label">Total Job Posted</div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : jobCardData.ACTIVE  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" jobCardData.ACTIVE  > 0 ? navigateToJob('OPEN') : ''">
+                                        <div class="status-value">{{jobCardData.ACTIVE}}</div>
+                                        <div class="status-label">Open</div>
+                                    </div>
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
+                                        <div class="status-value">{{jobCardData.ONHOLD}}</div>
+                                        <div class="status-label">On Hold</div>
+                                    </div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : jobCardData.CLOSED  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" jobCardData.CLOSED  > 0 ? navigateToJob('CLOSED') : ''">
+                                        <div class="status-value">{{jobCardData.CLOSED}}</div>
+                                        <div class="status-label">Closed</div>
+                                    </div>
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : jobCardData.CANCELLED  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" jobCardData.CANCELLED  > 0 ? navigateToJob('CANCELLED') : ''">
+                                        <div class="status-value">{{jobCardData.CANCELLED}}</div>
+                                        <div class="status-label">Cancelled</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Total Applicants -->
+                            <div class="dashboard-summary-col">
+                                <div class="summary-total-card">
+                                    <div class="summary-total-value">{{
+                                        applicantsCardData.InterviewScheduled + applicantsCardData.Applied +
+                                        applicantsCardData.Shortlisted + applicantsCardData.Rejected}}</div>
+                                    <div class="summary-total-label">Total Applicants</div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card">
+                                        <div class="status-value">{{applicantsCardData.Applied}}</div>
+                                        <div class="status-label">Pending Review</div>
+                                    </div>
+                                    <div class="summary-status-card">
+                                        <div class="status-value">{{applicantsCardData.Shortlisted}}</div>
+                                        <div class="status-label">Shortlisted</div>
+                                    </div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card">
+                                        <div class="status-value">{{applicantsCardData.InterviewScheduled}}</div>
+                                        <div class="status-label">On Hold</div>
+                                    </div>
+                                    <div class="summary-status-card">
+                                        <div class="status-value">{{applicantsCardData.Rejected}}</div>
+                                        <div class="status-label">Rejected</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Total Interviews -->
+                            <div class="dashboard-summary-col">
+                                <div class="summary-total-card"
+                                    [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                    (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                    <div class="summary-total-value">{{
+                                        getJobInterviewTotal() }}</div>
+                                    <div class="summary-total-label">Total Interviews</div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                        <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                        <div class="status-label">Scheduled</div>
+                                    </div>
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                        <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                        <div class="status-label">Cancelled</div>
+                                    </div>
+                                </div>
+                                <div class="summary-status-row">
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                        <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                        <div class="status-label">Completed</div>
+                                    </div>
+                                    <div class="summary-status-card"
+                                        [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                        (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                        <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                        <div class="status-label">Final Selection</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hb-dashboard-job-postings></hb-dashboard-job-postings>
+                    <hb-dashboard-all-job-postings></hb-dashboard-all-job-postings>
+                    <hb-dashboard-all-interviews></hb-dashboard-all-interviews>
+                </div>
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <hb-post-new-job></hb-post-new-job>
+                        </div>
+                        <div class="col-md-6">
+                            <hb-candidate-pipeline></hb-candidate-pipeline>
+                        </div>
+                        <div class="col-md-6">
+                            <hb-top-recruiter></hb-top-recruiter>
+                        </div>
+                        <div class="col-md-6">
+                            <hb-recent-activities [notifications]="notifications" [notificationData]="notificationData"></hb-recent-activities>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

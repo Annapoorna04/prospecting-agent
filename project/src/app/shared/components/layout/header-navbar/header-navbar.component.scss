@@ -386,7 +386,7 @@ tr:last-child {
 }
 
 
-@media screen and (max-width: 991px) {
+@media screen and (max-width: 1230px) {
   .logo {
     width: 235px;
   }
@@ -409,7 +409,35 @@ tr:last-child {
     margin-bottom: 15px;
   }
 
+  // Ensure proper mobile layout when navbar is collapsed
+  .navbar-collapse {
+    order: 3;
+    width: 100%;
+    margin-top: 10px;
+  }
+  
+  .navbar-nav {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  
+  .nav-item {
+    width: 100%;
+    text-align: center;
+  }
+  .navbar-wrapper{
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
 }
+@media screen and (min-width: 1231px) {
+  .navbar-wrapper{
+    align-self: center;
+  }
+}
+
   
 .credit-balance {
   background: #ffffff;
@@ -455,7 +483,8 @@ tr:last-child {
 }
 
 .logo {
-  width: 190px;
+  width: 156px;
+  height: 30px;
   margin-bottom: 0px !important;
 }
 
@@ -463,8 +492,74 @@ tr:last-child {
   cursor: pointer;
 }
 
-.p-overlay-badge{
-  border-radius: 50%;
-  border: 1px solid black;
-  padding: 5px;
+// Ensure navbar-toggler is properly styled
+.navbar-toggler {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.65);
+  background-color: transparent;
+  transition: box-shadow 0.15s ease-in-out;
+  
+  &:hover {
+    text-decoration: none;
+  }
+  
+  &:focus {
+    text-decoration: none;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+  
+  &:active {
+    text-decoration: none;
+  }
 }
+
+.navbar-toggler-icon {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: middle;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100%;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%280, 0, 0, 0.55%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='m4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+// .p-overlay-badge{
+//   border-radius: 50%;
+//   border: 1px solid black;
+//   padding: 5px;
+// }
+
+// Make navbar expanded (i.e., horizontal menu) above 1196px
+.custom-expand .navbar-collapse {
+  display: flex !important;
+}
+
+// Hide navbar-toggler by default on larger screens
+.custom-expand .navbar-toggler {
+  display: none !important;
+}
+
+// Collapse below 1230px
+@media (max-width: 1230px) {
+  .custom-expand .navbar-collapse {
+    display: none !important;
+  }
+
+  .custom-expand .navbar-toggler {
+    display: block !important;
+  }
+  
+  // Ensure navbar-collapse shows when toggled
+  .custom-expand .navbar-collapse.show {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+  }
+}
+

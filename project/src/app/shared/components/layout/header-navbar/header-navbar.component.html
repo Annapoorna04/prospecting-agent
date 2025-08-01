@@ -1,13 +1,13 @@
-<nav class="navbar sticky-top navbar-expand-lg topnavbar c-panel-overlay" style="z-index: 999; padding:10px 30px; background-color: #ffffff !important;
+<nav class="navbar sticky-top topnavbar c-panel-overlay custom-expand navbar-expand-lg" style="z-index: 999; padding:10px 30px; background-color: #ffffff !important;
     border-bottom: 1px solid #E9E9E9;"
     [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
     [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar || feature === 'SUPER_ADMIN') && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
     <div style="display: flex; justify-content: space-between; gap: 10px;   align-items: start; width: 100%;">
         <div class="main-nav-wrapper" style="display: flex; gap: 10px;justify-content: space-between;width: 100%;">
-            <div style="display: flex;gap: 10px;align-items: center;">
-                <div
-                    [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}" style="gap: 10px;display: none">
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" style="height: fit-content; padding: 7px;width: fit-content"
+            <div class="navbar-wrapper">
+                <div class="navbar-toggle-wrapper"
+                    [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" 
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                         <span class="navbar-toggler-icon"></span>
                     </button>
@@ -57,12 +57,15 @@
                     <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                         <div class="navdropdown">
                             <a class="nav-link" (click)="toggleNotofication()">
-                                <i pbadge="" value="2" pTooltip="Notifications" tooltipPosition="bottom"
-                                    class="p-element pi pi-bell p-text-secondary p-overlay-badge"><span
+                                <div pbadge="" value="2" pTooltip="Notifications" tooltipPosition="bottom"
+                                    class="p-element p-overlay-badge" style="position: relative; display: inline-block;">
+                                    <img src="assets/images-v2/Notification-logo.svg" alt="Notifications">
+                                    <!-- <span
                                         class="p-badge p-component p-badge-no-gutter p-badge-danger"
                                         *ngIf="getNotificationCount(0) > 0" style="font-size: 11px;">
                                         {{getNotificationCount(0)}}
-                                    </span></i>
+                                    </span> -->
+                                </div>
                             </a>
                             <div class="notification-dropdown" *ngIf="openNotification">
                                 <ng-container *ngIf="allNotification.length == 0">

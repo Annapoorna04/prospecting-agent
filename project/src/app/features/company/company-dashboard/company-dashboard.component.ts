@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -27,6 +27,7 @@ import { inject } from '@angular/core';
   providers: [provideEcharts()],
 })
 export class CompanyDashboardComponent implements OnInit {
+  isMobileView: boolean = false;
 
   @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
@@ -151,6 +152,7 @@ export class CompanyDashboardComponent implements OnInit {
   companyID: any
 
   ngOnInit(): void {
+    this.checkViewport();
     this.updateChartOptions();
     this.updateStackedBarOptions();
     this.updateStackedLineBarOption();
@@ -901,6 +903,13 @@ export class CompanyDashboardComponent implements OnInit {
       }
     }
   }
+  @HostListener('window:resize', [])
+  onWindowResize() {
+    this.checkViewport();
+  }
 
+  private checkViewport() {
+    this.isMobileView = window.innerWidth < 1200;
+  }
 }
 
