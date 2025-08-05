@@ -53,7 +53,6 @@ ngOnInit() {
   this.route.paramMap.subscribe(params => {
     this.interviewId = params.get('interviewId');
      this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
-     console.log('loginData', this.loginData);
     if (this.loginData?.email && this.interviewId && this.loginData?.token) {
            if (isPlatformBrowser(this.platformId)) {
         this.fetchInterviewToken(this.loginData.email, this.interviewId);
@@ -302,9 +301,9 @@ ngOnInit() {
 fetchInterviewToken(email: string, interviewId: string) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
-      const token = response?.data;
-      if (token) {
-        window.open(`${environment.videocallingBaseUrl}/?token=${token}`, '_blank');
+      if (response?.statusCode === 200) {
+
+        window.open(`${environment.videocallingBaseUrl}/?token=${response?.data}`, '_blank');
         this.router.navigate(['/home']);
       } else{
         this.toastService.add({
