@@ -58,9 +58,13 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
-      if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
-        sessionStorage.setItem('auth-token', loginData.token);
-      }
+      // if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
+      //   sessionStorage.setItem('auth-token', loginData.token);
+      // }
+       if (loginData?.token) {
+       localStorage.setItem('auth-token', loginData.token);
+       sessionStorage.setItem('auth-token', loginData.token);
+       }
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
         'payment-transaction-detils'
