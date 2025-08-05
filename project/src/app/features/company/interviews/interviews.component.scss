@@ -1059,13 +1059,14 @@ input:checked+.slider .off {
   }
 
   img {
-    width: 50px;
-    height: 16px;
+    width: 70px;
+    height: 24px;
     filter: grayscale(100%);
     transition: filter 0.3s ease;
   }
 
   &.active {
+    background-color: #004D73;
     justify-content: flex-end;
 
     img {
