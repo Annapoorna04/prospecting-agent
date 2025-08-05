@@ -109,7 +109,6 @@
   justify-content: space-between;
   align-items: center;
   margin-top: 40px;
-  margin-top: 40px;
 }
 
 .credit-stats {
@@ -1125,23 +1124,18 @@
 }
 
 .popup-header {
-.popup-header {
   font-weight: 500;
-  font-size: 1.25rem;
   font-size: 1.25rem;
 }
 
-:host ::ng-deep .p-dialog-header-close-icon {
 :host ::ng-deep .p-dialog-header-close-icon {
   color: white;
 }
 
 :host ::ng-deep .p-dialog-header-icon {
-:host ::ng-deep .p-dialog-header-icon {
   color: white !important;
 }
 
-:host ::ng-deep .p-dialog-content {
 :host ::ng-deep .p-dialog-content {
   display: unset;
 }
@@ -2230,4 +2224,4 @@
       max-width: 200px;
     }
   }
-}}}}}
+}
