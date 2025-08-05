@@ -58,7 +58,8 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
-      if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
+      if (loginData?.token) {
+        localStorage.setItem('auth-token', loginData.token);
         sessionStorage.setItem('auth-token', loginData.token);
       }
       let temp = localStorage.getItem('errorPaymentApi');
@@ -116,17 +117,23 @@ export class AppComponent implements OnInit {
     });
 
     this.router.events.subscribe((event: any) => {
+      console.log('Router event:', event);
       if (event instanceof NavigationEnd) {
+        console.log('NavigationEnd event, handling route:', this.router.url);
         this.handleRoute(this.router.url);
       }
     });
   }
 
   private async handleRoute(data: any) {
+    console.log('=== handleRoute Debug ===');
+    console.log('Route data:', data);
+    
     if (typeof window !== 'undefined' && window.localStorage) {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
+      
 
       let afterLoginRestictedRoutes = [
         '/signup',
@@ -147,6 +154,9 @@ export class AppComponent implements OnInit {
         '/interviewer',
         '/superAdmin'
       ];
+      
+      console.log('afterLoginRestictedRoutes:', afterLoginRestictedRoutes);
+      console.log('Is current route restricted:', afterLoginRestictedRoutes.some((route) => data.startsWith(route)));
 
       let candidateRestrictedRoutes = [
         '/home',
@@ -255,10 +265,17 @@ export class AppComponent implements OnInit {
             break;
 
           case !this.userService.isPaymentDone():
+            console.log('Payment not done case triggered');
+            console.log('Route starts with /company/payment-checkout:', data.startsWith('/company/payment-checkout'));
+            // Allow payment-checkout routes even when payment is not done (for subscription changes)
             if (data.startsWith('/company/payment-checkout')) {
+              console.log('Allowing payment-checkout route:', data);
               this.navigateTo(data);
+              return; // Exit early to prevent fallthrough to default case
             } else {
+              console.log('Redirecting to paymentPlan');
               this.navigateTo('/company/paymentPlan');
+              return; // Exit early to prevent fallthrough to default case
             }
             break;
 
@@ -272,9 +289,21 @@ export class AppComponent implements OnInit {
             break;
 
           default:
+            console.log('Default case triggered');
+            console.log('Current route data:', data);
+            console.log('Route in afterLoginRestictedRoutes:', afterLoginRestictedRoutes.some((route) => data.startsWith(route)));
+            
+            // Special handling for payment-checkout routes
+            if (data.startsWith('/company/payment-checkout')) {
+              console.log('Payment checkout route detected, allowing navigation');
+              this.navigateTo(data);
+              return;
+            }
+            
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {
+              console.log('Redirecting to dashboard from default case');
               this.navigateTo('/company/dashboard');
             } else {
               if (!this.checkRoutePrivilage(data)) {
@@ -316,7 +345,9 @@ export class AppComponent implements OnInit {
     }
   }
   private navigateTo(url: string) {
+    console.log('navigateTo called with URL:', url);
     const urlTree: UrlTree = this.router.parseUrl(url);
+    console.log('Parsed URL tree:', urlTree);
     this.router.navigateByUrl(urlTree);
   }
 

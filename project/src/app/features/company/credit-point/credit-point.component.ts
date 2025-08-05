@@ -20,23 +20,37 @@ export class CreditPointComponent implements OnDestroy {
 
   addCreditsPopup: boolean = false;
   viewPlanPopup: boolean = false;
+  changeSubscriptionPopup: boolean = false;
   renewPopup: boolean = false;
+  
+  // Route tracking
+  isCreditPointRoute: boolean = false;
+  
+  // Subscription plan selector properties
+  selectedSubscriptionType = 'monthly';
+  subscriptionPlan: any[] = [];
+  newSelectedTab: any = 0; // No default selection
+  hoveredCard: number | null = null;
   topupDropdown: any[] = [{
-    label: 10,
-    amount: 10,
-    value: 1
-  }, {
-    label: 20,
-    amount: 20,
-    value: 2
-  }, {
-    label: 50,
-    amount: 50,
-    value: 3
-  },{
     label: 100,
     amount: 100,
+    value: 1
+  }, {
+    label: 500,
+    amount: 500,
+    value: 2
+  }, {
+    label: 1000,
+    amount: 1000,
+    value: 3
+  },{
+    label: 1500,
+    amount: 1500,
     value: 4
+  }, {
+    label: 2000,
+    amount: 2000,
+    value: 5
   }
   ]
 
@@ -47,7 +61,7 @@ export class CreditPointComponent implements OnDestroy {
   currentPage: number = 1;
   totalPages: number = 1;
   pageSize: number = 10;
-  topUpAmount: number = 0;
+  topUpAmount: number | null = null;
   topupQuantity: number = 1
   routeData: any;
   topUpDetails: any;
@@ -63,6 +77,7 @@ export class CreditPointComponent implements OnDestroy {
   historyCurrentPage: number = 1;
   usageTotalPages: number = 1;
   historyTotalPages: number = 1;
+
 
   quickSelectOptions = [
     { label: 'Last 7 Days', value: 'last7' },
@@ -86,6 +101,26 @@ export class CreditPointComponent implements OnDestroy {
     pi2: `/assets/app-images/pi-2.png`,
   }
 
+  // Configurable feature cards for credit guide
+  creditGuideFeatures: any[] = [];
+
+  // Tips for efficient credit usage
+  creditUsageTips = [
+    'Start with coding tests for technical roles (most cost-effective)',
+    'Combine eBot interviews with facial tracking for comprehensive AI assessment',
+    'Use freelance interviewers for final-round candidates',
+    'Monitor your credit balance regularly',
+    'Plan your interview pipeline to optimize credit usage',
+    'Consider bulk packages for high-volume recruiting'
+  ];
+
+  // Method to get configurable points for features
+  getFeaturePoints(featureId: string | number): number {
+    // This method is now deprecated as points come directly from backend
+    // Keeping for backward compatibility
+    return 3;
+  }
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -105,6 +140,9 @@ export class CreditPointComponent implements OnDestroy {
   ngOnInit() {
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
+    
+    // Check if we're on the credit-point route
+    this.checkCurrentRoute();
     
     // Add window resize listener for responsive calendar positioning
     if (isPlatformBrowser(this.platformId)) {
@@ -137,6 +175,7 @@ export class CreditPointComponent implements OnDestroy {
           this.paymentService.getprovidedservices(false).subscribe({
             next: (res: any) => {
               this.providedServices = res.data;
+              this.processCreditGuideFeatures();
             }, error: (err: Error) => {
 
             }
@@ -161,6 +200,7 @@ export class CreditPointComponent implements OnDestroy {
     this.loadCreditPointLogs();
   }
 
+
   ngOnDestroy() {
     // Clean up event listeners
     if (isPlatformBrowser(this.platformId)) {
@@ -176,8 +216,174 @@ export class CreditPointComponent implements OnDestroy {
   }
 
   changeSubscription() {
-    this.viewPlanPopup = false;
-    this.router.navigateByUrl('/company/change-subscription')
+    this.changeSubscriptionPopup = true;
+    this.loadSubscriptionPlans();
+  }
+
+  onCloseChangeSubscriptionDialog() {
+    this.changeSubscriptionPopup = false;
+  }
+
+  onSubscriptionChanged(subscriptionData: any) {
+    // Handle subscription change logic here
+    console.log('Subscription changed:', subscriptionData);
+    this.toastService.add({
+      severity: 'success',
+      summary: 'Success',
+      detail: 'Subscription plan updated successfully!',
+      life: 3000
+    });
+    this.changeSubscriptionPopup = false;
+  }
+
+  // Subscription plan selector methods
+  selectedDiv(id: number) {
+    // Single selection - only one plan can be selected at a time
+    this.newSelectedTab = id;
+    console.log('Plan selected:', id);
+  }
+
+  onChoosePlan(id: number) {
+    // Same logic as ChoosePlanComponent onContinue() method
+    console.log('=== onChoosePlan Debug ===');
+    console.log('Input id:', id);
+    this.newSelectedTab = id;
+    console.log('newSelectedTab set to:', this.newSelectedTab);
+    
+    let selectedSubscription = this.subscriptionPlan.find((plan: any) => plan.subscriptionID == this.newSelectedTab);
+    console.log('Found selectedSubscription:', selectedSubscription);
+    console.log('selectedSubscriptionType:', this.selectedSubscriptionType);
+    
+    let formObject = {
+      companyName: this.loginData?.companyName,
+      companyID: Number(this.loginData?.companyID),
+      subscriptionID: selectedSubscription?.subscriptionID,
+      paymentType: '',
+      paymentCycle: this.selectedSubscriptionType,
+      userID: this.loginData?.userID,
+      autoRenewal: false,
+      amount: selectedSubscription?.amount,
+      transactionID: '',
+      planStartDate: '',
+      planEndDate: '',
+      rate: 0,
+      paymentID: 0,
+      subscriptionStatus: 'Paid',
+    };
+    
+    if (this.newSelectedTab == 8) {
+      // Pay as you go - add credits
+      console.log('Pay as you go plan selected');
+      this.onAddNewCredit();
+    } else if (this.newSelectedTab == 11) {
+      // Enterprise - contact us
+      console.log('Enterprise plan selected - contact us');
+      this.toastService.add({
+        summary: 'Enterprise Plan',
+        severity: 'info',
+        detail: 'Please contact our sales team for enterprise pricing.',
+      });
+      this.changeSubscriptionPopup = false;
+    } else if (this.newSelectedTab == 9 || this.newSelectedTab == 10) {
+      // Starter or Pro - navigate to payment checkout
+      console.log('Calling submitPayment for plan:', this.newSelectedTab);
+      
+      // Clear payment count to prevent redirect
+      const currentUser = this.loginData?.email;
+      if (currentUser) {
+        localStorage.removeItem(`${currentUser}paymentcount`);
+        localStorage.removeItem(`${currentUser}timerDurationInSeconds`);
+      }
+      
+      const navigationPath = `/company/payment-checkout/${selectedSubscription.subscriptionID}/${this.selectedSubscriptionType}`;
+      console.log('Attempting navigation to:', navigationPath);
+      console.log('Current URL before navigation:', this.router.url);
+      
+      this.router.navigate([`/company/payment-checkout/${selectedSubscription.subscriptionID}/${this.selectedSubscriptionType}`]).then(
+        (success) => {
+          console.log('Navigation successful:', success);
+          console.log('New URL after navigation:', this.router.url);
+          this.changeSubscriptionPopup = false;
+        },
+        (error) => {
+          console.error('Navigation failed:', error);
+          this.toastService.add({
+            summary: 'Navigation Error',
+            severity: 'error',
+            detail: 'Failed to navigate to payment checkout',
+          });
+        }
+      );
+    } else {
+      console.log('Invalid package:', this.newSelectedTab);
+      this.toastService.add({
+        summary: 'Payment Checkout',
+        severity: 'error',
+        detail: `Error invalid package`,
+      });
+    }
+  }
+
+  submitPayment(payload: any) {
+    let api: string = '';
+    if (this.newSelectedTab == 8) {
+      api = 'Payment/createsubscriptionplan';
+    } else if (this.newSelectedTab == 11) {
+      api = 'Payment/createenterprisesubscriptionplan';
+    }
+
+    this.loadingService.showLoading();
+    this.paymentService.post(api, payload).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading();
+        sessionStorage.removeItem('payment-transaction-detils');
+        let temp: any = this.userService.getLoginData();
+        temp.subscriptionID = this.newSelectedTab;
+        temp.isSubscriptionExpired = false;
+        temp.subscriptionExpiryDate = data.data.subscriptionEndDate;
+        localStorage.setItem('loginData', JSON.stringify(temp));
+        this.loginData = temp;
+        this.changeSubscriptionPopup = false;
+        this.router.navigate(['/company/redeem-cupon'], { queryParams: { plan: this.newSelectedTab } });
+      },
+      error: (error: any) => {
+        sessionStorage.setItem('errorPaymentApi', 'true');
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          summary: 'Subscription',
+          severity: 'error',
+          detail: this.userService.getErrorMassage(),
+        });
+      }
+    });
+  }
+
+
+
+  onSubscriptionContinue() {
+    this.onSubscriptionChanged({
+      subscriptionId: this.newSelectedTab,
+      subscriptionType: this.selectedSubscriptionType
+    });
+  }
+
+  onAddNewCredit() {
+    this.changeSubscriptionPopup = false;
+    this.addCreditsPopup = true;
+  }
+
+  loadSubscriptionPlans() {
+    this.loadingService.showLoading();
+    this.paymentService.getsubscriptionpackage().subscribe({
+      next: (res: any) => {
+        this.subscriptionPlan = res.data;
+        this.loadingService.hideLoading();
+      }, 
+      error: (err: Error) => {
+        console.error('Error loading subscription plans:', err);
+        this.loadingService.hideLoading();
+      }
+    });
   }
 
   excelExport() {
@@ -232,6 +438,13 @@ export class CreditPointComponent implements OnDestroy {
     }
   }
 
+
+
+
+
+
+
+  
   private updateInputClass() {
     if (isPlatformBrowser(this.platformId)) {
       const inputElement = this.document.querySelector('.date-picker .p-inputtext') as HTMLElement;
@@ -319,22 +532,28 @@ export class CreditPointComponent implements OnDestroy {
     }
     this.onDateRangeChange();
     this.updateInputClass();
+    this.updateInputClass();
   }
 
   clearRange() {
     this.selectedDateRange = [];
     this.onDateRangeChange();
     this.updateInputClass();
+    this.updateInputClass();
   }
   
   getPackageName(name: string): string {
     if (name?.toLowerCase() == 'payasyougo') {
       return 'Pay as you go'
+      return 'Pay as you go'
     } else if (name?.toLowerCase() == 'starter') {
+      return 'Starter plan'
       return 'Starter plan'
     } else if (name?.toLowerCase() == 'pro') {
       return 'Pro plan'
+      return 'Pro plan'
     } else if (name?.toLowerCase() == 'enterprise') {
+      return ' Enterprise plan'
       return ' Enterprise plan'
     } else return ''
   }
@@ -456,7 +675,7 @@ export class CreditPointComponent implements OnDestroy {
       fo.companyCode = loginData?.companyCode
       fo.currency = 'USD'
 
-      if (this.topUpControl?.value) {
+      if (this.topUpControl?.value && this.topUpAmount) {
         fo.amount = this.topUpAmount * Number(this.topUpControl.value);
       }
 
@@ -539,6 +758,8 @@ export class CreditPointComponent implements OnDestroy {
     return newDate;
   }
 
+
+
   calculatePageSize(dataLength: number): number {
     if (dataLength <= 5) {
       return dataLength; // Show all data in 1 page
@@ -561,15 +782,33 @@ export class CreditPointComponent implements OnDestroy {
 
 
   onTopupChange(e?: any) {
-    if(Number(this.topUpControl.value) == 0){
-      this.topUpControl.patchValue(1)
-    }
-    if (!this.topUpAmount || this.topUpControl.invalid) {
-      this.creditTopupAmt = 0
+    // For the new design, we don't need multiplication since we're using direct amounts
+    if (!this.topUpAmount || this.topUpAmount === null) {
+      this.creditTopupAmt = 0;
     } else {
-      let totalAmt = this.topUpAmount * Number(this.topUpControl.value)
-      this.creditTopupAmt = totalAmt + (this.topUpDetails.discount / 100) * totalAmt
+      // Calculate with discount if available
+      let totalAmt = this.topUpAmount;
+      if (this.topUpDetails && this.topUpDetails.discount) {
+        totalAmt = totalAmt + (this.topUpDetails.discount / 100) * totalAmt;
+      }
+      this.creditTopupAmt = totalAmt;
     }
+  }
+
+  selectAmount(amount: number) {
+    this.topUpAmount = amount;
+    this.onTopupChange();
+  }
+
+  cancelAddCredits() {
+    this.topUpAmount = null;
+    this.creditTopupAmt = 0;
+    this.addCreditsPopup = false;
+  }
+
+  checkCurrentRoute() {
+    const currentUrl = this.router.url;
+    this.isCreditPointRoute = currentUrl.includes('/company/credit-point');
   }
 
   renewSubscription(){
@@ -811,5 +1050,74 @@ export class CreditPointComponent implements OnDestroy {
     }
     
     return { date: formattedDate, daysLeft, isWarning };
+  }
+
+  processCreditGuideFeatures() {
+    // Clear existing features
+    this.creditGuideFeatures = [];
+
+    // Process backend services if available
+    if (this.providedServices && this.providedServices.length > 0) {
+      this.providedServices.forEach((service: any) => {
+        // Map service codes to icons and create feature object
+        let iconPath = '';
+        let serviceName = service.providedServiceName || service.serviceName || 'Unknown Service';
+        let description = this.getServiceDescription(service.serviceCode || service.providedServiceID);
+        let points = service.deductionPoints || service.points || 3;
+
+        // Map service codes to specific icons
+        iconPath = this.getServiceIcon(service.serviceCode || service.providedServiceID);
+
+        const featureObject = {
+          id: service.providedServiceID || service.serviceID,
+          title: serviceName,
+          description: description,
+          icon: iconPath,
+          points: points, // Use points directly from backend
+          dependency: service.dependency || null,
+          dependencyType: service.dependencyType || null,
+        };
+
+        // Add feature to the array
+        this.creditGuideFeatures.push(featureObject);
+      });
+    }
+
+    // If no backend services, show empty state
+    // Points should always come from backend, no hardcoded fallbacks
+    if (this.creditGuideFeatures.length === 0) {
+      // No features to display - backend should always provide data
+      console.log('No provided services found from backend');
+    }
+  }
+
+  // Helper method to get service icon based on service code
+  getServiceIcon(serviceCode: string | number): string {
+    const iconMapping: { [key: string]: string } = {
+      'VIRTUALINTERVIEW': 'assets/images-v2/Virtual_group.svg',
+      'EBOTINTERVIEW': 'assets/images-v2/Ebot_group.svg',
+      'VIRTUALEXTERNALINTERVIEW': 'assets/images-v2/Freelancer_group.svg',
+      'FACIALEXPRESSIONTRACKING': 'assets/images-v2/Eyetracking.svg',
+      'CODINGTEST': 'assets/images-v2/Coding_vector.svg',
+      'AIASSISTENCE': 'assets/images-v2/Group_credit.svg', // Default icon for new service
+      // Add more mappings as needed
+    };
+
+    return iconMapping[serviceCode.toString().toUpperCase()] || 'assets/images-v2/Group_credit.svg';
+  }
+
+  // Helper method to get service description based on service code
+  getServiceDescription(serviceCode: string | number): string {
+    const descriptionMapping: { [key: string]: string } = {
+      'VIRTUALINTERVIEW': 'Real time video interview with recording and feedback feature',
+      'EBOTINTERVIEW': 'AI-powered automated interview system with intelligent questioning',
+      'VIRTUALEXTERNALINTERVIEW': 'Professional interviewers with domain expertise for candidate evaluation',
+      'FACIALEXPRESSIONTRACKING': 'Advanced movement and behavior tracking during eBot interview',
+      'CODINGTEST': 'Technical assessment with multiple programming language support',
+      'AIASSISTENCE': 'AI-powered assistance for interview analysis and candidate evaluation',
+      // Add more mappings as needed
+    };
+
+    return descriptionMapping[serviceCode.toString().toUpperCase()] || 'Service description not available';
   }
 }
