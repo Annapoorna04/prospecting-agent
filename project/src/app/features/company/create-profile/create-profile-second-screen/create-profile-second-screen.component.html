@@ -99,21 +99,21 @@
                      <app-custom-dropdown [options]="masterData?.countries ?? []"
                         [selectedOption]="createCompanyUserForm.get('countryID')?.value"
                         (selectionChange)="setStates($event); createCompanyUserForm.get('countryID')?.setValue($event)"
-                        placeholder="Select"></app-custom-dropdown>
+                        placeholder="Select" [searchable]="true"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
                      <label class="form-label">State<span class="required">*</span></label>
                      <app-custom-dropdown [options]="states ?? []"
                         [selectedOption]="createCompanyUserForm.get('stateID')?.value"
                         (selectionChange)="setCities($event); createCompanyUserForm.get('stateID')?.setValue($event)"
-                        placeholder="Select state"></app-custom-dropdown>
+                        placeholder="Select state" [searchable]="true"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
                      <label class="form-label">City <span class="required">*</span></label>
                      <app-custom-dropdown [options]="cities ?? []"
                         [selectedOption]="createCompanyUserForm.get('cityID')?.value"
                         (selectionChange)="createCompanyUserForm.get('cityID')?.setValue($event)"
-                        placeholder="Select city"></app-custom-dropdown>
+                        placeholder="Select city" [searchable]="true"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
                      <label class="form-label">Pincode</label>

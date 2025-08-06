@@ -50,6 +50,7 @@ export class RoleManagementComponent implements OnInit {
     description: ''
   }
   allRoles: any
+  originalRoles: any
   ngOnInit() {
     this.searchForm = this.fb.group({
       searchStr: [null],
@@ -60,7 +61,8 @@ export class RoleManagementComponent implements OnInit {
 
     this.obs = this.searchForm.controls['searchStr'].valueChanges
       .pipe(debounceTime(500))
-      .subscribe((data: any) => {
+      .subscribe((searchTerm: any) => {
+        this.filterRoles(searchTerm);
       });
 
     this.getRolesAndPrivileges()
@@ -123,6 +125,7 @@ export class RoleManagementComponent implements OnInit {
             });
             this.filteredFeatureList = restructuredData
             this.allRoles = roleTemp
+            this.originalRoles = JSON.parse(JSON.stringify(roleTemp))
           }
         )
       ).subscribe({
@@ -296,12 +299,27 @@ export class RoleManagementComponent implements OnInit {
     { name: 'No Access', value: 'NO ACCESS' },
   ]
 
-  deleteRole(roles: any) {
+  isNoAccessSelected(featurePrivilege: any): boolean {
+    if (!featurePrivilege.selectedFeature || featurePrivilege.selectedFeature.length === 0) {
+      return false;
+    }
+    
+    // Check if any of the selected features is "No Access"
+    const noAccessActivity = this.filteredFeatureList[featurePrivilege.companyFeatureId]?.featuresActivities?.find(
+      (activity: any) => activity.companyActivityName === 'No Access'
+    );
+    
+    if (noAccessActivity) {
+      return featurePrivilege.selectedFeature.includes(noAccessActivity.companyActivityId);
+    }
+    
+    return false;
+  }
 
+  deleteRole(roles: any) {
     this.confirmationService.confirm({
       message: 'Are you sure you want to delete this role?',
       header: 'Confirmation',
-      icon: 'pi pi-info-circle',
       accept: () => {
         this.loadingService.showLoading();
         this.companyService.deletecompanyroles(roles.companyRoleID).subscribe({
@@ -317,10 +335,18 @@ export class RoleManagementComponent implements OnInit {
             this.getRolesAndPrivileges();
           }, error: (err: Error) => {
             this.loadingService.hideLoading();
+            let errorMessage = this.userService.getErrorMassage();
+            
+            // Check if the error is related to role being assigned to users
+            if (errorMessage.toLowerCase().includes('already been added') ||
+                errorMessage.toLowerCase().includes('in use')) {
+              errorMessage = 'Cannot delete role. This role is currently assigned to users. Please reassign or remove users from this role before deleting.';
+            }
+            
             this.toastService.add({
               severity: 'error',
               summary: 'Error - Delete Role',
-              detail: this.userService.getErrorMassage()
+              detail: errorMessage
             })
           }
         })
@@ -366,6 +392,23 @@ export class RoleManagementComponent implements OnInit {
     setTimeout(() => {
       this.ngOnInit()
     }, 100)
+  }
+
+  filterRoles(searchTerm: string) {
+    if (!searchTerm || searchTerm.trim() === '') {
+      this.allRoles = JSON.parse(JSON.stringify(this.originalRoles));
+      return;
+    }
+
+    const filteredRoles = this.originalRoles?.filter((role: any) => {
+      const roleName = role.companyRoleName?.toLowerCase() || '';
+      const description = role.description?.toLowerCase() || '';
+      const searchLower = searchTerm.toLowerCase();
+      
+      return roleName.includes(searchLower) || description.includes(searchLower);
+    });
+
+    this.allRoles = filteredRoles;
   }
 
   addRole() {

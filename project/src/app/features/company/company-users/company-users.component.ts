@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnDestroy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model';
@@ -23,12 +23,16 @@ import { isPlatformBrowser } from "@angular/common";
   templateUrl: './company-users.component.html',
   styleUrls: ['./company-users.component.scss']
 })
-export class CompanyUsersComponent {
+export class CompanyUsersComponent implements OnDestroy {
 
   loginData: any = localStorage.getItem('loginData')
 
   userListForm: FormGroup = new FormGroup({})
   public routerSubscription: Subscription | undefined;
+
+  selectedRoles: { [key: number]: any } = {};
+  pendingUserRoles: any[] = [];
+
   constructor(
     public companyService: CompanyService,
     private toastService: MessageService,
@@ -108,6 +112,14 @@ export class CompanyUsersComponent {
   fileSelected: boolean = false;
   selectedFile: any;
   showAddUserDialog: boolean = false;
+
+  userData: any;
+  clonedUserRoles: any;
+  cloneRolePrevilage: any;
+  featuresList: any = [];
+  userRoleChanged = false;
+  newUserPrivilege: any;
+
   ngOnInit() {
 
     this.gridColumns = [
@@ -140,8 +152,8 @@ export class CompanyUsersComponent {
 
     if (isPlatformBrowser(this.platformId)) {
       const searchForm = localStorage.getItem("company-users-filter");
-      if(searchForm){
-      this.searchForm.setValue(JSON.parse(searchForm))
+      if (searchForm) {
+        this.searchForm.setValue(JSON.parse(searchForm))
       }
     }
     this.getCompanyUsers()
@@ -155,9 +167,10 @@ export class CompanyUsersComponent {
     this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
       next: (res: any) => {
         this.allRoles = [
-          { companyRoleName: 'All'},
+          { companyRoleName: 'All' },
           ...res.data
         ];
+        this.pendingUserRoles = res.data.filter((role: any) => role.companyRoleName !== 'All');
       }, error: (err: Error) => {
         this.toastService.add({
           severity: 'error',
@@ -168,7 +181,7 @@ export class CompanyUsersComponent {
     })
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-      this.handleNavigation(event.url);
+        this.handleNavigation(event.url);
       }
     });
   }
@@ -190,35 +203,44 @@ export class CompanyUsersComponent {
 
   }
 
+  clearSelectedRoles() {
+    this.selectedRoles = {};
+  }
+
+  clearRoleSelection(userId: number) {
+    if (this.selectedRoles[userId]) {
+      delete this.selectedRoles[userId];
+    }
+  }
 
   getCompanyUsers() {
     if (!this.searchForm || !this.loginData?.companyID) {
       console.warn("Blocked getCompanyUsers - form or login data not ready.");
       return;
     }
-  
+
     this.loadingService.showLoading();
-  
+
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("company-users-filter", JSON.stringify(this.searchForm.value));
     }
-  
+
     const formValue = this.searchForm.value || {};
     const formObject = {
       searchParameter: formValue.searchStr?.trim() || null,
-      accessLevel: formValue.accessLevel === 'All' ? null : formValue.accessLevel || null,
-      action: formValue.action === 'all' ? null : formValue.action || null,
+      accessLevel: formValue.accessLevel?.companyRoleName === 'All' ? null : formValue.accessLevel?.companyRoleName || null,
+      action: formValue.action?.value === 'all' ? null : formValue.action?.value || null,
       companyID: this.loginData.companyID,
       pageOffSet: this.currentPage,
       pageSize: this.rowPerpage,
     };
-  
+
     this.companyService.getCompanyUsersListWithFilter(formObject)
       .pipe(
         retryWhen(errors =>
           errors.pipe(
             delayWhen(() => timer(500)),
-            take(2) 
+            take(2)
           )
         ),
         catchError((error) => {
@@ -242,6 +264,8 @@ export class CompanyUsersComponent {
         this.totalRecord = response?.data?.totalRecords || 0;
         this.totalPages = Math.ceil(this.totalRecord / this.rowPerpage);
         this.loadingService.hideLoading();
+
+        this.clearSelectedRoles();
       });
   }
 
@@ -263,25 +287,158 @@ export class CompanyUsersComponent {
     if (user?.isActive) return 'Active';
     return 'Inactive';
   }
+  onRoleSelectionChange(userId: number, selectedRole: any) {
+    this.selectedRoles[userId] = selectedRole;
+  }
+
+  needsRoleSelection(user: any): boolean {
+    const isPendingApproval = !user?.isApproved && !user?.isRejected && !user?.isDeleted;
+
+    const needsApproval = user?.invitationStatus === 'InvitationSent' ||
+      user?.invitationStatus === 'Pending Review' ||
+      (!user?.invitationStatus && !user?.isApproved);
+
+    const hasNoRoles = !user?.companyUserRoles || user?.companyUserRoles.length === 0;
+
+    const hasBasicRole = user?.roleName === 'USER' || user?.roleName === 'COMPANY_USER';
+
+    const result = isPendingApproval && needsApproval && (hasNoRoles || hasBasicRole);
+
+    return result;
+  }
+
+  getSelectedRole(userId: number): any {
+    return this.selectedRoles[userId] || null;
+  }
+
+  canApproveUser(user: any): boolean {
+    if (this.needsRoleSelection(user)) {
+      const hasSelectedRole = this.selectedRoles[user.userID] !== undefined && this.selectedRoles[user.userID] !== null;
+      return hasSelectedRole;
+    }
+    return true;
+  }
+
   approveUser(index: any) {
+    const user = this.users[index];
+
+    if (this.needsRoleSelection(user) && !this.selectedRoles[user.userID]) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Role Required',
+        detail: 'Please select a role before approving the user.',
+        life: 3000
+      });
+      return;
+    }
+
     this.loadingService.showLoading()
     let formObject = <any>{}
-    formObject.email = this.users[index].email
-    formObject.userID = this.users[index].userID
+    formObject.email = user.email
+    formObject.userID = user.userID
     formObject.action = "approve"
     formObject.modifiedBy = this.loginData.email
 
-    this.companyService.changeUserStatus(formObject).subscribe({
-      next: (data: any) => {
-        this.loadingService.hideLoading()
-        this.ngOnInit()
+    if (this.selectedRoles[user.userID]) {
+      formObject.roleId = this.selectedRoles[user.userID].companyRoleID;
+      formObject.roleName = this.selectedRoles[user.userID].companyRoleName;
+    }
+
+    if (this.selectedRoles[user.userID]) {
+      this.updateUserWithRole(user, formObject);
+    } else {
+      this.companyService.changeUserStatus(formObject).subscribe({
+        next: (data: any) => {
+          this.loadingService.hideLoading()
+          if (this.selectedRoles[user.userID]) {
+            delete this.selectedRoles[user.userID];
+          }
+          this.ngOnInit()
+        },
+        error: (err: any) => {
+          this.loadingService.hideLoading()
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Approval Error',
+            detail: this.userService.getErrorMassage(),
+            life: 3000
+          });
+        }
+      })
+    }
+  }
+
+  updateUserWithRole(user: any, formObject: any) {
+    const updatePayload = {
+      companyUserActivitiesModel: [],
+      companyRoleIDs: [formObject.roleId],
+      firstName: user.firstName,
+      lastName: user.lastName,
+      userID: user.userID,
+      status: true,
+      modifiedBy: this.loginData.email,
+      IsPrivilegeModified: true
+    };
+
+    this.companyService.updatecompanyuser(updatePayload).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.approveUserAfterUpdate(user, formObject);
+        } else {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Update Error',
+            detail: 'Failed to update user with role assignment.',
+            life: 3000
+          });
+        }
       },
       error: (err: any) => {
-        this.loadingService.hideLoading()
-
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Update Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
       }
-    })
+    });
+  }
 
+  approveUserAfterUpdate(user: any, formObject: any) {
+    const approvePayload = {
+      email: user.email,
+      userID: user.userID,
+      action: "approve",
+      modifiedBy: this.loginData.email,
+      roleId: formObject.roleId,
+      roleName: formObject.roleName
+    };
+
+    this.companyService.changeUserStatus(approvePayload).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading();
+        if (this.selectedRoles[user.userID]) {
+          delete this.selectedRoles[user.userID];
+        }
+        this.ngOnInit();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success - User Approval',
+          detail: 'User successfully updated with role and approved!'
+        });
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Approval Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+      }
+    });
   }
 
   rejectUser(index: any) {
@@ -297,11 +454,27 @@ export class CompanyUsersComponent {
       next: (data: any) => {
         this.loadingService.hideLoading()
 
+        const user = this.users[index];
+        if (this.selectedRoles[user.userID]) {
+          delete this.selectedRoles[user.userID];
+        }
+
         this.ngOnInit()
+        this.toastService.add({
+          severity: 'success',
+          summary: 'User Rejected',
+          detail: 'User has been rejected successfully.',
+          life: 3000
+        });
       },
       error: (err: any) => {
         this.loadingService.hideLoading()
-
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Rejection Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
       }
     })
   }
@@ -328,7 +501,36 @@ export class CompanyUsersComponent {
 
   updateUser(index: any) {
     let temp = this.users[index]
-    this.router.navigate([`/company/users/update-user/${temp.userID}`])
+    this.editUser = temp;
+    this.editUserModal = true;
+    this.showRoleError = false;
+
+    this.loadingService.showLoading();
+    this.companyService.getcompanyuserdetails(temp.userID).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loadingService.hideLoading();
+          this.userData = res.data;
+          this.clonedUserRoles = this.userData.companyUserRoles.map((item: any) => item.companyUserRoleID);
+          this.userData.companyUserRoles = this.userData?.companyUserRoles?.map((e: any) => {
+            return e?.companyUserRoleID
+          });
+          this.cloneRolePrevilage = this.userData.companyUserActivities.map((item: any) => ({
+            featureID: item.featureID,
+            companyActivityId: item.companyActivityId
+          }));
+
+          this.loadRolesAndPrivileges();
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - User Update',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
   }
 
 
@@ -367,27 +569,6 @@ export class CompanyUsersComponent {
     }
   }
 
-  onUserUpdate() {
-    const user = {
-      identityUserID: this.identityUserID,
-      userID: this.editUser?.userID,
-      firstName: this.editUserForm.get('firstName')?.value,
-      lastName: this.editUserForm.get('lastName')?.value,
-      email: this.editUserForm.get('email')?.value,
-      phone: this.editUserForm.get('phone')?.value,
-      mobile: this.editUserForm.get('mobile')?.value,
-      roleName: this.editUserForm.get('roleName')?.value,
-      isActive: this.editUserForm.get('isActive')?.value,
-    }
-
-    this.companyService.updateCompanyUser(user).subscribe(response => {
-      if (response.status === 'Success') {
-        this.toggleEditUserModal();
-        this.getCompanyUsers();
-      }
-    })
-  }
-
   onUserDelete() {
     this.loadingService.showLoading()
     this.disableDelete = true
@@ -424,6 +605,13 @@ export class CompanyUsersComponent {
 
   toggleEditUserModal() {
     this.editUser = null;
+    this.userData = null;
+    this.clonedUserRoles = null;
+    this.cloneRolePrevilage = null;
+    this.featuresList = [];
+    this.userRoleChanged = false;
+    this.newUserPrivilege = null;
+    this.showRoleError = false;
     this.editUserForm.reset();
     this.editUserModal = false;
   }
@@ -452,7 +640,7 @@ export class CompanyUsersComponent {
   deleteUser(index: any, isAdmin: any, user: any) {
     let message: string = '';
     let status: string = '';
-    let loginData:any = this.userService.getLoginData()
+    let loginData: any = this.userService.getLoginData()
     if (isAdmin) {
       this.toastService.add({
         severity: 'error',
@@ -554,7 +742,7 @@ export class CompanyUsersComponent {
     return new FormGroup({
       FirstName: new FormControl(data?.FirstName ? data?.FirstName : '', { validators: [Validators.required] }),
       LastName: new FormControl(data?.LastName ? data?.LastName : '', { validators: [Validators.required] }),
-      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required,Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax] }),
+      Email: new FormControl(data?.Email ? data?.Email : '', { validators: [Validators.required, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax] }),
       UserType: new FormControl(data?.UserType ? data?.UserType : '', { validators: [Validators.required] }),
       remarks: new FormControl(data?.remarks ? data?.remarks : ''),
       InvitationFrom: new FormControl(data?.InvitationFrom ? data?.InvitationFrom : null),
@@ -742,7 +930,352 @@ export class CompanyUsersComponent {
 
   onUserCreated() {
     this.closeAddUserDialog();
-    this.getCompanyUsers(); // Refresh the user list
+    this.getCompanyUsers();
+  }
+
+  loadRolesAndPrivileges() {
+    this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
+      next: (res: any) => {
+        this.allRoles = res.data;
+        this.fetchPrivilegeList();
+      }, error: (err: Error) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - User Update',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
+  }
+
+  fetchPrivilegeList() {
+    this.loadingService.showLoading();
+    this.companyService.getallcompanyfeaturesActivity().subscribe((e: any) => {
+      this.featuresList = e.data;
+      this.featuresList = this.featuresList.map((e: any) => {
+        let fo = { ...e };
+        fo.privilage = [];
+        return fo;
+      });
+
+      if (!this.userData?.companyUserActivities || this.userData?.companyUserActivities?.length == 0) {
+        let selectedRoles: any = [];
+        this.userData?.companyUserRoles.forEach((id: any) => {
+          let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+          if (role) {
+            selectedRoles.push(role);
+          }
+        });
+        selectedRoles.forEach((e: any) => {
+          e?.featurePrivilegeList.forEach((data: any) => {
+            let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
+            if (ind != -1) {
+              if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+                this.featuresList[ind].privilage.push(data.companyActivityId);
+              }
+            }
+          });
+        });
+      } else {
+        this.userData?.companyUserActivities.forEach((e: any) => {
+          let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == e?.featureID);
+          if (ind != -1) {
+            if (!this.featuresList[ind].privilage.includes(e.companyActivityId)) {
+              this.featuresList[ind].privilage.push(e.companyActivityId);
+            }
+          }
+        });
+      }
+      this.loadingService.hideLoading();
+    });
+  }
+
+  checkNoAccessTableData(e: any, val: any) {
+    if (e?.itemValue?.companyActivityName == 'No Access') {
+      val.privilage = [e?.itemValue?.companyActivityId];
+    } else {
+      let noAccessIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'No Access');
+
+      let createIndex: any;
+      if (val?.companyFeatureName == 'Job Posting') {
+        if (noAccessIndex !== -1) {
+          noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId;
+          val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
+        }
+      }
+
+      if (val?.companyFeatureName == 'User Management' || val?.companyFeatureName == 'Job Seeker Management ' || val?.companyFeatureName == 'Company Interview' || val?.companyFeatureName == 'Accounts/Billings') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'View');
+      }
+
+      if (val?.companyFeatureName == 'Interviewer Management') {
+        createIndex = val.featuresActivities.findIndex((activity: any) => activity.companyActivityName === 'Freelancer');
+      }
+      const newActivityId = val.featuresActivities[createIndex].companyActivityId;
+      if (!val.privilage.includes(newActivityId)) {
+        val.privilage.push(newActivityId);
+      }
+
+      if (noAccessIndex !== -1) {
+        noAccessIndex = val.featuresActivities[noAccessIndex]?.companyActivityId;
+        val.privilage = val.privilage.filter((id: any) => id !== noAccessIndex);
+      }
+    }
+  }
+
+  onRoleDropdownChange(selectedRole: any) {
+    if (selectedRole) {
+      this.userData.companyUserRoles = [selectedRole.companyRoleID];
+      this.showRoleError = false;
+
+      if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
+        this.userRoleChanged = true;
+      } else {
+        this.userRoleChanged = false;
+      }
+
+      this.featuresList.forEach((e: any) => {
+        e.privilage = [];
+      });
+
+      let selectedRoles: any = [];
+      this.userData?.companyUserRoles.forEach((id: any) => {
+        let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+        if (role) {
+          selectedRoles.push(role);
+        }
+      });
+      selectedRoles.forEach((e: any) => {
+        e?.featurePrivilegeList.forEach((data: any) => {
+          let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
+          if (ind != -1) {
+            if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+              this.featuresList[ind].privilage.push(data.companyActivityId);
+            }
+          }
+        });
+      });
+
+      this.featuresList.forEach((e: any) => {
+        if (e?.privilage.length > 1) {
+          let noaccessInd = e?.featuresActivities?.find((dat: any) => dat.companyActivityName == 'No Access');
+          if (noaccessInd) {
+            e.privilage = e.privilage.filter((daat: any) => {
+              return daat != noaccessInd.companyActivityId;
+            });
+          }
+        }
+      });
+
+      if (this.userRoleChanged) {
+        this.newUserPrivilege = JSON.parse(JSON.stringify(this.getUserPrivilege()));
+      }
+    } else {
+      this.userData.companyUserRoles = [];
+      this.showRoleError = true;
+    }
+  }
+
+  onRoleClick(id: number) {
+    this.userData.companyUserRoles = [id];
+
+    if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
+      this.userRoleChanged = true;
+    } else {
+      this.userRoleChanged = false;
+    }
+
+    this.featuresList.forEach((e: any) => {
+      e.privilage = [];
+    });
+
+    let selectedRoles: any = [];
+    this.userData?.companyUserRoles.forEach((id: any) => {
+      let role = this.allRoles.find((e: any) => e?.companyRoleID === id);
+      if (role) {
+        selectedRoles.push(role);
+      }
+    });
+    selectedRoles.forEach((e: any) => {
+      e?.featurePrivilegeList.forEach((data: any) => {
+        let ind = this.featuresList.findIndex((dat: any) => dat?.companyFeatureId == data?.featureID);
+        if (ind != -1) {
+          if (!this.featuresList[ind].privilage.includes(data.companyActivityId)) {
+            this.featuresList[ind].privilage.push(data.companyActivityId);
+          }
+        }
+      });
+    });
+
+    this.featuresList.forEach((e: any) => {
+      if (e?.privilage.length > 1) {
+        let noaccessInd = e?.featuresActivities?.find((dat: any) => dat.companyActivityName == 'No Access');
+        if (noaccessInd) {
+          e.privilage = e.privilage.filter((daat: any) => {
+            return daat != noaccessInd.companyActivityId;
+          });
+        }
+      }
+    });
+
+    if (this.userRoleChanged) {
+      this.newUserPrivilege = JSON.parse(JSON.stringify(this.getUserPrivilege()));
+    }
+  }
+
+  getUserPrivilege() {
+    let temp: any = [];
+    this.featuresList.forEach((e: any) => {
+      if (e?.privilage.length > 0) {
+        e?.privilage.forEach((innere: any) => {
+          let fo: any = {};
+          fo.featureID = e?.companyFeatureId;
+          fo.companyActivityId = innere;
+          temp.push(fo);
+        });
+      }
+    });
+    return temp;
+  }
+
+  compareData(arr1: any, arr2: any) {
+    if (arr1.length !== arr2.length) {
+      return false;
+    }
+
+    const sortedArr1 = arr1.slice().sort((a: any, b: any) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b))
+    );
+    const sortedArr2 = arr2.slice().sort((a: any, b: any) =>
+      JSON.stringify(a).localeCompare(JSON.stringify(b))
+    );
+
+    for (let i = 0; i < sortedArr1.length; i++) {
+      if (JSON.stringify(sortedArr1[i]) !== JSON.stringify(sortedArr2[i])) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  showRoles(role: any) {
+    if (this.userData.roleName == 'COMPANY_ADMIN') {
+      return true;
+    } else {
+      if (role.companyRoleName == 'COMPANY ADMIN') {
+        return false;
+      } else return true;
+    }
+  }
+
+  onUpdateUser() {
+    if (!this.userData.companyUserRoles || this.userData.companyUserRoles.length < 1) {
+      this.showRoleError = true;
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Update User',
+        detail: 'Please select a role!'
+      });
+      return;
+    }
+
+    for (let e of this.featuresList) {
+      if (e?.privilage.length === 0) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - Update User',
+          detail: 'Please enter all the fields!'
+        });
+        return;
+      }
+    }
+
+    if (this.userData.firstName == '' || this.userData.lastName == '') {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error - Update User',
+        detail: 'Please enter all the fields!'
+      });
+      return;
+    }
+
+    let isValueChange: boolean = this.userData?.isPrivilegeModified ? true : false;
+
+    if (!this.compareData(this.cloneRolePrevilage, this.getUserPrivilege()) || !this.compareData(this.clonedUserRoles, this.userData.companyUserRoles)) {
+      isValueChange = !this?.userRoleChanged ? true : false;
+      if (this.userRoleChanged) {
+        if (!this.compareData(this.newUserPrivilege, this.getUserPrivilege())) {
+          isValueChange = true;
+        } else {
+          isValueChange = false;
+        }
+      }
+    }
+
+    this.loadingService.showLoading();
+    this.companyService.updatecompanyuser(this.preparePayload(isValueChange)).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.loadingService.hideLoading();
+          this.toggleEditUserModal();
+          this.getCompanyUsers();
+          setTimeout(() => {
+            if (this.loginData.email != this.userData?.email) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - User Update',
+                detail: 'User details successfully updated!'
+              });
+            }
+            if (this.loginData.email == this.userData?.email) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success - Privilege Update',
+                detail: 'Please login again.'
+              });
+            }
+          });
+
+          if (this.loginData.email == this.userData?.email) {
+            setTimeout(() => {
+              this.userService.clearLoginUser();
+              setTimeout(() => {
+                this.router.navigateByUrl('login/company');
+              }, 100);
+            }, 2000);
+          }
+        }
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error - User Update',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
+  }
+
+  preparePayload(isValueChange: boolean) {
+    let companyUserActivitiesModel = this.getUserPrivilege();
+    let companyRoleIDs = this.userData.companyUserRoles;
+    let firstName = this.userData.firstName;
+    let lastName = this.userData.lastName;
+    let userID = Number(this.editUser.userID);
+    let status = this.userData.isActive;
+    let modifiedBy = this.loginData.email;
+    let IsPrivilegeModified = isValueChange;
+    return {
+      companyUserActivitiesModel,
+      companyRoleIDs,
+      firstName,
+      lastName,
+      userID,
+      status,
+      modifiedBy,
+      IsPrivilegeModified
+    };
   }
 
   reUploadData() {
@@ -790,7 +1323,7 @@ export class CompanyUsersComponent {
       })
 
       result.total = data.length
-      const uniqueEmails = new Set(); // Set to store unique email addresses
+      const uniqueEmails = new Set();
       data.forEach((entry: any) => {
         const formattedEntry: any = { ...entry };
         if (!formattedEntry.UserType || !formattedEntry.FirstName || !formattedEntry.LastName || !formattedEntry.Email) {
@@ -845,5 +1378,15 @@ export class CompanyUsersComponent {
     if (!isAllowed) {
       localStorage.removeItem('company-users-filter');
     }
-}
+  }
+
+  ngOnDestroy() {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
+    if (this.obs) {
+      this.obs.unsubscribe();
+    }
+    this.clearSelectedRoles();
+  }
 }

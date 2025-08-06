@@ -40,7 +40,7 @@
                 <label class="form-label">User Role<span class="required">*</span></label>
                 <app-custom-dropdown [options]="roleList" [optionLabel]="'companyRoleName'"
                     [optionValue]="'companyRoleID'" [placeholder]="'Select User Role'" [error]="showRoleError"
-                    formControlName="selectedRole" (selectionChange)="onRoleChange($event)">
+                    (selectionChange)="onRoleChange($event)">
                 </app-custom-dropdown>
                 <small class="error-message" *ngIf="showRoleError">Select one access level</small>
             </div>

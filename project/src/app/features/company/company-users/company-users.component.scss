@@ -215,6 +215,13 @@
     gap: 8px;
 }
 
+.action-buttons-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
 .action-btn {
     border: 1px solid;
     border-radius: 24px;
@@ -403,6 +410,21 @@
     &:hover {
         background-color: rgba(0, 0, 0, 0.05);
         transform: scale(1.05);
+    }
+
+    &.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+
+        &:hover {
+            background-color: transparent;
+            transform: none;
+        }
+    }
+
+    &.enabled {
+        opacity: 1;
+        cursor: pointer;
     }
 
     img {
@@ -657,4 +679,239 @@ input[type=file]::file-selector-button:hover {
 ::ng-deep .custom-dropdown {
     width: 155px !important;
     border-radius: 24px !important;
+
+    // Style for role selection dropdown in table
+    &.role-selection-dropdown {
+        width: 140px !important;
+        min-width: 140px !important;
+
+        ::ng-deep .ng-select-container {
+            border: 1px solid #C6C6C6;
+            border-radius: 16px !important;
+            background: white;
+            font-family: "Poppins", sans-serif;
+            font-weight: 400;
+            font-size: 12px;
+            height: 32px;
+            min-height: 32px;
+
+            &:hover {
+                border-color: #9ca3af;
+            }
+
+            &.ng-select-focused {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+
+        ::ng-deep .ng-placeholder {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        ::ng-deep .ng-value {
+            color: #374151;
+            font-size: 12px;
+        }
+    }
+
+    // Custom style for access level dropdown
+    &.access-level-dropdown {
+        width: 100% !important;
+        border-radius: 8px !important;
+    }
+}
+
+// Role selection container styles
+.role-selection-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+
+    // Add visual feedback when role is selected
+    &.role-selected {
+        .role-selection-dropdown {
+            ::ng-deep .ng-select-container {
+                border-color: #10b981;
+                background-color: #f0fdf4;
+
+                &:hover {
+                    border-color: #059669;
+                }
+            }
+        }
+    }
+}
+
+.selected-role-indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.role-badge {
+    background: #e8f5e8;
+    color: #10b981;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid #10b981;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    &::before {
+        content: "✓";
+        font-weight: bold;
+        font-size: 10px;
+    }
+}
+
+:host ::ng-deep .p-radiobutton .p-radiobutton-box .p-radiobutton-icon {
+    width: 55%;
+    height: 55%;
+}
+
+// Edit modal styles
+.edit-user-form {
+    .form-group {
+        margin-bottom: 1rem;
+
+        .form-label {
+            color: #344054;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: 20px;
+            margin-bottom: 8px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+            display: block;
+
+            .required {
+                color: #ef4444;
+                margin-left: 2px;
+            }
+        }
+
+        // Radio button label styles
+        .flex.align-items-center span {
+            font-size: 14px;
+            font-family: 'Poppins';
+            font-weight: 400;
+        }
+
+        .form-control {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+
+            &:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+            display: block;
+        }
+    }
+
+    .grid-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+    }
+
+    .customDropdown {
+        width: 100% !important;
+
+        ::ng-deep .p-multiselect {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+
+            &:hover {
+                border-color: #9ca3af;
+            }
+
+            &.p-focus {
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+        }
+    }
+}
+
+// Modal specific styles
+::ng-deep .p-dialog {
+    .p-dialog-header {
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+
+        h2 {
+            margin: 0;
+            color: #111827;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+    }
+
+    .p-dialog-content {
+        padding: 1.5rem;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .p-dialog-footer {
+        background: #f9fafb;
+        border-top: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+    }
+}
+
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+// Disabled email field styles
+.disabled-email-field {
+    border-radius: 8px;
+    border: 1px solid var(--Gray-300, #D0D5DD);
+    background: var(--Gray-50, #F9FAFB);
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    color: #667085;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 24px;
+    cursor: not-allowed;
+    pointer-events: none;
+    
+    &:focus {
+        outline: none;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    }
 }

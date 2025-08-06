@@ -29,7 +29,7 @@
                         </app-custom-dropdown>
                     </div>
                     <button type="button" class="btn btn-success" (click)="openAddUserDialog()">
-                        <i class="pi pi-plus"></i> Invite new user
+                        Invite new user
                     </button>
                 </div>
             </div>
@@ -64,18 +64,38 @@
                     <td>{{user?.lastName | customtitlecase}}</td>
                     <td>{{user?.email}}</td>
                     <td>
-                        @if(user?.userID > 0){
-                        <ng-container *ngIf="user?.companyUserRoles?.length > 0">
-                            <span *ngFor="let data of user?.companyUserRoles;let last = last">
-                                {{data?.companyRoleName}}
-                                <span *ngIf="!last">,</span>
-                            </span>
+                        <!-- Role selection dropdown for pending users who need role assignment -->
+                        <ng-container *ngIf="needsRoleSelection(user)">
+                            <div class="role-selection-container"
+                                [ngClass]="{'role-selected': selectedRoles[user.userID]}">
+                                <app-custom-dropdown [options]="pendingUserRoles" [optionLabel]="'companyRoleName'"
+                                    [optionValue]="'companyRoleID'" [placeholder]="'Assign role'"
+                                    [customClass]="'custom-dropdown role-selection-dropdown'"
+                                    (selectionChange)="onRoleSelectionChange(user.userID, $event)">
+                                </app-custom-dropdown>
+                            </div>
                         </ng-container>
-                        } @else {
-                        {{user?.designation}}
-                        }
-                        <ng-container *ngIf="user?.companyUserRoleIDs?.length == 0">
-                            {{user?.roleName}}
+
+                        <!-- For all other users, show their existing roles/designation -->
+                        <ng-container *ngIf="!needsRoleSelection(user)">
+                            <!-- Show existing company user roles for approved users -->
+                            <ng-container *ngIf="user?.userID > 0 && user?.companyUserRoles?.length > 0">
+                                <span *ngFor="let data of user?.companyUserRoles;let last = last">
+                                    {{data?.companyRoleName}}
+                                    <span *ngIf="!last">,</span>
+                                </span>
+                            </ng-container>
+
+                            <!-- Show designation for users without userID -->
+                            <ng-container *ngIf="user?.userID <= 0">
+                                {{user?.designation}}
+                            </ng-container>
+
+                            <!-- Show static role name for users with userID but no company roles -->
+                            <ng-container
+                                *ngIf="user?.userID > 0 && (!user?.companyUserRoles || user?.companyUserRoles?.length == 0)">
+                                {{user?.roleName}}
+                            </ng-container>
                         </ng-container>
                     </td>
                     <td>
@@ -96,41 +116,50 @@
                         *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
                         @if(user?.userID > 0){
                         <div *ngIf="!user?.isDeleted" class="actions-container">
-                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' &&
-                            companyService.getRoleManagementPrivilege(3,'Update')) ||
-                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
-                            <button *ngIf="companyService.getRoleManagementPrivilege(3,'Update')"
-                                class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
-                                tooltipPosition="top">
-                                Edit
-                            </button>
-                            }
+                            <!-- Edit and Activate buttons - hidden when approval buttons are visible -->
+                            <div *ngIf="user?.isApproved || user?.isRejected || user?.isDeleted || !(user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
+                                class="action-buttons-row">
+                                @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                                this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' &&
+                                companyService.getRoleManagementPrivilege(3,'Update')) ||
+                                (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
+                                <button *ngIf="companyService.getRoleManagementPrivilege(3,'Update')"
+                                    class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
+                                    tooltipPosition="top">
+                                    Edit
+                                </button>
+                                }
 
-                            @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                            this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
-                            (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
-                            @if(user.isActive){
+                                @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
+                                this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
+                                (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
+                                @if(user.isActive){
 
-                            <button
-                                *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                class="action-btn deactivate-btn" type="button"
-                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
-                                Deactivate
-                            </button>
-                            } @else {
-                            <button
-                                *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                class="action-btn" [ngClass]="user.isRejected ? 'reactivate-btn' : 'activate-btn'"
-                                type="button"
-                                (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
-                                {{ user.isRejected ? 'Reactivate' : 'Activate' }}
-                            </button>
-                            }
-                            }
+                                <button
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
+                                    class="action-btn deactivate-btn" type="button"
+                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                    Deactivate
+                                </button>
+                                } @else {
+                                <button
+                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
+                                    class="action-btn" [ngClass]="user.isRejected ? 'reactivate-btn' : 'activate-btn'"
+                                    type="button"
+                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                    {{ user.isRejected ? 'Reactivate' : 'Activate' }}
+                                </button>
+                                }
+                                }
+                            </div>
+                            <!-- Approval buttons (tick and cross icons) -->
                             <div *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted && (user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
                                 class="approval-buttons">
-                                <div class="approval-icon-custom" (click)="approveUser(i)" pTooltip="Approve">
+                                <div class="approval-icon-custom"
+                                    [class.disabled]="needsRoleSelection(user) && !canApproveUser(user)"
+                                    [class.enabled]="!needsRoleSelection(user) || canApproveUser(user)"
+                                    (click)="canApproveUser(user) ? approveUser(i) : null"
+                                    [pTooltip]="needsRoleSelection(user) && !canApproveUser(user) ? 'Select a role first' : (needsRoleSelection(user) && canApproveUser(user) ? 'Approve with selected role' : 'Approve')">
                                     <img src="assets/images-v2/check-circle.svg" alt="Approve" width="30" height="30">
                                 </div>
                                 <div class="approval-icon-custom" (click)="rejectUser(i)" pTooltip="Reject">
@@ -240,111 +269,106 @@
     </ng-template>
 </p-dialog>
 
-<p-dialog header="Title" header="Header" [(visible)]="editUserModal" [modal]="true"
-    [style]="{width: '50vw', 'min-height': '500px'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
+<p-dialog header="Edit User" [(visible)]="editUserModal" [modal]="true" [style]="{width: '80vw', 'max-height': '90vh'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false">
     <ng-template pTemplate="header">
         <h2><i class="pi pi-pencil"></i>&nbsp;Edit User</h2>
     </ng-template>
 
     <ng-template pTemplate="body">
-        <form [formGroup]="editUserForm">
+        <div *ngIf="userData" class="edit-user-form">
             <div class="row">
-                <div class="col-lg-4 form-group">
-                    <hb-textinput ngDefaultControl label="Email" [required]="true"
-                        requiredErrorMessage="Please enter Email address" [control]="editUserForm.controls.email">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="editUserForm.get('email')?.errors?.['required']">Please enter Email Address.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="first-name" class="form-label">First Name</label>
+                        <input id="first-name" type="text" pInputText [(ngModel)]="userData.firstName"
+                            class="form-control" />
+                    </div>
                 </div>
-                <div class="col-lg-4 form-group">
-                    <hb-textinput ngDefaultControl label="First Name" [required]="true"
-                        requiredErrorMessage="Please enter First Name" [control]="editUserForm.controls.firstName">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="editUserForm.get('firstName')?.errors?.['required']">Please enter First Name.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
-                </div>
-                <div class="col-lg-4 form-group">
-                    <hb-textinput ngDefaultControl label="Last Name" [required]="true"
-                        requiredErrorMessage="Please enter Last Name" [control]="editUserForm.controls.lastName">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="editUserForm.get('lastName')?.errors?.['required']">Please enter Last Name.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="last-name" class="form-label">Last Name</label>
+                        <input id="last-name" type="text" pInputText [(ngModel)]="userData.lastName"
+                            class="form-control" />
+                    </div>
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-lg-4 form-group">
-                    <label for="phoneNumber">Phone Number</label>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="email-address" class="form-label">Email Address</label>
+                        <input id="email-address" type="text" pInputText [ngModel]="userData?.email" readonly disabled
+                            class="form-control disabled-email-field" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="access-level" class="form-label">Access Level<span class="required">*</span></label>
+                        <app-custom-dropdown [options]="allRoles" [optionLabel]="'companyRoleName'"
+                            [optionValue]="'companyRoleID'" [placeholder]="'Select User Role'" [error]="showRoleError"
+                            [customClass]="'access-level-dropdown'" (selectionChange)="onRoleDropdownChange($event)">
+                        </app-custom-dropdown>
+                        <small class="error-message" *ngIf="showRoleError">Select one access level</small>
+                    </div>
+                </div>
+            </div>
 
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
-                                [showClear]="false" [control]="editUserForm.controls.phoneISDCode"
-                                [options]="isdCodes ?? []"></hb-dropdown>
-                        </div>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="status" class="form-label">Status</label>
+                        <div class="flex flex-wrap gap-3"
+                            style="display: flex;flex-direction: row;gap: 10px; align-items: center;">
+                            <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                <p-radioButton [value]="true"
+                                    [disabled]="!companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
+                                    [(ngModel)]="userData.isActive"></p-radioButton>
+                                <span for="ingredient1" class="ml-2">Active</span>
+                            </div>
 
-                        <div class="col-lg-8">
-                            <hb-textinput ngDefaultControl [required]="true"
-                                requiredErrorMessage="Please enter Phone Number"
-                                [control]="editUserForm.controls.phone">
-                                <ng-container errorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="editUserForm.get('phone')?.errors?.['required']">Please enter Phone
-                                        Number.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
+                            <div class="flex align-items-center" style="display: flex;gap: 4px;">
+                                <p-radioButton [value]="false"
+                                    [disabled]="!companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')"
+                                    [(ngModel)]="userData.isActive"></p-radioButton>
+                                <span for="ingredient2" class="ml-2">Inactive</span>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-4 form-group">
-                    <label for="phoneNumber">Mobile Number</label>
+            </div>
 
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <hb-dropdown optionLabel="isdCode" optionValue="isdCode" [required]="true"
-                                [showClear]="false" [control]="editUserForm.controls.mobileISDCode"
-                                [options]="isdCodes ?? []"></hb-dropdown>
-                        </div>
-
-                        <div class="col-lg-8">
-                            <hb-textinput ngDefaultControl [required]="true"
-                                requiredErrorMessage="Please enter Mobile Number"
-                                [control]="editUserForm.controls.mobile">
-                                <ng-container errorMessages>
-                                    <small class="block text-danger"
-                                        *ngIf="editUserForm.get('mobile')?.errors?.['required']">Please enter Mobile
-                                        Number.
-                                    </small>
-                                </ng-container>
-                            </hb-textinput>
-                        </div>
+            <!-- Activity/Privilege section -->
+            <!-- <div class="row mt-3" *ngIf="featuresList.length > 0">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label>Activity Permissions</label>
+                        <ng-container>
+                            <div class="row mt-3" *ngFor="let data of featuresList">
+                                <div class="col-md-3 col-sm-6 flex items-center">
+                                    <label for="feature-name">{{data?.companyFeatureName}} :</label>
+                                </div>
+                                <div class="col-md-4">
+                                    <p-multiSelect class="customDropdown" [options]="data?.featuresActivities"
+                                        [(ngModel)]="data.privilage" appendTo="body" [showToggleAll]="false"
+                                        (onChange)="checkNoAccessTableData($event,data)" [optionLabel]="'companyActivityName'"
+                                        [optionValue]="'companyActivityId'" [placeholder]="'Role'" [resetFilterOnHide]="true"
+                                        [filter]="true">
+                                    </p-multiSelect>
+                                </div>
+                            </div>
+                        </ng-container>
                     </div>
                 </div>
-                <div class="col-lg-4 form-group">
-                    <label for="phoneNumber">Access Level</label>
-                    <hb-dropdown optionLabel="role" optionValue="role" [required]="true" [showClear]="false"
-                        [control]="editUserForm.controls.roleName" [options]="userTypes"></hb-dropdown>
-                </div>
-            </div>
-            <div class="row">
-                <p-checkbox formControlName="isActive" label="Is Active" value="Is Active" [binary]="true"></p-checkbox>
-            </div>
-        </form>
+            </div> -->
+        </div>
     </ng-template>
 
     <ng-template pTemplate="footer">
-        <button class="btn btn-primary" type="button" (click)="onUserUpdate()">Update</button>
-        <button type="button" class="btn btn-secondary" (click)="toggleEditUserModal()">Cancel</button>
+        <div class="form-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="toggleEditUserModal()">Cancel</button>
+            <button type="button" class="btn btn-success" (click)="onUpdateUser()">Update</button>
+        </div>
     </ng-template>
 </p-dialog>
 
@@ -357,7 +381,8 @@
             (click)="cd.reject()"></button>
         <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
             (click)="cd.accept()"></button>
-    </ng-template></p-confirmDialog>
+    </ng-template>
+</p-confirmDialog>
 
 <p-dialog header="Title" header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true"
     [style]="{width: 'clamp(40vw,80%,700px)'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">

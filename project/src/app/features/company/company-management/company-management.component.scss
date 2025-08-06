@@ -22,6 +22,48 @@
   }
 }
 
+// Access denied message styles
+.access-denied-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  background: #FCFCFC;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.access-denied-message {
+  text-align: center;
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  
+  h3 {
+    color: #dc3545;
+    font-family: Poppins;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    color: #666;
+    font-family: Poppins;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    
+    &:last-child {
+      margin-bottom: 0;
+      font-size: 14px;
+      color: #999;
+    }
+  }
+}
+
 .tab-navigation-container {
   margin-bottom: 0;
 }

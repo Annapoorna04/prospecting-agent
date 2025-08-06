@@ -6,49 +6,64 @@
     <h1 class="company-title">Company</h1>
   </div>
 
+  <!-- Access Denied Message -->
+  <div *ngIf="!hasAnyAccess()" class="access-denied-container">
+    <div class="access-denied-message">
+      <h3>Access Denied</h3>
+      <p>You don't have permission to access any company management features.</p>
+      <p>Please contact your administrator for access.</p>
+    </div>
+  </div>
+
   <!-- Tab Navigation -->
-  <div class="tab-navigation-container">
+  <div class="tab-navigation-container" *ngIf="hasAnyAccess()">
     <div class="tab-navigation">
-      <button class="tab-button" [class.active]="isActiveTab('billing')" (click)="setActiveTab('billing')">
+      <button class="tab-button" 
+              [class.active]="isActiveTab('billing')" 
+              (click)="setActiveTab('billing')"
+              *ngIf="canAccessBilling()">
         Billing & Subscription
       </button>
-      <button class="tab-button" [class.active]="isActiveTab('role-management')"
-        (click)="setActiveTab('role-management')">
+      <button class="tab-button" 
+              [class.active]="isActiveTab('role-management')"
+              (click)="setActiveTab('role-management')"
+              *ngIf="canAccessRoleManagement()">
         Role Management
       </button>
-      <button class="tab-button" [class.active]="isActiveTab('user-management')"
-        (click)="setActiveTab('user-management')">
+      <button class="tab-button" 
+              [class.active]="isActiveTab('user-management')"
+              (click)="setActiveTab('user-management')"
+              *ngIf="canAccessUserManagement()">
         User Management
       </button>
-      <button class="tab-button" [class.active]="isActiveTab('company-profile')"
-        (click)="setActiveTab('company-profile')">
+      <button class="tab-button" 
+              [class.active]="isActiveTab('company-profile')"
+              (click)="setActiveTab('company-profile')"
+              *ngIf="canAccessCompanyProfile()">
         Company profile
       </button>
     </div>
   </div>
 
   <!-- Tab Content -->
-  <div class="tab-content">
+  <div class="tab-content" *ngIf="hasAnyAccess()">
     <!-- Billing & Subscription Tab -->
-    <div *ngIf="isActiveTab('billing')" class="tab-panel">
+    <div *ngIf="isActiveTab('billing') && canAccessBilling()" class="tab-panel">
       <hb-credit-point></hb-credit-point>
     </div>
 
     <!-- Role Management Tab -->
-    <div *ngIf="isActiveTab('role-management')" class="tab-panel">
-      <div class="content-placeholder">
-        <h3>Role Management</h3>
-        <p>Configure user roles and permissions.</p>
-      </div>
+    <div *ngIf="isActiveTab('role-management') && canAccessRoleManagement()" class="tab-panel">
+      <hb-role-management></hb-role-management>
     </div>
 
     <!-- User Management Tab -->
-    <div *ngIf="isActiveTab('user-management')" class="tab-panel">
+    <div *ngIf="isActiveTab('user-management') && canAccessUserManagement()" class="tab-panel">
       <hb-company-users></hb-company-users>
     </div>
 
     <!-- Company Profile Tab -->
-    <div *ngIf="isActiveTab('company-profile')" class="tab-panel">
+    <div *ngIf="isActiveTab('company-profile') && canAccessCompanyProfile()" class="tab-panel">
       <div class="content-placeholder">
         <hb-view-company-profile></hb-view-company-profile>
       </div>

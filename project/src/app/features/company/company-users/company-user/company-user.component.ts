@@ -44,10 +44,6 @@ export class CompanyUserComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required]
     }),
-    selectedRole: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required]
-    }),
     companyRoleIDs: new FormControl<Array<number>>([], { validators: [Validators.required] }),
     userType: new FormControl<string | null>('COMPANY_USER', {
       nonNullable: true,
@@ -84,13 +80,31 @@ export class CompanyUserComponent implements OnInit {
     private store: Store<IAppState>) { }
 
   onRoleChange(selectedValue: any) {
-    if (selectedValue) {
-      const roleId = parseInt(selectedValue);
-      this.inviteUserForm.patchValue({
-        companyRoleIDs: [roleId],
-        userType: (this.adminId && roleId === this.adminId) ? 'COMPANY_ADMIN' : 'COMPANY_USER'
-      });
-      this.showRoleError = false;
+    if (selectedValue && selectedValue !== null && selectedValue !== undefined) {
+      let roleId: number;
+      
+      // Handle both object and direct ID values
+      if (typeof selectedValue === 'object' && selectedValue.companyRoleID) {
+        roleId = selectedValue.companyRoleID;
+      } else if (typeof selectedValue === 'number') {
+        roleId = selectedValue;
+      } else {
+        roleId = parseInt(selectedValue);
+      }
+      
+      if (!isNaN(roleId) && roleId > 0) {
+        this.inviteUserForm.patchValue({
+          companyRoleIDs: [roleId],
+          userType: (this.adminId && roleId === this.adminId) ? 'COMPANY_ADMIN' : 'COMPANY_USER'
+        });
+        this.showRoleError = false;
+      } else {
+        this.inviteUserForm.patchValue({
+          companyRoleIDs: [],
+          userType: 'COMPANY_USER'
+        });
+        this.showRoleError = true;
+      }
     } else {
       this.inviteUserForm.patchValue({
         companyRoleIDs: [],
@@ -181,12 +195,20 @@ export class CompanyUserComponent implements OnInit {
   addUser(): void {
     this.inviteUserForm.markAllAsTouched()
     if (this.inviteUserForm.invalid) {
-      if (!this.inviteUserForm.value.selectedRole) this.showRoleError = true
+      if (!this.inviteUserForm.value.companyRoleIDs?.length) this.showRoleError = true
       return
     }
     this.loadingService.showLoading();
     let formObject: any = { ...this.inviteUserForm?.value }
-    formObject.IsPrivilegeModified = this.inviteUserForm.value?.companyRoleIDs && this.inviteUserForm.value?.companyRoleIDs?.length > 1 ? true : false   
+    
+    // Ensure companyRoleIDs is always an array and filter out any null values
+    if (formObject.companyRoleIDs) {
+      formObject.companyRoleIDs = formObject.companyRoleIDs.filter((id: any) => id !== null && id !== undefined);
+    } else {
+      formObject.companyRoleIDs = [];
+    }
+    
+    formObject.IsPrivilegeModified = this.inviteUserForm.value?.companyRoleIDs && this.inviteUserForm.value?.companyRoleIDs?.length > 1 ? true : false
     this.candidateservice.inviteUser(formObject).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
@@ -194,7 +216,7 @@ export class CompanyUserComponent implements OnInit {
           this.inviteUserForm.get('email')?.reset();
           this.inviteUserForm.get('firstName')?.reset();
           this.inviteUserForm.get('lastName')?.reset();
-          this.inviteUserForm.get('selectedRole')?.reset();
+          this.inviteUserForm.get('companyRoleIDs')?.reset();
           this.inviteUserForm.get('userType')?.reset();
           this.userCreated.emit();
           setTimeout(() => {

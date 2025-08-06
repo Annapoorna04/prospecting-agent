@@ -1,3 +1,257 @@
+.role-management-container {
+    border-radius: 24px;
+    background: #FFF;
+    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+}
+
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+}
+
+.title-section {
+    .page-title {
+        color: #101828;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        margin: 0;
+    }
+}
+
+.filters-section {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 1rem 0 !important;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+}
+
+.filter-select {
+    min-width: 140px;
+
+    ::ng-deep .ng-select-container {
+        border: 1px solid #C6C6C6;
+        border-radius: 24px !important;
+        background: white;
+        font-family: "Poppins", sans-serif;
+        font-weight: 400;
+
+        &:hover {
+            border-color: #9ca3af;
+        }
+
+        &.ng-select-focused {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    }
+
+    ::ng-deep .ng-placeholder {
+        color: #9ca3af;
+        font-size: 14px;
+    }
+
+    ::ng-deep .ng-value {
+        color: #374151;
+        font-size: 14px;
+    }
+}
+
+.search-bar-container {
+    flex-grow: 1;
+    min-width: 250px;
+
+    input[type="text"],
+    .form-control {
+        background: #FFF;
+        border: 1px solid #C6C6C6;
+        font-family: "Poppins", sans-serif;
+        font-weight: 400;
+        padding-left: 36px;
+        color: #333;
+        box-shadow: none;
+        width: 100%;
+        min-width: 200px;
+        max-width: 300px;
+        border-radius: 24px !important;
+
+        &:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        &::placeholder {
+            color: #9ca3af;
+        }
+    }
+
+    .pi-search {
+        left: 11px;
+        top: 72%;
+        transform: translateY(-50%);
+        color: #C6C6C6;
+        font-size: 16px;
+        position: absolute;
+    }
+}
+
+::ng-deep .p-datatable .p-sortable-column .p-sortable-column-icon {
+    color: #667085;
+    width: 10px;
+}
+
+.table-container {
+    background: #FFF;
+    overflow: hidden;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+::ng-deep .custom-table {
+    .p-datatable-thead>tr>th {
+        background-color: #F9FAFB;
+        border: none;
+        border-bottom: 1px solid #C6C6C6;
+        color: #667085;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        text-align: left;
+        padding: 0.5rem 0 0.5rem 1.5rem;
+        min-width: 153px;
+    }
+
+    .p-datatable-tbody>tr {
+        border-bottom: 1px solid #f3f4f6;
+
+        &:hover {
+            background-color: #f9fafb;
+        }
+
+        >td {
+            border: none;
+            padding: 0.5rem 0 0.5rem 1.5rem;
+            text-align: left;
+            vertical-align: middle;
+            color: #101828;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 130%;
+        }
+    }
+
+    .p-sortable-column {
+        cursor: pointer;
+
+        &:hover {
+            background-color: #f3f4f6;
+        }
+    }
+
+    .p-sorticon {
+        color: #9ca3af;
+        margin-left: 4px;
+    }
+}
+
+.actions-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-btn {
+    border: 1px solid;
+    border-radius: 24px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    background-color: white;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+
+    &.delete-btn {
+        color: #FF0004;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 24px;
+        border-radius: 24px;
+        border: 1px solid #FF0004;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+
+        &:hover {
+            background-color: #FF0004;
+            color: white;
+        }
+    }
+}
+
+.material-symbols-outlined {
+    font-size: 20px;
+    color: #FF0004;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+        transform: scale(1.1);
+    }
+}
+
+@media (max-width: 768px) {
+    .header-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .filters-section {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-select {
+        width: 100%;
+    }
+
+    .search-bar {
+        width: 100%;
+
+        .search-input {
+            width: 100%;
+        }
+    }
+}
+
+// Keep existing styles for compatibility
 .customDropdown .p-dropdown .p-inputtext,
 .p-calendar-w-btn .p-inputtext {
     padding-left: 36px !important;
@@ -39,23 +293,6 @@
 
 ::ng-deep .reject-modal .p-dialog-header {
     display: none !important;
-}
-
-.roleHead {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-}
-
-@media (max-width: 670px) {
-    .roleHead {
-        flex-direction: column;
-        justify-content: start;
-        gap: 10px;
-        align-items: start;
-    }
 }
 
 .inner-page-title {
@@ -119,6 +356,7 @@
 
 tr {
     width: 100%;
+    border: 1px solid #ffffff;
 }
 
 .labelHead_text {
@@ -128,18 +366,6 @@ tr {
     font-style: normal;
     font-weight: 500;
     line-height: normal;
-}
-
-
-th {
-    background-color: #627E9A;
-}
-
-td {
-    text-align: center;
-    // border: 1px solid black;
-    border-collapse: collapse;
-    // padding: 12px 20px;
 }
 
 .pending-approval {
@@ -180,20 +406,162 @@ td {
     vertical-align: middle;
 }
 
-
-.material-symbols-outlined {
-    font-size: 30px;
-    color: red;
-  }
-
-  @media screen  and (max-width: 768px){
-      ::ng-deep .input-field-section .p-input-icon-right {
+@media screen and (max-width: 768px) {
+    ::ng-deep .input-field-section .p-input-icon-right {
         width: 100% !important;
-      }
-  }
+    }
+}
 
-  @media screen and (max-width: 454px){
+@media screen and (max-width: 454px) {
     .companyUser__content button {
         width: 100% !important;
     }
-  }
+}
+
+.role-management-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.role-management-header h3 {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.role-management-header .input-field-section {
+    flex: 1;
+    max-width: 300px;
+}
+
+.role-management-header button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .role-management-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .role-management-header .input-field-section {
+        max-width: 100%;
+    }
+}
+
+// Tooltip styling
+::ng-deep .p-tooltip {
+    .p-tooltip-text {
+        font-family: 'Poppins', sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 400 !important;
+    }
+}
+
+::ng-deep .p-dialog .p-dialog-content {
+    padding: 32px !important;
+    padding-bottom: 0 !important;
+}
+
+// Form actions styling to match company-user component
+.form-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 0;
+    padding-top: 24px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    font-family: 'Inter', sans-serif;
+    min-width: 100px;
+}
+
+.btn-outline-secondary {
+    background-color: transparent;
+    border: 1px solid #28a745;
+    color: #28a745;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #28a745;
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+// Confirmation dialog styling
+.confirmation-content {
+    h2 {
+        color: #333;
+        font-family: Poppins !important;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 500;
+        margin-bottom: 16px;
+    }
+
+    p {
+        color: #717171;
+        text-align: center;
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+    }
+}
+
+.p-dialog .p-dialog-footer {
+    padding: 0 22px 22px 22px !important;
+}
+
+::ng-deep .p-dropdown, ::ng-deep .p-inputnumber-input, ::ng-deep .p-multiselect {
+    min-width: 180px !important;
+}
+
+.role-management-container ::ng-deep .p-dropdown,
+.role-management-container ::ng-deep .p-inputnumber-input,
+.role-management-container ::ng-deep .p-multiselect {
+    min-width: 180px !important;
+    width: auto !important;
+}
+
+// Dialog label styling
+.dialog-label {
+    color: #101828;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+}

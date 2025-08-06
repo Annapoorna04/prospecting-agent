@@ -116,10 +116,6 @@
               <div class="field-value" id="role-value" *ngIf="currentUser?.userType">
                 {{ currentUser?.userType }}
               </div>
-              <div class="field-action" id="role-action" *ngIf="!currentUser?.userType">
-                <span class="add-link" id="add-role-link"
-                  (click)="toggleBasicDetailsModal(); $event.preventDefault()">Add Role</span>
-              </div>
             </div>
 
             <div class="field-group" id="company-revenue-field-group">
@@ -260,7 +256,8 @@
               <div class="row" id="phone-picker-container">
                 <app-country-picker [defaultCountry]="fgBasicDetails.controls.phoneISDCode.value" [isRequired]="true"
                   [defaultNumber]="fgBasicDetails.controls.phoneNumber.value" [isCanada]="isCanada"
-                  [selectedCountryNameInput]="selectedCountryName" (updateValue)="updateValue($event)" [notDisableForVerifiedToo]="true" [verifybutton]="this.isVerified"
+                  [selectedCountryNameInput]="selectedCountryName" (updateValue)="updateValue($event)"
+                  [notDisableForVerifiedToo]="true" [verifybutton]="this.isVerified"
                   (mobileVerifiedStatus)="onMobileVerified($event)" [hideVerifyForIndia]="true"
                   id="country-picker-component"></app-country-picker>
               </div>
