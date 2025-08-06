@@ -15,14 +15,16 @@
 
 .csv-btn {
     color: #045275;
-    text-decoration: underline;
-    font-size: 10px;
-    font-family: Poppins, sans-serif;
-    font-weight: 400;
-    cursor: pointer;
+    text-decoration: underline !important;
     background: none;
     border: none;
-    padding: 0;
+    font-family: Poppins !important;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    text-underline-offset: auto;
+    text-underline-position: from-font;
 }
 
 ::ng-deep p-badge {
@@ -281,17 +283,23 @@ textarea {
 
         h3 {
             margin: 0 0 6px;
+            color: #222 !important;
+            font-family: Poppins !important;
             font-size: 16px;
+            font-style: normal;
             font-weight: 500;
-            color: #222222;
+            line-height: normal;
         }
 
         p {
             margin-bottom: 1rem;
-            font-size: 12px;
-            color: #797979;
-            font-weight: 400;
-            width: 90%;
+            width: 79%;
+            color: #444 !important;
+            font-family: Poppins !important;
+            font-size: 13px !important;
+            font-style: normal !important;
+            font-weight: 400 !important;
+            line-height: normal !important;
         }
 
         select {
@@ -307,13 +315,16 @@ textarea {
             justify-content: flex-end;
 
             .download-btn {
-                background-color: #e6fff4;
-                color: #00b894;
-                padding: 0.5rem 1rem;
-                border: 1px solid #00b894;
-                border-radius: 6px;
+                color: #22BD52;
+                font-family: Poppins;
+                font-size: 14px;
+                font-style: normal;
                 font-weight: 500;
                 cursor: pointer;
+                line-height: normal;
+                border-radius: 34px;
+                border: 1px solid #22BD52;
+                background: rgba(255, 255, 255, 0.00);
             }
         }
 
@@ -368,8 +379,8 @@ textarea {
     color: #797979;
 }
 
-::ng-deep .custom-dropdown{
-    width: 210px !important;
+::ng-deep .custom-dropdown {
+    width: 250px !important;
     // border-radius: 24px !important;
 }
 
@@ -394,15 +405,17 @@ textarea {
 }
 
 .download-btn {
-    background: transparent;
     color: #22BD52;
-    border: 1.5px solid #22BD52;
-    border-radius: 20px;
-    padding: 0.5rem 1.5rem;
+    font-family: Poppins;
+    font-size: 13px;
+    font-style: normal;
     font-weight: 500;
-    font-size: 16px;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    line-height: normal;
+    border-radius: 34px;
+    border: 1px solid #22BD52;
+    background: rgba(255, 255, 255, 0);
+    padding: 0.5rem 1rem;
 }
 
 .download-btn:hover {
@@ -504,36 +517,31 @@ textarea {
     font-family: Poppins;
     font-size: 12px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 600 !important;
     line-height: 130%;
-    /* 15.6px */
     cursor: pointer;
 }
 
 .upload-content {
     text-align: center;
 
-    /* Style for "or drag and drop" text */
     span:not(.upload-link) {
-        color: #004D73;
-        font-family: Poppins;
-        font-size: 12px;
+        color: #004D73 !important;
+        font-family: Poppins !important;
+        font-size: 12px !important;
         font-style: normal;
-        font-weight: 400;
-        line-height: 130%;
-        /* 15.6px */
+        font-weight: 400 !important;
+        line-height: 130% !important;
     }
 
-    /* Style for ".xlsx file only" text */
     small {
-        color: #004D73;
+        color: #004D73 !important;
         text-align: center;
         font-family: Poppins;
-        font-size: 10px;
+        font-size: 10px !important;
         font-style: normal;
         font-weight: 400;
         line-height: 130%;
-        /* 13px */
     }
 }
 
@@ -727,8 +735,8 @@ textarea {
 
 .successful-status {
     border-radius: 16px;
-    background: #F0FFF4;
-    color: #059669;
+    background: #DDFFDA;
+    color: #0FBB00;
     text-align: center;
     font-family: Poppins;
     font-size: 12px;
@@ -773,10 +781,13 @@ textarea {
     flex-wrap: wrap;
 
     .title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #1c1c1c;
-        margin-right: 2rem;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 130%;
+        margin: 0 !important;
+        color: #222 !important;
+        font-family: Poppins !important;
     }
 
     .filters {
@@ -786,14 +797,17 @@ textarea {
         align-items: center;
 
         .filter-item {
-            min-width: 180px;
+            min-width: 150px;
+
             ::ng-deep .custom-dropdown {
-                width: 180px !important;
+                width: 150px !important;
                 border-radius: 24px !important;
             }
+
             ::ng-deep .p-dropdown-label {
                 height: 34px !important;
             }
+
             ::ng-deep app-custom-dropdown {
                 .custom-dropdown {
                     border: 1px solid #D1D5DB;
@@ -878,4 +892,10 @@ textarea {
     border-bottom-right-radius: 24px !important;
     border-top-right-radius: 24px !important;
     height: 34px !important;
+}
+
+::ng-deep .p-icon {
+    width: 15px !important;
+    height: 15px !important;
+    color: #004D73 !important;
 }

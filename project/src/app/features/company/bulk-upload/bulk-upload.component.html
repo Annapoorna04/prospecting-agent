@@ -87,7 +87,7 @@
                         <!-- Upload Content -->
                         <div class="upload-content">
                             <div *ngIf="!isUploading">
-                                <span class="upload-link"><b>Click to upload</b></span> or drag and drop<br />
+                                <span class="upload-link">Click to upload</span><span> or drag and drop</span><br />
                                 <small>.xlsx file only</small>
                             </div>
                             <div *ngIf="isUploading" class="uploading-message">
@@ -253,8 +253,8 @@
                     <ng-template pTemplate="body" let-user let-i="rowIndex">
                         <tr>
                             <td>{{ user?.fileName }}</td>
-                            <td>{{ user?.uploadedAt | date: 'medium' }}</td>
-                            <td>{{ user?.source }}</td>
+                            <td style="color: #667085;">{{ user?.uploadedAt | date: 'medium' }}</td>
+                            <td style="color: #667085;">{{ user?.source }}</td>
                             <td>{{ user?.createdBY }}</td>
                             <td>
                                 <span [ngClass]="{
@@ -270,7 +270,7 @@
                                     {{ user?.status }}
                                 </span>
                             </td>
-                            <td style="text-align: center !important;">
+                            <td>
                                 <a class="csv-btn" (click)="downloadLogReport(user.fileID)">Download</a>
                             </td>
                         </tr>
