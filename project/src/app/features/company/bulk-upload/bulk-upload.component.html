@@ -40,10 +40,8 @@
                         in the sheet.</p>
                 </div>
                 <div class="step-box-right">
-                    <button class="download-btn" 
-                            [class.disabled]="!selectedOption"
-                            [disabled]="!selectedOption"
-                            (click)="selectedOption && downloadCSVTemplate()">
+                    <button class="download-btn" [class.disabled]="!selectedOption" [disabled]="!selectedOption"
+                        (click)="downloadCSVTemplate()">
                         Download CSV Template
                     </button>
                 </div>

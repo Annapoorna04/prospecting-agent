@@ -4,15 +4,10 @@ import { ICompanyUser, IEditCompanyUserFormGroup } from '../models/company.model
 import { CompanyService } from '../services/company.service';
 import { getDefaultCompany, ICompany } from '../../../core/interfaces/company';
 import { ICountry } from '../../../shared/models/master-data.model';
-import { MessageService, ConfirmationService } from 'primeng/api';
-
-import { NavigationStart, Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
-import { UserService } from '../../../shared/services/user.service';
 import * as XLSX from 'xlsx';
-import saveAs from 'file-saver';
-import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
-import { isPlatformBrowser } from "@angular/common";
+import { saveAs } from 'file-saver';
 import { Calendar } from 'primeng/calendar';
 
 @Component({
@@ -25,26 +20,28 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
   public routerSubscription: Subscription | undefined;
   private searchSubscription: Subscription = new Subscription();
 
+  @ViewChild('calendarRef') calendarRef!: Calendar;
+  @ViewChild('fileInput') fileInput!: any;
+  company: ICompany = getDefaultCompany();
+  loginData: any = null;
+
   constructor(
     public companyService: CompanyService,
     private toastService: MessageService,
     private fb: FormBuilder,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
-    if (this.loginData) {
+    // Parse login data from localStorage
+    const loginDataString = localStorage.getItem('loginData');
+    if (loginDataString) {
       try {
-        this.loginData = JSON.parse(this.loginData);
+        this.loginData = JSON.parse(loginDataString);
       } catch (e) {
         this.loginData = null;
       }
     }
   }
-
-  @ViewChild('calendarRef') calendarRef!: Calendar;
-  @ViewChild('fileInput') fileInput!: any;
-  company: ICompany = getDefaultCompany();
-  loginData: any = localStorage.getItem('loginData')
-  selectedOption: string | null = null;
+  selectedOption: any = null;
   finalResult: any
   failureData: any
   showBulkErrorReportTrue = false
@@ -94,7 +91,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
   searchFileName: string | null = null;
   statustype: any = null;
   selectedSourceType: any = null;
-  
+
   // Add watchers for dropdown changes
   private previousStatusType: string = '';
   private previousSourceType: string = '';
@@ -118,8 +115,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
   ];
 
   ngOnInit() {
-    console.log('Component initialized, login data:', this.loginData);
-    
+
     this.gridColumns = [
       { title: 'uploadedAt', field: 'uploadedAt', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
       { title: 'fileName', field: 'fileName', sortable: true, filter: { type: 'text', display: null, matchMode: null } },
@@ -213,7 +209,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
 
     if (input.files && input.files.length > 0) {
       const file = input.files[0];
-      
+
       // Validate file type
       if (!file.name.toLowerCase().endsWith('.xlsx')) {
         this.toastService.add({
@@ -282,7 +278,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
       const file = files[0];
-      
+
       // Check file type
       if (!file.name.toLowerCase().endsWith('.xlsx')) {
         this.toastService.add({
@@ -389,7 +385,6 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
   }
 
   getFileMasters(): void {
-    console.log('Loading file masters...');
 
     const companyID = this.loginData?.companyID || 0;
     const fromDate = this.fromDate ? this.formatDateToLocalISOString(this.fromDate) : undefined;
@@ -399,14 +394,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     const source = this.selectedSourceType?.value && this.selectedSourceType.value !== 'All' ? this.selectedSourceType.value : "";
     const largePageSize = 10000;
 
-    console.log('API Parameters:', {
-      companyID,
-      fromDate,
-      toDate,
-      fileNameSearch,
-      status,
-      source
-    });
+
 
     this.companyService.getAllFileMasters(
       1,
@@ -420,7 +408,6 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       source
     ).subscribe({
       next: (response: any) => {
-        console.log('API Response:', response);
         const items = response?.data?.items || [];
 
         this.allUsers = Array.isArray(items)
@@ -430,15 +417,8 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
         this.totalRecord = this.allUsers.length;
         this.totalPages = Math.ceil(this.totalRecord / this.rowPerpage);
         this.setPageData(this.currentPage);
-        console.log('Data loaded:', {
-          totalRecord: this.totalRecord,
-          totalPages: this.totalPages,
-          currentPage: this.currentPage,
-          usersCount: this.users.length
-        });
       },
       error: (error) => {
-        console.error('Error loading file masters:', error);
         this.toastService.add({
           severity: 'error',
           summary: 'File Masters',
@@ -472,19 +452,106 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const selectedValue = typeof this.selectedOption === 'object' ? this.selectedOption?.value : this.selectedOption;
+    if (!selectedValue) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Selection Required',
+        detail: 'Please select an upload type first.',
+        life: 3000
+      });
+      return;
+    }
+
     // Download different templates based on selection
-    if (this.selectedOption === 'bulkJobOrder') {
-      this.companyService.bulkuploadjobposttemplate().subscribe((data: any) => {
-        if (data) {
-          saveAs(data, 'bulk_job_order_template.xlsx')
+    if (selectedValue === 'bulkJobOrder') {
+      this.companyService.bulkuploadjobposttemplate().subscribe({
+        next: (data: any) => {
+
+          if (data && data instanceof Blob) {
+            try {
+              saveAs(data, 'bulk_job_order_template.xlsx');
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Download Successful',
+                detail: 'Bulk job order template downloaded successfully.',
+                life: 3000
+              });
+            } catch (saveError) {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Save Failed',
+                detail: 'Failed to save the downloaded file.',
+                life: 3000
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Download Failed',
+              detail: 'Invalid response from server. Please try again.',
+              life: 3000
+            });
+          }
+        },
+        error: (error) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Download Failed',
+            detail: 'Failed to download bulk job order template. Please try again.',
+            life: 3000
+          });
         }
-      })
-    } else if (this.selectedOption === 'bulkUsers') {
-      this.companyService.bulkuploadusertemplate(this.loginData?.companyID).subscribe((data: any) => {
-        if (data) {
-          saveAs(data, 'bulk_users_template.xlsx')
+      });
+    } else if (selectedValue === 'bulkUsers') {
+      if (!this.loginData?.companyID) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Download Failed',
+          detail: 'Company ID not found. Please log in again.',
+          life: 3000
+        });
+        return;
+      }
+
+      this.companyService.bulkuploadusertemplate(this.loginData.companyID).subscribe({
+        next: (data: any) => {
+
+          if (data && data instanceof Blob) {
+            try {
+              saveAs(data, 'bulk_users_template.xlsx');
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Download Successful',
+                detail: 'Bulk users template downloaded successfully.',
+                life: 3000
+              });
+            } catch (saveError) {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Save Failed',
+                detail: 'Failed to save the downloaded file.',
+                life: 3000
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Download Failed',
+              detail: 'Invalid response from server. Please try again.',
+              life: 3000
+            });
+          }
+        },
+        error: (error) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Download Failed',
+            detail: 'Failed to download bulk users template. Please try again.',
+            life: 3000
+          });
         }
-      })
+      });
     }
   }
 
@@ -521,6 +588,5 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
   get searchControl(): FormControl {
     return this.searchForm.get('searchStr') as FormControl;
   }
-
 
 }
