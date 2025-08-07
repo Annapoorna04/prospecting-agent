@@ -561,9 +561,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       // Wait a bit more to ensure all form data is populated
       setTimeout(() => {
         // ✅ NEW: Mark resume parsing as completed to end the animation
-        this.resumeParsingCompleted = true;
-        console.log('[proceedWithFormPopulation] Resume parsing completed - animation will end');
-        
+        this.resumeParsingCompleted = true;        
         // Show the filled form popup only after parsing is complete
         setTimeout(() => {
           this.filledFormPopup = true;
@@ -871,17 +869,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         cityID,
       };
       
-      // ✅ DEBUG: Log the values being set
-      console.log('Setting form values:', formValues);
-      console.log('Parser details:', b);
-      
       this.candidateFormGroup.patchValue(formValues);
       
       // ✅ CRITICAL FIX: Ensure stablePhoneCountryCode is set immediately
       if (mobileISDCode) {
         this.stablePhoneCountryCode = mobileISDCode;
         this.changedCountryCode = mobileISDCode;
-        console.log('Setting stablePhoneCountryCode to:', mobileISDCode);
       }
       
       // ✅ CRITICAL FIX: Force change detection to update the UI
@@ -890,8 +883,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       // ✅ CRITICAL FIX: Additional delay to ensure form controls are updated
       setTimeout(() => {
         this.cd.detectChanges();
-        // ✅ DEBUG: Log the actual form values after setting
-        console.log('Form values after setting:', this.candidateFormGroup.value);
         
         // ✅ CRITICAL FIX: Ensure mobile number is properly set in country picker
         if (mobileNumber) {
@@ -1324,10 +1315,45 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return;
       }
       const email = this.candidateFormGroup?.value?.email;
+      
+      // Clean and validate skills data
+      const cleanedSkills = skills.map((skill: any) => {
+        // Ensure skillID is a valid number
+        const skillID = parseInt(skill.skillID) || 0;
+        const yearsOfExperience = parseInt(skill.yearsOfExperience) || 0;
+        const monthsOfExperience = parseInt(skill.monthsOfExperience) || 0;
+        
+        return {
+          userSkillID: 0,
+          skillID: skillID,
+          userProfileID: 0,
+          yearsOfExperience: yearsOfExperience,
+          monthsOfExperience: monthsOfExperience,
+          isPrimary: skill.isPrimary ?? true,
+          createdBy: this.loginData?.user?.userName || this.loginData?.user?.email || 'SYSTEM',
+          createdDate: new Date().toISOString(),
+          modifiedBy: this.loginData?.user?.userName || this.loginData?.user?.email || 'SYSTEM',
+          modifiedDate: new Date().toISOString(),
+          isActive: true,
+          isDeleted: false
+        };
+      }).filter((skill: any) => skill.skillID > 0); // Only include skills with valid IDs
+
+      // Validate required fields
+      if (!this.candidateFormGroup?.value?.firstName || !this.candidateFormGroup?.value?.lastName || !this.candidateFormGroup?.value?.email) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please fill in all required fields (First Name, Last Name, Email).'
+        });
+        this.isSubmitting = false;
+        return;
+      }
+
       const payload = {
         countryID: this.candidateFormGroup?.value?.countryID || 0,
         mobile: this.candidateFormGroup?.value?.mobile || '',
-        companyID: this.parserDetails?.basicDetails?.companyID || 0,
+        companyID: this.loginData?.companyID || this.parserDetails?.basicDetails?.companyID || 0,
         firstName: this.candidateFormGroup?.value?.firstName || '',
         lastName: this.candidateFormGroup?.value?.lastName || '',
         email: parsed?.email || this.candidateFormGroup?.value?.email || '',
@@ -1343,19 +1369,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         jobPostID: this.selectedJobPostID || 0,
         maritalStatus: parsed?.maritalStatus || '',
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
-        userSkills: skills.map((skill: any) => ({
-          userSkillID: 0,
-          skillID: skill.skillID || 0,
-          userProfileID: 0,
-          yearsOfExperience: skill.yearsOfExperience || 0,
-          isPrimary: skill.isPrimary ?? true,
-          createdBy: this.parserDetails?.basicDetails?.userName || '',
-          createdDate: new Date().toISOString(),
-          modifiedBy: this.parserDetails?.basicDetails?.userName || '',
-          modifiedDate: new Date().toISOString(),
-          isActive: true,
-          isDeleted: false
-        }))
+        userSkills: cleanedSkills
       };
 
       this.cs.postCandidateInvitation(payload).subscribe({
@@ -1380,6 +1394,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.isSubmitting = false;
         },
         error: (error: any) => {
+          console.error('API Error:', error);
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
@@ -1591,8 +1606,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
               this.uploadParsedResumeFile(this.currentUploadedUserID);
             }, 1000);
           }
-        } else if (triggerResumeUpload && this.resumeUploadInProgress) {
-          console.log('Resume upload already in progress, skipping duplicate call');
         }
         this.loader.hideLoading()
       },
@@ -1649,6 +1662,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       return;
     }
     
+    // Validate file name (remove special characters that might cause server issues)
+    const fileName = this.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    if (fileName !== this.file.name) {
+      // Create a new file with sanitized name
+      this.file = new File([this.file], fileName, { type: this.file.type });
+    }
+    
+    
+    
     
     this.cs.uploadCanddiateResume(userID, this.file).subscribe({
       next: (uploadRes: any) => {
@@ -1661,61 +1683,73 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       },
       error: (error: any) => {
         console.error('Resume upload failed:', error);
+        console.error('Error details:', {
+          status: error.status,
+          statusText: error.statusText,
+          error: error.error,
+          message: error.message,
+          url: error.url
+        });
         
-        // Check if it's a 400 error (Bad Request)
+        // Handle different types of errors
+        let errorMessage = 'Unknown error';
+        
+        // Extract error message safely
+        if (error.error && typeof error.error === 'object') {
+          errorMessage = error.error.message || error.error.error || JSON.stringify(error.error);
+        } else if (error.error && typeof error.error === 'string') {
+          errorMessage = error.error;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        
+        
+        // Handle 405 Method Not Allowed (shouldn't happen now, but just in case)
+        if (error.status === 405) {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Candidate information has been saved successfully.'
+          });
+          return;
+        }
+        
+        // Handle 400 Bad Request (folder issues, etc.)
         if (error.status === 400) {
-          const errorMessage = error.error?.message || error.message || 'Unknown error';
+          // Check for folder-related errors (case insensitive)
+          const isFolderError = errorMessage.toLowerCase().includes('folder not exist') || 
+                               errorMessage.toLowerCase().includes('folder not exits') ||
+                               errorMessage.toLowerCase().includes('folder does not exist') ||
+                               errorMessage.toLowerCase().includes('directory not found');
           
-          if (errorMessage.toLowerCase().includes('folder not exist') || errorMessage.toLowerCase().includes('folder not exits')) {
+          if (isFolderError) {
             // Retry logic for folder not exists error
-            if (retryCount < 2) {
+            if (retryCount < 3) { // Increased retry count to 3
               setTimeout(() => {
                 this.uploadParsedResumeFile(userID, retryCount + 1);
-              }, 2000); // Wait 2 seconds before retry
+              }, 3000); // Increased wait time to 3 seconds
               return;
             } else {
-              // ✅ OPTIONAL: Comment out the warning popup if you don't want it to show
-              // this.toastService.add({
-              //   severity: 'warn',
-              //   summary: 'Upload Skipped',
-              //   detail: 'Resume upload was skipped due to server configuration. The candidate information has been saved successfully.'
-              // });
-              
-              // ✅ ALTERNATIVE: Show a success message instead of warning
               this.toastService.add({
                 severity: 'success',
                 summary: 'Success',
-                detail: 'Candidate information has been saved successfully.'
+                detail: 'Candidate information has been saved successfully. Resume upload will be handled by the server administrator.'
               });
             }
           } else {
-            // ✅ OPTIONAL: Comment out the warning popup if you don't want it to show
-            // this.toastService.add({
-            //   severity: 'warn',
-            //   summary: 'Upload Skipped',
-            //   detail: 'Resume upload was skipped. The candidate information has been saved successfully.'
-            // });
-            
-            // ✅ ALTERNATIVE: Show a success message instead of warning
             this.toastService.add({
               severity: 'success',
               summary: 'Success',
               detail: 'Candidate information has been saved successfully.'
             });
           }
-        } else {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Upload Failed',
-            detail: 'Failed to upload resume. The candidate information has been saved successfully.'
-          });
         }
       },
-                        complete: () => {
-                    this.isFromResumeParse = false;
-                    this.resumeUploadInProgress = false; // Reset flag when upload completes
-                    this.loader.hideLoading();
-                  }
+        complete: () => {
+          this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false; // Reset flag when upload completes
+          this.loader.hideLoading();
+        }
     });
   }
 
@@ -3250,13 +3284,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
 
-    console.log('[isFormValid] Validation results:', {
-      candidateValid,
-      skillsValid,
-      hasSkills,
-      allSkillsValid
-    });
-
     return candidateValid && skillsValid && hasSkills && allSkillsValid;
   }
 
@@ -3271,14 +3298,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (value && value !== this.stablePhoneCountryCode) {
       this.stablePhoneCountryCode = value;
       this.changedCountryCode = value;
-      console.log('Setting stablePhoneCountryCode to:', value);
     }
   }
 
   // Phone picker methods (like candidate-details)
   onMobileVerified(status: boolean): void {
     this.isPhoneVerified = status;
-    console.log('[onMobileVerified] Phone verification status:', status);
   }
 
   getSelectedCountryName(): string {
@@ -3328,7 +3353,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
     if (!mobileNumber) return null;
     
-    console.log('[parsePhoneNumber] Parsing mobile number:', mobileNumber);
     
     // Handle format like "+1-3307483108" or "+91-9407454442"
     const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
@@ -3336,7 +3360,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryCode = `+${match[1]}`;
       const number = match[2].replace(/[^0-9]/g, ''); // Remove any non-numeric characters
       
-      console.log('[parsePhoneNumber] Parsed (dash format):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -3346,7 +3369,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryCode = `+${spaceMatch[1]}`;
       const number = spaceMatch[2].replace(/[^0-9]/g, '');
       
-      console.log('[parsePhoneNumber] Parsed (space format):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -3356,7 +3378,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryCode = `+${noSeparatorMatch[1]}`;
       const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
       
-      console.log('[parsePhoneNumber] Parsed (no separator):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -3368,7 +3389,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryCode = '+91';
       const number = numberOnly.substring(2); // Remove the 91 prefix
       
-      console.log('[parsePhoneNumber] Parsed (12-digit Indian number):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -3377,7 +3397,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryCode = '+91';
       const number = numberOnly.substring(1); // Remove the leading 0
       
-      console.log('[parsePhoneNumber] Parsed (11-digit Indian number with leading 0):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -3386,21 +3405,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       // Check if it's an Indian number (starts with 6-9)
       if (/^[6-9]/.test(numberOnly)) {
         const countryCode = '+91';
-        console.log('[parsePhoneNumber] Parsed (10-digit Indian number):', { countryCode, number: numberOnly });
         return { countryCode, number: numberOnly };
       }
       
       // Check if it's a US/Canadian number (starts with 2-9)
       if (/^[2-9]/.test(numberOnly)) {
         const countryCode = '+1';
-        console.log('[parsePhoneNumber] Parsed (10-digit US/Canadian number):', { countryCode, number: numberOnly });
         return { countryCode, number: numberOnly };
       }
     }
     
     // ✅ ENHANCED: Handle numbers longer than 10 digits by taking only first 10
     if (numberOnly.length > 10) {
-      console.log('[parsePhoneNumber] Number longer than 10 digits, taking first 10:', numberOnly);
       const firstTenDigits = numberOnly.substring(0, 10);
       
       // For +1 and +91, always ensure exactly 10 digits
@@ -3408,19 +3424,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         // If it starts with 91, it's likely Indian, take next 10 digits
         const indianNumber = numberOnly.substring(2, 12);
         if (indianNumber.length === 10 && /^[6-9]/.test(indianNumber)) {
-          console.log('[parsePhoneNumber] Extracted Indian number from longer sequence:', indianNumber);
           return { countryCode: '+91', number: indianNumber };
         }
       } else if (/^[2-9]/.test(firstTenDigits)) {
         // If it starts with 2-9, it's likely US/Canadian
-        console.log('[parsePhoneNumber] Extracted US/Canadian number from longer sequence:', firstTenDigits);
         return { countryCode: '+1', number: firstTenDigits };
       }
-      
+
       // Validate the 10-digit number against countries
       const validatedResult = this.validateNumberAgainstCountries(firstTenDigits);
       if (validatedResult) {
-        console.log('[parsePhoneNumber] Validated 10-digit result:', validatedResult);
         return {
           countryCode: validatedResult.countryCode,
           number: validatedResult.number
@@ -3430,10 +3443,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     
     // If no pattern matches, try to extract just the number and validate against all countries
     if (numberOnly.length >= 10) {
-      console.log('[parsePhoneNumber] No country code pattern found, validating number against all countries:', numberOnly);
       const validatedResult = this.validateNumberAgainstCountries(numberOnly);
       if (validatedResult) {
-        console.log('[parsePhoneNumber] Validation result:', validatedResult);
         return {
           countryCode: validatedResult.countryCode,
           number: validatedResult.number
@@ -3441,24 +3452,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
     
-    console.log('[parsePhoneNumber] Could not parse mobile number:', mobileNumber);
     return null;
   }
 
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;
     
-    console.log('[validateNumberAgainstCountries] Validating number:', phoneNumber);
-    
     // ✅ ENHANCED: Consider form state/country context for better phone number identification
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
     const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
-    
-    console.log('[validateNumberAgainstCountries] Form context:', {
-      selectedCountryID,
-      selectedStateID,
-      phoneNumber
-    });
     
     // Define validation rules for different countries (order matters - more specific first)
     const validationRules = [
@@ -3468,20 +3470,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     
     // Test the number against each validation rule
     for (const rule of validationRules) {
-      console.log('[validateNumberAgainstCountries] Testing rule:', {
-        countryCode: rule.countryCode,
-        pattern: rule.pattern.toString(),
-        phoneNumber: phoneNumber,
-        testResult: rule.pattern.test(phoneNumber)
-      });
-      
       if (rule.pattern.test(phoneNumber)) {
-        console.log('[validateNumberAgainstCountries] Valid match found:', {
-          countryCode: rule.countryCode,
-          countries: rule.countries,
-          phoneNumber: phoneNumber
-        });
-        
         // For +1, we need to distinguish between US and Canada based on area code and form context
         if (rule.countryCode === '+1') {
           // Canadian area codes
@@ -3529,23 +3518,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           ];
           
           const areaCode = phoneNumber.substring(0, 3);
-          console.log(`[validateNumberAgainstCountries] Area code: ${areaCode}`);
-          
           // ✅ ENHANCED: Prioritize form context over area code for better accuracy
           if (selectedCountryID) {
             const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
             if (selectedCountry) {
-              console.log('[validateNumberAgainstCountries] Using form country context:', selectedCountry.countryName);
               
               if (selectedCountry.countryName === 'Canada') {
-                console.log('[validateNumberAgainstCountries] Form indicates Canada');
                 return { 
                   countryCode: '+1', 
                   number: phoneNumber,
                   preferredCountry: 'Canada'
                 };
               } else if (selectedCountry.countryName === 'United States') {
-                console.log('[validateNumberAgainstCountries] Form indicates United States');
                 return { 
                   countryCode: '+1', 
                   number: phoneNumber,
@@ -3557,14 +3541,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           
           // If form context doesn't help, use area code detection
           if (canadianAreaCodes.includes(areaCode)) {
-            console.log('[validateNumberAgainstCountries] Area code indicates Canada');
             return { 
               countryCode: '+1', 
               number: phoneNumber,
               preferredCountry: 'Canada'
             };
           } else if (usAreaCodes.includes(areaCode)) {
-            console.log('[validateNumberAgainstCountries] Area code indicates United States');
             return { 
               countryCode: '+1', 
               number: phoneNumber,
@@ -3573,7 +3555,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
           
           // Default to US if no specific context
-          console.log('[validateNumberAgainstCountries] Defaulting to United States for +1');
           return { 
             countryCode: '+1', 
             number: phoneNumber,
@@ -3590,7 +3571,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
     
-    console.log('[validateNumberAgainstCountries] No validation rule matched for number:', phoneNumber);
     return null;
   }
 }

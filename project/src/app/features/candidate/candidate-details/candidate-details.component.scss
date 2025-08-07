@@ -2559,3 +2559,50 @@ select.disabled-field {
   outline: 2px solid #004D73;
   outline-offset: 2px;
 }
+
+// Loading overlay styles for skill dropdown
+.skill-dropdown-container {
+  position: relative;
+  
+  .skill-error-message {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    color: #c62828;
+    font-size: 12px;
+    margin-top: 2px;
+    z-index: 1000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    z-index: 10;
+    
+    .loading-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #004D73;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

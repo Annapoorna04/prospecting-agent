@@ -348,16 +348,21 @@
           <span style="flex:0.3;"></span>
         </div>
         <div *ngFor="let skill of userSkills; let i = index" class="skill-row">
-          <app-custom-dropdown class="skill-dropdown"
-            [options]="skillOptions"
-            [selectedOption]="skill.skillID"
-            [searchable]="true"
-            [placeholder]="'Skill Name'"
-            [allowAddNew]="true"
-            (selectionChange)="onSkillChange($event, i)"
-            [ngClass]="{'error-field': skill.skillID === null && (skill.years !== null || skill.months !== null)}"
-            style="flex:1;">
-          </app-custom-dropdown>
+          <div class="skill-dropdown-container" style="flex:1;">
+            <app-custom-dropdown class="skill-dropdown"
+              [options]="getSkillOptionsForRow(skill, i)"
+              [selectedOption]="skill.skillID"
+              [searchable]="true"
+              [placeholder]="skill.hasError ? skill.errorMessage : 'Skill Name'"
+              [allowAddNew]="true"
+              (selectionChange)="onSkillChange($event, i)"
+              [ngClass]="{'error-field': skill.hasError || (skill.skillID === null && (skill.years !== null || skill.months !== null))}"
+              style="flex:1;">
+            </app-custom-dropdown>
+            <div *ngIf="skill.hasError" class="skill-error-message">
+              {{ skill.errorMessage }}
+            </div>
+          </div>
           <input type="number" class="exp-dropdown" min="0" max="99" maxlength="2" [(ngModel)]="skill.years" style="flex:1; height:34px;" (input)="onYearsChange($event, i)" placeholder="Years" 
             [ngClass]="{'error-field': skill.years === null && (skill.skillID !== null || skill.months !== null)}" />
           <input type="number" class="exp-dropdown" min="0" max="11" maxlength="2" [(ngModel)]="skill.months" style="flex:1; height:34px;" (input)="onMonthsChange($event, i)" placeholder="Months" />

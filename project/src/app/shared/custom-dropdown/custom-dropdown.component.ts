@@ -55,7 +55,13 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['options']) {
-      this.filteredOptions = [...this.options];
+      // Only reset filtered options if there's no search text
+      if (!this.searchText) {
+        this.filteredOptions = [...this.options];
+      } else {
+        // Re-filter with current search text
+        this.filterOptions();
+      }
     }
     if ((changes['selectedOption'] || changes['options']) && !this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
@@ -65,7 +71,10 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   toggleDropdown() {
     this.isDropdownOpen = !this.isDropdownOpen;
     if (this.isDropdownOpen) {
-      this.searchText = '';
+      // Don't clear search text when opening dropdown for searchable inputs
+      if (!this.searchable) {
+        this.searchText = '';
+      }
       this.filterOptions();
       this.addClickOutsideListener();
     } else {
@@ -140,9 +149,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (!this.searchText) {
       this.filteredOptions = [...this.options];
     } else {
-      this.filteredOptions = this.options.filter(option =>
-        (option[this.optionLabel] || '').toLowerCase().includes(this.searchText.toLowerCase())
-      );
+      this.filteredOptions = this.options.filter(option => {
+        const optionLabel = option[this.optionLabel] || '';
+        const matches = optionLabel.toLowerCase().includes(this.searchText.toLowerCase());
+        return matches;
+      });
     }
     // Reset highlight if options change
     this.highlightedOptionIndex = this.filteredOptions.length > 0 ? 0 : -1;
@@ -275,11 +286,18 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   onInputChange(event: any) {
     const inputValue = event.target.value;
-    const validatedValue = this.validateInput(inputValue);
     
-    if (validatedValue !== inputValue) {
-      this.searchText = validatedValue;
-      event.target.value = validatedValue;
+    // Only apply validation for numeric inputs (years/months)
+    if (this.inputValidation === 'years' || this.inputValidation === 'months') {
+      const validatedValue = this.validateInput(inputValue);
+      
+      if (validatedValue !== inputValue) {
+        this.searchText = validatedValue;
+        event.target.value = validatedValue;
+      }
+    } else {
+      // For text inputs (like skills), use the input value directly
+      this.searchText = inputValue;
     }
     
     this.filterOptions();

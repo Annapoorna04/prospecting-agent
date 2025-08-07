@@ -1598,7 +1598,7 @@ export class CandidateDetailsComponent implements OnInit {
         const isUsaOrCanada = phoneCountryName === 'united states' || phoneCountryName === 'canada' || phoneCountryCode === '+1';
         
         if (isUsaOrCanada && this.isPhoneVerified) {
-          console.log('[onBackClick] Maintaining phone verification status for US/Canada number');
+
         }
       }
       
@@ -2690,18 +2690,18 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Clear existing experience entries
     expArray.clear();
-    console.log('[setPageTwoValuesFromParser] Cleared existing experience entries');
+
     
     // ✅ ENHANCED: Always process experience data, even if empty
     if (experienceData.length === 0) {
-      console.log('[setPageTwoValuesFromParser] No experience data found in resume, creating empty experience entry');
+
       // Create at least one empty experience entry if no data is found
       const emptyExpForm = this.createxperienceFormArray(true);
       expArray.push(emptyExpForm);
     } else {
-            console.log('[setPageTwoValuesFromParser] Processing', experienceData.length, 'experience entries');
+        
       for (const [i, exp] of experienceData.entries()) {
-        console.log('[setPageTwoValuesFromParser] Processing experience entry', i + 1, ':', exp);
+        
         
         // Use different form creation method based on whether it's the first experience or additional ones
         const expForm = i === 0 ? this.createxperienceFormArray(true) : this.createAdditionalExperienceFormArray();
@@ -2785,16 +2785,16 @@ export class CandidateDetailsComponent implements OnInit {
           }
         }
         expArray.push(expForm);
-        console.log('[setPageTwoValuesFromParser] Added experience entry', i + 1, 'to form array');
+
       }
     }
     
-    console.log('[setPageTwoValuesFromParser] Experience parsing completed. Total entries:', expArray.length);
+
 
     // --- Education parsing logic: update educationalQualificationFormGroup ---
-    console.log('[setPageTwoValuesFromParser] Starting education parsing');
+
     const educationData: any[] = this.parserDetails?.education || [];
-    console.log('[setPageTwoValuesFromParser] Education data from parser:', educationData);
+    
     
     // Create degree mapping for quick lookup
     const degreeMap = new Map<string, any>();
@@ -2812,7 +2812,7 @@ export class CandidateDetailsComponent implements OnInit {
     const eduArray = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
     if (eduArray) {
       eduArray.clear();
-      console.log('[setPageTwoValuesFromParser] Cleared existing education entries');
+
     } else {
       console.warn('[setPageTwoValuesFromParser] educationalArrayData FormArray is null, skipping education parsing');
       return;
@@ -2820,18 +2820,13 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Process each education entry from the parser
     for (const edu of educationData) {
-      console.log('[setPageTwoValuesFromParser] Processing education entry:', edu);
+      
       
       const eduForm = this.createEducationalQualificationArray();
       
       // Match degree from parser
       const parsedDegreeName = (edu?.degree || '').toLowerCase().trim();
       const matchedDegree = degreeMap.get(parsedDegreeName);
-      
-      console.log('[setPageTwoValuesFromParser] Degree matching:', {
-        parsed: parsedDegreeName,
-        matched: matchedDegree?.degreeName || 'No match found'
-      });
 
       // Parse start date
       let startYearDate = null;
@@ -2839,7 +2834,7 @@ export class CandidateDetailsComponent implements OnInit {
         const match = String(edu.startDate).match(/\d{4}/);
         if (match) {
           startYearDate = new Date(parseInt(match[0]), 0, 1);
-          console.log('[setPageTwoValuesFromParser] Parsed start date:', startYearDate);
+
         }
       }
   
@@ -2849,7 +2844,7 @@ export class CandidateDetailsComponent implements OnInit {
         const match = String(edu.endDate).match(/\d{4}/);
         if (match) {
           endYearDate = new Date(parseInt(match[0]), 0, 1);
-          console.log('[setPageTwoValuesFromParser] Parsed end date:', endYearDate);
+
         }
       }
   
@@ -2861,25 +2856,19 @@ export class CandidateDetailsComponent implements OnInit {
         endDateYear: endYearDate,
       });
       
-      console.log('[setPageTwoValuesFromParser] Set education form values:', {
-        school: edu?.institute ?? edu?.school ?? '',
-        degreeID: matchedDegree?.degreeID ?? null,
-        startDateYear: startYearDate,
-        endDateYear: endYearDate
-      });
+
       
       eduArray.push(eduForm);
     }
     
-    console.log('[setPageTwoValuesFromParser] Education parsing completed. Total entries:', eduArray.length);
+
     this.cd.detectChanges();
   }
 
   setPageThreeValuesFromParser(parsedResume: any) {
     const skills = this.parserDetails?.skills || [];
     
-    console.log('Parsed skills from resume:', skills);
-    console.log('Master data skills available:', this.masterData?.skills?.length || 0);
+
     
     // Check if master data is available
     if (!this.masterData?.skills || this.masterData.skills.length === 0) {
@@ -2915,14 +2904,14 @@ export class CandidateDetailsComponent implements OnInit {
       });
     });
     
-    console.log('Skill map created with', skillMap.size, 'entries');
+
     
     const uniqueIDs = new Set<number>();
     const addedSkills: any[] = [];
     
     for (const skillObj of skills) {
       const parsedSkillName = (skillObj.skill ?? '').toLowerCase().trim();
-      console.log('Processing parsed skill:', parsedSkillName);
+
       
       // Try multiple matching strategies
       let skillID: number | null = null;
@@ -2932,7 +2921,7 @@ export class CandidateDetailsComponent implements OnInit {
       skillID = skillMap.get(parsedSkillName);
       if (skillID) {
         matchedSkillName = parsedSkillName;
-        console.log('Exact match found for:', parsedSkillName);
+
       }
       
       // Strategy 2: Clean match (remove special characters)
@@ -2941,7 +2930,7 @@ export class CandidateDetailsComponent implements OnInit {
         skillID = skillMap.get(cleanParsedName);
         if (skillID) {
           matchedSkillName = cleanParsedName;
-          console.log('Clean match found for:', cleanParsedName);
+  
         }
       }
       
@@ -2951,7 +2940,7 @@ export class CandidateDetailsComponent implements OnInit {
           if (parsedSkillName.includes(mapSkillName) || mapSkillName.includes(parsedSkillName)) {
             skillID = mapSkillID;
             matchedSkillName = mapSkillName;
-            console.log('Partial match found:', parsedSkillName, '->', mapSkillName);
+
             break;
           }
         }
@@ -2964,14 +2953,14 @@ export class CandidateDetailsComponent implements OnInit {
           if (word.length > 2 && skillMap.has(word)) {
             skillID = skillMap.get(word);
             matchedSkillName = word;
-            console.log('Word match found:', word);
+
             break;
           }
         }
       }
       
       if (!skillID || uniqueIDs.has(skillID)) {
-        console.log('Skipping skill:', parsedSkillName, '- no match or duplicate');
+
         continue;
       }
       
@@ -2993,16 +2982,16 @@ export class CandidateDetailsComponent implements OnInit {
           years: years,
           months: months,
           yearsOfExperience: (years * 12) + months,
-          primary: true
+          primary: true,
+          hasError: false,
+          errorMessage: ''
         });
         
         addedSkills.push({ original: parsedSkillName, matched: skillFromMaster.skillName, skillID });
       }
     }
     
-    console.log('Added skills to userSkills:', addedSkills);
-    console.log('Final userSkills length:', this.userSkills.length);
-    console.log('Final userSkills value:', this.userSkills);
+
     
     // Ensure at least one skill row exists
     if (this.userSkills.length === 0) {
@@ -3021,17 +3010,10 @@ export class CandidateDetailsComponent implements OnInit {
 
   // Debug method to test skills parsing
   public debugSkillsParsing() {
-    console.log('=== DEBUG SKILLS PARSING ===');
-    console.log('Parser details:', this.parserDetails);
-    console.log('Master data skills:', this.masterData?.skills);
-    console.log('Key skills form group:', this.keySkillsFormGroup);
-    console.log('Key skills array:', this.keySkillArray);
-    console.log('Key skills array value:', this.keySkillArray?.value);
+
     
     if (this.parserDetails?.skills) {
       this.setPageThreeValuesFromParser(this.parserDetails);
-    } else {
-      console.log('No parser details available');
     }
   }
 
@@ -3111,7 +3093,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.stateOptions = originalStateOptions;
         this.cityOptions = originalCityOptions;
         this.cd.detectChanges();
-        console.log('[onFileSelected] Restored state/city options after clearing');
+
       }, 50);
       
       // Force the form controls to be cleared again after restoring options
@@ -3119,7 +3101,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.candidateFormGroup.get('stateID')?.setValue('');
         this.candidateFormGroup.get('cityID')?.setValue('');
         this.cd.detectChanges();
-        console.log('[onFileSelected] Re-cleared form controls after restoring options');
+
       }, 100);
       
       // Try a different approach: Force the dropdowns to reset by temporarily setting to a different value
@@ -3134,7 +3116,7 @@ export class CandidateDetailsComponent implements OnInit {
           this.candidateFormGroup.get('stateID')?.setValue('');
           this.candidateFormGroup.get('cityID')?.setValue('');
           this.cd.detectChanges();
-          console.log('[onFileSelected] Force reset by temp value then clear');
+
         }, 10);
       }, 150);
       
@@ -3144,7 +3126,7 @@ export class CandidateDetailsComponent implements OnInit {
         this.candidateFormGroup.get('stateID')?.setValue('');
         this.candidateFormGroup.get('cityID')?.setValue('');
         this.cd.detectChanges();
-        console.log('[onFileSelected] Final form reset after restoring options');
+
       }, 100);
       
       // Try a more aggressive approach: Force the dropdowns to reset completely
@@ -3158,7 +3140,7 @@ export class CandidateDetailsComponent implements OnInit {
         setTimeout(() => this.cd.detectChanges(), 10);
         setTimeout(() => this.cd.detectChanges(), 20);
         
-        console.log('[onFileSelected] Aggressive form reset completed');
+
       }, 150);
       
       // Force immediate change detection
@@ -3167,37 +3149,25 @@ export class CandidateDetailsComponent implements OnInit {
       // Force another change detection after a small delay to ensure UI updates
       setTimeout(() => {
         this.cd.detectChanges();
-        console.log('[onFileSelected] Second change detection after clearing state/city');
+
       }, 100);
       
       // Force change detection to ensure UI updates
       this.cd.detectChanges();
       
       // Debug: Log the clearing operation
-      console.log('[onFileSelected] Cleared state and city fields:', {
-        stateID: this.candidateFormGroup?.get('stateID')?.value,
-        cityID: this.candidateFormGroup?.get('cityID')?.value,
-        stateOptionsLength: this.stateOptions.length,
-        cityOptionsLength: this.cityOptions.length,
-        selectedStateOption: this.selectedStateOption,
-        selectedCityOption: this.selectedCityOption
-      });
+
       
       // Add a small delay to ensure the clearing is properly applied
       setTimeout(() => {
         this.cd.detectChanges();
-        console.log('[onFileSelected] After delay - state and city fields:', {
-          stateID: this.candidateFormGroup?.get('stateID')?.value,
-          cityID: this.candidateFormGroup?.get('cityID')?.value,
-          selectedStateOption: this.selectedStateOption,
-          selectedCityOption: this.selectedCityOption
-        });
+
       }, 100);
       
       // ✅ ENHANCED: Force change detection to ensure UI updates
       this.cd.detectChanges();
       
-      console.log('[onFileSelected] Phone number, state, and city parsing state reset for new resume upload');
+
       
       // Start the parsing animation immediately
       this.startParsingAnimation();
@@ -3239,7 +3209,6 @@ export class CandidateDetailsComponent implements OnInit {
       // Store the current phone number as verified
       const currentPhoneNumber = this.candidateFormGroup?.get('phoneNumber')?.value;
       this.verifiedPhoneNumber = currentPhoneNumber;
-      console.log('[onMobileVerified] Phone verified, stored number:', this.verifiedPhoneNumber);
     } else {
       // Clear verified phone number if verification failed
       this.verifiedPhoneNumber = '';
@@ -3248,24 +3217,11 @@ export class CandidateDetailsComponent implements OnInit {
 
   isBasicDetailsInvalid(): boolean {
     // Debug form validation state
-    console.log('[isBasicDetailsInvalid] Form validation check:', {
-      formValid: this.candidateFormGroup.valid,
-      formErrors: this.getFormErrors(this.candidateFormGroup),
-      stateID: this.candidateFormGroup.get('stateID')?.value,
-      cityID: this.candidateFormGroup.get('cityID')?.value,
-      firstName: this.candidateFormGroup.get('firstName')?.value,
-      lastName: this.candidateFormGroup.get('lastName')?.value,
-      email: this.candidateFormGroup.get('email')?.value,
-      phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
-      countryID: this.candidateFormGroup.get('countryID')?.value
-    });
     return !this.candidateFormGroup.valid;
   }
 
   onNext() {
-    console.log('[onNext] Called with activeSection:', this.activeSection);
     if (this.activeSection === 1) {
-      console.log('[onNext] Section 1: Start');
       
       // Force validation on all form controls
       this.markAllAsTouched(this.candidateFormGroup);
@@ -3276,11 +3232,6 @@ export class CandidateDetailsComponent implements OnInit {
       ];
       const validation = this.validateRequiredFields(this.candidateFormGroup, requiredFields);
       if (!validation.isValid) {
-        console.log('[onNext] Section 1: Validation failed', {
-          formValue: this.candidateFormGroup.value,
-          missingFields: validation.missingFields,
-          formErrors: this.getFormErrors(this.candidateFormGroup)
-        });
         this.toastService.add({
           severity: 'error',
           summary: 'Validation Error',
@@ -3297,48 +3248,22 @@ export class CandidateDetailsComponent implements OnInit {
       const phoneCountryName = phoneCountry?.countryName?.toLowerCase() || '';
       const isUsaOrCanada = phoneCountryName === 'united states' || phoneCountryName === 'canada' || phoneCountryCode === '+1';
       
-      console.log('[onNext] Phone verification check:', {
-        phoneCountry,
-        phoneCountryCode,
-        phoneCountryName,
-        isUsaOrCanada,
-        isPhoneVerified: this.isPhoneVerified,
-        selectedCountryDetail: this.selectedCountryDetail,
-        changedCountryCode: this.changedCountryCode,
-        defaultPhoneCountryCode: this.defaultPhoneCountryCode
-      });
+
       
       if (isUsaOrCanada) {
         const currentPhoneNumber = this.candidateFormGroup?.get('phoneNumber')?.value;
         const phoneNumberChanged = this.verifiedPhoneNumber && this.verifiedPhoneNumber !== currentPhoneNumber;
         
-        console.log('[onNext] Phone verification check:', {
-          currentPhoneNumber,
-          verifiedPhoneNumber: this.verifiedPhoneNumber,
-          phoneNumberChanged,
-          isPhoneVerified: this.isPhoneVerified
-        });
+        
         
         if (!this.isPhoneVerified || phoneNumberChanged) {
-          console.log('[onNext] Showing OTP modal for US/Canada number - verification required');
           
           // Get the current phone number and country code from the form
           const currentPhoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
           const currentCountryCode = this.changedCountryCode || this.defaultPhoneCountryCode;
           
-          console.log('[onNext] Current phone data for OTP:', {
-            phoneNumber: currentPhoneNumber,
-            countryCode: currentCountryCode,
-            selectedCountryDetail: this.selectedCountryDetail
-          });
-          
-          // OTP VERIFICATION - TEMPORARILY DISABLED
-          // Since OTP is disabled, always proceed without verification
-        } else {
-          console.log('[onNext] Phone already verified for US/Canada, proceeding');
+
         }
-      } else {
-        console.log('[onNext] Not US/Canada number, proceeding');
       }
 
       // Handle education form validation and submission
@@ -3398,15 +3323,9 @@ export class CandidateDetailsComponent implements OnInit {
           }
         };
 
-        console.log('[onNext] Section 1: Submitting basic details and education', {
-          basicDetailsPayload,
-          educationPayload
-        });
-
         // Submit basic details first
         this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
           next: (res) => {
-            console.log('[onNext] Section 1: Basic details API success', res);
             
             // ✅ ENHANCED: Success toast for basic details
             this.showBasicDetailsSuccess = true;
@@ -3418,7 +3337,6 @@ export class CandidateDetailsComponent implements OnInit {
             if (cleanedEducation.length > 0) {
               this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
                 next: (eduRes) => {
-                  console.log('[onNext] Section 1: Education API success', eduRes);
                   
                   // Update loginData.userEducation and save to localStorage (similar to submitExperience)
                   let educationDataToStore = cleanedEducation;
@@ -3426,9 +3344,6 @@ export class CandidateDetailsComponent implements OnInit {
                   // Use API response data if available (contains proper structure with IDs)
                   if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
                     educationDataToStore = eduRes.data.userEducation;
-                    console.log('[onNext] Using education data from API response');
-                  } else {
-                    console.log('[onNext] Using education data from form data');
                   }
                   
                   // Update loginData and save to localStorage
@@ -3439,14 +3354,12 @@ export class CandidateDetailsComponent implements OnInit {
                     };
                     localStorage.setItem('loginData', JSON.stringify(userDetailObject));
                     this.loginData = userDetailObject;
-                    console.log('[onNext] Education data saved to localStorage successfully');
                   }
                   
                   // Also use the existing ensureDataPersistence method for backward compatibility
                   if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
                     const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
                     if (success) {
-                      console.log('[onNext] Education data stored successfully from API response');
                     } else {
                       console.error('[onNext] Failed to store education data from API response');
                     }
@@ -3454,7 +3367,6 @@ export class CandidateDetailsComponent implements OnInit {
                     // Fallback to form data if API response doesn't contain userEducation
                     const success = this.ensureDataPersistence('userEducation', cleanedEducation);
                     if (success) {
-                      console.log('[onNext] Education data stored successfully from form data');
                     } else {
                       console.error('[onNext] Failed to store education data from form data');
                     }
@@ -3497,7 +3409,6 @@ export class CandidateDetailsComponent implements OnInit {
       }
       return;
     } else if (this.activeSection === 2) {
-      console.log('[onNext] Section 2: Start');
       
       // Force validation on all form controls
       this.markAllAsTouched(this.experienceFormGroup);
@@ -3562,10 +3473,6 @@ export class CandidateDetailsComponent implements OnInit {
       }
       
       if (!isValid) {
-        console.log('[onNext] Section 2: Validation failed', {
-          missingFields,
-          formValue: experienceArray.value
-        });
         
         this.toastService.add({
           severity: 'error',
@@ -3604,11 +3511,9 @@ export class CandidateDetailsComponent implements OnInit {
         userEmployments: cleanedEmployments,
         isKYC: true // Set KYC to true for all sections
       };
-      console.log('[onNext] Section 2: API payload', userEmploymentPayload);
       if (userEmploymentPayload.userEmployments.length > 0) {
         this.candidateservice.candidateProfileAdditionalDetails(userEmploymentPayload).subscribe({
           next: (res) => {
-            console.log('[onNext] Section 2: API success', res);
             this.goToSection(3);
           },
           error: (err) => {
@@ -3624,11 +3529,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   onOtpVerified(event: boolean) {
-    console.log('[onOtpVerified] OTP verification result:', event);
     
     if (event === true) {
       // OTP verification was successful
-      console.log('[onOtpVerified] OTP verification successful');
       this.isPhoneVerified = true;
       this.verifiedPhoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
       this.verifiedCountryDetail = this.selectedCountryDetail;
@@ -3643,30 +3546,15 @@ export class CandidateDetailsComponent implements OnInit {
       const phoneCountryName = phoneCountry?.countryName?.toLowerCase() || '';
       const isUsaOrCanada = phoneCountryName === 'united states' || phoneCountryName === 'canada' || phoneCountryCode === '+1';
       
-      console.log('[onOtpVerified] Phone verification check:', {
-        phoneCountry,
-        phoneCountryCode,
-        phoneCountryName,
-        isUsaOrCanada,
-        isPhoneVerified: this.isPhoneVerified,
-        selectedCountryDetail: this.selectedCountryDetail,
-        changedCountryCode: this.changedCountryCode,
-        defaultPhoneCountryCode: this.defaultPhoneCountryCode
-      });
+      
       
       if (isUsaOrCanada) {
         const currentPhoneNumber = this.candidateFormGroup?.get('phoneNumber')?.value;
         const phoneNumberChanged = this.verifiedPhoneNumber && this.verifiedPhoneNumber !== currentPhoneNumber;
         
-        console.log('[onOtpVerified] Phone verification check:', {
-          currentPhoneNumber,
-          verifiedPhoneNumber: this.verifiedPhoneNumber,
-          phoneNumberChanged,
-          isPhoneVerified: this.isPhoneVerified
-        });
         
         if (!this.isPhoneVerified || phoneNumberChanged) {
-          console.log('[onOtpVerified] Phone verification still required for US/Canada number');
+          
           this.toastService.add({
             severity: 'warn',
             summary: 'Verification Required',
@@ -3674,11 +3562,7 @@ export class CandidateDetailsComponent implements OnInit {
             life: 3000
           });
           return;
-        } else {
-          console.log('[onOtpVerified] Phone already verified for US/Canada, proceeding');
-        }
-      } else {
-        console.log('[onOtpVerified] Not US/Canada number, proceeding');
+        } 
       }
       
       // ✅ ENHANCED: Custom OTP verification success toast
@@ -3691,7 +3575,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.onOtpVerifiedSuccess(this.parserDetails);
     } else {
       // OTP verification failed or was cancelled
-      console.log('[onOtpVerified] OTP verification failed or cancelled');
       this.showOtpModal = false;
     }
   }
@@ -3708,8 +3591,6 @@ export class CandidateDetailsComponent implements OnInit {
       // Store the verified country details to prevent changes
       this.verifiedCountryDetail = { ...this.selectedCountryDetail };
       
-      console.log('[onOtpModalClosed] Phone verified, stored number:', this.verifiedPhoneNumber);
-      console.log('[onOtpModalClosed] Verified country details:', this.verifiedCountryDetail);
   
       // ✅ ENHANCED: Custom OTP verification success toast
       this.showOtpVerificationSuccess = true;
@@ -3744,8 +3625,6 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.isParsedResumeFlow && this.parserDetails) {
         this.setPageTwoValuesFromParser(this.parserDetails);
       }
-    } else {
-      console.log('[onOtpModalClosed] OTP verification failed or cancelled');
     }
   }
   
@@ -3831,7 +3710,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   onCityChange(option: any) {
-    console.log('[onCityChange] City changed:', option);
     if (option && option.value) {
       this.candidateFormGroup.get('cityID').setValue(option.value);
       this.candidateFormGroup.get('cityID').markAsTouched();
@@ -3845,31 +3723,21 @@ export class CandidateDetailsComponent implements OnInit {
 
   // Debug method to manually check city data
   debugCityData() {
-    console.log('[debugCityData] Current stateID:', this.candidateFormGroup.get('stateID')?.value);
-    console.log('[debugCityData] masterData.cities:', this.masterData?.cities);
-    console.log('[debugCityData] cityOptions:', this.cityOptions);
-    console.log('[debugCityData] cities array:', this.cities);
     
     const currentStateID = this.candidateFormGroup.get('stateID')?.value;
     if (currentStateID && this.masterData?.cities) {
       const citiesForState = this.masterData.cities.filter((c: any) => c.stateID === Number(currentStateID));
-      console.log('[debugCityData] Cities for current state:', citiesForState);
     }
     
     // Try to find Assam state and its cities
     if (this.masterData?.states && this.masterData?.cities) {
       const assamState = this.masterData.states.find((s: any) => s.stateName === 'Assam');
       if (assamState) {
-        console.log('[debugCityData] Found Assam state:', assamState);
         const assamCities = this.masterData.cities.filter((c: any) => c.stateID === assamState.stateID);
-        console.log('[debugCityData] Cities for Assam:', assamCities);
         
         // Manually set cities for Assam
         this.cities = assamCities.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
         this.cityOptions = this.cities.map((c: any) => ({ label: c.cityName, value: c.cityID }));
-        console.log('[debugCityData] Manually set cityOptions for Assam:', this.cityOptions);
-      } else {
-        console.log('[debugCityData] Assam state not found in master data');
       }
     }
   }
@@ -3879,17 +3747,12 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.masterData?.states && this.masterData?.cities) {
       const assamState = this.masterData.states.find((s: any) => s.stateName === 'Assam');
       if (assamState) {
-        console.log('[loadAssamCities] Found Assam state:', assamState);
         const assamCities = this.masterData.cities.filter((c: any) => c.stateID === assamState.stateID);
-        console.log('[loadAssamCities] Cities for Assam:', assamCities);
         
         // Set the state ID and cities
         this.candidateFormGroup.get('stateID')?.setValue(assamState.stateID);
         this.cities = assamCities.sort((a: any, b: any) => a.cityName.localeCompare(b.cityName));
         this.cityOptions = this.cities.map((c: any) => ({ label: c.cityName, value: c.cityID }));
-        console.log('[loadAssamCities] Set cityOptions for Assam:', this.cityOptions);
-      } else {
-        console.log('[loadAssamCities] Assam state not found in master data');
       }
     }
   }
@@ -3956,13 +3819,11 @@ export class CandidateDetailsComponent implements OnInit {
   getOtpCountryName() {
     // ✅ PRIORITY 1: Use selectedCountryDetail (from phone picker) - this is the most accurate
     if (this.selectedCountryDetail?.countryName) {
-      console.log('[getOtpCountryName] Using selectedCountryDetail.countryName:', this.selectedCountryDetail.countryName);
       return this.selectedCountryDetail.countryName;
     }
     
     // ✅ PRIORITY 2: Use selectedCountryDetail.name (string format)
     if (this.selectedCountryDetail?.name && typeof this.selectedCountryDetail.name === 'string') {
-      console.log('[getOtpCountryName] Using selectedCountryDetail.name (string):', this.selectedCountryDetail.name);
       return this.selectedCountryDetail.name;
     }
     
@@ -3970,7 +3831,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.selectedCountryDetail?.name && typeof this.selectedCountryDetail.name === 'object') {
       const name = this.selectedCountryDetail.name.common || this.selectedCountryDetail.name.official || '';
       if (name) {
-        console.log('[getOtpCountryName] Using selectedCountryDetail.name (object):', name);
         return name;
       }
     }
@@ -3980,7 +3840,6 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.selectedCountry?.label && this.selectedCountry?.dial_code) {
       const dropdownCountryCode = this.selectedCountry.dial_code.replace('+', '');
       if (dropdownCountryCode === phoneCountryCode) {
-        console.log('[getOtpCountryName] Using selectedCountry.label (matches phone code):', this.selectedCountry.label);
         return this.selectedCountry.label;
       }
     }
@@ -3993,23 +3852,19 @@ export class CandidateDetailsComponent implements OnInit {
       });
       
       if (foundCountry?.countryName) {
-        console.log('[getOtpCountryName] Using masterData lookup by dial_code:', foundCountry.countryName);
         return foundCountry.countryName;
       }
     }
     
     // ✅ PRIORITY 6: Final fallback to selectedCountry (from dropdown) regardless of code match
     if (this.selectedCountry?.label) {
-      console.log('[getOtpCountryName] Using selectedCountry.label (fallback):', this.selectedCountry.label);
       return this.selectedCountry.label;
     }
     
     if (this.selectedCountry?.countryName) {
-      console.log('[getOtpCountryName] Using selectedCountry.countryName (fallback):', this.selectedCountry.countryName);
       return this.selectedCountry.countryName;
     }
     
-    console.log('[getOtpCountryName] No country name found, returning empty string');
     return '';
   }
 
@@ -4110,35 +3965,199 @@ export class CandidateDetailsComponent implements OnInit {
   // }
 
   onSkillChange(event: any, i: number) {
-    console.log('[onSkillChange] Event:', event, 'Index:', i);
-    
     if (event && event.isNew) {
-      // Handle new skill creation
-      this.addNewSkill(event.label, i).then(() => {
-        this.syncUserSkillsToFormArray();
-      });
+      // Handle new skill creation - only for manual skill addition, not parsing
+      this.handleNewSkillCreation(event.label, i);
     } else if (event && event.label && event.value) {
       // Handle selection from formatted skillOptions
-      this.userSkills[i].skillID = event;
-      console.log('[onSkillChange] Updated skillID to:', event);
+      this.handleExistingSkillSelection(event, i);
     } else if (event && typeof event === 'object' && event.value) {
       // Handle direct object selection
-      this.userSkills[i].skillID = event;
-      console.log('[onSkillChange] Updated skillID to object:', event);
+      this.handleExistingSkillSelection(event, i);
     } else {
       // Handle direct value selection (string/number)
       const found = this.masterData.skills.find((s: any) => s.skillID === event);
       if (found) {
         this.userSkills[i].skillID = { label: found.skillName, value: found.skillID };
-        console.log('[onSkillChange] Found skill in master data:', found);
       } else {
         this.userSkills[i].skillID = { label: event, value: event };
-        console.log('[onSkillChange] Created new skill object:', this.userSkills[i].skillID);
       }
     }
     
     // Sync the form array after any change
     this.syncUserSkillsToFormArray();
+    
+    // Force change detection to update other dropdowns
+    this.cd.detectChanges();
+  }
+
+  // Handle new skill creation (only for manual addition, not parsing)
+  private handleNewSkillCreation(skillName: string, i: number) {
+    
+    // Store the current experience values before adding the skill
+    const currentYears = this.userSkills[i].years;
+    const currentMonths = this.userSkills[i].months;
+    const currentPrimary = this.userSkills[i].primary;
+    
+    
+    const search = skillName.trim();
+    
+    if (!search) {
+      return;
+    }
+    
+    // Check if skill already exists in master data
+    const alreadyExists = this.masterData.skills?.some(
+      (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+    );
+    
+    // Check if skill already exists in userSkills to prevent duplicates
+    const alreadyInUserSkills = this.userSkills.some((skill: any, index: number) => {
+      if (index === i) return false; // Skip current index
+      const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+      return skillName?.toLowerCase() === search.toLowerCase();
+    });
+    
+    if (alreadyInUserSkills) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Skill',
+        detail: `Skill "${search}" is already added. Please select a different skill.`,
+        life: 3000
+      });
+      return; // Prevent adding duplicate
+    }
+    
+    if (!alreadyExists) {
+      // Double-check if the skill exists in the master data before making API call
+      const skillExistsInMaster = this.masterData.skills?.some(
+        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+      );
+      
+      if (skillExistsInMaster) {
+        // Skill already exists, just select it
+        const existingSkill = this.masterData.skills.find(
+          (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+        );
+        
+        if (existingSkill) {
+          this.userSkills[i] = {
+            ...this.userSkills[i],
+            skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
+            years: currentYears,
+            months: currentMonths,
+            primary: currentPrimary
+          };
+          
+          this.userSkills = [...this.userSkills];
+          this.cd.detectChanges();
+          this.syncUserSkillsToFormArray();
+          return;
+        }
+      }
+      
+      // Use the saveNewSkill method to add the skill
+      this.saveNewSkill(search)
+        .then((newSkill) => {
+          
+          if (newSkill) {
+            // Update the userSkills with the new skill and preserve experience values
+            this.userSkills[i] = {
+              ...this.userSkills[i],
+              skillID: { label: newSkill.skillName, value: newSkill.skillID },
+              years: currentYears, // Preserve years
+              months: currentMonths, // Preserve months
+              primary: currentPrimary // Preserve primary status
+            };
+            
+            // Create a new reference to trigger change detection
+            this.userSkills = [...this.userSkills];
+            
+            // Force change detection to update the dropdown display
+            this.cd.detectChanges();
+            
+            // Update the form array to reflect changes
+            this.syncUserSkillsToFormArray();
+            
+            // Trigger another change detection after a short delay to ensure dropdown updates
+            setTimeout(() => {
+              this.cd.detectChanges();
+            }, 100);
+          }
+        })
+        .catch((error) => {
+          console.error('Error adding new skill:', error);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add new skill. Please try again.',
+            life: 3000
+          });
+        });
+    } else {
+      // Skill already exists, just select it
+      const existingSkill = this.masterData.skills.find(
+        (s: any) => s.skillName?.toLowerCase() === search.toLowerCase()
+      );
+      
+      if (existingSkill) {
+        this.userSkills[i] = {
+          ...this.userSkills[i],
+          skillID: { label: existingSkill.skillName, value: existingSkill.skillID },
+          years: currentYears,
+          months: currentMonths,
+          primary: currentPrimary
+        };
+        
+        this.userSkills = [...this.userSkills];
+        this.cd.detectChanges();
+        this.syncUserSkillsToFormArray();
+      }
+    }
+  }
+
+  // Handle existing skill selection
+  private handleExistingSkillSelection(event: any, i: number) {
+    // Check for duplicate skills when selecting existing skills
+    const selectedSkillName = event?.label || event?.skillName;
+    const isDuplicate = this.userSkills.some((skill: any, index: number) => {
+      if (index === i) return false; // Skip current index
+      const skillName = skill.skillID?.label || skill.skillID?.skillName || skill.skillName;
+      return skillName?.toLowerCase() === selectedSkillName?.toLowerCase();
+    });
+    
+    if (isDuplicate) {
+      
+      // Clear the skill field to show error state
+      this.userSkills[i].skillID = null;
+      this.userSkills[i].hasError = true;
+      this.userSkills[i].errorMessage = `Skill "${selectedSkillName}" is already selected`;
+      
+      // Show error toast
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Duplicate Skill',
+        detail: `Skill "${selectedSkillName}" is already added. Please select a different skill.`,
+        life: 5000
+      });
+      
+      // Force change detection to update UI
+      this.cd.detectChanges();
+      return; // Prevent adding duplicate
+    }
+    
+    // Clear any previous error state
+    this.userSkills[i].hasError = false;
+    this.userSkills[i].errorMessage = '';
+    
+    if (event && event.value !== undefined) {
+      // If event is the full skill object from dropdown
+      this.userSkills[i].skillID = event;
+    } else {
+      // If event is just the skillID value
+      const found = this.masterData.skills.find((s: any) => s.value === event);
+      this.userSkills[i].skillID = found || event;
+    }
   }
 
   onYearsChange(event: any, i: number) {
@@ -4218,35 +4237,52 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
   
-  getSkillOptionsForRow(skill: any, currentIndex?: number) {
+  getSkillOptionsForRow(skill: any, currentIndex?: number): any[] {
+    // If we're in parsing mode, don't filter skills to avoid affecting parsing logic
+    if (this.isParsingMode()) {
+      if (skill.unmatched && skill.skillName) {
+        return [
+          { label: skill.skillName, value: '', disabled: true },
+          ...this.skillOptions
+        ];
+      }
+      return this.skillOptions;
+    }
+    
+    // For manual skill addition, filter out selected skills
     if (skill.unmatched && skill.skillName) {
       return [
         { label: skill.skillName, value: '', disabled: true },
-        ...this.skillOptions
+        ...this.getFilteredSkillOptionsForRow(currentIndex)
       ];
     }
     
-    // Get all currently selected skill IDs (excluding the current row if editing)
-    const selectedSkills = this.keySkillArray.value
+    return this.getFilteredSkillOptionsForRow(currentIndex);
+  }
+
+  // Get filtered skill options excluding already selected skills
+  getFilteredSkillOptionsForRow(currentIndex?: number): any[] {
+    // Get all currently selected skill names (excluding the current row if editing)
+    const selectedSkillNames = this.userSkills
       .map((s: any, index: number) => {
         // Skip the current row to allow editing
         if (currentIndex !== undefined && index === currentIndex) return null;
         
         if (s && s.skillID) {
           if (typeof s.skillID === 'object' && s.skillID !== null) {
-            return s.skillID.value;
-          } else if (typeof s.skillID === 'string' || typeof s.skillID === 'number') {
-            return s.skillID;
+            return s.skillID.label?.toLowerCase();
+          } else if (typeof s.skillID === 'string') {
+            return s.skillID.toLowerCase();
           }
         }
         return null;
       })
-      .filter((id: any) => id && id.toString().trim() !== '');
+      .filter((name: any) => name && name.trim() !== '');
 
     // Filter out already selected skills from the options
     return this.skillOptions.filter((option: any) => {
-      if (option.custom) return true; // Always show custom options
-      return !selectedSkills.includes(option.value);
+      const optionLabel = option.label?.toLowerCase();
+      return !selectedSkillNames.includes(optionLabel);
     });
   }
 
@@ -4284,9 +4320,7 @@ export class CandidateDetailsComponent implements OnInit {
     };
   }
 
-  onOtpVerifiedSuccess(parsedResume: any) {
-    console.log('[onOtpVerifiedSuccess] Called after OTP verification');
-    
+  onOtpVerifiedSuccess(parsedResume: any) {    
     // Handle education form validation and submission for US/Canada OTP verification
     if (this.educationalQualificationFormGroup) {
       this.markAllAsTouched(this.educationalQualificationFormGroup);
@@ -4339,21 +4373,14 @@ export class CandidateDetailsComponent implements OnInit {
         }
       };
 
-      console.log('[onOtpVerifiedSuccess] Submitting basic details and education after OTP verification', {
-        basicDetailsPayload,
-        educationPayload
-      });
-
       // Submit basic details first - using same logic as onNext()
       this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
         next: (res) => {
-          console.log('[onOtpVerifiedSuccess] Basic details API success', res);
           
           // Submit education details - using same logic as onNext()
           if (cleanedEducation.length > 0) {
             this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
               next: (eduRes) => {
-                console.log('[onOtpVerifiedSuccess] Education API success', eduRes);
                 
                 // Update loginData.userEducation and save to localStorage (similar to submitExperience)
                 let educationDataToStore = cleanedEducation;
@@ -4361,9 +4388,6 @@ export class CandidateDetailsComponent implements OnInit {
                 // Use API response data if available (contains proper structure with IDs)
                 if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
                   educationDataToStore = eduRes.data.userEducation;
-                  console.log('[onOtpVerifiedSuccess] Using education data from API response');
-                } else {
-                  console.log('[onOtpVerifiedSuccess] Using education data from form data');
                 }
                 
                 // Update loginData and save to localStorage
@@ -4374,24 +4398,17 @@ export class CandidateDetailsComponent implements OnInit {
                   };
                   localStorage.setItem('loginData', JSON.stringify(userDetailObject));
                   this.loginData = userDetailObject;
-                  console.log('[onOtpVerifiedSuccess] Education data saved to localStorage successfully');
                 }
                 
                 // Also use the existing ensureDataPersistence method for backward compatibility
                 if (eduRes?.data?.userEducation && eduRes.data.userEducation.length > 0) {
                   const success = this.ensureDataPersistence('userEducation', eduRes.data.userEducation);
                   if (success) {
-                    console.log('[onOtpVerifiedSuccess] Education data stored successfully from API response');
-                  } else {
-                    console.error('[onOtpVerifiedSuccess] Failed to store education data from API response');
                   }
                 } else if (cleanedEducation && cleanedEducation.length > 0) {
                   // Fallback to form data if API response doesn't contain userEducation
                   const success = this.ensureDataPersistence('userEducation', cleanedEducation);
                   if (success) {
-                    console.log('[onOtpVerifiedSuccess] Education data stored successfully from form data');
-                  } else {
-                    console.error('[onOtpVerifiedSuccess] Failed to store education data from form data');
                   }
                 }
                 
@@ -4412,7 +4429,6 @@ export class CandidateDetailsComponent implements OnInit {
                 });
               },
               error: (eduErr) => {
-                console.error('[onOtpVerifiedSuccess] Education API error', eduErr);
                 this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
               }
             });
@@ -4435,7 +4451,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
         },
         error: (err) => {
-          console.error('[onOtpVerifiedSuccess] Basic details API error', err);
           this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
         }
       });
@@ -4462,7 +4477,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   
   submitExperience(): void {
-    console.log('[submitExperience] Section 2: Start, activeSection:', this.activeSection);
     
     // Force validation on all form controls
     this.markAllAsTouched(this.experienceFormGroup);
@@ -4529,11 +4543,8 @@ export class CandidateDetailsComponent implements OnInit {
     }
   };
 
-  console.log('Final Payload to Submit (Experience only):', JSON.stringify(finalPayload, null, 2));
-
   this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
     next: (response) => {
-      console.log('Experience and Education submission successful:', response);
       
       // Update loginData.userEmployments and save to localStorage (similar to interviewer-details)
       let employmentDataToStore = cleanedExperiencePayload;
@@ -4541,9 +4552,6 @@ export class CandidateDetailsComponent implements OnInit {
       // Use API response data if available (contains proper structure with IDs)
       if (response?.data?.userEmployments && response.data.userEmployments.length > 0) {
         employmentDataToStore = response.data.userEmployments;
-        console.log('[submitExperience] Using employment data from API response');
-      } else {
-        console.log('[submitExperience] Using employment data from form data');
       }
       
       // Update loginData and save to localStorage
@@ -4554,25 +4562,17 @@ export class CandidateDetailsComponent implements OnInit {
         };
         localStorage.setItem('loginData', JSON.stringify(userDetailObject));
         this.loginData = userDetailObject;
-        console.log('[submitExperience] Employment data saved to localStorage successfully');
       }
       
       // Also use the existing ensureDataPersistence method for backward compatibility
       if (response?.data?.userEmployments && response.data.userEmployments.length > 0) {
         const success = this.ensureDataPersistence('userEmployments', response.data.userEmployments);
         if (success) {
-          console.log('[submitExperience] Employment data stored successfully from API response');
-        } else {
-          console.error('[submitExperience] Failed to store employment data from API response');
+          
         }
       } else if (cleanedExperiencePayload && cleanedExperiencePayload.length > 0) {
         // Fallback to form data if API response doesn't contain userEmployments
         const success = this.ensureDataPersistence('userEmployments', cleanedExperiencePayload);
-        if (success) {
-          console.log('[submitExperience] Employment data stored successfully from form data');
-        } else {
-          console.error('[submitExperience] Failed to store employment data from form data');
-        }
       }
       
       // ✅ ENHANCED: Success toast for experience
@@ -4583,30 +4583,23 @@ export class CandidateDetailsComponent implements OnInit {
       
       // Navigate to section 3 (Skills) after successful submission
       setTimeout(() => {
-        console.log('[submitExperience] Starting navigation to section 3');
-        console.log('[submitExperience] Current activeSection before navigation:', this.activeSection);
-        
         // Clear preserved form data to prevent interference
         this.clearPreservedFormData();
         
         // Set activeSection to 3 BEFORE navigation
         this.activeSection = 3;
-        console.log('[submitExperience] Set activeSection to:', this.activeSection);
         
         // Build third page data
         this.buildThirdPageData();
-        console.log('[submitExperience] Built third page data');
         
         // Set activeSection to 3 and update URL without triggering route changes
         this.isManuallySettingSection = true;
         this.activeSection = 3;
         this.location.replaceState('/jobseeker/jobseeker-registration/3');
-        console.log('[submitExperience] Set activeSection to 3 and updated URL');
         
         // Build third page data if needed
         if (!this.keySkillsFormGroup) {
           this.buildThirdPageData();
-          console.log('[submitExperience] Built third page data');
         }
       }, 1000); // Small delay to show the success message
     },
@@ -4623,13 +4616,8 @@ export class CandidateDetailsComponent implements OnInit {
 }
 
   submitSkills() {
-    console.log('[submitSkills] Called with activeSection:', this.activeSection);
-    console.log('[submitSkills] candidateFormGroup valid:', this.candidateFormGroup?.valid);
-    console.log('[submitSkills] candidateFormGroup value:', this.candidateFormGroup?.value);
-    
     // CRITICAL FIX: Only validate and submit if we're actually in section 3
     if (this.activeSection !== 3) {
-      console.log('[submitSkills] Not in section 3, skipping validation and submission. Current section:', this.activeSection);
       return;
     }
     
@@ -4642,17 +4630,10 @@ export class CandidateDetailsComponent implements OnInit {
     // Debug each field
     section1Fields.forEach(field => {
       const control = this.candidateFormGroup?.get(field);
-      console.log(`[submitSkills] Field ${field}:`, {
-        value: control?.value,
-        valid: control?.valid,
-        touched: control?.touched,
-        dirty: control?.dirty
-      });
     });
     
     const validationResult = this.validateRequiredFields(this.candidateFormGroup, section1Fields);
     if (!validationResult.isValid) {
-      console.log('[submitSkills] Basic details validation failed. Missing fields:', validationResult.missingFields);
       this.toastService.add({
         severity: 'error',
         summary: 'Validation Error',
@@ -4712,11 +4693,6 @@ export class CandidateDetailsComponent implements OnInit {
       console.error('No userID found in loginData:', this.loginData);
       return;
     }
-    
-    // Log the complete loginData for debugging
-    console.log('Complete loginData:', this.loginData);
-    console.log('User object:', this.loginData?.user);
-    console.log('UserDetail object:', this.loginData?.userDetail);
     const transformSkills = (skills: any) => {
       // Filter out skills with empty skillID and remove duplicates
       const uniqueSkills = new Map();
@@ -4768,14 +4744,8 @@ export class CandidateDetailsComponent implements OnInit {
       isKYC: true // Force isKYC to true for skills submission
     };
     
-    // Log the payload for debugging
-    console.log('Submitting Skills with payload:', skillsPayload);
-    console.log('About to call candidateProfileAdditionalDetails API for skills...');
-    
     this.candidateservice.candidateProfileAdditionalDetails(skillsPayload).subscribe({
       next: (response) => {
-        console.log('Skills submission successful:', response);
-        console.log('Response data:', response.data);
         
         // Update loginData.userSkills and save to localStorage (similar to submitExperience)
         let skillsDataToStore = transformSkills(this.userSkills);
@@ -4783,9 +4753,6 @@ export class CandidateDetailsComponent implements OnInit {
         // Use API response data if available (contains proper structure with IDs)
         if (response?.data?.userSkills && response.data.userSkills.length > 0) {
           skillsDataToStore = response.data.userSkills;
-          console.log('[submitSkills] Using skills data from API response');
-        } else {
-          console.log('[submitSkills] Using skills data from form data');
         }
         
         // Update loginData and save to localStorage
@@ -4796,27 +4763,18 @@ export class CandidateDetailsComponent implements OnInit {
           };
           localStorage.setItem('loginData', JSON.stringify(userDetailObject));
           this.loginData = userDetailObject;
-          console.log('[submitSkills] Skills data saved to localStorage successfully');
         }
         
         // Also use the existing ensureDataPersistence method for backward compatibility
         if (response?.data?.userSkills && response.data.userSkills.length > 0) {
           const success = this.ensureDataPersistence('userSkills', response.data.userSkills);
-          if (success) {
-            console.log('[submitSkills] Skills data stored successfully from API response');
-          } else {
-            console.error('[submitSkills] Failed to store skills data from API response');
-          }
+          
         } else {
           // Fallback to form data if API response doesn't contain userSkills
           const skillsData = transformSkills(this.keySkillArray.value);
           if (skillsData && skillsData.length > 0) {
             const success = this.ensureDataPersistence('userSkills', skillsData);
-            if (success) {
-              console.log('[submitSkills] Skills data stored successfully from form data');
-            } else {
-              console.error('[submitSkills] Failed to store skills data from form data');
-            }
+            
           }
         }
         
@@ -4830,7 +4788,6 @@ export class CandidateDetailsComponent implements OnInit {
               this.clearPreservedFormData();
               
         // Navigate to dashboard immediately after successful skills submission
-                console.log('[submitSkills] Navigating to dashboard...');
 
         // Clear local form data
               this.clearPreservedFormData();
@@ -4843,7 +4800,6 @@ export class CandidateDetailsComponent implements OnInit {
         if (loginData) {
           loginData.isKYC = true;
           localStorage.setItem('loginData', JSON.stringify(loginData));
-          console.log('[submitSkills] Set isKYC to true in localStorage');
         }
 
         // Use hard redirect to break component lifecycle
@@ -4892,7 +4848,9 @@ export class CandidateDetailsComponent implements OnInit {
       years: null,
       months: null,
       yearsOfExperience: 0,
-      primary: false
+      primary: false,
+      hasError: false,
+      errorMessage: ''
     });
   }
 
@@ -4930,7 +4888,6 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   get isSkillFormValid() {
-    console.log('[isSkillFormValid] userSkills data:', this.userSkills);
     
     // ✅ FIXED: Only validate if user has actually started filling the form
     // Don't show validation errors immediately when page loads
@@ -4939,16 +4896,13 @@ export class CandidateDetailsComponent implements OnInit {
     );
     
     if (!hasUserStartedFilling) {
-      console.log('[isSkillFormValid] User hasn\'t started filling skills yet');
       return true; // Don't block submission if user hasn't started
     }
     
     // Check if at least one skill has skillID and years
     const hasValidSkills = this.userSkills.some((s: any) => s && s.skillID && s.years !== null && s.years !== undefined && s.years !== '');
-    console.log('[isSkillFormValid] Has valid skills:', hasValidSkills);
     
     if (!hasValidSkills) {
-      console.log('[isSkillFormValid] No valid skills found');
       return false;
     }
     
@@ -4969,27 +4923,22 @@ export class CandidateDetailsComponent implements OnInit {
     // Check for duplicates
     const uniqueSkillIDs = new Set(skillIDs);
     const hasDuplicates = skillIDs.length !== uniqueSkillIDs.size;
-    console.log('[isSkillFormValid] Has duplicates:', hasDuplicates);
     
     const result = !hasDuplicates;
-    console.log('[isSkillFormValid] Final result:', result);
     return result;
   }
 
   // New method to check if experience form is valid
   get isExperienceFormValid(): boolean {
     if (!this.experienceFormGroup) {
-      console.log('[isExperienceFormValid] No experience form group');
       return false; // If form doesn't exist, consider it invalid
     }
 
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     if (!experienceArray || experienceArray.length === 0) {
-      console.log('[isExperienceFormValid] No experience entries');
       return false; // If no experience entries, consider it invalid - user must have at least one experience
     }
 
-    console.log('[isExperienceFormValid] Checking', experienceArray.length, 'experience entries');
 
     for (let i = 0; i < experienceArray.length; i++) {
       const expGroup = experienceArray.at(i) as FormGroup;
@@ -5001,39 +4950,27 @@ export class CandidateDetailsComponent implements OnInit {
       const isWorkingCurrently = expGroup.get('isWorkingCurrently')?.value;
       const noticePeriod = expGroup.get('noticePeriod')?.value;
       
-      console.log(`[isExperienceFormValid] Experience ${i + 1}:`, {
-        companyName,
-        jobTitle,
-        startDate,
-        isWorkingCurrently,
-        noticePeriod
-      });
       
       // Validate required fields for all experience entries
       if (!companyName || companyName.trim() === '') {
-        console.log(`[isExperienceFormValid] Experience ${i + 1}: Company name missing`);
         return false;
       }
       
       if (!jobTitle || jobTitle.trim() === '') {
-        console.log(`[isExperienceFormValid] Experience ${i + 1}: Job title missing`);
         return false;
       }
       
       // ✅ ENHANCED: Strict validation for start date - must be filled for ALL experience entries
       if (!startDate || startDate === '' || startDate === null || startDate === undefined) {
-        console.log(`[isExperienceFormValid] Experience ${i + 1}: Start date missing or invalid`);
         return false;
       }
       
       // Validate notice period for first experience if currently working
       if (i === 0 && isWorkingCurrently && (!noticePeriod || noticePeriod === '')) {
-        console.log(`[isExperienceFormValid] Experience ${i + 1}: Notice period missing for currently working`);
         return false;
       }
     }
     
-    console.log('[isExperienceFormValid] All validations passed');
     return true;
   }
 
@@ -5080,7 +5017,6 @@ export class CandidateDetailsComponent implements OnInit {
   private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
     if (!mobileNumber) return null;
     
-    console.log('[parsePhoneNumber] Parsing mobile number:', mobileNumber);
     
     // Handle format like "+1-3307483108" or "+91-9407454442"
     const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
@@ -5088,7 +5024,6 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = `+${match[1]}`;
       const number = match[2].replace(/[^0-9]/g, ''); // Remove any non-numeric characters
       
-      console.log('[parsePhoneNumber] Parsed (dash format):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -5098,7 +5033,6 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = `+${spaceMatch[1]}`;
       const number = spaceMatch[2].replace(/[^0-9]/g, '');
       
-      console.log('[parsePhoneNumber] Parsed (space format):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -5108,7 +5042,6 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = `+${noSeparatorMatch[1]}`;
       const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
       
-      console.log('[parsePhoneNumber] Parsed (no separator):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -5120,7 +5053,6 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = '+91';
       const number = numberOnly.substring(2); // Remove the 91 prefix
       
-      console.log('[parsePhoneNumber] Parsed (12-digit Indian number):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -5129,7 +5061,6 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = '+91';
       const number = numberOnly.substring(1); // Remove the leading 0
       
-      console.log('[parsePhoneNumber] Parsed (11-digit Indian number with leading 0):', { countryCode, number });
       return { countryCode, number };
     }
     
@@ -5138,21 +5069,18 @@ export class CandidateDetailsComponent implements OnInit {
       // Check if it's an Indian number (starts with 6-9)
       if (/^[6-9]/.test(numberOnly)) {
         const countryCode = '+91';
-        console.log('[parsePhoneNumber] Parsed (10-digit Indian number):', { countryCode, number: numberOnly });
         return { countryCode, number: numberOnly };
       }
       
       // Check if it's a US/Canadian number (starts with 2-9)
       if (/^[2-9]/.test(numberOnly)) {
         const countryCode = '+1';
-        console.log('[parsePhoneNumber] Parsed (10-digit US/Canadian number):', { countryCode, number: numberOnly });
         return { countryCode, number: numberOnly };
       }
     }
     
             // ✅ ENHANCED: Handle numbers longer than 10 digits by taking only first 10
         if (numberOnly.length > 10) {
-          console.log('[parsePhoneNumber] Number longer than 10 digits, taking first 10:', numberOnly);
           const firstTenDigits = numberOnly.substring(0, 10);
           
           // For +1 and +91, always ensure exactly 10 digits
@@ -5160,19 +5088,16 @@ export class CandidateDetailsComponent implements OnInit {
             // If it starts with 91, it's likely Indian, take next 10 digits
             const indianNumber = numberOnly.substring(2, 12);
             if (indianNumber.length === 10 && /^[6-9]/.test(indianNumber)) {
-              console.log('[parsePhoneNumber] Extracted Indian number from longer sequence:', indianNumber);
               return { countryCode: '+91', number: indianNumber };
             }
           } else if (/^[2-9]/.test(firstTenDigits)) {
             // If it starts with 2-9, it's likely US/Canadian
-            console.log('[parsePhoneNumber] Extracted US/Canadian number from longer sequence:', firstTenDigits);
             return { countryCode: '+1', number: firstTenDigits };
           }
           
           // Validate the 10-digit number against countries
           const validatedResult = this.validateNumberAgainstCountries(firstTenDigits);
           if (validatedResult) {
-            console.log('[parsePhoneNumber] Validated 10-digit result:', validatedResult);
             return {
               countryCode: validatedResult.countryCode,
               number: validatedResult.number
@@ -5182,10 +5107,8 @@ export class CandidateDetailsComponent implements OnInit {
     
     // If no pattern matches, try to extract just the number and validate against all countries
     if (numberOnly.length >= 10) {
-      console.log('[parsePhoneNumber] No country code pattern found, validating number against all countries:', numberOnly);
       const validatedResult = this.validateNumberAgainstCountries(numberOnly);
       if (validatedResult) {
-        console.log('[parsePhoneNumber] Validation result:', validatedResult);
         return {
           countryCode: validatedResult.countryCode,
           number: validatedResult.number
@@ -5193,7 +5116,6 @@ export class CandidateDetailsComponent implements OnInit {
       }
     }
     
-    console.log('[parsePhoneNumber] Could not parse mobile number:', mobileNumber);
     return null;
   }
 
@@ -5201,17 +5123,11 @@ export class CandidateDetailsComponent implements OnInit {
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;
     
-    console.log('[validateNumberAgainstCountries] Validating number:', phoneNumber);
     
     // ✅ ENHANCED: Consider form state/country context for better phone number identification
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
     const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
     
-    console.log('[validateNumberAgainstCountries] Form context:', {
-      selectedCountryID,
-      selectedStateID,
-      phoneNumber
-    });
     
     // Define validation rules for different countries (order matters - more specific first)
     const validationRules = [
@@ -5227,19 +5143,8 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Test the number against each validation rule
     for (const rule of validationRules) {
-      console.log('[validateNumberAgainstCountries] Testing rule:', {
-        countryCode: rule.countryCode,
-        pattern: rule.pattern.toString(),
-        phoneNumber: phoneNumber,
-        testResult: rule.pattern.test(phoneNumber)
-      });
       
       if (rule.pattern.test(phoneNumber)) {
-        console.log('[validateNumberAgainstCountries] Valid match found:', {
-          countryCode: rule.countryCode,
-          countries: rule.countries,
-          phoneNumber: phoneNumber
-        });
         
         // For +1, we need to distinguish between US and Canada based on area code and form context
         if (rule.countryCode === '+1') {
@@ -5288,23 +5193,19 @@ export class CandidateDetailsComponent implements OnInit {
           ];
           
           const areaCode = phoneNumber.substring(0, 3);
-          console.log(`[validateNumberAgainstCountries] Area code: ${areaCode}`);
           
           // ✅ ENHANCED: Prioritize form context over area code for better accuracy
           if (selectedCountryID) {
             const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
             if (selectedCountry) {
-              console.log('[validateNumberAgainstCountries] Using form country context:', selectedCountry.countryName);
               
               if (selectedCountry.countryName === 'Canada') {
-                console.log('[validateNumberAgainstCountries] Form indicates Canada');
                 return { 
                   countryCode: '+1', 
                   number: phoneNumber,
                   preferredCountry: 'Canada'
                 };
               } else if (selectedCountry.countryName === 'United States') {
-                console.log('[validateNumberAgainstCountries] Form indicates United States');
                 return { 
                   countryCode: '+1', 
                   number: phoneNumber,
@@ -5323,7 +5224,6 @@ export class CandidateDetailsComponent implements OnInit {
           ];
           
           if (canadianSpecificAreaCodes.includes(areaCode)) {
-            console.log('[validateNumberAgainstCountries] Canadian-specific area code detected:', areaCode);
             return { 
               countryCode: '+1', 
               number: phoneNumber,
@@ -5333,14 +5233,12 @@ export class CandidateDetailsComponent implements OnInit {
           
           // ✅ ENHANCED: Improved area code validation with explicit US area code detection
           if (canadianAreaCodes.includes(areaCode)) {
-            console.log('[validateNumberAgainstCountries] Canadian area code detected:', areaCode);
             return { 
               countryCode: '+1', 
               number: phoneNumber,
               preferredCountry: 'Canada'
             };
           } else if (usAreaCodes.includes(areaCode)) {
-            console.log('[validateNumberAgainstCountries] US area code detected:', areaCode);
             return { 
               countryCode: '+1', 
               number: phoneNumber,
@@ -5348,7 +5246,6 @@ export class CandidateDetailsComponent implements OnInit {
             };
           } else {
             // Fallback: Default to US for +1 numbers that don't match known area codes
-            console.log('[validateNumberAgainstCountries] Unknown area code, defaulting to US:', areaCode);
             return { 
               countryCode: '+1', 
               number: phoneNumber,
@@ -5359,7 +5256,6 @@ export class CandidateDetailsComponent implements OnInit {
         
         // For India, return immediately
         if (rule.countryCode === '+91') {
-          console.log('[validateNumberAgainstCountries] Indian number confirmed');
           return { 
             countryCode: '+91', 
             number: phoneNumber,
@@ -5377,17 +5273,11 @@ export class CandidateDetailsComponent implements OnInit {
         const countryCode = `+${country.isdCode}`;
         // Basic validation based on country code
         if (this.isValidPhoneNumberForCountry(phoneNumber, countryCode)) {
-          console.log('[validateNumberAgainstCountries] Found valid country by ISD code:', {
-            countryCode: countryCode,
-            countryName: country.countryName,
-            phoneNumber: phoneNumber
-          });
           return { countryCode: countryCode, number: phoneNumber };
         }
       }
     }
     
-    console.log('[validateNumberAgainstCountries] No valid country found for number:', phoneNumber);
     // Don't default to any specific country if no validation passes
     // Let the phone picker handle it based on the number format
     return null;
@@ -5395,33 +5285,26 @@ export class CandidateDetailsComponent implements OnInit {
 
   // Basic phone number validation for a specific country
   private isValidPhoneNumberForCountry(phoneNumber: string, countryCode: string): boolean {
-    console.log('[isValidPhoneNumberForCountry] Validating:', { phoneNumber, countryCode });
     
     switch (countryCode) {
       case '+1': // US/Canada
         const isValidUS = /^[2-9]\d{9}$/.test(phoneNumber); // 10 digits, starts with 2-9
-        console.log('[isValidPhoneNumberForCountry] US/Canada validation result:', isValidUS);
         return isValidUS;
       case '+91': // India
         const isValidIndia = /^[6-9]\d{9}$/.test(phoneNumber); // 10 digits, starts with 6-9
-        console.log('[isValidPhoneNumberForCountry] India validation result:', isValidIndia, 'for number:', phoneNumber);
         return isValidIndia;
       case '+44': // UK
         const isValidUK = /^[1-9]\d{9,10}$/.test(phoneNumber); // 10-11 digits, starts with 1-9
-        console.log('[isValidPhoneNumberForCountry] UK validation result:', isValidUK);
         return isValidUK;
       case '+61': // Australia
         const isValidAU = /^[2-9]\d{8}$/.test(phoneNumber); // 9 digits, starts with 2-9
-        console.log('[isValidPhoneNumberForCountry] Australia validation result:', isValidAU);
         return isValidAU;
       case '+49': // Germany
         const isValidDE = /^[1-9]\d{10,11}$/.test(phoneNumber); // 11-12 digits, starts with 1-9
-        console.log('[isValidPhoneNumberForCountry] Germany validation result:', isValidDE);
         return isValidDE;
       default:
         // For other countries, basic validation: 7-15 digits
         const isValidDefault = /^\d{7,15}$/.test(phoneNumber);
-        console.log('[isValidPhoneNumberForCountry] Default validation result:', isValidDefault);
         return isValidDefault;
     }
   }
@@ -5433,7 +5316,6 @@ export class CandidateDetailsComponent implements OnInit {
     
     if (!selectedCountryID || !currentPhoneNumber) return;
     
-    console.log('[updatePhonePickerFromFormContext] Updating phone picker based on form context');
     
     const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
     if (!selectedCountry) return;
@@ -5463,12 +5345,6 @@ export class CandidateDetailsComponent implements OnInit {
     );
     
     if (countryDetail) {
-      console.log('[updatePhonePickerFromFormContext] Updating phone picker:', {
-        countryName: correctCountryName,
-        countryCode: correctCountryCode,
-        phoneNumber: parsedPhone.number
-      });
-      
       // Update the phone picker with the correct country
       this.forceUpdatePhonePicker(correctCountryCode, parsedPhone.number, correctCountryName);
     }
@@ -5476,28 +5352,22 @@ export class CandidateDetailsComponent implements OnInit {
 
   // ✅ NEW: Force fix phone picker for current issue
   public forceFixPhonePicker() {
-    console.log('[forceFixPhonePicker] Forcing phone picker fix for current issue');
     
     const currentPhoneNumber = this.candidateFormGroup?.get('phoneNumber')?.value;
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
     
     if (!currentPhoneNumber) {
-      console.log('[forceFixPhonePicker] No phone number found');
       return;
     }
     
-    console.log('[forceFixPhonePicker] Current phone number:', currentPhoneNumber);
-    console.log('[forceFixPhonePicker] Selected country ID:', selectedCountryID);
     
     // If we have a country selected, use it to determine the correct phone country
     if (selectedCountryID) {
       const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
       if (selectedCountry) {
-        console.log('[forceFixPhonePicker] Selected country:', selectedCountry.countryName);
         
         // For US numbers, force the phone picker to use US context
         if (selectedCountry.countryName === 'United States') {
-          console.log('[forceFixPhonePicker] Forcing US context for phone picker');
           
           // Update the default phone country code to force US
           this.defaultPhoneCountryCode = '+1';
@@ -5513,7 +5383,6 @@ export class CandidateDetailsComponent implements OnInit {
           // Force change detection
           this.cd.detectChanges();
           
-          console.log('[forceFixPhonePicker] Phone picker updated to US context');
           return;
         }
       }
@@ -5522,12 +5391,10 @@ export class CandidateDetailsComponent implements OnInit {
     // If no country selected, try to parse the phone number and determine context
     const parsedPhone = this.parsePhoneNumber(currentPhoneNumber);
     if (parsedPhone) {
-      console.log('[forceFixPhonePicker] Parsed phone:', parsedPhone);
       
       // For +1 numbers, check if it's a US area code
       if (parsedPhone.countryCode === '+1') {
         const areaCode = parsedPhone.number.substring(0, 3);
-        console.log('[forceFixPhonePicker] Area code:', areaCode);
         
         // Canadian area codes
         const canadianAreaCodes = [
@@ -5538,7 +5405,6 @@ export class CandidateDetailsComponent implements OnInit {
         ];
         
         if (!canadianAreaCodes.includes(areaCode)) {
-          console.log('[forceFixPhonePicker] Area code not Canadian, forcing US context');
           
           // Force US context
           this.defaultPhoneCountryCode = '+1';
@@ -5552,7 +5418,6 @@ export class CandidateDetailsComponent implements OnInit {
           // Force change detection
           this.cd.detectChanges();
           
-          console.log('[forceFixPhonePicker] Phone picker forced to US context');
         }
       }
     }
@@ -5560,7 +5425,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   // ✅ NEW: Test method to manually trigger phone picker fix (for debugging)
   public testPhonePickerFix() {
-    console.log('[testPhonePickerFix] Manual test of phone picker fix');
     this.forceFixPhonePicker();
     
     // Show a toast message to confirm the fix was applied
@@ -5585,27 +5449,20 @@ export class CandidateDetailsComponent implements OnInit {
       "9407454442"  // Indian number without country code
     ];
     
-    console.log('[testPhoneNumberParsing] Testing phone number parsing:');
     testNumbers.forEach(number => {
       const result = this.parsePhoneNumber(number);
-      console.log(`[testPhoneNumberParsing] "${number}" ->`, result);
     });
 
     // Test validation against countries
-    console.log('[testPhoneNumberParsing] Testing validation against countries:');
     const numbersToValidate = ["3307483108", "9407454442", "1234567890"];
     numbersToValidate.forEach(number => {
       const result = this.validateNumberAgainstCountries(number);
-      console.log(`[testPhoneNumberParsing] Validation for "${number}" ->`, result);
     });
   }
 
   // Retry phone number auto-fill when master data becomes available
   private retryPhoneNumberAutoFill(mobileNumber: string) {
-    console.log('[retryPhoneNumberAutoFill] Retrying phone auto-fill with master data available');
-    
     if (!this.masterData?.countries) {
-      console.log('[retryPhoneNumberAutoFill] Master data still not available, will retry again');
       setTimeout(() => {
         this.retryPhoneNumberAutoFill(mobileNumber);
       }, 1000);
@@ -5628,30 +5485,19 @@ export class CandidateDetailsComponent implements OnInit {
           countryName: country.countryName,
           name: country.countryName
         };
-        console.log('[retryPhoneNumberAutoFill] Set phone country details:', this.selectedCountryDetail);
       }
       
-      console.log('[retryPhoneNumberAutoFill] Phone auto-fill completed:', {
-        number: phoneData.number,
-        countryCode: phoneData.countryCode,
-        selectedCountryDetail: this.selectedCountryDetail
-      });
     }
   }
 
   // Public method to manually trigger phone number auto-fill (for testing)
   public triggerPhoneNumberAutoFill() {
-    console.log('[triggerPhoneNumberAutoFill] Manually triggering phone auto-fill');
-    console.log('[triggerPhoneNumberAutoFill] Login data:', this.loginData);
-    console.log('[triggerPhoneNumberAutoFill] Master data available:', !!this.masterData?.countries);
     
     if (this.loginData?.user?.mobile) {
       const mobileNumber = this.loginData.user.mobile;
-      console.log('[triggerPhoneNumberAutoFill] Mobile number from login data:', mobileNumber);
       
       // Test parsing
       const phoneData = this.parsePhoneNumber(mobileNumber);
-      console.log('[triggerPhoneNumberAutoFill] Parsed phone data:', phoneData);
       
       if (phoneData) {
         // Set the phone number in the form
@@ -5673,7 +5519,6 @@ export class CandidateDetailsComponent implements OnInit {
               country = this.masterData.countries.find((c: any) => 
                 c.isdCode && `+${c.isdCode}` === phoneData.countryCode && c.countryName === validatedData.preferredCountry
               );
-              console.log('[triggerPhoneNumberAutoFill] Looking for preferred country:', validatedData.preferredCountry, 'Found:', !!country);
             }
           }
           
@@ -5690,22 +5535,15 @@ export class CandidateDetailsComponent implements OnInit {
               countryName: country.countryName,
               name: country.countryName
             };
-            console.log('[triggerPhoneNumberAutoFill] Set phone country details:', this.selectedCountryDetail);
           }
         }
         
-        console.log('[triggerPhoneNumberAutoFill] Phone auto-fill completed successfully');
-      } else {
-        console.log('[triggerPhoneNumberAutoFill] Failed to parse phone number');
       }
-    } else {
-      console.log('[triggerPhoneNumberAutoFill] No mobile number found in login data');
     }
   }
 
   // Comprehensive location parsing from entire resume
   private parseLocationFromResume(parsedResume: any): { stateFound: boolean; stateName: string; cityFound: boolean; cityName: string } {
-    console.log('[parseLocationFromResume] Starting comprehensive location search');
     
     const result = {
       stateFound: false,
@@ -5719,13 +5557,11 @@ export class CandidateDetailsComponent implements OnInit {
     if (basic.stateName && basic.stateName.trim()) {
       result.stateFound = true;
       result.stateName = basic.stateName.trim();
-      console.log('[parseLocationFromResume] Found state in basic details:', result.stateName);
     }
     
     if (basic.cityName && basic.cityName.trim()) {
       result.cityFound = true;
       result.cityName = basic.cityName.trim();
-      console.log('[parseLocationFromResume] Found city in basic details:', result.cityName);
     }
     
     // 2. Check experience section for location information
@@ -5740,7 +5576,6 @@ export class CandidateDetailsComponent implements OnInit {
           if (this.isValidStateName(part)) {
             result.stateFound = true;
             result.stateName = part;
-            console.log('[parseLocationFromResume] Found state in experience location:', result.stateName);
             break;
           }
         }
@@ -5750,7 +5585,6 @@ export class CandidateDetailsComponent implements OnInit {
           if (this.isValidCityName(part) && !result.cityFound) {
             result.cityFound = true;
             result.cityName = part;
-            console.log('[parseLocationFromResume] Found city in experience location:', result.cityName);
             break;
           }
         }
@@ -5760,7 +5594,6 @@ export class CandidateDetailsComponent implements OnInit {
       if (exp.city && exp.city.trim() && !result.cityFound) {
         result.cityFound = true;
         result.cityName = exp.city.trim();
-        console.log('[parseLocationFromResume] Found city in experience city field:', result.cityName);
       }
     }
     
@@ -5774,7 +5607,6 @@ export class CandidateDetailsComponent implements OnInit {
           if (this.isValidStateName(part)) {
             result.stateFound = true;
             result.stateName = part;
-            console.log('[parseLocationFromResume] Found state in education location:', result.stateName);
             break;
           }
         }
@@ -5789,13 +5621,11 @@ export class CandidateDetailsComponent implements OnInit {
         if (this.isValidStateName(part)) {
           result.stateFound = true;
           result.stateName = part;
-          console.log('[parseLocationFromResume] Found state in address:', result.stateName);
           break;
         }
       }
     }
     
-    console.log('[parseLocationFromResume] Final result:', result);
     return result;
   }
   
@@ -5835,7 +5665,6 @@ export class CandidateDetailsComponent implements OnInit {
 
   // ✅ NEW: Robust method to update phone picker with country code
   private updatePhonePickerWithCountryCode(countryCode: string, phoneNumber: string, preferredCountry?: string) {
-    console.log('[updatePhonePickerWithCountryCode] Updating phone picker:', { countryCode, phoneNumber, preferredCountry });
     
     // Step 1: Clear the phone number to prevent flickering
     this.candidateFormGroup.get('phoneNumber')?.setValue('');
@@ -5868,7 +5697,6 @@ export class CandidateDetailsComponent implements OnInit {
         };
         this.isPhoneCanada = preferredCountry?.toLowerCase() === 'canada';
         
-        console.log('[updatePhonePickerWithCountryCode] Set country detail:', this.selectedCountryDetail);
       }
     }
     
@@ -5879,19 +5707,16 @@ export class CandidateDetailsComponent implements OnInit {
     setTimeout(() => {
       this.candidateFormGroup.get('phoneNumber')?.setValue(phoneNumber);
       this.cd.detectChanges();
-      console.log('[updatePhonePickerWithCountryCode] Phone number set:', phoneNumber);
       
       // Step 6: Reset the parsing flag
       setTimeout(() => {
         this.isParsedResumeFlow = false;
-        console.log('[updatePhonePickerWithCountryCode] Reset isParsedResumeFlow flag');
       }, 300);
     }, 150);
   }
 
   // Force update the phone picker with correct country code and number
   private forceUpdatePhonePicker(countryCode: string, phoneNumber: string, preferredCountry?: string) {
-    console.log('[forceUpdatePhonePicker] Forcing update with:', { countryCode, phoneNumber, preferredCountry });
     
     // ✅ ENHANCED: Clear the phone number first to prevent flickering
     this.candidateFormGroup.get('phoneNumber')?.setValue('');
@@ -5910,7 +5735,6 @@ export class CandidateDetailsComponent implements OnInit {
         country = this.masterData.countries.find((c: any) => 
           c.isdCode && `+${c.isdCode}` === countryCode && c.countryName === preferredCountry
         );
-        console.log('[forceUpdatePhonePicker] Looking for preferred country:', preferredCountry, 'Found:', !!country);
       }
       
       // If preferred country not found, fall back to any country with matching ISD code
@@ -5926,7 +5750,6 @@ export class CandidateDetailsComponent implements OnInit {
           countryName: country.countryName,
           name: country.countryName
         };
-        console.log('[forceUpdatePhonePicker] Updated selectedCountryDetail:', this.selectedCountryDetail);
       }
     }
     
@@ -5937,23 +5760,19 @@ export class CandidateDetailsComponent implements OnInit {
     setTimeout(() => {
       this.candidateFormGroup.get('phoneNumber')?.setValue(phoneNumber);
       this.cd.detectChanges();
-      console.log('[forceUpdatePhonePicker] Phone number set after country code update:', phoneNumber);
     }, 100);
     
     // Add a longer delay to ensure the phone picker has time to process the changes
     setTimeout(() => {
       this.cd.detectChanges();
-      console.log('[forceUpdatePhonePicker] Final change detection completed');
     }, 200);
     
     // Force the phone picker to re-initialize with the correct country
     setTimeout(() => {
       // Trigger the phone picker's ngOnChanges to force a re-initialization
       this.cd.detectChanges();
-      console.log('[forceUpdatePhonePicker] Phone picker re-initialization triggered');
     }, 300);
     
-    console.log('[forceUpdatePhonePicker] Phone picker update completed');
   }
 
   // Add a robust logout/session clear and go home method
@@ -6016,7 +5835,6 @@ export class CandidateDetailsComponent implements OnInit {
     });
     
     if (isDuplicate) {
-      console.log('Duplicate skill detected:', selectedSkillID);
       this.toastService.add({
         severity: 'warn',
         summary: 'Duplicate Skill',
@@ -6027,8 +5845,6 @@ export class CandidateDetailsComponent implements OnInit {
       skillControl.get('skillID')?.setValue(null);
       return;
     }
-    
-    console.log('Setting skill:', option, 'at index:', i);
     
     if (option.custom) {
       // For custom skill, create a full object with label and value
@@ -6043,16 +5859,13 @@ export class CandidateDetailsComponent implements OnInit {
 
   async addNewSkill(skillName: string, index: number): Promise<void> {
     try {
-      console.log('[addNewSkill] Adding new skill:', skillName, 'at index:', index);
       
       const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(skillName, this.loginData);
       if (newSkill) {
-        console.log('[addNewSkill] New skill created:', newSkill);
         
         // Update the userSkills array with the new skill
         if (this.userSkills[index]) {
           this.userSkills[index].skillID = { label: newSkill.skillName, value: newSkill.skillID };
-          console.log('[addNewSkill] Updated userSkills array:', this.userSkills[index]);
         }
         
         // Also update the form control for consistency
@@ -6061,13 +5874,9 @@ export class CandidateDetailsComponent implements OnInit {
           skillControl.get('skillID')?.setValue({ label: newSkill.skillName, value: newSkill.skillID });
         }
         
-        // Update the filtered options to include the new skill
-        this.updateFilteredSkillOptions();
-        
-        // Force change detection
+        // Force change detection to update dropdowns
         this.cd.detectChanges();
         
-        console.log('[addNewSkill] Skill added successfully');
       }
     } catch (error) {
       console.error('Failed to add new skill:', error);
@@ -6077,6 +5886,122 @@ export class CandidateDetailsComponent implements OnInit {
         detail: 'Failed to add new skill. Please try again.',
       });
     }
+  }
+
+  // Enhanced saveNewSkill method from interviewer component
+  async saveNewSkill(label: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+      if (!label || !label.trim()) {
+        reject('Invalid skill name');
+        return;
+      }
+
+      // Check if skill already exists in master data before making API call
+      const skillExists = this.masterData.skills?.some(
+        (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
+      );
+      
+      if (skillExists) {
+        const existingSkill = this.masterData.skills.find(
+          (s: any) => s.skillName?.toLowerCase() === label.trim().toLowerCase()
+        );
+        resolve(existingSkill);
+        return;
+      }
+
+      // Use the exact same payload format as post-job component
+      const payload = {
+        skillName: label.trim(),
+        skillCategoryID: 0,
+        createdBy: this.loginData?.email || 'system',
+      };
+
+      this.loadingService.showLoading();
+
+      // Use the job post service to add the skill
+      this.jobPostService.getAddSkill(payload).subscribe({
+        next: (response: any) => {
+          
+          if (response?.success) {
+            this.loadingService.hideLoading();
+            
+            // Create temporary skill first (same as post-job component)
+            const tempSkill = {
+              skillID: response.data?.skillID || response.data?.id || Date.now(),
+              skillName: label.trim(),
+            };
+            
+            // Refresh master data to get the real skill (same as post-job component)
+            this.commonService.getMasterData().subscribe({
+              next: (masterData) => {
+                const updatedSkills = masterData?.skills || [];
+                const matchedSkill = updatedSkills.find(
+                  (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
+                );
+
+                if (matchedSkill) {
+                  const realSkill = {
+                    skillID: matchedSkill.skillID,
+                    skillName: matchedSkill.skillName,
+                  };
+                  // Update the master data with the correct ISkill[] format
+                  this.masterData = {
+                    ...this.masterData,
+                    skills: updatedSkills
+                  };
+                  this.store.dispatch(loadMasterDataAction({ masterData: this.masterData }));
+                  
+                  resolve(realSkill);
+                } else {
+                  resolve(tempSkill);
+                }
+              },
+              error: () => {
+                resolve(tempSkill);
+              }
+            });
+          } else {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to add skill.',
+            });
+            reject('Failed to add skill');
+          }
+        },
+        error: (error: any) => {
+          this.loadingService.hideLoading();
+          console.error('Add skill API error:', error);
+          
+          // Check if the error is due to duplicate skill
+          const errorMessage = error?.error?.message || error?.message || '';
+          const isDuplicateError = errorMessage.toLowerCase().includes('duplicate') || 
+                                  errorMessage.toLowerCase().includes('already exists') ||
+                                  errorMessage.toLowerCase().includes('already exist');
+          
+          if (isDuplicateError) {
+            this.toastService.add({
+              severity: 'warn',
+              summary: 'Skill Already Exists',
+              detail: 'This skill already exists in the system. Please select it from the dropdown instead.',
+            });
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: errorMessage || 'Failed to add skill. Please try again.',
+            });
+          }
+          reject(error);
+        }
+      });
+    });
+  }
+
+  // Check if we're in parsing mode to avoid affecting parsing logic
+  private isParsingMode(): boolean {
+    return this.isParsing || this.isParsedResumeFlow || this.parserDetails !== null;
   }
 
   // Helper: Validate required fields for a given form group and field list
@@ -6105,17 +6030,6 @@ export class CandidateDetailsComponent implements OnInit {
         return;
       }
       
-      // Debug logging for phone number
-      if (field === 'phoneNumber') {
-        console.log('[validateRequiredFields] Phone number validation:', {
-          value: control.value,
-          valid: control.valid,
-          invalid: control.invalid,
-          errors: control.errors,
-          touched: control.touched,
-          dirty: control.dirty
-        });
-      }
       
       // Check if control is invalid (this includes required validation)
       if (control.invalid) {
@@ -6133,10 +6047,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
     });
     
-    console.log('[validateRequiredFields] Validation result:', {
-      isValid: missingFields.length === 0,
-      missingFields: missingFields
-    });
+    
     
     return {
       isValid: missingFields.length === 0,
@@ -6211,18 +6122,7 @@ export class CandidateDetailsComponent implements OnInit {
   // Method to preserve current form data
   private preserveFormData() {
     if (this.candidateFormGroup) {
-      console.log('[preserveFormData] Preserving form data. Current state:', {
-        stateID: this.candidateFormGroup.get('stateID')?.value,
-        cityID: this.candidateFormGroup.get('cityID')?.value,
-        stateOptions: this.stateOptions.length,
-        cityOptions: this.cityOptions.length,
-        selectedStateOption: this.selectedStateOption,
-        selectedCityOption: this.selectedCityOption,
-        changedCountryCode: this.changedCountryCode,
-        selectedCountryDetail: this.selectedCountryDetail,
-        isPhoneVerified: this.isPhoneVerified,
-        phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value
-      });
+      
       
       this.preservedFormData = {
         ...this.candidateFormGroup.value,
@@ -6238,17 +6138,13 @@ export class CandidateDetailsComponent implements OnInit {
         verifiedCountryDetail: this.verifiedCountryDetail
       };
       
-      console.log('[preserveFormData] Form data preserved:', {
-        ...this.preservedFormData,
-        selectedCountryDetail: this.preservedFormData.selectedCountryDetail
-      });
+      
     }
   }
 
   // Method to restore preserved form data
   private restoreFormData() {
     if (this.preservedFormData && this.candidateFormGroup && this.activeSection === 1) {
-      console.log('[restoreFormData] Restoring form data for section 1:', this.preservedFormData);
       
       // Set flag to prevent interference during restoration
       this.isRestoringFormData = true;
@@ -6262,23 +6158,18 @@ export class CandidateDetailsComponent implements OnInit {
       // Restore phone country information BEFORE form values
       if (this.preservedFormData.changedCountryCode) {
         this.changedCountryCode = this.preservedFormData.changedCountryCode;
-        console.log('[restoreFormData] Restored changedCountryCode:', this.changedCountryCode);
       }
       if (this.preservedFormData.selectedCountryDetail) {
         this.selectedCountryDetail = this.preservedFormData.selectedCountryDetail;
-        console.log('[restoreFormData] Restored selectedCountryDetail:', this.selectedCountryDetail);
       }
       if (this.preservedFormData.isPhoneVerified !== undefined) {
         this.isPhoneVerified = this.preservedFormData.isPhoneVerified;
-        console.log('[restoreFormData] Restored isPhoneVerified:', this.isPhoneVerified);
       }
       if (this.preservedFormData.verifiedPhoneNumber) {
         this.verifiedPhoneNumber = this.preservedFormData.verifiedPhoneNumber;
-        console.log('[restoreFormData] Restored verifiedPhoneNumber:', this.verifiedPhoneNumber);
       }
       if (this.preservedFormData.verifiedCountryDetail) {
         this.verifiedCountryDetail = this.preservedFormData.verifiedCountryDetail;
-        console.log('[restoreFormData] Restored verifiedCountryDetail:', this.verifiedCountryDetail);
       }
       
       // Trigger change detection to update the options arrays
@@ -6301,7 +6192,6 @@ export class CandidateDetailsComponent implements OnInit {
       // Auto-fill phone number if not already set and available in login data
       if (!this.candidateFormGroup.get('phoneNumber')?.value && this.loginData?.user?.mobile) {
         const mobileNumber = this.loginData.user.mobile;
-        console.log('[restoreFormData] Auto-filling phone from login data during restoration:', mobileNumber);
         
         const phoneData = this.parsePhoneNumber(mobileNumber);
         if (phoneData) {
@@ -6314,28 +6204,13 @@ export class CandidateDetailsComponent implements OnInit {
             this.defaultPhoneCountryCode = phoneData.countryCode;
           }
           
-          console.log('[restoreFormData] Phone auto-filled during restoration:', {
-            number: phoneData.number,
-            countryCode: phoneData.countryCode
-          });
         }
       }
       
       // Trigger another change detection to ensure dropdowns update
       this.cd.detectChanges();
       
-      console.log('[restoreFormData] Form data restored. Current state:', {
-        stateID: this.candidateFormGroup.get('stateID')?.value,
-        cityID: this.candidateFormGroup.get('cityID')?.value,
-        stateOptions: this.stateOptions.length,
-        cityOptions: this.cityOptions.length,
-        selectedStateOption: this.selectedStateOption,
-        selectedCityOption: this.selectedCityOption,
-        changedCountryCode: this.changedCountryCode,
-        selectedCountryDetail: this.selectedCountryDetail,
-        isPhoneVerified: this.isPhoneVerified,
-        countryID: this.candidateFormGroup.get('countryID')?.value
-      });
+      
       
       // Clear preserved data after restoration
       this.preservedFormData = null;
@@ -6343,7 +6218,7 @@ export class CandidateDetailsComponent implements OnInit {
       // Reset the restoration flag after a short delay to allow all updates to complete
       setTimeout(() => {
         this.isRestoringFormData = false;
-        console.log('[restoreFormData] Restoration completed, flag reset');
+        
       }, 100);
     }
   }
@@ -6355,17 +6230,13 @@ export class CandidateDetailsComponent implements OnInit {
       const countryCode = this.selectedCountryDetail.dial_code;
       if (countryCode !== this.changedCountryCode) {
         this.changedCountryCode = countryCode;
-        console.log('[initializePhonePickerWithRestoredData] Set changedCountryCode to:', countryCode);
+        
       }
       
       // Don't update defaultPhoneCountryCode here as it can cause ExpressionChangedAfterItHasBeenCheckedError
       // The getter will automatically return the correct value based on changedCountryCode
       
-      console.log('[initializePhonePickerWithRestoredData] Phone picker initialized with country:', {
-        dial_code: this.selectedCountryDetail.dial_code,
-        countryName: this.getSelectedCountryName(),
-        selectedCountryDetail: this.selectedCountryDetail
-      });
+      
     }
   }
 
@@ -6406,8 +6277,7 @@ export class CandidateDetailsComponent implements OnInit {
       this.loginData = updatedLoginData;
       localStorage.setItem('loginData', JSON.stringify(updatedLoginData));
       
-      console.log(`[ensureDataPersistence] ${dataType} data stored successfully:`, data);
-      console.log(`[ensureDataPersistence] Full loginData after ${dataType} storage:`, updatedLoginData);
+      
       
       return true;
     } catch (error) {
@@ -6545,24 +6415,17 @@ export class CandidateDetailsComponent implements OnInit {
 
   // ✅ NEW: Debug method to test phone number validation
   testPhoneNumberValidation(phoneNumber: string = '9700268509'): void {
-    console.log('[testPhoneNumberValidation] Testing phone number:', phoneNumber);
     
     // Test the validation directly
     const result = this.validateNumberAgainstCountries(phoneNumber);
-    console.log('[testPhoneNumberValidation] Validation result:', result);
     
     // Test the parsePhoneNumber method
     const parsed = this.parsePhoneNumber(phoneNumber);
-    console.log('[testPhoneNumberValidation] Parse result:', parsed);
     
     // Test the Indian pattern specifically
     const indianPattern = /^[6-9]\d{9}$/;
     const isIndian = indianPattern.test(phoneNumber);
-    console.log('[testPhoneNumberValidation] Indian pattern test:', {
-      pattern: indianPattern.toString(),
-      phoneNumber: phoneNumber,
-      result: isIndian
-    });
+    
   }
 }
 
