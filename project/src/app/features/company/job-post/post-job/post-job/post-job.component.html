@@ -720,7 +720,7 @@
                   </div>
                 </label>
               </div>
-              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2">
+              <div class="col-lg-4 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2&& jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'">
                 <div>
                   <label for="coding-test-toggle">Coding Test</label>
                 </div>

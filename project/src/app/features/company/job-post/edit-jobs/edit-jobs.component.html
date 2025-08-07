@@ -1051,7 +1051,7 @@
                             </div>
                         </label>
                     </div>
-                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2">
+                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'">
                         <div>
                             <label for="coding-test-toggle">Coding Test</label>
                         </div>
