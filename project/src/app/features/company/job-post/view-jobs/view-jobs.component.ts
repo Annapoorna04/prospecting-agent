@@ -695,4 +695,30 @@ export class ViewJobsComponent implements OnInit {
     this.showFullDescription = true;
     this.showViewMore = false;
   }
+
+  getCountryNames(): string {
+    if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
+      return '—';
+    }
+    
+    const uniqueCountryIds = [...new Set(this.jobPostData.jobPostLocations.map((location: any) => location.countryID))];
+    const countryNames = uniqueCountryIds.map(countryId => 
+      this.masterMapData['countries']?.[countryId as number]
+    );
+    
+    return countryNames.join(', ');
+  }
+
+  getLocationNames(): string {
+    if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
+      return '—';
+    }
+    
+    const cityNames = this.jobPostData.jobPostLocations.map((location: any) => {
+      const cityName = this.masterMapData['cities']?.[location.cityID];
+      return cityName;
+    });
+    
+    return cityNames.join(', ');
+  }
 }

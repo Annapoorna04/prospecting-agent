@@ -162,7 +162,7 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       }
       
       if (temp.length === 0) {
-        temp = temp.filter((e: any) => {
+        temp = this.countryList.filter((e: any) => {
           return e.dial_code == this.defaultCountry;
         });
         
@@ -197,7 +197,6 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
           this.fb.get('searchControl')?.setValue(this.defaultNumber)
           this.validateInput(this.defaultNumber);
         }
-      } else {
       }
     }
   }

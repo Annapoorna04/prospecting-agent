@@ -77,6 +77,7 @@
     gap: 4px;
 }
 
+
 .material-symbols-outlined {
     color: #1BA80F;
 }
@@ -93,6 +94,183 @@
   overflow: hidden;
   font-family: 'Poppins', sans-serif;
   padding: 4px 0;
+}
+
+// Cancel Button Styles
+.cancel-btn {
+  width: 91px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: #FFF;
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: var(--Primary-Green, #22BD52);
+    color: #FFF;
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Add Round Button Styles
+.add-round-btn {
+  width: 140px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid #19B00C;
+  background: #19B00C;
+  color: #FFF;
+  -webkit-text-stroke-width: 0.1px;
+  -webkit-text-stroke-color: #19B00C;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover:not(:disabled) {
+    background: #16A00A;
+    border-color: #16A00A;
+    transform: translateY(-1px);
+  }
+  
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  
+  &:disabled {
+    background: #CCCCCC;
+    border-color: #CCCCCC;
+    color: #999999;
+    cursor: not-allowed;
+    -webkit-text-stroke-color: #CCCCCC;
+  }
+}
+
+// Add More Skill Button Styles
+.add-more-skill-btn {
+  display: flex;
+  width: 118px;
+  height: 28px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1.6px solid #19B00C;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  background: transparent;
+  color: #19B00C;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: #19B00C;
+    color: #FFF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Error Field Styles
+.error-field {
+  border: 1px solid #dc3545 !important;
+  border-color: #dc3545 !important;
+  
+  &:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+  }
+}
+
+// Error styling for custom dropdowns
+.error-field ::ng-deep .p-dropdown {
+  border: 1px solid #dc3545 !important;
+  
+  &:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+  }
+}
+
+// Error styling for PrimeNG inputs
+.error-field ::ng-deep .p-inputtext {
+  border: 1px solid #dc3545 !important;
+  
+  &:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+  }
+}
+
+// Primary Skill Checkbox Styles
+.custom-checkbox {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  padding: 3px;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid #004D73;
+  background: var(--Primary-50, #F9F5FF);
+  position: relative;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+  }
+  
+  .checkbox-custom {
+    display: none;
+    width: 100%;
+    height: 100%;
+    
+    .check-icon {
+      width: 12px;
+      height: 12px;
+    }
+  }
+  
+  input[type="checkbox"]:checked ~ .checkbox-custom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  &:hover {
+    background: #E6E6FA;
+  }
 }
 
 .menu-item {
@@ -321,7 +499,7 @@
 
 .custom-filter-box {
   width: 300px;
-  height: 502px;
+  height: 520px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid #E6E6E6;
@@ -1101,6 +1279,10 @@
   margin: 0 !important;
 }
 
+::ng-deep .custom-dropdown{
+  border-radius: 8px !important;
+}
+
 .menu-item {
   padding: 10px 15px !important;
   cursor: pointer !important;
@@ -1133,226 +1315,97 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: overlayFadeIn 0.5s ease-out;
-}
-
-@keyframes overlayFadeIn {
-  0% {
-    opacity: 0;
-    background: rgba(0, 0, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    background: rgba(0, 0, 0, 0.7);
-  }
-}
-
-.parsing-overlay.fade-out {
-  animation: overlayFadeOut 0.5s ease-in forwards;
-}
-
-@keyframes overlayFadeOut {
-  0% {
-    opacity: 1;
-    background: rgba(0, 0, 0, 0.7);
-  }
-  100% {
-    opacity: 0;
-    background: rgba(0, 0, 0, 0);
-  }
-}
-
-.steps-vertical-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100vw;
-  height: 100vh;
-  max-width: 100vw;
-  max-height: 100vh;
-  margin: 0;
-  padding: 0;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: transparent;
-  z-index: 9999;
-}
-
-.steps-vertical-center .step {
-  margin-bottom: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
-  max-width: 400px;
-  padding: 0 20px;
-  opacity: 1;
-  transform: translateY(0);
-  animation: stepFadeIn 0.6s ease-out;
-}
-
-@keyframes stepFadeIn {
-  0% {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.steps-vertical-center .step.ng-enter {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-.steps-vertical-center .step.ng-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.steps-vertical-center .step.ng-leave {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.steps-vertical-center .step.ng-leave-active {
-  opacity: 0;
-  transform: translateY(-20px);
-}
-
-.text {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  text-align: left;
-  margin-left: 24px;
-}
-
-/* Steps that are completed (done status) - Fade out effect */
-.steps-vertical-center .step.done .text {
-  background: linear-gradient(356deg, #FFF -15.69%, #595959 139.67%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-family: Poppins;
-  font-size: 22px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 24px;
-  opacity: 0.7;
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Steps that are currently active (active status) - Main highlight */
-.steps-vertical-center .step.active .text {
-  color: #FFFFFF;
-  font-family: Poppins;
-  font-size: 22px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 24px;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Steps that are fading in - Future steps */
-.steps-vertical-center .step.fade-in .text {
-  background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-family: Poppins;
-  font-size: 22px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 24px;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.steps-vertical-center .circle {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: circleFadeIn 0.8s ease-out;
-}
+  z-index: 9999;
 
-@keyframes circleFadeIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.8);
+  .parsing-steps-list {
+    background: transparent;
+    border-radius: 12px;
+    padding: 30px 50px;
+    width: 320px;
   }
-  100% {
-    opacity: 1;
-    transform: scale(1);
+
+  .step {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    opacity: 0.5;
+    transition: all 0.8s ease-in-out;
+
+    &.active { opacity: 1; }
+    &.done { opacity: 0.5; }
+    &.upcoming { opacity: 0.5; }
+
+    .circle {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
+
+    .step.active .circle svg circle {
+      fill: #FFF;
+      stroke: #FFF;
+      stroke-width: 1.6px;
+    }
+
+    .step.active .circle svg path {
+      fill: #22BD52;
+    }
+
+    .text {
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+
+      .animated-dots::after {
+        content: '...';
+        animation: blinkDots 1.2s infinite;
+      }
+    }
+
+    // Special styling for 4th step when upcoming
+    .step.upcoming:nth-child(4) .text {
+      background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    // Keep white color for 2nd and 3rd upcoming steps
+    .step.upcoming:nth-child(2) .circle svg circle,
+    .step.upcoming:nth-child(3) .circle svg circle {
+      stroke: #FFFFFF !important;
+    }
+
+    .step.upcoming:nth-child(2) .circle svg path,
+    .step.upcoming:nth-child(3) .circle svg path {
+      fill: #FFFFFF !important;
+    }
+  }
+
+  @keyframes blinkDots {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); }
+    100% { transform: scale(1); }
   }
 }
 
-.steps-vertical-center .circle svg {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
-.steps-vertical-center .check-icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) scale(1);
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.steps-vertical-center .done-check {
-  opacity: 0.7;
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.steps-vertical-center .active-check {
-  opacity: 0.3;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.steps-vertical-center .fade-in-check {
-  opacity: 0.1;
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes checkmarkAppear {
-  0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.2);
-    opacity: 0.8;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-}
 
 .resume-success-toast {
   display: inline-flex;
@@ -1369,6 +1422,197 @@
   z-index: 2000;
   min-width: 320px;
   max-width: 420px;
+}
+
+// ✅ CRITICAL FIX: Override global dialog input styles for resume upload dialog
+:host ::ng-deep .resume-upload-dialog {
+  // Apply specific styling for field labels
+  label {
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  // Apply specific styling for mandatory asterisk
+  .mandatory {
+    color: #FF0004;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  // Apply specific styling for skills table headers
+  .table th {
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  // Apply specific styling for skills title
+  .skills-title {
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  // Apply specific styling for basic details title
+  .basic-details-title {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  // Apply specific styling for form fields - REMOVED
+
+  // Focus and mobile styles - REMOVED
+
+  // Button styling
+  .p-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 16px !important;
+    border-radius: 8px !important;
+    font-family: Poppins !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+  }
+
+  .p-button-success {
+    background-color: #19B00C !important;
+    border: 1px solid #19B00C !important;
+    color: white !important;
+  }
+
+  .p-button-secondary {
+    background-color: #F9FAFB !important;
+    border: 1px solid #D0D5DD !important;
+    color: #344054 !important;
+  }
+
+  .p-button:disabled {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+  }
+
+  // Skills section styling (like the second image - horizontal row layout)
+  .skills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    margin-top: 1rem;
+  }
+
+  .skill-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+  }
+
+  .skill-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.25rem;
+  }
+
+  .checkbox-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 0 auto;
+    min-width: 120px;
+  }
+
+  .checkbox-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .action-field {
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 40px;
+  }
+
+  /* Custom checkbox styles removed - now using simple checkbox like create-profile-second-screen */
+
+  .error-field {
+    border-color: #ff0000 !important;
+  }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 6px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .delete-btn:hover {
+    background-color: #fef2f2;
+    color: #dc2626;
+  }
+
+  .add-skill-btn {
+    background: #fff;
+    color: #10b981;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 0.75rem 1.5rem;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: all 0.2s;
+    align-self: flex-start;
+  }
+
+  .add-skill-btn:hover {
+    background: #10b981;
+    color: #fff;
+  }
+
+  // Responsive design
+  @media (max-width: 768px) {
+    .skill-row {
+      padding: 1rem;
+    }
+    
+    .skill-field {
+      gap: 0.25rem;
+    }
+    
+    .skill-label {
+      font-size: 13px;
+    }
+  }
 }
 
 // Pagination Styles
@@ -1478,3 +1722,435 @@
   gap: 4px;
 }
 
+// Resume Upload Popup Redesign
+:host ::ng-deep .resume-upload-dialog {
+  .p-dialog {
+    border-radius: 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    background: #FFF;
+    flex-shrink: 0;
+    height: 502px;
+  }
+  
+  .p-dialog-content {
+    border-radius: 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    background: #FFF;
+    flex-shrink: 0;
+    height: 502px;
+  }
+  
+  .p-dialog-header {
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    border-bottom: none;
+    background: #FFF;
+  }
+  
+  .p-dialog-footer {
+    border-radius: 0 0 24px 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    border-top: none;
+    background: #FFF;
+  }
+}
+
+// Fallback for the original selector
+:host ::ng-deep .p-dialog[style*="width: 75vw"] {
+  .p-dialog {
+    border-radius: 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    background: #FFF;
+    flex-shrink: 0;
+    height: 502px;
+  }
+  
+  .p-dialog-content {
+    border-radius: 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    background: #FFF;
+    flex-shrink: 0;
+    height: 502px;
+  }
+  
+  .p-dialog-header {
+    border-radius: 24px 24px 0 0;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    border-bottom: none;
+    background: #FFF;
+  }
+  
+  .p-dialog-footer {
+    border-radius: 0 0 24px 24px;
+    border: 1px solid var(--Gray-Primary, #C6C6C6);
+    border-top: none;
+    background: #FFF;
+  }
+}
+
+// Upload Resume Title Styles
+.upload-resume-title {
+  width: 362px;
+  height: 29px;
+  flex-shrink: 0;
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+  margin-bottom: 1rem;
+}
+
+// Skills Section Styles
+.skills-title {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin-bottom: 0rem;
+  margin-top: 0.2rem;
+}
+
+.skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+
+  @media (max-width: 600px) {
+    margin-bottom: 0.5rem;
+    margin-top: 0.5rem;
+  }
+}
+
+.skill-label-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid #F3F4F6;
+}
+
+.form-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin-bottom: 0.25rem;
+}
+
+.experience-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.skill-dropdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.exp-dropdown {
+  flex: 1;
+  min-width: 0;
+}
+
+.primary-checkbox {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+  white-space: nowrap;
+}
+
+.delete-btn {
+  background: none;
+  border: none;
+  color: #FF1925;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.delete-btn:hover {
+  background-color: #FEF2F2;
+}
+
+.add-more-skill-btn {
+  display: flex;
+  width: 136px;
+  height: 28px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1.6px solid #19B00C;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  background: transparent;
+  color: #19B00C;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: -10px;
+}
+
+.add-more-skill-btn:hover {
+  background: #19B00C;
+  color: white;
+}
+
+.mandatory {
+  color: #FF0004;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+// Clean form styling for resume upload dialog
+::ng-deep .resume-upload-dialog {
+  // Restore field boxes with clean styling
+  hb-textinput {
+    .form-control {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      padding: 8px 12px !important;
+      
+      &:focus {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+        box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+        outline: none !important;
+      }
+    }
+  }
+
+  // Restore field boxes for email
+  hb-email {
+    .form-control {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+      
+      &:focus {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+        box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+        outline: none !important;
+      }
+    }
+  }
+
+  // Restore field boxes for dropdowns
+  app-custom-dropdown {
+    .p-dropdown {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      border-radius: 8px !important;
+      
+      &:not(.p-disabled):hover {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+      }
+      
+      &:not(.p-disabled).p-focus {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+        box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+      }
+    }
+    
+    .p-dropdown-trigger {
+      border: none !important;
+      background: transparent !important;
+    }
+  }
+
+  // Restore field boxes for country picker
+  app-country-picker {
+    .form-control {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      padding: 8px 12px !important;
+      
+      &:focus {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+        box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+        outline: none !important;
+      }
+    }
+    
+    .country-picker-container {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      border-radius: 8px !important;
+    }
+  }
+
+  // Restore field boxes for skill dropdowns
+  .skill-dropdown, .exp-dropdown {
+    .p-dropdown {
+      border: 1px solid #C6C6C6 !important;
+      background: #FFF !important;
+      border-radius: 8px !important;
+      
+      &:not(.p-disabled):hover {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+      }
+      
+      &:not(.p-disabled).p-focus {
+        border: 1px solid #19B00C !important;
+        background: #FFF !important;
+        box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+      }
+    }
+  }
+
+  // Clean checkbox styling
+  input[type="checkbox"] {
+    border: 1px solid #C6C6C6 !important;
+    background: #FFF !important;
+    border-radius: 4px !important;
+  }
+
+  // Clean form field styling
+  .form-group {
+    margin-bottom: 1rem;
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #344054;
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+    }
+  }
+
+  // Ensure clean appearance for all form controls
+  .form-control, .p-dropdown, .p-inputtext {
+    border: 1px solid #C6C6C6 !important;
+    background: #FFF !important;
+    border-radius: 8px !important;
+    padding: 8px 12px !important;
+    
+    &:focus, &:hover, &:active {
+      border: 1px solid #19B00C !important;
+      background: #FFF !important;
+      box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
+      outline: none !important;
+    }
+  }
+}
+
+// Success Notification Popup Styles
+.success-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  max-width: 400px;
+  animation: slideInRight 0.3s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.success-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.success-icon {
+  flex-shrink: 0;
+  color: #16A34A;
+  font-size: 20px;
+}
+
+.success-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.success-title {
+  font-family: Poppins;
+  font-size: 14px;
+  font-weight: 600;
+  color: #166534;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+
+.success-message {
+  font-family: Poppins;
+  font-size: 12px;
+  color: #166534;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
+.success-close {
+  flex-shrink: 0;
+  cursor: pointer;
+  color: #166534;
+  font-size: 16px;
+  padding: 2px;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.success-close:hover {
+  background-color: rgba(22, 101, 52, 0.1);
+}
+
+
+
+
+
+@media (max-width: 700px) {
+  .skill-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .skills-list {
+    gap: 0.5rem;
+  }
+}

@@ -1,93 +1,112 @@
+<!-- Success Notification Popup -->
+<div class="success-notification" *ngIf="showResumeSuccess">
+  <div class="success-content">
+    <div class="success-icon">
+      <i class="pi pi-check-circle"></i>
+    </div>
+    <div class="success-text">
+      <div class="success-title">Resume Parsed Successfully</div>
+      <div class="success-message">Your resume has been successfully parsed and details have been auto-filled!</div>
+    </div>
+    <div class="success-close" (click)="closeResumeSuccess()">
+      <i class="pi pi-times"></i>
+    </div>
+  </div>
+</div>
+
 <!-- Parsing Overlay Animation -->
-<div class="parsing-overlay" *ngIf="isParsing" [ngClass]="{'fade-out': isFadingOut}">
-  <div class="parsing-steps-list steps-vertical-center">
-    <div class="step" *ngFor="let step of visibleParsingSteps; let i = index" [ngClass]="step.status">
-      <div class="circle">
-        <!-- Steps that are completed (done status) -->
-        <ng-container *ngIf="step.status === 'done'">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-            <circle cx="20" cy="20" r="19.2" fill="white" stroke="white" stroke-width="1.6"/>
+<div class="parsing-overlay" *ngIf="isParsing">
+  <div class="parsing-steps-list">
+    <div class="step" *ngFor="let step of visibleParsingSteps" [ngClass]="step.status">
+      <div class="circle" [ngClass]="step.status">
+        <svg *ngIf="step.status === 'done'" width="32" height="32" viewBox="0 0 32 32">
+          <defs>
+            <linearGradient id="paint0_linear_504_5875" x1="24.2857" y1="48" x2="19.0666" y2="-18.606" gradientUnits="userSpaceOnUse">
+              <stop stop-color="white"/>
+              <stop offset="1" stop-color="#595959"/>
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="16" fill="url(#paint0_linear_504_5875)"/>
+          <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52"/>
           </svg>
-          <svg class="check-icon done-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#4CAF50"/>
+        </svg>
+
+        <svg *ngIf="step.status === 'active'" width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="15.2" stroke="#FFF" stroke-width="1.6" fill="#FFF"/>
+          <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52"/>
           </svg>
-        </ng-container>
-        
-        <!-- Steps that are currently active (active status) -->
-        <ng-container *ngIf="step.status === 'active'">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-            <circle cx="20" cy="20" r="19.2" fill="white" stroke="white" stroke-width="1.6"/>
+        </svg>
+
+        <svg *ngIf="step.status === 'upcoming'" width="32" height="32" viewBox="0 0 32 32">
+          <defs>
+            <linearGradient id="paint0_linear_504_5890" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="white"/>
+              <stop offset="1" stop-color="#595959"/>
+            </linearGradient>
+          </defs>
+          <circle cx="16" cy="16" r="15.2" stroke="url(#paint0_linear_504_5890)" stroke-width="1.6" fill="transparent"/>
+          <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="url(#paint0_linear_504_5890)"/>
           </svg>
-          <svg class="check-icon active-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#4CAF50"/>
-          </svg>
-        </ng-container>
-        
-        <!-- Steps that are fading in (fade-in status) -->
-        <ng-container *ngIf="step.status === 'fade-in'">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-            <circle cx="20" cy="20" r="19.2" fill="white" stroke="white" stroke-width="1.6"/>
-          </svg>
-          <svg class="check-icon fade-in-check" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#4CAF50"/>
-          </svg>
-        </ng-container>
+        </svg>
       </div>
-      <div class="text">{{ step.text }}...</div>
+      <div class="text">{{ step.text }}<span *ngIf="step.status==='active'" class="animated-dots"></span></div>
     </div>
   </div>
 </div>
 
 <div class="row" [formGroup]="filterForm" style="height: 100%; margin-right: 0;">
-    <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
-        <!-- Top bar and candidate cards here -->
-        <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
-            <div class="sort-container d-flex align-items-center" style="gap: 8px;">
-              <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
-              <div class="figma-sort-dropdown">
-                <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-                  <option value="select" disabled [selected]="!filterForm.get('sortBy')?.value">Select</option>
-                  <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
-                </select>
+  <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
+    <!-- Top bar and candidate cards here -->
+    <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
+      <div class="sort-container d-flex align-items-center" style="gap: 8px;">
+        <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
+        <div class="figma-sort-dropdown">
+          <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
+            <option value="select" disabled [selected]="!filterForm.get('sortBy')?.value">Select</option>
+            <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
+        <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
+          <span class="excel-export-text">Export candidate list</span>
+        </button>
+        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn" (click)="userResume.click()">
+          <span class="upload-resume-text">Upload Resume</span>
+        </button>
+        <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
+      </div>
+    </div>
+    <!-- Candidate cards -->
+    <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
+      No Data Found.
+    </div>
+    <div *ngFor="let appliedListData of candidateList; let indd = index;" class="applied-candidate-box">
+      <div style="flex: 1; width: 100%;">
+        <div class="applied-jobs-head-group" style="display: flex; align-items: flex-start; width: 100%;">
+          <div class="applied-jobs-head-img">
+            <ng-container
+              *ngIf="!appliedListData.imageError && appliedListData?.profilePhoto && !isDummyPhoto(appliedListData?.profilePhoto); else initialsAvatar">
+              <img [src]="appliedListData?.profilePhoto" alt="profile"
+                style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;"
+                (error)="appliedListData.imageError = true" />
+            </ng-container>
+            <ng-template #initialsAvatar>
+              <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+                {{ getInitials(appliedListData?.name) }}
               </div>
-            </div>
-            <div class="topbar-actions d-flex flex-row align-items-center ms-auto" style="gap: 8px;">
-              <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
-                <span class="excel-export-text">Export candidate list</span>
-              </button>
-              <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn" (click)="userResume.click()">
-                <span class="upload-resume-text">Upload Resume</span>
-              </button>
-              <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
-            </div>
-        </div>
-        <!-- Candidate cards -->
-        <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
-            No Data Found.
-        </div>
-        <div *ngFor="let appliedListData of candidateList; let indd = index;" class="applied-candidate-box">
-            <div style="flex: 1; width: 100%;">
-                <div class="applied-jobs-head-group" style="display: flex; align-items: flex-start; width: 100%;">
-                    <div class="applied-jobs-head-img">
-                        <ng-container *ngIf="!appliedListData.imageError && appliedListData?.profilePhoto && !isDummyPhoto(appliedListData?.profilePhoto); else initialsAvatar">
-                            <img [src]="appliedListData?.profilePhoto"
-                                 alt="profile"
-                                 style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;"
-                                 (error)="appliedListData.imageError = true" />
-                        </ng-container>
-                        <ng-template #initialsAvatar>
-                            <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
-                                {{ getInitials(appliedListData?.name) }}
-                            </div>
-                        </ng-template>
-                    </div>
-                    <div class="applied-jobs-head-details" style="flex: 1; display: flex; flex-direction: column;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <span class="candidate-name" style="cursor: pointer;" (click)="redirectTo(appliedListData)">
-                                  {{appliedListData?.name | customtitlecase}}
-                                </span>
-                                <span class="interview-status-box" [ngStyle]="{
+            </ng-template>
+          </div>
+          <div class="applied-jobs-head-details" style="flex: 1; display: flex; flex-direction: column;">
+            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="candidate-name" style="cursor: pointer;" (click)="redirectTo(appliedListData)">
+                  {{appliedListData?.name | customtitlecase}}
+                </span>
+                <span class="interview-status-box" [ngStyle]="{
                                   'background-color': getStatusColors(appliedListData.status).background,
                                   'color': getStatusColors(appliedListData.status).text,
                                   'border-radius': '16px',
@@ -100,867 +119,627 @@
                                   'letter-spacing': '0.5px',
                                   'line-height': '1.2',
                                 }">
-                                  <span class="interview-status-text" [ngStyle]="{'color': getStatusColors(appliedListData.status).text}">{{ getStatus(appliedListData.status) }}</span>
-                                </span>
-                            </div>
-                            <div #block style="display: flex; align-items: center; gap: 8px;">
-                                <!-- View Details Button should come first -->
-                                <button class="view-details-btn" (click)="redirectTo(appliedListData)">
-                                  <span class="view-details-text">View details</span>
-                                </button>
-                                <!-- Replace the three dots div with a button for menu trigger -->
-                                <div class="menu-container" style="position: relative;">
-                                    <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn" style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer; z-index: 1;" onmousedown="event.preventDefault();">
-                                        <span class="material-symbols-outlined">more_vert</span>
-                                    </button>
-                                    
-                                    <!-- Custom dropdown menu -->
-                                    <div *ngIf="isMenuOpen && currentMenuData === appliedListData" 
-                                         class="custom-dropdown-menu" 
-                                         [style.left.px]="menuPosition.x" 
-                                         [style.top.px]="menuPosition.y">
-                                        <div *ngFor="let item of currentMenuModel" 
-                                             class="menu-item"
-                                             [class.disabled]="item.disabled"
-                                             (click)="onActionClick(item.label, appliedListData)">
-                                            <span>{{ item.label }}</span>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- Keep PrimeNG menu as fallback -->
-                                    <p-menu #globalMenu [model]="currentMenuModel" [popup]="true" appendTo="body" styleClass="custom-menu">
-                                        <ng-template pTemplate="item" let-item>
-                                            <div style="padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid #eee;"
-                                                (click)="onActionClick(item.label, appliedListData)">
-                                                <span>{{ item.label }}</span>
-                                            </div>
-                                        </ng-template>
-                                    </p-menu>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="candidate-contact-info">
-                          {{appliedListData?.email}} &bull; {{appliedListData?.number}}
-                        </div>
-                        
-                    </div>
-                </div>
-                <div class="candidate-progress-flex">
-                    <div class="progress-bar-container">
-                      <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Dynamic line segments based on current round -->
-                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                          <!-- Blue line segment (5%) for Applied status -->
-                          <line 
-                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowBlueSegment(i, appliedListData)"
-                            [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" 
-                            y1="1.5" 
-                            [attr.x2]="getPartialLinePosition(i, appliedListData)" 
-                            y2="1.5" 
-                            stroke="#52ABD7"
-                            stroke-width="3" 
-                            stroke-linecap="round"/>
-                          
-                          <!-- Grey line segment (remaining 85%) for Applied status -->
-                          <line 
-                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowGreySegment(i, appliedListData)"
-                            [attr.x1]="getPartialLinePosition(i, appliedListData)" 
-                            y1="1.5" 
-                            [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" 
-                            y2="1.5" 
-                            stroke="#E9E9E9"
-                            stroke-width="3" 
-                            stroke-linecap="round"/>
-                          
-                          <!-- Regular line segment for other statuses -->
-                          <line 
-                            *ngIf="i < getRoundsArray(appliedListData).length - 1 && !shouldShowBlueSegment(i, appliedListData) && !shouldShowGreySegment(i, appliedListData)"
-                            [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" 
-                            y1="1.5" 
-                            [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" 
-                            y2="1.5" 
-                            [attr.stroke]="getLineColorForSegment(i, appliedListData)" 
-                            stroke-width="3" 
-                            stroke-linecap="round"/>
-                        </ng-container>
-                      </svg>
-                      <div class="progress-bar-dots">
-                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                          <div class="progress-dot"
-                               [ngClass]="getDotClass(round, i, appliedListData)"
-                               [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
-                        </ng-container>
-                      </div>
-                      <div class="progress-bar-labels">
-                        <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                          <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">{{ round }}</div>
-                        </ng-container>
-                      </div>
+                  <span class="interview-status-text"
+                    [ngStyle]="{'color': getStatusColors(appliedListData.status).text}">{{
+                    getStatus(appliedListData.status) }}</span>
+                </span>
+              </div>
+              <div #block style="display: flex; align-items: center; gap: 8px;">
+                <!-- View Details Button should come first -->
+                <button class="view-details-btn" (click)="redirectTo(appliedListData)">
+                  <span class="view-details-text">View details</span>
+                </button>
+                <!-- Replace the three dots div with a button for menu trigger -->
+                <div class="menu-container" style="position: relative;">
+                  <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn"
+                    style="background: none; border: none; padding: 0; margin-left: 4px; cursor: pointer; z-index: 1;"
+                    onmousedown="event.preventDefault();">
+                    <span class="material-symbols-outlined">more_vert</span>
+                  </button>
+
+                  <!-- Custom dropdown menu -->
+                  <div *ngIf="isMenuOpen && currentMenuData === appliedListData" class="custom-dropdown-menu"
+                    [style.left.px]="menuPosition.x" [style.top.px]="menuPosition.y">
+                    <div *ngFor="let item of currentMenuModel" class="menu-item" [class.disabled]="item.disabled"
+                      (click)="onActionClick(item.label, appliedListData)">
+                      <span>{{ item.label }}</span>
                     </div>
                   </div>
 
-                <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
-                    <!-- Redesigned candidate details section -->
-                    <div class="candidate-details-vertical">
-                      <div class="candidate-details-row">
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Experience</div>
-                          <div class="candidate-details-value">
-                            {{ appliedListData?.experience != null ? (appliedListData.experience + ' year' + (appliedListData.experience > 1 ? 's' : '')) : 'N/A' }}
-                          </div>
-                        </div>
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Current Company</div>
-                          <div class="candidate-details-value ellipsis">{{appliedListData?.employments[0]?.companyName || 'N/A'}}</div>
-                        </div>
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Current Designation</div>
-                          <div class="candidate-details-value ellipsis">{{appliedListData?.employments[0]?.jobTitle || 'N/A'}}</div>
-                        </div>
+                  <!-- Keep PrimeNG menu as fallback -->
+                  <p-menu #globalMenu [model]="currentMenuModel" [popup]="true" appendTo="body"
+                    styleClass="custom-menu">
+                    <ng-template pTemplate="item" let-item>
+                      <div
+                        style="padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid #eee;"
+                        (click)="onActionClick(item.label, appliedListData)">
+                        <span>{{ item.label }}</span>
                       </div>
-                      <div class="candidate-details-row">
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Current Location</div>
-                          <div class="candidate-details-value ellipsis">
-                            <ng-container *ngIf="(appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async) as cityName; else noCity">{{cityName}}</ng-container>
-                            <ng-template #noCity>N/A</ng-template>
-                          </div>
-                        </div>
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Preferred Location</div>
-                          <div class="candidate-details-value ellipsis">
-                            <ng-container *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
-                            <ng-template #noPrefCity>N/A</ng-template>
-                          </div>
-                        </div>
-                        <div class="candidate-details-col">
-                          <div class="candidate-details-label">Current CTC</div>
-                          <div class="candidate-details-value ellipsis">{{appliedListData?.currentCTC || 'N/A'}}</div>
-                        </div>
-                      </div>
-                      <div class="candidate-details-row education-row">
-                        <div class="candidate-details-label">Highest Education :</div>
-                        <div class="candidate-details-value education-value ellipsis">
-                          {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} - {{appliedListData?.educations[0]?.school || 'N/A'}}
-                        </div>
-                      </div>
-                      <div class="candidate-details-row skills-row">
-                        <div class="candidate-details-label">Skills :</div>
-                        <div class="candidate-details-value skills-value">
-                          <ng-container *ngIf="appliedListData?.skills.length > 0">
-                            <div class="skills-container" [ngClass]="{'expanded': isSkillsExpanded(appliedListData)}">
-                              <!-- Show limited skills initially, all when expanded -->
-                              <ng-container *ngFor="let skill of (isSkillsExpanded(appliedListData) ? appliedListData.skills : appliedListData.skills.slice(0, 7)); let last = last">
-                                <span class="skill-item">{{ skill.skillName }}</span>
-                                <ng-container *ngIf="!last && !isSkillsExpanded(appliedListData)">, </ng-container>
-                              </ng-container>
-                              
-                              <!-- Show "show more" button if there are more than 7 skills and not expanded -->
-                              <ng-container *ngIf="appliedListData.skills.length > 7 && !isSkillsExpanded(appliedListData)">
-                                <span class="show-more-btn" (click)="toggleSkillsExpand(appliedListData)">
-                                  ... show more
-                                </span>
-                              </ng-container>
-                              
-                              <!-- Show "show less" button if expanded -->
-                              <ng-container *ngIf="isSkillsExpanded(appliedListData)">
-                                <span class="show-less-btn" (click)="toggleSkillsExpand(appliedListData)">
-                                  ... show less
-                                </span>
-                              </ng-container>
-                            </div>
-                          </ng-container>
-                          <ng-container *ngIf="appliedListData?.skills.length == 0">N/A</ng-container>
-                        </div>
-                      </div>
-                    </div>
+                    </ng-template>
+                  </p-menu>
                 </div>
+              </div>
             </div>
+            <div class="candidate-contact-info">
+              {{appliedListData?.email}} &bull; {{appliedListData?.number}}
+            </div>
+
+          </div>
         </div>
-    </div>
-    <div class="col-lg-3" style="margin-left: -16px;">
-        <!-- Filter box as a card -->
-        <div class="custom-filter-box" [formGroup]="filterForm">
-            <div class="filter-header">
-                <span class="filter-title">Filters</span>
-                <a class="clear-all" (click)="onClearFilterClick()">Clear all</a>
+        <div class="candidate-progress-flex">
+          <div class="progress-bar-container">
+            <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none"
+              xmlns="http://www.w3.org/2000/svg">
+              <!-- Dynamic line segments based on current round -->
+              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                <!-- Blue line segment (5%) for Applied status -->
+                <line
+                  *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowBlueSegment(i, appliedListData)"
+                  [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" y1="1.5"
+                  [attr.x2]="getPartialLinePosition(i, appliedListData)" y2="1.5" stroke="#52ABD7" stroke-width="3"
+                  stroke-linecap="round" />
+
+                <!-- Grey line segment (remaining 85%) for Applied status -->
+                <line
+                  *ngIf="i < getRoundsArray(appliedListData).length - 1 && shouldShowGreySegment(i, appliedListData)"
+                  [attr.x1]="getPartialLinePosition(i, appliedListData)" y1="1.5"
+                  [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" y2="1.5" stroke="#E9E9E9"
+                  stroke-width="3" stroke-linecap="round" />
+
+                <!-- Regular line segment for other statuses -->
+                <line
+                  *ngIf="i < getRoundsArray(appliedListData).length - 1 && !shouldShowBlueSegment(i, appliedListData) && !shouldShowGreySegment(i, appliedListData)"
+                  [attr.x1]="getDotPosition(i, getRoundsArray(appliedListData).length)" y1="1.5"
+                  [attr.x2]="getDotPosition(i + 1, getRoundsArray(appliedListData).length)" y2="1.5"
+                  [attr.stroke]="getLineColorForSegment(i, appliedListData)" stroke-width="3" stroke-linecap="round" />
+              </ng-container>
+            </svg>
+            <div class="progress-bar-dots">
+              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                <div class="progress-dot" [ngClass]="getDotClass(round, i, appliedListData)"
+                  [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)"></div>
+              </ng-container>
             </div>
-            <div class="filter-section">
-                <label class="filter-label">Location</label>
-                <div class="filter-pills">
-                    <button *ngFor="let loc of locationFilterList" type="button"
-                        class="filter-pill"
-                        [ngClass]="{'selected': getCheckedLocation(loc.cityID)}"
-                        (click)="toggleLocation(loc.cityID)">
-                        <ng-container *ngIf="getCheckedLocation(loc.cityID); else locText">
-                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-                            {{loc.cityName}}
-                        </ng-container>
-                        <ng-template #locText>{{loc.cityName}}</ng-template>
-                    </button>
-                </div>
+            <div class="progress-bar-labels">
+              <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
+                <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">
+                  {{ round }}</div>
+              </ng-container>
             </div>
-            <div class="filter-section">
-                <label class="filter-label">Skills</label>
-                <div class="filter-pills">
-                    <button *ngFor="let skill of skillsFilterList" type="button"
-                        class="filter-pill"
-                        [ngClass]="{'selected': getCheckedSkills(skill.skillID)}"
-                        (click)="toggleSkill(skill.skillID)">
-                        <ng-container *ngIf="getCheckedSkills(skill.skillID); else skillText">
-                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-                            {{skill.skillName}}
-                        </ng-container>
-                        <ng-template #skillText>{{skill.skillName}}</ng-template>
-                    </button>
-                </div>
-            </div>
-            <div class="filter-section">
-                <label class="filter-label">Experience</label>
-                <div class="filter-range">
-                    <input type="number" formControlName="minExp" class="filter-input" placeholder="0" min="0" />
-                    <span class="to-label">to</span>
-                    <input type="number" formControlName="maxExp" class="filter-input" placeholder="0" min="0" />
-                </div>
-            </div>
-            <div class="filter-section">
-                <label class="filter-label">Salary</label>
-                <div class="filter-range">
-                    <input type="number" formControlName="minSal" class="filter-input" placeholder="min" min="0" />
-                    <span class="to-label">to</span>
-                    <input type="number" formControlName="maxSal" class="filter-input" placeholder="max" min="0" />
-                </div>
-            </div>
-            <div class="filter-section">
-                <label class="filter-label">Education</label>
-                <input type="text" formControlName="education" class="education-input" placeholder="Type here" />
-            </div>
+          </div>
         </div>
+
+        <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
+          <!-- Redesigned candidate details section -->
+          <div class="candidate-details-vertical">
+            <div class="candidate-details-row">
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Experience</div>
+                <div class="candidate-details-value">
+                  {{ appliedListData?.experience != null ? (appliedListData.experience + ' year' +
+                  (appliedListData.experience > 1 ? 's' : '')) : 'N/A' }}
+                </div>
+              </div>
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Current Company</div>
+                <div class="candidate-details-value ellipsis">{{appliedListData?.employments[0]?.companyName || 'N/A'}}
+                </div>
+              </div>
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Current Designation</div>
+                <div class="candidate-details-value ellipsis">{{appliedListData?.employments[0]?.jobTitle || 'N/A'}}
+                </div>
+              </div>
+            </div>
+            <div class="candidate-details-row">
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Current Location</div>
+                <div class="candidate-details-value ellipsis">
+                  <ng-container
+                    *ngIf="(appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async) as cityName; else noCity">{{cityName}}</ng-container>
+                  <ng-template #noCity>N/A</ng-template>
+                </div>
+              </div>
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Preferred Location</div>
+                <div class="candidate-details-value ellipsis">
+                  <ng-container
+                    *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
+                  <ng-template #noPrefCity>N/A</ng-template>
+                </div>
+              </div>
+              <div class="candidate-details-col">
+                <div class="candidate-details-label">Current CTC</div>
+                <div class="candidate-details-value ellipsis">{{appliedListData?.currentCTC || 'N/A'}}</div>
+              </div>
+            </div>
+            <div class="candidate-details-row education-row">
+              <div class="candidate-details-label">Highest Education :</div>
+              <div class="candidate-details-value education-value ellipsis">
+                {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} -
+                {{appliedListData?.educations[0]?.school || 'N/A'}}
+              </div>
+            </div>
+            <div class="candidate-details-row skills-row">
+              <div class="candidate-details-label">Skills :</div>
+              <div class="candidate-details-value skills-value">
+                <ng-container *ngIf="appliedListData?.skills.length > 0">
+                  <div class="skills-container" [ngClass]="{'expanded': isSkillsExpanded(appliedListData)}">
+                    <!-- Show limited skills initially, all when expanded -->
+                    <ng-container
+                      *ngFor="let skill of (isSkillsExpanded(appliedListData) ? appliedListData.skills : appliedListData.skills.slice(0, 7)); let last = last">
+                      <span class="skill-item">{{ skill.skillName }}</span>
+                      <ng-container *ngIf="!last && !isSkillsExpanded(appliedListData)">, </ng-container>
+                    </ng-container>
+
+                    <!-- Show "show more" button if there are more than 7 skills and not expanded -->
+                    <ng-container *ngIf="appliedListData.skills.length > 7 && !isSkillsExpanded(appliedListData)">
+                      <span class="show-more-btn" (click)="toggleSkillsExpand(appliedListData)">
+                        ... show more
+                      </span>
+                    </ng-container>
+
+                    <!-- Show "show less" button if expanded -->
+                    <ng-container *ngIf="isSkillsExpanded(appliedListData)">
+                      <span class="show-less-btn" (click)="toggleSkillsExpand(appliedListData)">
+                        ... show less
+                      </span>
+                    </ng-container>
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="appliedListData?.skills.length == 0">N/A</ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
+  <div class="col-lg-3" style="margin-left: -16px;">
+    <!-- Filter box as a card -->
+    <div class="custom-filter-box" [formGroup]="filterForm">
+      <div class="filter-header">
+        <span class="filter-title">Filters</span>
+        <a class="clear-all" (click)="onClearFilterClick()">Clear all</a>
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Location</label>
+        <div class="filter-pills">
+          <button *ngFor="let loc of locationFilterList" type="button" class="filter-pill"
+            [ngClass]="{'selected': getCheckedLocation(loc.cityID)}" (click)="toggleLocation(loc.cityID)">
+            <ng-container *ngIf="getCheckedLocation(loc.cityID); else locText">
+              <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+              {{loc.cityName}}
+            </ng-container>
+            <ng-template #locText>{{loc.cityName}}</ng-template>
+          </button>
+        </div>
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Skills</label>
+        <div class="filter-pills">
+          <button *ngFor="let skill of skillsFilterList" type="button" class="filter-pill"
+            [ngClass]="{'selected': getCheckedSkills(skill.skillID)}" (click)="toggleSkill(skill.skillID)">
+            <ng-container *ngIf="getCheckedSkills(skill.skillID); else skillText">
+              <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+              {{skill.skillName}}
+            </ng-container>
+            <ng-template #skillText>{{skill.skillName}}</ng-template>
+          </button>
+        </div>
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Experience</label>
+        <div class="filter-range">
+          <input type="number" formControlName="minExp" class="filter-input" placeholder="0" min="0" />
+          <span class="to-label">to</span>
+          <input type="number" formControlName="maxExp" class="filter-input" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Salary</label>
+        <div class="filter-range">
+          <input type="number" formControlName="minSal" class="filter-input" placeholder="min" min="0" />
+          <span class="to-label">to</span>
+          <input type="number" formControlName="maxSal" class="filter-input" placeholder="max" min="0" />
+        </div>
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Education</label>
+        <input type="text" formControlName="education" class="education-input" placeholder="Type here" />
+      </div>
+    </div>
+  </div>
 </div>
 
 
 
 @if(this.rescheduleBotPopup){
 <p-dialog header="Reinitiate Bot Interview" [(visible)]="rescheduleBotPopup" [modal]="true"
-    [breakpoints]=" {'900px': '55vw','600px': '70vw'}" [style]="{width: '35vw'}" [baseZIndex]="10000"
-    [draggable]="false" [resizable]="true">
-    <div class="mt-4">
-        Ebot interview is re-triggered for this candidate. The link will be valid for next 72 hours.
-    </div>
-    <ng-template pTemplate="footer">
-        <button pButton class="p-button-primary" type="button" label="Okay"
-            (click)="onRescheduleBotInterview()"></button>
-    </ng-template>
+  [breakpoints]=" {'900px': '55vw','600px': '70vw'}" [style]="{width: '35vw'}" [baseZIndex]="10000" [draggable]="false"
+  [resizable]="true">
+  <div class="mt-4">
+    Ebot interview is re-triggered for this candidate. The link will be valid for next 72 hours.
+  </div>
+  <ng-template pTemplate="footer">
+    <button pButton class="p-button-primary" type="button" label="Okay" (click)="onRescheduleBotInterview()"></button>
+  </ng-template>
 </p-dialog>
 }
 
 <p-confirmDialog #cd [style]="{width: 'clamp(40vw, 80%, 700px)'}">
-    <ng-template pTemplate="header">
-        <h2>Confirmation</h2>
-    </ng-template>
-    <ng-template pTemplate="footer">
-        <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
-            (click)="cd.reject()"></button>
-        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
-            (click)="cd.accept()"></button>
-    </ng-template>
+  <ng-template pTemplate="header">
+    <h2>Confirmation</h2>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
+      (click)="cd.reject()"></button>
+    <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
+      (click)="cd.accept()"></button>
+  </ng-template>
 </p-confirmDialog>
 
 <p-dialog header="Manual Shortlist" [(visible)]="descModal" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
-    [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false" [resizable]="false"
-    [contentStyle]="{'overflow':'auto'}">
-    <ng-template pTemplate="body">
+  [style]="{ width: '30vw', minHeight: '20vh' }" [modal]="true" [draggable]="false" [resizable]="false"
+  [contentStyle]="{'overflow':'auto'}">
+  <ng-template pTemplate="body">
 
-        <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
-            <div class="jobs-apply-post-detail">
-                <span class="applied-jobs-body-head">Candidate Name</span>
-                <span class="applied-jobs-body-value">{{manualScheduleData?.name |
-                    customtitlecase}}
-                </span>
-                <span class="applied-jobs-body-head">Email</span>
-                <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
-                    manualScheduleData?.email : 'N/A'}}
-                </span>
-                <span class="applied-jobs-body-head">Shortlisting round</span>
-                <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}</span>
-            </div>
-        </div>
+    <div style="display: flex;flex-direction: column;gap: 4px;flex:1">
+      <div class="jobs-apply-post-detail">
+        <span class="applied-jobs-body-head">Candidate Name</span>
+        <span class="applied-jobs-body-value">{{manualScheduleData?.name |
+          customtitlecase}}
+        </span>
+        <span class="applied-jobs-body-head">Email</span>
+        <span class="applied-jobs-body-value">{{manualScheduleData?.email ?
+          manualScheduleData?.email : 'N/A'}}
+        </span>
+        <span class="applied-jobs-body-head">Shortlisting round</span>
+        <span class="applied-jobs-body-value"> {{manualScheduleData?.currentRound }}</span>
+      </div>
+    </div>
 
-        <div class="w-100 divider"></div>
-        <span class="applied-jobs-body-head">Reason</span>
-        <textarea placeholder="Please enter the reason here..." [style]="{ width: '28vw', minHeight: '10vh' }" rows="3"
-            [(ngModel)]="reason" [ngModelOptions]="{standalone: true}">  </textarea>
-        <div class="w-100 divider"></div>
-        <button class="me-2 p-button-primary" type="button" pButton icon="pi pi-check" label="Submit"
-            (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
-        <button type="button" pButton class="p-button-danger" icon="pi pi-times" label="Cancel"
-            (click)="descModal=false"></button>
-    </ng-template>
+    <div class="w-100 divider"></div>
+    <span class="applied-jobs-body-head">Reason</span>
+    <textarea placeholder="Please enter the reason here..." [style]="{ width: '28vw', minHeight: '10vh' }" rows="3"
+      [(ngModel)]="reason" [ngModelOptions]="{standalone: true}">  </textarea>
+    <div class="w-100 divider"></div>
+    <button class="me-2 p-button-primary" type="button" pButton icon="pi pi-check" label="Submit"
+      (click)="onManualShortlist(manualScheduleData)" (click)="descModal=false"></button>
+    <button type="button" pButton class="p-button-danger" icon="pi pi-times" label="Cancel"
+      (click)="descModal=false"></button>
+  </ng-template>
 
 </p-dialog>
 
 <!-- Pagination Component -->
 <div class="pagination-container" *ngIf="paginationArray.length > 1">
-    <div class="pagination-wrapper">
-        <button class="pagination-nav-btn" 
-                [disabled]="filterForm.get('pageOffSet')?.value <= 1"
-                (click)="paginateList(filterForm.get('pageOffSet')?.value - 1)">
-            <span class="pagination-nav-text">← Previous</span>
-        </button>
-        
-        <div class="pagination-numbers">
-            <ng-container *ngFor="let page of paginationArray; let i = index">
-                <ng-container *ngIf="i === 0 || i === paginationArray.length - 1 || 
+  <div class="pagination-wrapper">
+    <button class="pagination-nav-btn" [disabled]="filterForm.get('pageOffSet')?.value <= 1"
+      (click)="paginateList(filterForm.get('pageOffSet')?.value - 1)">
+      <span class="pagination-nav-text">← Previous</span>
+    </button>
+
+    <div class="pagination-numbers">
+      <ng-container *ngFor="let page of paginationArray; let i = index">
+        <ng-container *ngIf="i === 0 || i === paginationArray.length - 1 || 
                                    (page >= filterForm.get('pageOffSet')?.value - 2 && 
                                     page <= filterForm.get('pageOffSet')?.value + 2)">
-                    <button class="pagination-number-btn" 
-                            [class.active]="page === filterForm.get('pageOffSet')?.value"
-                            (click)="paginateList(page)">
-                        {{ page }}
-                    </button>
-                </ng-container>
-                <ng-container *ngIf="i > 0 && i < paginationArray.length - 1 && 
+          <button class="pagination-number-btn" [class.active]="page === filterForm.get('pageOffSet')?.value"
+            (click)="paginateList(page)">
+            {{ page }}
+          </button>
+        </ng-container>
+        <ng-container *ngIf="i > 0 && i < paginationArray.length - 1 && 
                                    (page === filterForm.get('pageOffSet')?.value - 3 || 
                                     page === filterForm.get('pageOffSet')?.value + 3)">
-                    <span class="pagination-ellipsis">...</span>
-                </ng-container>
-            </ng-container>
-        </div>
-        
-        <button class="pagination-nav-btn" 
-                [disabled]="filterForm.get('pageOffSet')?.value >= paginationArray.length"
-                (click)="paginateList(filterForm.get('pageOffSet')?.value + 1)">
-            <span class="pagination-nav-text">Next →</span>
-        </button>
+          <span class="pagination-ellipsis">...</span>
+        </ng-container>
+      </ng-container>
     </div>
+
+    <button class="pagination-nav-btn" [disabled]="filterForm.get('pageOffSet')?.value >= paginationArray.length"
+      (click)="paginateList(filterForm.get('pageOffSet')?.value + 1)">
+      <span class="pagination-nav-text">Next →</span>
+    </button>
+  </div>
 </div>
 
 <div class="card flex text-center">
-    <p-dialog [(visible)]="showReasonForSpecialRoundPopup" [modal]="true" header="Reason For Special Round"
-        [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
-        (onHide)="closesReasonForSpecialRoundPopup()">
-        <div class="flex flex-col gap-4">
-            <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px"
-                (ngModelChange)="validateInput()"></textarea>
-            <div class="flex justify-end">
-                <button (click)="addReasonForSpecialRound()" pButton type="button" label="Add Reason"
-                    class="p-button-primary mb-3" [disabled]="isInvalid"></button>
-            </div>
-        </div>
-    </p-dialog>
+  <p-dialog [(visible)]="showReasonForSpecialRoundPopup" [modal]="true" header="Reason For Special Round"
+    [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
+    (onHide)="closesReasonForSpecialRoundPopup()">
+    <div class="flex flex-col gap-4">
+      <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px"
+        (ngModelChange)="validateInput()"></textarea>
+      <div class="flex justify-end">
+        <button (click)="addReasonForSpecialRound()" pButton type="button" label="Add Reason"
+          class="p-button-primary mb-3" [disabled]="isInvalid"></button>
+      </div>
+    </div>
+  </p-dialog>
 </div>
 
 
 <!-- Schedule Bot Interview Dialog -->
-<p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog"
-    [modal]="true" [closable]="false" [style]="{width: '36vw'}">
-    <div class="p-fluid">
-        <label for="scheduleDateTime">Schedule bot interview on:</label>
-        <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)"
-            [showTime]="true" [hourFormat]="'12'" [showIcon]="true"
-            inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
-        </p-calendar>
-        <small *ngIf="dateTimeError" class="p-error">Please select a valid date and time.</small>
-    </div>
+<p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog" [modal]="true" [closable]="false"
+  [style]="{width: '36vw'}">
+  <div class="p-fluid">
+    <label for="scheduleDateTime">Schedule bot interview on:</label>
+    <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)" [showTime]="true"
+      [hourFormat]="'12'" [showIcon]="true" inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
+    </p-calendar>
+    <small *ngIf="dateTimeError" class="p-error">Please select a valid date and time.</small>
+  </div>
 
-    <div *ngIf="scheduledDateTime" class="mt-3">
-        <p style="font-weight: 500;">
-            <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d,y,h:mm a' }}
-        </p>
-        <div style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
-            <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
-            <small>The Ebot interview link is valid for 72 hours from the scheduled time.</small>
-        </div>
+  <div *ngIf="scheduledDateTime" class="mt-3">
+    <p style="font-weight: 500;">
+      <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d,y,h:mm a' }}
+    </p>
+    <div style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
+      <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
+      <small>The Ebot interview link is valid for 72 hours from the scheduled time.</small>
     </div>
-    <div class="p-dialog-footer">
-        <button pButton label="Confirm" class="confirm" icon="pi pi-check"
-            (click)="confirmSchedule()"></button>
-        <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times"
-            class="p-button-secondary"
-            (click)="showConfirmationDialog = false"></button>
-    </div>
+  </div>
+  <div class="p-dialog-footer">
+    <button pButton label="Confirm" class="confirm" icon="pi pi-check" (click)="confirmSchedule()"></button>
+    <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times" class="p-button-secondary"
+      (click)="showConfirmationDialog = false"></button>
+  </div>
 </p-dialog>
 
 <!-- Manual Schedule Interview Dialog -->
-<p-dialog header="Manual Schedule Interview" [(visible)]="visible"
-    [breakpoints]="{'960px': '75vw', '640px': '85vw' }" [style]="{ width: '65vw', minHeight: '55vh' }"
-    [modal]="true" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}">
-    <div class="mt-2 p-4">
-        <form [formGroup]="interviewForm" (submit)="onReinitiateInterview()">
+<p-dialog header="Manual Schedule Interview" [(visible)]="visible" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
+  [style]="{ width: '65vw', minHeight: '55vh' }" [modal]="true" [draggable]="false" [resizable]="false"
+  [contentStyle]="{'overflow':'auto'}">
+  <div class="mt-2 p-4">
+    <form [formGroup]="interviewForm" (submit)="onReinitiateInterview()">
+      <div class="row align-items-center mt-3">
+        <div class="container d-flex justify-content-center align-items-center">
+          <div class="col-md-8" style="margin-left:30%">
             <div class="row align-items-center mt-3">
-                <div class="container d-flex justify-content-center align-items-center">
-                    <div class="col-md-8" style="margin-left:30%">
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3" style="padding: unset;width: 19%;">
-                                <label for="job-post-code">Job Post Code </label>
-                            </div>
+              <div class="col-md-3" style="padding: unset;width: 19%;">
+                <label for="job-post-code">Job Post Code </label>
+              </div>
 
-                            <div class="col-md-5">
-                                <div id="jobPostCode" class="form-control-plaintext">
-                                    <span class="colon">:</span>
-                                    {{ this.jobData.jobPostCode || 'Not Available' }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3" style="padding: unset;width: 19%;">
-                                <label for="candidate-email">Candidate Email </label>
-                            </div>
-                            <div class="col-md-6">
-                                <div id="candidateEmail" class="form-control-plaintext">
-                                    <span class="colon">:</span>
-                                    {{ interviewForm.get('candidateEmail')?.value || 'Not Available' }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row align-items-center mt-3">
-                            <div class="col-md-3" style="padding: unset;width: 19%;">
-                                <label for="round">Round </label>
-                            </div>
-                            <div class="col-md-6">
-                                <div id="round" class="form-control-plaintext">
-                                    <span class="colon">:</span>
-                                    {{ interviewForm.get('round')?.value || 'Not Available' }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+              <div class="col-md-5">
+                <div id="jobPostCode" class="form-control-plaintext">
+                  <span class="colon">:</span>
+                  {{ this.jobData.jobPostCode || 'Not Available' }}
                 </div>
-
-                <div class="row mt-3">
-                    <div class="col-md-6">
-                        <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
-                        <p-dropdown id="interviewerType" [options]="interviewerTypes"
-                            formControlName="interviewerType" placeholder="Select interviewer type"
-                            (onChange)="fetchAllInterviewers($event)"></p-dropdown>
-                        <small
-                            *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
-                            class="text-danger">
-                            Interviewer Type is required.
-                        </small>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
-                        <p-dropdown id="interviewerEmail" formControlName="interviewerEmail" appendTo="body"
-                            [options]="filteredInterviewers" optionLabel="label" optionValue="value" filter="true"
-                            [virtualScroll]="true" [virtualScrollItemSize]="20"
-                            placeholder="Select interviewer's email"></p-dropdown>
-                        <small
-                            *ngIf="interviewForm.get('interviewerEmail')?.invalid && interviewForm.get('interviewerEmail')?.touched"
-                            class="text-danger">
-                            Interviewer Email is required.
-                        </small>
-                    </div>
-                </div>
-
-                <!-- Second Row: Start Time and Duration -->
-                <div class="row mt-3">
-                    <div class="col-md-4">
-                        <label for="start-time">Date <span class="text-danger">*</span></label>
-                        <p-calendar id="startTime" formControlName="startTime" [hourFormat]="'24'"
-                            [minDate]="minDateTime" placeholder="Select start time" [disabled]="false"
-                            [appendTo]="'body'">
-                        </p-calendar>
-                        <small
-                            *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched"
-                            class="text-danger">
-                            Start Time is required.
-                        </small>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="templatedisplay">Start Time <span class="text-danger">*</span></label>
-                        <p-calendar formControlName="date3" [iconDisplay]="'input'" [showIcon]="true"
-                            [timeOnly]="true" appendTo="body" [minDate]="minSelectableTime"
-                            inputId="templatedisplay" (onSelect)="onChangeTime($event)"
-                            (onBlur)="onChangeTime($event)" [hourFormat]="hourFormat">
-                            <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
-                                <i class="pi pi-clock pointer-events-none" (click)="clickCallBack($event)"></i>
-                            </ng-template>
-                        </p-calendar>
-                    </div>
-                    <div class="col-md-4">
-                        <label for="duration">Duration (in minutes) <span class="text-danger">*</span></label>
-                        <input id="duration" type="number" class="form-control" formControlName="duration"
-                            placeholder="Enter duration in minutes" required />
-                        <small
-                            *ngIf="interviewForm.get('duration')?.invalid && interviewForm.get('duration')?.touched"
-                            class="text-danger">
-                            Duration is required.
-                        </small>
-                    </div>
-                </div>
-                <div class="w-100 mt-4" style="display: flex; gap: 4px; justify-content: end;">
-                    <button type="submit" pButton label="Submit" class="p-button-primary"
-                        [disabled]="this.interviewForm.invalid"></button>
-                    <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
-                        (click)="cancelManualSchedule()"></button>
-                </div>
+              </div>
             </div>
-        </form>
-    </div>
+
+            <div class="row align-items-center mt-3">
+              <div class="col-md-3" style="padding: unset;width: 19%;">
+                <label for="candidate-email">Candidate Email </label>
+              </div>
+              <div class="col-md-6">
+                <div id="candidateEmail" class="form-control-plaintext">
+                  <span class="colon">:</span>
+                  {{ interviewForm.get('candidateEmail')?.value || 'Not Available' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row align-items-center mt-3">
+              <div class="col-md-3" style="padding: unset;width: 19%;">
+                <label for="round">Round </label>
+              </div>
+              <div class="col-md-6">
+                <div id="round" class="form-control-plaintext">
+                  <span class="colon">:</span>
+                  {{ interviewForm.get('round')?.value || 'Not Available' }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-3">
+          <div class="col-md-6">
+            <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
+            <p-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
+              placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)"></p-dropdown>
+            <small
+              *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
+              class="text-danger">
+              Interviewer Type is required.
+            </small>
+          </div>
+
+          <div class="col-md-6">
+            <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
+            <p-dropdown id="interviewerEmail" formControlName="interviewerEmail" appendTo="body"
+              [options]="filteredInterviewers" optionLabel="label" optionValue="value" filter="true"
+              [virtualScroll]="true" [virtualScrollItemSize]="20" placeholder="Select interviewer's email"></p-dropdown>
+            <small
+              *ngIf="interviewForm.get('interviewerEmail')?.invalid && interviewForm.get('interviewerEmail')?.touched"
+              class="text-danger">
+              Interviewer Email is required.
+            </small>
+          </div>
+        </div>
+
+        <!-- Second Row: Start Time and Duration -->
+        <div class="row mt-3">
+          <div class="col-md-4">
+            <label for="start-time">Date <span class="text-danger">*</span></label>
+            <p-calendar id="startTime" formControlName="startTime" [hourFormat]="'24'" [minDate]="minDateTime"
+              placeholder="Select start time" [disabled]="false" [appendTo]="'body'">
+            </p-calendar>
+            <small *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched"
+              class="text-danger">
+              Start Time is required.
+            </small>
+          </div>
+          <div class="col-md-4">
+            <label for="templatedisplay">Start Time <span class="text-danger">*</span></label>
+            <p-calendar formControlName="date3" [iconDisplay]="'input'" [showIcon]="true" [timeOnly]="true"
+              appendTo="body" [minDate]="minSelectableTime" inputId="templatedisplay" (onSelect)="onChangeTime($event)"
+              (onBlur)="onChangeTime($event)" [hourFormat]="hourFormat">
+              <ng-template pTemplate="inputicon" let-clickCallBack="clickCallBack">
+                <i class="pi pi-clock pointer-events-none" (click)="clickCallBack($event)"></i>
+              </ng-template>
+            </p-calendar>
+          </div>
+          <div class="col-md-4">
+            <label for="duration">Duration (in minutes) <span class="text-danger">*</span></label>
+            <input id="duration" type="number" class="form-control" formControlName="duration"
+              placeholder="Enter duration in minutes" required />
+            <small *ngIf="interviewForm.get('duration')?.invalid && interviewForm.get('duration')?.touched"
+              class="text-danger">
+              Duration is required.
+            </small>
+          </div>
+        </div>
+        <div class="w-100 mt-4" style="display: flex; gap: 4px; justify-content: end;">
+          <button type="submit" pButton label="Submit" class="p-button-primary"
+            [disabled]="this.interviewForm.invalid"></button>
+          <button type="button" pButton label="Cancel" class="p-button-outlined p-button-tertiary"
+            (click)="cancelManualSchedule()"></button>
+        </div>
+      </div>
+    </form>
+  </div>
 </p-dialog>
+
+
 
 <!-- Resume Upload Dialog -->
 @if(filledFormPopup){
-<p-dialog [visible]="filledFormPopup" [modal]="true" header="Upload your resume"
-    [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false"
-    [contentStyle]="{'overflow':'auto'}" (visibleChange)="onClose()">
-    <div [formGroup]="candidateFormGroup">
-        <div class="tile mt-3">
-            <div class="row pt-3">
-                <div class="col-md-12">
-                    <h3 class="inner-title mb-1" style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                        Basic Details</h3>
-                </div>
-            </div>
-            <div class="row gap-maintain-sm">
-                <div class="col-lg-4">
-                    <label>First Name<span class="mandatory">*</span></label>
-                    <hb-textinput [control]="candidateFormGroup.controls.firstName" ngDefaultControl
-                        requiredErrorMessage="Please enter your first name">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('firstName')?.errors?.['required']">
-                                Please enter your first name.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('firstName')?.errors?.['minlength']">
-                                First name should be at least 2 characters long.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
-                </div>
-
-                <div class="col-lg-4">
-                    <label>Last Name<span class="mandatory">*</span></label>
-                    <hb-textinput [control]="candidateFormGroup.controls.lastName" ngDefaultControl
-                        requiredErrorMessage="Please enter your last name">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('lastName')?.errors?.['required']">
-                                Please enter your last name.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('lastName')?.errors?.['minlength']">
-                                Last name should be at least 2 characters long.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
-                </div>
-            </div>
-            <div class="row gap-maintain-sm">
-                <div class="col-lg-4">
-                    <label>Email Address<span class="mandatory">*</span></label>
-                    <hb-email class="email" [control]="candidateFormGroup.controls.email" ngDefaultControl
-                        [readonly]="false" requiredErrorMessage="Please enter Email">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Please enter
-                                your
-                                Email
-                                ID.</small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please enter
-                                valid
-                                Email
-                                ID.</small>
-                        </ng-container>
-                    </hb-email>
-                </div>
-                <div class="col-lg-4">
-                    <label for="number">Mobile Number<span class="mandatory">*</span></label>
-                    <div class="row">
-                        <div class="panel-group" id="accordion">
-                            <app-country-picker [isRequired]="true"
-                                [formControlTouched]="candidateFormGroup?.get('mobile')?.touched"
-                                [defaultCountry]="selectedCountry" [isCanada]="isCanada"
-                                [defaultNumber]="candidateFormGroup.value.mobile"
-                                (updateValue)="updateMobileValue($event)" [fromResumeUpload]="true">
-                            </app-country-picker>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-2 mt-lg-3" style="display: flex; align-items: center; gap: 10px;">
-                    <p-checkbox formControlName="isFresher" [binary]="true" inputId="binary"></p-checkbox>
-                    <label for="isfresher" style="margin-bottom: 0px !important;">Is Fresher?</label>
-                </div>
-
-                <div class="col-lg-2"
-                    style="display: flex; align-items: center; gap: 10px;margin-top: 20px;">
-                    <p-checkbox formControlName="openToWork" [binary]="true" inputId="binary"></p-checkbox>
-                    <label for="opentowork" style="margin-bottom: 0px !important;">Open to work</label>
-                </div>
-            </div>
-
-            <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
-                <div class="col-lg-8 col-md-8" style=" position: relative;">
-                    <label for="streetadd">Street Address</label>
-                    <div class="p-inputgroup" style="display: flex;flex-direction: column;gap: 4px;">
-                        <input class="w-100" pInputText formControlName="address"
-                            (focus)="showSuggestionDropdown = true; focusStreet()"
-                            (blur)="hideDropdown()" />
-                        <div style="height: 20px; display: flex;align-items: st;"
-                            *ngIf="(candidateFormGroup.get('address')?.touched) && ((candidateFormGroup.get('address')?.errors?.['required']) || (candidateFormGroup.get('address')?.errors?.['maxlength'])) ">
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
-                                enter street address
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('address')?.errors?.['maxlength'] && candidateFormGroup.get('address')?.touched">
-                                StreetAddress must have atmost 250 characters.
-                            </small>
-                        </div>
-                    </div>
-                    @if(candidateFormGroup.controls.address.value){
-                    <div *ngIf="locationSuggestionList.length > 0 && showSuggestionDropdown" style="height: 30vh;position: absolute;top: 80%; right: 1% !important;left: 1%;
-                            z-index: 99 !important;
-                            background: whitesmoke;
-                            overflow: auto;
-                            border-radius: 8px;">
-                        <div *ngFor="let data of locationSuggestionList"
-                            style="padding:14px;cursor: pointer;" (click)="getPlaceDetails(data)">
-                            {{data?.description}}
-                        </div>
-                    </div>
-                    }
-                </div>
-
-                <div class="col-lg-4 col-md-4">
-                    <label for="country" class="block">Country<span class="mandatory">*</span></label>
-                    <div class="position-relative">
-                        <hb-dropdown optionLabel="countryName" optionValue="countryID"
-                            placeholder="Select country"
-                            [control]="candidateFormGroup.controls['countryID']"
-                            [options]="masterData?.countries ?? []" [showClear]="false" [filter]="filter"
-                            [required]="true" (onChange)="setStates($event.value); onCountryChange()">
-                        </hb-dropdown>
-                        <small class="block text-danger mt-1 position-absolute" style="top: 100%; left: 0;"
-                            *ngIf="candidateFormGroup.get('countryID')?.errors?.['required'] && candidateFormGroup.get('countryID')?.touched">
-                            Please select Country.
-                        </small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
-
-                <div class="col-lg-4">
-
-                    <label for="state" class="block">State<span class="mandatory">*</span></label>
-                    <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
-                        [control]="candidateFormGroup.controls.stateID" [options]="states ?? []"
-                        [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)"
-                        requiredErrorMessage="Please select State.">
-                    </hb-dropdown>
-
-                </div>
-
-                <div class="col-lg-4">
-
-                    <label for="city" class="block">City<span class="mandatory">*</span></label>
-                    <hb-dropdown optionLabel="cityName" optionValue="cityID"
-                        [control]="candidateFormGroup.controls.cityID" [options]="cities ?? []"
-                        [showClear]="false" [filter]="filter" placeholder="select city"
-                        requiredErrorMessage="Please select City.">
-                    </hb-dropdown>
-                </div>
-
-                <div class="col-lg-4">
-                    <label for="postal">Zip/Postal Code</label>
-                    <hb-textinput ngDefaultControl [control]="candidateFormGroup.controls.postalCode"
-                        [isCanadaZip]="isCanada" (keypress)="onPostalCodeKeyPress($event)"
-                        requiredErrorMessage="Please enter Zip/Postal Code">
-                        <ng-container errorMessages>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.controls.postalCode?.errors?.['required']">
-                                Please enter Pincode.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['minlength']">
-                                Pincode must have at least 5 characters.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['maxlength']">
-                                Pincode must have at most 10 characters.
-                            </small>
-                            <small class="block text-danger"
-                                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['pattern']">
-                                Invalid postal code format.
-                            </small>
-                        </ng-container>
-                    </hb-textinput>
-                </div>
-            </div>
-            <div class="row gap-maintain-sm">
-                <div class="row" style="padding-right: unset !important;">
-                    <div class="col-lg-12"
-                        style="display: flex; flex-direction: column;gap: 5px; margin-bottom: 10px;padding-right: unset !important">
-                        <label for="profsummary">Summary<span class="mandatory">*</span></label>
-                        <quill-editor
-                            style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important; "
-                            formControlName="summary" [style]="{ height: '255px'}"
-                            placeholder="Enter professional summary" [modules]="quillConfig"
-                            class="w-100"></quill-editor>
-                    </div>
-                </div>
-
-                <div [formGroup]="keySkillsFormGroup" style="overflow: auto;padding-bottom: 12px;">
-
-                    <div class="row pt-3">
-                        <h3 class="inner-title mb-1 col-lg-6"
-                            style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                            Key
-                            Skills</h3>
-
-                    </div>
-                    <table aria-describedby="Key Skills" *ngIf="keySkillsFormArray.length >= 1"
-                        style="width:100%" class="table">
-                        <thead>
-                            <tr>
-                                <th scope="col" style="padding: 10px;">Skill Set<span
-                                        class="mandatory">*</span>
-                                </th>
-                                <th scope="col" style="padding: 10px;">Years of Experience<span
-                                        class="mandatory">*</span></th>
-                                <th scope="col" style="padding: 10px;">Month of Experience</th>
-                                <th scope="col" style="padding: 10px;text-align: center;">Is Primary</th>
-                                <th scope="col" style="padding: 10px;text-align: center;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody formArrayName="keySkillData" class="key-skill">
-                            <ng-container
-                                *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index">
-                                <tr [formGroupName]="pointIndex">
-                                    <td style="padding: 10px;">
-                                        <p-dropdown
-                                                [options]="getFilteredSkills(pointIndex)"
-                                                formControlName="skillName"
-                                                [optionLabel]="'skillName'"
-                                                [optionValue]="'skillName'"
-                                                [placeholder]="'Skill type'"
-                                                [showClear]="true"
-                                                [resetFilterOnHide]="true"
-                                                [filter]="true"
-                                                appendTo="body">
-                                                </p-dropdown>
-                                        <small class="block text-danger"
-                                        *ngIf="keySkillsFormArray.controls[pointIndex].get('skillName')?.invalid && keySkillsFormArray.controls[pointIndex].get('skillName')?.touched">
-                                        Please select skill.
-                                      </small>
-                                    </td>
-
-                                    <td style="padding: 10px;">
-                                        <input type="number" formControlName="yearsOfExperience" pInputText
-                                            appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
-                                            (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('yearsOfExperience'))" />
-                                        <small
-                                            *ngIf="keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.errors?.['required'] && keySkillsFormArray.controls[pointIndex].get('yearsOfExperience')?.touched"
-                                            class="block text-danger">
-                                            Please
-                                            enter years of experience.
-                                        </small>
-                                    </td>
-                                    <td style="padding: 10px;">
-                                        <input type="number" formControlName="monthsOfExperience" pInputText
-                                            appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
-                                            (keypress)="setValue($event,keySkillsFormGroup.get('keySkillData').controls[pointIndex].get('monthsOfExperience'))" />
-                                    </td>
-                                    <td style="padding: 10px;">
-                                        <div
-                                            style="display: flex; justify-content: center; align-items: center;height:40px;">
-                                            <p-checkbox formControlName="isPrimary" [binary]="true"
-                                                inputId="binary"></p-checkbox>
-                                        </div>
-                                    </td>
-                                    <td style="padding: 10px;">
-                                        <div style="display:flex; justify-content: center; align-items: center;height: 40px;"
-                                            *ngIf="(this.candidateFormGroup.get('isFresher').value || keySkillsFormArray.length > 1  )">
-
-                                            <svg pTooltip="Remove key skill" style="cursor:pointer"
-                                                (click)="removekeySkillData(pointIndex)" width="25"
-                                                height="25" viewBox="0 0 25 25" fill="none"
-                                                xmlns="http://www.w3.org/2000/svg">
-                                                <path
-                                                    d="M10.269 5.35707H14.7333C14.7333 4.76507 14.4981 4.19732 14.0795 3.77871C13.6609 3.3601 13.0931 3.12493 12.5011 3.12493C11.9091 3.12493 11.3414 3.3601 10.9228 3.77871C10.5041 4.19732 10.269 4.76507 10.269 5.35707ZM8.92969 5.35707C8.92969 4.40987 9.30596 3.50146 9.97573 2.83169C10.6455 2.16192 11.5539 1.78564 12.5011 1.78564C13.4483 1.78564 14.3567 2.16192 15.0265 2.83169C15.6963 3.50146 16.0725 4.40987 16.0725 5.35707H21.6529C21.8305 5.35707 22.0008 5.42762 22.1264 5.55321C22.252 5.67879 22.3225 5.84912 22.3225 6.02672C22.3225 6.20432 22.252 6.37464 22.1264 6.50023C22.0008 6.62581 21.8305 6.69636 21.6529 6.69636H20.4833L19.3967 19.7348C19.3176 20.6833 18.885 21.5674 18.1846 22.2119C17.4842 22.8564 16.5672 23.2141 15.6154 23.2142H9.38683C8.43504 23.2141 7.51803 22.8564 6.81764 22.2119C6.11725 21.5674 5.68464 20.6833 5.60558 19.7348L4.51897 6.69636H3.34933C3.17173 6.69636 3.0014 6.62581 2.87582 6.50023C2.75024 6.37464 2.67969 6.20432 2.67969 6.02672C2.67969 5.84912 2.75024 5.67879 2.87582 5.55321C3.0014 5.42762 3.17173 5.35707 3.34933 5.35707H8.92969ZM6.9404 19.6231C6.99146 20.2369 7.27132 20.8091 7.72446 21.2262C8.17761 21.6432 8.77095 21.8748 9.38683 21.8749H15.6154C16.2313 21.8748 16.8246 21.6432 17.2778 21.2262C17.7309 20.8091 18.0108 20.2369 18.0618 19.6231L19.1404 6.69636H5.86272L6.9404 19.6231ZM10.4922 9.82136C10.6698 9.82136 10.8401 9.89191 10.9657 10.0175C11.0913 10.1431 11.1618 10.3134 11.1618 10.491V18.0803C11.1618 18.2579 11.0913 18.4282 10.9657 18.5538C10.8401 18.6794 10.6698 18.7499 10.4922 18.7499C10.3146 18.7499 10.1443 18.6794 10.0187 18.5538C9.8931 18.4282 9.82254 18.2579 9.82254 18.0803V10.491C9.82254 10.3134 9.8931 10.1431 10.0187 10.0175C10.1443 9.89191 10.3146 9.82136 10.4922 9.82136ZM15.1797 10.491C15.1797 10.3134 15.1091 10.1431 14.9836 10.0175C14.858 9.89191 14.6876 9.82136 14.51 9.82136C14.3324 9.82136 14.1621 9.89191 14.0365 10.0175C13.911 10.1431 13.8404 10.3134 13.8404 10.491V18.0803C13.8404 18.2579 13.911 18.4282 14.0365 18.5538C14.1621 18.6794 14.3324 18.7499 14.51 18.7499C14.6876 18.7499 14.858 18.6794 14.9836 18.5538C15.1091 18.4282 15.1797 18.2579 15.1797 18.0803V10.491Z"
-                                                    fill="#FF1925" />
-                                            </svg>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </ng-container>
-                        </tbody>
-                    </table>
-
-
-                    <div style="display: flex;justify-content: end;width: 100%;">
-                        <button pButton class="p-button-outlined p-button-success add-more-btn"
-                            [label]=" keySkillsFormArray.value.length >= 1 ? ' Add more skill' : 'Add skill'"
-                            (click)="addKeySkill()"></button>
-                    </div>
-                </div>
-            </div>
-            <div [formGroup]="professionalDetailsFormGroup">
-                <div class="tile mt-3">
-
-                    <div class="row pt-3">
-                        <div class="col-md-12">
-                            <h3 class="inner-title mb-1"
-                                style="font-weight: 600;font-size: 20px;color: #1BA80F;">
-                                Personal Details</h3>
-                        </div>
-                    </div>
-
-                    <div class="row gap-maintain-sm">
-
-                        <div class="col-lg-4">
-                            <label for="gender">Gender</label>
-                            <hb-dropdown optionLabel="name" class="select-company-location"
-                                optionValue="value" placeholder="select gender"
-                                [control]="professionalDetailsFormGroup.controls.gender" [options]="gender"
-                                [showClear]="false" [filter]="filter">
-                            </hb-dropdown>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <label for="dob">Date of Birth</label>
-                            <p-calendar formControlName="dateOfBirth" [showIcon]="true" appendTo="body"
-                                [maxDate]="todayDate" (ngModelChange)="onDOBChange()"
-                                (onSelect)="onDOBChange()"></p-calendar>
-                        </div>
-                    </div>
-
-                    <div class="row gap-maintain-sm" style="margin-top: 1.5rem;">
-
-                        <div class="col-lg-8">
-                            <label for="language">Language</label>
-                            <p-autoComplete [formControlName]="'language'" [suggestions]=" Languageitemss"
-                                class="languageAutoComplete" (completeMethod)="filterLanguage($event)"
-                                [multiple]="true" class="lang-auto"></p-autoComplete>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
+<p-dialog [visible]="filledFormPopup" [modal]="true" header="Upload your resume" [breakpoints]="{ '960px': '75vw' }"
+  [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}"
+  (visibleChange)="onClose()" styleClass="resume-upload-dialog">
+  <div [formGroup]="candidateFormGroup">
+    <div class="tile mt-3">
+      <div class="row">
+        <div class="col-md-12">
+          <h3 class="upload-resume-title">Jobseeker Details</h3>
         </div>
-    </div>
+      </div>
+      <div class="row pt-3">
+        <div class="col-md-12">
+          <h3 class="basic-details-title">Basic Details</h3>
+        </div>
+      </div>
+      <div class="row gap-maintain-sm">
+        <div class="col-lg-3">
+          <label>First Name<span class="mandatory">*</span></label>
+          <input type="text" formControlName="firstName" pInputText class="w-100" placeholder="Enter first name"
+            [ngClass]="{'error-field': candidateFormGroup.get('firstName')?.invalid && candidateFormGroup.get('firstName')?.touched}">
+        </div>
 
-    <div class="mt-3">
-        <button pButton class="p-button-primary me-2" [label]="''" (click)="postCandidateInvitation()"
-            [disabled]="candidateFormGroup.invalid || isSubmitting">
-            <ng-container *ngIf="!isSubmitting">Submit</ng-container>
-            <ng-container *ngIf="isSubmitting">
-              <span class="button-spinner" style="display: inline-flex; align-items: center;">
-                <i class="pi pi-spin pi-spinner" style="font-size: 1.2em; margin-right: 8px;"></i>Submitting...
-              </span>
-            </ng-container>
-        </button>
-        <button pButton class="p-button-danger" label="Cancel" (click)="onClose()"></button>
+        <div class="col-lg-3">
+          <label>Last Name<span class="mandatory">*</span></label>
+          <input type="text" formControlName="lastName" pInputText class="w-100" placeholder="Enter last name"
+            [ngClass]="{'error-field': candidateFormGroup.get('lastName')?.invalid && candidateFormGroup.get('lastName')?.touched}">
+        </div>
+
+        <div class="col-lg-3">
+          <label>Email Address<span class="mandatory">*</span></label>
+          <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
+            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}">
+        </div>
+
+        <div class="col-lg-3">
+          <label for="mobile">Mobile Number<span class="mandatory">*</span></label>
+          <app-country-picker [formControl]="candidateFormGroup.get('mobile')" [isRequired]="true"
+            [hideVerifyForIndia]="true" [defaultCountry]="getStableCountryCode()"
+            [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
+            [selectedCountryNameInput]="getSelectedCountryName()" [isCanada]="isCurrentCountryCanada()"
+            [isPhoneVerified]="isPhoneVerified" verifybutton="notverified" (updateValue)="updateMobileValue($event)"
+            (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10">
+          </app-country-picker>
+        </div>
+      </div>
+
+      <div class="row gap-maintain-sm" style="margin-top: 8px;">
+        <div class="col-lg-3">
+          <label for="location">Location<span class="mandatory">*</span></label>
+          <app-custom-dropdown [options]="formattedCity" [formControl]="candidateFormGroup.controls.locationID"
+            [optionLabel]="'name'" [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true"
+            (selectionChange)="onLocationChange($event)"
+            [ngClass]="{'error-field': candidateFormGroup.get('locationID')?.invalid && candidateFormGroup.get('locationID')?.touched}">
+          </app-custom-dropdown>
+        </div>
+      </div>
+
+      <div
+        *ngIf="isSkillsFormReady() && keySkillsFormArray && keySkillsFormArray.controls && keySkillsFormArray.controls.length > 0 && candidateFormGroup && parserDetails">
+        <div class="row pt-3">
+          <h3 class="skills-title">Skills</h3>
+        </div>
+
+                  <div class="skills-list">
+            <div class="skill-label-row skill-row">
+              <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
+              <label class="form-label experience-label" style="flex:1;">Experience (in years)<span class="mandatory">*</span></label>
+              <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
+              <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and Experience</label>
+              <span style="flex:1;"></span>
+              <span style="flex:0.3;"></span>
+            </div>
+                      <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
+              <div class="skill-field" style="flex:1;">
+                <app-custom-dropdown [options]="getFilteredSkills(pointIndex)"
+                  [formControl]="getSkillFormControl(data, 'skillID')" [optionLabel]="'skillName'"
+                  [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true"
+                  [ngClass]="{'error-field': data.get('skillID')?.invalid && data.get('skillID')?.touched}">
+                  <ng-template pTemplate="emptyfilter">
+                    <div class="no-results">
+                      <p>No skills found.</p>
+                    </div>
+                  </ng-template>
+                </app-custom-dropdown>
+              </div>
+
+              <div class="skill-field" style="flex:1;">
+                <input type="number" [formControl]="getSkillFormControl(data, 'yearsOfExperience')" pInputText
+                  appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
+                  (keypress)="setValue($event, data.get('yearsOfExperience'))" placeholder="Years"
+                  [ngClass]="{'error-field': data.get('yearsOfExperience')?.errors?.['required'] && data.get('yearsOfExperience')?.touched}" />
+              </div>
+
+              <div class="skill-field" style="flex:1;">
+                <input type="number" [formControl]="getSkillFormControl(data, 'monthsOfExperience')" pInputText
+                  appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
+                  (keypress)="setValue($event, data.get('monthsOfExperience'))" placeholder="Months" />
+              </div>
+
+              <div class="skill-field checkbox-field" style="flex:1;">
+                <label class="primary-checkbox">
+                  <input type="checkbox" style="margin: 10px;" [formControl]="getSkillFormControl(data, 'isPrimary')" /> Primary skill
+                </label>
+              </div>
+
+              <div class="skill-field action-field" style="flex:0.3;" *ngIf="getSkillsFormArray().length > 1">
+                <button type="button" class="delete-btn" (click)="removekeySkillData(pointIndex)">
+                  <i class="pi pi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+          <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">
+            + Add More Skill
+          </button>
+        </div>
+      </div>
+
+      <!-- Submit and Cancel Buttons -->
+      <div class="row mt-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+          <button type="button" class="cancel-btn" (click)="onClose()">
+            Cancel
+          </button>
+          <button type="button" class="add-round-btn" [disabled]="!isFormValid()"
+            (click)="postCandidateInvitation()">
+            Add Candidate
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
 
 </p-dialog>
 }

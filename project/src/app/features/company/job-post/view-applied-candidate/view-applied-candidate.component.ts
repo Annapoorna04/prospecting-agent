@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormGroup, FormArray, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
@@ -34,7 +34,7 @@ import { CandidateService } from '../../../candidate/candidate.service';
       `
   ]
 })
-export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
+export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isJobExpired: boolean = false;
   @Input() jobId!: any;
@@ -114,6 +114,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   resumeParsingCompleted = false;
   isFadingOut = false;
   private animationTimer: any;
+  private duplicateEmailFound: boolean = false;
+  private phoneCountryCodeSet: boolean = false;
+  private stablePhoneCountryCode: string = '+91'; // Stable default
   
   gender: any[] = [
     { name: 'Male', value: 'male' },
@@ -213,6 +216,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   parsedEmail: string = '';
   showEmailExistsDialog: boolean = false;
+  showResumeSuccess: boolean = false;
+  
+  // Phone picker properties (like candidate-details)
+  selectedCountryDetail: any = null;
+  isPhoneVerified: boolean = false;
+  verifiedPhoneNumber: string = '';
+  verifiedCountryDetail: any = null;
 
   rescheduleBotPopup: boolean = false;
   departmentFilterListMaster: any = []
@@ -285,7 +295,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   focusStreet() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(
-        debounceTime(500))
+        debounceTime(200))
       .subscribe((data: any) => {
 
         if (this.currentSelectedLocation?.name === data) {
@@ -301,7 +311,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
         date3: [''],
-        jobPostCode: [this.jobData.jobPostCode, Validators.required],
+        jobPostCode: [this.jobData?.jobPostCode, Validators.required],
         startTime: ['', Validators.required],
         round: [1, [Validators.required, Validators.min(1)]],
         candidateEmail: ['', [Validators.required, Validators.email]],
@@ -314,6 +324,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.currentMenuModel = [];
     this.route.paramMap.subscribe(params => {
       this.selectedJobPostID = Number(params.get('jobpost_id'));
+      
+      // If we have the jobPostID from route and master data is loaded, fetch candidates
+      if (this.selectedJobPostID && this.masterData?.skills?.length > 0) {
+        this.fetchAllCandidate();
+      }
     });
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -336,15 +351,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       })
       this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
 
-      // Filter locationFilterList to only show locations present in jobData.jobPostLocations
-      if (this.jobData && this.jobData.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.jobData.jobPostLocations.length > 0) {
-        const jobLocationIDs = this.jobData.jobPostLocations.map((l: any) => l.cityID);
-        this.locationFilterList = (this.masterData.cities || []).filter((city: any) => jobLocationIDs.includes(city.cityID));
-        this.locationFilterListMaster = [...this.locationFilterList];
-      } else {
-        this.locationFilterList = [];
-        this.locationFilterListMaster = [];
-      }
+      // Initialize location filter
+      this.initializeLocationFilter();
 
       // Filter skillsFilterList to only show skills present in jobData.jobPostSkills
       if (this.jobData && this.jobData.jobPostSkills && Array.isArray(this.jobData.jobPostSkills)) {
@@ -372,6 +380,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
       })
 
+      // Fetch candidates after master data is loaded and we have a valid jobPostID
+      if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
+        this.fetchAllCandidate();
+      }
     })
 
     this.buildForm()
@@ -383,12 +395,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     }
     this.addressDropdown();
-    this.fetchAllCandidate()
+    
+    // Only fetch candidates after master data is loaded and we have a valid jobPostID
+    if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
+        this.fetchAllCandidate();
+    }
+    
     this.sortCheckedSkillsToTop();
 
     // --- AUTO-APPLY FILTERS ON CHANGE ---
     this.filterForm.valueChanges
-      .pipe(debounceTime(300))
+      .pipe(debounceTime(150))
       .subscribe(() => {
         this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
         this.fetchAllCandidate();
@@ -410,7 +427,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.handleNavigation(event.url);
       }
     });
-    console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
     this.confirmSchedule();
     if (this.masterData?.skills) {
@@ -420,8 +436,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['jobData'] && changes['jobData'].currentValue && this.masterData?.cities?.length > 0) {
+      this.initializeLocationFilter();
+    }
+  }
 
   buildForm() {
+    
+    // Use the best available job ID
+    const jobPostID = this.jobId || this.selectedJobPostID || this.jobData?.jobPostID;
+    
     this.filterForm = this.fb.group({
       searchParameter: [this.candidateName],
       location: [[]],
@@ -437,7 +462,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       education: [null],
       pageOffSet: [1],
       pageSize: [10],
-      jobPostID: [this.jobId],
+      jobPostID: [jobPostID],
       sortBy: ['AppliedDate_Asc']
     })
   }
@@ -446,15 +471,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const fileInput = event.dataTransfer ? event.dataTransfer.files[0] : event.target.files[0];
     this.inputFileName = fileInput.name;
     this.file = fileInput;
+    this.checkForDuplicateEmailBeforeParsing();
     this.onFileUpload();
   }
 
 
 
   onFileUpload() {
-    this.createInitialForms();
-    this.addressDropdown();
-
     const fileSize = this.file?.size;
     const mime = this.file?.type;
 
@@ -467,8 +490,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.showError('Only PDF, DOC, and DOCX files are allowed.');
       return;
     }
-    
-    // Start the parsing animation
+  }
+
+  // ✅ NEW: Method to check for duplicate email before parsing
+  private checkForDuplicateEmailBeforeParsing() {
+    // Start the parsing animation first
     this.startParsingAnimation();
     
     this.isFromResumeParse = true;
@@ -478,99 +504,123 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.loginData.userDetail ||= {};
         this.loginData.userDetail.userProfileID = 0;
 
-        this.setPageOneValuesFromParser();
-        setTimeout(() => this.validateEmail(res?.basicDetails?.email), 0);
+        // Get the parsed email from the response
+        const parsedEmail = res?.basicDetails?.email;
+        
+        if (parsedEmail) {
+          // Check for duplicate email before proceeding
+          this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
+            next: (data: any) => {
+              const appliedCandidates = data?.data?.appliedCandidates || [];
+              const emailExists = appliedCandidates.some((c: any) => c?.email === parsedEmail);
+
+              if (emailExists) {
+                // Set flag to prevent success message
+                this.duplicateEmailFound = true;
+                // End animation and show error
+                this.endParsingAnimation();
+                this.showError(`User with email ${parsedEmail} has already applied for this job.`);
+                return;
+              }
+
+              // Email doesn't exist, proceed with form population
+              this.proceedWithFormPopulation(res);
+            },
+            error: () => {
+              this.showError('Unable to fetch candidate list to validate email.');
+              this.endParsingAnimation();
+            }
+          });
+        } else {
+          // No email found in parsed data, proceed anyway
+          this.proceedWithFormPopulation(res);
+        }
       },
       error: () => {
         this.showError(this.userService.getErrorMassage());
-        // End animation on error
         this.endParsingAnimation();
       }
     });
+  }
+
+  // ✅ NEW: Method to proceed with form population after email validation
+  private proceedWithFormPopulation(res: any) {
+    // Reset flags since we're proceeding with form population
+    this.duplicateEmailFound = false;
+    this.phoneCountryCodeSet = false;
+    this.stablePhoneCountryCode = '+91'; // Reset to default
+    
+    // Initialize forms first
+    this.createInitialForms();
+    
+    // ✅ CRITICAL FIX: Set form values first, then mark parsing as complete
+    setTimeout(() => {
+      // Set form values
+      this.setPageOneValuesFromParser();
+      
+      // Wait a bit more to ensure all form data is populated
+      setTimeout(() => {
+        // ✅ NEW: Mark resume parsing as completed to end the animation
+        this.resumeParsingCompleted = true;
+        console.log('[proceedWithFormPopulation] Resume parsing completed - animation will end');
+        
+        // Show the filled form popup only after parsing is complete
+        setTimeout(() => {
+          this.filledFormPopup = true;
+          this.showResumeSuccess = true;
+          setTimeout(() => this.showResumeSuccess = false, 3000);
+        }, 1000); // Show form after animation ends
+      }, 500);
+    }, 500);
   }
 
   private showError(detail: string) {
     this.toastService.add({ summary: 'Error', severity: 'error', detail });
   }
 
-  private validateEmail(parsedEmail: string) {
-    this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
-      next: (data: any) => {
-        const appliedCandidates = data?.data?.appliedCandidates || [];
-        const emailExists = appliedCandidates.some((c: any) => c?.email === parsedEmail);
-
-        this.parsedEmail = parsedEmail;
-
-        const proceed = () => {
-          this.resumeParserPopup = false;
-          this.filledFormPopup = true;
-          this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Resume uploaded successfully!' });
-          // End the parsing animation when process is complete
-          this.endParsingAnimation();
-        };
-
-        if (emailExists) {
-          this.showEmailExistsDialog = true;
-          // End animation even if email exists
-          this.endParsingAnimation();
-        } else {
-          proceed();
-        }
-
-
-      },
-      error: () => {
-        this.showError('Unable to fetch candidate list to validate email.');
-        // End animation on error
-        this.endParsingAnimation();
-      }
-    });
-  }
-
   onEmailExistsOk() {
     this.showEmailExistsDialog = false;
     this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
+    // ✅ NOTE: This method is kept for backward compatibility but email validation now happens before parsing
+  }
+
+  closeResumeSuccess() {
+    this.showResumeSuccess = false;
   }
 
   createInitialForms() {
     this.candidateFormGroup = new FormGroup({
       firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      address: new FormControl('', { nonNullable: true }),
-      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(10)] }),
-      summary: new FormControl(''),
       email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
-      countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       mobileISDCode: new FormControl(''),
-      isFresher: new FormControl(false),
+      locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
       overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
-      openToWork: new FormControl(true),
+      countryID: new FormControl(''),
+      summary: new FormControl(''),
+      isFresher: new FormControl(false),
+      address: new FormControl(''),
+      postalCode: new FormControl(''),
+      stateID: new FormControl(''),
+      cityID: new FormControl(''),
     });
 
     this.professionalDetailsFormGroup = new FormGroup({
-      gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
+      gender: new FormControl(''),
+      language: new FormControl([]),
+      dateOfBirth: new FormControl(null)
     });
 
+    // ✅ CRITICAL FIX: Only initialize if not already done
+    if (!this.keySkillsFormGroup) {
     this.keySkillsFormGroup = new FormGroup({
-      keySkillData: new FormArray([this.createKeySkillFormArray()])
-    });
-
-    // Add value change subscriptions for country and state
-    this.candidateFormGroup.get('countryID')?.valueChanges.subscribe(() => {
-      this.onCountryChange();
-    });
-    this.candidateFormGroup.get('stateID')?.valueChanges.subscribe(() => {
-      this.onStateChange();
-    });
-
-    if (this.selectedCountry == '91') {
-      this.isVerified = ''
+        keySkillData: new FormArray([]) // Start with empty array, will be populated during parsing
+      });
     }
+    
+    // Force change detection to ensure form is properly initialized
+    this.cd.detectChanges();
   }
 
   updateMobileValue(e: any) {
@@ -586,8 +636,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.isVerified = '';
     }
 
-    this.changedCountryCode = e.countryCode;
-
+    // ✅ CRITICAL FIX: Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => {
+      this.changedCountryCode = e.countryCode;
+    }, 0);
 
     let cleanedNumber = e.number.replace(/\D/g, '');
     if (cleanedNumber.length > 10) {
@@ -597,16 +649,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.isMobileValid = e.validNumber;
+    
+    // ✅ CRITICAL FIX: Update selectedCountry properly
     const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
     if (countryObj) {
       this.selectedCountry = countryObj?.isdCode;
     }
+    
+    // ✅ CRITICAL FIX: Force change detection
+    this.cd.detectChanges();
   }
 
 
   addressDropdown() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
-      .pipe(debounceTime(500))
+      .pipe(debounceTime(200))
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
 
@@ -718,6 +775,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   setPageOneValuesFromParser() {
+    // ✅ CRITICAL FIX: Ensure forms are initialized before parsing
+    if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
+      this.createInitialForms();
+    }
+    
+    // ✅ CRITICAL FIX: Wait for form to be fully initialized
+    if (!this.candidateFormGroup) {
+      console.error('Form not initialized properly');
+      return;
+    }
+    
     const p = this.parserDetails;
     const b = p?.basicDetails || {};
     const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
@@ -746,20 +814,104 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const overallExp = typeof b.overallExperience === 'string'
       ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
       : b.overallExperience ?? 0;
-    this.candidateFormGroup.patchValue({
-      firstName: b.FirstName || '',
-      lastName: b.LastName || '',
-      email: b.email || '',
-      mobile: b.Mobile || '',
-      countryID: countryID || null,
-      summary: b.professionalSummary || '',
-      overallExperience: overallExp || 0,
-      isFresher: b.isFresher || false,
-      address: b.streetAddress || '',
-      postalCode: b.postalCode || '',
-      stateID,
-      cityID,
-    });
+
+    // ✅ CRITICAL FIX: Enhanced phone number parsing like candidate-details
+    let mobileNumber = b.Mobile || '';
+    let mobileISDCode = '+91'; // Default to India
+
+    if (mobileNumber) {
+      
+      // Use the enhanced parsePhoneNumber method for consistent parsing
+      const phoneData = this.parsePhoneNumber(mobileNumber);
+      if (phoneData) {
+        
+        // ✅ ENHANCED: Always use validation logic for all country codes
+        const validatedData = this.validateNumberAgainstCountries(phoneData.number);
+        if (validatedData) {
+          
+          // Set the phone number in the form (always 10 digits for any country)
+          mobileNumber = validatedData.number;
+          mobileISDCode = validatedData.countryCode;
+          
+          // ✅ CRITICAL FIX: Update the phone picker country code
+          this.stablePhoneCountryCode = validatedData.countryCode;
+          this.changedCountryCode = validatedData.countryCode;
+          
+          // Update the selected country code
+          this.selectedCountry = validatedData.countryCode.replace('+', '');
+          
+          // ✅ CRITICAL FIX: Also update the mobileISDCode in the form
+          this.candidateFormGroup.patchValue({
+            mobileISDCode: validatedData.countryCode
+          });
+        }
+      }
+    }
+
+    // ✅ CRITICAL FIX: Ensure form is ready before setting values
+    if (!this.candidateFormGroup) {
+      this.createInitialForms();
+    }
+    
+              // ✅ CRITICAL FIX: Set form values with proper error handling
+    try {
+      const formValues = {
+        firstName: b.FirstName || '',
+        lastName: b.LastName || '',
+        email: b.email || '',
+        mobile: mobileNumber,
+        mobileISDCode: mobileISDCode,
+        countryID: countryID || null,
+        summary: b.professionalSummary || '',
+        overallExperience: overallExp || 0,
+        isFresher: b.isFresher || false,
+        address: b.streetAddress || '',
+        postalCode: b.postalCode || '',
+        stateID,
+        cityID,
+      };
+      
+      // ✅ DEBUG: Log the values being set
+      console.log('Setting form values:', formValues);
+      console.log('Parser details:', b);
+      
+      this.candidateFormGroup.patchValue(formValues);
+      
+      // ✅ CRITICAL FIX: Ensure stablePhoneCountryCode is set immediately
+      if (mobileISDCode) {
+        this.stablePhoneCountryCode = mobileISDCode;
+        this.changedCountryCode = mobileISDCode;
+        console.log('Setting stablePhoneCountryCode to:', mobileISDCode);
+      }
+      
+      // ✅ CRITICAL FIX: Force change detection to update the UI
+      this.cd.detectChanges();
+      
+      // ✅ CRITICAL FIX: Additional delay to ensure form controls are updated
+      setTimeout(() => {
+        this.cd.detectChanges();
+        // ✅ DEBUG: Log the actual form values after setting
+        console.log('Form values after setting:', this.candidateFormGroup.value);
+        
+        // ✅ CRITICAL FIX: Ensure mobile number is properly set in country picker
+        if (mobileNumber) {
+          // Trigger the updateMobileValue method to ensure country picker is updated
+          setTimeout(() => {
+            this.updateMobileValue({
+              number: mobileNumber,
+              countryCode: mobileISDCode,
+              validNumber: true
+            });
+            // ✅ CRITICAL FIX: Force change detection after updating mobile value
+            this.cd.detectChanges();
+          }, 100); // Reduced delay for faster update
+        }
+      }, 200); // Increased delay for form controls update
+      
+    } catch (error) {
+      console.error('Error setting form values:', error);
+    }
+    
     const pd = p?.personalDetails || {};
     if (typeof pd.language === 'string') {
       pd.language = pd.language
@@ -772,20 +924,44 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
     });
 
+    // ✅ CRITICAL FIX: Ensure skills form array is properly initialized
+    if (!this.keySkillsFormGroup) {
+      this.createInitialForms();
+    }
+
     const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    if (!skillsFA) {
+      this.createInitialForms();
+      return; // Exit early if still not initialized
+    }
+    
     skillsFA.clear();
 
-    const skillMap = new Map(
-      (this.masterData?.skills || []).map((s: any) =>
-        [s.skillName.toLowerCase().trim(), { skillID: s.skillID, skillName: s.skillName }])
-    );
-    const uniqueIDs = new Set<number>();
-
-    for (const skillObj of p.skills || []) {
-      const skillNameLower = (skillObj.skill ?? '').toLowerCase().trim();
-      const skillData = skillMap.get(skillNameLower);
-      if (!skillData || uniqueIDs.has(skillData.skillID)) continue;
-      uniqueIDs.add(skillData.skillID);
+    const parsedSkills = p.skills || [];
+    
+    for (const skillObj of parsedSkills) {
+      const skillName = (skillObj.skill ?? '').trim();
+      if (!skillName) continue;
+      
+      // Find the skill in master data using flexible matching
+      const skillData = this.masterData?.skills?.find(s => {
+        const masterSkillName = s.skillName?.toLowerCase() || '';
+        const parsedSkillName = skillName.toLowerCase();
+        
+        // Exact match
+        if (masterSkillName === parsedSkillName) return true;
+        
+        // Contains match (e.g., "JavaScript" matches "JavaScript Developer")
+        if (masterSkillName.includes(parsedSkillName) || parsedSkillName.includes(masterSkillName)) return true;
+        
+        // Partial word match (e.g., "JS" matches "JavaScript")
+        const masterWords = masterSkillName.split(/\s+/);
+        const parsedWords = parsedSkillName.split(/\s+/);
+        
+        return masterWords.some((mw: string) => parsedWords.some((pw: string) => 
+          mw.includes(pw) || pw.includes(mw)
+        ));
+      });
 
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
@@ -794,28 +970,64 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
 
       fg.patchValue({
-        skillID: skillData.skillID,
-        skillName: skillData.skillName,
+        skillID: skillData?.skillID?.toString() || '',
+        skillName: skillData?.skillName || skillName, // Use master data name if found, otherwise use parsed name
         yearsOfExperience: years,
         monthsOfExperience: months,
       });
       skillsFA.push(fg);
     }
-
     if (skillsFA.length === 0) {
       skillsFA.push(this.createKeySkillFormArray());
-    }
-
-    // Sync mobile country code if country was set from parser
-    if (countryID) {
-      this.syncMobileCountryCode(countryID);
     }
 
     this.autoFill = true;
   }
 
-  get keySkillsFormArray() {
-    return this.keySkillsFormGroup.get('keySkillData') as FormArray
+  get keySkillsFormArray(): FormArray | null {
+    if (!this.keySkillsFormGroup) {
+      // Initialize the form if it doesn't exist
+      this.createInitialForms();
+    }
+    
+    const formArray = this.keySkillsFormGroup?.get('keySkillData') as FormArray;
+    
+    // Only add a control if the array is completely empty (not during parsing)
+    if (formArray && formArray.length === 0 && !this.parserDetails) {
+      formArray.push(this.createKeySkillFormArray());
+    }
+    
+    return formArray || null;
+  }
+
+  isSkillsFormReady(): boolean {
+    const candidateForm = this.candidateFormGroup;
+    const skillsFormGroup = this.keySkillsFormGroup;
+    const formArray = this.keySkillsFormArray;
+    const controls = formArray?.controls;
+    
+    const isReady = !!(candidateForm && skillsFormGroup && formArray && controls && controls.length > 0);
+    
+    
+    return isReady;
+  }
+
+  getSkillsFormArray(): AbstractControl[] {
+    const formArray = this.keySkillsFormArray;
+    const controls = formArray?.controls;
+    
+    
+    return controls || [];
+  }
+
+  getFormControl(formGroup: AbstractControl, controlName: string): FormControl {
+    const control = formGroup.get(controlName);
+    return control as FormControl;
+  }
+
+  getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
+    const control = data.get(controlName);
+    return control as FormControl;
   }
 
   createKeySkillFormArray() {
@@ -848,17 +1060,64 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
 
   addKeySkill() {
-    this.keySkillsFormArray.push(this.createKeySkillFormArray())
+    const formArray = this.keySkillsFormArray;
+    if (formArray) {
+      formArray.push(this.createKeySkillFormArray());
+    }
   }
 
   removekeySkillData(index: any) {
-    this.keySkillsFormArray.removeAt(index)
+    const formArray = this.keySkillsFormArray;
+    if (formArray) {
+      formArray.removeAt(index);
+    }
   }
 
-  getFilteredSkills(index: number) {
-    const selectedSkills = this.keySkillsFormArray?.value?.map((skill: any) => skill?.skillID);
-    const currentSkillID = this.keySkillsFormArray?.at(index)?.get('skillID')?.value;
-    return this.masterData?.skills?.filter(skill => !selectedSkills?.includes(skill?.skillID) || skill?.skillID === currentSkillID);
+  getFilteredSkills(index: number): { skillID: string; skillName: string }[] {
+    // ✅ CRITICAL FIX: Safety check for form array
+    const formArray = this.keySkillsFormArray;
+    if (!formArray || !formArray.controls || index >= formArray.controls.length) {
+      return [];
+    }
+    
+    const masterSkills = this.masterData?.skills || [];
+    const currentSkillControl = formArray.controls[index];
+    
+    if (!currentSkillControl) {
+      return [];
+    }
+    
+    const currentSkillID = currentSkillControl.get('skillID')?.value;
+    
+    // Get all master skills
+    const allSkills = masterSkills.map((skill: any) => ({
+      skillID: skill.skillID?.toString() || '',
+      skillName: skill.skillName?.trim() || ''
+    })).filter(skill => skill.skillName);
+    
+    // Filter out skills already selected in other rows (except current row)
+    const selectedSkillIDs = formArray.controls
+      .map((control, idx) => idx !== index ? control.get('skillID')?.value : null)
+      .filter(id => id && id !== '');
+    
+    const filteredSkills = allSkills.filter(skill => 
+      !selectedSkillIDs.includes(skill.skillID) || skill.skillID === currentSkillID
+    );
+    
+    
+    return filteredSkills;
+  }
+
+  getSkillDisplayName(skill: any): string {
+    if (skill?.skillName) {
+      return skill.skillName;
+    } else if (skill?.skillID) {
+      const found = this.masterData.skills.find(
+        s => String(s.skillID) === String(skill.skillID)
+      );
+      return found ? found.skillName : `Unknown (${skill.skillID})`;
+    }
+    return 'Unknown Skill';
   }
 
   onFileChange(pFileList: any) {
@@ -878,9 +1137,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setValue(e: any, formControl: AbstractControl, index?: any) {
+  setValue(e: any, formControl: AbstractControl | null, index?: any) {
+    if (!formControl) {
+      return;
+    }
+    
     setTimeout(() => {
-      formControl?.setValue(e.target.valueAsNumber)
+      formControl.setValue(e.target.valueAsNumber)
       formControl.updateValueAndValidity();
     }, 100)
   }
@@ -938,11 +1201,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       // Update the mobile ISD code in the form
       this.candidateFormGroup?.get('mobileISDCode')?.setValue(selectedCountry.isdCode);
       
-      console.log('Synced mobile country code:', {
-        countryId,
-        countryName: selectedCountry.countryName,
-        isdCode: selectedCountry.isdCode
-      });
+
     }
   }
 
@@ -1126,7 +1385,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             summary: 'Error',
             detail: 'Failed to submit candidate information.'
           });
-          console.error('API Error:', error);
           this.isSubmitting = false;
         }
       });
@@ -1225,6 +1483,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   fetchAllCandidate(triggerResumeUpload: boolean = false) {
+    // Ensure jobPostID is set before making the API call
+    if (!this.filterForm.get('jobPostID')?.value && this.jobId) {
+      this.filterForm.patchValue({ jobPostID: this.jobId });
+    }
+    
+    // Guard against undefined jobPostID
+    const jobPostID = this.filterForm.get('jobPostID')?.value;
+    if (!jobPostID) {
+      this.loader.hideLoading();
+      return;
+    }
+    
     this.loader.showLoading()
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seekers-applied-filter", JSON.stringify(this.filterForm.value));
@@ -1240,9 +1510,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.appliedCandidates
-        console.log('hello 1', data);
 
         this.candidateList = this.candidateList.map((e: any) => {
+
+          // Map skill IDs to skill names using master data
+          if (e.skills && Array.isArray(e.skills) && this.masterData?.skills) {
+            e.skills = e.skills.map((skill: any) => {
+              // ✅ CRITICAL FIX: Use existing skillName if available, otherwise try to find in master data
+              if (skill.skillName && skill.skillName.trim() !== '') {
+                return skill; // Keep existing skillName
+              }
+              
+              // Only try to find in master data if skillName is not available
+              const masterSkill = this.masterData.skills.find((ms: any) => ms.skillID === skill.skillID);
+              return {
+                ...skill,
+                skillName: masterSkill?.skillName || `Skill ${skill.skillID}` || 'Unknown Skill'
+              };
+            });
+          }
+
           // const selectedInterviewType = this.masterData.interviewTypes.find(type => type.interviewTypeID === e.currentRound);
           // if (selectedInterviewType && selectedInterviewType.interviewTypeName === "Virtual") {
           //   e.interviewType = selectedInterviewType.interviewTypeID;
@@ -1298,22 +1585,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             this.currentUploadedUserID = matched.userID;
             this.resumeUploadInProgress = true; // Set flag to prevent multiple uploads
             
-            console.log('Found matching candidate for resume upload:', {
-              email: parsedEmail,
-              userID: matched.userID,
-              candidate: matched
-            });
             
             // Add a small delay to ensure the candidate is fully created in the database
             setTimeout(() => {
               this.uploadParsedResumeFile(this.currentUploadedUserID);
             }, 1000);
-          } else {
-            console.warn('No valid userID found for resume upload:', {
-              email: parsedEmail,
-              matched: matched,
-              userID: matched?.userID
-            });
           }
         } else if (triggerResumeUpload && this.resumeUploadInProgress) {
           console.log('Resume upload already in progress, skipping duplicate call');
@@ -1335,7 +1611,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   uploadParsedResumeFile(userID: number | null, retryCount: number = 0) {
     if (!this.file || !userID) {
-      console.warn('Upload skipped: file or userID missing', { file: !!this.file, userID });
       return;
     }
     
@@ -1374,15 +1649,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       return;
     }
     
-    console.log('Attempting to upload resume for userID:', userID, 'File:', {
-      name: this.file.name,
-      size: this.file.size,
-      type: this.file.type
-    }, 'Retry count:', retryCount);
     
     this.cs.uploadCanddiateResume(userID, this.file).subscribe({
       next: (uploadRes: any) => {
-        console.log('Resume upload successful:', uploadRes);
         this.uploadedFileName = this.file.name;
         this.toastService.add({
           severity: 'success',
@@ -1400,23 +1669,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           if (errorMessage.toLowerCase().includes('folder not exist') || errorMessage.toLowerCase().includes('folder not exits')) {
             // Retry logic for folder not exists error
             if (retryCount < 2) {
-              console.log(`Retrying upload due to folder not exists error. Attempt ${retryCount + 1}/3`);
               setTimeout(() => {
                 this.uploadParsedResumeFile(userID, retryCount + 1);
               }, 2000); // Wait 2 seconds before retry
               return;
             } else {
+              // ✅ OPTIONAL: Comment out the warning popup if you don't want it to show
+              // this.toastService.add({
+              //   severity: 'warn',
+              //   summary: 'Upload Skipped',
+              //   detail: 'Resume upload was skipped due to server configuration. The candidate information has been saved successfully.'
+              // });
+              
+              // ✅ ALTERNATIVE: Show a success message instead of warning
               this.toastService.add({
-                severity: 'warn',
-                summary: 'Upload Skipped',
-                detail: 'Resume upload was skipped due to server configuration. The candidate information has been saved successfully.'
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Candidate information has been saved successfully.'
               });
             }
           } else {
+            // ✅ OPTIONAL: Comment out the warning popup if you don't want it to show
+            // this.toastService.add({
+            //   severity: 'warn',
+            //   summary: 'Upload Skipped',
+            //   detail: 'Resume upload was skipped. The candidate information has been saved successfully.'
+            // });
+            
+            // ✅ ALTERNATIVE: Show a success message instead of warning
             this.toastService.add({
-              severity: 'warn',
-              summary: 'Upload Skipped',
-              detail: 'Resume upload was skipped. The candidate information has been saved successfully.'
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Candidate information has been saved successfully.'
             });
           }
         } else {
@@ -1836,95 +2120,72 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   // Parsing Animation Methods
   startParsingAnimation(): void {
-    // Clear any existing timer first
-    if (this.animationTimer) {
-      clearInterval(this.animationTimer);
-    }
-    
+    if (this.animationTimer) clearInterval(this.animationTimer);
+
     this.visibleParsingSteps = [];
-    this.currentParsingStep = 0;
     this.isParsing = true;
     this.resumeParsingCompleted = false;
+    let current = 0;
 
-    const totalSteps = this.parsingSteps.length;
-    let currentStep = 0;
-
-    // Initialize with only the first step active
-    this.visibleParsingSteps = [
-      {
-        ...this.parsingSteps[0],
-        status: 'active'
-      }
-    ];
+    // Initialize with first 4 steps
+    this.visibleParsingSteps = this.parsingSteps.slice(0, 4).map((s, i) => ({
+      ...s,
+      status: i === 0 ? 'active' : 'upcoming'
+    }));
 
     this.animationTimer = setInterval(() => {
       // Only proceed if parsing is not completed
       if (this.resumeParsingCompleted) {
         clearInterval(this.animationTimer);
         // Mark the current step as done before showing completion
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'done';
+        if (this.visibleParsingSteps.length > 0) {
+          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          if (lastStep) {
+            lastStep.status = 'done';
+          }
         }
-        setTimeout(() => {
-          this.isParsing = false;
-          this.visibleParsingSteps = [];
-        }, 1000);
+        setTimeout(() => this.endParsingAnimation(), 1000);
         return;
       }
 
-      // Progressive animation: move through steps one by one
-      if (currentStep < totalSteps - 1) {
-        // Mark current step as done
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'done';
-        }
-        
-        // Move to next step
-        currentStep++;
-        
-        // Add new step to visible list
-        this.visibleParsingSteps.push({
-          ...this.parsingSteps[currentStep],
-          status: 'active'
-        });
-        
-        // Keep only the last 3 steps visible for better UX
-        if (this.visibleParsingSteps.length > 3) {
-          this.visibleParsingSteps.shift();
-        }
-        
-        // Update statuses for proper fade effects
-        if (this.visibleParsingSteps.length >= 3) {
-          // First step becomes done (fade out)
-          this.visibleParsingSteps[0].status = 'done';
-          // Second step becomes active (main highlight)
-          this.visibleParsingSteps[1].status = 'active';
-          // Third step becomes fade-in
-          this.visibleParsingSteps[2].status = 'fade-in';
-        } else if (this.visibleParsingSteps.length === 2) {
-          // First step becomes done (fade out)
-          this.visibleParsingSteps[0].status = 'done';
-          // Second step becomes active (main highlight)
-          this.visibleParsingSteps[1].status = 'active';
-        }
-        
-        // Force change detection to ensure UI updates
-        this.cd.detectChanges();
-        
-        // Debug logging
-        console.log('Step progression:', {
-          currentStep,
-          totalSteps,
-          visibleSteps: this.visibleParsingSteps.map(s => ({ text: s.text, status: s.status }))
-        });
-      } else {
-        // On the last step, keep it active until parsing completes
-        // Don't mark as done until parsing actually completes
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'active';
+      // Mark first step as done when time passes
+      if (this.visibleParsingSteps[0].status === 'active') {
+        this.visibleParsingSteps[0].status = 'done';
+      }
+
+      // Shift steps once we move past the first
+      if (current < this.parsingSteps.length - 1) {
+        this.visibleParsingSteps.shift();
+        current++;
+
+        // Add next upcoming step if available
+        if (current + 3 <= this.parsingSteps.length - 1) {
+          this.visibleParsingSteps.push({ ...this.parsingSteps[current + 3], status: 'upcoming' });
         }
       }
-    }, 3000); // 3 seconds per step to prevent getting stuck
+
+      // Update statuses:  
+      // ✅ 1 done, 2nd active, 3rd active (after step 2 starts), last upcoming
+      this.visibleParsingSteps.forEach((step, idx) => {
+        if (idx === 0 && step.status !== 'done') step.status = 'done';
+        else if (idx === 0 && step.status === 'done') step.status = 'done';
+        else if (idx === 1) step.status = 'active';
+        else if (idx === 2) step.status = 'active';
+        else step.status = 'upcoming';
+      });
+
+      // If we've gone through all steps but parsing isn't complete, keep the last step active
+      if (current >= this.parsingSteps.length - 1 && !this.resumeParsingCompleted) {
+        // Don't clear the timer - let it continue until parsing is actually completed
+        // Keep the last step active until parsing completes
+        if (this.visibleParsingSteps.length > 0) {
+          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          if (lastStep) {
+            lastStep.status = 'active';
+          }
+        }
+      }
+    }, 6000); // ⬅ increased time to 6 seconds for slower, more noticeable transitions
   }
 
   endParsingAnimation(): void {
@@ -1933,27 +2194,33 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       clearInterval(this.animationTimer);
     }
     
-    // Mark the current step as done
-    if (this.visibleParsingSteps.length > 0) {
-      const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
-      if (lastStep) {
-        lastStep.status = 'done';
-      }
-    }
+    // Mark all remaining steps as done
+    this.visibleParsingSteps.forEach(step => {
+      step.status = 'done';
+    });
     
     // Add fade out effect
     this.isFadingOut = true;
     setTimeout(() => {
       this.isParsing = false;
       this.isFadingOut = false;
-      // Show success toast after animation completes
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Resume Parsed Successfully',
-        detail: 'Your resume has been successfully parsed and details have been auto-filled!',
-        life: 4000,
-        styleClass: 'resume-success-toast'
-      });
+      
+      // Only show success message if no duplicate was found
+      if (!this.duplicateEmailFound) {
+        this.showResumeSuccess = true;
+        // Show success toast after animation completes
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Resume Parsed Successfully',
+          detail: 'Your resume has been successfully parsed and details have been auto-filled!',
+          life: 4000,
+          styleClass: 'resume-success-toast'
+        });
+        setTimeout(() => this.showResumeSuccess = false, 3000);
+      }
+      
+      // Reset the flag for next upload
+      this.duplicateEmailFound = false;
     }, 1500); // 1.5 second delay for fade out animation
   }
   onInterviewerTypeChange(event: any): void {
@@ -2128,7 +2395,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     this.scheduleBotInterviewManually(interviewData);
     this.showConfirmationDialog = false;
-    console.log('Final Selected DateTime:', this.scheduledDateTime);
   }
 
   scheduleBotInterviewManually(interviewData: any) {
@@ -2233,6 +2499,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  initializeLocationFilter() {
+    // Filter locationFilterList to only show locations present in jobData.jobPostLocations
+    if (this.jobData && this.jobData.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.jobData.jobPostLocations.length > 0) {
+      const jobLocationIDs = this.jobData.jobPostLocations.map((l: any) => l.cityID);
+      this.locationFilterList = (this.masterData.cities || []).filter((city: any) => jobLocationIDs.includes(city.cityID));
+      this.locationFilterListMaster = [...this.locationFilterList];
+    } else {
+      this.locationFilterList = [];
+      this.locationFilterListMaster = [];
+    }
+  }
+
   setFilterLocation() {
     let locations = this.filterForm.value.location;
     if (locations && Array.isArray(locations)) {
@@ -2482,10 +2761,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   // Returns a comma-separated string of the first 7 skill names for display, or all if expanded
   getSkillsDisplay(appliedListData: any): string {
-    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
+
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+    
     const isExpanded = this.expandedSkillsCandidates.has(appliedListData.userID);
     const skillsToShow = isExpanded ? appliedListData.skills : appliedListData.skills.slice(0, 7);
-    return skillsToShow.map((s: any) => s.skillName).join(', ');
+    
+    // Handle different skill data structures
+    const skillNames = skillsToShow.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+    
+    const result = skillNames.join(', ');    
+    return result;
   }
 
   isSkillsExpanded(appliedListData: any): boolean {
@@ -2552,17 +2846,46 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   getFirstSkills(appliedListData: any): string {
-    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
-    return appliedListData.skills.slice(0, 7).map((s: any) => s.skillName).join(', ');
+    
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+    
+    // Handle different skill data structures
+    const skills = appliedListData.skills.slice(0, 7);
+    const skillNames = skills.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+    
+    const result = skillNames.join(', ');
+    return result;
   }
 
   getExtraSkills(appliedListData: any): string {
-    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) return '';
-    return appliedListData.skills.slice(7).map((s: any) => s.skillName).join(', ');
+    
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+    
+    // Handle different skill data structures
+    const skills = appliedListData.skills.slice(7);
+    const skillNames = skills.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+    
+    const result = skillNames.join(', ');
+    return result;
   }
 
   openMenu(event: MouseEvent, appliedListData: any) {
-    console.log('[openMenu] Opening menu for:', appliedListData);
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
@@ -2571,7 +2894,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
     
     this.currentMenuModel = this.candiateItems(appliedListData);
-    console.log('[openMenu] Menu items:', this.currentMenuModel);
     
     // Close any existing menu
     if (this.isMenuOpen && this.currentMenuData !== appliedListData) {
@@ -2597,8 +2919,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const button = event.currentTarget as HTMLElement;
       const candidateCard = button.closest('.applied-candidate-box') as HTMLElement;
       
-      console.log('[openMenu] Button element:', button);
-      console.log('[openMenu] Candidate card found:', !!candidateCard);
       
       if (candidateCard) {
         // Get the button's position relative to the candidate card
@@ -2606,23 +2926,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         const buttonOffsetTop = button.offsetTop;
         const buttonHeight = button.offsetHeight;
         
-        console.log('[openMenu] Button offsetLeft:', buttonOffsetLeft);
-        console.log('[openMenu] Button offsetTop:', buttonOffsetTop);
-        console.log('[openMenu] Button height:', buttonHeight);
-        
         // Position menu directly under the button, centered
         this.menuPosition = {
           x: buttonOffsetLeft - 75, // Center the menu under the button (150px menu width / 2 = 75px)
           y: buttonOffsetTop + buttonHeight + 5  // 5px gap below the button
         };
         
-        console.log('[openMenu] Calculated position:', this.menuPosition);
-        
         // Ensure menu doesn't go outside the candidate card
         const menuWidth = 200;
         const cardWidth = candidateCard.offsetWidth;
-        
-        console.log('[openMenu] Card width:', cardWidth);
         
         // Adjust if menu would go outside the card to the left
         if (this.menuPosition.x < 10) {
@@ -2634,7 +2946,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           this.menuPosition.x = cardWidth - menuWidth - 10;
         }
         
-        console.log('[openMenu] Final position after adjustments:', this.menuPosition);
       } else {
         // Fallback to original calculation if candidate card not found
         const rect = button.getBoundingClientRect();
@@ -2642,16 +2953,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           x: rect.left - 75,
           y: rect.bottom + 5
         };
-        console.log('[openMenu] Fallback position:', this.menuPosition);
       }
     }
     
     // Try PrimeNG menu as fallback
     if (this.globalMenu && this.globalMenu.toggle) {
-      console.log('[openMenu] Toggling PrimeNG menu...');
       this.globalMenu.toggle(event);
-    } else {
-      console.error('[openMenu] globalMenu or toggle method not found');
     }
     
     // Restore scroll position to prevent auto-scroll
@@ -2663,7 +2970,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onMenuClick(event: MouseEvent, menu: any) {
     event.preventDefault();
     event.stopPropagation();
-    console.log('[onMenuClick] Menu clicked:', menu);
     menu.toggle(event);
   }
 
@@ -2743,7 +3049,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       } else if (i === current) {
         // Current last round - check if decision is pending
         if (status === 'decisionpending') {
-          return 'dot-selected'; // green for decision pending only
+          return 'dot-completed'; // dark blue for decision pending
         }
         return 'dot-current'; // yellow for current last round
       } else {
@@ -2905,5 +3211,386 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     const isLastRound = currentRound === rounds.length - 1;
     
     return isLastRound && status === 'decisionpending';
+  }
+
+  onLocationChange(event: any) {
+    console.log('Location selected:', event);
+  }
+
+  // Form validation method
+  isFormValid(): boolean {
+    if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
+      return false;
+    }
+
+    // Check if candidate form is valid
+    const candidateValid = this.candidateFormGroup.valid;
+    
+    // Check if skills form is valid
+    const skillsValid = this.keySkillsFormGroup.valid;
+    
+    // Check if at least one skill is added
+    const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    const hasSkills = skillsArray && skillsArray.length > 0;
+    
+    // Check if all skills have required fields
+    let allSkillsValid = true;
+    if (skillsArray) {
+      for (let i = 0; i < skillsArray.length; i++) {
+        const skillControl = skillsArray.at(i);
+        if (skillControl) {
+          const skillName = skillControl.get('skillName')?.value;
+          const yearsOfExperience = skillControl.get('yearsOfExperience')?.value;
+          
+          if (!skillName || !yearsOfExperience) {
+            allSkillsValid = false;
+            break;
+          }
+        }
+      }
+    }
+
+    console.log('[isFormValid] Validation results:', {
+      candidateValid,
+      skillsValid,
+      hasSkills,
+      allSkillsValid
+    });
+
+    return candidateValid && skillsValid && hasSkills && allSkillsValid;
+  }
+
+  // Phone picker getter and setter (like candidate-details)
+  get defaultPhoneCountryCode(): string {
+    // ✅ CRITICAL FIX: Use stable property to prevent rapid switching
+    return this.stablePhoneCountryCode;
+  }
+
+  set defaultPhoneCountryCode(value: string) {
+    // ✅ CRITICAL FIX: Set stable property to prevent rapid switching
+    if (value && value !== this.stablePhoneCountryCode) {
+      this.stablePhoneCountryCode = value;
+      this.changedCountryCode = value;
+      console.log('Setting stablePhoneCountryCode to:', value);
+    }
+  }
+
+  // Phone picker methods (like candidate-details)
+  onMobileVerified(status: boolean): void {
+    this.isPhoneVerified = status;
+    console.log('[onMobileVerified] Phone verification status:', status);
+  }
+
+  getSelectedCountryName(): string {
+    if (this.selectedCountryDetail && this.selectedCountryDetail.name) {
+      return this.selectedCountryDetail.name;
+    }
+    return '';
+  }
+
+  isCurrentCountryCanada(): boolean {
+    return this.selectedCountryDetail?.name === 'Canada' || this.changedCountryCode === '+1';
+  }
+
+  // ✅ CRITICAL FIX: Method to get stable country code for template
+  getStableCountryCode(): string {
+    return this.stablePhoneCountryCode;
+  }
+
+  // Skills handling methods
+  onSkillChange(event: any, index: number) {
+    const skillName = event?.value || '';
+    const formArray = this.keySkillsFormArray;
+    if (formArray) {
+      formArray.at(index).patchValue({ skillName: skillName });
+    }
+  }
+
+  onYearsChange(event: any, index: number) {
+    const formArray = this.keySkillsFormArray;
+    if (formArray && formArray.controls[index]) {
+      formArray.controls[index].get('yearsOfExperience')?.setValue(event);
+    }
+  }
+
+  onMonthsChange(event: any, index: number) {
+    const formArray = this.keySkillsFormArray;
+    if (formArray && formArray.controls[index]) {
+      formArray.controls[index].get('monthsOfExperience')?.setValue(event);
+    }
+  }
+
+  // Experience options for skills
+  experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
+  monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
+
+  // Phone number parsing methods from candidate-details component
+  private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
+    if (!mobileNumber) return null;
+    
+    console.log('[parsePhoneNumber] Parsing mobile number:', mobileNumber);
+    
+    // Handle format like "+1-3307483108" or "+91-9407454442"
+    const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
+    if (match) {
+      const countryCode = `+${match[1]}`;
+      const number = match[2].replace(/[^0-9]/g, ''); // Remove any non-numeric characters
+      
+      console.log('[parsePhoneNumber] Parsed (dash format):', { countryCode, number });
+      return { countryCode, number };
+    }
+    
+    // Handle format like "+1 3307483108" or "+91 9407454442" (space instead of dash)
+    const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
+    if (spaceMatch) {
+      const countryCode = `+${spaceMatch[1]}`;
+      const number = spaceMatch[2].replace(/[^0-9]/g, '');
+      
+      console.log('[parsePhoneNumber] Parsed (space format):', { countryCode, number });
+      return { countryCode, number };
+    }
+    
+    // Handle format like "+13307483108" or "+919407454442" (no separator)
+    const noSeparatorMatch = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
+    if (noSeparatorMatch) {
+      const countryCode = `+${noSeparatorMatch[1]}`;
+      const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
+      
+      console.log('[parsePhoneNumber] Parsed (no separator):', { countryCode, number });
+      return { countryCode, number };
+    }
+    
+    // ✅ ENHANCED: Handle various number formats with better validation
+    const numberOnly = mobileNumber.replace(/[^0-9]/g, '');
+    
+    // Handle 12-digit Indian numbers that start with 91 (without + prefix)
+    if (numberOnly.length === 12 && numberOnly.startsWith('91')) {
+      const countryCode = '+91';
+      const number = numberOnly.substring(2); // Remove the 91 prefix
+      
+      console.log('[parsePhoneNumber] Parsed (12-digit Indian number):', { countryCode, number });
+      return { countryCode, number };
+    }
+    
+    // Handle 11-digit Indian numbers that start with 0 (common format)
+    if (numberOnly.length === 11 && numberOnly.startsWith('0')) {
+      const countryCode = '+91';
+      const number = numberOnly.substring(1); // Remove the leading 0
+      
+      console.log('[parsePhoneNumber] Parsed (11-digit Indian number with leading 0):', { countryCode, number });
+      return { countryCode, number };
+    }
+    
+    // ✅ ENHANCED: Handle 10-digit numbers with better country detection
+    if (numberOnly.length === 10) {
+      // Check if it's an Indian number (starts with 6-9)
+      if (/^[6-9]/.test(numberOnly)) {
+        const countryCode = '+91';
+        console.log('[parsePhoneNumber] Parsed (10-digit Indian number):', { countryCode, number: numberOnly });
+        return { countryCode, number: numberOnly };
+      }
+      
+      // Check if it's a US/Canadian number (starts with 2-9)
+      if (/^[2-9]/.test(numberOnly)) {
+        const countryCode = '+1';
+        console.log('[parsePhoneNumber] Parsed (10-digit US/Canadian number):', { countryCode, number: numberOnly });
+        return { countryCode, number: numberOnly };
+      }
+    }
+    
+    // ✅ ENHANCED: Handle numbers longer than 10 digits by taking only first 10
+    if (numberOnly.length > 10) {
+      console.log('[parsePhoneNumber] Number longer than 10 digits, taking first 10:', numberOnly);
+      const firstTenDigits = numberOnly.substring(0, 10);
+      
+      // For +1 and +91, always ensure exactly 10 digits
+      if (firstTenDigits.startsWith('91')) {
+        // If it starts with 91, it's likely Indian, take next 10 digits
+        const indianNumber = numberOnly.substring(2, 12);
+        if (indianNumber.length === 10 && /^[6-9]/.test(indianNumber)) {
+          console.log('[parsePhoneNumber] Extracted Indian number from longer sequence:', indianNumber);
+          return { countryCode: '+91', number: indianNumber };
+        }
+      } else if (/^[2-9]/.test(firstTenDigits)) {
+        // If it starts with 2-9, it's likely US/Canadian
+        console.log('[parsePhoneNumber] Extracted US/Canadian number from longer sequence:', firstTenDigits);
+        return { countryCode: '+1', number: firstTenDigits };
+      }
+      
+      // Validate the 10-digit number against countries
+      const validatedResult = this.validateNumberAgainstCountries(firstTenDigits);
+      if (validatedResult) {
+        console.log('[parsePhoneNumber] Validated 10-digit result:', validatedResult);
+        return {
+          countryCode: validatedResult.countryCode,
+          number: validatedResult.number
+        };
+      }
+    }
+    
+    // If no pattern matches, try to extract just the number and validate against all countries
+    if (numberOnly.length >= 10) {
+      console.log('[parsePhoneNumber] No country code pattern found, validating number against all countries:', numberOnly);
+      const validatedResult = this.validateNumberAgainstCountries(numberOnly);
+      if (validatedResult) {
+        console.log('[parsePhoneNumber] Validation result:', validatedResult);
+        return {
+          countryCode: validatedResult.countryCode,
+          number: validatedResult.number
+        };
+      }
+    }
+    
+    console.log('[parsePhoneNumber] Could not parse mobile number:', mobileNumber);
+    return null;
+  }
+
+  private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
+    if (!this.masterData?.countries || !phoneNumber) return null;
+    
+    console.log('[validateNumberAgainstCountries] Validating number:', phoneNumber);
+    
+    // ✅ ENHANCED: Consider form state/country context for better phone number identification
+    const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
+    const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
+    
+    console.log('[validateNumberAgainstCountries] Form context:', {
+      selectedCountryID,
+      selectedStateID,
+      phoneNumber
+    });
+    
+    // Define validation rules for different countries (order matters - more specific first)
+    const validationRules = [
+      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] }, // India: 10 digits, starts with 6-9 (MUST BE FIRST)
+      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] }, // US/Canada: 10 digits, starts with 2-9
+    ];
+    
+    // Test the number against each validation rule
+    for (const rule of validationRules) {
+      console.log('[validateNumberAgainstCountries] Testing rule:', {
+        countryCode: rule.countryCode,
+        pattern: rule.pattern.toString(),
+        phoneNumber: phoneNumber,
+        testResult: rule.pattern.test(phoneNumber)
+      });
+      
+      if (rule.pattern.test(phoneNumber)) {
+        console.log('[validateNumberAgainstCountries] Valid match found:', {
+          countryCode: rule.countryCode,
+          countries: rule.countries,
+          phoneNumber: phoneNumber
+        });
+        
+        // For +1, we need to distinguish between US and Canada based on area code and form context
+        if (rule.countryCode === '+1') {
+          // Canadian area codes
+          const canadianAreaCodes = [
+            '204', '226', '236', '249', '250', '289', '306', '343', '354', '365',
+            '403', '416', '418', '431', '437', '438', '450', '506', '514', '519',
+            '548', '579', '581', '587', '604', '613', '639', '647', '705', '709',
+            '778', '780', '782', '807', '819', '825', '867', '873', '902', '905'
+          ];
+          
+          // ✅ ENHANCED: Add common US area codes for better detection
+          // Area code 302 is Delaware, US - this should be detected as US
+          const usAreaCodes = [
+            '201', '202', '203', '205', '206', '207', '208', '209', '210', '212',
+            '213', '214', '215', '216', '217', '218', '219', '220', '223', '224',
+            '225', '228', '229', '231', '234', '239', '240', '248', '251', '252',
+            '253', '254', '256', '260', '262', '267', '269', '270', '272', '301',
+            '302', '303', '304', '305', '307', '308', '309', '310', '312', '313',
+            '314', '315', '316', '317', '318', '319', '320', '321', '323', '330',
+            '331', '334', '336', '337', '339', '340', '341', '347', '351', '352',
+            '360', '361', '364', '380', '385', '386', '401', '402', '404', '405',
+            '406', '407', '408', '409', '410', '412', '413', '414', '415', '417',
+            '419', '423', '424', '425', '430', '432', '434', '435', '440', '443',
+            '445', '447', '458', '463', '469', '470', '475', '478', '479', '480',
+            '484', '501', '502', '503', '504', '505', '507', '508', '509', '510',
+            '512', '513', '515', '516', '517', '518', '520', '530', '531', '534',
+            '539', '540', '541', '551', '559', '561', '562', '563', '564', '567',
+            '570', '571', '573', '574', '575', '580', '585', '586', '601', '602',
+            '603', '605', '606', '607', '608', '609', '610', '612', '614', '615',
+            '616', '617', '618', '619', '620', '623', '626', '628', '629', '630',
+            '631', '636', '641', '646', '650', '651', '657', '660', '661', '662',
+            '667', '669', '678', '681', '682', '701', '702', '703', '704', '706',
+            '707', '708', '712', '713', '714', '715', '716', '717', '718', '719',
+            '720', '724', '725', '727', '731', '732', '734', '737', '740', '743',
+            '747', '754', '757', '760', '762', '763', '765', '769', '770', '772',
+            '773', '774', '775', '781', '785', '786', '801', '802', '803', '804',
+            '805', '806', '808', '810', '812', '813', '814', '815', '816', '817',
+            '818', '828', '830', '831', '832', '843', '845', '847', '848', '850',
+            '856', '857', '858', '859', '860', '862', '863', '864', '865', '870',
+            '872', '878', '901', '903', '904', '906', '907', '908', '909', '910',
+            '912', '913', '914', '915', '916', '917', '918', '919', '920', '925',
+            '928', '929', '930', '931', '934', '936', '937', '938', '940', '941',
+            '947', '949', '951', '952', '954', '956', '959', '970', '971', '972',
+            '973', '975', '978', '979', '980', '984', '985', '989'
+          ];
+          
+          const areaCode = phoneNumber.substring(0, 3);
+          console.log(`[validateNumberAgainstCountries] Area code: ${areaCode}`);
+          
+          // ✅ ENHANCED: Prioritize form context over area code for better accuracy
+          if (selectedCountryID) {
+            const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
+            if (selectedCountry) {
+              console.log('[validateNumberAgainstCountries] Using form country context:', selectedCountry.countryName);
+              
+              if (selectedCountry.countryName === 'Canada') {
+                console.log('[validateNumberAgainstCountries] Form indicates Canada');
+                return { 
+                  countryCode: '+1', 
+                  number: phoneNumber,
+                  preferredCountry: 'Canada'
+                };
+              } else if (selectedCountry.countryName === 'United States') {
+                console.log('[validateNumberAgainstCountries] Form indicates United States');
+                return { 
+                  countryCode: '+1', 
+                  number: phoneNumber,
+                  preferredCountry: 'United States'
+                };
+              }
+            }
+          }
+          
+          // If form context doesn't help, use area code detection
+          if (canadianAreaCodes.includes(areaCode)) {
+            console.log('[validateNumberAgainstCountries] Area code indicates Canada');
+            return { 
+              countryCode: '+1', 
+              number: phoneNumber,
+              preferredCountry: 'Canada'
+            };
+          } else if (usAreaCodes.includes(areaCode)) {
+            console.log('[validateNumberAgainstCountries] Area code indicates United States');
+            return { 
+              countryCode: '+1', 
+              number: phoneNumber,
+              preferredCountry: 'United States'
+            };
+          }
+          
+          // Default to US if no specific context
+          console.log('[validateNumberAgainstCountries] Defaulting to United States for +1');
+          return { 
+            countryCode: '+1', 
+            number: phoneNumber,
+            preferredCountry: 'United States'
+          };
+        }
+        
+        // For other countries, return the first country in the list
+        return {
+          countryCode: rule.countryCode,
+          number: phoneNumber,
+          preferredCountry: rule.countries[0]
+        };
+      }
+    }
+    
+    console.log('[validateNumberAgainstCountries] No validation rule matched for number:', phoneNumber);
+    return null;
   }
 }

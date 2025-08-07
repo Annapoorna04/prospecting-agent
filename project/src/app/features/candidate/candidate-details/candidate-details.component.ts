@@ -18,7 +18,6 @@ import { Menu } from 'primeng/menu';
 import { QuillEditorComponent } from 'ngx-quill';
 import { CandidateService } from '../candidate.service';
 import { CompanyService } from '../../company/services/company.service';
-// import { OtpVerificationService } from '../../../shared/components/otp-verification/otp-verification.service';
 import { PaymentService } from '../../company/services/payment.service';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
@@ -28,8 +27,6 @@ import { CountryService } from '../../company/services/country.service';
 import { Location } from '@angular/common';
 import { trigger, transition, style, animate, query, stagger, state } from '@angular/animations';
 import { FormBuilder } from '@angular/forms';
-// import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
-
 
 @Component({
   selector: 'hb-candidate-details',
@@ -254,25 +251,9 @@ export class CandidateDetailsComponent implements OnInit {
   experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
 
-  // addSkillsRow() {
-  //   // Add to userSkills for legacy/compatibility
-  //   this.userSkills.push({
-  //     skillID: '',
-  //     years: '',
-  //     months: '',
-  //     yearsOfExperience: 0,
-  //     primary: false
-  //   });
-  //   // Also add a new FormGroup to the keySkillsFormArray for reactive form validation
-  //   if (this.keySkillsFormGroup && this.keySkillsFormArray) {
-  //     this.keySkillsFormArray.push(this.createKeySkillFormArray());
-  //   }
-  // }
   private animationTimer: any;
 
   selectedCountryID: number | null = null;
-
-  // @ViewChild(OtpVerificationComponent) otpComponent?: OtpVerificationComponent;
   private otpModalWasShown = false;
   private _buildSecondPageDataCallCount = 0;
   private _secondPageDataBuilt = false;
@@ -349,12 +330,10 @@ export class CandidateDetailsComponent implements OnInit {
   uploadedResume: any = null;
   parsingResume: boolean = false;
   parsingStep: number = 0;
-  checkmarkStep: number = 0; // Track which steps should show checkmarks
+  checkmarkStep: number = 0;
 
-  // Remove duplicate declaration and use only one
   resumeParsingCompleted = false;
   isFadingOut = false;
-  // private animationTimer: any;
 
   ngOnInit() {
     // 🔐 BAIL EARLY IF ON DASHBOARD TO BREAK INFINITE LOOP
@@ -714,88 +693,72 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   startParsingAnimation(): void {
-    // Clear any existing timer first
-    if (this.animationTimer) {
-      clearInterval(this.animationTimer);
-    }
-    
+    if (this.animationTimer) clearInterval(this.animationTimer);
+
     this.visibleParsingSteps = [];
-    this.currentParsingStep = 0;
     this.isParsing = true;
     this.resumeParsingCompleted = false;
+    let current = 0;
 
-    const totalSteps = this.parsingSteps.length;
-    let currentStep = 0;
-
-    // Initialize with only the first step active
-    this.visibleParsingSteps = [
-      {
-        ...this.parsingSteps[0],
-        status: 'active'
-      }
-    ];
+    // Initialize with first 4 steps
+    this.visibleParsingSteps = this.parsingSteps.slice(0, 4).map((s, i) => ({
+      ...s,
+      status: i === 0 ? 'active' : 'upcoming'
+    }));
 
     this.animationTimer = setInterval(() => {
       // Only proceed if parsing is not completed
       if (this.resumeParsingCompleted) {
         clearInterval(this.animationTimer);
         // Mark the current step as done before showing completion
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'done';
+        if (this.visibleParsingSteps.length > 0) {
+          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          if (lastStep) {
+            lastStep.status = 'done';
+          }
         }
-        setTimeout(() => {
-          this.isParsing = false;
-          this.visibleParsingSteps = [];
-        }, 1000);
+        setTimeout(() => this.endParsingAnimation(), 1000);
         return;
       }
 
-      // Progressive animation: move through steps one by one
-      if (currentStep < totalSteps - 1) {
-        // Mark current step as done
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'done';
-        }
-        
-        // Move to next step
-        currentStep++;
-        
-        // Add new step to visible list
-        this.visibleParsingSteps.push({
-          ...this.parsingSteps[currentStep],
-          status: 'active'
-        });
-        
-        // Keep only the last 3 steps visible for better UX
-        if (this.visibleParsingSteps.length > 3) {
-          this.visibleParsingSteps.shift();
-        }
-        
-        // Update statuses for proper fade effects
-        if (this.visibleParsingSteps.length >= 3) {
-          // First step becomes done (fade out)
-          this.visibleParsingSteps[0].status = 'done';
-          // Second step becomes active (main highlight)
-          this.visibleParsingSteps[1].status = 'active';
-          // Third step becomes fade-in
-          this.visibleParsingSteps[2].status = 'fade-in';
-        } else if (this.visibleParsingSteps.length === 2) {
-          // First step becomes done (fade out)
-          this.visibleParsingSteps[0].status = 'done';
-          // Second step becomes active (main highlight)
-          this.visibleParsingSteps[1].status = 'active';
-        }
-        
-        // Force change detection to ensure UI updates
-        this.cd.detectChanges();
-      } else {
-        // On the last step, keep it active until parsing completes
-        // Don't mark as done until parsing actually completes
-        if (this.visibleParsingSteps[currentStep]) {
-          this.visibleParsingSteps[currentStep].status = 'active';
+      // Mark first step as done when time passes
+      if (this.visibleParsingSteps[0].status === 'active') {
+        this.visibleParsingSteps[0].status = 'done';
+      }
+
+      // Shift steps once we move past the first
+      if (current < this.parsingSteps.length - 1) {
+        this.visibleParsingSteps.shift();
+        current++;
+
+        // Add next upcoming step if available
+        if (current + 3 <= this.parsingSteps.length - 1) {
+          this.visibleParsingSteps.push({ ...this.parsingSteps[current + 3], status: 'upcoming' });
         }
       }
-    }, 3000); // 3 seconds per step to prevent getting stuck
+
+      // Update statuses:  
+      // ✅ 1 done, 2nd active, 3rd active (after step 2 starts), last upcoming
+      this.visibleParsingSteps.forEach((step, idx) => {
+        if (idx === 0 && step.status !== 'done') step.status = 'done';
+        else if (idx === 0 && step.status === 'done') step.status = 'done';
+        else if (idx === 1) step.status = 'active';
+        else if (idx === 2) step.status = 'active';
+        else step.status = 'upcoming';
+      });
+
+      // If we've gone through all steps but parsing isn't complete, keep the last step active
+      if (current >= this.parsingSteps.length - 1 && !this.resumeParsingCompleted) {
+        // Don't clear the timer - let it continue until parsing is actually completed
+        // Keep the last step active until parsing completes
+        if (this.visibleParsingSteps.length > 0) {
+          const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
+          if (lastStep) {
+            lastStep.status = 'active';
+          }
+        }
+      }
+    }, 6000); // ⬅ increased time to 6 seconds for slower, more noticeable transitions
   }
 
   endParsingAnimation(): void {
@@ -804,13 +767,10 @@ export class CandidateDetailsComponent implements OnInit {
       clearInterval(this.animationTimer);
     }
     
-    // Mark the current step as done
-    if (this.visibleParsingSteps.length > 0) {
-      const lastStep = this.visibleParsingSteps[this.visibleParsingSteps.length - 1];
-      if (lastStep) {
-        lastStep.status = 'done';
-      }
-    }
+    // Mark all remaining steps as done
+    this.visibleParsingSteps.forEach(step => {
+      step.status = 'done';
+    });
     
     // Add fade out effect
     this.isFadingOut = true;
@@ -891,10 +851,76 @@ export class CandidateDetailsComponent implements OnInit {
     this.isPhoneCanada = false;
     this.phonePickerFixed = false;
     
-    // ✅ ENHANCED: Clear phone number from form to force complete reset
+    // ✅ ENHANCED: Clear phone number, state, and city from form to force complete reset
     if (this.candidateFormGroup) {
       this.candidateFormGroup.get('phoneNumber')?.setValue('');
+      this.candidateFormGroup.get('stateID')?.setValue('');
+      this.candidateFormGroup.get('cityID')?.setValue('');
+      
+      // Mark as pristine and untouched to reset validation state
+      this.candidateFormGroup.get('stateID')?.markAsPristine();
+      this.candidateFormGroup.get('stateID')?.markAsUntouched();
+      this.candidateFormGroup.get('cityID')?.markAsPristine();
+      this.candidateFormGroup.get('cityID')?.markAsUntouched();
+      
+      // Trigger form value changes
+      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
     }
+    
+    // Clear cities array and reset state/city options
+    this.cities = [];
+    this.cityOptions = [];
+    this.stateOptions = []; // Also clear state options
+    this.selectedCity = null;
+    
+    // Force the dropdowns to reset by temporarily setting options to empty
+    const originalStateOptions = [...this.stateOptions];
+    const originalCityOptions = [...this.cityOptions];
+    
+    // Clear options temporarily to force dropdown reset
+    this.stateOptions = [];
+    this.cityOptions = [];
+    
+    // Force change detection
+    this.cd.detectChanges();
+    
+    // Restore options after a brief delay
+    setTimeout(() => {
+      this.stateOptions = originalStateOptions;
+      this.cityOptions = originalCityOptions;
+      this.cd.detectChanges();
+    }, 50);
+    
+    // Force the form controls to be cleared again after restoring options
+    setTimeout(() => {
+      this.candidateFormGroup.get('stateID')?.setValue('');
+      this.candidateFormGroup.get('cityID')?.setValue('');
+      this.cd.detectChanges();
+    }, 100);
+    
+    // Try a different approach: Force the dropdowns to reset by temporarily setting to a different value
+    setTimeout(() => {
+      // Temporarily set to a different value to force change detection
+      this.candidateFormGroup.get('stateID')?.setValue('temp');
+      this.candidateFormGroup.get('cityID')?.setValue('temp');
+      this.cd.detectChanges();
+      
+      // Then immediately clear them
+      setTimeout(() => {
+        this.candidateFormGroup.get('stateID')?.setValue('');
+        this.candidateFormGroup.get('cityID')?.setValue('');
+        this.cd.detectChanges();
+      }, 10);
+    }, 150);
+    
+    // Force immediate change detection
+    this.cd.detectChanges();
+    
+    // Force another change detection after a small delay to ensure UI updates
+    setTimeout(() => {
+      this.cd.detectChanges();
+    }, 100);
     
     // Clear any preserved form data related to resume parsing
     if (this.preservedFormData) {
@@ -910,13 +936,8 @@ export class CandidateDetailsComponent implements OnInit {
     this.currentParsingStep = 0;
     this.checkmarkStep = 0;
     
-    // ✅ ENHANCED: Force change detection to ensure UI updates
     this.cd.detectChanges();
     
-    console.log('[removeResume] Phone number parsing state reset for new resume upload');
-    
-    // If any logout or navigation is triggered here, prevent it
-    // (No API call or localStorage/sessionStorage clearing should happen here)
   }
 
   goToSection(sectionNumber: number) {
@@ -931,8 +952,8 @@ export class CandidateDetailsComponent implements OnInit {
     // Ensure keySkillsFormGroup is initialized for section 3
     if (sectionNumber === 3 && !this.keySkillsFormGroup) {
       this.buildThirdPageData();
-      // Initialize at least one skill row if none exists
-      if (this.userSkills.length === 0) {
+      // Only add a skill row if there are no skills and we're not in parsed resume flow
+      if (this.userSkills.length === 0 && !this.isParsedResumeFlow) {
         this.addSkillsRow();
       }
     }
@@ -1182,20 +1203,13 @@ export class CandidateDetailsComponent implements OnInit {
     
     // Initialize userSkills array if empty
     if (!this.userSkills || this.userSkills.length === 0) {
-      this.userSkills = [{
-        skillID: null,
-        years: null,
-        months: null,
-        yearsOfExperience: 0,
-        primary: false
-      }];
+      this.userSkills = [];
     }
-    
-    // Always add at least one row
-    if (this.keySkillsFormArray.length === 0) {
+    // Do NOT add a skill row if userSkills already has skills
+    // Only add a row if there are no skills and we're not in parsed resume flow
+    if (this.keySkillsFormArray.length === 0 && this.userSkills.length === 0 && !this.isParsedResumeFlow) {
       this.addSkillsRow();
     }
-    
     this.syncUserSkillsToFormArray();
   }
 
@@ -1768,9 +1782,12 @@ export class CandidateDetailsComponent implements OnInit {
     const selectedCountryID = event.value || event;
     
     // The form control value is already set by formControlName binding
-    // Clear state and city when country changes
-    this.candidateFormGroup.get('stateID')?.setValue('');
-    this.candidateFormGroup.get('cityID')?.setValue('');
+    // Only clear state and city when country changes if NOT during resume parsing
+    // This prevents clearing user-selected state/city when resume parsing sets the country
+    if (!this.isParsedResumeFlow) {
+      this.candidateFormGroup.get('stateID')?.setValue('');
+      this.candidateFormGroup.get('cityID')?.setValue('');
+    }
     
     // Update states based on the selected country
     this.setStates(selectedCountryID);
@@ -1891,7 +1908,9 @@ export class CandidateDetailsComponent implements OnInit {
     }
     
     if (stateId) {
-      this.candidateFormGroup.get('stateID')?.setValue(stateId);   
+      this.candidateFormGroup.get('stateID')?.setValue(stateId);
+      this.candidateFormGroup.get('stateID')?.markAsTouched();
+      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
       this.setCities(stateId);
       setTimeout(() => {
         this.setCities(stateId);
@@ -2299,7 +2318,12 @@ export class CandidateDetailsComponent implements OnInit {
     // ✅ ENHANCED: Ensure phone picker is properly updated after all parsing is complete
     setTimeout(() => {
       this.cd.detectChanges();
-      console.log('[fillAllPagesFromParser] Final change detection after resume parsing');
+      
+      // Reset the parsing flag after all parsing is complete
+      this.isParsedResumeFlow = false;
+      
+      // ✅ NEW: Mark resume parsing as completed to end the animation
+      this.resumeParsingCompleted = true;
     }, 500);
     }
   
@@ -2320,12 +2344,8 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
   
-  // ✅ NEW: Public method to manually trigger experience parsing (for debugging/testing)
   public forceExperienceParsing() {
-    console.log('[forceExperienceParsing] Manually triggering experience parsing');
-    
     if (!this.parserDetails) {
-      console.log('[forceExperienceParsing] No parser details available');
       this.toastService.add({
         severity: 'warn',
         summary: 'No Resume Data',
@@ -2339,7 +2359,6 @@ export class CandidateDetailsComponent implements OnInit {
     this.setPageTwoValuesFromParser(this.parserDetails);
     this.ensureExperienceParsing();
     
-    console.log('[forceExperienceParsing] Experience parsing completed');
     this.toastService.add({
       severity: 'success',
       summary: 'Experience Parsed',
@@ -2350,15 +2369,9 @@ export class CandidateDetailsComponent implements OnInit {
   
   // ✅ NEW: Method to check if experience parsing is working correctly
   public debugExperienceParsing() {
-    console.log('[debugExperienceParsing] Debugging experience parsing');
-    console.log('[debugExperienceParsing] Parser details:', this.parserDetails);
-    console.log('[debugExperienceParsing] Experience data:', this.parserDetails?.experience);
-    console.log('[debugExperienceParsing] Experience form group exists:', !!this.experienceFormGroup);
     
     if (this.experienceFormGroup) {
       const expArray = this.experienceFormGroup.get('experienceData') as FormArray;
-      console.log('[debugExperienceParsing] Experience form array length:', expArray?.length || 0);
-      console.log('[debugExperienceParsing] Experience form array controls:', expArray?.controls || []);
     }
   }
 
@@ -2394,32 +2407,22 @@ export class CandidateDetailsComponent implements OnInit {
       // Trigger state and city updates for the new country
       this.setStates(countryID);
       
-      // ❌ REMOVED: Phone country code should be determined by phone number validation, not by resume country
-      // The phone picker should use the country code that matches the actual phone number format
     }
     
       // Parse phone number from Mobile field with enhanced logic
   if (basic.Mobile) {
     const phoneNumber = basic.Mobile;
-    console.log('[setPageOneValuesFromParser] Parsing phone from resume:', phoneNumber);
     
-    // ✅ CRITICAL FIX: Set flag to prevent phone picker from overriding validated country code
     this.isParsedResumeFlow = true;
       
       // Use the enhanced parsePhoneNumber method for consistent parsing
       const phoneData = this.parsePhoneNumber(phoneNumber);
       if (phoneData) {
-        console.log('[setPageOneValuesFromParser] Phone parsed from resume:', {
-          countryCode: phoneData.countryCode,
-          number: phoneData.number
-        });
         
         // ✅ ENHANCED: Always use validation logic for all country codes, not just +1
         const validatedData = this.validateNumberAgainstCountries(phoneData.number);
         if (validatedData) {
-          console.log('[setPageOneValuesFromParser] Validated phone data:', validatedData);
           
-          // Set the phone number in the form (always 10 digits for any country)
           this.candidateFormGroup.get('phoneNumber')?.setValue(validatedData.number);
           
           // Update the changed country code to force the phone picker to update
@@ -2435,7 +2438,6 @@ export class CandidateDetailsComponent implements OnInit {
                 c.isdCode && `+${c.isdCode}` === validatedData.countryCode && 
                 c.countryName === validatedData.preferredCountry
               );
-              console.log('[setPageOneValuesFromParser] Looking for preferred country:', validatedData.preferredCountry, 'Found:', !!country);
             }
             
             // If preferred country not found, fall back to any country with matching ISD code
@@ -2454,13 +2456,6 @@ export class CandidateDetailsComponent implements OnInit {
               
               // Set the isPhoneCanada flag based on the preferred country
               this.isPhoneCanada = validatedData.preferredCountry?.toLowerCase() === 'canada';
-              
-              console.log('[setPageOneValuesFromParser] Updated selectedCountryDetail:', this.selectedCountryDetail);
-              console.log('[setPageOneValuesFromParser] isPhoneCanada set to:', this.isPhoneCanada);
-              
-              // Phone number parsing should NOT affect the country field
-              // The country field should remain independent
-              console.log('[setPageOneValuesFromParser] Phone parsed successfully, country field unchanged');
             }
           }
           
@@ -2480,12 +2475,10 @@ export class CandidateDetailsComponent implements OnInit {
       } else {
         // If parsing fails, try to extract just the number and validate
         const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
-        console.log('[setPageOneValuesFromParser] Phone parsing failed, trying validation:', numberOnly);
         
         if (numberOnly.length >= 10) {
           const validatedPhoneData = this.validateNumberAgainstCountries(numberOnly);
           if (validatedPhoneData) {
-            console.log('[setPageOneValuesFromParser] Validated phone data:', validatedPhoneData);
         
         // Set the phone number in the form
             this.candidateFormGroup.get('phoneNumber')?.setValue(validatedPhoneData.number);
@@ -2493,23 +2486,15 @@ export class CandidateDetailsComponent implements OnInit {
             // Update the changed country code
             this.changedCountryCode = validatedPhoneData.countryCode;
             
-            // Phone number parsing should NOT affect the country field
-            // The country field should remain independent
-            console.log('[setPageOneValuesFromParser] Phone validated successfully, country field unchanged');
-            
             // Set the phone country code
             this.defaultPhoneCountryCode = validatedPhoneData.countryCode;
             
             // Force update the phone picker
             this.updatePhonePickerWithCountryCode(validatedPhoneData.countryCode, validatedPhoneData.number, validatedPhoneData.preferredCountry);
       } else {
-            // ✅ ENHANCED: When validation fails, try to extract country code from the original number
-            console.log('[setPageOneValuesFromParser] Validation failed, trying to extract country code from original number');
-            
             // Try to parse the original number again with different patterns
             const originalPhoneData = this.parsePhoneNumber(phoneNumber);
             if (originalPhoneData) {
-              console.log('[setPageOneValuesFromParser] Extracted from original number:', originalPhoneData);
               this.candidateFormGroup.get('phoneNumber')?.setValue(originalPhoneData.number);
               this.changedCountryCode = originalPhoneData.countryCode;
               
@@ -2517,29 +2502,24 @@ export class CandidateDetailsComponent implements OnInit {
             } else {
               // Final fallback: use the number as is without country code
               this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
-              console.log('[setPageOneValuesFromParser] All parsing failed, using number as is:', numberOnly);
               
               // Reset the parsing flag
               setTimeout(() => {
                 this.isParsedResumeFlow = false;
-                console.log('[setPageOneValuesFromParser] Reset isParsedResumeFlow flag (final fallback)');
               }, 300);
             }
           }
         } else {
           this.candidateFormGroup.get('phoneNumber')?.setValue(numberOnly);
-          console.log('[setPageOneValuesFromParser] Number too short, using as is:', numberOnly);
           
           // Reset the parsing flag
           setTimeout(() => {
             this.isParsedResumeFlow = false;
-            console.log('[setPageOneValuesFromParser] Reset isParsedResumeFlow flag (short number)');
           }, 300);
         }
       }
     } else if (basic.phoneNumber) {
       // Fallback to phoneNumber field if Mobile is not available
-      console.log('[setPageOneValuesFromParser] Using phoneNumber field as fallback:', basic.phoneNumber);
       const phoneData = this.parsePhoneNumber(String(basic.phoneNumber));
       if (phoneData) {
         this.candidateFormGroup.get('phoneNumber')?.setValue(phoneData.number);
@@ -2562,71 +2542,9 @@ export class CandidateDetailsComponent implements OnInit {
       this.candidateFormGroup.get('phoneNumber')?.setValue(String(basic.phoneNumber));
     }
     }
-    // Comprehensive location parsing from entire resume
-    console.log('[setPageOneValuesFromParser] Starting comprehensive location parsing');
-    const locationData = this.parseLocationFromResume(parsedResume);
     
-    let stateID = null;
-    let cityID = null;
-    
-    if (locationData.stateFound) {
-      console.log('[setPageOneValuesFromParser] State found in resume:', locationData.stateName);
-      
-      // Find state in the updated states list for the new country
-      const state = this.states?.find((x: any) => 
-        x?.stateName?.toLowerCase().includes(locationData.stateName.toLowerCase())
-      );
-      
-      if (state) {
-        stateID = state.stateID;
-        console.log('[setPageOneValuesFromParser] Matched state:', state.stateName, 'ID:', stateID);
-        
-        // Load cities for this state
-        this.setCities(stateID);
-        
-        if (locationData.cityFound) {
-          console.log('[setPageOneValuesFromParser] City found in resume:', locationData.cityName);
-          
-          // Find city in the updated cities list for the new state
-          const city = this.cities?.find((x: any) => 
-            x?.cityName?.toLowerCase().includes(locationData.cityName.toLowerCase())
-          );
-          
-          if (city) {
-            cityID = city.cityID;
-            console.log('[setPageOneValuesFromParser] Matched city:', city.cityName, 'ID:', cityID);
-          } else {
-            console.log('[setPageOneValuesFromParser] City not found in master data:', locationData.cityName);
-          }
-        }
-      } else {
-        console.log('[setPageOneValuesFromParser] State not found in master data:', locationData.stateName);
-      }
-    } else {
-      console.log('[setPageOneValuesFromParser] No state found in resume, clearing existing state/city data');
-      // Clear existing state and city data when no location is found in resume
-      stateID = null;
-      cityID = null;
-      
-      // Clear all city-related arrays and data
-      this.cities = [];
-      this.cityOptions = [];
-      this.filteredFormatedCity = [];
-      this.filteredFormatedCityForCareerBreak = [];
-      this.filteredFormatedCityForJobPreferance = [];
-      
-      // Clear any selected state/city options
-      this.selectedCity = null;
-      this.filteredStateOptions = [];
-      this.filteredCityOptions = [];
-      
-      // Clear the form controls for state and city
-      this.candidateFormGroup.get('stateID')?.setValue(null);
-      this.candidateFormGroup.get('cityID')?.setValue(null);
-      
-      // Force change detection to update the UI
-      this.cd.detectChanges();
-    }
+    let stateID: any;
+    let cityID: any;
     // Parse overallExperience from string like '15+ years' or use as number
     let overallExp = '';
     if (typeof basic.overallExperience === 'string') {
@@ -2642,10 +2560,33 @@ export class CandidateDetailsComponent implements OnInit {
         isFresher: basic.isFresher ?? false,
         address: basic.streetAddress ?? '',
         postalCode: basic.postalCode ?? '',
-        stateID: stateID,
+        stateID: stateID ? String(stateID) : null,
       cityID: cityID ? String(cityID) : null
     });
     this.selectedCountryID = countryID;
+    
+    
+    // Only mark fields as touched if we successfully found and set the values
+    if (stateID) {
+      this.candidateFormGroup.get('stateID')?.markAsTouched();
+      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+    } else {
+      // If state not found, ensure it's not marked as touched to avoid error styling
+      this.candidateFormGroup.get('stateID')?.markAsUntouched();
+    }
+    
+    if (cityID) {
+      this.candidateFormGroup.get('cityID')?.markAsTouched();
+      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
+    } else {
+      // If city not found, ensure it's not marked as touched to avoid error styling
+      this.candidateFormGroup.get('cityID')?.markAsUntouched();
+    }
+    
+    // Force form validation update to ensure Next button is enabled
+    this.candidateFormGroup.updateValueAndValidity();
+    
+
     
     // Ensure UI is properly updated after clearing state/city
     setTimeout(() => {
@@ -2726,17 +2667,12 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   setPageTwoValuesFromParser(parsedResume: any) {
-    console.log('[setPageTwoValuesFromParser] Starting experience parsing');
-    console.log('[setPageTwoValuesFromParser] Parser details:', this.parserDetails);
     
     // ✅ ENHANCED: Always ensure experience parsing runs
     const experienceData: any[] = this.parserDetails?.experience || [];
-    console.log('[setPageTwoValuesFromParser] Experience data from parser:', experienceData);
-    console.log('[setPageTwoValuesFromParser] Experience data length:', experienceData.length);
     
     // Ensure experienceFormGroup is initialized
     if (!this.experienceFormGroup) {
-      console.log('[setPageTwoValuesFromParser] Experience form group not initialized, building it');
       this.buildSecondPageData();
     }
     
@@ -2800,13 +2736,24 @@ export class CandidateDetailsComponent implements OnInit {
           endDateMonth = (end.getMonth() + 1).toString();
           endDateYear = end.getFullYear().toString();
         }
+        // ✅ ENHANCED: Improved date validation for parsed resume data
+        let validStartDate = '';
+        
+        // Validate and format start date
+        if (exp?.startDate) {
+          const startDate = new Date(exp.startDate);
+          if (!isNaN(startDate.getTime()) && startDate.getTime() > 0) {
+            validStartDate = startDate.toISOString().split('T')[0];
+          }
+        }
+        
         expForm.patchValue({
           companyName: exp?.companyName ?? '',
           jobDescription: exp?.jobDescription ?? '',
           jobTitle: exp?.jobTitle ?? '',
           isWorkingCurrently: exp?.isWorkingCurrently ?? false,
           cityID: cityID ? String(cityID) : null,
-          startDate: exp?.startDate && !isNaN(Date.parse(exp.startDate)) ? new Date(exp.startDate).toISOString().split('T')[0] : '',
+          startDate: validStartDate,
           endDate: exp?.endDate && !isNaN(Date.parse(exp.endDate)) ? new Date(exp.endDate).toISOString().split('T')[0] : '',
           employmentType: exp?.employmentType ?? '',
           industryID: typeof industryID === 'number' ? String(industryID) : '',
@@ -3125,15 +3072,132 @@ export class CandidateDetailsComponent implements OnInit {
       this.isPhoneCanada = false;
       this.phonePickerFixed = false;
       
-      // ✅ ENHANCED: Clear phone number from form to force complete reset
+      // ✅ ENHANCED: Clear phone number, state, and city from form to force complete reset
       if (this.candidateFormGroup) {
         this.candidateFormGroup.get('phoneNumber')?.setValue('');
+        this.candidateFormGroup.get('stateID')?.setValue('');
+        this.candidateFormGroup.get('cityID')?.setValue('');
+        
+        // Mark as pristine and untouched to reset validation state
+        this.candidateFormGroup.get('stateID')?.markAsPristine();
+        this.candidateFormGroup.get('stateID')?.markAsUntouched();
+        this.candidateFormGroup.get('cityID')?.markAsPristine();
+        this.candidateFormGroup.get('cityID')?.markAsUntouched();
+        
+        // Trigger form value changes
+        this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
+        this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
       }
+      
+      // Clear cities array and reset state/city options
+      this.cities = [];
+      this.cityOptions = [];
+      this.stateOptions = []; // Also clear state options
+      this.selectedCity = null;
+      
+      // Force the dropdowns to reset by temporarily setting options to empty
+      const originalStateOptions = [...this.stateOptions];
+      const originalCityOptions = [...this.cityOptions];
+      
+      // Clear options temporarily to force dropdown reset
+      this.stateOptions = [];
+      this.cityOptions = [];
+      
+      // Force change detection
+      this.cd.detectChanges();
+      
+      // Restore options after a brief delay
+      setTimeout(() => {
+        this.stateOptions = originalStateOptions;
+        this.cityOptions = originalCityOptions;
+        this.cd.detectChanges();
+        console.log('[onFileSelected] Restored state/city options after clearing');
+      }, 50);
+      
+      // Force the form controls to be cleared again after restoring options
+      setTimeout(() => {
+        this.candidateFormGroup.get('stateID')?.setValue('');
+        this.candidateFormGroup.get('cityID')?.setValue('');
+        this.cd.detectChanges();
+        console.log('[onFileSelected] Re-cleared form controls after restoring options');
+      }, 100);
+      
+      // Try a different approach: Force the dropdowns to reset by temporarily setting to a different value
+      setTimeout(() => {
+        // Temporarily set to a different value to force change detection
+        this.candidateFormGroup.get('stateID')?.setValue('temp');
+        this.candidateFormGroup.get('cityID')?.setValue('temp');
+        this.cd.detectChanges();
+        
+        // Then immediately clear them
+        setTimeout(() => {
+          this.candidateFormGroup.get('stateID')?.setValue('');
+          this.candidateFormGroup.get('cityID')?.setValue('');
+          this.cd.detectChanges();
+          console.log('[onFileSelected] Force reset by temp value then clear');
+        }, 10);
+      }, 150);
+      
+      // Additional approach: Force a complete form reset
+      setTimeout(() => {
+        // Force the form to recognize the changes
+        this.candidateFormGroup.get('stateID')?.setValue('');
+        this.candidateFormGroup.get('cityID')?.setValue('');
+        this.cd.detectChanges();
+        console.log('[onFileSelected] Final form reset after restoring options');
+      }, 100);
+      
+      // Try a more aggressive approach: Force the dropdowns to reset completely
+      setTimeout(() => {
+        // Clear form controls again
+        this.candidateFormGroup.get('stateID')?.setValue('');
+        this.candidateFormGroup.get('cityID')?.setValue('');
+        
+        // Force change detection multiple times
+        this.cd.detectChanges();
+        setTimeout(() => this.cd.detectChanges(), 10);
+        setTimeout(() => this.cd.detectChanges(), 20);
+        
+        console.log('[onFileSelected] Aggressive form reset completed');
+      }, 150);
+      
+      // Force immediate change detection
+      this.cd.detectChanges();
+      
+      // Force another change detection after a small delay to ensure UI updates
+      setTimeout(() => {
+        this.cd.detectChanges();
+        console.log('[onFileSelected] Second change detection after clearing state/city');
+      }, 100);
+      
+      // Force change detection to ensure UI updates
+      this.cd.detectChanges();
+      
+      // Debug: Log the clearing operation
+      console.log('[onFileSelected] Cleared state and city fields:', {
+        stateID: this.candidateFormGroup?.get('stateID')?.value,
+        cityID: this.candidateFormGroup?.get('cityID')?.value,
+        stateOptionsLength: this.stateOptions.length,
+        cityOptionsLength: this.cityOptions.length,
+        selectedStateOption: this.selectedStateOption,
+        selectedCityOption: this.selectedCityOption
+      });
+      
+      // Add a small delay to ensure the clearing is properly applied
+      setTimeout(() => {
+        this.cd.detectChanges();
+        console.log('[onFileSelected] After delay - state and city fields:', {
+          stateID: this.candidateFormGroup?.get('stateID')?.value,
+          cityID: this.candidateFormGroup?.get('cityID')?.value,
+          selectedStateOption: this.selectedStateOption,
+          selectedCityOption: this.selectedCityOption
+        });
+      }, 100);
       
       // ✅ ENHANCED: Force change detection to ensure UI updates
       this.cd.detectChanges();
       
-      console.log('[onFileSelected] Phone number parsing state reset for new resume upload');
+      console.log('[onFileSelected] Phone number, state, and city parsing state reset for new resume upload');
       
       // Start the parsing animation immediately
       this.startParsingAnimation();
@@ -3183,6 +3247,18 @@ export class CandidateDetailsComponent implements OnInit {
   }
 
   isBasicDetailsInvalid(): boolean {
+    // Debug form validation state
+    console.log('[isBasicDetailsInvalid] Form validation check:', {
+      formValid: this.candidateFormGroup.valid,
+      formErrors: this.getFormErrors(this.candidateFormGroup),
+      stateID: this.candidateFormGroup.get('stateID')?.value,
+      cityID: this.candidateFormGroup.get('cityID')?.value,
+      firstName: this.candidateFormGroup.get('firstName')?.value,
+      lastName: this.candidateFormGroup.get('lastName')?.value,
+      email: this.candidateFormGroup.get('email')?.value,
+      phoneNumber: this.candidateFormGroup.get('phoneNumber')?.value,
+      countryID: this.candidateFormGroup.get('countryID')?.value
+    });
     return !this.candidateFormGroup.valid;
   }
 
@@ -3429,6 +3505,7 @@ export class CandidateDetailsComponent implements OnInit {
       // Validate required fields for experience form
       const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
       let isValid = true;
+      let missingFields: string[] = [];
       
       for (let i = 0; i < experienceArray.length; i++) {
         const expGroup = experienceArray.at(i) as FormGroup;
@@ -3440,22 +3517,60 @@ export class CandidateDetailsComponent implements OnInit {
         const isWorkingCurrently = expGroup.get('isWorkingCurrently')?.value;
         const noticePeriodControl = expGroup.get('noticePeriod');
         
-        // Validate required fields
-        if (companyNameControl?.invalid || jobTitleControl?.invalid || startDateControl?.invalid) {
+        // Validate required fields for all experience entries
+        if (!companyNameControl?.value || companyNameControl?.value?.trim() === '') {
           isValid = false;
+          missingFields.push(`Company Name for Experience ${i + 1}`);
         }
         
-        // Validate notice period only for first experience if currently working
-        if (i === 0 && isWorkingCurrently && noticePeriodControl?.invalid) {
+        if (!jobTitleControl?.value || jobTitleControl?.value?.trim() === '') {
           isValid = false;
+          missingFields.push(`Job Title for Experience ${i + 1}`);
+        }
+        
+        // ✅ ENHANCED: Improved start date validation to handle different date formats
+        const startDateValue = startDateControl?.value;
+        let isStartDateValid = false;
+        
+        if (startDateValue) {
+          // Check if it's a valid date string (YYYY-MM-DD format)
+          if (typeof startDateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(startDateValue)) {
+            const date = new Date(startDateValue);
+            isStartDateValid = !isNaN(date.getTime()) && date.getTime() > 0;
+          }
+          // Check if it's a Date object
+          else if (startDateValue instanceof Date) {
+            isStartDateValid = !isNaN(startDateValue.getTime()) && startDateValue.getTime() > 0;
+          }
+          // Check if it's a valid date string in other formats
+          else if (typeof startDateValue === 'string') {
+            const parsedDate = new Date(startDateValue);
+            isStartDateValid = !isNaN(parsedDate.getTime()) && parsedDate.getTime() > 0;
+          }
+        }
+        
+        if (!isStartDateValid) {
+          isValid = false;
+          missingFields.push(`Start Date for Experience ${i + 1} (must be selected from calendar)`);
+        }
+        
+        // Validate notice period for first experience if currently working
+        if (i === 0 && isWorkingCurrently && (!noticePeriodControl?.value || noticePeriodControl?.value === '')) {
+          isValid = false;
+          missingFields.push(`Notice Period for Experience ${i + 1} (required when currently working)`);
         }
       }
       
       if (!isValid) {
+        console.log('[onNext] Section 2: Validation failed', {
+          missingFields,
+          formValue: experienceArray.value
+        });
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Validation Error',
-          detail: 'Please fill all required fields before proceeding.',
+          detail: `Please fill all required fields: ${missingFields.join(', ')}`,
           life: 4000
         });
         return;
@@ -3719,6 +3834,8 @@ export class CandidateDetailsComponent implements OnInit {
     console.log('[onCityChange] City changed:', option);
     if (option && option.value) {
       this.candidateFormGroup.get('cityID').setValue(option.value);
+      this.candidateFormGroup.get('cityID').markAsTouched();
+      this.candidateFormGroup.get('cityID').updateValueAndValidity();
     } else if (option === null) {
       // Handle clear event
       this.candidateFormGroup.get('cityID').setValue(null);
@@ -3796,12 +3913,20 @@ export class CandidateDetailsComponent implements OnInit {
   // Getter for selected state option for the dropdown
   get selectedStateOption() {
     const stateID = this.candidateFormGroup?.get('stateID')?.value;
+    // Return null if the form control value is null, undefined, or empty string
+    if (stateID === null || stateID === undefined || stateID === '' || stateID === 0) {
+      return null;
+    }
     return this.stateOptions.find(opt => opt.value === stateID) || null;
   }
 
   // Getter for selected city option for the dropdown
   get selectedCityOption() {
     const cityID = this.candidateFormGroup?.get('cityID')?.value;
+    // Return null if the form control value is null, undefined, or empty string
+    if (cityID === null || cityID === undefined || cityID === '' || cityID === 0) {
+      return null;
+    }
     return this.cityOptions.find(opt => opt.value === cityID) || null;
   }
 
@@ -4343,39 +4468,37 @@ export class CandidateDetailsComponent implements OnInit {
     this.markAllAsTouched(this.experienceFormGroup);
     
     // Validate required fields for experience form
-  const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
+    const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     let isValid = true;
-    
     for (let i = 0; i < experienceArray.length; i++) {
       const expGroup = experienceArray.at(i) as FormGroup;
-      
       // Check required fields for each experience entry
       const companyNameControl = expGroup.get('companyName');
       const jobTitleControl = expGroup.get('jobTitle');
       const startDateControl = expGroup.get('startDate');
       const isWorkingCurrently = expGroup.get('isWorkingCurrently')?.value;
       const noticePeriodControl = expGroup.get('noticePeriod');
-      
-      // Validate required fields
-      if (companyNameControl?.invalid || jobTitleControl?.invalid || startDateControl?.invalid) {
+      if (!companyNameControl?.value || companyNameControl.value.trim() === '') {
         isValid = false;
+        companyNameControl?.setErrors({ required: true });
       }
-      
-      // Validate notice period only for first experience if currently working
-      if (i === 0 && isWorkingCurrently && noticePeriodControl?.invalid) {
+      if (!jobTitleControl?.value || jobTitleControl.value.trim() === '') {
         isValid = false;
+        jobTitleControl?.setErrors({ required: true });
+      }
+      if (!startDateControl?.value) {
+        isValid = false;
+        startDateControl?.setErrors({ required: true });
+      }
+      if (i === 0 && isWorkingCurrently && (!noticePeriodControl?.value || noticePeriodControl.value === '')) {
+        isValid = false;
+        noticePeriodControl?.setErrors({ required: true });
       }
     }
-    
     if (!isValid) {
-    this.toastService.add({
-      severity: 'error',
-      summary: 'Validation Error',
-        detail: 'Please fill all required fields before proceeding.',
-      life: 4000
-    });
-    return;
-  }
+      this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Experience section.' });
+      return;
+    }
 
   const experienceFormValue = this.experienceFormGroup.value;
   const cleanedExperiencePayload = this.cleanPayload(experienceFormValue.experienceData);
@@ -4851,6 +4974,67 @@ export class CandidateDetailsComponent implements OnInit {
     const result = !hasDuplicates;
     console.log('[isSkillFormValid] Final result:', result);
     return result;
+  }
+
+  // New method to check if experience form is valid
+  get isExperienceFormValid(): boolean {
+    if (!this.experienceFormGroup) {
+      console.log('[isExperienceFormValid] No experience form group');
+      return false; // If form doesn't exist, consider it invalid
+    }
+
+    const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
+    if (!experienceArray || experienceArray.length === 0) {
+      console.log('[isExperienceFormValid] No experience entries');
+      return false; // If no experience entries, consider it invalid - user must have at least one experience
+    }
+
+    console.log('[isExperienceFormValid] Checking', experienceArray.length, 'experience entries');
+
+    for (let i = 0; i < experienceArray.length; i++) {
+      const expGroup = experienceArray.at(i) as FormGroup;
+      
+      // Check required fields for each experience entry
+      const companyName = expGroup.get('companyName')?.value;
+      const jobTitle = expGroup.get('jobTitle')?.value;
+      const startDate = expGroup.get('startDate')?.value;
+      const isWorkingCurrently = expGroup.get('isWorkingCurrently')?.value;
+      const noticePeriod = expGroup.get('noticePeriod')?.value;
+      
+      console.log(`[isExperienceFormValid] Experience ${i + 1}:`, {
+        companyName,
+        jobTitle,
+        startDate,
+        isWorkingCurrently,
+        noticePeriod
+      });
+      
+      // Validate required fields for all experience entries
+      if (!companyName || companyName.trim() === '') {
+        console.log(`[isExperienceFormValid] Experience ${i + 1}: Company name missing`);
+        return false;
+      }
+      
+      if (!jobTitle || jobTitle.trim() === '') {
+        console.log(`[isExperienceFormValid] Experience ${i + 1}: Job title missing`);
+        return false;
+      }
+      
+      // ✅ ENHANCED: Strict validation for start date - must be filled for ALL experience entries
+      if (!startDate || startDate === '' || startDate === null || startDate === undefined) {
+        console.log(`[isExperienceFormValid] Experience ${i + 1}: Start date missing or invalid`);
+        return false;
+      }
+      
+      // Validate notice period for first experience if currently working
+      if (i === 0 && isWorkingCurrently && (!noticePeriod || noticePeriod === '')) {
+        console.log(`[isExperienceFormValid] Experience ${i + 1}: Notice period missing for currently working`);
+        return false;
+      }
+    }
+    
+    console.log('[isExperienceFormValid] All validations passed');
+    return true;
   }
 
   onSkillYearsInput(event: any, i: number) {

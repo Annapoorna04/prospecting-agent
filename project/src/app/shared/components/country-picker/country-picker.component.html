@@ -27,7 +27,7 @@
                 appNumbersOnly
                 maxlength="10"
                 [ngStyle]="{'background':isRequired && (!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
-                [readOnly]="!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo)" />
+                [readOnly]="!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo)" style="border-top-left-radius: 0px !important; border-bottom-left-radius: 0px !important;" />
             @if(buttonverify() === 'verified'){
             <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
                 verified

@@ -20,12 +20,12 @@ body, html {
 }
 .candidate-profile-header h2 {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 4px;
   margin-top: 0;
 }
 .candidate-profile-header p {
-  font-size: 16px;
+  font-size: 12px;
   margin-top: 0;
   margin-bottom: 0px;
   font-weight: 400;
@@ -51,7 +51,7 @@ body, html {
 .candidate-profile-progress {
   display: flex;
   justify-content: center;
-  gap: 24px;
+  gap: 8px;
   margin: 0.25rem auto 0.2rem auto;
   max-width: 320px;
   width: 100%;
@@ -80,12 +80,8 @@ body, html {
   box-sizing: border-box;
 }
 
-.form-section {
-  margin-bottom: 2rem;
-}
-
 .experience-entry {
-  margin-bottom: 2rem;
+  margin-bottom: -2rem;
 }
 
 .experience-header {
@@ -98,7 +94,7 @@ body, html {
 .experience-divider {
   height: 1px;
   background-color: #E0E0E0;
-  margin: 2rem 0;
+  margin: 2rem 0 3rem 0;
 }
 
 .delete-btn-container {
@@ -121,7 +117,7 @@ body, html {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 16px;
 }
 
@@ -129,7 +125,7 @@ body, html {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: -2rem;
 }
 .form-group {
   display: flex;
@@ -205,7 +201,7 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
 
 .edu-label {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: #23272E;
   margin-bottom: 6px;
   letter-spacing: -0.01em;
@@ -343,7 +339,6 @@ input.form-control.ng-invalid.ng-touched, select.form-control.ng-invalid.ng-touc
   display: flex;
   gap: 1rem;
   align-items: center;
-  margin-bottom: 1rem;
   flex-wrap: wrap;
 }
 .delete-skill-btn {
@@ -562,6 +557,30 @@ h3{
   align-items: end;
 }
 
+// Styling for Experience and Education headings
+.location-title {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  color: #23272E;
+  line-height: 1.4;
+}
+
+// Override Material Design typography for Experience and Education headings
+:host ::ng-deep .mat-h3,
+:host ::ng-deep .mat-subtitle-1,
+:host ::ng-deep .mat-typography .mat-h3,
+:host ::ng-deep .mat-typography .mat-subtitle-1,
+:host ::ng-deep .mat-typography h3 {
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  color: #23272E;
+  line-height: 1.4;
+}
+
 :host ::ng-deep .p-dialog-header{
   // display: none;
 }
@@ -638,7 +657,7 @@ h3{
   margin-top: 24px;
   font-size: 18px;
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
   max-width: 90%;
@@ -796,55 +815,92 @@ h3{
   left: 0;
   width: 100%;
   height: 100%;
+  background: rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(4px);
-  background: rgba(0, 0, 0, 0.65); // semi-transparent
-  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
-}
+  z-index: 9999;
 
-.parsing-steps-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.5rem;
-}
+  .parsing-steps-list {
+    background: transparent;
+    border-radius: 12px;
+    padding: 30px 50px;
+    width: 320px;
+  }
 
-.step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1.2rem;
-  font-weight: 500;
-  color: #ffffff;
-  opacity: 0.9;
-  transition: opacity 0.5s ease-in;
-}
+  .step {
+    display: flex;
+    align-items: center;
+    margin: 20px 0;
+    opacity: 0.5;
+    transition: all 0.8s ease-in-out;
 
-.circle {
-  width: 24px;
-  height: 24px;
-  border: 2px solid #4caf50;
-  border-radius: 50%;
-  margin-right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+    &.active { opacity: 1; }
+    &.done { opacity: 0.5; }
+    &.upcoming { opacity: 0.5; }
 
-.checkmark {
-  color: #4caf50;
-  font-weight: bold;
-  font-size: 14px;
-}
+    .circle {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
 
-.dot.green-dot {
-  width: 10px;
-  height: 10px;
-  background-color: #4caf50;
-  border-radius: 50%;
+    .step.active .circle svg circle {
+      fill: #FFF;
+      stroke: #FFF;
+      stroke-width: 1.6px;
+    }
+
+    .step.active .circle svg path {
+      fill: #22BD52;
+    }
+
+    .text {
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+
+      .animated-dots::after {
+        content: '...';
+        animation: blinkDots 1.2s infinite;
+      }
+    }
+
+    // Special styling for 4th step when upcoming
+    .step.upcoming:nth-child(4) .text {
+      background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    // Keep white color for 2nd and 3rd upcoming steps
+    .step.upcoming:nth-child(2) .circle svg circle,
+    .step.upcoming:nth-child(3) .circle svg circle {
+      stroke: #FFFFFF !important;
+    }
+
+    .step.upcoming:nth-child(2) .circle svg path,
+    .step.upcoming:nth-child(3) .circle svg path {
+      fill: #FFFFFF !important;
+    }
+  }
+
+  @keyframes blinkDots {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 1; }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); }
+    100% { transform: scale(1); }
+  }
 }
 
 // Add More Button always visible
@@ -874,23 +930,15 @@ h3{
 
 // Add a main wrapper for the onboarding card
 .candidate-onboarding-wrapper {
-  width: 1360px;
-  max-width: 100vw;
-  margin: 0 auto;
   background: #f4f4f4;
-  position: relative;
-  min-height: 650px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
 }
 
 // Responsive: shrink width on small screens
 @media (max-width: 1400px) {
   .candidate-onboarding-wrapper {
-    width: 98vw;
-    min-width: 0;
-    padding: 0 54px;
+    padding: 0 4rem;
   }
 }
 
@@ -914,7 +962,7 @@ h3{
   height: 16px;
   border-radius: 50%;
   background-color: transparent;
-  border: 2px solid #4caf50;
+  border: 1px solid #4caf50;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -951,7 +999,7 @@ h3{
 .candidate-profile-container {
   padding: 32px;
   margin-top: -16px;
-  margin-bottom: 151px;
+  margin-bottom: 50px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
   border-radius: 16px;
 }
@@ -986,14 +1034,10 @@ h3{
   color: #888;
 }
 
-.form-section {
-  margin-top: 32px;
-}
-
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 20px;
+  gap: 1rem;
 }
 
 input.input, select.input {
@@ -1004,14 +1048,14 @@ input.input, select.input {
 }
 
 button.btn-outline-success {
-  margin-top: 16px;
+  margin-top: 20px;
   height: 40px;
   border-radius: 20px;
   padding: 0 16px;
 }
 
 .section-title {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 18px;
   display: flex;
   align-items: center;
@@ -1022,13 +1066,13 @@ button.btn-outline-success {
   height: 24px;
   width: 24px;
   border-radius: 50%;
-  background-color: #009639;
+  background: #004d73;
   color: white;
   display: inline-flex;
   justify-content: center;
   align-items: center;
   font-size: 14px;
-  margin-right: 10px;
+  margin-right: 0px;
 }
 
 .step {
@@ -1047,7 +1091,7 @@ button.btn-outline-success {
 
 .step.active {
   color: #1f2937; /* dark gray */
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .circle {
@@ -1119,7 +1163,7 @@ button.btn-outline-success {
 }
 .resume-success-toast .toast-title {
   color: var(--Light-Toast-title, #27303A);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
   margin-bottom: 2px;
   font-style: normal;
@@ -1191,7 +1235,7 @@ select.disabled-field {
   font-family: Poppins, sans-serif;
   font-size: 16px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 20px;
   margin-bottom: 12px;
   display: block;
@@ -1316,7 +1360,7 @@ select.disabled-field {
 }
 
 .steps-vertical-center .step {
-  margin-bottom: 40px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -1327,6 +1371,164 @@ select.disabled-field {
   opacity: 1;
   transform: translateY(0);
   animation: stepFadeIn 0.6s ease-out;
+}
+
+/* Synchronized movement for all steps */
+.steps-vertical-center .step.sync-move {
+  animation: stepSyncMove 1.2s ease-out forwards;
+}
+
+/* Step-by-step scrolling animations */
+.steps-vertical-center .step.done {
+  animation: stepScrollUp 3.5s ease-out forwards;
+}
+
+.steps-vertical-center .step.fading {
+  animation: stepFading 3s ease-out forwards;
+}
+
+/* Fading state timing for proper transitions */
+.steps-vertical-center .step.fading:nth-child(1) {
+  animation-delay: 30.0s; /* 1st step fades much later */
+}
+
+.steps-vertical-center .step.fading:nth-child(2) {
+  animation-delay: 36.0s; /* 2nd step fades much later */
+}
+
+.steps-vertical-center .step.fading:nth-child(3) {
+  animation-delay: 42.0s; /* 3rd step fades much later */
+}
+
+.steps-vertical-center .step.fading:nth-child(4) {
+  animation-delay: 48.0s; /* 4th step (Finalizing) fades at the very end */
+}
+
+.steps-vertical-center .step.active {
+  animation: stepActiveScroll 1.2s ease-out forwards;
+}
+
+.steps-vertical-center .step.fade-in {
+  animation: stepFadeInScroll 1.2s ease-out forwards;
+}
+
+/* Special timing for steps becoming active */
+.steps-vertical-center .step.active:nth-child(2) {
+  animation: stepActiveScroll 1.2s ease-out forwards;
+  animation-delay: 6.0s; /* 2nd step becomes active at 6s - much later */
+}
+
+.steps-vertical-center .step.active:nth-child(3) {
+  animation: stepActiveScroll 1.2s ease-out forwards;
+  animation-delay: 12.0s; /* 3rd step becomes active at 12s */
+}
+
+.steps-vertical-center .step.active:nth-child(4) {
+  animation: stepActiveScroll 1.2s ease-out forwards;
+  animation-delay: 24.0s; /* 4th step (Finalizing) becomes active at 24s - much later */
+}
+
+/* Synchronized movement when steps transition */
+.steps-vertical-center .step.sync-move:nth-child(1) {
+  animation-delay: 5.8s; /* Just before step 2 becomes active */
+}
+
+.steps-vertical-center .step.sync-move:nth-child(2) {
+  animation-delay: 11.8s; /* Just before step 3 becomes active */
+}
+
+.steps-vertical-center .step.sync-move:nth-child(3) {
+  animation-delay: 23.8s; /* Just before step 4 (Finalizing) becomes active */
+}
+
+.steps-vertical-center .step.sync-move:nth-child(4) {
+  animation-delay: 29.8s; /* Just before animation ends */
+}
+
+@keyframes stepScrollUp {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-10px);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-20px);
+    opacity: 0.6;
+  }
+  75% {
+    transform: translateY(-25px);
+    opacity: 0.3;
+  }
+  100% {
+    transform: translateY(-30px);
+    opacity: 0;
+    visibility: hidden;
+    display: none;
+  }
+}
+
+@keyframes stepActiveScroll {
+  0% {
+    transform: translateY(40px);
+    opacity: 0.3;
+  }
+  25% {
+    transform: translateY(30px);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(20px);
+    opacity: 0.7;
+  }
+  75% {
+    transform: translateY(10px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes stepFadeInScroll {
+  0% {
+    transform: translateY(40px);
+    opacity: 0.3;
+  }
+  25% {
+    transform: translateY(30px);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(20px);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translateY(10px);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+}
+
+@keyframes stepFading {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
 }
 
 @keyframes stepFadeIn {
@@ -1340,17 +1542,77 @@ select.disabled-field {
   }
 }
 
+@keyframes stepSyncMove {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-8px);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+  75% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
 /* Enhanced step animations with staggered timing */
 .steps-vertical-center .step:nth-child(1) {
   animation-delay: 0.1s;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .steps-vertical-center .step:nth-child(2) {
-  animation-delay: 0.2s;
+  animation-delay: 0.1s;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .steps-vertical-center .step:nth-child(3) {
-  animation-delay: 0.3s;
+  animation-delay: 0.1s;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.steps-vertical-center .step:nth-child(4) {
+  animation-delay: 0.1s;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* All steps visible from start - no fade-in delays */
+.steps-vertical-center .step.fade-in:nth-child(2) {
+  animation-delay: 0s; /* 2nd step visible from start */
+}
+
+.steps-vertical-center .step.fade-in:nth-child(3) {
+  animation-delay: 0s; /* 3rd step visible from start */
+}
+
+.steps-vertical-center .step.fade-in:nth-child(4) {
+  animation-delay: 0s; /* 4th step visible from start */
+}
+
+/* Staggered scrolling delays for step transitions */
+.steps-vertical-center .step.done:nth-child(1) {
+  animation-delay: 54.0s; /* Wait much longer before disappearing */
+}
+
+.steps-vertical-center .step.done:nth-child(2) {
+  animation-delay: 57.0s; /* Wait much longer before disappearing */
+}
+
+.steps-vertical-center .step.done:nth-child(3) {
+  animation-delay: 60.0s; /* Wait much longer before disappearing */
+}
+
+.steps-vertical-center .step.done:nth-child(4) {
+  animation-delay: 63.0s; /* Wait much longer before disappearing */
 }
 
 .steps-vertical-center .step.ng-enter {
@@ -1390,42 +1652,69 @@ select.disabled-field {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-family: Poppins;
-  font-size: 18px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 15px;
   opacity: 0.7;
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: textFadeOut 2s ease-out forwards;
+}
+
+/* Steps that are fading (completed but not yet disappearing) */
+.steps-vertical-center .step.fading .text {
+  background: linear-gradient(356deg, #FFF -15.69%, #595959 139.67%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: Poppins;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 15px;
+  opacity: 0.7;
+  transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes textFadeOut {
+  0% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Steps that are currently active (active status) - Main highlight */
 .steps-vertical-center .step.active .text {
   color: #FFFFFF;
   font-family: Poppins;
-  font-size: 18px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 15px;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Steps that are fading in - Future steps */
 .steps-vertical-center .step.fade-in .text {
-  background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #999999;
   font-family: Poppins;
-  font-size: 18px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 15px;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.6;
 }
 
 .steps-vertical-center .circle {
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1433,6 +1722,8 @@ select.disabled-field {
   position: relative;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   animation: circleFadeIn 0.8s ease-out;
+  outline: none;
+  box-shadow: none;
 }
 
 @keyframes circleFadeIn {
@@ -1467,15 +1758,51 @@ select.disabled-field {
 
 /* Circle animations for different states */
 .steps-vertical-center .step.done .circle {
+  animation: circleComplete 0.8s ease-out, circleFadeOut 2s ease-out forwards;
+  opacity: 0.7;
+  filter: grayscale(0.3);
+  transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.steps-vertical-center .step.fading .circle {
   animation: circleComplete 0.8s ease-out;
+  opacity: 0.7;
+  filter: grayscale(0.3);
+  transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes circleFadeOut {
+  0% {
+    opacity: 0.7;
+    filter: grayscale(0.3);
+  }
+  50% {
+    opacity: 0.3;
+    filter: grayscale(0.6);
+  }
+  100% {
+    opacity: 0;
+    filter: grayscale(1);
+    visibility: hidden;
+  }
 }
 
 .steps-vertical-center .step.active .circle {
   animation: circleActive 0.8s ease-out;
+  opacity: 1;
+  filter: none;
 }
 
 .steps-vertical-center .step.fade-in .circle {
   animation: circleFadeIn 0.8s ease-out;
+  opacity: 0.6;
+  filter: grayscale(0.4);
+  background: transparent !important;
+  border: 1px solid #999999 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border-radius: 50% !important;
+  border-width: 1px !important;
 }
 
 @keyframes circleComplete {
@@ -1517,8 +1844,8 @@ select.disabled-field {
 }
 
 .steps-vertical-center .check-icon {
-  width: 16px;
-  height: 16px;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
   position: absolute;
   top: 50%;
@@ -1529,9 +1856,33 @@ select.disabled-field {
 }
 
 .steps-vertical-center .done-check {
-  opacity: 1;
-  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0.7;
+  transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: checkmarkGlow 2s ease-in-out infinite, checkmarkFadeOut 2s ease-out forwards;
+  filter: grayscale(0.3);
+}
+
+.steps-vertical-center .fading-check {
+  opacity: 0.7;
+  transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
   animation: checkmarkGlow 2s ease-in-out infinite;
+  filter: grayscale(0.3);
+}
+
+@keyframes checkmarkFadeOut {
+  0% {
+    opacity: 0.7;
+    filter: grayscale(0.3);
+  }
+  50% {
+    opacity: 0.3;
+    filter: grayscale(0.6);
+  }
+  100% {
+    opacity: 0;
+    filter: grayscale(1);
+    visibility: hidden;
+  }
 }
 
 .steps-vertical-center .active-check {
@@ -1541,9 +1892,10 @@ select.disabled-field {
 }
 
 .steps-vertical-center .fade-in-check {
-  opacity: 0.6;
+  opacity: 0.5;
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   animation: checkmarkFade 2s ease-in-out infinite;
+  filter: grayscale(0.4);
 }
 
 @keyframes checkmarkGlow {
@@ -1641,45 +1993,7 @@ select.disabled-field {
   }
 }
 
-.parsing-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0, 0, 0, 0.7);
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: overlayFadeIn 0.5s ease-out;
-}
 
-@keyframes overlayFadeIn {
-  0% {
-    opacity: 0;
-    background: rgba(0, 0, 0, 0);
-  }
-  100% {
-    opacity: 1;
-    background: rgba(0, 0, 0, 0.7);
-  }
-}
-
-.parsing-overlay.fade-out {
-  animation: overlayFadeOut 0.5s ease-in forwards;
-}
-
-@keyframes overlayFadeOut {
-  0% {
-    opacity: 1;
-    background: rgba(0, 0, 0, 0.7);
-  }
-  100% {
-    opacity: 0;
-    background: rgba(0, 0, 0, 0);
-  }
-}
 
 .skills-list {
   display: flex;
@@ -1792,7 +2106,7 @@ select.disabled-field {
   background: #fff;
   padding: 0 16px;
   height: 34px;
-  font-size: 15px;
+  font-size: 12px;
   outline: none;
   box-sizing: border-box;
   transition: border 0.2s;
@@ -1855,9 +2169,6 @@ select.disabled-field {
   min-height: 34px !important;
   max-height: 34px !important;
   font-size: 14px;
-}
-.form-group {
-  margin-bottom: 10px;
 }
 .calendar-bordered .p-inputtext, .calendar-bordered input {
   border: 1px solid #ccc !important;
@@ -2082,7 +2393,7 @@ select.disabled-field {
 @media (min-width: 1200px) {
   .candidate-profile-container {
     max-width: 100%;
-    padding: 32px;
+    padding: 20px;
   }
 }
 
@@ -2196,7 +2507,8 @@ select.disabled-field {
   font-size: 13px;
   font-style: normal;
   font-weight: 400;
-  line-height: 34px; /* 212.5% */
+  line-height: 34px;
+  margin-top: 20px;
 }
 
 .custom-checkbox-small {

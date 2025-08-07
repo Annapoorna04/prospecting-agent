@@ -141,11 +141,11 @@
                                 <div class="basic-info-flex-row">
                                   <div class="basic-info-col">
                                     <div class="field-label">Country</div>
-                                    <div class="field-value">{{ jobPostData?.countryName }}</div>
+                                    <div class="field-value">{{ getCountryNames() }}</div>
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Location/s</div>
-                                    <div class="field-value">{{ jobPostData?.locationNames }}</div>
+                                    <div class="field-value">{{ getLocationNames() }}</div>
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Open Positions</div>
@@ -153,7 +153,7 @@
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Applied On</div>
-                                    <div class="field-value">{{ jobPostData?.appliedOn | date: 'mediumDate' }}</div>
+                                    <div class="field-value">{{ jobPostData?.jobPostInterviewDetails?.[0]?.createdDate ? (jobPostData.jobPostInterviewDetails[0].createdDate | date: 'mediumDate') : '—' }}</div>
                                   </div>
                                   <div class="basic-info-col">
                                     <div class="field-label">Valid Till</div>

@@ -240,7 +240,8 @@ export class JobPostComponent implements OnInit, OnDestroy {
                 candidateInPipeline: resp.candidateInPipeline,
                 daysOpened: resp.daysOpened,
                 candidatesInterview: resp.candidatesInterviewed,
-                location: resp.jobPostLocations,
+                location: this.getCountryString(response.masterData, resp.jobPostLocations),
+                cityNames: this.getCityNames(response.masterData, resp.jobPostLocations),
                 jobPostStatus: resp.status,
                 jobPostLocations: resp.jobPostLocations,
                 status: resp.status,
@@ -293,6 +294,22 @@ export class JobPostComponent implements OnInit, OnDestroy {
       locString += `${city}-${state}-${country},`;
     });
     return locString.substring(0, locString.length - 1);
+  }
+
+  getCityNames(
+    masterData: IMasterData,
+    locations: IJobPostLocation[]
+  ): string {
+    if (!locations || locations.length === 0) {
+      return '—';
+    }
+    
+    const cityNames = locations.map((loc) => {
+      const city = masterData?.cities?.find((d) => d.cityID === loc.cityID)?.cityName ?? 'Unknown City';
+      return city;
+    });
+    
+    return cityNames.join(', ');
   }
 
   getSkillString(jobPostSkills: IJobPostSkill[]): string {
