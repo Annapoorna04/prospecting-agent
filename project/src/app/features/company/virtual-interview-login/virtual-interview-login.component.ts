@@ -8,6 +8,9 @@ import { environment } from '../../../../environments/environment';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { CommonModule } from '@angular/common';
+import { co } from '@fullcalendar/core/internal-common';
+import { isPlatformBrowser } from '@angular/common';
+import { PLATFORM_ID, Inject } from '@angular/core';
 
 @Component({
   selector: 'hb-virtual-interview-login',
@@ -24,12 +27,11 @@ export class VirtualInterviewLoginComponent implements OnInit {
   errorMessage: string = '';
   isLoading = false;
   interviewId: string | null = null;
-
   // New state for email check
   hasPassword: boolean | null = null; // null = not checked, true = has password, false = needs set password
   setPasswordToken: string | null = null;
   notRegistered: boolean = false;
-
+  loginData: any;
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
@@ -37,7 +39,8 @@ export class VirtualInterviewLoginComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private loadingSpinner: LoadingSpinnerService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    @Inject(PLATFORM_ID) private platformId: Object 
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -45,12 +48,19 @@ export class VirtualInterviewLoginComponent implements OnInit {
     });
   }
 
-  ngOnInit() {
-    this.fetchPublicKey();
-    this.route.paramMap.subscribe(params => {
-      this.interviewId = params.get('interviewId');
-    });
-  }
+ngOnInit() {
+  this.fetchPublicKey();
+  this.route.paramMap.subscribe(params => {
+    this.interviewId = params.get('interviewId');
+     this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    if (this.loginData?.email && this.interviewId && this.loginData?.token) {
+           if (isPlatformBrowser(this.platformId)) {
+        this.fetchInterviewToken(this.loginData.email, this.interviewId);
+      }
+    }
+  });
+}
+
 
   // Called when email field loses focus
   onEmailBlur() {
@@ -286,6 +296,32 @@ export class VirtualInterviewLoginComponent implements OnInit {
         reject(err);
       }
     });
+  });
+}
+fetchInterviewToken(email: string, interviewId: string) {
+  this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
+    next: (response) => {
+      if (response?.statusCode === 200) {
+
+        window.open(`${environment.videocallingBaseUrl}/?token=${response?.data}`, '_blank');
+        this.router.navigate(['/home']);
+      } else{
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Your Are Not Invited to Interview.',
+          life: 3000
+        });
+      }
+    },
+    error: () => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Your Are Not Invited to Interview.',
+          life: 3000
+        });
+    }
   });
 }
 }

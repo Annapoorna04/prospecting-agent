@@ -499,6 +499,11 @@ export class CommonService {
   getTermsAndConditions(types: string) {
     return this.http.get(`${environment.aggBaseUrl}/common/checkTNCVerification?types=${types}`)
   }
+  getInterviewLinkToken(email: string, interviewId: string): Observable<any> {
+  return this.http.get<any>(
+    `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${email}&interviewID=${interviewId}`
+  );
+}
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

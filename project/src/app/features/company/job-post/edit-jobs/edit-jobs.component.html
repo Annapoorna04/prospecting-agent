@@ -1051,7 +1051,7 @@
                             </div>
                         </label>
                     </div>
-                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2">
+                    <div *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'">
                         <div>
                             <label for="coding-test-toggle">Coding Test</label>
                         </div>
@@ -1079,7 +1079,7 @@
                 </div>
                 @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                 <div class="row py-6 mb-3" style="margin-top:30px"
-                    *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
+                   *ngIf="(jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4) && jobPostInterviewFormGroup.get('interviewType')?.value !== 1">
                     <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
                     <div class="tile mt-3">
                         <div [formGroup]="jobPostInterviewFormGroup">

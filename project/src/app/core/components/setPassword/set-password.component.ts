@@ -127,12 +127,12 @@ export class SetPassword {
             detail: response?.message,
           });
           if(this.userType === 'EXTERNAL_INTERVIEWER'){
-            this.rotuer.navigateByUrl(`/login/interviewer`)
+            this.rotuer.navigate(['/login/interviewer']);
           } else if(this.userType === 'CANDIDATE'){
-            this.rotuer.navigateByUrl(`/login/candidate`);
+             this.rotuer.navigate(['/login/candidate']);
           }
           else {
-            this.rotuer.navigateByUrl(`/login/company`)
+              this.rotuer.navigate(['/login/company']);
           }
         },
         error: (error: any) => {
@@ -151,6 +151,6 @@ export class SetPassword {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
-    this.rotuer.navigateByUrl(`/login/company`);
+    this.rotuer.navigate(['/login/company']);
   }
 }
