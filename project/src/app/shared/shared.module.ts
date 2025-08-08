@@ -86,6 +86,7 @@ import { CustomTooltipComponent } from '../shared/custom-tooltip/custom-tooltip.
 import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdown.component';
 import { FileSizePipe } from './pipes/file-size.pipe';
 import { CustomPaginationComponent } from '../shared/components/custom-pagination/custom-pagination.component';
+import { ViewAllNotificationsComponent } from './components/view-all-notifications/view-all-notifications.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -154,7 +155,8 @@ import { CustomPaginationComponent } from '../shared/components/custom-paginatio
     CustomTooltipComponent,
     CustomDropdownComponent,
     FileSizePipe,
-    CustomPaginationComponent
+    CustomPaginationComponent,
+    ViewAllNotificationsComponent
   ],
   imports: [
     FullCalendarModule,
@@ -260,7 +262,8 @@ import { CustomPaginationComponent } from '../shared/components/custom-paginatio
     CustomTooltipComponent,
     CustomDropdownComponent,
     FileSizePipe,
-    CustomPaginationComponent
+    CustomPaginationComponent,
+    ViewAllNotificationsComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

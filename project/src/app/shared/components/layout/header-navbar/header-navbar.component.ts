@@ -57,6 +57,7 @@ export class HeaderNavbarComponent implements OnInit {
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   isAllNotificationsSelected: boolean = false;
+  activeTab: string = 'jobs';
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
@@ -260,22 +261,34 @@ export class HeaderNavbarComponent implements OnInit {
     const userProfileCollection = collection(this.firestore, 'notifications');
     let loginData: any = this.userService.getLoginData()
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
-    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.doc.data().UserId == loggedInUserID) {
-          let data = change.doc.data();
-          data.id = change.doc.id;
-          this.allNotification.push(data)
+    
+    onSnapshot(userProfileCollection, (snapshot: any) => {
+      // Clear existing notifications first
+      this.allNotification = [];
+      
+      snapshot.docs.forEach((doc: any) => {
+        const data = doc.data();
+        if (data.UserId == loggedInUserID) {
+          data.id = doc.id;
+          this.allNotification.push(data);
         }
       });
 
-      // this.groupNotifitaions(); // This line is removed as per the edit hint
+      // Sort notifications by time (newest first)
+      this.allNotification.sort((a, b) => {
+        const timeA = a.NotificationTime?.seconds || 0;
+        const timeB = b.NotificationTime?.seconds || 0;
+        return timeB - timeA;
+      });
+
+      // Debug: Log notification categories
+      const categories = [...new Set(this.allNotification.map(n => n.CategoryId))];
+      console.log('Available notification categories:', categories);
+      console.log('Total notifications loaded:', this.allNotification.length);
     });
 
     onMessage(this.msg, (payload: any) => {
     });
-
-
   }
 
   // groupNotifitaions() { // This function is removed as per the edit hint
@@ -408,8 +421,33 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
+  formatNotificationDateTime(timestamp: { seconds: number, nanoseconds: number }) {
+    if (!timestamp || !timestamp.seconds) {
+      return '';
+    }
+
+    const notificationTime = new Date(timestamp.seconds * 1000);
+    
+    // Format date: "23 July,2025" (no space before year)
+    const day = notificationTime.getDate();
+    const month = notificationTime.toLocaleDateString('en-US', { month: 'long' });
+    const year = notificationTime.getFullYear();
+    const formattedDate = `${day} ${month},${year}`;
+    
+    // Format time: "22:00"
+    const timeOptions: Intl.DateTimeFormatOptions = { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    };
+    const formattedTime = notificationTime.toLocaleTimeString('en-US', timeOptions);
+    
+    // Combine: "23 July,2025 | 22:00"
+    return `${formattedDate} | ${formattedTime}`;
+  }
+
   toggleMoreNotifications(catID: number) {
-    if (catID == 1) {
+    if (catID == 1) {   
       this.cat1 = !this.cat1;
       this.cat2 = this.cat3 = this.cat4 = false;
     } else if (catID == 2) {
@@ -507,8 +545,32 @@ export class HeaderNavbarComponent implements OnInit {
     if (category == 0) {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
+      const count = this.allNotification.filter(notification => notification.CategoryId == category)?.length;
+      console.log(`Category ${category} count:`, count, 'Total notifications:', this.allNotification.length);
+      return count;
+    }
+  }
+
+  getUnreadNotificationCount(category: number) {
+    if (category == 0) {
+      return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
+    } else {
       return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;
     }
+  }
+
+  setActiveTab(tab: string) {
+    this.activeTab = tab;
+  }
+
+  getNotificationsByCategory(categoryId: number): any[] {
+    return this.allNotification.filter(notification => notification.CategoryId === categoryId);
+  }
+
+  onViewAllNotifications() {
+    // Navigate to a dedicated notifications page or show all notifications
+    this.openNotification = false;
+    this.router.navigate(['/view-all-notifications']);
   }
 
   onContactUsClick() {

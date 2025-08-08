@@ -1,12 +1,39 @@
 <div class="page-container">
     <div class="page-content color-bg" style="background: #FCFCFC;">
         <hb-header-navbar feature="company" [notifications]="notifications" [notificationData]="notificationData"></hb-header-navbar>
-        <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">
-            <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
+        <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">                    
+            <ng-container *ngIf="!hasAnyData; else dashboardContent">
+                <div *ngIf="currentUser$ | async as user" class="mt-2">
+                    <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
+                    <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
+                </div>
+                <div class="dashboard-empty-state">
+                    <div class="empty-hero">
+                        <div class="empty-art">
+                            <img class="bg" src="assets/images-v2/empty-dashboard-bg.svg" alt="Cloud background" />
+                            <img class="illustration" src="assets/images-v2/empty-dashboard-illustration.svg"
+                                 alt="Start hiring illustration" (error)="onEmptyImageError($event)" />
+
+                            <!-- COPY MOVED HERE so it can overlay the cloud -->
+                            <div class="copy">
+                                <div class="empty-title">
+                                    Welcome to Hiperbrain!
+                                </div>
+                                <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
+                                <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
+                                <div class="empty-actions">
+                                    <button pButton label="Post new job" icon="pi pi-arrow-right" iconPos="right"
+                                            class="cta" (click)="goToPostJob()"></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-template #dashboardContent>  
+                  <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
                 <div *ngIf="currentUser$ | async as user">
-                    <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname
-                        |
-                        customtitlecase }}!</span>
+                    <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
                     <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
                 </div>
                 <div class="d-flex gap-2" style="align-items: center;">
@@ -15,8 +42,7 @@
                     <img src="/assets/images/widget-icon.svg" alt="widget-icon">
                    </div>
                 </div>
-            </div>
-
+            </div>        
             <div *ngIf="!isMobileView" class="dashboard-cardlist-section">
                 <div class="dashboard-cardlist-parent">
                     <div class="dashboard-summary-container">
@@ -276,6 +302,7 @@
                     </div>
                 </div>
             </div>
+            </ng-template>
         </div>
         <hb-email-footer></hb-email-footer>
     </div>

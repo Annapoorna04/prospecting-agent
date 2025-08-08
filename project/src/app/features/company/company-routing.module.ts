@@ -42,6 +42,7 @@ import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedbac
 import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { CompanyManagementComponent } from './company-management/company-management.component';
+import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -100,6 +101,10 @@ const routes: Routes = [
   {
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent
+  },
+  {
+    path: 'jobs/schedule-interview-tz-v2',
+    component: ScheduleInterViewTZV2Component
   },
 ];
 

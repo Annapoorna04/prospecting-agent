@@ -2043,7 +2043,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-    this.router.navigate([`/company/jobs/schedule-interview`], {
+    this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
       queryParams: {
         userID: this.manualScheduleData.userID,
         jobId: this.jobId,
@@ -2058,7 +2058,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   redirectToManualScheduler(data: any) {
     if (this.isComanyHasCreditBalance) {
       localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-      this.router.navigate([`/company/jobs/schedule-interview`], {
+      this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
         queryParams: {
           userID: data.userID,
           jobId: this.jobData.jobPostID,

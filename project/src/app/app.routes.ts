@@ -24,6 +24,7 @@ import { InterviewerFeedbackComponent } from './features/interviewer/interviewer
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
+import { ViewAllNotificationsComponent } from './shared/components/view-all-notifications/view-all-notifications.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -126,6 +127,9 @@ export const routes: Routes = [
   },
   {
     path: 'bot-interview', component: BotInterviewComponent,
+  },
+  {
+    path: 'view-all-notifications', component: ViewAllNotificationsComponent,
   },
   {
     path: '404', component: A404PageComponent

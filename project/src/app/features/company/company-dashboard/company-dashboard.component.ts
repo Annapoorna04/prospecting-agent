@@ -28,6 +28,7 @@ import { inject } from '@angular/core';
 })
 export class CompanyDashboardComponent implements OnInit {
   isMobileView: boolean = false;
+  hasAnyData: boolean = false;
 
   @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
@@ -293,6 +294,8 @@ export class CompanyDashboardComponent implements OnInit {
         this.applicantsCardData.Applied = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Applied')
         this.applicantsCardData.Shortlisted = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Shortlisted')
         this.applicantsCardData.Rejected = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Rejected')
+
+        this.updateHasAnyData();
 
         this.comapnyservice.getCompanyDahboardGraphData(fo).subscribe({
           next: (gd: any) => {
@@ -828,6 +831,22 @@ export class CompanyDashboardComponent implements OnInit {
     return sum
   }
 
+  getApplicantsTotal() {
+    const sum = this.applicantsCardData.InterviewScheduled + this.applicantsCardData.Applied +
+      this.applicantsCardData.Shortlisted + this.applicantsCardData.Rejected;
+    return sum;
+  }
+
+  private updateHasAnyData(): void {
+    const total = this.getJobSumTotal() + this.getJobInterviewTotal() + this.getApplicantsTotal();
+    this.hasAnyData = total > 0;
+  }
+
+  onEmptyImageError(e: Event) {
+    const target = e.target as HTMLImageElement;
+    target.src = 'assets/images-v2/otp.svg';
+  }
+
   navigateToInterview(status: any) {
     this.router.navigate([`/company/interviews`], {
       queryParams: {
@@ -848,6 +867,14 @@ export class CompanyDashboardComponent implements OnInit {
         userId: data?.userID
       }
     })
+  }
+
+  goToPostJob() {
+    this.router.navigate(['/company/job-post']);
+  }
+
+  goToSearchCandidates() {
+    this.router.navigate(['/company/search-candidates']);
   }
 
   isEnterpriseOk() {

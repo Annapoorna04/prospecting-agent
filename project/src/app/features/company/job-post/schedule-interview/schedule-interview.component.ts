@@ -92,6 +92,7 @@ interface InterviewerModal {
   providers: [NewCalendarConversionService, NewConversionService]
 })
 export class ScheduleInterviewComponent implements OnInit {
+  date2: Date = new Date();
 
   selectedInterviewerAvailability: any
   selectedInteviewer: any
@@ -453,6 +454,11 @@ export class ScheduleInterviewComponent implements OnInit {
 
   searchStrChanged(value: string) {
     this.searchSubject.next(value);
+  }
+
+  onScoreChange(selectedScore: any) {
+    this.filterParams.score = selectedScore?.value || null;
+    this.fetchInterviewerandAvailability();
   }
 
   get getDateArray() {

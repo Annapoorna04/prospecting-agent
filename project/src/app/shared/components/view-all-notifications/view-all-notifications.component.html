@@ -1,0 +1,204 @@
+<hb-header-navbar feature="company"></hb-header-navbar>
+<div class="notifications-page">
+    <div class="container-fluid p-4">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-container">
+                <button class="back-btn" (click)="goBack()">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    <span class="header-title">Notifications</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="content-container">
+            <!-- Tab Bar -->
+            <div class="tab-navigation-container">
+                <div class="tab-navigation">
+                    <button class="tab-button" 
+                            [class.active]="activeTab === 'jobs'" 
+                            (click)="setActiveTab('jobs')">
+                        <span class="tab-text">Jobs</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'jobs'">{{getNotificationCount(3)}}</span>
+                    </button>
+                    <button class="tab-button" 
+                            [class.active]="activeTab === 'interviews'" 
+                            (click)="setActiveTab('interviews')">
+                        <span class="tab-text">Interviews</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'interviews'">{{getNotificationCount(1)}}</span>
+                    </button>
+                    <button class="tab-button" 
+                            [class.active]="activeTab === 'payments'" 
+                            (click)="setActiveTab('payments')">
+                        <span class="tab-text">Payments</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'payments'">{{getNotificationCount(4)}}</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filters Row -->
+            <div class="filters-row">
+                <div class="filter-left">
+                    <div class="checkbox-container">
+                        <p-checkbox 
+                            [binary]="true" 
+                            [(ngModel)]="markAllAsRead"
+                            (onChange)="onMarkAllAsRead()"
+                            [label]="'Mark all as read'">
+                        </p-checkbox>
+                    </div>
+                </div>
+                <div class="filter-right">
+                    <div class="search-bar-container">
+                        <div class="p-input-icon-left w-100">
+                            <i class="pi pi-search"></i>
+                            <input pInputText type="text" class="form-control" placeholder="Search by name" [(ngModel)]="searchTerm" (input)="onSearchChange()">
+                        </div>
+                    </div>
+                    <div class="date-container">
+                        <p-calendar [(ngModel)]="dateRange" (ngModelChange)="onDateRangeChange()"
+                        selectionMode="range" placeholder="Select date range" showIcon="true"
+                        class="filter-date-picker">
+                    </p-calendar>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications List -->
+            <div class="notifications-container">
+                <!-- Jobs Tab -->
+                <div class="tab-panel" *ngIf="activeTab === 'jobs'">
+                    <div class="empty-state" *ngIf="getFilteredNotifications(3).length === 0">
+                        <div class="empty-icon">
+                            <span class="material-symbols-outlined">notifications_off</span>
+                        </div>
+                        <p class="empty-text">No job notifications</p>
+                    </div>
+                    
+                    <div class="notification-row" 
+                         *ngFor="let notification of getPaginatedNotifications(3)"
+                         [class.unread]="!notification.IsSeen"
+                         (click)="onNotificationClick(notification)">
+                        <div class="avatar-section">
+                            <div class="avatar" 
+                                 [class.job-type]="notification.CategoryId === 3"
+                                 [class.interview-type]="notification.CategoryId === 1"
+                                 [class.payment-type]="notification.CategoryId === 4"
+                                 [class.applied]="notification.Message?.toLowerCase().includes('applied') || notification.Message?.toLowerCase().includes('shortlisted')"
+                                 [class.rejected]="notification.Message?.toLowerCase().includes('rejected')">
+                                <img *ngIf="notification.Message?.toLowerCase().includes('applied') || notification.Message?.toLowerCase().includes('shortlisted')" 
+                                     src="assets/images-v2/jobseeker-applied-icon.svg" 
+                                     alt="Job Applied">
+                                <img *ngIf="notification.Message?.toLowerCase().includes('rejected')" 
+                                     src="assets/images-v2/jobseeker-rejected-icon.svg" 
+                                     alt="Job Rejected">
+                                <img *ngIf="notification.CategoryId === 1" 
+                                     src="assets/images-v2/ebot-interview-schedle-icon.svg" 
+                                     alt="Interview Scheduled">
+                                <img *ngIf="notification.CategoryId === 4 && notification.Message?.toLowerCase().includes('success')" 
+                                     src="assets/images-v2/payment-successful-icon.svg" 
+                                     alt="Payment Successful">
+                                <img *ngIf="notification.CategoryId === 4 && notification.Message?.toLowerCase().includes('failed')" 
+                                     src="assets/images-v2/payment-failed-icon.svg" 
+                                     alt="Payment Failed">
+                                <img *ngIf="!notification.Message?.toLowerCase().includes('applied') && !notification.Message?.toLowerCase().includes('shortlisted') && !notification.Message?.toLowerCase().includes('rejected') && notification.CategoryId !== 1 && notification.CategoryId !== 4" 
+                                     src="assets/images-v2/jobseeker-applied-icon.svg" 
+                                     alt="Job Icon">
+                            </div>
+                        </div>
+                        <div class="content-section">
+                            <div class="notification-title">{{getNotificationTitle(notification)}}</div>
+                            <div class="notification-message">{{notification.Message}}</div>
+                        </div>
+                        <div class="timestamp-section">
+                            <div class="timestamp">{{formatNotificationDate(notification.NotificationTime)}}</div>
+                            <div class="notification-link" *ngIf="notification.Message?.toLowerCase().includes('applied')">
+                                <button class="view-link" (click)="onNotificationClick(notification); $event.stopPropagation()">
+                                    View details
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interviews Tab -->
+                <div class="tab-panel" *ngIf="activeTab === 'interviews'">
+                    <div class="empty-state" *ngIf="getFilteredNotifications(1).length === 0">
+                        <div class="empty-icon">
+                            <span class="material-symbols-outlined">notifications_off</span>
+                        </div>
+                        <p class="empty-text">No interview notifications</p>
+                    </div>
+                    
+                    <div class="notification-row" 
+                         *ngFor="let notification of getPaginatedNotifications(1)"
+                         [class.unread]="!notification.IsSeen"
+                         (click)="onNotificationClick(notification)">
+                        <div class="avatar-section">
+                            <div class="avatar interview-type">
+                                <img src="assets/images-v2/ebot-interview-schedle-icon.svg" 
+                                     alt="Interview Scheduled">
+                            </div>
+                        </div>
+                        <div class="content-section">
+                            <div class="notification-title">{{getNotificationTitle(notification)}}</div>
+                            <div class="notification-message">{{notification.Message}}</div>
+                        </div>
+                        <div class="timestamp-section">
+                            <div class="timestamp">{{formatNotificationDate(notification.NotificationTime)}}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Tab -->
+                <div class="tab-panel" *ngIf="activeTab === 'payments'">
+                    <div class="empty-state" *ngIf="getFilteredNotifications(4).length === 0">
+                        <div class="empty-icon">
+                            <span class="material-symbols-outlined">notifications_off</span>
+                        </div>
+                        <p class="empty-text">No payment notifications</p>
+                    </div>
+                    
+                    <div class="notification-row" 
+                         *ngFor="let notification of getPaginatedNotifications(4)"
+                         [class.unread]="!notification.IsSeen"
+                         (click)="onNotificationClick(notification)">
+                        <div class="avatar-section">
+                            <div class="avatar payment-type"
+                                 [class.success]="notification.Message?.toLowerCase().includes('success')"
+                                 [class.failed]="notification.Message?.toLowerCase().includes('failed')">
+                                <img *ngIf="notification.Message?.toLowerCase().includes('success')" 
+                                     src="assets/images-v2/payment-successful-icon.svg" 
+                                     alt="Payment Successful">
+                                <img *ngIf="notification.Message?.toLowerCase().includes('failed')" 
+                                     src="assets/images-v2/payment-failed-icon.svg" 
+                                     alt="Payment Failed">
+                                <span *ngIf="!notification.Message?.toLowerCase().includes('success') && !notification.Message?.toLowerCase().includes('failed')" 
+                                      class="material-symbols-outlined">add_card</span>
+                            </div>
+                        </div>
+                        <div class="content-section">
+                            <div class="notification-title">{{getNotificationTitle(notification)}}</div>
+                            <div class="notification-message">{{notification.Message}}</div>
+                        </div>
+                        <div class="timestamp-section">
+                            <div class="timestamp">{{formatNotificationDate(notification.NotificationTime)}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination-container" *ngIf="getFilteredNotifications(getCategoryIdFromTab()).length > 0">
+                <app-custom-pagination
+                    [currentPage]="currentPage"
+                    [totalPages]="getTotalPages()"
+                    (pageChange)="onPageChange($event)">
+                </app-custom-pagination>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>

@@ -68,116 +68,152 @@
                                 </div>
                             </a>
                             <div class="notification-dropdown" *ngIf="openNotification">
-                                <ng-container *ngIf="allNotification.length == 0">
-                                    <div class="no-notification">
-                                        No Notifications
+                                <!-- Header -->
+                                <div class="notification-header">
+                                    <h5 class="notification-title">Notifications</h5>
+                                    <button class="close-btn" (click)="toggleNotoficationOff()">
+                                        <span class="material-symbols-outlined">close</span>
+                                    </button>
+                                </div>
+
+                                <!-- Tabs -->
+                                <div class="notification-tabs">
+                                    <div class="tab-item" 
+                                         [class.active]="activeTab === 'jobs'" 
+                                         (click)="setActiveTab('jobs')">
+                                        <span class="tab-label">Jobs</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'jobs'">{{getNotificationCount(3)}}</span>
                                     </div>
-                                </ng-container>
-                                <ng-container *ngFor="let notification of notificationData | keyvalue; let last = last">
-                                    <div class="row align-items-center">
-                                        <div class="col-lg-1">
-                                            @if(+notification.key == 1){
-                                            <span class="material-symbols-outlined interview">
-                                                list_alt
-                                            </span>
-                                            } @else if(+notification.key == 2){
-                                            <span class="material-symbols-outlined user">
-                                                person_add
-                                            </span>
-                                            } @else if(+notification.key == 3){
-                                            <span class="material-symbols-outlined job">
-                                                business_center
-                                            </span>
-                                            } @else {
-                                            <span class="material-symbols-outlined cards">
-                                                add_card
-                                            </span>
-                                            }
-                                        </div>
-                                        <div class="col-lg-8 ntf-mid">
-                                            <label for="noti">{{+notification.key | idToNamePipe : "notificationID" | async}}</label>
-                                            <p></p>
-                                        </div>
-                                        <div class="col-lg-3">
-                                            <div class="ntf-right" (click)="toggleMoreNotifications(+notification.key)">
-                                                <span>{{getNotificationCount(+notification.key)}} New</span>
-                                            </div>
-                                        </div>
-    
+                                    <div class="tab-item" 
+                                         [class.active]="activeTab === 'interviews'" 
+                                         (click)="setActiveTab('interviews')">
+                                        <span class="tab-label">Interviews</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'interviews'">{{getNotificationCount(1)}}</span>
                                     </div>
-                                    <ng-container *ngFor="let notiData of notification.value.slice(0, 5); let lastChild = last">
-                                        <div [@accordion]="+notification.key == 1 && cat1 ? 'expanded' : 'collapsed'">
-                                            <div class="row p-2 align-items-center pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
-                                                <div class="col-lg-10">
-                                                    <div>
-                                                            {{notiData.JobTitle}}
-                                                        </div>
-                                                        <div class="job-desc">
-                                                            {{notiData.Message}}
-                                                        </div>
+                                    <div class="tab-item" 
+                                         [class.active]="activeTab === 'payments'" 
+                                         (click)="setActiveTab('payments')">
+                                        <span class="tab-label">Payments</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'payments'">{{getNotificationCount(4)}}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Notification Content -->
+                                <div class="notification-content">
+                                    <!-- Jobs Tab -->
+                                    <div class="tab-content" *ngIf="activeTab === 'jobs'">
+                                        <ng-container *ngIf="getNotificationsByCategory(3).length === 0">
+                                            <div class="no-notification">
+                                                No job notifications
+                                            </div>
+                                        </ng-container>
+                                        <ng-container *ngFor="let notification of getNotificationsByCategory(3); let last = last">
+                                            <div class="notification-item" 
+                                                 [class.unread]="!notification.IsSeen"
+                                                 (click)="onNotificationClick(notification)">
+                                                                                                 <div class="notification-icon job-icon" 
+                                                      [class.applied]="notification.Message?.toLowerCase().includes('applied') || notification.Message?.toLowerCase().includes('shortlisted')"
+                                                      [class.rejected]="notification.Message?.toLowerCase().includes('rejected')">
+                                                     <img *ngIf="notification.Message?.toLowerCase().includes('applied') || notification.Message?.toLowerCase().includes('shortlisted')" 
+                                                          src="assets/images-v2/jobseeker-applied-icon.svg" 
+                                                          alt="Job Applied" 
+                                                          class="job-icon-img">
+                                                     <img *ngIf="notification.Message?.toLowerCase().includes('rejected')" 
+                                                          src="assets/images-v2/jobseeker-rejected-icon.svg" 
+                                                          alt="Job Rejected" 
+                                                          class="job-icon-img">
+                                                     <img *ngIf="!notification.Message?.toLowerCase().includes('applied') && !notification.Message?.toLowerCase().includes('shortlisted') && !notification.Message?.toLowerCase().includes('rejected')" 
+                                                          src="assets/images-v2/jobseeker-applied-icon.svg" 
+                                                          alt="Job Icon" 
+                                                          class="job-icon-img">
+                                                 </div>
+                                                <div class="notification-details">
+                                                    <div class="notification-title-text">
+                                                        <span>{{notification.JobTitle}}</span>
+                                                        <span class="notification-time">{{formatNotificationDateTime(notification.NotificationTime)}}</span>
                                                     </div>
-                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2"> -->
-                                                    <div class="col-lg-2 timestamp">
-                                                        {{this.timeAgo(notiData.NotificationTime)}}
+                                                    <div class="notification-message">{{notification.Message}}</div>
+                                                    <div class="notification-actions">
+                                                        <button class="view-details-btn" (click)="onNotificationClick(notification); $event.stopPropagation()">
+                                                            View details
+                                                        </button>
                                                     </div>
                                                 </div>
-                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
-                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
-                                                </ng-container>
                                             </div>
-                                            <div [@accordion]="+notification.key == 2 && cat2 ? 'expanded' : 'collapsed'">
-                                                <div class="row p-2 align-items-center profile-view pt-1"  [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)" >
-                                                    <div class="col-lg-10">
-                                                        <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
+                                        </ng-container>
+                                    </div>
+
+                                    <!-- Interviews Tab -->
+                                    <div class="tab-content" *ngIf="activeTab === 'interviews'">
+                                        <ng-container *ngIf="getNotificationsByCategory(1).length === 0">
+                                            <div class="no-notification">
+                                                No interview notifications
+                                            </div>
+                                        </ng-container>
+                                        <ng-container *ngFor="let notification of getNotificationsByCategory(1); let last = last">
+                                            <div class="notification-item" 
+                                                 [class.unread]="!notification.IsSeen"
+                                                 (click)="onNotificationClick(notification)">
+                                                                                                 <div class="notification-icon interview-icon">
+                                                     <img src="assets/images-v2/ebot-interview-schedle-icon.svg" 
+                                                          alt="Interview Scheduled" 
+                                                          class="interview-icon-img">
+                                                 </div>
+                                                <div class="notification-details">
+                                                    <div class="notification-title-text">
+                                                        <span>{{notification.JobTitle}}</span>
+                                                        <span class="notification-time">{{formatNotificationDateTime(notification.NotificationTime)}}</span>
                                                     </div>
-                                                    <div class="col-lg-2 timestamp">
-                                                        {{this.timeAgo(notiData.NotificationTime)}}
-                                                    </div>
-                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2"> -->
+                                                    <div class="notification-message">{{notification.Message}}</div>
                                                 </div>
-                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
-                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
-                                                </ng-container>
                                             </div>
-                                            
-                                            <div [@accordion]="+notification.key == 3 && cat3 ? 'expanded' : 'collapsed'">
-                                                <div class="row p-2 align-items-center pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
-                                                    <div class="col-lg-10">
-                                                        <div class="d-flex align-items-center">
-                                                            {{notiData.JobTitle}} <div class="company ms-2">{{notiData.CompanyName}}</div>
-                                                        </div>
-                                                        <div class="job-desc">
-                                                            {{notiData.Message}}
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-lg-2 timestamp">
-                                                        {{this.timeAgo(notiData.NotificationTime)}}
-                                                    </div>
+                                        </ng-container>
+                                    </div>
+
+                                    <!-- Payments Tab -->
+                                    <div class="tab-content" *ngIf="activeTab === 'payments'">
+                                        <ng-container *ngIf="getNotificationsByCategory(4).length === 0">
+                                            <div class="no-notification">
+                                                No payment notifications
+                                            </div>
+                                        </ng-container>
+                                        <ng-container *ngFor="let notification of getNotificationsByCategory(4); let last = last">
+                                            <div class="notification-item" 
+                                                 [class.unread]="!notification.IsSeen"
+                                                 (click)="onNotificationClick(notification)">
+                                                <div class="notification-icon payment-icon" 
+                                                     [class.success]="notification.Message?.toLowerCase().includes('success')"
+                                                     [class.failed]="notification.Message?.toLowerCase().includes('failed')">
+                                                    <img *ngIf="notification.Message?.toLowerCase().includes('success')" 
+                                                         src="assets/images-v2/payment-successful-icon.svg" 
+                                                         alt="Payment Successful" 
+                                                         class="payment-icon-img">
+                                                    <img *ngIf="notification.Message?.toLowerCase().includes('failed')" 
+                                                         src="assets/images-v2/payment-failed-icon.svg" 
+                                                         alt="Payment Failed" 
+                                                         class="payment-icon-img">
+                                                    <span *ngIf="!notification.Message?.toLowerCase().includes('success') && !notification.Message?.toLowerCase().includes('failed')" 
+                                                          class="material-symbols-outlined">add_card</span>
                                                 </div>
-                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
-                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
-                                                </ng-container>
-                                            </div>
-                                           
-                                            <div [@accordion]="+notification.key == 4 && cat4 ? 'expanded' : 'collapsed'">
-                                                <div class="row p-2 align-items-center profile-view pt-1" [ngClass]="{'border-bottom': !lastChild, 'bold-text': !notiData.IsSeen}" style="cursor: pointer" (click)="onNotificationClick(notiData)">
-                                                    <div class="col-lg-10">
-                                                        {{notiData.Message}}
+                                                <div class="notification-details">
+                                                    <div class="notification-title-text">
+                                                        <span>{{notification.Message?.toLowerCase().includes('success') ? 'Payment Successful' : 
+                                                          notification.Message?.toLowerCase().includes('failed') ? 'Payment Failed' : 'Payment'}}</span>
+                                                        <span class="notification-time">{{formatNotificationDateTime(notification.NotificationTime)}}</span>
                                                     </div>
-                                                    <div class="col-lg-2 timestamp">
-                                                        {{this.timeAgo(notiData.NotificationTime)}}
-                                                    </div>
-                                                    <!-- <hr *ngIf="!lastChild" class="mt-2 mx-auto mb-2" > -->
+                                                    <div class="notification-message">{{notification.Message}}</div>
                                                 </div>
-                                                <ng-container *ngIf="notification.value.length > 5 && lastChild">
-                                                    <button pButton class="p-button-outlined p-button-text view-button float-right" label="View All" (click)="onViewAllNotification(+notification.key)"></button>
-                                                </ng-container>
                                             </div>
-                                            
-                                            
-                                    </ng-container>
-                                    <hr *ngIf="!last" class="mt-2 mx-auto mb-2">
-                                </ng-container>
+                                        </ng-container>
+                                    </div>
+                                </div>
+
+                                <!-- View All Button -->
+                                <div class="view-all-container">
+                                    <button class="view-all-btn" (click)="onViewAllNotifications()">
+                                        View all notifications
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </li>

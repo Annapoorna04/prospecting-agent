@@ -37,6 +37,12 @@ export class DashboardAllJobPostingsComponent implements OnInit {
   }
 
   getJobPostings() {
+    const currentCompany = this.jobPostService.getCurrentCompany();
+    const resolvedCompanyID = currentCompany?.companyID ?? this.jobPostService.getCompanyId();
+    if (!resolvedCompanyID) {
+      return;
+    }
+
     const payload = {
       searchParameter: '',
       minDate: '',
@@ -47,7 +53,7 @@ export class DashboardAllJobPostingsComponent implements OnInit {
       pageOffSet: this.pageOffSet,
       pageSize: this.pageSize,
       sortByNew: this.sortDirection === 'desc',
-      companyID: 79,
+      companyID: resolvedCompanyID,
       jobPostedByEmail: ''
     };
     this.jobPostService.getjobsdashboard(payload).subscribe((res: any) => {

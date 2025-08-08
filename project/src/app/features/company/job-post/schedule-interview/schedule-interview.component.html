@@ -5,9 +5,9 @@
     <div class="page-content color-bg">
         <hb-header-navbar feature="company"></hb-header-navbar>
 
-        <div style="padding: 20px;">
+        <div style="padding: 2rem;">
 
-            <div style="padding: 20px;" class="tile gap-6">
+            <!-- <div style="padding: 20px;" class="tile gap-6">
                 <div class="flex flex-row gap-4">
                     <div *ngIf="isSpecialRound && !isManualScheduleRound; else elseRound">
                         <div class="py-2 px-4 flex justify-center items-center" [ngClass]="'active-round'">
@@ -27,8 +27,206 @@
                 <div *ngIf="isSpecialRound && !isManualScheduleRound" style="padding-top: 10px;">
                     <b> Reason: </b> {{reasonForSpecialRound}}
                 </div>
+            </div> -->
+
+            <div class="schedule-header">
+                <!-- Left Section: Back Arrow + Title -->
+                <div class="header-left">
+                    <img src="assets/icons/Back-arrow.svg" alt="Back" class="back-arrow-icon" />
+                    <h1 class="page-title">Schedule Interview</h1>
+                </div>
+                
+                <!-- Right Section: Date Picker + Action Button -->
+                <div class="header-right">
+                    <div class="date-picker-container">Date :</div>
+                    <div class="date-picker-container" style="margin-right: 10px;">
+                        <div class="custom-date-input">
+                            <img src="assets/icons/calender-icon.svg" alt="Calendar" class="calendar-icon" />
+                            <p-calendar
+                                [(ngModel)]="date2"
+                                [appendTo]="'body'"                                
+                                placeholder="Select Date">
+                            </p-calendar>
+                        </div>
+                    </div>
+                    <button class="add-time-slot-btn">
+                        + Add time slot
+                    </button>
+                </div>
             </div>
 
+            <div class="main-content">
+                <!-- Unified Candidate and Timeslots Card -->
+                <div class="candidate-timeslots-card">
+                    <!-- Left Section - Candidate Information -->
+                    <div class="candidate-info-section">
+                        <h3 class="section-title">Candidate Information</h3>
+                        <div class="candidate-details">
+                            <div class="candidate-name">
+                                {{selectedCandidateDetails?.user?.firstName | customtitlecase}} {{selectedCandidateDetails?.user?.lastname | customtitlecase}}
+                            </div>
+                            <div class="candidate-info-row">
+                                <div class="candidate-info">
+                                    <div class="info-item col-6">
+                                        <span class="material-symbols-outlined">schedule</span>
+                                        <span>Senior Software Developer</span>
+                                    </div>
+                                    <div class="info-item col-6">
+                                        <span class="material-symbols-outlined">alarm</span>
+                                        <span>{{ selectedCandidateDetails?.user?.countryID | idToNamePipe : 'countryID' | async }}</span>
+                                        <span>{{ selectedCandidateDetails?.userDetails?.stateID | idToNamePipe : 'stateID' | async }}</span>
+                                    </div>
+                                </div>
+                                <div class="candidate-meta">
+                                    <div class="interview-type">
+                                        <span class="type-label">Type:</span>
+                                        <span class="type-value">Special Interview</span>
+                                    </div>
+                                    <div class="candidate-note">
+                                        <span class="note-label">Note:</span>
+                                        <span class="note-text">Harsha possesses advanced skills in Python and holds a Google Analytics certification, adding significant value to our development team.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Section - Available Timeslots -->
+                    <div class="timeslots-section">
+                        <h3 class="section-title">
+                            <span class="material-symbols-outlined">schedule</span>
+                            Available Timeslots
+                        </h3>
+                        <div class="timeslots-grid">
+                            <ng-container *ngIf="filteredCanddiateAvailibility?.length > 0; else noSlots">
+                                <ng-container *ngFor="let data of filteredCanddiateAvailibility; let index = index">
+                                    <ng-container *ngIf="candidaeAvailabilityToogleFull ? index < filteredCanddiateAvailibility?.length : index < 7">
+                                        <div *ngFor="let innerData of data.availabilityTimeDTO" 
+                                             class="timeslot-button"
+                                             [class.selected]="selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime"
+                                             (click)="selectCanddiateAvailability(data, innerData)">
+                                            {{innerData?.startTime}} - {{innerData?.endTime}}
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+                            <ng-template #noSlots>
+                                <div class="no-slots">No slots available. Kindly request for availability.</div>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interviewers Section -->
+                <div class="interviewers-section">
+                    <div class="interviewers-header">
+                        <div class="header-left">
+                            <h3 class="section-title">Available Interviewers</h3>
+                            <p class="section-subtitle">Select up to 3 interviewers to match the time zone and schedule interview.</p>
+                        </div>
+                        
+                        <div class="header-right">
+                            <div class="filter-item">
+                                <label>Score:</label>
+                                <app-custom-dropdown class="score-dropdown" 
+                                          [options]="scoreList" 
+                                          [selectedOption]="filterParams.score"
+                                          optionLabel="value" 
+                                          (selectionChange)="onScoreChange($event)"
+                                          optionValue="value"
+                                          placeholder="3 Star">
+                                </app-custom-dropdown>
+                            </div>
+                            <div class="search-container">
+                                <span class="material-symbols-outlined search-icon">search</span>
+                                <input type="text" 
+                                       placeholder="Search Interviewer"
+                                       [(ngModel)]="filterParams.searchParameter"
+                                       (ngModelChange)="searchStrChanged($event)" />
+                            </div>
+                            <button class="add-interviewer-btn" 
+                                    *ngIf="isSpecialRound || isManualScheduleRound"
+                                    (click)="addInterviewer()">
+                                <span class="material-symbols-outlined">add</span>
+                                Add Interviewer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Single Card Test - Exact Figma Layout -->
+                    <div class="interviewer-grid">
+                        <div class="interviewer-card">
+                            <!-- Header Row 1: Profile Image + Name + Score -->
+                            <div class="header-row">
+                              <img src="assets/images/default-avatar.png" alt="Interviewer" class="avatar" />
+                              <div class="name-score">
+                                <h3>John Doe</h3>
+                                <div class="score-info">
+                                    <span class="star-icon">⭐</span>
+                                  <span>Score: <strong>5</strong></span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <!-- Row 2: Rate + Location -->
+                            <div class="details-row">
+                              <div class="rate-info">
+                                <span class="rate-icon">$</span>
+                                <span>50/hour</span>
+                              </div>
+                              <div class="location-info">
+                                <span class="location-icon">📍</span>
+                                <span>United States</span>
+                                <span>California</span>
+                              </div>
+                            </div>
+                            
+                            <!-- Section: Availability -->
+                            <div class="section">
+                              <h4 class="section-title">Availability</h4>
+                              <div class="slot-grid">
+                                    <div class="slot-button">
+                                        <span>9:00 - 10:00</span>
+                                    </div>
+                                    <div class="slot-button">
+                                        <span>9:00 - 10:00</span>
+                                    </div>
+                                    <div class="slot-button">
+                                        <span>9:00 - 10:00</span>
+                                    </div>
+                              </div>
+                            </div>
+                            
+                            <!-- Section: Matching Slots -->
+                            <div class="section">
+                              <h4 class="section-title matching-title">Matching Slots</h4>
+                              <div class="slot-grid">
+                                <div class="slot-button match">
+                                    <span>9:00 - 10:00</span>
+                                </div>
+                                <div class="slot-button match">
+                                    <span>9:00 - 10:00</span>
+                                </div>
+                                <div class="slot-button match">
+                                    <span>9:00 - 10:00</span>
+                                </div>
+                              </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="pagination-container" *ngIf="newInterviewAndAvailabilityModel.length > 0">
+                        <p-paginator (onPageChange)="onPageChange($event)" 
+                                   [first]="0" 
+                                   [rows]="rowPerpage"
+                                   [totalRecords]="totalRecord" 
+                                   [rowsPerPageOptions]="[1,2,10,20,30]">
+                        </p-paginator>
+                    </div>
+                </div>
+            </div>
+            
             <div class="tile flex flex-row gap-6" *ngIf="isManualScheduleRound">
 
                 <div class="flex flex-col gap-2" style="border-right: 1px solid #CACDD1;min-width: 350px;">
@@ -208,8 +406,9 @@
                         <div class="flex flex-row gap-2 items-center justify-end">
                             <div class="flex flex-row gap-2 items-center">
                                 <label style="margin-bottom: 0px !important;" for="date">Date</label>
-                                <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
-                                    [(ngModel)]="selectDate" (onChange)="onChangeSelectDate($event)"></p-dropdown>
+                                <app-custom-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
+                                    [selectedOption]="selectDate" (selectionChange)="onChangeSelectDate($event)">
+                                </app-custom-dropdown>
                             </div>
                             <div class="flex flex-row gap-2">
                                 <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="filterParams.minDate"
@@ -221,11 +420,13 @@
                             </div>
                             <div class="flex flex-row gap-2 items-center">
                                 <label for="score">Score</label>
-                                <p-dropdown class="applied-dropdown" [options]="scoreList" [showClear]="true"
-                                    optionLabel="value" [(ngModel)]="filterParams.score"
-                                    [ngModelOptions]="{standalone: true}"
-                                    (ngModelChange)="fetchInterviewerandAvailability()" optionValue="value"
-                                    [style]="{ width: '100px'}"></p-dropdown>
+                                <app-custom-dropdown class="applied-dropdown" [options]="scoreList"
+                                    [selectedOption]="filterParams.score"
+                                    optionLabel="value" (selectionChange)="onScoreChange($event)"
+                                    optionValue="value"
+                                    [customClass]="'w-100'"
+                                    placeholder="Select Score">
+                                </app-custom-dropdown>
                             </div>
                             <div class="p-input-icon-right" style="max-width: 250px;">
                                 <i class="pi pi-search"></i>
@@ -551,14 +752,15 @@
                     <div *ngFor="let dat of getDateArray.controls; let pointIndex = index" [formGroupName]="pointIndex">
                         <div class="d-flex flex-row gap-4"
                             style="justify-content: center;align-items: center;gap: 10px;padding: 10px;">
-                            <p-dropdown class="dropdown w-100" [options]="timeArray" formControlName="startTime"
-                                [filter]="true" placeholder="Select start time"
-                                (onChange)="validateTime(pointIndex,'startTime')" optionLabel="name" optionValue="name"
-                                [appendTo]="'body'" [showClear]="false"></p-dropdown>
-                            <p-dropdown class="dropdown w-100" [options]="timeArray" [filter]="true"
-                                [readonly]="getDateArray.value[pointIndex].startTime == null" formControlName="endTime"
-                                (onChange)="onEndTimeChange(pointIndex)"placeholder="Select end time" optionLabel="name"
-                                optionValue="name" [appendTo]="'body'"[showClear]="false"></p-dropdown>
+                            <app-custom-dropdown class="dropdown w-100" [options]="timeArray" formControlName="startTime"
+                                [searchable]="true" placeholder="Select start time"
+                                (selectionChange)="validateTime(pointIndex,'startTime')" optionLabel="name" optionValue="name">
+                            </app-custom-dropdown>
+                            <app-custom-dropdown class="dropdown w-100" [options]="timeArray" [searchable]="true"
+                                [disabled]="getDateArray.value[pointIndex].startTime == null" formControlName="endTime"
+                                (selectionChange)="onEndTimeChange(pointIndex)" placeholder="Select end time" optionLabel="name"
+                                optionValue="name">
+                            </app-custom-dropdown>
                             <div
                                 *ngIf="!newInterviewAndAvailabilityModel[selectedInterviewerIndex]?.selectedInterviewerDetails?.user?.isNewInterviewer">
                                 <svg pTooltip="Remove key skill" (click)="removeArrayData( pointIndex)"
@@ -692,9 +894,9 @@
             <div class="row mt-3">
                 <div class="col-md-6">
                     <label for="interviewer-type">Interviewer Type <span class="text-danger">*</span></label>
-                    <p-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
-                        placeholder="Select interviewer type" (onChange)="fetchAllInterviewers($event)" appendTo="body">
-                    </p-dropdown>
+                    <app-custom-dropdown id="interviewerType" [options]="interviewerTypes" formControlName="interviewerType"
+                        placeholder="Select interviewer type" (selectionChange)="fetchAllInterviewers($event)">
+                    </app-custom-dropdown>
                     <small
                         *ngIf="interviewForm.get('interviewerType')?.invalid && interviewForm.get('interviewerType')?.touched"
                         class="text-danger">
@@ -704,10 +906,10 @@
 
                 <div class="col-md-6" *ngIf="selectedInterviewerType !== 'client'">
                     <label for="interviewer-email">Interviewer Email <span class="text-danger">*</span></label>
-                    <p-dropdown id="interviewerEmail" formControlName="interviewerEmail" appendTo="body"
-                        [options]="filteredInterviewers" optionLabel="label" optionValue="value" filter="true"
-                        [virtualScroll]="true" [virtualScrollItemSize]="20"
-                        placeholder="Select interviewer's email"></p-dropdown>
+                    <app-custom-dropdown id="interviewerEmail" formControlName="interviewerEmail"
+                        [options]="filteredInterviewers" optionLabel="label" optionValue="value" [searchable]="true"
+                        placeholder="Select interviewer's email">
+                    </app-custom-dropdown>
                     <small
                         *ngIf="interviewForm.get('interviewerEmail')?.invalid && interviewForm.get('interviewerEmail')?.touched"
                         class="text-danger">

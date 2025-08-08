@@ -60,6 +60,9 @@ import { MaterialModule } from "../../shared/material.module";
 import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { CompanyManagementComponent } from './company-management/company-management.component';
+import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
+import { InterviewerSelectionModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/interviewer-selection-modal/interviewer-selection-modal.component';
+import { SetInterviewModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/set-interview-modal/set-interview-modal.component';
 
 
 @NgModule({
@@ -117,7 +120,10 @@ import { CompanyManagementComponent } from './company-management/company-managem
     UpcomingInterviewsComponent,
     PendingProfileInformationComponent,
     WidgetDashboardComponent,
-    CompanyManagementComponent
+    CompanyManagementComponent,
+    ScheduleInterViewTZV2Component,
+    InterviewerSelectionModalComponent,
+    SetInterviewModalComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
   exports: [
