@@ -870,7 +870,7 @@ export class CompanyDashboardComponent implements OnInit {
   }
 
   goToPostJob() {
-    this.router.navigate(['/company/job-post']);
+    this.router.navigate(['/company/jobs/post-job']);
   }
 
   goToSearchCandidates() {

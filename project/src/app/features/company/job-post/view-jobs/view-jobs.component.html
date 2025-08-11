@@ -79,7 +79,6 @@
     <!-- <hb-sidebar *ngIf="user==='company'"></hb-sidebar> -->
 
     <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
-        <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
         <div class="container-fluid">
             <div class="d-flex justify-content-end mt-3">
                 <!-- <a class="green" routerLink="/"><i class="pi pi-home me-2"></i>DASHBOARD</a> -->
@@ -343,7 +342,6 @@
 <ng-template #loading>
     <div class="page-container" style="overflow: unset;">
         <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
-            <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
             <div class="container-fluid">
                 <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
                     <hb-spinner></hb-spinner>

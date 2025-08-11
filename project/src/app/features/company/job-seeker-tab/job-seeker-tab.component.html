@@ -1,7 +1,6 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
     <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
     <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
-        <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
         <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
             <p-tabPanel header="Profile">
                 <div *ngIf="activeTabIndex == 0">

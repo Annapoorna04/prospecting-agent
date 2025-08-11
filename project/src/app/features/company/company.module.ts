@@ -10,6 +10,7 @@ import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { PaymentsComponent } from './payments/payments.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
+import { CompanyComponent } from './company.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { CountryService } from './services/country.service';
@@ -67,6 +68,7 @@ import { SetInterviewModalComponent } from './job-post/schedule-interview/schedu
 
 @NgModule({
   declarations: [
+    CompanyComponent,
     PostJobComponent,
     CompanyProfileComponent,
     ChoosePlanComponent,

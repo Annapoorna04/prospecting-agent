@@ -10,27 +10,25 @@ import { InterviewerProfileComponent } from './interviewer-profile/interviewer-p
 import { FinanceComponent } from './finance/finance.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
+import { InterviewerComponent } from './interviewer.component';
 
 const routes: Routes = [
-  { path: 'dashboard', component: InterviewerDashboardComponent },
   {
-    path: 'registration/:id',  
-    component: InterviewerDetailsComponent,
-  },
-  { path: 'set-availability', component: InterviewerAvailabilityComponent, canDeactivate: [unsavedChangesGuard] },
-  { path: 'view-profile', component: InterviewerProfileComponent },
-  { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
-  { path: 'interviews', component: InterviewsTabComponent },
-  {
-    path: 'interviewer-feedback/:id',
-    component: InterviewerFeedbackComponent,
-  },
-  {
-    path: 'view-interviewer-feedback/:id',
-    component: InterviewerViewFeedComponent,
-  },
-  { path: 'view-interview/:id', component: ViewInterviewComponent },
-  { path: 'finance', component: FinanceComponent }
+    path: '',
+    component: InterviewerComponent,
+    children: [
+      { path: 'dashboard', component: InterviewerDashboardComponent },
+      { path: 'registration/:id', component: InterviewerDetailsComponent, data: { hideHeader: true } },
+      { path: 'set-availability', component: InterviewerAvailabilityComponent, canDeactivate: [unsavedChangesGuard] },
+      { path: 'view-profile', component: InterviewerProfileComponent },
+      { path: 'reschedule-set-availability', component: InterviewerAvailabilityComponent },
+      { path: 'interviews', component: InterviewsTabComponent },
+      { path: 'interviewer-feedback/:id', component: InterviewerFeedbackComponent },
+      { path: 'view-interviewer-feedback/:id', component: InterviewerViewFeedComponent },
+      { path: 'view-interview/:id', component: ViewInterviewComponent },
+      { path: 'finance', component: FinanceComponent }
+    ]
+  }
 ];
 
 @NgModule({

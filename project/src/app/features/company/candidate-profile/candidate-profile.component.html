@@ -3,7 +3,7 @@
         <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
     }
     <div class="page-content color-bg">
-        <hb-header-navbar  *ngIf="!fromInnerTab" [feature]="userType == 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'company'"></hb-header-navbar>
+<!-- header moved to feature shell; conditional handled via route data if needed -->
         <div style="width:100%">
             <div *ngIf="user" class="color-bg">
 

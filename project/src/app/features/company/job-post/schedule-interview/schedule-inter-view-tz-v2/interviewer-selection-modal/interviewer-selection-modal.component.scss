@@ -101,7 +101,7 @@
 
     &:focus {
       outline: none;
-      border-color: #22BD52;
+      border-color: #004D73;
       box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
     }
   }
@@ -152,8 +152,8 @@
           width: 0;
 
           &:checked ~ .radio-custom {
-            background-color: #007bff;
-            border-color: #007bff;
+            background-color: #004D73;
+            border-color: #004D73;
 
             &:after {
               content: '';
@@ -290,16 +290,17 @@
         color: rgb(0, 0, 0);
 
         &:hover {
-          background-color: #5a6268;
+          background-color: #004D73;
+          color: white;
         }
       }
 
       &.btn-primary {
-        background-color: #28a745;
+        background-color: #004D73;
         color: white;
 
         &:hover:not(:disabled) {
-          background-color: #218838;
+          background-color: #004D73;
         }
 
         &:disabled {
@@ -356,7 +357,7 @@
   margin-bottom: 0;
   
   .card-body {
-    padding: 10px;
+    padding: 6px;
     display: flex;
     align-items: center;
     // gap: 12px;
@@ -431,14 +432,14 @@
     width: 0;
 
     &:checked ~ .radio-custom {
-      background-color: #22BD52;
-      border-color: #22BD52;
+      background-color: #004D73;
+      border-color: #004D73;
 
       &:after {
         content: '';
         position: absolute;
-        left: 4px;
-        top: 4px;
+        left: 2px;
+        top: 2px;
         width: 8px;
         height: 8px;
         border-radius: 50%;
@@ -457,6 +458,8 @@
     position: relative;
     height: 16px;
     width: 16px;
+    top: -18px;
+    left: 2px;
     background-color: white;
     border: 2px solid #ced4da;
     border-radius: 50%;
@@ -464,7 +467,7 @@
     transition: all 0.2s ease;
 
     &:hover {
-      border-color: #22BD52;
+      border-color: #004D73;
     }
   }
 }
@@ -492,8 +495,8 @@
 
 .btn.btn-primary {
   border-radius: 24px;
-  border: 1px solid var(--Primary-Green, #22BD52);
-  background: var(--Primary-Green, #22BD52);
+  border: 1px solid var(--Primary-Green, #004D73);
+  background: var(--Primary-Green, #004D73);
   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
   color: white;
   font-family: Poppins;

@@ -174,7 +174,7 @@
       transition: border-color 0.2s;
 
       &:focus {
-        border-color: #007bff;
+        border-color: #004D73;
         box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
       }
 
@@ -330,7 +330,7 @@
           transition: border-color 0.2s;
 
           &:focus {
-            border-color: #007bff;
+            border-color: #004D73;
             box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
           }
 
@@ -365,11 +365,11 @@
           }
 
           &.btn-primary {
-            background-color: #28a745;
+            background-color: #004D73;
             color: white;
 
             &:hover:not(:disabled) {
-              background-color: #218838;
+              background-color: #004D73;
             }
 
             &:disabled {
@@ -442,12 +442,12 @@
   }
 
   &:hover {
-    border-color: #007bff;
+    border-color: #004D73;
     box-shadow: 0 2px 4px rgba(0, 123, 255, 0.1);
   }
 
   &.selected {
-    border-color: #007bff;
+    border-color: #004D73;
     background-color: #f8f9ff;
     box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
   }
@@ -469,16 +469,16 @@
         width: 0;
 
         &:checked ~ .radio-custom {
-          background-color: #007bff;
-          border-color: #007bff;
+          background-color: #004D73;
+          border-color: #004D73;
 
           &:after {
             content: '';
             position: absolute;
-            left: 4px;
-            top: 2px;
-            width: 6px;
-            height: 6px;
+            left: 2px;
+    top: 2px;
+    width: 8px;
+    height: 8px;
             border-radius: 50%;
             background: white;
           }
@@ -487,8 +487,8 @@
 
       .radio-custom {
         position: absolute;
-        top: 0;
-        left: 0;
+        top: -26px;
+        left: -8px;
         height: 16px;
         width: 16px;
         background-color: white;
@@ -614,11 +614,11 @@
       }
 
       &.btn-primary {
-        background-color: #28a745;
+        background-color: #004D73;
         color: white;
 
         &:hover:not(:disabled) {
-          background-color: #218838;
+          background-color: #004D73;
         }
 
         &:disabled {

@@ -10,12 +10,14 @@ import { InterviewerViewFeedComponent } from './interviewer-view-feed/interviewe
 import { InterviewerProfileComponent } from './interviewer-profile/interviewer-profile.component';
 import { FinanceComponent } from './finance/finance.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
+import { InterviewerComponent } from './interviewer.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 @NgModule({
   declarations: [
+    InterviewerComponent,
     InterviewerDashboardComponent,
     InterviewerAvailabilityComponent,
     InterviewerDetailsComponent,

@@ -1,6 +1,5 @@
 <div class="page-container">
     <div class="page-content color-bg" style="background: #FCFCFC;">
-        <hb-header-navbar feature="company" [notifications]="notifications" [notificationData]="notificationData"></hb-header-navbar>
         <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">                    
             <ng-container *ngIf="!hasAnyData; else dashboardContent">
                 <div *ngIf="currentUser$ | async as user" class="mt-2">
@@ -13,8 +12,6 @@
                             <img class="bg" src="assets/images-v2/empty-dashboard-bg.svg" alt="Cloud background" />
                             <img class="illustration" src="assets/images-v2/empty-dashboard-illustration.svg"
                                  alt="Start hiring illustration" (error)="onEmptyImageError($event)" />
-
-                            <!-- COPY MOVED HERE so it can overlay the cloud -->
                             <div class="copy">
                                 <div class="empty-title">
                                     Welcome to Hiperbrain!
