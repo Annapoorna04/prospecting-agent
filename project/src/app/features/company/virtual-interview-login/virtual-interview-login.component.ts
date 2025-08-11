@@ -298,31 +298,29 @@ ngOnInit() {
     });
   });
 }
- fetchInterviewToken(email: string, interviewId: string) {
+fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
-      if (response?.statusCode === 200) {
-
-       window.open(`${environment.videocallingBaseUrl}/?token=${response?.data}`, '_blank');
+      if (response && response.statusCode === 200 && response.data) {
+        // ✅ Got token
+        window.open(
+          `${environment.videocallingBaseUrl}/?token=${response.data}`,
+          '_blank'
+        );
         setTimeout(() => {
           this.router.navigate(['/home']);
         }, 200);
-      } else{
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Your Are Not Invited to Interview.',
-          life: 3000
-        });
+      } else if (retryCount > 0) {
+        this.fetchInterviewToken(email, interviewId, retryCount - 1);
       }
     },
     error: () => {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Your Are Not Invited to Interview.',
-          life: 3000
-        });
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'You Are Not Invited to Interview.',
+        life: 3000
+      });
     }
   });
 }

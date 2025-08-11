@@ -501,7 +501,7 @@ export class CommonService {
   }
   getInterviewLinkToken(email: string, interviewId: string): Observable<any> {
   return this.http.get<any>(
-    `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${email}&interviewID=${interviewId}`
+    `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
   );
 }
 }
