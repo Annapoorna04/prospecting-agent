@@ -1,5 +1,5 @@
 import { ActivatedRoute, Router } from '@angular/router';
-import { Component, Inject, PLATFORM_ID, ViewChild, OnDestroy } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, ViewChild, OnDestroy, OnInit } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { PaymentService } from '../services/payment.service';
 import { UserService } from '../../../shared/services/user.service';
@@ -17,7 +17,7 @@ import { SafeResourceUrl } from '@angular/platform-browser';
   templateUrl: './credit-point.component.html',
   styleUrl: './credit-point.component.scss'
 })
-export class CreditPointComponent implements OnDestroy {
+export class CreditPointComponent implements OnInit, OnDestroy {
 
   addCreditsPopup: boolean = false;
   viewPlanPopup: boolean = false;
@@ -141,6 +141,9 @@ export class CreditPointComponent implements OnDestroy {
   }
 
   ngOnInit() {
+    // Ensure topUpControl is properly initialized
+    this.ensureTopUpControl();
+    
     this.loadingService.showLoading();
     this.loginData = this.userService.getLoginData();
     
@@ -214,7 +217,8 @@ export class CreditPointComponent implements OnDestroy {
 
   addCredits() {
     this.addCreditsPopup = true;
-    this.topUpControl.patchValue(1)
+    const control = this.ensureTopUpControl();
+    control.patchValue(1);
   }
 
   changeSubscription() {
@@ -428,6 +432,8 @@ export class CreditPointComponent implements OnDestroy {
   }
 
   openAddCredits() {
+    // Ensure topUpControl is initialized before proceeding
+    this.ensureTopUpControl();
     this.addCredits();
   }
 
@@ -667,24 +673,36 @@ export class CreditPointComponent implements OnDestroy {
   }
 
   topupPayment() {
+    // Ensure topUpControl is initialized before proceeding
+    this.ensureTopUpControl();
     this.stripeCheckout();
   }
 
-  topUpControl = new FormControl(1, Validators.required);
+  topUpControl: FormControl = new FormControl(1, Validators.required);
+
+  private ensureTopUpControl(): FormControl {
+    if (!this.topUpControl) {
+      this.topUpControl = new FormControl(1, Validators.required);
+    }
+    return this.topUpControl;
+  }
 
   stripeCheckout(type?: string) {
-    if (isPlatformBrowser(this.platformId)) {
+    try {
+      if (isPlatformBrowser(this.platformId)) {
       let loginData: any = this.userService.getLoginData()
       let fo: any = {}
-      fo.subscriptionID = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID
+      fo.subscriptionID = this.currentPlanDetails?.companySubscriptionPlan?.subscriptionID || 0
       const { protocol, host } = this.document.location;
       let baseurl = `${protocol}//${host}/`;
       fo.Domain = baseurl
       fo.companyCode = loginData?.companyCode
       fo.currency = 'USD'
 
-      if (this.topUpControl?.value && this.topUpAmount) {
-        fo.amount = this.topUpAmount * Number(this.topUpControl.value);
+      // Ensure topUpControl is available before accessing its value
+      const amountControl = this.ensureTopUpControl();
+      if (amountControl && amountControl.value && this.topUpAmount) {
+        fo.amount = this.topUpAmount * Number(amountControl.value);
       }
 
       fo.createdBy = loginData?.email
@@ -698,17 +716,22 @@ export class CreditPointComponent implements OnDestroy {
       fo.planType = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.paymentcycle = this.currentPlanDetails?.companySubscriptionPlan?.paymentCycle
       fo.calledFrom = type == 'renew' ? 'RenewCompanySubscritionPlan' : 'BuyTopupRecharge'
-      fo.companySubscriptionPlanID = this.currentPlanDetails.companySubscriptionPlanID
+      fo.companySubscriptionPlanID = this.currentPlanDetails?.companySubscriptionPlanID || 0
       if(type == 'renew'){
-        fo.amount = fo.planType == 'monthly' ? this.currentPlanDetails.companySubscriptionPlan.subscription.monthlyCost : this.currentPlanDetails.companySubscriptionPlan.subscription.yearlyCost
+        const monthlyCost = this.currentPlanDetails?.companySubscriptionPlan?.subscription?.monthlyCost || 0;
+        const yearlyCost = this.currentPlanDetails?.companySubscriptionPlan?.subscription?.yearlyCost || 0;
+        fo.amount = fo.planType == 'monthly' ? monthlyCost : yearlyCost;
       } else {
-        fo.topupID = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount).value;
+        const topupItem = this.topupDropdown.find((x: any) => x.amount == this.topUpAmount);
+        fo.topupID = topupItem ? topupItem.value : 1;
       }
+      // Ensure topUpControl is available before accessing its value
+      const unitControl = this.ensureTopUpControl();
       let dataForSession = {
-        topupID: this.topUpDetails.topupDiscountID,
-        amount: fo.amount,
-        unit: Number(this.topUpControl.value),
-        points: this.creditTopupAmt,
+        topupID: this.topUpDetails?.topupDiscountID || 0,
+        amount: fo.amount || 0,
+        unit: unitControl ? Number(unitControl.value) : 1,
+        points: this.creditTopupAmt || 0,
         type: type == 'renew' ? 'renew' : 'topup'
 
       }
@@ -732,6 +755,14 @@ export class CreditPointComponent implements OnDestroy {
         }
       })
 
+      }
+    } catch (error) {
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'An error occurred while processing the payment. Please try again.'
+      });
     }
 
   }
