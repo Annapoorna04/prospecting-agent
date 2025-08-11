@@ -305,10 +305,6 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
         if (newWindow) {
           newWindow.location.href = `${environment.videocallingBaseUrl}/?token=${response.data}`;
         }
-
-        setTimeout(() => {
-          this.router.navigate(['/home']);
-        }, 200);
       } else if (retryCount > 0) {
         this.fetchInterviewToken(email, interviewId, retryCount - 1);
       }
