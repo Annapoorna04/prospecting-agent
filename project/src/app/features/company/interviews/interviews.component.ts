@@ -429,6 +429,9 @@ export class InterviewsComponent implements OnInit {
     this.searchType('')
     this.searchRound('')
     this.searchStatus('')
+    this.showExtraStatus = false
+    this.showExtraRounds = false
+    this.showExtraType = false
     this.fetchAllInterviews()
   }
 
@@ -439,6 +442,7 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    console.log('fetchAllInterviews - filterForm value:', this.filterForm.value);
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
     } else {
@@ -622,8 +626,10 @@ export class InterviewsComponent implements OnInit {
 
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
+    console.log('getCheckedStatus - id:', id, 'form value:', temp);
     let ind = 0
     ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
+    console.log('getCheckedStatus - index found:', ind);
     if (ind != -1) {
       return true
     }
@@ -1159,7 +1165,16 @@ export class InterviewsComponent implements OnInit {
     this.fetchAllInterviews();
   }
   toggleStatus(data: any): void {
-    data.checked = !data.checked;
+    let temp: any = this.filterForm.value.interviewStatus || [];
+    const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
+
+    if (index === -1) {
+      temp.push(data.name.toLowerCase());
+    } else {
+      temp.splice(index, 1);
+    }
+    this.filterForm.get('interviewStatus')?.setValue([...temp]);
+    this.onApplyFilterClick();
   }
 
   getInitials(name: string): string {
