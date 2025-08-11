@@ -297,16 +297,15 @@ ngOnInit() {
   });
 }
 fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
+     const newWindow = window.open('', '_blank');
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
       if (response && response.statusCode === 200 && response.data) {
-        console.log('videocallingBaseUrl = '+environment.videocallingBaseUrl);
-        console.log('response.data = '+response.data);
-        // ✅ Got token
-        window.open(
-          `${environment.videocallingBaseUrl}/?token=${response.data}`,
-          '_blank'
-        );
+
+        if (newWindow) {
+          newWindow.location.href = `${environment.videocallingBaseUrl}/?token=${response.data}`;
+        }
+
         setTimeout(() => {
           this.router.navigate(['/home']);
         }, 200);
