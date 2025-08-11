@@ -1026,6 +1026,41 @@ export class InterviewsComponent implements OnInit {
       }
     })
   }
+  getRemainingSeconds(time: string | number): number {
+    if (typeof time === 'number') {
+      return time; // already in seconds
+    }
+    // If time is like "00:30:00", convert to seconds
+    const parts = time.split(':').map(p => +p);
+    if (parts.length === 3) {
+      const [h, m, s] = parts;
+      return h * 3600 + m * 60 + s;
+    }
+    return 0;
+  }
+getHoursAndMinutes(timeSpan: string): { hours: number, minutes: number, totalMinutes: number } {
+  if (!timeSpan) return { hours: 0, minutes: 0, totalMinutes: 0 };
+
+  // Format: "d.hh:mm:ss.ffffff" or "hh:mm:ss"
+  let days = 0, hours = 0, minutes = 0;
+
+  if (timeSpan.includes('.')) {
+    const [daysPart, timePart] = timeSpan.split('.');
+    days = parseInt(daysPart, 10) || 0;
+    const [hh, mm] = timePart.split(':').map(v => parseInt(v, 10) || 0);
+    hours = hh;
+    minutes = mm;
+  } else {
+    const [hh, mm] = timeSpan.split(':').map(v => parseInt(v, 10) || 0);
+    hours = hh;
+    minutes = mm;
+  }
+
+  const totalHours = days * 24 + hours;
+  const totalMinutes = totalHours * 60 + minutes;
+
+  return { hours: totalHours, minutes, totalMinutes };
+}
 
   triggerRescheduleEmailToPoc(candidateEmail: string, interviewData: InterviewSchedule) {
     this.commonService.triggerRescheduleEmailToPoc(candidateEmail, interviewData.jobPostID, interviewData.candidateID, interviewData.currentRound, interviewData.interviewScheduleID).subscribe({

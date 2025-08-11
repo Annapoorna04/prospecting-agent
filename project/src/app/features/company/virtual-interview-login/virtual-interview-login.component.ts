@@ -298,13 +298,15 @@ ngOnInit() {
     });
   });
 }
-fetchInterviewToken(email: string, interviewId: string) {
+ fetchInterviewToken(email: string, interviewId: string) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
       if (response?.statusCode === 200) {
 
-        window.open(`${environment.videocallingBaseUrl}/?token=${response?.data}`, '_blank');
-        this.router.navigate(['/home']);
+       window.open(`${environment.videocallingBaseUrl}/?token=${response?.data}`, '_blank');
+        setTimeout(() => {
+          this.router.navigate(['/home']);
+        }, 200);
       } else{
         this.toastService.add({
           severity: 'error',
