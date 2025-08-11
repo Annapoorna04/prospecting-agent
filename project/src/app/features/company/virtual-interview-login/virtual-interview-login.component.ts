@@ -49,16 +49,14 @@ export class VirtualInterviewLoginComponent implements OnInit {
   }
 
 ngOnInit() {
-  this.fetchPublicKey();
   this.route.paramMap.subscribe(params => {
     this.interviewId = params.get('interviewId');
      this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     if (this.loginData?.email && this.interviewId && this.loginData?.token) {
-           if (isPlatformBrowser(this.platformId)) {
         this.fetchInterviewToken(this.loginData.email, this.interviewId);
-      }
     }
   });
+  this.fetchPublicKey();
 }
 
 
