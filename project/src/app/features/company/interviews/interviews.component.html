@@ -364,6 +364,28 @@
                                     </span>
                                     {{ interviewData?.interviewType | idToNamePipe : "interviewTypeID" | async}}
                                  </div>
+                                    <ng-container *ngIf="interviewData?.interviewType == 1">
+   |
+   <span style="font-size: 12px;color: #7B7EB4;">
+      <span>Scheduled on:</span>
+    {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'mediumDate':'UTC') : 'N/A' }}
+   </span>
+
+    <ng-container *ngIf="!interviewData?.localTime && interviewData?.botRemainingTime">
+      |
+      <span style="font-size: 12px;color: #7B7EB4;">
+         <ng-container *ngIf="getHoursAndMinutes(interviewData.botRemainingTime) as hm">
+            <ng-container *ngIf="hm.totalMinutes > 0; else expired">
+               Link active for: {{ hm.hours }} hours {{ hm.minutes }} mins
+            </ng-container>
+         </ng-container>
+         <ng-template #expired>
+            <span style="color: red;">Link expired</span>
+         </ng-template>
+      </span>
+   </ng-container>
+</ng-container>
+
                                  <div *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink">
                                     |
                                  </div>

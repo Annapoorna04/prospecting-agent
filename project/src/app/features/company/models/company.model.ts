@@ -233,6 +233,8 @@ export interface InterviewSchedule {
     userType: string;
   }[];
    interviewScheduledBY : number;
+   botRemainingTime :any;
+   botScheduledTime: any;
 }
 
 export interface CandidateDetails {
