@@ -2,7 +2,7 @@ import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChil
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../job-post/post-job.service';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -123,12 +123,14 @@ export class InterviewersComponent implements OnInit {
 
   loginData: any
   selectDate: string = '';
+  dateOption: string = 'range'; // Default to 'range' for date selection
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
   experienceRange: any
   currentPage: number = 1;
   public routerSubscription: Subscription | undefined;
+  showExtraType: boolean = false; // For showing more/less interviewer types
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
@@ -209,9 +211,9 @@ export class InterviewersComponent implements OnInit {
         this.experienceRange.push(this.filterForm.value.maxExp)
         this.displayMinExperience = this.filterForm.value.minExp;
         this.displayMaxExperience = this.filterForm.value.maxExp;
-        this.first = this.filterForm.value.pageOffSet;
       }
     }
+    
     this.fetchAllInterviewers()
 
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -355,15 +357,34 @@ export class InterviewersComponent implements OnInit {
   }
 
   getTypeCount() {
-    let count = 0
-    if (this.interviewerType.length > 0) {
-      this.interviewerType.forEach((item: any) => {
-        if (item.display) {
-          count++
-        }
-      })
+    return this.interviewerType.filter((item: any) => item.display).length;
+  }
+
+  getCheckedType(value: any) {
+    return this.filterForm.value.interviewerStatus === value;
+  }
+
+  toggleType(data: any) {
+    const currentValue = this.filterForm.value.interviewerStatus;
+    if (currentValue === data.value) {
+      // If already selected, deselect it
+      this.filterForm.patchValue({ interviewerStatus: null });
+    } else {
+      // Select the new type
+      this.filterForm.patchValue({ interviewerStatus: data.value });
     }
-    return count
+    this.onApplyFilterClick();
+  }
+
+  onSortByChange(selected: any): void {
+    if (selected?.value !== undefined) {
+      this.filterForm.patchValue({ sortBy: selected.value });
+      this.onApplyFilterClick();
+    }
+  }
+
+  get sortByControl(): FormControl {
+    return this.filterForm.get('sortBy') as FormControl;
   }
 
   getCheckedStatus(id: any) {
@@ -416,6 +437,9 @@ export class InterviewersComponent implements OnInit {
       this.filterForm.get('maxExp')?.setValue(this.displayMaxExperience)
     }
     this.filterForm.get('minExp')?.setValue(this.displayMinExperience)
+    
+    // Apply filter immediately when slider changes
+    this.onApplyFilterClick();
   }
 
   onChangeDate() {
@@ -475,24 +499,33 @@ export class InterviewersComponent implements OnInit {
     this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
   }
 
-  first: number = 1;
-  rows: number = 10;
-
-  onPageChange(event: any) {
-    const newPage = event.page + 1;
-    const newPageSize = event.rows;
-
-    const currentPage = this.filterForm.value.pageOffSet;
-    const currentPageSize = this.filterForm.value.pageSize;
-
-    if (newPage !== currentPage || newPageSize !== currentPageSize) {
-      this.filterForm.patchValue({
-        pageOffSet: newPage,
-        pageSize: newPageSize
-      });
-
-      this.fetchAllInterviewers();
+  getInitials(name: string): string {
+    if (!name) return '';
+    
+    const nameParts = name.trim().split(' ');
+    if (nameParts.length === 1) {
+      return nameParts[0].charAt(0).toUpperCase();
+    } else {
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
     }
+  }
+
+  getInitialsColor(data: any): string {
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
+    
+    // Use name to generate consistent color for each person
+    if (data?.name) {
+      let hash = 0;
+      for (let i = 0; i < data.name.length; i++) {
+        hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const index = Math.abs(hash) % colors.length;
+      return colors[index];
+    }
+    
+    // Fallback to userID if name is not available
+    const index = data?.userID ? data.userID % colors.length : 0;
+    return colors[index];
   }
 
   handleNavigation(targetUrl: string): void {
@@ -513,3 +546,4 @@ export class InterviewersComponent implements OnInit {
   }
 
 }
+

@@ -615,7 +615,6 @@ private async stopRecording() {
       const completeRes = await this.commonService
         .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
         .toPromise();
-      console.log('Upload completed successfully:', completeRes.location);
     } else {
       console.warn('No parts were uploaded - skipping multipart completion');
     }
@@ -644,7 +643,6 @@ private async uploadChunkToS3(chunk: Blob, partNumber: number) {
   try {
 
     if (chunk.size === 0) {
-      console.log(`Skipping empty chunk ${partNumber}`);
       return;
     }
 
@@ -670,7 +668,6 @@ private async uploadChunkToS3(chunk: Blob, partNumber: number) {
     }
 
     this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-    console.log(`Successfully uploaded chunk ${partNumber} (${chunk.size} bytes)`);
   } catch (error) {
     console.error(`Chunk ${partNumber} upload failed:`, error);
     throw error;
@@ -700,7 +697,6 @@ private handleStopSharing() {
     if (!this.interviewStarted) {
       this.interviewStarted = true;
       this.startCountdown();
-      console.log('Interview started via stepperClick');
     }
   }
 

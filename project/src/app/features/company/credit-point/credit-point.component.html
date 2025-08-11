@@ -29,7 +29,7 @@
                             <div class="info-item">
                                 @if(isPayAsYouGoPlan()){
                                 <span class="label">Credit points last added :</span>
-                                <span class="value">{{currentPlanDetails?.companySubscriptionPlan?.planStartDate | date: 'd MMMM y'}}</span>
+                                <span class="value">{{lastCreditAdditionDate ? (lastCreditAdditionDate | date: 'd MMMM y') : (currentPlanDetails?.companySubscriptionPlan?.planStartDate | date: 'd MMMM y')}}</span>
                                 } @else {
                                 <span class="label">Next renewal date :</span>
                                 <span class="value">
@@ -201,18 +201,6 @@
                     (input)="onTopupChange()"
                     [value]=""
                 />
-            </div>
-            
-            <!-- Amount Selection Buttons -->
-            <div class="amount-buttons">
-                <button 
-                    *ngFor="let option of topupDropdown" 
-                    class="amount-btn"
-                    [class.selected]="topUpAmount === option.amount"
-                    (click)="selectAmount(option.amount)"
-                >
-                    ${{option.amount}}
-                </button>
             </div>
             
             <!-- Confirmation Text -->

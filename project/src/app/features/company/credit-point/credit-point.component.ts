@@ -10,6 +10,7 @@ import { FormControl, Validators } from '@angular/forms';
 import { CompanyService } from '../services/company.service';
 import { saveAs } from 'file-saver';
 import { Calendar } from 'primeng/calendar';
+import { SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'hb-credit-point',
@@ -22,7 +23,9 @@ export class CreditPointComponent implements OnDestroy {
   viewPlanPopup: boolean = false;
   changeSubscriptionPopup: boolean = false;
   renewPopup: boolean = false;
-  
+  stripeDialogVisible = false;
+  checkoutUrl: SafeResourceUrl = '';
+  isRenewal: boolean = false;
   // Route tracking
   isCreditPointRoute: boolean = false;
   
@@ -68,8 +71,8 @@ export class CreditPointComponent implements OnDestroy {
   providedServices: any;
   paymentDetails: any;
   selectedDateRange: Date[] = [];
+  lastCreditAdditionDate: string | null = null; 
 
-  // Add properties for tab switching and filtered data
   activeTab: 'usage' | 'history' = 'usage';
   usageData: any[] = [];
   historyData: any[] = [];
@@ -180,6 +183,7 @@ export class CreditPointComponent implements OnDestroy {
 
             }
           })
+          this.loadCreditPointLogs();
         }
       }, error: (err: Error) => {
         this.loadingService.hideLoading();
@@ -196,8 +200,6 @@ export class CreditPointComponent implements OnDestroy {
         this.openAddCredits();
       }
     });
-
-    this.loadCreditPointLogs();
   }
 
 
@@ -609,7 +611,9 @@ export class CreditPointComponent implements OnDestroy {
               detail: 'Subscription successfully renewed.'
             })
             this.resetRoute();
-            this.ngOnInit();
+            // Refresh both subscription plan details and credit point data
+            this.refreshSubscriptionPlanDetails();
+            this.refreshCreditPointData();
           }
         }, error: (err: Error) => {
           this.loadingService.hideLoading();
@@ -638,13 +642,17 @@ export class CreditPointComponent implements OnDestroy {
         next: (res: any) => {
           if (res.success) {
             this.loadingService.hideLoading();
+            // Update the last credit addition date to current date
+            this.lastCreditAdditionDate = new Date().toISOString();
             this.toastService.add({
               severity: 'success',
               summary: 'Success',
               detail: 'Credits successfully added.'
             })
             this.resetRoute();
-            this.ngOnInit();
+            // Refresh both subscription plan details and credit point data
+            this.refreshSubscriptionPlanDetails();
+            this.refreshCreditPointData();
           }
         }, error: (err: Error) => {
           this.loadingService.hideLoading();
@@ -859,6 +867,27 @@ export class CreditPointComponent implements OnDestroy {
     return differenceInDays >= 0;
   }
 
+  // Method to refresh credit point data
+  refreshCreditPointData() {
+    this.loadCreditPointLogs();
+  }
+
+  // Method to refresh subscription plan details
+  refreshSubscriptionPlanDetails() {
+    this.paymentService.GetCompanySubscriptionPlanDetails(this.loginData?.companyID).subscribe({
+      next: (res: any) => {
+        if (res.success) {
+          this.currentPlanDetails = res.data;
+          this.currentPlanDetails.usedPoints = res.data.totalPoints - res.data.remainingPoints;
+          this.currentPlanDetails.userPointsInPercentage = (this.currentPlanDetails.usedPoints / res.data.totalPoints) * 100;
+          this.commonService.creditPoints$.next(res.data.remainingPoints);
+        }
+      }, error: (err: Error) => {
+        console.error('Error refreshing subscription plan details:', err);
+      }
+    });
+  }
+
   loadCreditPointLogs() {
     this.loadingService.showLoading();
     
@@ -869,6 +898,19 @@ export class CreditPointComponent implements OnDestroy {
         next: (res: any) => {
           const allData = res.data || res;
           this.implementClientSidePagination(allData);
+          
+          // Find the most recent credit addition date for pay-as-you-go plans
+          if (this.isPayAsYouGoPlan() && allData && Array.isArray(allData)) {
+            const creditAdditions = allData.filter(item => item.isCredit);
+            if (creditAdditions.length > 0) {
+              // Sort by createdDate to find the most recent
+              const sortedCredits = creditAdditions.sort((a, b) => 
+                new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime()
+              );
+              this.lastCreditAdditionDate = sortedCredits[0].createdDate;
+            }
+          }
+          
           this.loadingService.hideLoading();
         },
         error: (err: Error) => {
