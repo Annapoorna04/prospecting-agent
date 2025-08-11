@@ -49,16 +49,14 @@ export class VirtualInterviewLoginComponent implements OnInit {
   }
 
 ngOnInit() {
-  this.fetchPublicKey();
   this.route.paramMap.subscribe(params => {
     this.interviewId = params.get('interviewId');
      this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
     if (this.loginData?.email && this.interviewId && this.loginData?.token) {
-           if (isPlatformBrowser(this.platformId)) {
         this.fetchInterviewToken(this.loginData.email, this.interviewId);
-      }
     }
   });
+  this.fetchPublicKey();
 }
 
 
@@ -302,14 +300,10 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
       if (response && response.statusCode === 200 && response.data) {
-        // ✅ Got token
         window.open(
           `${environment.videocallingBaseUrl}/?token=${response.data}`,
           '_blank'
         );
-        setTimeout(() => {
-          this.router.navigate(['/home']);
-        }, 200);
       } else if (retryCount > 0) {
         this.fetchInterviewToken(email, interviewId, retryCount - 1);
       }
