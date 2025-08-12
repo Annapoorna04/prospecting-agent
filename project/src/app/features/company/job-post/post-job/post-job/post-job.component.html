@@ -717,13 +717,12 @@
                   <td style="padding: 10px;">
                     <ng-container *ngIf="relatedSkillMode === 'manual'; else autoExp">
                       <input type="number" class="form-control interviewer-exp-input" formControlName="intRelExp"
-                        placeholder="Enter experience (years)" min="1" step="1" (input)="resetRateData()"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '');" />
+                        placeholder="Enter experience (years)" min="1" step="1" (input)="handleInterviewerExpInput($event); resetRateData()" />
                     </ng-container>
                     <ng-template #autoExp>
                       <input type="number" class="form-control interviewer-exp-input" formControlName="intRelExp"
                         [value]="getAutoInterviewerExp(interviewRoundFromArray.value[pointIndex].candRelExperience)"
-                        (input)="resetRateData()" min="1" step="1" />
+                        (input)="handleInterviewerExpInput($event); resetRateData()" min="1" step="1" />
                     </ng-template>
                   </td>
                   <td style="padding: 10px;">

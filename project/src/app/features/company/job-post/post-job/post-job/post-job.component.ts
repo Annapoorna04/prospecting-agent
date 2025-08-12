@@ -4664,7 +4664,7 @@ export class PostJobComponent implements OnInit {
 
   getAutoInterviewerExp(candExp: number): number {
     const c = Number(candExp / 12);
-    return (isNaN(c) ? 0 : c) + 2;
+    return Math.round((isNaN(c) ? 0 : c) + 2);
   }
 
   setRelatedSkillMode(mode: 'automatic' | 'manual') {
@@ -4672,7 +4672,8 @@ export class PostJobComponent implements OnInit {
     if (mode === 'automatic') {
       this.interviewRoundFromArray.controls.forEach((ctrl, idx) => {
         const candExp = Number(ctrl.get('candRelExperience')?.value) || 0;
-        ctrl.get('intRelExp')?.setValue(this.getAutoInterviewerExp(candExp));
+        const autoExp = this.getAutoInterviewerExp(candExp);
+        ctrl.get('intRelExp')?.setValue(autoExp);
       });
     } else {
       this.interviewRoundFromArray.controls.forEach(ctrl => {
@@ -4815,6 +4816,31 @@ export class PostJobComponent implements OnInit {
     }
 
     input.value = value;
+  }
+
+  handleInterviewerExpInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+    
+    value = value.replace(/[^0-9]/g, '');
+    
+    if (value.length > 1 && value.startsWith('0')) {
+      value = value.substring(1);
+    }
+    
+    if (value && parseInt(value) < 1) {
+      value = '1';
+    }
+    
+    input.value = value;
+    
+    const formControl = input.getAttribute('formControlName');
+    if (formControl) {
+      const control = this.interviewRoundFromArray.get(formControl);
+      if (control) {
+        control.setValue(value ? parseInt(value) : null);
+      }
+    }
   }
 
   updateAllSkillInterviewerExperience(overallExperience: number): void {
