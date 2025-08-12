@@ -281,17 +281,13 @@ export class HeaderNavbarComponent implements OnInit {
         return timeB - timeA;
       });
 
-      // Debug: Log notification categories
-      const categories = [...new Set(this.allNotification.map(n => n.CategoryId))];
-      console.log('Available notification categories:', categories);
-      console.log('Total notifications loaded:', this.allNotification.length);
     });
 
     onMessage(this.msg, (payload: any) => {
     });
   }
 
-  // groupNotifitaions() { // This function is removed as per the edit hint
+  // groupNotifitaions() {
   //   this.notificationData = this.allNotification.reduce((acc, item) => {
   //     if (!acc[item.CategoryId]) {
   //       acc[item.CategoryId] = [];
@@ -466,7 +462,6 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    console.log("notificationData.CategoryId::"+notificationData);
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
@@ -509,9 +504,8 @@ export class HeaderNavbarComponent implements OnInit {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-      // this.groupNotifitaions(); // This line is removed as per the edit hint
+      // this.groupNotifitaions();
     } catch (error) {
-      console.error('Error updating notification:', error);
     }
   };
 
@@ -546,7 +540,6 @@ export class HeaderNavbarComponent implements OnInit {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
       const count = this.allNotification.filter(notification => notification.CategoryId == category)?.length;
-      console.log(`Category ${category} count:`, count, 'Total notifications:', this.allNotification.length);
       return count;
     }
   }
@@ -568,7 +561,6 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   onViewAllNotifications() {
-    // Navigate to a dedicated notifications page or show all notifications
     this.openNotification = false;
     this.router.navigate(['/view-all-notifications']);
   }
@@ -639,7 +631,6 @@ export class HeaderNavbarComponent implements OnInit {
             },
             error: (err) => {
               this.profileImage = "assets/images/dummy-user.png";
-              console.error('Error loading image', err);
             }
           });
         } else {
@@ -662,7 +653,6 @@ export class HeaderNavbarComponent implements OnInit {
             },
             error: (err) => {
               this.profileImage = "assets/images/dummy-user.png";
-              console.error('Error loading image', err);
             }
           });
         } else {
@@ -686,7 +676,6 @@ export class HeaderNavbarComponent implements OnInit {
           },
           error: (err) => {
             this.profileImage = "assets/images/dummy-user.png";
-            console.error('Error loading image', err);
           }
         });
       }  else {
@@ -712,8 +701,6 @@ export class HeaderNavbarComponent implements OnInit {
     if (startIndex !== -1 && endIndex !== -1) {
       candicateEmail = candidateNameWithEmail.substring(startIndex + 1, endIndex).trim();
     }
-    // console.log("Candidate email:", candicateEmail);
-    // console.log("Job Code:", jobCode);
     this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1&jobPosCode=${jobCode}&searchParameter=${candicateEmail}`)
   }
 

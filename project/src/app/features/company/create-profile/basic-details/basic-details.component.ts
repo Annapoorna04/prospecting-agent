@@ -630,8 +630,8 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     // Sync phone and ISD code from flat form to nested form before payload creation
     const phoneValue = this.companyForm.get('phone')?.value;
     const phoneStr = typeof phoneValue === 'string' ? phoneValue : '';
-    const isdValue = this.companyForm.get('phoneCountry')?.value;
-    const isdNum = isdValue !== undefined && isdValue !== null && !isNaN(Number(isdValue)) ? Number(isdValue) : 1;
+    const isdValue = this.companyForm.get('phoneISDCode')?.value;
+    const isdNum = isdValue !== undefined && isdValue !== null ? Number(isdValue) : 1;
     this.nestedCompanyProfileForm.get('additionalDetails.phoneNumber')?.setValue(phoneStr);
     this.nestedCompanyProfileForm.get('additionalDetails.phoneISDCode')?.setValue(isdNum);
     const updatedCompany = this.companyService.createProfilePayload(

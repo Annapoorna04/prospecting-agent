@@ -55,9 +55,10 @@
                   <div class="form-group">
                     <label class="form-label">Compensation<span class="required">*</span></label>
                     <input type="number" class="form-control" [formControl]="jobPostFormGroup.controls.compensation"
-                      placeholder="Enter amount" required min="0"
+                      placeholder="Enter amount" required min="0" step="100"
                       [ngClass]="{'error-border': validationErrors['compensation']}"
-                      (input)="onCompensationInput($event); clearFieldError('compensation')" />
+                      (input)="onCompensationInput($event); clearFieldError('compensation')"
+                      (keydown)="onCompensationKeydown($event)" />
                     <div *ngIf="validationErrors['compensation']" class="error-message">
                       {{ fieldErrorMessages['compensation'] }}
                     </div>
@@ -339,64 +340,155 @@
             </div>
             <div *ngIf="activeTab === 2">
               <!-- Interview Rounds Section -->
-              <div class="interview-rounds-empty" *ngIf="!jobInterviewRounds.length">
-                <div class="text-center my-5">
-
-                  <h4 class="interview-rounds-heading">Add Interview Rounds</h4>
-                  <p class="interview-rounds-description">Set up your complete interview process now. Add bot
-                    interviews, virtual interviews, technical or
-                    non-technical rounds to enable automatic, hassle-free scheduling for your candidates.</p>
-                  <img src="assets/images-v2/Object.svg" alt="Add Interview Round" class="interview-rounds-image" />
-                  <button type="button" class="btn btn-success" (click)="addInterviewDetailsModel()"
-                    style="justify-self: center;">Add interview
-                    round</button>
+              <div class="interview-rounds-container">
+                <!-- Available Round Options (Left Sidebar) -->
+                <div class="round-options-list">
+                  <div *ngFor="let roundOption of availableRoundOptions" class="round-option-card"
+                    [class.dragging]="draggedRound === roundOption" draggable="true"
+                    (dragstart)="onDragStart($event, roundOption)" (dragend)="onDragEnd($event)">
+                    <div class="round-option-icon">
+                      <img [src]="roundOption.icon" [alt]="roundOption.name" />
+                    </div>
+                    <div class="round-option-name">{{ roundOption.name }}</div>
+                  </div>
                 </div>
-              </div>
-              <div *ngIf="jobInterviewRounds.length">
-                <div class="interview-rounds-card">
-                  <ng-container *ngFor="let round of jobInterviewRounds; let i = index">
-                    <div class="interview-round-details">
-                      <div class="interview-round-header">
-                        <span class="interview-round-title">Interview Round {{ round.round }}</span>
-                        <a class="edit-link" (click)="handleActionEvents('EDIT', round, i)">Edit</a>
-                        <a class="delete-link" (click)="handleActionEvents('DELETE', round, i)">Delete</a>
-                      </div>
-                      <div class="interview-round-fields-row">
-                        <div class="interview-field">
-                          <div class="field-label">Interview Type</div>
-                          <div class="field-value">{{ round.interviewType | idToNamePipe: 'interviewTypeID' | async }}
+
+                <!-- Main Content Area - Drag and Drop Zone -->
+                <div class="interview-rounds-main">
+                  <div class="rounds-drop-zone" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
+                    (drop)="onDrop($event)" [class.drag-over]="isDragOver">
+                    <div *ngIf="!jobInterviewRounds.length" class="empty-drop-zone">
+                      <h4 class="drop-zone-title">Drag and drop interview rounds</h4>
+                      <p class="drop-zone-description">
+                        Drag and drop interview rounds from the left panel to arrange your hiring process in the desired
+                        order.
+                      </p>
+                    </div>
+
+                    <!-- Configured Interview Rounds -->
+                    <div *ngIf="jobInterviewRounds.length" class="configured-rounds">
+                      <div *ngFor="let round of jobInterviewRounds; let i = index" class="configured-round-card"
+                        [class.dragging]="draggedConfiguredRoundIndex === i" draggable="true"
+                        (dragstart)="onConfiguredRoundDragStart($event, round, i)"
+                        (dragend)="onConfiguredRoundDragEnd($event)" (dragover)="onCardDragOver($event)"
+                        (dragleave)="onCardDragLeave($event)">
+                        <div class="round-card-header">
+                          <div class="round-icon">
+                            <img [src]="getRoundIconWithType(round.interviewType, round.interviewingType)"
+                              [alt]="getRoundName(round.interviewType, round.interviewingType)" />
+                          </div>
+                          <div class="round-title">{{ getRoundName(round.interviewType, round.interviewingType) }}</div>
+                        </div>
+                        <div class="round-settings">
+                          <div class="setting-item" *ngIf="round.interviewType === 1">
+                            <span class="setting-label">Total question:</span>
+                            <app-custom-dropdown [options]="numberOfQuestions"
+                              [selectedOption]="getSelectedOptionForDropdown(round, 'totalQuestions', numberOfQuestions, { label: '20', value: 20 })"
+                              [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select'"
+                              (selectionChange)="updateRoundSettingFromCard(round, 'totalQuestions', $event?.value || $event)">
+                            </app-custom-dropdown>
+                          </div>
+                          <div class="setting-item">
+                            <span class="setting-label">Difficulty level:</span>
+                            <app-custom-dropdown [options]="DifficultyLevels"
+                              [selectedOption]="getSelectedOptionForDropdown(round, 'difficultyLevel', DifficultyLevels, { label: 'Medium', value: 'Medium' })"
+                              [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select'"
+                              (selectionChange)="updateRoundSettingFromCard(round, 'difficultyLevel', $event?.value || $event)">
+                            </app-custom-dropdown>
+                          </div>
+                          <div class="setting-item">
+                            <span class="setting-label">Automatic schedule:</span>
+                            <label class="switch">
+                              <input type="checkbox" [checked]="getCardDisplayValue(round, 'isAutomatic', true)"
+                                (change)="toggleSetting(round, 'isAutomatic', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType === 1">
+                            <span class="setting-label">Bypass skillset:</span>
+                            <label class="switch">
+                              <input type="checkbox" [checked]="getCardDisplayValue(round, 'byPassSkillSet', false)"
+                                (change)="toggleSetting(round, 'byPassSkillSet', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType === 1">
+                            <span class="setting-label">Facial expression tracking:</span>
+                            <label class="switch">
+                              <input type="checkbox"
+                                [checked]="getCardDisplayValue(round, 'facialExpressionTracking', true)"
+                                (change)="toggleSetting(round, 'facialExpressionTracking', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType !== 1">
+                            <span class="setting-label">Interviewer experience:</span>
+                            <span class="setting-value">{{ getCardDisplayValue(round, 'interviewerExperence', 4) }}
+                              years</span>
+                          </div>
+                          <div class="setting-item"
+                            *ngIf="(round.interviewType === 2 && round.interviewingType === 'Technical') || round.interviewType === 4">
+                            <span class="setting-label">Include Freelance Interviewer:</span>
+                            <label class="switch">
+                              <input type="checkbox"
+                                [checked]="getCardDisplayValue(round, 'includeExternalInterviewer', false)"
+                                (change)="toggleSetting(round, 'includeExternalInterviewer', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item"
+                            *ngIf="((round.interviewType === 2 && round.interviewingType === 'Technical') || round.interviewType === 4) && getCardDisplayValue(round, 'includeExternalInterviewer', false)">
+                            <span class="setting-label">Hourly rate:</span>
+                            <span class="setting-value">${{ getCardDisplayValue(round, 'hourlyRate', 30) }}</span>
+                          </div>
+                          <div class="setting-item"
+                            *ngIf="round.interviewType === 2 && round.interviewingType === 'Technical'">
+                            <span class="setting-label">Coding Test:</span>
+                            <label class="switch">
+                              <input type="checkbox" [checked]="getCardDisplayValue(round, 'isCodingTest', false)"
+                                (change)="toggleSetting(round, 'isCodingTest', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item"
+                            *ngIf="((round.interviewType === 2 && round.interviewingType === 'Technical') || round.interviewType === 4) && getCardDisplayValue(round, 'includeExternalInterviewer', false)">
+                            <span class="setting-label">ID verified Interviewers:</span>
+                            <label class="switch">
+                              <input type="checkbox"
+                                [checked]="getCardDisplayValue(round, 'isIdVerifiedInterviewer', false)"
+                                (change)="toggleSetting(round, 'isIdVerifiedInterviewer', $any($event.target).checked)">
+                              <div class="slider round"></div>
+                            </label>
+                          </div>
+                          <div class="setting-item" *ngIf="round.interviewType !== 1 && round.interviewType !== 4">
+                            <span class="setting-label">Evaluation criteria:</span>
+                            <span class="setting-value">{{ getEvaluationCriteriaDisplayText(round) }}</span>
                           </div>
                         </div>
-                        <div class="interview-field">
-                          <div class="field-label">Relevant skills for the round</div>
-                          <div class="field-value">{{ getMandatorySkills(round.skills, round.Mandatory,
-                            round.interviewerRelevantExperience, round.interviewType) }}</div>
-                        </div>
-                        <div class="interview-field">
-                          <div class="field-label">Automatic Scheduling</div>
-                          <div class="field-value">{{ round.isAutomatic ? 'Yes' : 'No' }}</div>
-                        </div>
-                        <div class="interview-field">
-                          <div class="field-label">Include External Interviewer</div>
-                          <div class="field-value">{{ round.includeExternalInterviewer ? 'Yes' : 'No' }}</div>
-                        </div>
-                        <div class="interview-field">
-                          <div class="field-label">ID Verified Interviewer</div>
-                          <div class="field-value">{{ round.isIdVerifiedInterviewer ? 'Yes' : 'No' }}</div>
-                        </div>
-                        <div class="interview-field">
-                          <div class="field-label">Hourly Rate</div>
-                          <div class="field-value">${{ round.hourlyRate }}</div>
-                        </div>
-                        <div class="interview-field">
-                          <div class="field-label">Bypass skill set match</div>
-                          <div class="field-value">{{ round.byPassSkillSet ? 'Yes' : 'No' }}</div>
+                        <div class="round-card-footer">
+                          <button class="btn btn-outline-success advance-setting"
+                            (click)="handleActionEvents('EDIT', round, i)">
+                            Advanced Settings
+                          </button>
+                          <button class="remove-round-btn" (click)="handleActionEvents('DELETE', round, i)">
+                            <img src="assets/images-v2/x-circle.svg" alt="Remove" />
+                          </button>
                         </div>
                       </div>
                     </div>
-                  </ng-container>
-                  <button type="button" class="btn btn-outline-success add-more-btn"
-                    (click)="addInterviewDetailsModel()">+ Add More Round</button>
+                  </div>
+
+                  <!-- Round Order Display -->
+                  <!-- <div *ngIf="jobInterviewRounds.length" class="round-order-display">
+                    <h5>Current Round Order:</h5>
+                    <p class="round-order-text">{{ getRoundOrder() }}</p>
+                  </div> -->
+
+                  <!-- Rearrangement Instructions -->
+                  <div *ngIf="jobInterviewRounds.length" class="rearrangement-instructions">
+                    <p style="margin: 0;">Drag and drop interview rounds to arrange your hiring process in the desired
+                      order.</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -470,13 +562,12 @@
 
 <!-- Job Post Interview Details Dialog (Add/Edit Interview Round) -->
 <p-dialog class="popup-dialog" [contentStyle]="{'overflow':'auto'}"
-  [header]="isEditing ? 'Edit Round' + ' ' + (jobPostInterviewFormGroup.controls.round.value).toString() : 'Round' + ' ' + (countRound + 1).toString()"
+  [header]="isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Round ' + (countRound + 1)"
   [(visible)]="interviewModelDisplay" [modal]="true" [style]="{ width: '95vw', height: '25vw'}"
   [contentStyle]="{'overflow':'auto'}" (onHide)="cancel(jobPostInterviewFormGroup)" [baseZIndex]="10000">
   <form [formGroup]="jobPostInterviewFormGroup" (ngSubmit)="addInterviewDetails()">
     <h1 class="modal-title">
-      {{ isEditing ? 'Edit Round ' + jobPostInterviewFormGroup.controls.round.value : 'Interview Round ' + (countRound +
-      1) }}
+      {{ isEditing ? 'Edit Round ' + (selectedDataIndexWhileEditing + 1) : 'Interview Round ' + (countRound + 1) }}
     </h1>
     <div class="row pb-4">
       <div class="col-lg-3 col-md-6 mb-2">
@@ -498,7 +589,8 @@
           placeholder="Select Interview Round Type"></app-custom-dropdown>
       </div>
 
-      <div class="col-lg-3 col-md-6">
+      <!-- Max Candidates To Interview field - no need to show, set to null in component -->
+      <!-- <div class="col-lg-3 col-md-6">
         <label class="form-label">Max Candidates To Interview<span class="required">*</span></label>
         <input type="number" class="form-control" [formControl]="jobPostInterviewFormGroup.controls.maxCandidatesAccept"
           placeholder="Enter number of max candidates" min="1" step="1"
@@ -507,7 +599,7 @@
         <div *ngIf="validationErrors['maxCandidatesAccept']" class="error-message">
           {{ fieldErrorMessages['maxCandidatesAccept'] }}
         </div>
-      </div>
+      </div> -->
       <div class="col-lg-3 col-md-6">
         <label for="automatic-schedule" class="form-label" style="display: block; margin-bottom: 8px;">Automatic
           Schedule</label>
@@ -556,7 +648,8 @@
           </div>
         </label>
       </div>
-      <div class="col-lg-3 col-md-6" *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2">
+      <div class="col-lg-3 col-md-6"
+        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'">
         <div>
           <label for="coding-test-toggle">Coding Test</label>
         </div>
@@ -567,12 +660,14 @@
           </div>
         </label>
       </div>
-      <div class="col-lg-3 col-md-6" *ngIf="jobPostInterviewFormGroup.get('isCodeTest')?.value === true">
+
+      <div class="col-lg-3 col-md-6"
+        *ngIf="(jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical' && isCodingTestEnabled) || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
         <label>Difficulty Level <span class="mandatory">*</span></label>
         <app-custom-dropdown [options]="DifficultyLevels"
           [selectedOption]="jobPostInterviewFormGroup.controls.difficultyLevels.value"
           [placeholder]="'Select Difficulty Level'" [optionLabel]="'label'" [optionValue]="'value'"
-          (selectionChange)="jobPostInterviewFormGroup.controls.difficultyLevels.setValue($event)"></app-custom-dropdown>
+          (selectionChange)="onDifficultyLevelChange($event); jobPostInterviewFormGroup.controls.difficultyLevels.setValue($event)"></app-custom-dropdown>
         <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.difficultyLevels?.invalid &&
                 jobPostInterviewFormGroup.controls.difficultyLevels?.touched">
           Please select a difficulty level.
@@ -764,7 +859,6 @@
             </div>
           </div>
 
-
           <label class="radio-label" for="presentation">Presentation</label>
           <div class="rating-evaluation-criteria">
             <div class="field-radiobutton" *ngFor="let category of categories">
@@ -813,9 +907,11 @@
               <thead>
                 <tr>
                   <th class="table-heading">Skill</th>
-                  <th class="table-heading">Beginner level questions</th>
-                  <th class="table-heading">Intermediate level questions</th>
-                  <th class="table-heading">Expert level questions</th>
+                  <th class="table-heading">Very Easy level questions</th>
+                  <th class="table-heading">Easy level questions</th>
+                  <th class="table-heading">Medium level questions</th>
+                  <th class="table-heading">Hard level questions</th>
+                  <th class="table-heading">Very Hard level questions</th>
                   <th class="table-heading">Pass Percentage</th>
                 </tr>
               </thead>
@@ -827,52 +923,66 @@
                       (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async)}}
                     </td>
                     <td>
-                      <input type="number" class="form-control" formControlName="beginner"
-                        placeholder="Enter number of questions" min="0" step="1"
-                        (input)="handleNumberInput($event)" />
+                      <input type="number" class="form-control" formControlName="veryEasy"
+                        placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                     </td>
                     <td>
-                      <input type="number" class="form-control" formControlName="intermediate"
-                        placeholder="Enter number of questions" min="0" step="1"
-                        (input)="handleNumberInput($event)" />
+                      <input type="number" class="form-control" formControlName="easy"
+                        placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                     </td>
                     <td>
-                      <input type="number" class="form-control" formControlName="expert"
-                        placeholder="Enter number of questions" min="0" step="1"
-                        (input)="handleNumberInput($event)" />
+                      <input type="number" class="form-control" formControlName="medium"
+                        placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
+                    </td>
+                    <td>
+                      <input type="number" class="form-control" formControlName="hard"
+                        placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
+                    </td>
+                    <td>
+                      <input type="number" class="form-control" formControlName="veryHard"
+                        placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                     </td>
                     <td>
                       <input type="number" class="form-control" formControlName="passPercentage"
-                        placeholder="Enter percentage" min="0" step="1"
-                        (input)="handleNumberInput($event)" />
+                        placeholder="Enter percentage" min="0" step="1" (input)="handleNumberInput($event)" />
                     </td>
                   </tr>
                 </ng-container>
                 <!-- Scores row -->
                 <tr>
                   <td>Scores (per question)</td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerWeightage"
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryEasyWeightage"
                       placeholder="1" min="0" step="1" [ngModelOptions]="{standalone: true}"
                       (input)="handleNumberInput($event)" /></td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateWeightage"
-                      placeholder="2" min="0" step="1" [ngModelOptions]="{standalone: true}"
-                      (input)="handleNumberInput($event)" /></td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertWeightage"
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.easyWeightage" placeholder="2"
+                      min="0" step="1" [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" /></td>
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.mediumWeightage"
                       placeholder="3" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.hardWeightage" placeholder="4"
+                      min="0" step="1" [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" /></td>
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryHardWeightage"
+                      placeholder="5" min="0" step="1" [ngModelOptions]="{standalone: true}"
                       (input)="handleNumberInput($event)" /></td>
                   <td></td>
                 </tr>
                 <!-- Time row -->
                 <tr>
                   <td>Time (sec per question)</td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerTimeDuration"
-                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryEasyTimeDuration"
+                      placeholder="30" min="0" step="1" [ngModelOptions]="{standalone: true}"
                       (input)="handleNumberInput($event)" /></td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateTimeDuration"
-                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.easyTimeDuration"
+                      placeholder="45" min="0" step="1" [ngModelOptions]="{standalone: true}"
                       (input)="handleNumberInput($event)" /></td>
-                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertTimeDuration"
-                      placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.mediumTimeDuration"
+                      placeholder="60" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.hardTimeDuration"
+                      placeholder="75" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                      (input)="handleNumberInput($event)" /></td>
+                  <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryHardTimeDuration"
+                      placeholder="90" min="0" step="1" [ngModelOptions]="{standalone: true}"
                       (input)="handleNumberInput($event)" /></td>
                   <td></td>
                 </tr>
@@ -887,9 +997,11 @@
             <thead>
               <tr>
                 <th class="table-heading">Skill</th>
-                <th class="table-heading">Beginner level questions</th>
-                <th class="table-heading">Intermediate level questions</th>
-                <th class="table-heading">Expert level questions</th>
+                <th class="table-heading">Very Easy level questions</th>
+                <th class="table-heading">Easy level questions</th>
+                <th class="table-heading">Medium level questions</th>
+                <th class="table-heading">Hard level questions</th>
+                <th class="table-heading">Very Hard level questions</th>
                 <th class="table-heading">Pass Percentage</th>
               </tr>
             </thead>
@@ -901,52 +1013,65 @@
                     (botInterviewRoundFromArray.value[pointIndex].skillID | idToNamePipe : 'skillID' | async)}}
                   </td>
                   <td>
-                    <input type="number" class="form-control" formControlName="beginner"
-                      placeholder="Enter number of questions" min="0" step="1"
-                      (input)="handleNumberInput($event)" />
+                    <input type="number" class="form-control" formControlName="veryEasy"
+                      placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                   </td>
                   <td>
-                    <input type="number" class="form-control" formControlName="intermediate"
-                      placeholder="Enter number of questions" min="0" step="1"
-                      (input)="handleNumberInput($event)" />
+                    <input type="number" class="form-control" formControlName="easy"
+                      placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                   </td>
                   <td>
-                    <input type="number" class="form-control" formControlName="expert"
-                      placeholder="Enter number of questions" min="0" step="1"
-                      (input)="handleNumberInput($event)" />
+                    <input type="number" class="form-control" formControlName="medium"
+                      placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
+                  </td>
+                  <td>
+                    <input type="number" class="form-control" formControlName="hard"
+                      placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
+                  </td>
+                  <td>
+                    <input type="number" class="form-control" formControlName="veryHard"
+                      placeholder="Enter number of questions" min="0" step="1" (input)="handleNumberInput($event)" />
                   </td>
                   <td>
                     <input type="number" class="form-control" formControlName="passPercentage"
-                      placeholder="Enter percentage" min="0" step="1"
-                      (input)="handleNumberInput($event)" />
+                      placeholder="Enter percentage" min="0" step="1" (input)="handleNumberInput($event)" />
                   </td>
                 </tr>
               </ng-container>
               <!-- Scores row -->
               <tr>
                 <td>Scores (per question)</td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerWeightage"
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryEasyWeightage"
                     placeholder="1" min="0" step="1" [ngModelOptions]="{standalone: true}"
                     (input)="handleNumberInput($event)" /></td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateWeightage"
-                    placeholder="2" min="0" step="1" [ngModelOptions]="{standalone: true}"
-                    (input)="handleNumberInput($event)" /></td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertWeightage"
-                    placeholder="3" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.easyWeightage" placeholder="2"
+                    min="0" step="1" [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.mediumWeightage" placeholder="3"
+                    min="0" step="1" [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.hardWeightage" placeholder="4"
+                    min="0" step="1" [ngModelOptions]="{standalone: true}" (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryHardWeightage"
+                    placeholder="5" min="0" step="1" [ngModelOptions]="{standalone: true}"
                     (input)="handleNumberInput($event)" /></td>
                 <td></td>
               </tr>
               <!-- Time row -->
               <tr>
                 <td>Time (sec per question)</td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.beginnerTimeDuration"
-                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryEasyTimeDuration"
+                    placeholder="30" min="0" step="1" [ngModelOptions]="{standalone: true}"
                     (input)="handleNumberInput($event)" /></td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.intermediateTimeDuration"
-                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.easyTimeDuration"
+                    placeholder="45" min="0" step="1" [ngModelOptions]="{standalone: true}"
                     (input)="handleNumberInput($event)" /></td>
-                <td><input type="number" class="form-control" [(ngModel)]="botInterview.expertTimeDuration"
-                    placeholder="Minutes" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.mediumTimeDuration"
+                    placeholder="60" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.hardTimeDuration"
+                    placeholder="75" min="0" step="1" [ngModelOptions]="{standalone: true}"
+                    (input)="handleNumberInput($event)" /></td>
+                <td><input type="number" class="form-control" [(ngModel)]="botInterview.veryHardTimeDuration"
+                    placeholder="90" min="0" step="1" [ngModelOptions]="{standalone: true}"
                     (input)="handleNumberInput($event)" /></td>
                 <td></td>
               </tr>

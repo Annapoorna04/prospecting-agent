@@ -17,7 +17,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { selectCountryById } from '../../../core/store/master-data/master-data.selectors';
 import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
-import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup, ITopRecruiterResponse, ITopRecruiterItem } from '../models/company.model';
+import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup, ITopRecruiterResponse, ITopRecruiterItem, IClientConfiguration } from '../models/company.model';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
@@ -258,7 +258,7 @@ export class CompanyService {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: basicDetails.controls.companyName.value,
         companyLogo: null,
-        phone: addDetails.controls.phoneNumber.value ? addDetails.controls.phoneISDCode.value + "-" + addDetails.controls.phoneNumber.value : null,
+        phone: addDetails.controls.phoneNumber.value ? "+" + addDetails.controls.phoneISDCode.value + "-" + addDetails.controls.phoneNumber.value : null,
         aboutCompany: addDetails.controls.aboutCompany.value,
         industryID: addDetails.controls.industryId.value ?? null,
         companySizeID: addDetails.controls.companySizeId.value ?? null,
@@ -301,7 +301,7 @@ export class CompanyService {
         companyName: addDetails.controls.companyName.value,
         companyLogo: addDetails.controls.companyLogo.value,
         aboutCompany: basicDetails.controls.aboutCompany.value,
-        phone: basicDetails.controls.phoneISDCode.value + "-" + basicDetails.controls.phoneNumber.value,
+        phone: "+" + basicDetails.controls.phoneISDCode.value + "-" + basicDetails.controls.phoneNumber.value,
         industryID: basicDetails.controls.industryId.value || null,
         companySizeID: basicDetails.controls.companySizeId.value || null,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
@@ -1226,6 +1226,11 @@ export class CompanyService {
   getInterviewCount(companyId: number, month: number, year: number): Observable<any> {
     const url = `${environment.aggBaseUrl}/Company/getinterviewcount?companyId=${companyId}&month=${month}&year=${year}`;
     return this.http.get<any>(url);
+  }
+
+  getClientConfigurations(clientId: number): Observable<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }> {
+    const url = `${environment.apiUrl}/Company/getallclientconfigurations?clientId=${clientId}`;
+    return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
   }
 
 }

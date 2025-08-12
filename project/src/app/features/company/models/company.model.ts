@@ -189,7 +189,7 @@ export interface IAddUserAvailabilityDateTime {
   weeklyReset: boolean;
 }
 
-export interface ISetAvailability {  
+export interface ISetAvailability {
   userID: number;
   userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
   userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
@@ -222,8 +222,8 @@ export interface InterviewSchedule {
   candidateFeedbackID: number;
   interviewerID: number;
   candidateID: number;
-  localTime:any,
-  localDate:any,
+  localTime: any,
+  localDate: any,
   resheduleCount: number;
   isSpecialRound: boolean;
   joinLink?: string;
@@ -232,7 +232,7 @@ export interface InterviewSchedule {
     name: string;
     userType: string;
   }[];
-  interviewScheduledBY : number;
+  interviewScheduledBY: number;
   showJoinNow?: boolean;
   showReminder?: boolean;
   reminderText?: string;
@@ -279,4 +279,17 @@ export interface ITopRecruiterResponse {
   statusCode: number;
   data: ITopRecruiterItem[];
   message: string;
+}
+
+export interface IClientConfiguration {
+  configId: number;
+  clientId: number;
+  paramType: string;
+  paramDesc: string;
+  paramValue: string;
+  isActive: number;
+  createdBy: string;
+  modifiedBy: string;
+  createdDate: string;
+  modifiedDate: string;
 }

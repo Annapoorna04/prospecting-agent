@@ -69,11 +69,6 @@ export class ViewAllNotificationsComponent implements OnInit {
         const timeB = b.NotificationTime?.seconds || 0;
         return timeB - timeA;
       });
-
-      // Debug: Log notification categories
-      const categories = [...new Set(this.allNotification.map(n => n.CategoryId))];
-      console.log('Available notification categories:', categories);
-      console.log('Total notifications loaded:', this.allNotification.length);
     });
 
     onMessage(this.msg, (payload: any) => {
@@ -148,7 +143,6 @@ export class ViewAllNotificationsComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    console.log("notificationData.CategoryId::" + notificationData);
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
@@ -216,7 +210,6 @@ export class ViewAllNotificationsComponent implements OnInit {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
       const count = this.allNotification.filter(notification => notification.CategoryId == category)?.length;
-      console.log(`Category ${category} count:`, count, 'Total notifications:', this.allNotification.length);
       return count;
     }
   }
