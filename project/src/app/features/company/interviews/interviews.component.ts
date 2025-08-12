@@ -1205,4 +1205,18 @@ export class InterviewsComponent implements OnInit {
     const index = data?.candidateID ? data.candidateID % colors.length : 0;
     return colors[index];
   }
+  isInterviewDatePassed(interviewData: any): boolean {
+    if (!interviewData?.localDate) {
+      return false;
+    }
+    
+    const interviewDate = new Date(interviewData.localDate);
+    const currentDate = new Date();
+    
+    // Set current time to start of day for accurate date comparison
+    currentDate.setHours(0, 0, 0, 0);
+    interviewDate.setHours(0, 0, 0, 0);
+    
+    return interviewDate < currentDate;
+  }
 }

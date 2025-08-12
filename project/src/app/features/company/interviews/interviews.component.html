@@ -69,7 +69,7 @@
                         </div>
 
                         <div
-                           *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink"
+                           *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink && !isInterviewDatePassed(interviewData)"
                            style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                            <a [href]="interviewData?.joinLink" target="_blank"
                               style="padding: 6px 16px; border: 1px solid #1BA80F; border-radius: 20px; background: #1BA80F; color: white; font-size: 12px; margin-right: 10px;">
