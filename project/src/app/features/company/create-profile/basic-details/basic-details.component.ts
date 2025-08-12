@@ -16,6 +16,7 @@ import { addCompanyBenefits } from '../../../../core/store/company/company.actio
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
 import { getDefaultCompany, ICompany } from '../../../../core/interfaces/company';
 import { SocialMediaValidators } from '../../../../shared/validators/social-media-url.validators';
+import { PostalCodeValidators } from '../../../../shared/validators/postal-code.validator';
 import { updateUserData } from '../../../../core/store/core.actions';
 import { selectLoggedInUser } from '../../../../core/store/core.selectors';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
@@ -301,6 +302,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       locations: this.fb.array([this.createLocationGroup()])
     });
 
+    // Update postal code validation for all locations
+    this.updateAllLocationPostalCodeValidations();
+
     this.obs = this.locationFormGroup.controls['streetAddress'].valueChanges
       .pipe(debounceTime(500))
       .subscribe((data: any) => {
@@ -322,15 +326,20 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   idEditLoadedFirst = true;
 
   locationSuggestionList: any = [];
+  locationSuggestionLists: { [key: number]: any[] } = {};
   currentSelectedLocation: any;
 
-  async serachLocations(data: any) {
+  async serachLocations(data: any, locationIndex?: number) {
     let result = await lastValueFrom(
       this.companyService.searchLocationsLocal(
         data.replace(/,/g, '%2c').replace(/ /g, '%20')
       )
     );
-    this.locationSuggestionList = result.predictions;
+    if (locationIndex !== undefined) {
+      this.locationSuggestionLists[locationIndex] = result.predictions;
+    } else {
+      this.locationSuggestionList = result.predictions;
+    }
   }
 
   async getPlaceDetails(data: any) {
@@ -434,6 +443,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   hideDropdown(index: number) {
     setTimeout(() => {
       this.showSuggestionDropdowns[index] = false;
+      this.locationSuggestionLists[index] = [];
     }, 200);
   }
 
@@ -809,6 +819,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   public async addLocation(isFromAddMore = false) {
     if (this.currentPage === 2 && this.locationForm && this.locationForm.get('locations')) {
       (this.locationForm.get('locations') as FormArray).push(this.createLocationGroup());
+      this.setupAddressLine1Autocomplete();
       return;
     }
     if (this.isLocationValid()) return;
@@ -859,6 +870,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
             detail: 'Location already exists.',
           });
           this.locationSuggestionList = [];
+          this.locationSuggestionLists[index] = [];
           this.showSuggestionDropdowns[index] = false;
           this.currentSelectedLocation = null;
           return;
@@ -870,6 +882,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           detail: 'Location already exists.',
         });
         this.locationSuggestionList = [];
+        this.locationSuggestionLists[index] = [];
         this.showSuggestionDropdowns[index] = false;
         this.currentSelectedLocation = null;
         return;
@@ -885,7 +898,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         country: [data.countryID, Validators.required],
         state: [data.stateID, Validators.required],
         city: [data.cityID, Validators.required],
-        postalCode: [data.zipCode, Validators.required],
+        postalCode: [data.zipCode, [Validators.required, PostalCodeValidators.postalCodeValidator(data.countryID || undefined)]],
         isHeadquarter: [data.isPrimary]
       }));
       this.toastService.add({
@@ -904,6 +917,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationFormGroup.reset();
 
     this.locationSuggestionList = [];
+    this.locationSuggestionLists = {};
     this.showSuggestionDropdowns[index] = false;
     this.currentSelectedLocation = null;
     this.locationFormGroup.patchValue({ countryID: this.countryId });
@@ -1057,7 +1071,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     this.locationFormGroup.patchValue({ countryID: this.countryId });
     this.isEditing = false;
     this.locationSuggestionList = [];
+    this.locationSuggestionLists = {};
     this.showSuggestionDropdowns = [false];
+    this.ignoreNextInputEvents = [false];
     this.currentSelectedLocation = null;
   }
 
@@ -1170,6 +1186,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   removeLocation(i: number) {
     if (typeof i === 'number' && i >= 0 && i < this.locations.length) {
       this.locations.removeAt(i);
+      delete this.locationSuggestionLists[i];
+      const newLocationSuggestionLists: { [key: number]: any[] } = {};
+      Object.keys(this.locationSuggestionLists).forEach(key => {
+        const oldIndex = parseInt(key);
+        if (oldIndex > i) {
+          newLocationSuggestionLists[oldIndex - 1] = this.locationSuggestionLists[oldIndex];
+        } else if (oldIndex < i) {
+          newLocationSuggestionLists[oldIndex] = this.locationSuggestionLists[oldIndex];
+        }
+      });
+      this.locationSuggestionLists = newLocationSuggestionLists;
     }
   }
   get locations(): FormArray<any> {
@@ -1273,7 +1300,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       country: [null, Validators.required],
       state: [null, Validators.required],
       city: [null, Validators.required],
-      postalCode: ['', Validators.required],
+      postalCode: ['', [Validators.required, PostalCodeValidators.postalCodeValidator()]],
       isHeadquarter: [false]
     });
   }
@@ -1290,6 +1317,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     const group = location as FormGroup;
     const countryObj = this.locationCountries.find(c => c.value === (selected?.value ?? selected));
     group.patchValue({ country: countryObj, state: null, city: null });
+
+    // Update postal code validation based on selected country
+    const countryId = countryObj?.value;
+    PostalCodeValidators.updatePostalCodeValidation(group, countryId);
   }
 
   onLocationStateChange(selected: any, location: AbstractControl) {
@@ -1342,7 +1373,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           this.showSuggestionDropdowns[index] = false;
           return;
         }
-        this.serachLocations(data);
+        this.serachLocations(data, index);
         this._addressLine1ActiveGroup = locationGroup;
       });
     this.addressLine1Subs.set(locationGroup, sub);
@@ -1384,6 +1415,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           );
           if (selectedCountry) {
             locationGroup.get('country')?.setValue(selectedCountry);
+            PostalCodeValidators.updatePostalCodeValidation(locationGroup, selectedCountry.value);
           }
         }
       });
@@ -1435,6 +1467,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       });
 
       this.showSuggestionDropdowns[index] = false;
+      this.locationSuggestionLists[index] = [];
       this.locationSuggestionList = [];
       this.currentSelectedLocation = null;
     } finally {
@@ -1450,5 +1483,18 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       this.currentPage = 2;
       this.submitted = false;
     }
+  }
+
+  updateAllLocationPostalCodeValidations(): void {
+    const locationsArray = this.locationForm?.get('locations') as FormArray;
+    if (!locationsArray) return;
+
+    locationsArray.controls.forEach((locationGroup: AbstractControl) => {
+      if (locationGroup instanceof FormGroup) {
+        const country = locationGroup.get('country')?.value;
+        const countryId = typeof country === 'object' && country !== null ? country.value : country;
+        PostalCodeValidators.updatePostalCodeValidation(locationGroup, countryId);
+      }
+    });
   }
 }

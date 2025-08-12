@@ -65,14 +65,19 @@
           </div>
           <div class="form-group">
             <label class="form-label">Phone number<span class="required">*</span></label>
-            <div class="input-group">
-              <app-country-picker [isRequired]="true" [defaultCountry]="companyForm.get('phoneCountry')?.value" [isCanada]="isCanada"
-                [defaultNumber]="companyForm.get('phone')?.value || ''"
+            <div class="input-group" [ngClass]="{'error-border': submitted && companyForm.get('phone')?.errors}">
+              <app-country-picker [isRequired]="true" [defaultCountry]="companyForm.get('phoneCountry')?.value"
+                [isCanada]="isCanada" [defaultNumber]="companyForm.get('phone')?.value || ''"
                 [formControlTouched]="companyForm.get('phone')?.touched" (updateValue)="updateValue($event)"
                 [verifybutton]="isVerified" [hideVerifyForIndia]="true" [hideVerifyButton]="true"
                 (mobileVerifiedStatus)="onMobileVerified($event)" [isPhoneVerified]="otpVerified"
                 [selectedCountryNameInput]="selectedCountryName">
               </app-country-picker>
+            </div>
+            <div *ngIf="submitted && companyForm.get('phone')?.errors" class="error-messages">
+              <small class="block text-danger">
+                This field cannot be left blank.
+              </small>
             </div>
           </div>
           <div class="form-group">
@@ -91,6 +96,14 @@
             <label class="form-label">Company Website URL<span class="required">*</span></label>
             <input type="text" class="input" formControlName="websiteUrl" placeholder="Enter URL"
               [ngClass]="{'error': submitted && companyForm.get('websiteUrl')?.errors}" />
+            <div *ngIf="submitted && companyForm.get('websiteUrl')?.errors" class="error-messages">
+              <small class="block text-danger" *ngIf="companyForm.get('websiteUrl')?.errors?.['required']">
+                This field cannot be left blank.
+              </small>
+              <small class="block text-danger" *ngIf="companyForm.get('websiteUrl')?.errors?.['pattern']">
+                Please enter a valid website URL.
+              </small>
+            </div>
           </div>
           <div class="form-group description-group">
             <label class="form-label">Company Description</label>
@@ -151,10 +164,15 @@
                   [ngClass]="{'error': submitted && location.get('addressLine1')?.errors}"
                   (focus)="showSuggestionDropdowns[i] = true" (input)="onAddressLine1Input(i)" (blur)="hideDropdown(i)"
                   autocomplete="off" />
+                <div *ngIf="submitted && location.get('addressLine1')?.errors" class="error-messages">
+                  <small class="block text-danger" *ngIf="location.get('addressLine1')?.errors?.['required']">
+                    This field cannot be left blank.
+                  </small>
+                </div>
                 <!-- Address Suggestions Dropdown -->
-                <ul *ngIf="showSuggestionDropdowns[i] && locationSuggestionList?.length" class="suggestion-dropdown"
+                <ul *ngIf="showSuggestionDropdowns[i] && locationSuggestionLists[i]?.length" class="suggestion-dropdown"
                   style="position: absolute; left: 0; top: 100%; margin-top: 2px; z-index: 1000; background: #fff; width: 100%; border: 1px solid #ccc; max-height: 200px; overflow-y: auto;">
-                  <li *ngFor="let suggestion of locationSuggestionList"
+                  <li *ngFor="let suggestion of locationSuggestionLists[i]"
                     (mousedown)="onAddressSuggestionSelect(suggestion, i)" style="cursor:pointer; padding: 8px;">
                     {{ suggestion.description }}
                   </li>
@@ -167,27 +185,62 @@
               <div class="form-group">
                 <label class="form-label">Country</label>
                 <app-custom-dropdown [options]="locationCountries" [selectedOption]="location.get('country')?.value"
+                  [ngClass]="{'error-border': submitted && location.get('country')?.errors}"
                   (selectionChange)="onLocationCountryChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
+                <div *ngIf="submitted && location.get('country')?.errors" class="error-messages">
+                  <small class="block text-danger" *ngIf="location.get('country')?.errors?.['required']">
+                    This field cannot be left blank.
+                  </small>
+                </div>
               </div>
               <div class="form-group">
                 <label class="form-label">State</label>
                 <app-custom-dropdown [options]="getStatesForLocation(location)"
                   [selectedOption]="location.get('state')?.value"
+                  [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
                   (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
+                <div *ngIf="submitted && location.get('state')?.errors" class="error-messages">
+                  <small class="block text-danger" *ngIf="location.get('state')?.errors?.['required']">
+                    This field cannot be left blank.
+                  </small>
+                </div>
               </div>
               <div class="form-group">
                 <label class="form-label">City</label>
                 <app-custom-dropdown [options]="getCitiesForLocation(location)"
-                  [selectedOption]="location.get('city')?.value" (selectionChange)="location.patchValue({city: $event})"
-                  placeholder="Select">
+                  [selectedOption]="location.get('city')?.value"
+                  [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
+                  (selectionChange)="location.patchValue({city: $event})" placeholder="Select">
                 </app-custom-dropdown>
+                <div *ngIf="submitted && location.get('city')?.errors" class="error-messages">
+                  <small class="block text-danger" *ngIf="location.get('city')?.errors?.['required']">
+                    This field cannot be left blank.
+                  </small>
+                </div>
               </div>
               <div class="form-group">
                 <label class="form-label">Postal/Zip Code</label>
                 <input type="text" class="input" formControlName="postalCode" placeholder="Enter pincode"
                   [ngClass]="{'error': submitted && location.get('postalCode')?.errors}" />
+                <div *ngIf="submitted && location.get('postalCode')?.errors" class="error-messages">
+                  <small class="block text-danger" *ngIf="location.get('postalCode')?.errors?.['required']">
+                    This field cannot be left blank.
+                  </small>
+                  <small class="block text-danger"
+                    *ngIf="location.get('postalCode')?.errors?.['invalidCanadaPostalCode']">
+                    Please enter a valid Canadian postal code (e.g., A1A 1A1)
+                  </small>
+                  <small class="block text-danger"
+                    *ngIf="location.get('postalCode')?.errors?.['invalidIndiaPostalCode']">
+                    Postal code should contain exactly 6 digits
+                  </small>
+                  <small class="block text-danger"
+                    *ngIf="location.get('postalCode')?.errors?.['invalidNumericPostalCode']">
+                    Postal code should contain only numbers
+                  </small>
+                </div>
               </div>
               <div class="form-group toggle-group">
                 <label class="toggle-label">
@@ -296,7 +349,7 @@
 <!-- Add OTP dialog at the root of the component, controlled by parent -->
 <p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false"
   [modal]="true">
-          <!-- OTP VERIFICATION - TEMPORARILY DISABLED
+  <!-- OTP VERIFICATION - TEMPORARILY DISABLED
         <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
           (cancellation)="onOtpDialogClose($event)">
         </hb-otp-verification>

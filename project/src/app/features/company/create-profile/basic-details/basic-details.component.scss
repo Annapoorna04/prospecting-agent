@@ -98,13 +98,62 @@
       height: 41px !important;
     }
   }
+}
 
-  .form-control {
-    border-top-left-radius: 0 !important;
-    border-bottom-left-radius: 0 !important;
-    border-left: 0;
-    padding: 0.5rem 1rem 0.5rem 0 !important;
+// Error border styling for form validation
+.error-border {
+  border: 1px solid #FF0004 !important;
+  border-radius: 8px;
+}
+
+// Error styling for custom dropdown component
+::ng-deep app-custom-dropdown.error-border {
+  .p-dropdown {
+    border-color: #FF0004 !important;
   }
+
+  .p-dropdown:not(.p-disabled):hover {
+    border-color: #FF0004 !important;
+  }
+
+  .p-dropdown:not(.p-disabled).p-focus {
+    border-color: #FF0004 !important;
+    box-shadow: 0 0 0 1px #FF0004 !important;
+  }
+}
+
+// Error styling for phone number input group
+.input-group.error-border {
+  ::ng-deep app-country-picker {
+    .p-dropdown {
+      border-color: #FF0004 !important;
+    }
+
+    .p-dropdown:not(.p-disabled):hover {
+      border-color: #FF0004 !important;
+    }
+
+    .p-dropdown:not(.p-disabled).p-focus {
+      border-color: #FF0004 !important;
+      box-shadow: 0 0 0 1px #FF0004 !important;
+    }
+
+    input[type="text"] {
+      border-color: #FF0004 !important;
+    }
+
+    input[type="text"]:focus {
+      border-color: #FF0004 !important;
+      box-shadow: 0 0 0 1px #FF0004 !important;
+    }
+  }
+}
+
+.form-control {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-left: 0;
+  padding: 0.5rem 1rem 0.5rem 0 !important;
 }
 
 .company-profile-header {
