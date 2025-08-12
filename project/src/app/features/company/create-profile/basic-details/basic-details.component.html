@@ -185,7 +185,7 @@
               <div class="form-group">
                 <label class="form-label">Country</label>
                 <app-custom-dropdown [options]="locationCountries" [selectedOption]="location.get('country')?.value"
-                  [ngClass]="{'error-border': submitted && location.get('country')?.errors}"
+                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('country')?.errors}"
                   (selectionChange)="onLocationCountryChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('country')?.errors" class="error-messages">
@@ -198,7 +198,7 @@
                 <label class="form-label">State</label>
                 <app-custom-dropdown [options]="getStatesForLocation(location)"
                   [selectedOption]="location.get('state')?.value"
-                  [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
+                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('state')?.errors}"
                   (selectionChange)="onLocationStateChange($event, location)" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('state')?.errors" class="error-messages">
@@ -211,7 +211,7 @@
                 <label class="form-label">City</label>
                 <app-custom-dropdown [options]="getCitiesForLocation(location)"
                   [selectedOption]="location.get('city')?.value"
-                  [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
+                  [searchable]="true" [ngClass]="{'error-border': submitted && location.get('city')?.errors}"
                   (selectionChange)="location.patchValue({city: $event})" placeholder="Select">
                 </app-custom-dropdown>
                 <div *ngIf="submitted && location.get('city')?.errors" class="error-messages">
