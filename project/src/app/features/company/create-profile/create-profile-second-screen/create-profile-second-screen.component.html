@@ -35,14 +35,14 @@
                   <div class="form-group">
                      <label class="form-label">Phone number<span class="required">*</span></label>
                      <div class="input-group">
-                        <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry" [isCanada]="isCanada"
+                        <app-country-picker *ngIf="isMasterDataLoaded" [isRequired]="true"
+                           [defaultCountry]="selectedCountry" [isCanada]="isCanada"
                            [defaultNumber]="createCompanyUserForm.get('phoneNumber')?.value || ''"
                            [formControlTouched]="createCompanyUserForm.get('phoneNumber')?.touched"
-                           [selectedCountryNameInput]="selectedCountryNameInput"
-                           (updateValue)="updateValue($event)" [verifybutton]="isVerified" [hideVerifyForIndia]="true"
-                           [hideVerifyButton]="true"
-                           (mobileVerifiedStatus)="onMobileVerified($event)"
-                           [isPhoneVerified]="otpVerified"></app-country-picker>
+                           [selectedCountryNameInput]="selectedCountryNameInput" (updateValue)="updateValue($event)"
+                           [verifybutton]="isVerified" [hideVerifyForIndia]="true" [hideVerifyButton]="true"
+                           (mobileVerifiedStatus)="onMobileVerified($event)" [isPhoneVerified]="otpVerified">
+                        </app-country-picker>
                      </div>
                   </div>
                   <div class="form-group">
@@ -126,41 +126,62 @@
                   <span class="section-number">2</span>
                   <span>Experience and Skills</span>
                </div>
-               <div class="form-group" style="max-width: 220px;">
-                  <label class="form-label">Total Experience</label>
+               <div class="form-group" style="width: calc(20% - 1rem);">
+                  <label class="form-label">Total Experience<span class="required">*</span></label>
                   <app-custom-dropdown [options]="experienceOptions" [selectedOption]="overallExperience"
                      [searchable]="true" [placeholder]="'Select'" (selectionChange)="onOverallExperienceChange($event)">
                   </app-custom-dropdown>
                </div>
                <div class="skills-list">
                   <div class="skill-label-row skill-row">
-                     <label class="form-label experience-label" style="flex:0.93;">Skill Name</label>
-                     <label class="form-label experience-label" style="flex:0.93;">Experience (in years)</label>
+                     <label class="form-label experience-label" style="flex:1;">Skill Name<span
+                           class="required">*</span></label>
+                     <label class="form-label experience-label" style="flex:1;">Experience (in years)</label>
                      <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
-                     <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and Experience</label>
-                     <span style="flex:0.7;"></span>
-                     <span style="flex:0.3;"></span>
+                     <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and
+                        Experience</label>
+                     <span style="flex:1;"></span>
+                     <span style="flex:1;"></span>
                   </div>
-                  <div *ngFor="let skill of userSkills; let i = index" class="skill-row">
-                     <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
-                        [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
-                        (selectionChange)="onSkillChange($event, i)" [allowAddNew]="true">
-                     </app-custom-dropdown>
-                     <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions"
-                        [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'"
-                        (selectionChange)="onYearsChange($event, i)">
-                     </app-custom-dropdown>
-                     <app-custom-dropdown class="exp-dropdown" [options]="monthOptions" [selectedOption]="skill.months"
-                        [searchable]="true" [placeholder]="'Months'" (selectionChange)="onMonthsChange($event, i)">
-                     </app-custom-dropdown>
-                     <label class="primary-checkbox">
-                        <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary"
-                           [ngModelOptions]="{standalone: true}" /> Primary skill
-                     </label>
-                     <button type="button" class="delete-btn" (click)="removeSkill(skill)"
-                        *ngIf="userSkills.length >= 1">
-                        <i class="pi pi-trash"></i>
-                     </button>
+                  <div *ngFor="let skill of userSkills; let i = index">
+                     <div class="skill-row">
+                        <div style="flex:1;">
+                           <app-custom-dropdown class="skill-dropdown" [options]="masterData?.skills ?? []"
+                              [selectedOption]="skill.skillID" [searchable]="true" [placeholder]="'Skill Name'"
+                              (selectionChange)="onSkillChange($event, i)" [allowAddNew]="true"
+                              [ngClass]="{'error-border': isSkillDuplicate(i)}">
+                           </app-custom-dropdown>
+                        </div>
+                        <div style="flex:1;">
+                           <app-custom-dropdown class="exp-dropdown" [options]="experienceOptions"
+                              [selectedOption]="skill.years" [searchable]="true" [placeholder]="'Years'" [maxlength]="2"
+                              [inputValidation]="'years'" (selectionChange)="onYearsChange($event, i)">
+                           </app-custom-dropdown>
+                        </div>
+                        <div style="flex:1;">
+                           <app-custom-dropdown class="exp-dropdown" [options]="monthOptions"
+                              [selectedOption]="skill.months" [searchable]="true" [placeholder]="'Months'"
+                              [maxlength]="2" [inputValidation]="'months'"
+                              (selectionChange)="onMonthsChange($event, i)">
+                           </app-custom-dropdown>
+                        </div>
+                        <div style="flex:1;">
+                           <label class="primary-checkbox">
+                              <input type="checkbox" style="margin: 10px;" [(ngModel)]="skill.primary"
+                                 [ngModelOptions]="{standalone: true}" /> Primary skill
+                           </label>
+                        </div>
+                        <div style="flex:1;">
+                           <button type="button" class="delete-btn" (click)="removeSkill(skill)"
+                              *ngIf="userSkills.length >= 1">
+                              <i class="pi pi-trash"></i>
+                           </button>
+                        </div>
+                     </div>
+                     <small class="block text-danger" *ngIf="isSkillDuplicate(i)"
+                        style="margin-left: 0; margin-top: 5px;">
+                        Skill already selected
+                     </small>
                   </div>
                   <button type="button" class="btn btn-outline-success" (click)="addSkillsRow()">
                      + Add More Skill
@@ -176,7 +197,8 @@
          </div>
          <div class="right-btns">
             <button type="button" class="btn btn-success" (click)="selectedStep === 1 ? onSave() : nextStep()"
-               [disabled]="selectedStep === 0 && createCompanyUserForm.invalid">{{ selectedStep === 1 ? 'Save &
+               [disabled]="(selectedStep === 0 && createCompanyUserForm.invalid) || (selectedStep === 1 && !isSecondStepValid())">{{
+               selectedStep === 1 ? 'Save &
                Continue' : 'Next' }}</button>
          </div>
       </div>
@@ -185,7 +207,7 @@
 <!-- OTP Dialog at the root, controlled by component state -->
 <p-dialog *ngIf="otpDialogVisible" [(visible)]="otpDialogVisible" [draggable]="false" [resizable]="false"
    [modal]="true">
-           <!-- OTP VERIFICATION - TEMPORARILY DISABLED
+   <!-- OTP VERIFICATION - TEMPORARILY DISABLED
         <hb-otp-verification [phone]="otpPhoneNumber" [countryCode]="otpCountryCode" [countryName]="otpCountryName"
           (cancellation)="onOtpDialogClose($event)">
         </hb-otp-verification>

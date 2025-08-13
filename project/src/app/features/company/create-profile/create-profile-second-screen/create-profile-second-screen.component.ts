@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -85,6 +85,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   ];
   loggedInUser: any;
   userSkills: any[] = [];
+  duplicateSkillIndices: number[] = [];
   experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
   isPhoneValid = false;
@@ -117,6 +118,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private jobPostService: PostJobService,
     private newSkillUtilService: NewSkillUtilService,
     private loadingService: LoadingSpinnerService,
+    private cdr: ChangeDetectorRef,
     // private otpVerificationService: OtpVerificationService
   ) { }
   ngAfterViewInit(): void {
@@ -138,62 +140,130 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
     this.loginData = this.userService.getLoginData();
     this.loggedInUserName$ = this.store.pipe(select(selectLoggedInUserName));
-    this.store.select(selectMasterData).subscribe((masterData) => {
-      if (!masterData || Object.keys(masterData).length === 0) {
-        this.store.dispatch(loadMasterDataAction({ masterData: getDefaultMasterData() }));
-      }
-      this.masterData = {
-        ...masterData,
-        industryRoles: (masterData?.industryRoles || []).map((item: any) => ({ label: item.industryRoleName, value: item.industryRoleID })),
-        departments: (masterData?.departments || []).map((item: any) => ({ label: item.departmentName, value: item.departmentID })),
-        countries: (masterData?.countries || []).map((item: any) => ({ label: item.countryName, value: item.countryID })),
-        states: (masterData?.states || []).map((item: any) => ({ label: item.stateName, value: item.stateID, countryID: item.countryID })),
-        statesRaw: masterData?.states || [],
-        cities: (masterData?.cities || []).map((item: any) => ({ label: item.cityName, value: item.cityID, stateID: item.stateID })),
-        citiesRaw: masterData?.cities || [],
-        skills: (masterData?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
-      };
-      this.isMasterDataLoaded = !!masterData;
 
-      if (!!this.loginData?.mobile) {
-        const codenmobile = this.loginData?.mobile?.split("-");
-        const mblno = codenmobile[1];
-        let isdcode = codenmobile[0];
-        if (!isdcode.startsWith("+")) {
-          isdcode = "+" + isdcode;
-        }
-        // Try to get country name from masterData, fallback for +1
-        let countryName = '';
-        if (this.loginData?.user?.countryID && this.masterData?.countries) {
-          const foundCountry = this.masterData.countries.find((c: any) =>
-            c.value == this.loginData.user.countryID ||
-            c.countryID == this.loginData.user.countryID ||
-            (c.label && this.loginData?.user?.countryName && c.label.toLowerCase() === this.loginData.user.countryName.toLowerCase())
-          );
-          if (foundCountry) {
-            countryName = foundCountry.label || foundCountry.countryName;
-          }
-        }
-        // Fallback for +1
-        if (!countryName && isdcode === '+1') {
-          countryName = 'United States'; // or 'Canada' if needed
-        }
-        setTimeout(() => {
-          this.selectedCountry = isdcode;
-          this.selectedCountryNameInput = countryName;
-          this.createCompanyUserForm?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode.replace('+', '') });
-          if (this.otpVerified) {
-            this.createCompanyUserForm.get('phoneNumber')?.disable();
-          }
-        }, 0);
-      }
-    });
+    // Initialize master data
+    this.initializeMasterData();
+
     this.loggedInUser = this.userService.getLoginData();
     if (this.userSkills.length === 0) {
       this.addSkillsRow();
+    } else {
+      // Ensure existing skills have default values if they don't have years/months set
+      this.userSkills.forEach(skill => {
+        if (!skill.years) {
+          skill.years = { label: '1', value: 1 };
+        }
+        if (!skill.months) {
+          skill.months = { label: '0', value: 0 };
+        }
+        // Recalculate yearsOfExperience
+        skill.yearsOfExperience = this.calculateYearsOfExpInMonths(skill.years.value, skill.months.value);
+      });
     }
     if (this.otpVerified) {
       this.createCompanyUserForm.get('phoneNumber')?.disable();
+    }
+  }
+
+  private initializeMasterData(): void {
+    // Check if master data exists in localStorage first
+    let data: any = localStorage.getItem('hiperbrains-state');
+    if (data) {
+      data = JSON.parse(data);
+    }
+
+    if (!data?.core?.masterData) {
+      // Load master data from API if not available
+      this.loadingService.showLoading();
+      this.commonService.getMasterData().subscribe({
+        next: (masterData) => {
+          this.store.dispatch(loadMasterDataAction({ masterData }));
+          this.loadingService.hideLoading();
+          this.setupMasterData(masterData);
+        },
+        error: (error) => {
+          this.loadingService.hideLoading();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load master data',
+            life: 3000
+          });
+          // Fallback to default master data
+          this.store.dispatch(loadMasterDataAction({ masterData: getDefaultMasterData() }));
+          this.setupMasterData(getDefaultMasterData());
+        }
+      });
+    } else {
+      // Use existing master data from store
+      this.store.select(selectMasterData).subscribe((masterData) => {
+        if (masterData && Object.keys(masterData).length > 0) {
+          this.setupMasterData(masterData);
+        } else {
+          // If store is empty, dispatch the data from localStorage
+          this.store.dispatch(loadMasterDataAction({ masterData: data.core.masterData }));
+          this.setupMasterData(data.core.masterData);
+        }
+      });
+    }
+  }
+
+  private setupMasterData(masterData: any): void {
+    this.masterData = {
+      ...masterData,
+      industryRoles: (masterData?.industryRoles || []).map((item: any) => ({ label: item.industryRoleName, value: item.industryRoleID })),
+      departments: (masterData?.departments || []).map((item: any) => ({ label: item.departmentName, value: item.departmentID })),
+      countries: (masterData?.countries || []).map((item: any) => ({ label: item.countryName, value: item.countryID })),
+      states: (masterData?.states || []).map((item: any) => ({ label: item.stateName, value: item.stateID, countryID: item.countryID })),
+      statesRaw: masterData?.states || [],
+      cities: (masterData?.cities || []).map((item: any) => ({ label: item.cityName, value: item.cityID, stateID: item.stateID })),
+      citiesRaw: masterData?.cities || [],
+      skills: (masterData?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
+    };
+    this.isMasterDataLoaded = !!masterData;
+
+    // Setup phone number if available
+    if (!!this.loginData?.mobile) {
+      const codenmobile = this.loginData?.mobile?.split("-");
+      const mblno = codenmobile[1];
+      let isdcode = codenmobile[0];
+      if (!isdcode.startsWith("+")) {
+        isdcode = "+" + isdcode;
+      }
+      // Try to get country name from masterData, fallback for +1
+      let countryName = '';
+      if (this.loginData?.user?.countryID && this.masterData?.countries) {
+        const foundCountry = this.masterData.countries.find((c: any) =>
+          c.value == this.loginData.user.countryID ||
+          c.countryID == this.loginData.user.countryID ||
+          (c.label && this.loginData?.user?.countryName && c.label.toLowerCase() === this.loginData.user.countryName.toLowerCase())
+        );
+        if (foundCountry) {
+          countryName = foundCountry.label || foundCountry.countryName;
+        }
+      }
+      // Fallback for +1
+      if (!countryName && isdcode === '+1') {
+        countryName = 'United States'; // or 'Canada' if needed
+      }
+
+      this.selectedCountry = isdcode.replace('+', '');
+      this.selectedCountryNameInput = countryName;
+      this.createCompanyUserForm?.patchValue({ phoneNumber: mblno, phoneISDCode: isdcode.replace('+', '') });
+      if (this.otpVerified) {
+        this.createCompanyUserForm.get('phoneNumber')?.disable();
+      }
+
+      this.cdr.detectChanges();
+
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 100);
+    } else {
+      this.selectedCountry = '1';
+      this.selectedCountryNameInput = 'United States';
+      this.createCompanyUserForm?.patchValue({ phoneISDCode: '1' });
+      this.cdr.detectChanges();
     }
   }
 
@@ -224,7 +294,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   removeSkill(skill: any) {
+    const skillIndex = this.userSkills.indexOf(skill);
     this.userSkills = this.userSkills.filter(s => s !== skill);
+
+    this.duplicateSkillIndices = this.duplicateSkillIndices.filter(index => index !== skillIndex);
+    this.userSkills.forEach((_, index) => {
+      this.checkDuplicateSkill(index);
+    });
+
     if (this.userSkills.length === 0) {
       this.addSkillsRow();
     }
@@ -236,34 +313,51 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
         if (newSkill) {
           this.masterData.skills.push(newSkill);
           this.userSkills[i].skillID = newSkill;
+          this.checkDuplicateSkill(i);
         }
       });
     } else if (event && event.label && event.value) {
       this.userSkills[i].skillID = event;
+      this.checkDuplicateSkill(i);
     } else {
       const found = this.masterData.skills.find((s: any) => s.value === event);
       this.userSkills[i].skillID = found || { label: event, value: event };
+      this.checkDuplicateSkill(i);
     }
   }
 
   onYearsChange(event: any, i: number) {
     if (event && event.label && event.value !== undefined) {
       this.userSkills[i].years = event;
+    } else if (event && typeof event === 'string') {
+      const numValue = parseInt(event, 10);
+      if (!isNaN(numValue) && numValue >= 0 && numValue <= 100) {
+        this.userSkills[i].years = { label: numValue.toString(), value: numValue };
+      } else {
+        this.userSkills[i].years = null;
+      }
     } else {
       const found = this.experienceOptions.find((opt: any) => opt.value === event);
       this.userSkills[i].years = found || { label: event?.toString(), value: event };
     }
-    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[i].years.value, this.userSkills[i].months?.value);
+    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[i].years?.value, this.userSkills[i].months?.value);
   }
 
   onMonthsChange(event: any, i: number) {
     if (event && event.label && event.value !== undefined) {
       this.userSkills[i].months = event;
+    } else if (event && typeof event === 'string') {
+      const numValue = parseInt(event, 10);
+      if (!isNaN(numValue) && numValue >= 0 && numValue <= 11) {
+        this.userSkills[i].months = { label: numValue.toString(), value: numValue };
+      } else {
+        this.userSkills[i].months = null;
+      }
     } else {
       const found = this.monthOptions.find((opt: any) => opt.value === event);
       this.userSkills[i].months = found || { label: event?.toString(), value: event };
     }
-    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[i].years?.value, this.userSkills[i].months.value);
+    this.userSkills[i].yearsOfExperience = this.calculateYearsOfExpInMonths(this.userSkills[i].years?.value, this.userSkills[i].months?.value);
   }
 
   async saveNewSkill(label: string): Promise<any> {
@@ -743,10 +837,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   addSkillsRow() {
     this.userSkills.push({
-      skillID: '',
-      years: '',
-      months: '',
-      yearsOfExperience: 0,
+      skillID: null,
+      years: { label: '1', value: 1 },
+      months: { label: '0', value: 0 },
+      yearsOfExperience: 12, // 1 year * 12 months
       primary: false
     });
   }
@@ -776,5 +870,103 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       this.selectedStep = 1;
       this.submitted = false;
     }
+  }
+
+  isSecondStepValid(): boolean {
+    if (!this.overallExperience) {
+      return false;
+    }
+
+    if (!this.userSkills || this.userSkills.length === 0) {
+      return false;
+    }
+
+    if (this.duplicateSkillIndices.length > 0) {
+      return false;
+    }
+
+    for (const skill of this.userSkills) {
+      if (!skill.skillID || (skill.skillID === '' || skill.skillID === null) ||
+        ((!skill.years || skill.years === '' || skill.years === null) &&
+          (!skill.months || skill.months === '' || skill.months === null))) {
+        return false;
+      }
+
+      if (skill.years && typeof skill.years === 'object' && skill.years.value !== undefined) {
+        const yearsValue = skill.years.value;
+        if (isNaN(yearsValue) || yearsValue < 0 || yearsValue > 100) {
+          return false;
+        }
+      }
+
+      if (skill.months && typeof skill.months === 'object' && skill.months.value !== undefined) {
+        const monthsValue = skill.months.value;
+        if (isNaN(monthsValue) || monthsValue < 0 || monthsValue > 11) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  hasValidSkills(): boolean {
+    if (!this.userSkills || this.userSkills.length === 0) {
+      return false;
+    }
+
+    for (const skill of this.userSkills) {
+      if (!skill.skillID || (skill.skillID === '' || skill.skillID === null) ||
+        ((!skill.years || skill.years === '' || skill.years === null) &&
+          (!skill.months || skill.months === '' || skill.months === null))) {
+        return false;
+      }
+
+      if (skill.years && typeof skill.years === 'object' && skill.years.value !== undefined) {
+        const yearsValue = skill.years.value;
+        if (isNaN(yearsValue) || yearsValue < 0 || yearsValue > 100) {
+          return false;
+        }
+      }
+
+      if (skill.months && typeof skill.months === 'object' && skill.months.value !== undefined) {
+        const monthsValue = skill.months.value;
+        if (isNaN(monthsValue) || monthsValue < 0 || monthsValue > 11) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  checkDuplicateSkill(currentIndex: number): void {
+    const currentSkill = this.userSkills[currentIndex];
+    if (!currentSkill || !currentSkill.skillID) {
+      this.duplicateSkillIndices = this.duplicateSkillIndices.filter(index => index !== currentIndex);
+      return;
+    }
+
+    const currentSkillValue = typeof currentSkill.skillID === 'object' ? currentSkill.skillID.value : currentSkill.skillID;
+
+    const isDuplicate = this.userSkills.some((skill, index) => {
+      if (index === currentIndex) return false;
+      if (!skill.skillID) return false;
+
+      const skillValue = typeof skill.skillID === 'object' ? skill.skillID.value : skill.skillID;
+      return skillValue === currentSkillValue;
+    });
+
+    if (isDuplicate) {
+      if (!this.duplicateSkillIndices.includes(currentIndex)) {
+        this.duplicateSkillIndices.push(currentIndex);
+      }
+    } else {
+      this.duplicateSkillIndices = this.duplicateSkillIndices.filter(index => index !== currentIndex);
+    }
+  }
+
+  isSkillDuplicate(index: number): boolean {
+    return this.duplicateSkillIndices.includes(index);
   }
 }

@@ -205,6 +205,22 @@
   border-color: #FF4D4F !important;
 }
 
+.error-border {
+  ::ng-deep .p-dropdown {
+    border-color: #FF4D4F !important;
+    box-shadow: 0 0 0 1px #FF4D4F !important;
+  }
+
+  ::ng-deep .p-dropdown:not(.p-disabled):hover {
+    border-color: #FF4D4F !important;
+  }
+
+  ::ng-deep .p-dropdown:not(.p-disabled).p-focus {
+    border-color: #FF4D4F !important;
+    box-shadow: 0 0 0 1px #FF4D4F !important;
+  }
+}
+
 .skills-body-heading {
   color: black;
   font-weight: 500;
@@ -260,6 +276,7 @@
 
 .skill-exp-mobile-label {
   display: none;
+
   @media (max-width: 600px) {
     display: block !important;
   }
