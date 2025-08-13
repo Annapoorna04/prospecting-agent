@@ -601,8 +601,7 @@
           </hb-textinput>
         </div>
       </div>
-      <div class="d-flex justify-content-between align-items-center" id="location-modal-footer"
-        style="margin-top: 20px;">
+      <div class="d-flex justify-content-between align-items-center" id="location-modal-footer">
         <button type="button" class="btn btn-outline" id="cancel-location-btn"
           (click)="showLocations = false">Cancel</button>
         <div class="d-flex gap-2" id="location-action-buttons">
@@ -672,9 +671,9 @@
 
   <ng-template pTemplate="footer">
     <div class="d-flex justify-content-between align-items-center" id="delete-confirmation-footer">
-      <button type="button" class="btn btn-outline" id="cancel-delete-btn" style="font-family: 'Poppins' !important;"
+      <button type="button" class="btn btn-outline" id="cancel-delete-btn"
         (click)="deleteModal = false">Cancel</button>
-      <button type="button" class="btn btn-danger" id="confirm-delete-btn" style="font-family: 'Poppins' !important;"
+      <button type="button" class="btn btn-danger" id="confirm-delete-btn"
         (click)="onDelete()">Delete</button>
     </div>
   </ng-template>

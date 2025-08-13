@@ -1265,13 +1265,6 @@ hr {
   }
 }
 
-// .fixed-profile-summary-card {
-//   position: sticky;
-//   top: 0;
-//   z-index: 1002;
-// }
-
-// Location suggestion dropdown styles
 .location-suggestion-dropdown {
   background-color: white;
   height: 30vh;
@@ -1288,4 +1281,24 @@ hr {
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 24px !important;
+}
+
+// Styles moved from inline HTML
+#delete-confirmation-title {
+  margin-bottom: 8px !important;
+  font-family: 'Poppins', sans-serif !important;
+}
+
+#delete-confirmation-message {
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+}
+
+#cancel-delete-btn,
+#confirm-delete-btn {
+  font-family: 'Poppins' !important;
+}
+
+#location-modal-footer {
+  margin-top: 20px;
 }

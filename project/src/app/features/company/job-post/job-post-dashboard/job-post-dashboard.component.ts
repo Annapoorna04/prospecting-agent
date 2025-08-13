@@ -218,8 +218,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   deleteJobPost(jobPostID: number) {
     this.confirmationService.confirm({
       message: "Are you sure you want to delete this Job?",
-      header: 'Confirmation',
-      icon: 'pi pi-info-circle',
       accept: () => {
         this.loadingService.showLoading();
         this.jobPostService.deleteJobPost(jobPostID).subscribe(data => {

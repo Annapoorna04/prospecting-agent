@@ -1769,6 +1769,11 @@ export class PostJobComponent implements OnInit {
   }
 
   addInterviewDetails(isFromAddMore = false) {
+    // Update total questions before saving
+    if (this.isEditing && this.selectedDataIndexWhileEditing !== undefined) {
+      this.updateTotalQuestionsFromForm();
+    }
+
     const rawValue = this.jobPostInterviewFormGroup.getRawValue();
 
     const data = <any>{
@@ -1855,6 +1860,16 @@ export class PostJobComponent implements OnInit {
       data.botInterviewQualifyingMarks = totalPassMarksCalc;
       data.botInterviewTotalMarks =
         beginerMarks + expertmarks + intermediateMarks;
+
+      // Update the round data with the new total questions
+      if (this.isEditing && this.selectedDataIndexWhileEditing !== undefined) {
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].totalQuestions = totalQuestion;
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].botInterviewTotalQuestion = totalQuestion;
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].botInterviewQualifyingMarks = totalPassMarksCalc;
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].botInterviewTotalMarks = beginerMarks + expertmarks + intermediateMarks;
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].botQuestionMode = this.botQuestionMode;
+        this.jobInterviewRounds[this.selectedDataIndexWhileEditing].autoLevel = this.autoLevel;
+      }
 
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
@@ -2074,6 +2089,8 @@ export class PostJobComponent implements OnInit {
               existingRound.jobPostBotInterviewRoundSkillDetails[0]?.mediumWeightage || 3,
             hardWeightage:
               existingRound.jobPostBotInterviewRoundSkillDetails[0]?.hardWeightage || 4,
+            veryHardWeightage:
+              existingRound.jobPostBotInterviewRoundSkillDetails[0]?.veryHardWeightage || 5,
             veryEasyTimeDuration:
               existingRound.jobPostBotInterviewRoundSkillDetails[0]?.veryEasyTimeDuration || 30,
             easyTimeDuration:
@@ -2115,6 +2132,24 @@ export class PostJobComponent implements OnInit {
         this.isAutomatic = existingRound.isAutomatic !== undefined ? existingRound.isAutomatic : true;
         this.isAutomaticOriginalState = this.isAutomatic;
 
+        // Set bot question mode based on existing data
+        if (existingRound.interviewType === 1) {
+          if (existingRound.botQuestionMode) {
+            this.botQuestionMode = existingRound.botQuestionMode;
+          } else {
+            // Determine mode based on whether we have existing question distribution
+            const hasExistingQuestions = existingRound.jobPostBotInterviewRoundSkillDetails?.some((skill: any) => {
+              return (skill.veryEasy || 0) + (skill.easy || 0) + (skill.medium || 0) + (skill.hard || 0) + (skill.veryHard || 0) > 0;
+            });
+            this.botQuestionMode = hasExistingQuestions ? 'manual' : 'automatic';
+          }
+
+          // Set auto level if it exists
+          if (existingRound.autoLevel) {
+            this.autoLevel = existingRound.autoLevel;
+          }
+        }
+
         if (existingRound?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
           this.botInterviewRoundFromArray.clear();
           existingRound.jobPostBotInterviewRoundSkillDetails.forEach(
@@ -2125,9 +2160,16 @@ export class PostJobComponent implements OnInit {
           this.removeDuplicateBotSkills();
 
           if (existingRound.interviewType === 1) {
-            setTimeout(() => {
-              this.recalculateQuestionDistribution(existingRound);
-            }, 100);
+            // Don't recalculate if we have existing question distribution
+            const hasExistingQuestions = existingRound.jobPostBotInterviewRoundSkillDetails.some((skill: any) => {
+              return (skill.veryEasy || 0) + (skill.easy || 0) + (skill.medium || 0) + (skill.hard || 0) + (skill.veryHard || 0) > 0;
+            });
+
+            if (!hasExistingQuestions) {
+              setTimeout(() => {
+                this.recalculateQuestionDistribution(existingRound);
+              }, 100);
+            }
           }
         }
 
@@ -4461,6 +4503,11 @@ export class PostJobComponent implements OnInit {
     });
 
     this.distributeQuestionsIntelligently(regularSkills, problemSolvingSkills, totalQuestions, level);
+
+    // Update total questions after distribution
+    if (this.isEditing && this.selectedDataIndexWhileEditing !== undefined) {
+      this.updateTotalQuestionsFromForm();
+    }
   }
 
   distributeQuestionsIntelligently(
@@ -4613,8 +4660,18 @@ export class PostJobComponent implements OnInit {
   setBotQuestionMode(mode: 'automatic' | 'manual') {
     this.botQuestionMode = mode;
     if (mode === 'manual') {
-      this.clearBotInterviewTableFields();
+      // Don't clear fields if we're editing and have existing data
+      if (!this.isEditing || !this.selectedDataIndexWhileEditing) {
+        this.clearBotInterviewTableFields();
+      }
       this.autoLevel = null;
+    } else if (mode === 'automatic' && this.autoLevel) {
+      // If switching to automatic mode and we have a level selected, redistribute questions
+      if (this.isEditing && this.selectedDataIndexWhileEditing !== undefined) {
+        const existingRound = this.jobInterviewRounds[this.selectedDataIndexWhileEditing];
+        const totalQuestions = existingRound?.totalQuestions || 20;
+        this.prefillTableForLevel(this.autoLevel, totalQuestions);
+      }
     }
   }
 
@@ -4633,7 +4690,21 @@ export class PostJobComponent implements OnInit {
           }, 0);
         }
 
-        this.prefillTableForLevel(this.autoLevel, totalQuestions);
+        // Only prefill if the table is empty or if we're not editing existing data
+        const hasExistingData = this.botInterviewRoundFromArray.controls.some((control: any) => {
+          return (control.get('veryEasy')?.value || 0) +
+            (control.get('easy')?.value || 0) +
+            (control.get('medium')?.value || 0) +
+            (control.get('hard')?.value || 0) +
+            (control.get('veryHard')?.value || 0) > 0;
+        });
+
+        if (!hasExistingData) {
+          this.prefillTableForLevel(this.autoLevel, totalQuestions);
+        } else {
+          // Update pass percentage for existing data
+          this.updatePassPercentageForDifficultyLevel(this.autoLevel);
+        }
 
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing].totalQuestions = totalQuestions;
         this.jobInterviewRounds[this.selectedDataIndexWhileEditing].difficultyLevel = this.autoLevel;
@@ -4653,12 +4724,7 @@ export class PostJobComponent implements OnInit {
         'hard': 'Hard',
         'very_hard': 'Very Hard'
       };
-      this.jobPostInterviewFormGroup.get('difficultyLevels')?.setValue(difficultyMapping[this.autoLevel]);
-
-      const difficultyLevel = difficultyMapping[this.autoLevel];
-      if (difficultyLevel) {
-        this.updatePassPercentageForDifficultyLevel(difficultyLevel);
-      }
+      this.jobPostInterviewFormGroup.controls.difficultyLevels.setValue(difficultyMapping[this.autoLevel]);
     }
   }
 
@@ -4805,6 +4871,29 @@ export class PostJobComponent implements OnInit {
     }
   }
 
+  updateTotalQuestionsFromForm() {
+    if (!this.botInterviewRoundFromArray) return;
+
+    let totalQuestions = 0;
+    this.botInterviewRoundFromArray.controls.forEach((control: any) => {
+      if (control instanceof FormGroup) {
+        const veryEasyQuestions = Number(control.get('veryEasy')?.value) || 0;
+        const easyQuestions = Number(control.get('easy')?.value) || 0;
+        const mediumQuestions = Number(control.get('medium')?.value) || 0;
+        const hardQuestions = Number(control.get('hard')?.value) || 0;
+        const veryHardQuestions = Number(control.get('veryHard')?.value) || 0;
+
+        totalQuestions += veryEasyQuestions + easyQuestions + mediumQuestions + hardQuestions + veryHardQuestions;
+      }
+    });
+
+    // Update the round data with the new total
+    if (this.selectedDataIndexWhileEditing !== undefined) {
+      this.jobInterviewRounds[this.selectedDataIndexWhileEditing].totalQuestions = totalQuestions;
+      this.cdr.detectChanges();
+    }
+  }
+
   handleNumberInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let value = input.value;
@@ -4816,24 +4905,31 @@ export class PostJobComponent implements OnInit {
     }
 
     input.value = value;
+
+    // Update total questions in real-time for manual mode
+    if (this.botQuestionMode === 'manual' && this.isEditing && this.selectedDataIndexWhileEditing !== undefined) {
+      setTimeout(() => {
+        this.updateTotalQuestionsFromForm();
+      }, 100);
+    }
   }
 
   handleInterviewerExpInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     let value = input.value;
-    
+
     value = value.replace(/[^0-9]/g, '');
-    
+
     if (value.length > 1 && value.startsWith('0')) {
       value = value.substring(1);
     }
-    
+
     if (value && parseInt(value) < 1) {
       value = '1';
     }
-    
+
     input.value = value;
-    
+
     const formControl = input.getAttribute('formControlName');
     if (formControl) {
       const control = this.interviewRoundFromArray.get(formControl);
