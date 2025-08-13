@@ -61,6 +61,8 @@ import { MaterialModule } from "../../shared/material.module";
 import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { CompanyManagementComponent } from './company-management/company-management.component';
+import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
+import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
 import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
 import { InterviewerSelectionModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/interviewer-selection-modal/interviewer-selection-modal.component';
 import { SetInterviewModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/set-interview-modal/set-interview-modal.component';
@@ -123,6 +125,8 @@ import { SetInterviewModalComponent } from './job-post/schedule-interview/schedu
     PendingProfileInformationComponent,
     WidgetDashboardComponent,
     CompanyManagementComponent,
+    AppliedCandidateDetailsComponent,
+    AppliedCandidateDetailsPageComponent,
     ScheduleInterViewTZV2Component,
     InterviewerSelectionModalComponent,
     SetInterviewModalComponent

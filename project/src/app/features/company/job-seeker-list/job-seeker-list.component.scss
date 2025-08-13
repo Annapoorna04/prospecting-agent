@@ -215,7 +215,7 @@
 .applied-jobs-head-details {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   flex: 1;
 }
 
@@ -897,10 +897,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
   font-family: Poppins;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 14px;
   text-transform: uppercase;
 }
 
