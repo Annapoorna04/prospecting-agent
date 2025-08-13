@@ -42,8 +42,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     phoneISDCode: new FormControl(''),
     gender: new FormControl(''),
     countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null, []),
-    cityID: new FormControl(null, []),
+    stateID: new FormControl(null, [Validators.required]),
+    cityID: new FormControl(null, [Validators.required]),
     address: new FormControl('', []),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
