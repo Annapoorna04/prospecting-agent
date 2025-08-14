@@ -123,7 +123,7 @@ export class InterviewersComponent implements OnInit {
 
   loginData: any
   selectDate: string = '';
-  dateOption: string = 'range'; // Default to 'range' for date selection
+  dateOption: string = 'range'; // Default to 'range' for date selection (shows dropdown)
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
@@ -236,6 +236,8 @@ export class InterviewersComponent implements OnInit {
       sortBy: ['Experience_Asc'],
       companyID: [this.loginData.companyID]
     })
+    this.selectDate = '';
+    this.dateOption = 'range';
   }
   vel = 1;
   ngAfterViewInit(): void {
@@ -263,6 +265,8 @@ export class InterviewersComponent implements OnInit {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.statusTemp = ''
     this.searchStatus('')
+    this.selectDate = '';
+    this.dateOption = 'range';
     this.fetchAllInterviewers()
     this.experienceRange = [0, 100];
   }
@@ -444,39 +448,64 @@ export class InterviewersComponent implements OnInit {
 
   onChangeDate() {
     this.selectDate = '';
+    // Clear date values when switching between date options
+    this.filterForm.patchValue({ minDate: null, maxDate: null });
+  }
+
+  onDateSelectionChange(selectedValue: any) {
+    const labelValue = typeof selectedValue === 'object' ? selectedValue.label : selectedValue;
+    
+    this.selectDate = labelValue;
+   
+    if (!labelValue || labelValue === '' || labelValue === 'Select Date' || labelValue === undefined) {
+      this.filterForm.patchValue({ minDate: null, maxDate: null });
+    } else {
+      this.onChangeSelectDate({ value: selectedValue });
+    }
+    
+    setTimeout(() => {
+      this.onApplyFilterClick();
+    }, 100);
   }
 
   onChangeSelectDate(event: any) {
-    if (event.value === 'Last 7 days') {
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 30 days') {
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 3 months') {
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 6 months') {
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 12 months') {
-      const minDate = new Date();
-      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    }
-    else if (event.value === 'Next 6 months') {
+    const selectedValue = typeof event.value === 'object' ? event.value.label : event.value;
+    
+    if (selectedValue === 'Last 7 days') {
       const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
-    }
-    else if (event.value === 'Next 12 months') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 30 days') {
       const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 3 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 6 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 12 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Next 6 months') {
+      const minDate = new Date();
+      const maxDate = new Date();
+      maxDate.setMonth(maxDate.getMonth() + 6);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Next 12 months') {
+      const minDate = new Date();
+      const maxDate = new Date();
+      maxDate.setFullYear(maxDate.getFullYear() + 1);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
     }
   }
 
