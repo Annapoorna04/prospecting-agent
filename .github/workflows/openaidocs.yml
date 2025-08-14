@@ -1,7 +1,8 @@
-name: AI Docs & Release Notes Generation
+name: AI Release Notes Generation
 
 permissions:
   contents: write  # Needed to push back changes
+  
 on:
   push:
     branches:
@@ -12,43 +13,51 @@ on:
         description: "Start date for commit history (YYYY-MM-DD)"
         required: true
         default: "2025-07-01"
+      to_date:
+        description: "End date for commit history (YYYY-MM-DD)"
+        required: true
+        default: "2025-07-31"
 
 jobs:
-  generate-docs:
+  generate-release-notes:
     runs-on: ubuntu-latest
-
     steps:
-      # 1. Checkout DEV branch
+      # 1. Checkout code with full history
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # 2. Set up Node.js
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
       # 3. Install dependencies
       - name: Install Dependencies
-        run: npm install typedoc openai
+        run: npm install openai
 
-      # 4. Generate TypeScript docs
-      - name: Generate Docs
-        run: npx typedoc --out docs/
+      # 4. Get commit logs between given dates
+      - name: Get Commit Logs
+        id: get_commits
+        run: |
+          commits=$(git log --since="${{ github.event.inputs.from_date }}" --until="${{ github.event.inputs.to_date }}" --pretty=format:"%h %s%n%b")
+          echo "COMMITS<<EOF" >> $GITHUB_ENV
+          echo "$commits" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
 
-      # 5. Generate Release Notes from a specific date
+      # 5. Generate Release Notes using OpenAI
       - name: Generate Release Notes
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          COMMITS: ${{ env.COMMITS }}
         run: |
-          echo "Generating release notes from specific date..."
-          FROM_DATE="${{ github.event.inputs.from_date }}"
-          export DIFF=$(git log --since="$FROM_DATE" --pretty=format:"%h %s%n%b" --no-merges)
-
           node -e "
           import OpenAI from 'openai';
           import fs from 'fs';
           const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-          const prompt = \`Summarize the following commits into user-friendly release notes:\n\n${DIFF}\`;
+          const commits = process.env.COMMITS || 'No commits found';
+          const prompt = \`Summarize the following git commits into clear, user-friendly release notes:\n\n\${commits}\`;
           (async () => {
             const res = await client.chat.completions.create({
               model: 'gpt-4o-mini',
@@ -56,20 +65,20 @@ jobs:
                 { role: 'system', content: 'You are a helpful release notes generator.' },
                 { role: 'user', content: prompt }
               ],
-              max_tokens: 300,
+              max_tokens: 500,
               temperature: 0.7
             });
             fs.writeFileSync('release_notes.md', res.choices[0].message.content);
           })();
           "
 
-      # 6. Commit and push docs & release notes
-      - name: Commit and Push Docs
+      # 6. Commit and push release notes
+      - name: Commit & Push
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "bommanitin"
           git config user.email "nitin.bomma@scadea.com"
-          git add docs/ release_notes.md
-          git commit -m "chore(docs): update AI-generated documentation" || echo "No changes to commit"
-          git push origin DEV
+          git add release_notes.md
+          git commit -m "chore(docs): update AI-generated release notes" || echo "No changes to commit"
+          git push origin ${{ github.ref_name }}
