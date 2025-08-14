@@ -1,1 +1,1 @@
-Of course! Please provide the list of commits you'd like me to summarize into user-friendly release notes.
+Please provide the commits you'd like me to summarize into user-friendly release notes.
