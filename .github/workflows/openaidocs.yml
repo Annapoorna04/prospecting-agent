@@ -48,7 +48,7 @@ jobs:
           echo "Generating release notes from specific date..."
           FROM_DATE="${{ github.event.inputs.from_date }}"
           TO_DATE="${{ github.event.inputs.to_date }}"
-          DIFF=$(git log --since="$FROM_DATE" --until="$TO_DATE" --pretty=format:"%h %s%n%b" --no-merges)
+          export DIFF=$(git log --since="$FROM_DATE" --until="$TO_DATE" --pretty=format:"%h %s%n%b" --no-merges)
 
           node -e "
           import OpenAI from 'openai';
