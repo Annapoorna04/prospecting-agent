@@ -12,11 +12,6 @@ on:
         description: "Start date for commit history (YYYY-MM-DD)"
         required: true
         default: "2025-07-01"
-      to_date:
-        description: "End date for commit history (YYYY-MM-DD)"
-        required: true
-        default: "2025-07-31"
-
 
 jobs:
   generate-docs:
@@ -47,8 +42,7 @@ jobs:
         run: |
           echo "Generating release notes from specific date..."
           FROM_DATE="${{ github.event.inputs.from_date }}"
-          TO_DATE="${{ github.event.inputs.to_date }}"
-          export DIFF=$(git log --since="$FROM_DATE" --until="$TO_DATE" --pretty=format:"%h %s%n%b" --no-merges)
+          export DIFF=$(git log --since="$FROM_DATE" --pretty=format:"%h %s%n%b" --no-merges)
 
           node -e "
           import OpenAI from 'openai';
