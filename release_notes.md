@@ -1,1 +1,7 @@
-Sure! Please provide the commits you'd like summarized, and I'll create user-friendly release notes for you.
+**Release Notes**
+
+**Version: N/A**
+
+- No new updates or changes have been made since the last release. 
+
+Stay tuned for future updates!
