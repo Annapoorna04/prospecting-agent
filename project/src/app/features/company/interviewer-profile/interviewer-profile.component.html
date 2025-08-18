@@ -3,7 +3,7 @@
     <!-- Page Heading -->
     <div class="page-heading">
       <h1 class="jobseeker-profile-title">Interviewer profile</h1>
-                    </div>
+    </div>
 
     <div class="content-layout">
       <!-- Left Column - Interviewer Profile (30% width) -->
@@ -11,22 +11,23 @@
         <div class="fixed-profile-summary-card">
           <div class="profile-summary-card">
             <div class="profile-left-section">
-                          <div class="photo-container" id="interviewer-profile-container">
-              <div class="profile-image" id="interviewer-profile-image">
-                <ng-container *ngIf="validImage && userImageUrl && !isDummyPhoto(userImageUrl); else initialsAvatar">
-                  <img [src]="userImageUrl" alt="Interviewer Profile" id="interviewer-profile-pic" />
-                </ng-container>
-                <ng-template #initialsAvatar>
-                  <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
-                    {{ getInitials(user?.firstName + ' ' + user?.lastname) }}
-                  </div>
-                </ng-template>
+              <div class="photo-container" id="interviewer-profile-container">
+                <div class="profile-image" id="interviewer-profile-image">
+                  <ng-container *ngIf="validImage && userImageUrl && !isDummyPhoto(userImageUrl); else initialsAvatar">
+                    <img [src]="userImageUrl" alt="Interviewer Profile" id="interviewer-profile-pic" />
+                  </ng-container>
+                  <ng-template #initialsAvatar>
+                    <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
+                      {{ getInitials(user?.firstName + ' ' + user?.lastname) }}
+                    </div>
+                  </ng-template>
+                </div>
               </div>
             </div>
-                            </div>
 
             <div class="profile-right-section" id="profile-user-info">
-              <h4 class="candidate-name" id="interviewer-name-display">{{ user?.firstName ? (user.firstName | customtitlecase) : '' }} {{ user?.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
+              <h4 class="candidate-name" id="interviewer-name-display">{{ user?.firstName ? (user.firstName |
+                customtitlecase) : '' }} {{ user?.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
               <p class="user-info" id="user-email-display">
                 <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
                 {{ user?.email }}
@@ -35,8 +36,8 @@
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
                 {{ user?.mobile }}
               </p>
-                        </div>
-                    </div>
+            </div>
+          </div>
 
           <div class="profile-divider"></div>
 
@@ -44,37 +45,42 @@
             <div class="detail-item" id="designation-item">
               <span class="detail-label">Designation:</span>
               <span class="detail-value">{{ userEmployments?.[0]?.jobTitle || 'N/A' | customtitlecase }}</span>
-                        </div>
+            </div>
             <div class="detail-item" id="industry-item">
               <span class="detail-label">Industry:</span>
-              <span class="detail-value">{{ userEmployments?.[0]?.industryID ? (userEmployments[0].industryID | idToNamePipe : "industryID" | async) : 'N/A' }}</span>
-                    </div>
+              <span class="detail-value">{{ userEmployments?.[0]?.industryID ? (userEmployments[0].industryID |
+                idToNamePipe : "industryID" | async) : 'N/A' }}</span>
+            </div>
             <div class="detail-item" id="location-item">
               <span class="detail-label">Current Location:</span>
               <span class="detail-value">{{ userDetails?.address || 'N/A' }}</span>
-                            </div>
+            </div>
             <div class="detail-item" id="gender-item">
               <span class="detail-label">Gender:</span>
-              <span class="detail-value">{{ userDetails?.gender ? (userDetails.gender | customtitlecase) : 'N/A' }}</span>
-                            </div>
+              <span class="detail-value">{{ userDetails?.gender ? (userDetails.gender | customtitlecase) : 'N/A'
+                }}</span>
+            </div>
             <div class="detail-item" id="dob-item">
               <span class="detail-label">Date of Birth:</span>
-              <span class="detail-value">{{ userDetails?.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') : 'N/A' }}</span>
-                            </div>
+              <span class="detail-value">{{ userDetails?.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') :
+                'N/A' }}</span>
+            </div>
 
             <!-- Skills Section -->
             <div class="detail-item skills-item" id="skills-item" *ngIf="userSkills?.length">
               <span class="detail-label">Skills:</span>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A' }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience) : '' }}</span>
-                            </div>
-                            </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                  <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A'
+                    }}</span>
+                  <span class="skill-exp">{{ skill.yearsOfExperience ?
+                    applyMonthsToYearAndMonths(skill.yearsOfExperience) : '' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Right Column - All Interviews (70% width) -->
       <div class="right-column">
@@ -85,32 +91,25 @@
                 <div class="header-filters-row">
                   <h2 class="section-title">All interviews</h2>
                   <div class="filter-dropdowns">
-                    <app-custom-dropdown 
-                      [options]="interviewStatusList" 
-                      placeholder="Status"
+                    <app-custom-dropdown [options]="interviewStatusList" placeholder="Status"
                       (onChange)="onStatusChange($event)" style="border-radius: 24px;">
                     </app-custom-dropdown>
-                    <app-custom-dropdown 
-                      [options]="interviewRounds" 
-                      placeholder="Round"
+                    <app-custom-dropdown [options]="interviewRounds" placeholder="Round"
                       (onChange)="onRoundChange($event)" style="border-radius: 24px;">
                     </app-custom-dropdown>
-                    <app-custom-dropdown 
-                      [options]="interviewTypeList" 
-                      placeholder="Interview type"
+                    <app-custom-dropdown [options]="interviewTypeList" placeholder="Interview type"
                       (onChange)="onInterviewTypeChange($event)" style="border-radius: 24px;">
                     </app-custom-dropdown>
-                                                        </div>
-                                                    </div>
+                  </div>
+                </div>
                 <div class="sort-section">
                   <span class="sort-label">Sort by:</span>
-                  <app-custom-dropdown 
-                    [options]="sortByList" 
-                    [placeholder]="currentSortOption?.label || 'Ascending by date'"
-                    (onChange)="onSortByChange($event)" style="border-radius: 24px;">
+                  <app-custom-dropdown [options]="sortByList"
+                    [placeholder]="currentSortOption?.label || 'Ascending by date'" (onChange)="onSortByChange($event)"
+                    style="border-radius: 24px;">
                   </app-custom-dropdown>
-                                            </div>
-                                        </div>
+                </div>
+              </div>
 
               <div class="interviews-table">
                 <div class="table-header">
@@ -128,29 +127,28 @@
                   <div class="table-cell">
                     <span class="status-badge" [ngClass]="getStatusClass(interview.status)">
                       {{ getStatusDisplayName(interview.status) }}
-                                                    </span>
-                                                </div>
-                  <div class="table-cell">{{ interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
+                    </span>
+                  </div>
+                  <div class="table-cell">{{ interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') :
+                    'N/A' }}</div>
                   <div class="table-cell">{{ interview.startTime || 'N/A' }}</div>
                   <div class="table-cell">{{ interview.currentRound || 'N/A' }}</div>
                   <div class="table-cell">
                     {{ getInterviewTypeDisplayName(interview.interviewType) }}
-                                </div>
-                            </div>
-                        </div>
+                  </div>
+                </div>
+              </div>
 
               <!-- Pagination Component - Same as candidate-profile -->
               <div class="inline-pagination-container" *ngIf="paginationArray.length > 1">
-                <app-custom-pagination
-                    [currentPage]="filterForm.get('pageOffSet')?.value || 1"
-                    [totalPages]="paginationArray.length"
-                    (pageChange)="paginateList($event)">
+                <app-custom-pagination [currentPage]="filterForm.get('pageOffSet')?.value || 1"
+                  [totalPages]="paginationArray.length" (pageChange)="paginateList($event)">
                 </app-custom-pagination>
               </div>
-                </div>
             </div>
+          </div>
         </div>
       </div>
     </div>
-    </div>
+  </div>
 </div>

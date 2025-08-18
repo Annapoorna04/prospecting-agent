@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background: rgba(97, 97, 97, 0.40);
   z-index: 1040;
   backdrop-filter: blur(2px);
   overflow: hidden;
@@ -33,7 +33,7 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   width: 100%;
   max-width: 800px;
-  max-height: 80vh;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -45,8 +45,8 @@
   top: 0;
   z-index: 2;
   background: #fff;
-  padding: 12px 10px 6px 10px;
-  border-bottom: 1px solid #e9ecef;
+  padding: 24px;
+  padding-bottom: 0;
 
   .modal-title {
     color: var(--Gray-900, #101828);
@@ -54,7 +54,8 @@
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
-    line-height: 20px; /* 155.556% */
+    line-height: 20px;
+    /* 155.556% */
   }
 
   .modal-subtitle {
@@ -63,7 +64,8 @@
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
-    line-height: 20px; /* 142.857% */
+    line-height: 20px;
+    /* 142.857% */
     margin-bottom: 0px !important;
   }
 }
@@ -106,8 +108,10 @@
     }
   }
 }
+
 // Remove or override .search-section and .search-container if present
-.search-section, .search-container {
+.search-section,
+.search-container {
   display: none !important;
 }
 
@@ -120,7 +124,7 @@
 
   .interviewer-item {
     border-bottom: 1px solid #f8f9fa;
-    
+
     &:last-child {
       border-bottom: none;
     }
@@ -151,7 +155,7 @@
           height: 0;
           width: 0;
 
-          &:checked ~ .radio-custom {
+          &:checked~.radio-custom {
             background-color: #004D73;
             border-color: #004D73;
 
@@ -167,7 +171,7 @@
             }
           }
 
-          &:disabled ~ .radio-custom {
+          &:disabled~.radio-custom {
             background-color: #e9ecef;
             border-color: #ced4da;
             cursor: not-allowed;
@@ -219,7 +223,9 @@
           font-size: 14px;
           color: #6c757d;
 
-          .score, .hourly-rate, .location {
+          .score,
+          .hourly-rate,
+          .location {
             display: flex;
             align-items: center;
             gap: 4px;
@@ -254,7 +260,7 @@
 
 // Modal Footer
 .modal-footer {
-  padding: 16px 24px;
+  padding: 24px;
   border-top: 1px solid #e9ecef;
   display: flex;
   justify-content: space-between;
@@ -306,10 +312,10 @@
         &:disabled {
           // background-color: #6c757d;
           border-radius: 24px;
-        border: 1px solid var(--Gray-300, #D0D5DD);
-        background: var(--Base-White, #FFF);
-        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-        color: rgb(0, 0, 0);
+          border: 1px solid var(--Gray-300, #D0D5DD);
+          background: var(--Base-White, #FFF);
+          box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+          color: rgb(0, 0, 0);
           cursor: not-allowed;
         }
       }
@@ -347,7 +353,7 @@
       justify-content: center;
     }
   }
-} 
+}
 
 // Interviewer card alignment and details (adopted from parent)
 .interviewer-card.interviewer-select-card {
@@ -355,66 +361,72 @@
   border-radius: 16px;
   box-shadow: none;
   margin-bottom: 0;
-  
+
   .card-body {
-    padding: 6px;
+    padding: 12px;
     display: flex;
     align-items: center;
-    // gap: 12px;
-    
-    // Ensure proper alignment of all elements
+
     .radio-container {
       flex-shrink: 0;
       align-self: center;
     }
-    
+
     .interviewer-avatar {
       flex-shrink: 0;
       align-self: center;
     }
-    
+
     .content-section {
       flex: 1;
       min-width: 0; // Prevents flex item from overflowing
     }
   }
 }
+
 .interviewer-avatar {
   width: 50px;
   height: 50px;
   object-fit: cover;
   border-radius: 50%;
 }
+
 .interviewer-name {
   color: #000;
   font-family: Poppins;
-  font-size: 14px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 500;
-  line-height: 19px; /* 95% */
+  line-height: 19px;
+  /* 95% */
   margin-bottom: 2px;
   display: block;
 }
+
 .score-text {
   color: #000;
   font-family: Poppins;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  line-height: 34px; /* 242.857% */
+  line-height: 34px;
+  /* 242.857% */
 }
+
 .hourly-rate-text {
   font-size: 10px;
   color: #686B89;
   font-family: Poppins;
   font-weight: 400;
 }
+
 .location-text {
   font-size: 10px;
   color: #686B89;
   font-family: Poppins;
   font-weight: 400;
 }
+
 // Radio Button Styling
 .radio-container {
   position: relative;
@@ -431,7 +443,7 @@
     height: 0;
     width: 0;
 
-    &:checked ~ .radio-custom {
+    &:checked~.radio-custom {
       background-color: #004D73;
       border-color: #004D73;
 
@@ -440,14 +452,14 @@
         position: absolute;
         left: 2px;
         top: 2px;
-        width: 8px;
-        height: 8px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         background: white;
       }
     }
 
-    &:disabled ~ .radio-custom {
+    &:disabled~.radio-custom {
       background-color: #e9ecef;
       border-color: #ced4da;
       cursor: not-allowed;
@@ -456,9 +468,9 @@
 
   .radio-custom {
     position: relative;
-    height: 16px;
-    width: 16px;
-    top: -18px;
+    height: 18px;
+    width: 18px;
+    top: -7px;
     left: 2px;
     background-color: white;
     border: 2px solid #ced4da;
@@ -476,7 +488,7 @@
 .checkbox-container {
   position: relative;
   margin-right: 16px;
-} 
+}
 
 .btn.btn-secondary {
   border-radius: 24px;
@@ -513,4 +525,4 @@
   background: var(--Base-White, #FFF);
   color: #344054;
   cursor: not-allowed;
-} 
+}

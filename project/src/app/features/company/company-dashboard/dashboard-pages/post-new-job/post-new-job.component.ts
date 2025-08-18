@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -7,17 +7,29 @@ import { Router } from '@angular/router';
   styleUrl: './post-new-job.component.scss'
 })
 export class PostNewJobComponent {
+  @Input() isEmptyState: boolean = false;
+  
   constructor(private router: Router) {}
+
+  // Dialog visibility flags for invite actions
+  showInviteDialog: boolean = false;
+  inviteType: 'company' | 'jobseeker' | 'freelancer' = 'company';
   navigateToPostNewJob() {
     this.router.navigate(['company/jobs/post-job']);
   }
   navigateToInviteCompanyMember() {
-    this.router.navigate(['/company/users/add-user']);
+    this.inviteType = 'company';
+    this.showInviteDialog = true;
   }
   navigateToInviteJobseekers() {
-    this.router.navigate(['/company/jobseekers/add']);
+    this.inviteType = 'jobseeker';
+    this.showInviteDialog = true;
   }
   navigateToInviteFreelanceInterviewers() {
-    this.router.navigate(['/company/freelancers/add']);
+    this.inviteType = 'freelancer';
+    this.showInviteDialog = true;
   }
+
+  // Optional close helpers (can also be handled by onHide in template)
+  closeInviteDialog() { this.showInviteDialog = false; }
 }

@@ -1,9 +1,9 @@
 <!-- Modal Backdrop -->
 <div class="modal-backdrop" *ngIf="isVisible" (click)="onCancel()"></div>
 
- <!-- Modal Content -->
- <div class="modal-container" *ngIf="isVisible">
-   <div class="modal-content" [formGroup]="searchForm">
+<!-- Modal Content -->
+<div class="modal-container" *ngIf="isVisible">
+  <div class="modal-content" [formGroup]="searchForm">
     <!-- Modal Header -->
     <div class="modal-header d-flex justify-content-between align-items-center">
       <div>
@@ -17,42 +17,40 @@
     </div>
 
     <!-- Interviewers List -->
-    <div class="interviewers-list row row-cols-1 row-cols-md-2 g-3 mt-3">
+    <div class="interviewers-list row row-cols-1 row-cols-md-2 g-3 mt-1">
       <div class="col mt-0" *ngFor="let interviewer of filteredInterviewers">
         <div class="card interviewer-card h-100 interviewer-select-card">
           <div class="card-body d-flex align-items-center" (click)="onInterviewerSelect(interviewer)">
             <!-- Radio Button (Checkbox styled as radio) -->
             <div class="radio-container me-1">
-              <input 
-                type="radio" 
-                [checked]="isInterviewerSelected(interviewer)"
-                class="radio-input"
-                (change)="onInterviewerSelect(interviewer); $event.stopPropagation()"
-              />
+              <input type="radio" [checked]="isInterviewerSelected(interviewer)" class="radio-input"
+                (change)="onInterviewerSelect(interviewer); $event.stopPropagation()" />
               <span class="radio-custom"></span>
             </div>
-            
+
             <!-- Profile Picture -->
             <img [src]="interviewer.userProfiles?.user?.profilePhoto || 'assets/images-v2/Avatar.png'"
-                 alt="Interviewer Photo" class="rounded-circle me-1 interviewer-avatar"
-                 style="width: 40px; height: 40px;">
-            
+              alt="Interviewer Photo" class="rounded-circle me-1 interviewer-avatar" style="width: 40px; height: 40px;">
+
             <!-- Content Section -->
             <div class="content-section flex-grow-1">
               <!-- First line: Name and Score -->
-              <div class="d-flex align-items-center mb-1">
+              <div class="d-flex align-items-center" style="height: 20px;">
                 <span class="interviewer-name">{{ getInterviewerFullName(interviewer) }}</span>
                 <img src="assets/images-v2/Star.svg" alt="Star" class="ms-2 me-1" style="width: 16px; height: 16px;">
                 <span class="score-text">Score: {{ interviewer.score }}</span>
               </div>
-              
+
               <!-- Second line: Rate and Location -->
               <div class="d-flex align-items-center">
-                <img src="assets/images-v2/bank-note.svg" alt="Bank Note" class="me-2" style="width: 16px; height: 16px;">
+                <img src="assets/images-v2/bank-note.svg" alt="Bank Note" class="me-2"
+                  style="width: 16px; height: 16px;">
                 <span class="hourly-rate-text">${{ interviewer.hourlyRate }}/hour</span>
-                <img src="assets/images-v2/marker-pin.svg" alt="Map Marker" class="ms-3 me-2" style="width: 16px; height: 16px;">
+                <img src="assets/images-v2/marker-pin.svg" alt="Map Marker" class="ms-3 me-2"
+                  style="width: 16px; height: 16px;">
                 <span class="location-text">
-                  <span *ngIf="interviewer?.userProfiles?.userDetails?.stateID && interviewer?.userProfiles?.user?.countryID; else noInterviewerLocation">
+                  <span
+                    *ngIf="interviewer?.userProfiles?.userDetails?.stateID && interviewer?.userProfiles?.user?.countryID; else noInterviewerLocation">
                     {{ interviewer.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}/
                     {{ interviewer.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
                     ({{ getInterviewerTimezoneAbbreviation(interviewer) }})
@@ -79,14 +77,10 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn-secondary" (click)="onCancel()">Cancel</button>
-        <button 
-          class="btn btn-primary" 
-          (click)="onConfirm()"
-          [disabled]="selectedInterviewers.length === 0"
-        >
+        <button class="btn btn-primary" (click)="onConfirm()" [disabled]="selectedInterviewers.length === 0">
           Confirm
         </button>
       </div>
     </div>
   </div>
-</div> 
+</div>

@@ -142,6 +142,8 @@ export class ViewAllNotificationsComponent implements OnInit {
   onNotificationClick(notificationData: any) {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
+      // Update checkbox state after marking notification as read
+      this.updateCheckboxState();
     }
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
@@ -195,6 +197,9 @@ export class ViewAllNotificationsComponent implements OnInit {
       })
       this.selectedNotifications = null;
       this.isAllNotificationsSelected = false;
+      
+      // Update checkbox state after bulk operations
+      this.updateCheckboxState();
     }
   }
 
@@ -225,6 +230,9 @@ export class ViewAllNotificationsComponent implements OnInit {
   setActiveTab(tab: string) {
     this.activeTab = tab;
     this.currentPage = 1; // Reset to first page when changing tabs
+    
+    // Update checkbox state based on new tab
+    this.updateCheckboxState();
   }
 
   getNotificationsByCategory(categoryId: number): any[] {
@@ -263,7 +271,31 @@ export class ViewAllNotificationsComponent implements OnInit {
       }
     });
     
-    this.markAllAsRead = false; // Reset checkbox
+    // Update checkbox state after marking notifications as read
+    this.updateCheckboxState();
+  }
+
+  /**
+   * Check if the mark all as read checkbox should be disabled
+   * @returns true if there are no unread notifications in current tab
+   */
+  isMarkAllAsReadDisabled(): boolean {
+    const categoryId = this.getCategoryIdFromTab();
+    return this.getUnreadNotificationCount(categoryId) === 0;
+  }
+
+  /**
+   * Update checkbox state based on current tab's unread notifications
+   * This ensures the checkbox reflects the current state accurately
+   */
+  updateCheckboxState(): void {
+    const categoryId = this.getCategoryIdFromTab();
+    const unreadCount = this.getUnreadNotificationCount(categoryId);
+    
+    // If no unread notifications, uncheck the checkbox
+    if (unreadCount === 0) {
+      this.markAllAsRead = false;
+    }
   }
 
      onPageChange(page: number) {

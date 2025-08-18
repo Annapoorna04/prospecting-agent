@@ -2043,6 +2043,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+    const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
+    if (titleToSend) {
+      sessionStorage.setItem('scheduleJobTitle', titleToSend);
+    }
+    const designationToSend = this.manualScheduleData?.currentDesignation || null;
+    if (designationToSend) {
+      sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
+    }
     this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
       queryParams: {
         userID: this.manualScheduleData.userID,
@@ -2052,12 +2060,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         currentRound: this.manualScheduleData.currentRound,
         totalRounds: this.manualScheduleData.totalRounds
       },
+      state: {
+        jobTitle: titleToSend,
+        currentDesignation: designationToSend,
+        backUrl: this.router.url
+      }
     })
   }
 
   redirectToManualScheduler(data: any) {
     if (this.isComanyHasCreditBalance) {
       localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+      const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
+      if (titleToSend) {
+        sessionStorage.setItem('scheduleJobTitle', titleToSend);
+      }
+      const designationToSend = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
+      if (designationToSend) {
+        sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
+      }
       this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
         queryParams: {
           userID: data.userID,
@@ -2067,6 +2088,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           currentRound: data.currentRound,
           totalRounds: data.totalRounds
         },
+        state: {
+          jobTitle: titleToSend,
+          currentDesignation: designationToSend,
+          backUrl: this.router.url
+        }
       })
     } else {
       this.toastService.add({
@@ -2668,6 +2694,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
+    this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
     if (mode === 'Push to next round') {
       if (['rejected', 'notshortlisted'].includes(data.status.toLowerCase())) {
         if (data.currentRound === data.totalRounds) {

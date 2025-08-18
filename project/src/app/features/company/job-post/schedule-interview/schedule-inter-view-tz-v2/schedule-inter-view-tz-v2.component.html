@@ -15,7 +15,8 @@
       <div class="d-flex justify-content-between align-items-center w-100">
         <!-- Left side: Back button and title -->
         <div class="d-flex align-items-center">
-          <button class="back-btn d-flex align-items-center border-0 bg-transparent" (click)="goBack()">
+          <button class="back-btn d-flex align-items-center border-0 bg-transparent" style="padding: 0 !important;"
+            (click)="goBack()">
             <span class="material-symbols-outlined me-2">arrow_back</span>
             <span class="header-title">Schedule Interview</span>
           </button>
@@ -40,7 +41,7 @@
       <!-- Combined Candidate Info and Timeslots Card -->
       <div class="col-12">
         <div class="card">
-          <div class="card-body">
+          <div class="card-body" style="padding: 0.5rem 1.5rem !important;">
             <!-- First line: Candidate Information title -->
             <div class="row">
               <div class="col-12">
@@ -60,11 +61,13 @@
                     <div class="col-5">
                       <div class="mb-2">
                         <img src="assets/images-v2/clock-stopwatch.svg" alt="Clock" class="me-2"
-                          style="width: 16px; height: 16px;"> <span class="job-title">Senior Software Developer</span>
+                          style="width: 16px; height: 16px;"> <span class="job-title">{{ (currentDesignation || jobTitle
+                          || 'Job Title') | titlecase }}</span>
                       </div>
-                      <div class="mb-2">
+                      <div class="mb-2 d-flex align-items-center">
                         <img src="assets/images-v2/clock-stopwatch.svg" alt="Clock" class="me-2"
-                          style="width: 16px; height: 16px;"> <span class="location-timezone">
+                          style="width: 16px; height: 16px;">
+                        <span class="location-timezone">
                           <span
                             *ngIf="selectedCandidateDetails?.userDetails?.stateID && selectedCandidateDetails?.user?.countryID; else noLocation">
                             {{ selectedCandidateDetails.userDetails.stateID | idToNamePipe:'stateID' | async }}/{{
@@ -76,29 +79,39 @@
                         </span>
                       </div>
                     </div>
-                    <!-- Right column: Type and Note -->
                     <div class="col-7">
-                      <div class="mb-2">
-                        <strong class="type-label">Type:</strong> <span class="interview-type">Special Interview</span>
+                      <div class="mb-2 d-flex align-items-start">
+                        <strong class="type-label me-2">Type: </strong> <span class="interview-type">
+                          {{ getInterviewScheduleTitle() }}
+                        </span>
                       </div>
-                      <div class="mb-2">
-                        <strong class="note-label">Note:</strong> <span class="note-text">Harsha possesses advanced
-                          skills in Python and
-                          holds a Google Analytics certification, adding significant value to our development
-                          team.</span>
+                      <div class="mb-2 d-flex align-items-start">
+                        <strong class="note-label me-2">Note: </strong>
+                        <div class="note-text-container">
+                          <div *ngIf="!isNoteExpanded && getProfessionalSummary().length > 100; else fullNote"
+                            class="note-text">
+                            {{ getProfessionalSummary() | slice:0:100 }}...
+                            <span class="cursor-pointer" (click)="toggleNoteExpansion()">more</span>
+                          </div>
+                          <ng-template #fullNote>
+                            <div class="note-text">
+                              {{ getProfessionalSummary() }}
+                              <span *ngIf="getProfessionalSummary().length > 100" class="cursor-pointer"
+                                (click)="toggleNoteExpansion()">less</span>
+                            </div>
+                          </ng-template>
+                        </div>
                       </div>
                     </div>
                   </div>
-
-
                 </div>
-                <div *ngIf="!candidateInfo" class="text-center text-muted">
+                <div *ngIf="!candidateInfo" class="text-left text-muted">
                   No candidate information available.
                 </div>
               </div>
 
               <!-- Available Timeslots Section -->
-              <div class="col-md-6">
+              <div class="col-md-6" style="padding: 0 2rem !important;">
                 <h5 class="card-title mb-3">
                   <img src="assets/images-v2/avalibality-clock.svg" alt="Clock" class="me-2 availability-clock-icon">
                   <span class="timeslots-title">Available Timeslots</span>
@@ -113,7 +126,7 @@
                     <!-- <small class="ms-1">({{ getCandidateTimezoneAbbreviation() }})</small> -->
                   </span>
                 </div>
-                <div *ngIf="candidateTimeSlots.length === 0" class="text-center text-muted">
+                <div *ngIf="candidateTimeSlots.length === 0" class="text-left text-muted">
                   No available time slots for the selected date.
                 </div>
               </div>
@@ -130,7 +143,7 @@
         <div class="d-flex justify-content-between align-items-start">
           <!-- Left side: Title and subtitle -->
           <div>
-            <h4 class="mb-2 interviewers-title">Available Interviewers</h4>
+            <h4 class="mb-0 interviewers-title">Available Interviewers</h4>
             <p class="interviewers-subtitle mb-0">Select up to 3 interviewers to match the time zone and schedule
               interview.</p>
           </div>
@@ -162,8 +175,7 @@
           </div>
         </div>
 
-        <div *ngIf="interviewers.length > 0"
-          class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <div *ngIf="interviewers.length > 0" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
           <div class="col" *ngFor="let interviewer of getSortedInterviewers()">
             <div class="card interviewer-card h-100" [class.border-success]="hasMatchingSlot(interviewer)">
               <div class="card-body">

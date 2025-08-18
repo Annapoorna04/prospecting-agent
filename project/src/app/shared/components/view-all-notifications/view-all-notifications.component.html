@@ -21,19 +21,19 @@
                             [class.active]="activeTab === 'jobs'" 
                             (click)="setActiveTab('jobs')">
                         <span class="tab-text">Jobs</span>
-                        <span class="tab-badge" [class.active]="activeTab === 'jobs'">{{getNotificationCount(3)}}</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'jobs'">{{getUnreadNotificationCount(3)}}</span>
                     </button>
                     <button class="tab-button" 
                             [class.active]="activeTab === 'interviews'" 
                             (click)="setActiveTab('interviews')">
                         <span class="tab-text">Interviews</span>
-                        <span class="tab-badge" [class.active]="activeTab === 'interviews'">{{getNotificationCount(1)}}</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'interviews'">{{getUnreadNotificationCount(1)}}</span>
                     </button>
                     <button class="tab-button" 
                             [class.active]="activeTab === 'payments'" 
                             (click)="setActiveTab('payments')">
                         <span class="tab-text">Payments</span>
-                        <span class="tab-badge" [class.active]="activeTab === 'payments'">{{getNotificationCount(4)}}</span>
+                        <span class="tab-badge" [class.active]="activeTab === 'payments'">{{getUnreadNotificationCount(4)}}</span>
                     </button>
                 </div>
             </div>
@@ -46,8 +46,12 @@
                             [binary]="true" 
                             [(ngModel)]="markAllAsRead"
                             (onChange)="onMarkAllAsRead()"
+                            [disabled]="isMarkAllAsReadDisabled()"
                             [label]="'Mark all as read'">
                         </p-checkbox>
+                        <!-- <small class="text-muted ms-2" *ngIf="!isMarkAllAsReadDisabled()">
+                            ({{getUnreadNotificationCount(getCategoryIdFromTab())}} unread)
+                        </small> -->
                     </div>
                 </div>
                 <div class="filter-right">

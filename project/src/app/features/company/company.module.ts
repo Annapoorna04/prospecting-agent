@@ -66,6 +66,7 @@ import { AppliedCandidateDetailsPageComponent } from './applied-candidate-detail
 import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
 import { InterviewerSelectionModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/interviewer-selection-modal/interviewer-selection-modal.component';
 import { SetInterviewModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/set-interview-modal/set-interview-modal.component';
+import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-new-job/modals/invite-modal.component';
 
 
 @NgModule({
@@ -129,7 +130,8 @@ import { SetInterviewModalComponent } from './job-post/schedule-interview/schedu
     AppliedCandidateDetailsPageComponent,
     ScheduleInterViewTZV2Component,
     InterviewerSelectionModalComponent,
-    SetInterviewModalComponent
+    SetInterviewModalComponent,
+    InviteModalComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
   exports: [

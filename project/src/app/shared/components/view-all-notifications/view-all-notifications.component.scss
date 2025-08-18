@@ -181,6 +181,9 @@
 
         .filter-left {
           .checkbox-container {
+            display: flex;
+            align-items: center;
+            
             ::ng-deep .p-checkbox {
               .p-checkbox-box {
                 border: 2px solid #dee2e6;
@@ -192,6 +195,12 @@
                   background: #007bff;
                   border-color: #007bff;
                 }
+
+                &.p-disabled {
+                  background: #f8f9fa;
+                  border-color: #dee2e6;
+                  cursor: not-allowed;
+                }
               }
 
               .p-checkbox-label {
@@ -199,7 +208,18 @@
                 font-weight: 500;
                 color: #495057;
                 margin-left: 0.5rem;
+
+                &.p-disabled {
+                  color: #6c757d;
+                  cursor: not-allowed;
+                }
               }
+            }
+
+            .text-muted {
+              color: #6c757d;
+              font-size: 0.875rem;
+              margin-left: 0.5rem;
             }
           }
         }

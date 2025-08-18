@@ -5,7 +5,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
+  background: rgba(97, 97, 97, 0.40);
   z-index: 1040;
   backdrop-filter: blur(2px);
   overflow: hidden;
@@ -32,7 +32,7 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   width: 100%;
-  max-width: 800px;
+  max-width: 480px;
   max-height: 85vh;
   min-height: 400px;
   display: flex;
@@ -45,21 +45,21 @@
   flex: 1;
   overflow-y: auto;
   padding: 0;
-  
+
   // Custom scrollbar styling
   &::-webkit-scrollbar {
     width: 6px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: #f1f1f1;
     border-radius: 3px;
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: #c1c1c1;
     border-radius: 3px;
-    
+
     &:hover {
       background: #a8a8a8;
     }
@@ -68,8 +68,8 @@
 
 // Modal Header
 .modal-header {
-  padding: 24px 24px 16px 24px;
-  border-bottom: 1px solid #e9ecef;
+  padding: 24px;
+  padding-bottom: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -84,10 +84,9 @@
       border: none;
       color: #6c757d;
       cursor: pointer;
-      padding: 8px;
+      padding: 0;
       border-radius: 4px;
       transition: all 0.2s;
-      margin-top: 4px;
       display: flex;
       align-items: center;
 
@@ -99,22 +98,35 @@
       .back-arrow {
         width: 16px;
         height: 16px;
-        margin-right: 4px;
       }
     }
 
     .title-content {
+      .title-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 4px;
+      }
+
       .modal-title {
-        font-size: 20px;
-        font-weight: 600;
-        color: #212529;
-        margin: 0 0 8px 0;
+        color: #101828;
+        font-family: Poppins;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 28px;
+        margin: 0;
       }
 
       .modal-subtitle {
-        font-size: 14px;
-        color: #6c757d;
-        margin: 0;
+        color: #667085;
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 20px;
+        /* 142.857% */
       }
     }
   }
@@ -141,8 +153,7 @@
 
 // Time Configuration Section
 .time-config-section {
-  padding: 20px 24px;
-  border-bottom: 1px solid #e9ecef;
+  padding: 0px 24px;
 
   .form-row {
     display: grid;
@@ -157,11 +168,12 @@
 
   .form-group {
     label {
-      display: block;
-      font-size: 14px;
-      font-weight: 500;
-      color: #212529;
-      margin-bottom: 8px;
+      color: #344054;
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
     }
 
     .form-control {
@@ -182,30 +194,48 @@
         color: #6c757d;
       }
     }
+
+    // Custom dropdown styling to match form controls
+    app-custom-dropdown.form-control {
+      padding: 0;
+      border: none;
+      background: transparent;
+
+      ::ng-deep .custom-dropdown {
+        border: 1px solid #ced4da !important;
+        border-radius: 6px !important;
+        font-size: 14px !important;
+        transition: border-color 0.2s !important;
+        width: 100% !important;
+      }
+    }
   }
 }
 
 // Candidate Section
 .candidate-section {
   padding: 20px 24px;
-  border-bottom: 1px solid #e9ecef;
 
   .candidate-card {
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    border: 1px solid var#EAECF0;
+    background: #FFF;
   }
 }
 
 // Interviewers Section
 .interviewers-section {
-  padding: 20px 24px;
+  padding: 0 24px;
   border-bottom: 1px solid #e9ecef;
 
   .section-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: #212529;
-    margin: 0 0 16px 0;
+    color: #101828;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 28px;
+    /* 175% */
   }
 
   .interviewers-list {
@@ -264,10 +294,8 @@
   // Client Interviewer Form
   .client-form-section {
     margin-top: 20px;
-    padding: 20px;
-    border: 1px solid #e9ecef;
-    border-radius: 8px;
-    background-color: #f8f9fa;
+    position: relative;
+    z-index: 1;
 
     .form-header {
       display: flex;
@@ -276,9 +304,12 @@
       margin-bottom: 16px;
 
       h6 {
+        color: #101828;
+        font-family: Poppins;
         font-size: 16px;
-        font-weight: 600;
-        color: #212529;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 28px;
         margin: 0;
       }
 
@@ -303,21 +334,44 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 16px;
-        margin-bottom: 16px;
+        margin-bottom: 20px;
 
         @media (max-width: 768px) {
           grid-template-columns: 1fr;
-          gap: 12px;
+          gap: 16px;
+        }
+
+        // Ensure proper spacing between form groups
+        .form-group {
+          margin-bottom: 0;
+        }
+
+        // Special styling for single column form rows (like timezone field)
+        &:has(.form-group:only-child) {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+
+        &.timezone-row {
+          grid-template-columns: 1fr;
+          gap: 0;
         }
       }
 
       .form-group {
+        position: relative;
+        margin-bottom: 16px;
+
         label {
+          color: #344054;
+          font-family: Poppins;
+          font-size: 11px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 20px;
+          /* 166.667% */
           display: block;
-          font-size: 14px;
-          font-weight: 500;
-          color: #212529;
-          margin-bottom: 6px;
+          margin-bottom: 4px;
         }
 
         .form-control {
@@ -338,12 +392,39 @@
             color: #6c757d;
           }
         }
+
+        // Custom dropdown styling to match form controls
+        app-custom-dropdown.form-control {
+          padding: 0;
+          border: none;
+          background: transparent;
+
+          ::ng-deep .custom-dropdown {
+            border: 1px solid #ced4da !important;
+            border-radius: 6px !important;
+            font-size: 14px !important;
+            transition: border-color 0.2s !important;
+            width: 100% !important;
+            z-index: 1001 !important;
+          }
+
+          ::ng-deep .dropdown-menu {
+            z-index: 1002 !important;
+          }
+        }
+
+        small.text-danger {
+          display: block;
+          margin-top: 4px;
+          font-size: 11px;
+          color: #dc3545;
+          line-height: 1.2;
+        }
       }
 
       .form-actions {
-        display: flex;
-        gap: 12px;
-        justify-content: flex-end;
+        justify-content: space-between;
+        margin-top: 1rem;
 
         .btn {
           padding: 8px 16px;
@@ -468,7 +549,7 @@
         height: 0;
         width: 0;
 
-        &:checked ~ .radio-custom {
+        &:checked~.radio-custom {
           background-color: #004D73;
           border-color: #004D73;
 
@@ -476,9 +557,9 @@
             content: '';
             position: absolute;
             left: 2px;
-    top: 2px;
-    width: 8px;
-    height: 8px;
+            top: 2px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
             background: white;
           }
@@ -524,17 +605,24 @@
 
     .participant-details {
       .participant-name {
-        font-size: 14px;
-        font-weight: 600;
-        color: #212529;
-        margin-bottom: 2px;
+        color: #344054;
+        font-family: Poppins;
+        font-size: 13px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 20px;
       }
 
       .participant-full-name,
       .participant-email,
       .participant-location {
+        color: #667085;
+        font-family: Poppins;
         font-size: 12px;
-        color: #6c757d;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 20px;
+        /* 142.857% */
       }
     }
   }
@@ -592,7 +680,8 @@
 
   .modal-actions {
     display: flex;
-    gap: 12px;
+    width: 100%;
+    justify-content: space-between;
 
     .btn {
       padding: 8px 20px;
@@ -655,4 +744,4 @@
       justify-content: center;
     }
   }
-} 
+}

@@ -2,10 +2,10 @@
     <div class="page-content color-bg" style="background: #FCFCFC;">
         <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">                    
             <ng-container *ngIf="!hasAnyData; else dashboardContent">
-                <div *ngIf="currentUser$ | async as user" class="mt-2">
+                <!-- <div *ngIf="currentUser$ | async as user" class="mt-2">
                     <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
                     <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
-                </div>
+                </div> -->
                 <div class="dashboard-empty-state">
                     <div class="empty-hero">
                         <div class="empty-art">
@@ -26,6 +26,13 @@
                         </div>
                     </div>
                 </div>
+               <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <hb-post-new-job [isEmptyState]="true"></hb-post-new-job>
+                    </div>
+                </div>
+               </div>
             </ng-container>
             <ng-template #dashboardContent>  
                   <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">

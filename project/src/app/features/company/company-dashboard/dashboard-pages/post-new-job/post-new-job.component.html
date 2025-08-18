@@ -1,4 +1,4 @@
-<div class="pixel-perfect-container" role="region" aria-label="Post New Job Section">
+<div class="pixel-perfect-container" role="region" aria-label="Post New Job Section" *ngIf="!isEmptyState">
     <div class="pixel-perfect-left" role="region" aria-label="Job Posting CTA">
         <div class="pixel-perfect-art"></div>
         <h2>Hire a<br>candidate in<br>just one click</h2>
@@ -23,4 +23,34 @@
             <img style="width: 28px;height: 28px;" src="/assets/icons/arrow-vector.svg" alt="Arrow">
         </div>
     </div>
+
+    <!-- Single reusable invite modal -->
+    <p-dialog [header]="''" [(visible)]="showInviteDialog" [modal]="true" [style]="{width: '622px'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false" (onHide)="closeInviteDialog()">
+        <ng-template pTemplate="body">
+            <hb-invite-modal [type]="inviteType" (done)="closeInviteDialog()" (cancel)="closeInviteDialog()"></hb-invite-modal>
+        </ng-template>
+    </p-dialog>
+</div>
+
+
+<div class="empty-state-container" *ngIf="isEmptyState">   
+    <div class="pixel-perfect-right-empty-state" role="region" aria-label="Invite Options" >
+        <div class="pixel-perfect-invite-card-empty-state" (click)="navigateToInviteCompanyMember()">
+            <div class="pixel-perfect-invite-content-empty-state">Invite<br>Company Member</div>
+            <img style="width: 28px;height: 28px;" src="/assets/icons/arrow-vector.svg" alt="Arrow">
+        </div>
+        <div class="pixel-perfect-invite-card-empty-state" (click)="navigateToInviteJobseekers()">
+            <div class="pixel-perfect-invite-content-empty-state">Invite<br>Jobseekers</div>
+            <img style="width: 28px;height: 28px;" src="/assets/icons/arrow-vector.svg" alt="Arrow">
+        </div>
+        <div class="pixel-perfect-invite-card-empty-state" (click)="navigateToInviteFreelanceInterviewers()">
+            <div class="pixel-perfect-invite-content-empty-state">Invite<br>Freelance Interviewers</div>
+            <img style="width: 28px;height: 28px;" src="/assets/icons/arrow-vector.svg" alt="Arrow">
+        </div>
+    </div>
+    <p-dialog [header]="''" [(visible)]="showInviteDialog" [modal]="true" [style]="{width: '622px'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false" (onHide)="closeInviteDialog()">
+        <ng-template pTemplate="body">
+            <hb-invite-modal [type]="inviteType" (done)="closeInviteDialog()" (cancel)="closeInviteDialog()"></hb-invite-modal>
+        </ng-template>
+    </p-dialog>
 </div>

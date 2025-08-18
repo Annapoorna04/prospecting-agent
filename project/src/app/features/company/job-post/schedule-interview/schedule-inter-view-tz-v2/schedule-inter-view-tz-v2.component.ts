@@ -2,9 +2,10 @@ import { Component, OnInit, OnDestroy, Inject, PLATFORM_ID } from '@angular/core
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { MessageService } from 'primeng/api';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, take } from 'rxjs/operators';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, Location } from '@angular/common';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
 import { CandidateService } from '../../../../../features/candidate/candidate.service';
 import { CompanyService } from '../../../services/company.service';
@@ -14,6 +15,7 @@ import { environment } from '../../../../../../environments/environment';
 import moment from 'moment';
 import 'moment-timezone';
 import { Store } from '@ngrx/store';
+import { JobPostService } from '../../job-post.service';
 import { selectMasterData } from '../../../../../core/store/master-data/master-data.selectors';
 import { IAppState } from '../../../../../core/store/core.state';
 
@@ -191,6 +193,14 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
   round: string = '1';
   companyID: string = '79';
   userID: string = '581';
+  backUrl: string | null = null;
+  jobTitle: string | null = null;
+  currentDesignation: string | null = null;
+  // Special/manual round flags and job post code for v2 scheduling
+  isSpecialRound: boolean = false;
+  isManualScheduleRound: boolean = false;
+  jobPostCode: string | null = null;
+  interviewScheduleID: number = 0;
 
   // Global scheduling slot highlighting
   selectedCandidateSlot: string | null = null;
@@ -202,6 +212,9 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
   expandedMatchingSlots: { [userProfileId: number]: boolean } = {};
   expandedAvailabilitySlots: { [userProfileId: number]: boolean } = {};
   
+  // Note expansion state
+  isNoteExpanded = false;
+  
   // Track loading state for both API calls
   private candidateDataLoaded: boolean = false;
   private interviewerDataLoaded: boolean = false;
@@ -210,6 +223,9 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
   }
   toggleAvailabilitySlots(userProfileId: number): void {
     this.expandedAvailabilitySlots[userProfileId] = !this.expandedAvailabilitySlots[userProfileId];
+  }
+  toggleNoteExpansion(): void {
+    this.isNoteExpanded = !this.isNoteExpanded;
   }
 
   // Check if both candidate and interviewer data are loaded and hide loading
@@ -230,10 +246,33 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
     private companyService: CompanyService,
     private commonService: CommonService,
     private userService: UserService,
-    private store: Store<IAppState>
+    private location: Location,
+    private store: Store<IAppState>,
+    private jobPostService: JobPostService,
+    private toastService: MessageService
   ) {
     // Initialize selectedDate with today's date in local timezone (only in browser)
     if (isPlatformBrowser(this.platformId)) {
+      const navState = (this.router.getCurrentNavigation()?.extras?.state as any) || (window.history && (window.history.state as any));
+      if (navState && navState.jobTitle) {
+        this.jobTitle = navState.jobTitle;
+      }
+      if (navState && navState.currentDesignation) {
+        this.currentDesignation = navState.currentDesignation;
+      }
+      // Fallback to sessionStorage if no jobTitle in navigation
+      if (!this.jobTitle) {
+        const storedTitle = sessionStorage.getItem('scheduleJobTitle');
+        if (storedTitle) {
+          this.jobTitle = storedTitle;
+        }
+      }
+      if (!this.currentDesignation) {
+        const storedDesig = sessionStorage.getItem('scheduleCurrentDesignation');
+        if (storedDesig) {
+          this.currentDesignation = storedDesig;
+        }
+      }
       this.selectedDate = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
     } else {
       // Fallback for server-side rendering
@@ -284,7 +323,19 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
     
     // Only access browser APIs if we're in browser environment
     if (isPlatformBrowser(this.platformId)) {
-      // Browser-specific code if needed
+      // Ensure navigation state is read on client too (covers SSR scenarios)
+      const state = (window.history && (window.history.state as any)) || null;
+      if (state) {
+        if (state.jobTitle && !this.jobTitle) {
+          this.jobTitle = state.jobTitle;
+        }
+        if (state.currentDesignation && !this.currentDesignation) {
+          this.currentDesignation = state.currentDesignation;
+        }
+        if (state.backUrl && !this.backUrl) {
+          this.backUrl = state.backUrl;
+        }
+      }
     }
     
     // Check if user is authenticated
@@ -298,9 +349,31 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
     
     this.route.queryParams.subscribe(params => {
       this.jobPostID = params['jobPostID'] || this.jobPostID;
+      // Also accept jobId alias
+      if (params['jobId']) {
+        this.jobPostID = params['jobId'];
+      }
       this.round = params['round'] || this.round;
       this.companyID = params['companyID'] || this.companyID;
       this.userID = params['userID'] || this.userID;
+      this.backUrl = params['backUrl'] || null;
+      this.jobTitle = params['jobTitle'] || this.jobTitle;
+      this.currentDesignation = params['currentDesignation'] || this.currentDesignation;
+
+      // Special & Manual schedule modes
+      const scheduleRoundParam = params['scheduleRound'];
+      if (scheduleRoundParam === 'special') {
+        this.isSpecialRound = true;
+        this.isManualScheduleRound = false;
+      } else if (scheduleRoundParam === 'manual') {
+        this.isSpecialRound = true; // legacy logic treats manual as special
+        this.isManualScheduleRound = true;
+      } else {
+        this.isSpecialRound = false;
+        this.isManualScheduleRound = false;
+      }
+      this.jobPostCode = params['jobPostCode'] || this.jobPostCode;
+      this.interviewScheduleID = Number(params['interviewScheduleID'] || 0);
 
       // Set date from query params or use today's date
       if (params['date']) {
@@ -323,7 +396,29 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
       // Fetch data for both candidate and interviewers on page load
       this.fetchCandidateInfo();
       this.fetchInterviewers();
+      this.ensureJobTitle();
     });
+  }
+
+  private ensureJobTitle(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    if (this.jobTitle) {
+      return;
+    }
+    const idStr = this.route.snapshot.queryParamMap.get('jobId') || this.route.snapshot.queryParamMap.get('jobPostID') || this.jobPostID;
+    const jobIdNum = Number(idStr);
+    if (jobIdNum && !Number.isNaN(jobIdNum)) {
+      this.jobPostService.getJobPostByJobPostId(jobIdNum).pipe(take(1)).subscribe({
+        next: (res: any) => {
+          this.jobTitle = res?.title || res?.jobPostTitle || this.jobTitle;
+        },
+        error: () => {
+          // ignore fetch error
+        }
+      });
+    }
   }
 
   ngOnDestroy(): void {
@@ -1404,9 +1499,31 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this.router.navigate(['../'], { relativeTo: this.route });
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
     }
+
+    // 1) If an explicit backUrl is provided via query params, honor it
+    if (this.backUrl) {
+      try {
+        const decoded = decodeURIComponent(this.backUrl);
+        this.router.navigateByUrl(decoded);
+        return;
+      } catch {
+        // If decoding fails, fall through to other strategies
+      }
+    }
+
+    // 2) Prefer browser history for exact back
+    try {
+      this.location.back();
+      return;
+    } catch {
+      // Ignore and use fallback
+    }
+
+    // 3) Fallback to a sensible parent route
+    this.router.navigate(['/company/jobs']);
   }
 
 
@@ -1487,10 +1604,172 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
   }
 
   onInterviewConfirmed(interviewData: any): void {
-    console.log('Interview confirmed:', interviewData);
-    // Handle the confirmed interview data here
-    // You can send it to your API or process it as needed
-    this.clearAllModalData(); // Clear all data when interview is confirmed
+    // Build dynamic payload and call schedule API (no static values)
+    try {
+      // Validate inputs
+      const baseTime: string | undefined = interviewData?.requiredTimeSlot;
+      const baseTimezone: string | undefined = interviewData?.timezone;
+      if (!baseTime || !baseTimezone) {
+        console.error('Missing time or timezone from modal');
+        return;
+      }
+
+      // Resolve candidate and interviewer identities
+      const candidateUserId: number | undefined = this.selectedCandidateDetails?.user?.userID
+        ?? this.selectedCandidateDetails?.userID;
+      if (!candidateUserId) {
+        console.error('Candidate user ID not available');
+        return;
+      }
+
+      const selectedInterviewers = Array.isArray(this.selectedInterviewersForScheduling)
+        ? this.selectedInterviewersForScheduling
+        : [];
+      if (selectedInterviewers.length === 0) {
+        console.error('No interviewers selected');
+        return;
+      }
+
+      // Convert selected time (in selected timezone) to UTC time-of-day strings used by API
+      const selectedDateStr = moment(this.selectedDate).format('YYYY-MM-DD');
+      const localStart = moment.tz(`${selectedDateStr} ${baseTime}`, 'YYYY-MM-DD HH:mm', baseTimezone);
+      if (!localStart.isValid()) {
+        console.error('Invalid local start time derived from inputs');
+        return;
+      }
+      const localEnd = localStart.clone().add(1, 'hour'); // default 1-hour slot
+      const startTimeUtcAmPm = localStart.clone().utc().format('h:mm a');
+      const endTimeUtcAmPm = localEnd.clone().utc().format('h:mm a');
+      const startTimeUtcIso = localStart.clone().utc().toISOString();
+
+      // Prepare interviewParticipants list: candidate + all selected interviewers
+      const interviewParticipants = [
+        {
+          interviewParticipantID: 0,
+          userID: selectedInterviewers[0]?.userProfiles?.user?.userID || selectedInterviewers[0]?.userProfiles?.userID,
+          userType: 'Interviewer',
+          isExternal: true,
+          isHost: true,
+          interviewScheduleID: 0,
+          scheduleID: 0
+        },
+        {
+          interviewParticipantID: 0,
+          userID: candidateUserId,
+          userType: 'Candidate',
+          isExternal: false,
+          isHost: false,
+          interviewScheduleID: 0,
+          scheduleID: 0
+        }
+      ];
+
+      // Fallback interviewerUserID for API compatibility (first interviewer)
+      const primaryInterviewerId: number | undefined = interviewParticipants[0]?.userID;
+      if (!primaryInterviewerId) {
+        console.error('Primary interviewer user ID not available');
+        return;
+      }
+
+      const loginData: any = this.userService.getLoginData();
+      const titleBase = this.selectedJobDetails?.title || this.jobTitle || this.currentDesignation || 'Interview';
+
+      // If special/manual mode, call scheduleinterviewv2, otherwise createV2
+      if (this.isSpecialRound) {
+        const interviewerEmailList: string[] = selectedInterviewers
+          .map((itv: any) => itv?.userProfiles?.user?.email)
+          .filter((e: any) => !!e);
+        const candidateEmail: string | undefined = this.candidateInfo?.userProfiles?.user?.email
+          || this.selectedCandidateDetails?.user?.email;
+        const durationMinutes = 60; // default 60; adjust if you expose duration in UI
+        const specialPayload: any = {
+          jobPostCode: this.jobPostCode,
+          startTime: startTimeUtcIso,
+          round: Number(this.round),
+          candidateEmail: candidateEmail,
+          interviewerEmailList: interviewerEmailList,
+          clientInterviewerList: [],
+          duration: durationMinutes,
+          isforceSchedule: true,
+          isSpecialRound: true,
+          specialRoundReason: '',
+          createdBy: loginData?.email || loginData?.user?.email,
+          isReschedule: this.interviewScheduleID > 0
+        };
+
+        if (!specialPayload.jobPostCode || !specialPayload.candidateEmail || interviewerEmailList.length === 0) {
+          console.error('Missing required fields for special scheduling', specialPayload);
+          return;
+        }
+
+        this.loadingService.showLoading();
+        this.jobPostService.scheduleSpecialInterview(specialPayload).subscribe({
+          next: () => {
+            this.loadingService.hideLoading();
+            this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Interview scheduled successfully.' });
+            // Close only the modal, keep page
+            this.closeSetInterviewModal();
+            // Refresh lists and reset selections so the first modal shows updated data on next open
+            this.selectedInterviewersForScheduling = [];
+            this.clearSlotSelections();
+            this.fetchCandidateInfo();
+            this.fetchInterviewers();
+          },
+          error: (err: any) => {
+            console.error('Failed to schedule special/manual interview', err);
+            this.loadingService.hideLoading();
+          }
+        });
+      } else {
+        // Build payload following existing createV2 contract
+        const payload: any = {
+          interviewScheduleID: 0,
+          scheduleID: 0,
+          interviewType: this.selectedJobDetails?.jobPostInterviewDetails?.[Number(this.round) - 1]?.interviewType,
+          title: `${titleBase} interview for round ${Number(this.round)}`,
+          cityID: this.selectedJobDetails?.jobPostLocations?.[0]?.cityID,
+          startTime: startTimeUtcAmPm,
+          endTime: endTimeUtcAmPm,
+          candidateUserID: candidateUserId,
+          interviewerUserID: primaryInterviewerId,
+          timeZoneID: 1,
+          status: 'InterviewScheduled',
+          InteviewDate: new Date(this.selectedDate),
+          jobPostID: Number(this.jobPostID),
+          currentRound: Number(this.round),
+          roomDetails: '',
+          interviewParticipants,
+          createdBy: loginData?.email || loginData?.user?.email,
+          createdDate: new Date(Date.now()),
+          modifiedBy: loginData?.email || loginData?.user?.email,
+          modifiedDate: new Date(Date.now()),
+          isActive: true,
+          isDeleted: false
+        };
+
+        // Execute API call
+        this.loadingService.showLoading();
+        this.jobPostService.scheduleInterview(payload).subscribe({
+          next: () => {
+            this.loadingService.hideLoading();
+            this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Interview scheduled successfully.' });
+            // Close only the modal, keep page
+            this.closeSetInterviewModal();
+            // Refresh lists and reset selections so the first modal shows updated data on next open
+            this.selectedInterviewersForScheduling = [];
+            this.clearSlotSelections();
+            this.fetchCandidateInfo();
+            this.fetchInterviewers();
+          },
+          error: (err: any) => {
+            console.error('Failed to schedule interview', err);
+            this.loadingService.hideLoading();
+          }
+        });
+      }
+    } catch (e) {
+      console.error('Unexpected error scheduling interview', e);
+    }
   }
 
   goBackToInterviewerSelection(selectedInterviewers?: Interviewer[]): void {
@@ -1523,5 +1802,27 @@ export class ScheduleInterViewTZV2Component implements OnInit, OnDestroy {
       { countryID: 4, countryName: 'Canada', countryCode: 'CA', timezone: 'America/Toronto' },
       { countryID: 5, countryName: 'Australia', countryCode: 'AU', timezone: 'Australia/Sydney' }
     ];
+  }
+
+  getInterviewScheduleTitle(): string | null {
+    if (!this.candidateInfo?.userAvailabilityDateTime) {
+      return null;
+    }
+
+    for (const dateAvailability of this.candidateInfo.userAvailabilityDateTime) {
+      for (const timeSlot of dateAvailability.availabilityTimeDTO) {
+        if (timeSlot.isInterviewScheduled && timeSlot.interviewScheduleTitle) {
+          return timeSlot.interviewScheduleTitle;
+        }
+      }
+    }
+    return null;
+  }
+  getProfessionalSummary(): string {
+    if (!this.candidateInfo?.userProfiles?.userDetails?.professionalSummary) {
+      return '';
+    }
+    const summary = this.candidateInfo.userProfiles.userDetails.professionalSummary;
+    return summary.replace(/<[^>]*>/g, '').trim();
   }
 }

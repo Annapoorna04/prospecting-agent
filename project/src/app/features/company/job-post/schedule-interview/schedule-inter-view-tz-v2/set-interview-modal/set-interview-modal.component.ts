@@ -95,12 +95,12 @@ export class SetInterviewModalComponent implements OnChanges {
 
   interviewForm: FormGroup;
   clientInterviewers: ClientInterviewer[] = [];
+  selectedClientInterviewers: ClientInterviewer[] = [];
   showClientForm: boolean = false;
   maxParticipants: number = 4; // 1 candidate + 3 interviewers
   showMaxParticipantsMessage: boolean = false;
   maxParticipantsMessageText: string = '';
-  isReviewMode: boolean = false;
-  
+
   // Track selected interviewers for this modal
   selectedInterviewersForModal: Interviewer[] = [];
   
@@ -120,6 +120,7 @@ export class SetInterviewModalComponent implements OnChanges {
   availableTimezones: TimezoneInfo[] = [];
   popularTimezones: TimezoneInfo[] = [];
   timezonesByRegion: { [region: string]: TimezoneInfo[] } = {};
+  timezoneOptions: any[] = []; // Transformed data for custom dropdown
 
   constructor(private fb: FormBuilder, private timezoneService: TimezoneService, private cdr: ChangeDetectorRef) {
     this.interviewForm = this.fb.group({
@@ -134,7 +135,9 @@ export class SetInterviewModalComponent implements OnChanges {
     
     // Initialize with user's current timezone or default
     const currentTimezone = this.timezoneService.getCurrentTimezone();
-    this.interviewForm.patchValue({ timezone: currentTimezone.name });
+    // Find the matching option in timezoneOptions
+    const defaultOption = this.timezoneOptions.find(option => option.value === currentTimezone.name);
+    this.interviewForm.patchValue({ timezone: defaultOption || currentTimezone.name });
     
     // Subscribe to timezone changes to update conversions (skip initial value)
     this.interviewForm.get('timezone')?.valueChanges.pipe(
@@ -165,6 +168,36 @@ export class SetInterviewModalComponent implements OnChanges {
     
     // Load all timezones for search functionality
     this.availableTimezones = this.timezoneService.getAllTimezones();
+
+    // Transform timezone data for custom dropdown
+    this.transformTimezoneDataForDropdown();
+  }
+
+  private transformTimezoneDataForDropdown(): void {
+    this.timezoneOptions = [];
+
+    // Add popular timezones first
+    this.popularTimezones.forEach(tz => {
+      this.timezoneOptions.push({
+        label: tz.displayName,
+        value: tz.name,
+        group: 'Popular Timezones'
+      });
+    });
+
+    // Add all other timezones grouped by region
+    Object.keys(this.timezonesByRegion).forEach(region => {
+      this.timezonesByRegion[region].forEach(tz => {
+        // Skip if already added in popular timezones
+        if (!this.popularTimezones.some(popTz => popTz.name === tz.name)) {
+          this.timezoneOptions.push({
+            label: tz.displayName,
+            value: tz.name,
+            group: region
+          });
+        }
+      });
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -198,7 +231,8 @@ export class SetInterviewModalComponent implements OnChanges {
   }
 
   get totalParticipants(): number {
-    return 1 + this.selectedInterviewersForModal.length + this.clientInterviewers.length; // 1 candidate + interviewers + client interviewers
+    // Participants counted are the selected ones (not merely listed)
+    return 1 + this.selectedInterviewersForModal.length + this.selectedClientInterviewers.length;
   }
 
   get canAddClientInterviewer(): boolean {
@@ -220,7 +254,8 @@ export class SetInterviewModalComponent implements OnChanges {
       return '--:--';
     }
     
-    const selectedTimezone = this.interviewForm.get('timezone')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
     if (!selectedTimezone) {
       console.log('No selected timezone, returning base time:', baseTime);
       return baseTime;
@@ -246,7 +281,8 @@ export class SetInterviewModalComponent implements OnChanges {
       return '--:--';
     }
     
-    const selectedTimezone = this.interviewForm.get('timezone')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
     if (!selectedTimezone) {
       console.log('No selected timezone for candidate, returning base time:', baseTime);
       return baseTime;
@@ -373,7 +409,8 @@ export class SetInterviewModalComponent implements OnChanges {
     const baseTime = this.interviewForm.get('requiredTimeSlot')?.value;
     if (!baseTime) return '--:--';
     
-    const selectedTimezone = this.interviewForm.get('timezone')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
     if (!selectedTimezone || !client.timezone) return baseTime;
     
     return this.convertTimeToTimezone(baseTime, selectedTimezone, client.timezone);
@@ -429,7 +466,6 @@ export class SetInterviewModalComponent implements OnChanges {
 
   onInterviewerSelect(interviewer: Interviewer, index: number): void {
     const isSelected = this.isInterviewerSelected(interviewer);
-    
     if (isSelected) {
       // Remove if already selected
       const selectedIndex = this.selectedInterviewersForModal.findIndex(
@@ -439,15 +475,12 @@ export class SetInterviewModalComponent implements OnChanges {
         this.selectedInterviewersForModal.splice(selectedIndex, 1);
       }
     } else {
-      // Add if not selected and under limit
-      if (this.selectedInterviewersForModal.length < 3) {
+      // Add if under combined participant limit (3 total interviewers/clients)
+      if (this.getSelectedParticipantsCount() < 3) {
         this.selectedInterviewersForModal.push(interviewer);
       } else {
-        this.maxParticipantsMessageText = 'You have already selected 3 interviewers. Remove one to select another.';
+        this.maxParticipantsMessageText = 'Remove one participant to select another.';
         this.showMaxParticipantsMessage = true;
-        setTimeout(() => {
-          this.showMaxParticipantsMessage = false;
-        }, 3000);
       }
     }
   }
@@ -459,7 +492,7 @@ export class SetInterviewModalComponent implements OnChanges {
   }
 
   getSelectedParticipantsCount(): number {
-    return this.selectedInterviewersForModal.length; // Only selected interviewers count
+    return this.selectedInterviewersForModal.length + this.selectedClientInterviewers.length;
   }
 
   onRemoveClientInterviewer(client: ClientInterviewer): void {
@@ -471,7 +504,7 @@ export class SetInterviewModalComponent implements OnChanges {
   }
 
   onAddClientInterviewer(): void {
-    if (this.canAddClientInterviewer) {
+    if (this.getSelectedParticipantsCount() < 3) {
       this.showClientForm = true;
       this.newClientInterviewer = {
         id: '',
@@ -484,53 +517,62 @@ export class SetInterviewModalComponent implements OnChanges {
         stateCode: ''
       };
     } else {
-      this.maxParticipantsMessageText = 'Remove one interviewer to add a client interviewer.';
-      this.showMaxParticipantsMessage = true;
-      setTimeout(() => {
-        this.showMaxParticipantsMessage = false;
-      }, 3000);
+      // Specific copy when trying to add a client but already at 3 participants
+      this.maxParticipantsMessageText = 'Remove one interviewer to add client interviewer.';
+      this.showMaxParticipantsMessage = true; // Persist until user closes
     }
   }
 
   addClientInterviewer(): void {
-    if (this.newClientInterviewer.name && this.newClientInterviewer.email && (this.newClientInterviewer.countryName || this.newClientInterviewer.timezone)) {
-      // Determine timezone from country/state if not manually set
-      if (!this.newClientInterviewer.timezone && this.newClientInterviewer.countryName) {
-        let tz = this.getTimezoneFromCountryName(this.newClientInterviewer.countryName) || 'UTC';
-        if (this.newClientInterviewer.stateCode) {
-          const countryCode = this.getCountryCodeFromName(this.newClientInterviewer.countryName);
-          if (countryCode) {
-            const stateTz = this.timezoneService.getTimezoneFromState(countryCode, this.newClientInterviewer.stateCode);
-            if (stateTz) tz = stateTz;
-          }
-        }
-        this.newClientInterviewer.timezone = tz;
-      }
-
-      // Convert the base time to client's timezone
-      const baseTime = this.interviewForm.get('requiredTimeSlot')?.value;
-      const selectedTimezone = this.interviewForm.get('timezone')?.value;
-      let convertedTime = '--:--';
-      
-      if (baseTime && selectedTimezone && this.newClientInterviewer.timezone) {
-        convertedTime = this.convertTimeToTimezone(baseTime, selectedTimezone, this.newClientInterviewer.timezone);
-      }
-      
-      const clientInterviewer: ClientInterviewer = {
-        id: Date.now().toString(), // Simple ID generation
-        name: this.newClientInterviewer.name,
-        email: this.newClientInterviewer.email,
-        timezone: this.newClientInterviewer.timezone,
-        timeSlot: convertedTime,
-        countryID: this.newClientInterviewer.countryID,
-        countryName: this.newClientInterviewer.countryName,
-        stateCode: this.newClientInterviewer.stateCode
-      };
-      
-      this.clientInterviewers.push(clientInterviewer);
-      this.showClientForm = false;
-      this.showMaxParticipantsMessage = false;
+    if (!this.newClientInterviewer.name?.trim() || !this.newClientInterviewer.email?.trim() || !this.newClientInterviewer.timezone?.trim()) {
+      return;
     }
+
+    // Convert the base time to client's timezone
+    const baseTime = this.interviewForm.get('requiredTimeSlot')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
+    let convertedTime = '--:--';
+    
+    if (baseTime && selectedTimezone && this.newClientInterviewer.timezone) {
+      convertedTime = this.convertTimeToTimezone(baseTime, selectedTimezone, this.newClientInterviewer.timezone);
+    }
+    
+    const clientInterviewer: ClientInterviewer = {
+      id: Date.now().toString(), // Simple ID generation
+      name: this.newClientInterviewer.name,
+      email: this.newClientInterviewer.email,
+      timezone: this.newClientInterviewer.timezone,
+      timeSlot: convertedTime,
+      countryID: this.newClientInterviewer.countryID,
+      countryName: this.newClientInterviewer.countryName,
+      stateCode: this.newClientInterviewer.stateCode
+    };
+    
+    // Add to list under interviewers section
+    this.clientInterviewers.unshift(clientInterviewer);
+    this.showClientForm = false;
+    this.showMaxParticipantsMessage = false;
+  }
+
+  onClientSelect(client: ClientInterviewer): void {
+    const idx = this.selectedClientInterviewers.findIndex(c => c.id === client.id);
+    if (idx > -1) {
+      // Deselect
+      this.selectedClientInterviewers.splice(idx, 1);
+      return;
+    }
+    // Select if under limit
+    if (this.getSelectedParticipantsCount() < 3) {
+      this.selectedClientInterviewers.push(client);
+    } else {
+      this.maxParticipantsMessageText = 'Remove one participant to select another.';
+      this.showMaxParticipantsMessage = true;
+    }
+  }
+
+  isClientSelected(client: ClientInterviewer): boolean {
+    return this.selectedClientInterviewers.some(c => c.id === client.id);
   }
 
   onClientCountryNameChange(): void {
@@ -669,7 +711,8 @@ export class SetInterviewModalComponent implements OnChanges {
   }
 
   onTimezoneChange(): void {
-    const selectedTimezone = this.interviewForm.get('timezone')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
     console.log('🔄 Timezone changed to:', selectedTimezone);
     
     // Update client interviewer times when timezone changes
@@ -689,7 +732,8 @@ export class SetInterviewModalComponent implements OnChanges {
 
   private updateClientInterviewerTimes(): void {
     const baseTime = this.interviewForm.get('requiredTimeSlot')?.value;
-    const selectedTimezone = this.interviewForm.get('timezone')?.value;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
     
     if (baseTime && selectedTimezone) {
       this.clientInterviewers.forEach(client => {
@@ -701,24 +745,18 @@ export class SetInterviewModalComponent implements OnChanges {
   }
 
   onConfirm(): void {
-    // Kept for backward compatibility; route to review first
-    this.onReview();
-  }
-
-  onReview(): void {
-    if (!this.interviewForm.valid || this.participantCount === 0) return;
-    this.isReviewMode = true;
-  }
-
-  onEditFromReview(): void {
-    this.isReviewMode = false;
+    // Directly submit the interview without review
+    this.submitInterview();
   }
 
   submitInterview(): void {
     if (!this.interviewForm.valid || this.participantCount === 0) return;
+    const selectedOption = this.interviewForm.get('timezone')?.value;
+    const selectedTimezone = selectedOption?.value || selectedOption; // Handle both object and string values
+
       const interviewData = {
         requiredTimeSlot: this.interviewForm.get('requiredTimeSlot')?.value,
-        timezone: this.interviewForm.get('timezone')?.value,
+      timezone: selectedTimezone,
         candidate: this.candidate,
         interviewers: this.selectedInterviewersForModal,
         clientInterviewers: this.clientInterviewers,
@@ -738,7 +776,9 @@ export class SetInterviewModalComponent implements OnChanges {
     
     // Set default timezone to user's current timezone
     const currentTimezone = this.timezoneService.getCurrentTimezone();
-    this.interviewForm.patchValue({ timezone: currentTimezone.name });
+    // Find the matching option in timezoneOptions
+    const defaultOption = this.timezoneOptions.find(option => option.value === currentTimezone.name);
+    this.interviewForm.patchValue({ timezone: defaultOption || currentTimezone.name });
     
     // Trigger initial timezone change
     setTimeout(() => {
@@ -756,7 +796,9 @@ export class SetInterviewModalComponent implements OnChanges {
     
     // Set default timezone to user's current timezone
     const currentTimezone = this.timezoneService.getCurrentTimezone();
-    this.interviewForm.patchValue({ timezone: currentTimezone.name });
+    // Find the matching option in timezoneOptions
+    const defaultOption = this.timezoneOptions.find(option => option.value === currentTimezone.name);
+    this.interviewForm.patchValue({ timezone: defaultOption || currentTimezone.name });
   }
 
   // Helper method to get timezone display name

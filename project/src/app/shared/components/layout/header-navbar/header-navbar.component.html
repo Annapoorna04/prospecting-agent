@@ -62,8 +62,8 @@
                                     <img src="assets/images-v2/Notification-logo.svg" alt="Notifications">
                                     <!-- <span
                                         class="p-badge p-component p-badge-no-gutter p-badge-danger"
-                                        *ngIf="getNotificationCount(0) > 0" style="font-size: 11px;">
-                                        {{getNotificationCount(0)}}
+                                        *ngIf="getUnreadNotificationCount(0) > 0" style="font-size: 11px;">
+                                        {{getUnreadNotificationCount(0)}}
                                     </span> -->
                                 </div>
                             </a>
@@ -82,19 +82,19 @@
                                          [class.active]="activeTab === 'jobs'" 
                                          (click)="setActiveTab('jobs')">
                                         <span class="tab-label">Jobs</span>
-                                        <span class="tab-count" [class.active-count]="activeTab === 'jobs'">{{getNotificationCount(3)}}</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'jobs'">{{getUnreadNotificationCount(3)}}</span>
                                     </div>
                                     <div class="tab-item" 
                                          [class.active]="activeTab === 'interviews'" 
                                          (click)="setActiveTab('interviews')">
                                         <span class="tab-label">Interviews</span>
-                                        <span class="tab-count" [class.active-count]="activeTab === 'interviews'">{{getNotificationCount(1)}}</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'interviews'">{{getUnreadNotificationCount(1)}}</span>
                                     </div>
                                     <div class="tab-item" 
                                          [class.active]="activeTab === 'payments'" 
                                          (click)="setActiveTab('payments')">
                                         <span class="tab-label">Payments</span>
-                                        <span class="tab-count" [class.active-count]="activeTab === 'payments'">{{getNotificationCount(4)}}</span>
+                                        <span class="tab-count" [class.active-count]="activeTab === 'payments'">{{getUnreadNotificationCount(4)}}</span>
                                     </div>
                                 </div>
 
@@ -308,7 +308,7 @@
             <label for="markas" class="me-2">Mark as</label>
             <p-dropdown [(ngModel)]="selectedMaskasAction" [options]="markAs" [optionLabel]="'name'" [optionValue]="'name'" (onChange)="onCheckbox($event, notificationCategory)" placeholder="Select"></p-dropdown>
             <div class="ntf-right ms-2" style="font-size: 14px; font-weight: 500; padding: 5px 15px;">
-                <span>{{getNotificationCount(notificationCategory)}} New</span>
+                <span>{{getUnreadNotificationCount(notificationCategory)}} New</span>
             </div>
         </div>
     </div>

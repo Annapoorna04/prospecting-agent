@@ -1,0 +1,53 @@
+<div class="invite-card">
+  <div class="modal-header">
+    <p class="title">{{ title }}</p>
+  </div>
+
+  <form [formGroup]="form" class="form-container">
+    <div class="form-row">
+      <div class="field">
+        <label>First Name<span class="req">*</span></label>
+        <input type="text" pInputText [formControl]="form.controls.firstName" placeholder="First Name" />
+      </div>
+      <div class="field">
+        <label>Last Name<span class="req">*</span></label>
+        <input type="text" pInputText [formControl]="form.controls.lastName" placeholder="Last Name" />
+      </div>
+    </div>
+
+    <!-- Row 2: Email + Role (when company). For other types, Email spans full width -->
+    <ng-container *ngIf="type==='company'; else nonCompanyEmail">
+      <div class="form-row">
+        <div class="field">
+          <label>Email<span class="req">*</span></label>
+          <input type="email" pInputText [formControl]="form.controls.email" placeholder="Email" />
+        </div>
+                 <div class="field">
+           <label>User Role<span class="req">*</span></label>
+           <app-custom-dropdown 
+             [options]="roles" 
+             optionLabel="companyRoleName" 
+             optionValue="companyRoleID" 
+             [formControl]="form.controls.roleId" 
+             placeholder="Select">
+           </app-custom-dropdown>
+         </div>
+      </div>
+    </ng-container>
+    <ng-template #nonCompanyEmail>
+      <div class="form-row">
+        <div class="field full-width">
+          <label>Email<span class="req">*</span></label>
+          <input type="email" pInputText [formControl]="form.controls.email" placeholder="Email" />
+        </div>
+      </div>
+    </ng-template>
+  </form>
+
+  <div class="actions">
+    <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">Cancel</button>
+    <button type="button" class="btn btn-success" (click)="submit()" [disabled]="form.invalid">Send Invite</button>
+  </div>
+</div>
+
+

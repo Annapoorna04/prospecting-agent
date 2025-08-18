@@ -536,8 +536,9 @@
 <p-dialog header="Invite new user" [(visible)]="showAddUserDialog" [modal]="true" [style]="{width: '600px'}"
     [baseZIndex]="10000" [draggable]="false" [resizable]="false" [closable]="true">
     <ng-template pTemplate="body">
-        <div class="invite-user-form">
+        <!-- <div class="invite-user-form">
             <hb-company-user (userCreated)="onUserCreated()" (dialogClosed)="closeAddUserDialog()"></hb-company-user>
-        </div>
+        </div> -->
+        <hb-invite-modal [type]="'company'" (done)="onUserCreated()" (cancel)="closeAddUserDialog()"></hb-invite-modal>
     </ng-template>
 </p-dialog>
