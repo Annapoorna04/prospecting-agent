@@ -65,6 +65,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   currentDate: Date = new Date();
   closeJobPostModal: boolean = false;
   isSufficientCreditJobModal = false;
+  showShareModal: boolean = false;
+  shareEmail: string = '';
   filterFormGroup: any;
   loginData: any = '';
   selectDate: string | null | undefined = '';
@@ -869,6 +871,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   copyLink() {
+    this.showShareModal = true;
+  }
+
+  copyJobBoardLink() {
     const jobURL = window.location.origin + '/jobs/career' + `/${this.loginData.companyCode}`;
     navigator.clipboard
       .writeText(jobURL)
@@ -886,6 +892,89 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           detail: 'Failed to copy',
         });
       });
+  }
+
+  sendJobBoardEmail() {
+    const email = (this.shareEmail || '').trim();
+    if (!email) {
+      this.toastService.add({ 
+        summary: 'Error', 
+        severity: 'error', 
+        detail: 'Please enter a valid email address.' 
+      });
+      return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      this.toastService.add({ 
+        summary: 'Error', 
+        severity: 'error', 
+        detail: 'Please enter a valid email address.' 
+      });
+      return;
+    }
+
+    // Build the same URL you copy to clipboard
+    const jobBoardUrl = `${window.location.origin}/jobs/career/${this.loginData?.companyCode}`;
+
+    this.loadingService.showLoading();
+    this.companySerice
+      .sendJobBoardShareEmail(
+        this.loginData?.companyID,
+        email,
+        jobBoardUrl,
+        this.loginData?.companyName || '',
+        this.loginData?.firstName || ''
+      )
+      .subscribe({
+        next: (res) => {
+          this.loadingService.hideLoading();
+          if (res?.success) {
+            this.toastService.add({ 
+              summary: 'Success', 
+              severity: 'success', 
+              detail: `Sent to ${email}.` 
+            });
+            this.shareEmail = '';
+          } else {
+            this.toastService.add({ 
+              summary: 'Error', 
+              severity: 'error', 
+              detail: res?.message || 'Failed to send email.' 
+            });
+          }
+        },
+        error: () => {
+          this.loadingService.hideLoading();
+          this.toastService.add({ 
+            summary: 'Error', 
+            severity: 'error', 
+            detail: this.userService.getErrorMassage() 
+          });
+        }
+      });
+  }
+
+  shareOnSocial(platform: string) {
+    const jobURL = `${window.location.origin}/jobs/career/${this.loginData.companyCode}`;
+    let shareUrl = '';
+    
+    switch (platform) {
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/feed/?shareActive=true&shareUrl=${encodeURIComponent(jobURL)}`;
+        break;
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(jobURL)}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(jobURL)}&text=Check out our job opportunities!`;
+        break;
+    }
+
+    if (shareUrl) {
+      window.open(shareUrl, '_blank');
+    }
   }
 
   shareJobOnPlatform(platform: string, jobId: string) {

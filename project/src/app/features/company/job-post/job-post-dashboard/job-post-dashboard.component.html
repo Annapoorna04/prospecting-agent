@@ -325,7 +325,7 @@
                <tr>
                   <td>{{i + 1}}</td>
                   <td>{{plan.candidate}}</td>
-                  <td>{{this.jobTitle}}</td>
+                  <td>{{plan.jobTitle}}</td>
                   <td>{{plan.interviewer}}</td>
                   <td>{{plan.inteviewDate | date: 'MMM d, y' }}</td>
                </tr>
@@ -347,3 +347,68 @@
    </ng-template>
 </p-dialog>
 }
+
+<!-- Share Job Board Modal -->
+<p-dialog [(visible)]="showShareModal" [modal]="true" [style]="{width: '600px'}" [baseZIndex]="10000" 
+   [draggable]="false" [resizable]="false" [closable]="true" [header]="''" [styleClass]="'share-job-board-modal'">
+   <div class="share-job-board-content">
+      <button class="close-modal-btn" (click)="showShareModal = false">
+         <img src="assets/images-v2/x-close.svg" alt="Close" />
+      </button>
+      
+      <div class="share-header">
+         <h3 class="share-title">Share job board</h3>
+         <p class="share-subtitle">Share your project collaborate with your team</p>
+      </div>
+      
+      <div class="separator-line"></div>
+      
+      <div class="total-jobs-section">
+         <div class="total-jobs-row">
+            <span class="total-jobs-title">Total Job posts</span>
+            <span class="total-jobs-count">{{jobDashboardResponse?.totalRecords || 0}}</span>
+         </div>
+      </div>
+      
+      <div class="shareable-link-section">
+         <div class="link-content-box">
+            <div class="link-text-content">
+               <h4 class="link-title">Invite people to view jobs via a sharable link</h4>
+               <p class="link-description">Anyone with the link can view</p>
+            </div>
+            <button class="copy-link-btn" (click)="copyJobBoardLink()">
+               <img src="assets/images-v2/safearea.svg" alt="Safe Area" class="chain-icon" />
+               Copy link
+            </button>
+         </div>
+      </div>
+      
+      <div class="email-sharing-section">
+         <h4 class="email-title">Send job board via email id</h4>
+         <div class="email-input-container">
+            <input type="email" class="email-input" placeholder="Enter email address" 
+                   [(ngModel)]="shareEmail" (keyup.enter)="sendJobBoardEmail()" />
+            <button class="send-btn" (click)="sendJobBoardEmail()">Send</button>
+         </div>
+      </div>
+      
+      <div class="social-separator-line"></div>
+      
+      <div class="social-sharing-section">
+         <div class="social-content-row">
+            <h4 class="social-title">Share via social media</h4>
+            <div class="social-icons">
+               <button class="social-btn facebook" (click)="shareOnSocial('facebook')">
+                  <img src="assets/images-v2/FB.svg" alt="Facebook" />
+               </button>
+               <button class="social-btn linkedin" (click)="shareOnSocial('linkedin')">
+                  <img src="assets/images-v2/linkedin.svg" alt="LinkedIn" />
+               </button>
+               <button class="social-btn twitter" (click)="shareOnSocial('twitter')">
+                  <img src="assets/images-v2/X.svg" alt="X (Twitter)" />
+               </button>
+            </div>
+         </div>
+      </div>
+   </div>
+</p-dialog>

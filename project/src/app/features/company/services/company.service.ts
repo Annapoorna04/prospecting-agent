@@ -1233,6 +1233,12 @@ export class CompanyService {
     return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
   }
 
+  sendJobBoardShareEmail(companyID: number,toEmail: string,jobBoardUrl: string,companyName?: string,invitedByName?: string) {
+    const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
+    const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };
+    return this.http.post<any>(url, body);
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

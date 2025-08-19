@@ -102,7 +102,10 @@ export class InterviewerProfileComponent implements OnInit {
     this.spinnerService.showLoading();
     this.interviewTypeList = [
       { label: 'All', value: 'all' },
-      ...JSON.parse(JSON.stringify(this.masterData.interviewTypes))
+      { label: 'Bot', value: 1 },
+      { label: 'Virtual', value: 2 },
+      { label: 'Phone', value: 3 },
+      { label: 'Coding Test', value: 4 }
     ]
     this.loginData = this.userService.getLoginData();
     this.route.paramMap.subscribe((e: any) => {
@@ -111,13 +114,19 @@ export class InterviewerProfileComponent implements OnInit {
       }
     })
 
-    this.candidateService.getInterviewerDatabyId(this.receivedUserId).subscribe({
-      next: (candidatePayload: any) => {
-        this.candidatePayload = candidatePayload
-        this.user = this.candidatePayload.data.user;
-        this.userDetails = this.candidatePayload.data.userDetails;
-        this.pdfUrl = candidatePayload.data?.user?.resume;
-        this.isExpiring = this.checkExpiringSoon(candidatePayload?.data?.interviewerIDVerification?.idExpirationDate)
+            this.candidateService.getInterviewerDatabyId(this.receivedUserId).subscribe({
+          next: (candidatePayload: any) => {
+            this.candidatePayload = candidatePayload
+            this.user = this.candidatePayload.data.user;
+            
+            // Set default verification status if not provided
+            if (this.user && this.user.isIDVerified === undefined) {
+              this.user.isIDVerified = false;
+            }
+            
+            this.userDetails = this.candidatePayload.data.userDetails;
+            this.pdfUrl = candidatePayload.data?.user?.resume;
+            this.isExpiring = this.checkExpiringSoon(candidatePayload?.data?.interviewerIDVerification?.idExpirationDate)
         //console.log(this.pdfUrl);
         console.log(this.userDetails);
 
@@ -154,6 +163,9 @@ export class InterviewerProfileComponent implements OnInit {
         // this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.spinnerService.hideLoading();
+        
+        // Load interviews after profile data is loaded
+        this.fetchAllInterviews();
 
       },
       error: (error: any) => {
@@ -170,7 +182,6 @@ export class InterviewerProfileComponent implements OnInit {
 
     this.setupBasicDetailsForm();
     this.buildForm()
-    this.fetchAllInterviews()
     this.interviewRounds = this.generateArray()
 
 
@@ -180,7 +191,8 @@ export class InterviewerProfileComponent implements OnInit {
         { label: 'All', value: 'all' },
         { label: 'Bot', value: 1 },
         { label: 'Virtual', value: 2 },
-        { label: 'Coding-Test', value: 3 }
+        { label: 'Phone', value: 3 },
+        { label: 'Coding Test', value: 4 }
       ]
     })
 
@@ -209,10 +221,11 @@ export class InterviewerProfileComponent implements OnInit {
       interviewStatus: [null],
       interviewType: [null],
       interviewRound: [null],
-      sortBy: [true],
+      sortBy: [false], // Default to descending (latest first)
       searchParameter: [null],
+      interviewSearch: [''], // Add the required interviewSearch field
       jobPostID: [null],
-      companyID: [null]
+      companyID: [this.loginData?.companyID || null]
     })
   }
 
@@ -297,7 +310,7 @@ export class InterviewerProfileComponent implements OnInit {
   ]
 
 
-  sortBy: boolean = true
+  sortBy: boolean = false
   sortByList = [
     { label: 'Ascending by date', value: true },
     { label: 'Descending by date', value: false }
@@ -312,16 +325,72 @@ export class InterviewerProfileComponent implements OnInit {
   getInterviewTypeDisplayName(interviewTypeId: number | null | undefined): string {
     if (!interviewTypeId) return 'N/A';
     
+    // Log for debugging
+    console.log(`Getting interview type display name for ID: ${interviewTypeId}`);
+    
     switch (interviewTypeId) {
       case 1:
         return 'Bot';
       case 2:
         return 'Virtual';
       case 3:
-        return 'Coding-Test';
+        return 'Phone';
+      case 4:
+        return 'Coding Test';
       default:
+        console.log(`Unknown interview type ID: ${interviewTypeId}, returning N/A`);
         return 'N/A';
     }
+  }
+
+  // Helper method to get round display name
+  getRoundDisplayName(currentRound: number | null | undefined): string {
+    if (currentRound === null || currentRound === undefined) return 'N/A';
+    
+    // Log for debugging
+    console.log(`Getting round display name for currentRound: ${currentRound}`);
+    
+    // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
+    if (currentRound === 0) {
+      console.log(`Round 0 detected, returning 'Applied'`);
+      return 'Applied';
+    }
+    
+    console.log(`Returning round number: ${currentRound}`);
+    return currentRound.toString();
+  }
+
+  // Helper method to format status display names with proper spacing
+  formatStatusDisplayName(status: string | null | undefined): string {
+    if (!status) return 'N/A';
+    
+    // Handle special cases first
+    const statusMap: { [key: string]: string } = {
+      'NoShow': 'No Show',
+      'CancelledByCompany': 'Cancelled By Company',
+      'CancelledByCandidate': 'Cancelled By Candidate',
+      'CancelledByInterviewer': 'Cancelled By Interviewer',
+      'FeedbackPending': 'Feedback Pending',
+      'DecisionPending': 'Decision Pending',
+      'InterviewCompleted': 'Interview Completed',
+      'InterviewScheduled': 'Interview Scheduled',
+      'AppShortlisted': 'Shortlisted',
+      'AppNotShortlisted': 'Not Shortlisted',
+      'OnHold': 'On Hold',
+      'Rejected': 'Rejected',
+      'Selected': 'Selected',
+      'EmailSent': 'Email Sent',
+      'Pending': 'Pending',
+      'Rescheduled': 'Rescheduled'
+    };
+    
+    // Check if we have a direct mapping
+    if (statusMap[status]) {
+      return statusMap[status];
+    }
+    
+    // Generic camelCase to spaced format conversion
+    return status.replace(/([A-Z])/g, ' $1').trim();
   }
 
   paginateList(i: any) {
@@ -338,6 +407,20 @@ export class InterviewerProfileComponent implements OnInit {
     formObject.interviewRound = this.filterForm.value.interviewRound == "" || this.filterForm.value.interviewRound == null ? [] : [this.filterForm.value.interviewRound]
     formObject.interviewStatus = this.filterForm.value.interviewStatus == "" || this.filterForm.value.interviewStatus == null ? [] : [this.filterForm.value.interviewStatus]
     formObject.userID = this.receivedUserId
+    formObject.interviewSearch = this.filterForm.value.searchParameter || '' // Add the required interviewSearch field
+    
+    // Add company filtering to show only interviews for the current company
+    if (this.loginData && this.loginData.companyID) {
+      formObject.companyID = this.loginData.companyID
+    }
+    
+    // Ensure sortBy is a primitive value
+    if (typeof formObject.sortBy === 'object' && formObject.sortBy !== null) {
+      formObject.sortBy = formObject.sortBy.value !== undefined ? formObject.sortBy.value : false;
+    }
+
+    // Debug: Log what's being sent to the API
+    console.log('Interviewer API Payload:', formObject);
 
     this.service.getInterviews(formObject).subscribe({
       next: (data: any) => {
@@ -348,12 +431,30 @@ export class InterviewerProfileComponent implements OnInit {
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
+        
+        // Log interview data for debugging
         console.log('Interviews loaded successfully');
+        console.log('Interview data:', this.interviewsList);
+        this.interviewsList.forEach((interview: any, index: number) => {
+          console.log(`Interview ${index + 1}:`, {
+            candidate: interview.candidate,
+            currentRound: interview.currentRound,
+            interviewType: interview.interviewType,
+            status: interview.status
+          });
+        });
 
         this.spinnerService.hideLoading()
       },
       error: (err: any) => {
-        this.spinnerService.hideLoading()
+        console.error('Error fetching interviews:', err);
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Interviews',
+          detail: 'Error loading interviews. Please try again.',
+          life: 3000
+        });
       }
     })
   }
@@ -468,6 +569,14 @@ export class InterviewerProfileComponent implements OnInit {
         pageOffSet: 1
       });
       this.fetchAllInterviews();
+    } else if (selected && typeof selected === 'object') {
+      // Handle case where selected might be the option object itself
+      const value = selected.value !== undefined ? selected.value : 'all';
+      this.filterForm.patchValue({
+        interviewStatus: value === 'all' ? [] : [value],
+        pageOffSet: 1
+      });
+      this.fetchAllInterviews();
     }
   }
 
@@ -475,6 +584,14 @@ export class InterviewerProfileComponent implements OnInit {
     if (selected && selected.value !== undefined) {
       this.filterForm.patchValue({
         interviewRound: selected.value === 'all' ? [] : [selected.value],
+        pageOffSet: 1
+      });
+      this.fetchAllInterviews();
+    } else if (selected && typeof selected === 'object') {
+      // Handle case where selected might be the option object itself
+      const value = selected.value !== undefined ? selected.value : 'all';
+      this.filterForm.patchValue({
+        interviewRound: value === 'all' ? [] : [value],
         pageOffSet: 1
       });
       this.fetchAllInterviews();
@@ -488,6 +605,14 @@ export class InterviewerProfileComponent implements OnInit {
         pageOffSet: 1
       });
       this.fetchAllInterviews();
+    } else if (selected && typeof selected === 'object') {
+      // Handle case where selected might be the option object itself
+      const value = selected.value !== undefined ? selected.value : 'all';
+      this.filterForm.patchValue({
+        interviewType: value === 'all' ? [] : [value],
+        pageOffSet: 1
+      });
+      this.fetchAllInterviews();
     }
   }
 
@@ -495,6 +620,14 @@ export class InterviewerProfileComponent implements OnInit {
     if (selected && selected.value !== undefined) {
       this.filterForm.patchValue({
         sortBy: selected.value,
+        pageOffSet: 1
+      });
+      this.fetchAllInterviews();
+    } else if (selected && typeof selected === 'object') {
+      // Handle case where selected might be the option object itself
+      const value = selected.value !== undefined ? selected.value : false;
+      this.filterForm.patchValue({
+        sortBy: value,
         pageOffSet: 1
       });
       this.fetchAllInterviews();

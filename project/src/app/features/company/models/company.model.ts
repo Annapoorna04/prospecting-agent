@@ -245,7 +245,10 @@ export interface CandidateDetails {
   experience: number,
   cityID: number,
   source: string,
-  email: string
+  email: string,
+  profilePhoto?: string;
+  phone?: string;
+  appliedDate?: string;
 }
 
 export interface JobDetails {
@@ -262,6 +265,12 @@ export interface JobDetails {
   pocEmail: string,
   jobCode: string,
   createdBYName: string,
+  jobPostSkills?: Array<{
+    skillID: number;
+    skillName: string;
+    yearsOfExperience: number | null;
+    isRequired: boolean;
+  }>;
 }
 
 export interface CompanyFeatures {

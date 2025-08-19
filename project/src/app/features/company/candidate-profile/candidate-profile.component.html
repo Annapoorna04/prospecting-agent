@@ -1,4 +1,6 @@
 <div class="jobseeker-profile-container" style="background-color: #FCFCFC;">
+  <hb-spinner></hb-spinner>
+  <!-- <hb-header-navbar feature="company"></hb-header-navbar> -->
   <div class="profile-layout">
     <!-- Page Heading -->
     <div class="page-heading">
@@ -35,6 +37,12 @@
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
                 {{ user?.mobile }}
               </p>
+              
+              <!-- ID Verification Status -->
+              <div *ngIf="user?.isIDVerified" class="verified-account">
+                <img src="assets/images-v2/Verified_Check.svg" alt="Verified Check" class="verified-icon" />
+                <span class="verified-text">Verified Account</span>
+              </div>
                         </div>
                     </div>
 
@@ -173,32 +181,40 @@
                 </div>
                 <div class="sort-section">
                   <span class="sort-label">Sort by:</span>
-                  <app-custom-dropdown 
+                  <p-dropdown 
                     [options]="sortOptions" 
-                    [selected]="currentSortOptionValue"
-                    [placeholder]="currentSortOptionValue?.label || 'Ascending by date'"
-                    (onChange)="onSortByChange($event)" style="border-radius: 24px;">
-                  </app-custom-dropdown>
+                    [ngModel]="currentSortOptionValue"
+                    optionLabel="label"
+                    placeholder="Descending by date"
+                    (onChange)="onSortByChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
                 </div>
                 <div class="filter-dropdowns">
-                  <app-custom-dropdown 
+                  <p-dropdown 
                     [options]="statusOptions" 
-                    [selected]="currentStatusOption"
+                    [ngModel]="currentStatusOption"
+                    optionLabel="label"
                     placeholder="Status"
-                    (onChange)="onStatusChange($event)" style="border-radius: 24px;">
-                  </app-custom-dropdown>
-                  <app-custom-dropdown 
+                    (onChange)="onStatusChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                  <p-dropdown 
                     [options]="roundOptions" 
-                    [selected]="currentRoundOption"
+                    [ngModel]="currentRoundOption"
+                    optionLabel="label"
                     placeholder="Round"
-                    (onChange)="onRoundChange($event)" style="border-radius: 24px;">
-                  </app-custom-dropdown>
-                  <app-custom-dropdown 
+                    (onChange)="onRoundChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                  <p-dropdown 
                     [options]="interviewTypeOptions" 
-                    [selected]="currentInterviewTypeOption"
+                    [ngModel]="currentInterviewTypeOption"
+                    optionLabel="label"
                     placeholder="Interview type"
-                    (onChange)="onInterviewTypeChange($event)" style="border-radius: 24px;">
-                  </app-custom-dropdown>
+                    (onChange)="onInterviewTypeChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
                 </div>
               </div>
 
@@ -212,12 +228,19 @@
                   <div class="table-cell">Round</div>
                   <div class="table-cell">Interview type</div>
                 </div>
+                
+                <!-- Show "No Data Found" when no interviews -->
+                <div class="table-row no-data-row" *ngIf="!interviewList || interviewList.length === 0">
+                  <div class="table-cell no-data-cell" colspan="7">No Data Found</div>
+                </div>
+                
+                <!-- Show interview rows when data exists -->
                 <div class="table-row" *ngFor="let interview of interviewList">
                   <div class="table-cell">{{ interview.candidate || 'N/A' }}</div>
                   <div class="table-cell">{{ interview.jobPostCode || 'N/A' }}</div>
                   <div class="table-cell">
                     <span class="status-badge" [ngClass]="getStatusClass(interview.status)">
-                      {{ getStatusDisplayName(interview.status) }}
+                      {{ formatStatusDisplayName(interview.status) }}
                     </span>
                   </div>
                   <div class="table-cell">{{ interview.localDate ? (interview.localDate | date:'MMM dd, yyyy') : 'N/A' }}</div>

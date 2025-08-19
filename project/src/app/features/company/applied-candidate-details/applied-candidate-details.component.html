@@ -1,4 +1,6 @@
 <div class="candidate-details-container" *ngIf="appliedListData">
+  <hb-spinner></hb-spinner>
+  <!-- <hb-header-navbar feature="company"></hb-header-navbar> -->
   <!-- Candidate Header with Back Button -->
   <div class="candidate-header-row">
     <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
@@ -31,16 +33,27 @@
 
         <!-- Contact Information -->
         <div class="contact-info">
-          <div class="candidate-email">{{ appliedListData?.email }}</div>
-          <div class="candidate-phone">{{ appliedListData?.number }}</div>
-          <button class="view-full-profile-btn" (click)="viewFullProfile()">
-            View full profile
-          </button>
+          <div class="candidate-email">
+            <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
+            {{ appliedListData?.email }}
+          </div>
+          <div class="contact-row">
+            <div class="candidate-phone">
+              <img src="assets/images-v2/phone.svg" alt="Phone" class="user-icon" />
+              {{ appliedListData?.number }}
+            </div>
+            <button class="view-full-profile-btn" (click)="viewFullProfile()">
+              View full profile
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Candidate Details -->
       <div class="candidate-details">
+        <!-- Separator line above Experience section -->
+        <div class="separator-line"></div>
+        
         <div class="detail-row">
           <div class="detail-label">Experience</div>
           <div class="detail-value">{{ appliedListData?.experience }} years</div>
@@ -158,7 +171,9 @@
                   
                   <!-- Left Side: Interview Details -->
                   <div class="interview-details-vertical">
-                                        <div class="interview-details-row">
+                    
+                    <!-- Row 1: Interview type, Start time, End time -->
+                    <div class="interview-details-row">
                       <div class="interview-details-col">
                         <div class="interview-details-label">Interview type</div>
                         <div class="interview-details-value">
@@ -170,51 +185,75 @@
                           </ng-template>
                         </div>
                       </div>
-                      <div class="interview-details-col" *ngIf="round.startTime">
+                      <div class="interview-details-col">
                         <div class="interview-details-label">Start time</div>
-                        <div class="interview-details-value">{{ round.startTime }}</div>
+                        <div class="interview-details-value">{{ round.startTime || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col" *ngIf="round.endTime">
+                      <div class="interview-details-col">
                         <div class="interview-details-label">End time</div>
-                        <div class="interview-details-value">{{ round.endTime }}</div>
+                        <div class="interview-details-value">{{ round.endTime || 'N/A' }}</div>
                       </div>
                     </div>
 
+                    <!-- Row 2: Results, Interviewer name, Interview ID -->
                     <div class="interview-details-row">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Results</div>
+                        <div class="interview-details-value">{{ round.result || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col" *ngIf="!isBotInterview(round)">
+                        <div class="interview-details-label">Interviewer name</div>
+                        <div class="interview-details-value">
+                          <ng-container *ngIf="round.interviewerDetails?.length > 0; else noInterviewer">
+                            <span *ngFor="let interviewer of round.interviewerDetails; let i = index" 
+                                  class="interviewer-name-link"
+                                  (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                              {{ interviewer.name || 'N/A' | customtitlecase }}
+                              <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
+                            </span><span *ngIf="i < round.interviewerDetails.length - 1">, </span>
+                          </ng-container>
+                          <ng-template #noInterviewer>
+                            N/A
+                          </ng-template>
+                        </div>
+                      </div>
+                      <div class="interview-details-col" *ngIf="isBotInterview(round)">
+                        <div class="interview-details-label"></div>
+                        <div class="interview-details-value"></div>
+                      </div>
                       <div class="interview-details-col">
                         <div class="interview-details-label">Interview ID</div>
                         <div class="interview-details-value">{{ round.interviewScheduleID || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col">
-                        <div class="interview-details-label">Status</div>
-                        <div class="interview-details-value">{{ round.status || 'N/A' }}</div>
-                      </div>
                     </div>
 
-                    <div class="interview-details-row" *ngIf="round.result">
+                    <!-- Row 3: Shortlisted by, Shortlist date & time, [Empty for balance] -->
+                    <div class="interview-details-row">
                       <div class="interview-details-col">
-                        <div class="interview-details-label">Results</div>
-                        <div class="interview-details-value">{{ round.result }}</div>
-                      </div>
-                      <div class="interview-details-col" *ngIf="round.shortlistedByName">
                         <div class="interview-details-label">Shortlisted by</div>
-                        <div class="interview-details-value">{{ round.shortlistedByName }}</div>
+                        <div class="interview-details-value">{{ round.shortlistedByName || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col" *ngIf="round.shortlistDateTime">
+                      <div class="interview-details-col">
                         <div class="interview-details-label">Shortlist date & time</div>
-                        <div class="interview-details-value">{{ round.shortlistDateTime }}</div>
+                        <div class="interview-details-value">{{ round.shortlistDateTime || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <!-- Empty column for balance -->
                       </div>
                     </div>
 
-                    <div class="interview-details-row shortlist-row" *ngIf="round.shortlistReason">
-                      <div class="interview-details-label">Shortlist Reason :</div>
-                      <div class="interview-details-value">
-                        {{ round.shortlistReason }}
+                    <!-- Row 5: Shortlist Reason (if available) -->
+                    <div class="interview-details-row shortlist-row" *ngIf="round.shortlistReason && round.shortlistReason !== 'N/A' && round.shortlistReason.trim() !== ''">
+                      <div class="interview-details-col full-width">
+                        <div class="interview-details-label">Shortlist Reason</div>
+                        <div class="interview-details-value">
+                          {{ round.shortlistReason }}
+                        </div>
                       </div>
                     </div>
 
                     <!-- Interviewer Information -->
-                    <div class="interview-details-row">
+                    <!-- <div class="interview-details-row">
                       <div class="interview-details-col">
                         <div class="interview-details-label">Interviewer name</div>
                         <div class="interview-details-value">
@@ -231,13 +270,14 @@
                           </ng-template>
                         </div>
                       </div>
-                                              <div class="interview-details-col">
-                          <div class="interview-details-label">Rate</div>
-                          <div class="interview-details-value">${{ round.interviewerDetails?.[0]?.rate || 0 }}/hr</div>
-                        </div>
-                    </div>
+                                              
+                    </div> -->
 
-                    <div class="interview-details-row">
+                    <div class="interview-details-row" *ngIf="!isBotInterview(round)">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Rate</div>
+                        <div class="interview-details-value">${{ round.interviewerDetails?.[0]?.rate || 0 }}/hr</div>
+                      </div>
                       <div class="interview-details-col">
                         <div class="interview-details-label">Email ID</div>
                         <div class="interview-details-value ellipsis">{{ round.interviewerDetails?.[0]?.email || 'N/A' }}</div>
@@ -254,6 +294,21 @@
                         </div>
                       </div>
                     </div>
+                    <!-- Empty row for Bot interviews to maintain spacing -->
+                    <div class="interview-details-row" *ngIf="isBotInterview(round)">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label"></div>
+                        <div class="interview-details-value"></div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label"></div>
+                        <div class="interview-details-value"></div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label"></div>
+                        <div class="interview-details-value"></div>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- Right Side: Video & Feedback Buttons -->
@@ -267,7 +322,7 @@
                     </div>
 
                     <div class="feedback-buttons-container">
-                      <button class="feedback-btn" (click)="viewInterviewerFeedback(round)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(round)" (click)="viewInterviewerFeedback(round)">
                         View interviewer feedback
                       </button>
                       <button class="feedback-btn" (click)="viewJobseekerFeedback(round)">

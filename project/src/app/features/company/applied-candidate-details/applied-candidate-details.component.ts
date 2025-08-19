@@ -956,7 +956,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       this.showVideoSelection = false;
       
       this.getVideoLinks(round.interviewScheduleID);
-      this.videoPopup = true;
+      // Don't open popup immediately - wait for video links to be fetched
     } else {
       this.toastService.add({
         severity: 'error',
@@ -999,6 +999,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               this.videoLink.set(decryptedLinks[0]);
               console.log('Video links set successfully:', this.videoLinks);
               
+              // Only open popup when we have actual video recordings
+              this.videoPopup = true;
+              
               // Fix: Load and play the first video after popup renders and we have valid URLs
               setTimeout(() => {
                 const el = this.interviewVideo?.nativeElement;
@@ -1021,6 +1024,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
                 detail: 'No recordings found!',
                 life: 3000
               });
+              // Don't open popup when no recordings are found
             }
           } catch (e) {
             console.error('Decryption error:', e);
@@ -1472,6 +1476,32 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         return 'status-noshow';
       case 'pending':
         return 'status-pending';
+      case 'rejected':
+      case 'reject':
+        return 'status-rejected';
+      case 'selected':
+      case 'success':
+      case 'interviewcompleted':
+        return 'status-selected';
+      case 'completed':
+        return 'status-completed';
+      case 'onhold':
+      case 'on hold':
+        return 'status-onhold';
+      case 'rescheduled':
+        return 'status-rescheduled';
+      case 'interviewscheduled':
+        return 'status-interviewscheduled';
+      case 'applied':
+        return 'status-applied';
+      case 'emailsent':
+        return 'status-emailsent';
+      case 'feedbackpending':
+        return 'status-feedbackpending';
+      case 'specialinterviewscheduled':
+        return 'status-specialinterviewscheduled';
+      case 'notshortlisted':
+        return 'status-notshortlisted';
       default:
         return 'status-pending';
     }
@@ -1485,4 +1515,50 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     return `${decimal} yrs`;
   }
 
-} 
+  // Method to check if an interview round is a Bot interview
+  isBotInterview(round: any): boolean {
+    if (round?.interviewType) {
+      // Check if interviewType is a number (ID) or string
+      if (typeof round.interviewType === 'number') {
+        return round.interviewType === 1; // 1 represents Bot interview
+      } else if (typeof round.interviewType === 'string') {
+        return round.interviewType.toLowerCase() === 'bot';
+      }
+    }
+    return false;
+  }
+
+  // Helper method to format status display names with proper spacing
+  formatStatusDisplayName(status: string | null | undefined): string {
+    if (!status) return 'N/A';
+    
+    // Handle special cases first
+    const statusMap: { [key: string]: string } = {
+      'NoShow': 'No Show',
+      'CancelledByCompany': 'Cancelled By Company',
+      'CancelledByCandidate': 'Cancelled By Candidate',
+      'CancelledByInterviewer': 'Cancelled By Interviewer',
+      'FeedbackPending': 'Feedback Pending',
+      'DecisionPending': 'Decision Pending',
+      'InterviewCompleted': 'Interview Completed',
+      'InterviewScheduled': 'Interview Scheduled',
+      'AppShortlisted': 'Shortlisted',
+      'AppNotShortlisted': 'Not Shortlisted',
+      'OnHold': 'On Hold',
+      'Rejected': 'Rejected',
+      'Selected': 'Selected',
+      'EmailSent': 'Email Sent',
+      'Pending': 'Pending',
+      'Rescheduled': 'Rescheduled'
+    };
+    
+    // Check if we have a direct mapping
+    if (statusMap[status]) {
+      return statusMap[status];
+    }
+    
+    // Generic camelCase to spaced format conversion
+    return status.replace(/([A-Z])/g, ' $1').trim();
+  }
+
+}

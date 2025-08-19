@@ -795,3 +795,295 @@ p-panel .mb-2 {
     line-height: normal;
   }
 }
+
+// Share Job Board Modal Styles - Maximum specificity override
+.share-job-board-modal {
+  .p-dialog-content {
+    padding: 16px 24px !important;
+  }
+}
+
+.share-job-board-content {
+  position: relative;
+}
+
+.close-modal-btn {
+  position: absolute;
+  right: 0px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+  z-index: 10;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  img {
+    width: 16px;
+    height: 16px;
+    filter: brightness(0) saturate(100%);
+  }
+
+  &:hover img {
+    filter: brightness(0) saturate(100%);
+  }
+}
+
+// Override the more specific rule
+.p-dialog.share-job-board-modal .p-dialog-content {
+  padding: 16px 24px !important;
+}
+
+// Maximum specificity override
+body .p-dialog.share-job-board-modal .p-dialog-content {
+  padding: 16px 24px !important;
+}
+
+// Direct element override
+:host ::ng-deep .share-job-board-modal .p-dialog-content {
+  padding: 16px 24px !important;
+}
+
+.share-header {
+  text-align: left;
+  margin-bottom: 24px;
+
+  .share-title {
+    color: var(--Neutral-800, #40454A);
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0 0 8px 0;
+  }
+
+  .share-subtitle {
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    margin: 0;
+  }
+}
+
+.total-jobs-section {
+  margin-bottom: 10px;
+
+  .total-jobs-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+
+    .total-jobs-title {
+      color: var(--Neutral-800, #40454A);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin: 0;
+    }
+
+    .total-jobs-count {
+      color: var(--Neutral-800, #40454A);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+  }
+}
+
+.shareable-link-section {
+  margin-bottom: 24px;
+
+  .link-content-box {
+    border-radius: 12px;
+    background: var(--Blue-25, #F5FCFF);
+    display: flex;
+    padding: 12px 16px;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .link-text-content {
+    flex: 1;
+    margin-right: 16px;
+
+    .link-title {
+      color: var(--Neutral-800, #40454A);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 20px;
+      margin: 0 0 4px 0;
+    }
+
+    .link-description {
+      color: var(--Neutral-800, #40454A);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 130%;
+      margin: 0;
+    }
+  }
+
+  .copy-link-btn {
+    border-radius: 34px;
+    border: 1px solid var(--Primary-Green, #22BD52);
+    background: var(--Primary-Green, #22BD52);
+    width: 131px;
+    height: 35px;
+    flex-shrink: 0;
+    color: #FFF;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #1ea449;
+      border-color: #1ea449;
+    }
+
+    .chain-icon {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+.email-sharing-section {
+  margin-bottom: 24px;
+
+  .email-title {
+    color: var(--Neutral-800, #40454A);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+    margin: 0 0 12px 0;
+  }
+
+  .email-input-container {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+
+    .email-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid #e9ecef;
+      border-radius: 6px;
+      font-family: Poppins;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+
+      &:focus {
+        border-color: var(--Primary-Green, #22BD52);
+      }
+
+      &::placeholder {
+        color: #adb5bd;
+      }
+    }
+
+    .send-btn {
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: #FFF;
+      width: 116px;
+      height: 35px;
+      flex-shrink: 0;
+      color: var(--Primary-Green, #22BD52);
+      font-family: Poppins;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--Primary-Green, #22BD52);
+        color: white;
+      }
+    }
+  }
+}
+
+.social-separator-line {
+  height: 0.6px;
+  background: #D9D9D9;
+  flex-shrink: 0;
+  margin: 19px 0;
+}
+
+.social-sharing-section {
+  .social-content-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .social-title {
+    color: var(--Neutral-800, #40454A);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+    margin: 0;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 16px;
+
+    .social-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+      background: transparent;
+      padding: 8px;
+
+      &:hover {
+        transform: scale(1.1);
+      }
+
+      img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+      }
+    }
+  }
+}

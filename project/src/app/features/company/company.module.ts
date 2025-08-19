@@ -47,7 +47,7 @@ import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DashboardAllJobPostingsComponent } from './company-dashboard/dashboard-pages/dashboard-all-job-postings/dashboard-all-job-postings.component';
 import { CandidatePipelineComponent } from './company-dashboard/dashboard-pages/candidate-pipeline/candidate-pipeline.component';
 import { DashboardAllInterviewsComponent } from './company-dashboard/dashboard-pages/dashboard-all-interviews/dashboard-all-interviews.component';
@@ -133,7 +133,7 @@ import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-n
     SetInterviewModalComponent,
     InviteModalComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
