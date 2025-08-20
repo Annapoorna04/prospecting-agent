@@ -1147,10 +1147,14 @@ export class CompanyService {
     return this.http.get(url);
   }
 
-  exportBillingReportExcel(dateRange: string[]) {
-    const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
-    return this.http.post(url, dateRange, { responseType: 'blob' });
-  }
+  exportBillingReportExcel(dateRange: string[], companyCode: string) {
+  const url = `${environment.aggBaseUrl}/Company/getbillingreportexcel`;
+  const body = {
+    dateRange: dateRange,
+    companyCode: companyCode
+  };
+  return this.http.post(url, body, { responseType: 'blob' });
+}
 
   sendOtpToEmail(firstName: string, lastName: string, email: string, consentGiven: boolean): Observable<any> {
     const url = `${environment.apiUrl}/Company/sendrecordingaccessotpemail`;

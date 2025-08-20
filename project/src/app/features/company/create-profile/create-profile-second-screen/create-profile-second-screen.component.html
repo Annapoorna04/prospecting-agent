@@ -127,18 +127,18 @@
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
-                                 <label for="state">State</label>
+                                 <label for="state">State<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="stateName" optionValue="stateID" placeholder="select state"
                                     [control]="createCompanyUserForm.controls.stateID" [options]="states ?? []"
-                                    [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)">
+                                    [showClear]="false"[required]="true"  [filter]="filter" (onChange)="setCities($event.value)">
                                  </hb-dropdown>
                               </div>
 
                               <div class="col-lg-4 col-md-6">
-                                 <label for="city">City</label>
+                                 <label for="city">City<span class="mandatory">*</span></label>
                                  <hb-dropdown optionLabel="cityName" optionValue="cityID"
                                     [control]="createCompanyUserForm.controls.cityID" [options]="cities ?? []"
-                                    [showClear]="false" [filter]="filter" placeholder="select city">
+                                    [showClear]="false" [required]="true" [filter]="filter" placeholder="select city">
                                  </hb-dropdown>
                               </div>
                               <div class="col-lg-4 col-md-6">
