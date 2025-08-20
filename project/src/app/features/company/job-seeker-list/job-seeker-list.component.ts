@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit, OnDestroy, PLATFORM_ID, ViewChild, HostListener } from '@angular/core';
+import { Component, Inject, Input, OnInit, OnDestroy, PLATFORM_ID, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -1031,90 +1031,5 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
     this.showExtraIndustry = !this.showExtraIndustry;
   }
 
-  currentMenuModel: any[] = [];
-  isMenuOpen: boolean = false;
-  currentMenuData: any = null;
-  menuPosition: { x: number; y: number } = { x: 0, y: 0 };
 
-  openMenu(event: MouseEvent, appliedListData: any) {
-    event.preventDefault();
-    event.stopPropagation();
-    
-    this.currentMenuModel = this.getMenuItems(appliedListData);
-    
-    if (this.isMenuOpen && this.currentMenuData !== appliedListData) {
-      this.isMenuOpen = false;
-      this.currentMenuData = null;
-    }
-    
-    if (this.isMenuOpen && this.currentMenuData === appliedListData) {
-      this.isMenuOpen = false;
-      this.currentMenuData = null;
-    } else {
-      this.isMenuOpen = true;
-      this.currentMenuData = appliedListData;
-      
-      const button = event.currentTarget as HTMLElement;
-      const buttonRect = button.getBoundingClientRect();
-      
-      const menuWidth = 180;
-      const menuHeight = 120; 
-      const buttonOffsetLeft = button.offsetLeft;
-      const buttonOffsetTop = button.offsetTop;
-      const buttonHeight = button.offsetHeight;
-      
-      this.menuPosition = {
-        x: -120, 
-        y: buttonOffsetTop + buttonHeight + 5
-      };
-      
-    }
-  }
-
-  getMenuItems(appliedListData: any): any[] {
-    return [
-      {
-        label: 'View Profile',
-        disabled: false
-      },
-      {
-        label: 'Send Email',
-        disabled: false
-      },
-      {
-        label: 'Download Resume',
-        disabled: false
-      }
-    ];
-  }
-
-  onActionClick(action: string, appliedListData: any) {
-    this.isMenuOpen = false;
-    this.currentMenuData = null;
-    
-    switch (action) {
-      case 'View Profile':
-        this.redirectTo(appliedListData);
-        break;
-      case 'Send Email':
-        console.log('Send email to:', appliedListData.email);
-        break;
-      case 'Download Resume':
-        console.log('Download resume for:', appliedListData.name);
-        break;
-    }
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
-    const target = event.target as HTMLElement;
-    if (!target.closest('.menu-trigger-btn') && !target.closest('.custom-dropdown-menu')) {
-      this.closeMenu();
-    }
-  }
-
-  closeMenu() {
-    this.isMenuOpen = false;
-    this.currentMenuData = null;
-  }
 }

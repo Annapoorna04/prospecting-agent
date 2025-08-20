@@ -58,25 +58,6 @@
                                             <button class="view-details-btn" (click)="redirectTo(appliedListData)">
                                                 <span class="view-details-text">View profile</span>
                                             </button>
-                                            <!-- Three dots menu -->
-                                            <div class="menu-container" style="position: relative;">
-                                                <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn">
-                                                    <span class="material-symbols-outlined">more_vert</span>
-                                                </button>
-                                                
-                                                <!-- Custom dropdown menu -->
-                                                <div *ngIf="isMenuOpen && currentMenuData === appliedListData" 
-                                                     class="custom-dropdown-menu" 
-                                                     [style.left.px]="menuPosition.x" 
-                                                     [style.top.px]="menuPosition.y">
-                                                    <div *ngFor="let item of currentMenuModel" 
-                                                         class="menu-item"
-                                                         [class.disabled]="item.disabled"
-                                                         (click)="onActionClick(item.label, appliedListData)">
-                                                        <span>{{ item.label }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
                                     <div class="candidate-contact-info">

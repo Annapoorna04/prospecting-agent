@@ -99,21 +99,21 @@
                 <div class="header-filters-row">
                   <h2 class="section-title">All interviews</h2>
                   <div class="filter-dropdowns">
-                                         <app-custom-dropdown [options]="interviewStatusList" placeholder="Status"
-                       (onChange)="onStatusChange($event)" style="border-radius: 24px;">
+                     <app-custom-dropdown [options]="interviewStatusList" placeholder="Status"
+                       (selectionChange)="onStatusChange($event)" style="border-radius: 24px;">
                      </app-custom-dropdown>
                      <app-custom-dropdown [options]="interviewRounds" placeholder="Round"
-                       (onChange)="onRoundChange($event)" style="border-radius: 24px;">
+                       (selectionChange)="onRoundChange($event)" style="border-radius: 24px;">
                      </app-custom-dropdown>
                     <app-custom-dropdown [options]="interviewTypeList" placeholder="Interview type"
-                      (onChange)="onInterviewTypeChange($event)" style="border-radius: 24px;">
+                      (selectionChange)="onInterviewTypeChange($event)" style="border-radius: 24px;">
                     </app-custom-dropdown>
                   </div>
                 </div>
                 <div class="sort-section">
                   <span class="sort-label">Sort by:</span>
                   <app-custom-dropdown [options]="sortByList"
-                                         [placeholder]="currentSortOption?.label || 'Descending by date'" (onChange)="onSortByChange($event)"
+                                         [placeholder]="currentSortOption?.label || 'Descending by date'" (selectionChange)="onSortByChange($event)"
                     style="border-radius: 24px;">
                   </app-custom-dropdown>
                 </div>
