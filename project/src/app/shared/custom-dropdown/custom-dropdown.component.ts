@@ -106,6 +106,14 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   writeValue(value: any): void {
     this.selectedOption = value;
+
+    // For searchable dropdowns, also update the searchText to display the selected value
+    if (this.searchable && value) {
+      const selectedObj = this.selectedObject;
+      if (selectedObj) {
+        this.searchText = selectedObj[this.optionLabel];
+      }
+    }
   }
   registerOnChange(fn: any): void {
     this.onChange = fn;
@@ -226,7 +234,16 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.selectedOption && typeof this.selectedOption === 'object') {
       return this.selectedOption;
     }
-    return this.options.find(opt => opt[this.optionValue] === this.selectedOption) || null;
+    let found = this.options.find(opt => opt[this.optionValue] === this.selectedOption);
+    if (!found && this.selectedOption !== null && this.selectedOption !== undefined) {
+      found = this.options.find(opt => {
+        const optValue = opt[this.optionValue];
+        const selectedValue = this.selectedOption;
+        return optValue == selectedValue || String(optValue) === String(selectedValue) || Number(optValue) === Number(selectedValue);
+      });
+    }
+
+    return found || null;
   }
 
   openDropdownOnInput() {
@@ -246,7 +263,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.inputValidation === 'months') {
       // Only allow numeric values for months
       const numericValue = value.replace(/[^0-9]/g, '');
-      
+
       // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
       if (numericValue.length > 1 && numericValue.startsWith('0')) {
         const withoutLeadingZero = numericValue.substring(1);
@@ -255,7 +272,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
           return withoutLeadingZero;
         }
       }
-      
+
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 11) {
         return '';
@@ -265,7 +282,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (this.inputValidation === 'years') {
       // Only allow numeric values for years
       const numericValue = value.replace(/[^0-9]/g, '');
-      
+
       // Handle leading zero case - if first digit is 0 and user types another digit, replace 0
       if (numericValue.length > 1 && numericValue.startsWith('0')) {
         const withoutLeadingZero = numericValue.substring(1);
@@ -274,7 +291,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
           return withoutLeadingZero;
         }
       }
-      
+
       const numValue = parseInt(numericValue, 10);
       if (isNaN(numValue) || numValue < 0 || numValue > 100) {
         return '';
@@ -286,11 +303,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   onInputChange(event: any) {
     const inputValue = event.target.value;
-    
+
     // Only apply validation for numeric inputs (years/months)
     if (this.inputValidation === 'years' || this.inputValidation === 'months') {
       const validatedValue = this.validateInput(inputValue);
-      
+
       if (validatedValue !== inputValue) {
         this.searchText = validatedValue;
         event.target.value = validatedValue;
@@ -299,7 +316,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       // For text inputs (like skills), use the input value directly
       this.searchText = inputValue;
     }
-    
+
     this.filterOptions();
   }
 

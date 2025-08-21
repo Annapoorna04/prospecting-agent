@@ -1144,6 +1144,16 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume`;
         return this.http.post<CandidateInvitationResponse>(url, payload);
     }
+
+    postCandidateInvitation2(payload: any): Observable<CandidateInvitationResponse> {
+        const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume2`;
+        return this.http.post<CandidateInvitationResponse>(url, payload);
+    }
+
+    checkUserExistsByEmail(email: string): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Company/checkUserExistsByEmail?email=${email}`;
+        return this.http.get<any>(url);
+    }
       
 }
 

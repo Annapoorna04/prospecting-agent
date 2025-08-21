@@ -442,7 +442,6 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
-    console.log('fetchAllInterviews - filterForm value:', this.filterForm.value);
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
     } else {
@@ -455,7 +454,7 @@ export class InterviewsComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-interviews-filter", JSON.stringify(this.filterForm.value));
     }
-    
+
     this.service.getinterviewsforcompany(this.filterForm.value).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -626,10 +625,8 @@ export class InterviewsComponent implements OnInit {
 
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
-    console.log('getCheckedStatus - id:', id, 'form value:', temp);
     let ind = 0
     ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
-    console.log('getCheckedStatus - index found:', ind);
     if (ind != -1) {
       return true
     }
@@ -832,15 +829,15 @@ export class InterviewsComponent implements OnInit {
 
   onDateSelectionChange(selectedValue: any) {
     const labelValue = typeof selectedValue === 'object' ? selectedValue.label : selectedValue;
-    
+
     this.selectDate = labelValue;
-   
+
     if (!labelValue || labelValue === '' || labelValue === 'Select Date' || labelValue === undefined) {
       this.filterForm.patchValue({ minDate: null, maxDate: null });
     } else {
       this.onChangeSelectDate({ value: selectedValue });
     }
-    
+
     setTimeout(() => {
       this.onApplyFilterClick();
     }, 100);
@@ -848,7 +845,7 @@ export class InterviewsComponent implements OnInit {
 
   onChangeSelectDate(event: any) {
     const selectedValue = typeof event.value === 'object' ? event.value.label : event.value;
-    
+
     if (selectedValue === 'Last 7 days') {
       const maxDate = new Date();
       const minDate = new Date();
@@ -1179,7 +1176,7 @@ export class InterviewsComponent implements OnInit {
 
   getInitials(name: string): string {
     if (!name) return '';
-    
+
     const nameParts = name.trim().split(' ');
     if (nameParts.length === 1) {
       return nameParts[0].charAt(0).toUpperCase();
@@ -1190,7 +1187,7 @@ export class InterviewsComponent implements OnInit {
 
   getInitialsColor(data: any): string {
     const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
-    
+
     // Use name to generate consistent color for each person
     if (data?.candidate) {
       let hash = 0;
@@ -1200,7 +1197,7 @@ export class InterviewsComponent implements OnInit {
       const index = Math.abs(hash) % colors.length;
       return colors[index];
     }
-    
+
     // Fallback to userID if candidate name is not available
     const index = data?.candidateID ? data.candidateID % colors.length : 0;
     return colors[index];
@@ -1209,14 +1206,14 @@ export class InterviewsComponent implements OnInit {
     if (!interviewData?.localDate) {
       return false;
     }
-    
+
     const interviewDate = new Date(interviewData.localDate);
     const currentDate = new Date();
-    
+
     // Set current time to start of day for accurate date comparison
     currentDate.setHours(0, 0, 0, 0);
     interviewDate.setHours(0, 0, 0, 0);
-    
+
     return interviewDate < currentDate;
   }
 }

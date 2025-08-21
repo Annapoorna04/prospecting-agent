@@ -203,7 +203,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
       industry: [[]],
       pageOffSet: [1],
       pageSize: [10],
-      sortBy: ['Experience_Asc']
+      sortBy: ['']
     })
   }
 

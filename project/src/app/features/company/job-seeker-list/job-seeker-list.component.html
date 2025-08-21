@@ -13,7 +13,7 @@
                         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
                         <div class="figma-sort-dropdown">
                             <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-                                <option value="select" disabled [selected]="!filterForm.get('sortBy')?.value">Select</option>
+                                <option value="">Select</option>
                                 <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
                             </select>
                         </div>

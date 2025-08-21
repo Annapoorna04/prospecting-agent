@@ -1,85 +1,86 @@
 .applied-jobs-head-group {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 10px;
-    flex-wrap: wrap;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .apply-clear-filter {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
 
-    >button {
-        padding: 14px !important;
-    }
+  >button {
+    padding: 14px !important;
+  }
 }
 
 // .sticky-filter {}
 
 
 .applied-jobs-head {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
-    flex-wrap: wrap;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .applied-jobs-head-section {
-    width: 75%;
+  width: 75%;
 }
 
 .applied-jobs-head-img {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    width: 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 7%;
 }
 
 .applied-jobs-head-details {
-    display: flex;
-    flex-direction: row;
-    gap: 4px;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
 }
-.footer{
-    display: flex;
-    justify-content: space-between;
+
+.footer {
+  display: flex;
+  justify-content: space-between;
 }
 
 .applied-jobs-body {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
 }
 
 
 @media screen and (max-width: 526px) {
-    .applied-jobs-body {
-        overflow-wrap: anywhere !important;
-    }
+  .applied-jobs-body {
+    overflow-wrap: anywhere !important;
+  }
 }
 
 @media screen and (max-width: 665px) {
-    .mail-forward-down-del {
-        gap: 20px !important;
-    }
+  .mail-forward-down-del {
+    gap: 20px !important;
+  }
 }
 
 .center-text {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 
 .material-symbols-outlined {
-    color: #1BA80F;
+  color: #1BA80F;
 }
 
 // Custom Dropdown Menu Styles - Matching the provided image
@@ -112,12 +113,12 @@
   line-height: normal;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: var(--Primary-Green, #22BD52);
     color: #FFF;
   }
-  
+
   &:active {
     transform: scale(0.98);
   }
@@ -141,17 +142,17 @@
   line-height: normal;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   &:hover:not(:disabled) {
     background: #16A00A;
     border-color: #16A00A;
     transform: translateY(-1px);
   }
-  
+
   &:active:not(:disabled) {
     transform: scale(0.98);
   }
-  
+
   &:disabled {
     background: #CCCCCC;
     border-color: #CCCCCC;
@@ -183,14 +184,14 @@
   line-height: 24px;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: #19B00C;
     color: #FFF;
     transform: translateY(-1px);
     box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
   }
-  
+
   &:active {
     transform: scale(0.98);
   }
@@ -200,7 +201,7 @@
 .error-field {
   border: 1px solid #dc3545 !important;
   border-color: #dc3545 !important;
-  
+
   &:focus {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
@@ -210,7 +211,7 @@
 // Error styling for custom dropdowns
 .error-field ::ng-deep .p-dropdown {
   border: 1px solid #dc3545 !important;
-  
+
   &:focus {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
@@ -220,7 +221,7 @@
 // Error styling for PrimeNG inputs
 .error-field ::ng-deep .p-inputtext {
   border: 1px solid #dc3545 !important;
-  
+
   &:focus {
     border-color: #dc3545 !important;
     box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
@@ -242,7 +243,7 @@
   position: relative;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   input[type="checkbox"] {
     position: absolute;
     opacity: 0;
@@ -250,24 +251,24 @@
     height: 0;
     width: 0;
   }
-  
+
   .checkbox-custom {
     display: none;
     width: 100%;
     height: 100%;
-    
+
     .check-icon {
       width: 12px;
       height: 12px;
     }
   }
-  
-  input[type="checkbox"]:checked ~ .checkbox-custom {
+
+  input[type="checkbox"]:checked~.checkbox-custom {
     display: flex;
     justify-content: center;
     align-items: center;
   }
-  
+
   &:hover {
     background: #E6E6FA;
   }
@@ -324,176 +325,176 @@
 }
 
 .phone-display-button {
-    padding: 2px 10px;
-    color: white !important;
-    border-radius: 99px;
-    background-color: #1BA80F;
+  padding: 2px 10px;
+  color: white !important;
+  border-radius: 99px;
+  background-color: #1BA80F;
 }
 
 .phone-display-button-outline {
-    width: fit-content;
-    padding: 2px 10px;
-    color: #1BA80F !important;
-    border: 1px solid #1BA80F;
-    border-radius: 99px;
+  width: fit-content;
+  padding: 2px 10px;
+  color: #1BA80F !important;
+  border: 1px solid #1BA80F;
+  border-radius: 99px;
 }
 
 .home-breadcrum {
-    padding-top: 2%;
-    padding-bottom: 2%;
+  padding-top: 2%;
+  padding-bottom: 2%;
 
-    a {
-        color: #1ba80f;
-    }
+  a {
+    color: #1ba80f;
+  }
 }
 
 ::ng-deep .p-panel {
-    box-shadow: none;
+  box-shadow: none;
 
-    .p-panel-header {
-        padding: 0;
-    }
+  .p-panel-header {
+    padding: 0;
+  }
 
-    .p-panel-content {
-        padding: 0;
-    }
+  .p-panel-content {
+    padding: 0;
+  }
 }
 
 .pagination-button {
-    padding: 10px;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+  padding: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 
 
 .applied-jobs-head-group {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
 }
 
 .applied-jobs-head {
-    width: 100%;
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
 }
 
 .applied-jobs-head-img {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
 }
 
 .applied-jobs-head-details {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .applied-jobs-body {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
 }
 
 .center-text {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 @media screen and (max-width: 478px) {
-    .jobs-apply-post-detail {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px;
-    }
+  .jobs-apply-post-detail {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px;
+  }
 }
 
 .jobs-apply-post-detail {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .applied-jobs-body-head {
-    display: flex;
-    flex-direction: row;
-    // width: fit-content;
-    // min-width: 35%;
-    gap: 10px;
-    font-weight: 600;
-    font-size: 14px;
-    color: #686b70;
-    white-space: nowrap;
+  display: flex;
+  flex-direction: row;
+  // width: fit-content;
+  // min-width: 35%;
+  gap: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #686b70;
+  white-space: nowrap;
 }
 
 .applied-jobs-body-value {
-    display: flex;
-    flex-direction: row;
-    width: 65%;
+  display: flex;
+  flex-direction: row;
+  width: 65%;
 }
 
 .material-symbols-outlined {
-    color: #1BA80F;
+  color: #1BA80F;
 }
 
 .phone-display-button {
-    padding: 2px 10px;
-    color: white !important;
-    border-radius: 99px;
-    background-color: #1BA80F;
+  padding: 2px 10px;
+  color: white !important;
+  border-radius: 99px;
+  background-color: #1BA80F;
 }
 
 .filter-panel {
-    ::ng-deep .p-panel-toggler {
-        width: inherit;
-        height: inherit;
-    }
+  ::ng-deep .p-panel-toggler {
+    width: inherit;
+    height: inherit;
+  }
 
-    ::ng-deep .p-panel-header {
-        margin-bottom: 6px;
-    }
+  ::ng-deep .p-panel-header {
+    margin-bottom: 6px;
+  }
 }
 
 .divider {
-    border-bottom: 1px solid #cbcfcf;
-    margin: 18px 0px;
+  border-bottom: 1px solid #cbcfcf;
+  margin: 18px 0px;
 }
 
 ::ng-deep .applied-dropdown .p-dropdown,
 .p-inputnumber-input {
-    border: 1px solid #1BA80F !important;
-    background: #1ba80f !important;
+  border: 1px solid #1BA80F !important;
+  background: #1ba80f !important;
 }
 
 ::ng-deep .applied-dropdown .p-dropdown .p-inputtext,
 .p-calendar-w-btn .p-inputtext {
-    color: white !important;
+  color: white !important;
 }
 
 ::ng-deep .applied-dropdown .p-icon {
-    color: white !important;
+  color: white !important;
 }
 
 .nodata {
-    text-align: center;
-    font-size: 18px;
-    color: #666666;
+  text-align: center;
+  font-size: 18px;
+  color: #666666;
 }
 
-.confirm{
-    border-radius: 4px;
-    background-color: #1ba80f;
-    margin-right: 10px;
+.confirm {
+  border-radius: 4px;
+  background-color: #1ba80f;
+  margin-right: 10px;
 }
 
 
@@ -763,6 +764,7 @@
   justify-content: center;
   padding: 0;
 }
+
 .upload-resume-text {
   color: #FFF;
   -webkit-text-stroke-width: 0.1px;
@@ -773,6 +775,7 @@
   font-weight: 500;
   line-height: 24px;
 }
+
 .excel-export-btn {
   width: 166px;
   height: 30px;
@@ -785,6 +788,7 @@
   justify-content: center;
   padding: 0;
 }
+
 .excel-export-text {
   width: 125.41px;
   color: var(--Primary-Green, #22BD52);
@@ -829,6 +833,7 @@
 .candidate-progress-bar {
   margin: 18px 0 8px 0;
 }
+
 .progress-track {
   position: relative;
   width: 100%;
@@ -837,6 +842,7 @@
   border-radius: 3px;
   margin-bottom: 8px;
 }
+
 .progress-fill {
   position: absolute;
   height: 6px;
@@ -846,6 +852,7 @@
   top: 0;
   transition: width 0.3s;
 }
+
 .progress-dot {
   position: absolute;
   top: 50%;
@@ -858,20 +865,24 @@
   z-index: 2;
   transition: border 0.3s, background 0.3s;
 }
+
 .progress-dot.active {
   border-color: #19B00C;
   background: #19B00C;
 }
+
 .progress-dot.current {
   border-color: #19B00C;
   background: #FFF;
   box-shadow: 0 0 0 4px #E6F9E6;
 }
+
 .progress-labels {
   display: flex;
   justify-content: space-between;
   margin-top: 2px;
 }
+
 .progress-label {
   color: #797979;
   font-family: Poppins;
@@ -885,14 +896,17 @@
 .candidate-info-row {
   display: flex;
   align-items: flex-start;
-  gap: 80px; /* Start with 80px, adjust as needed for best fit */
+  gap: 80px;
+  /* Start with 80px, adjust as needed for best fit */
   margin-bottom: 10px;
 }
+
 .candidate-info-block {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
+
 .candidate-info-label {
   color: #797979;
   font-family: Poppins;
@@ -903,6 +917,7 @@
   margin-bottom: 2px;
   white-space: nowrap;
 }
+
 .candidate-info-value {
   color: #444;
   font-family: Poppins;
@@ -915,6 +930,7 @@
   text-overflow: ellipsis;
   max-width: 180px;
 }
+
 .ellipsis {
   white-space: nowrap;
   overflow: hidden;
@@ -928,12 +944,14 @@
   align-items: start;
   margin-bottom: 2px;
 }
+
 .candidate-info-cell {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 2px 8px 2px 0;
 }
+
 .candidate-info-label {
   color: #797979;
   font-family: Poppins;
@@ -944,6 +962,7 @@
   margin-bottom: 0px;
   white-space: nowrap;
 }
+
 .candidate-info-value {
   color: #444;
   font-family: Poppins;
@@ -956,7 +975,8 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
-.candidate-info-grid + .candidate-info-grid {
+
+.candidate-info-grid+.candidate-info-grid {
   border-top: 1px solid #E6E6E6;
   margin-top: 2px;
   padding-top: 2px;
@@ -970,18 +990,22 @@
   align-self: stretch;
   width: 100%;
 }
+
 .candidate-details-row {
   display: flex;
   align-items: flex-start;
-  gap: 24px; /* Reduced gap for compactness */
+  gap: 24px;
+  /* Reduced gap for compactness */
   width: 100%;
 }
+
 .candidate-details-col {
   display: flex;
   flex-direction: column;
   min-width: 0;
   flex: 1 1 0;
 }
+
 .candidate-details-label {
   color: #797979;
   font-family: Poppins;
@@ -992,6 +1016,7 @@
   margin-bottom: 0px;
   white-space: nowrap;
 }
+
 .candidate-details-value {
   color: #444;
   font-family: Poppins;
@@ -1004,12 +1029,14 @@
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
 .education-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   width: 100%;
 }
+
 .education-value {
   color: #444;
   font-family: Poppins;
@@ -1018,12 +1045,14 @@
   font-weight: 400;
   line-height: 150%;
 }
+
 .skills-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   width: 100%;
 }
+
 .skills-value {
   color: #444;
   font-family: Poppins;
@@ -1035,6 +1064,7 @@
   white-space: normal !important;
   text-overflow: unset !important;
 }
+
 .skills-more {
   color: #004D73;
   font-family: Poppins;
@@ -1056,7 +1086,7 @@
   cursor: pointer;
   text-decoration: none;
   transition: color 0.2s ease;
-  
+
   &:hover {
     color: #1BA80F;
     text-decoration: underline;
@@ -1067,19 +1097,19 @@
   display: inline;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  
+
   &.expanded {
     display: block;
     white-space: normal;
     line-height: 1.4;
-    
+
     .skill-item {
       display: inline;
-      
+
       &:after {
         content: ", ";
       }
-      
+
       &:last-child:after {
         content: "";
       }
@@ -1106,6 +1136,7 @@
   gap: 0;
   margin: 10px 5px 14px 10px;
 }
+
 .progress-bar-container {
   position: relative;
   /* width: calc(100% + 50px); */
@@ -1115,6 +1146,7 @@
   margin-top: 0;
   margin-bottom: 0;
 }
+
 .progress-bar-line {
   position: absolute;
   top: 10px;
@@ -1123,6 +1155,7 @@
   height: 3px;
   z-index: 1;
 }
+
 .progress-bar-dots {
   position: absolute;
   top: -7px;
@@ -1131,6 +1164,7 @@
   height: 24px;
   z-index: 2;
 }
+
 .progress-bar-labels {
   position: absolute;
   top: 28px;
@@ -1139,6 +1173,7 @@
   display: flex;
   pointer-events: none;
 }
+
 .progress-label {
   position: absolute;
   transform: translateX(-50%);
@@ -1153,6 +1188,7 @@
   margin-left: -22px;
   align-items: flex-end;
 }
+
 .progress-dot {
   position: absolute;
   width: 10px;
@@ -1164,6 +1200,7 @@
   justify-content: center;
   border: 1px solid #004D73;
 }
+
 .dot-upcoming {
   width: 10px;
   height: 10px;
@@ -1171,6 +1208,7 @@
   background: #97a1a4;
   border: 1px solid #97a1a4;
 }
+
 .dot-completed {
   width: 10px;
   height: 10px;
@@ -1183,6 +1221,7 @@
   background: #E2C105;
   border: 1px solid #004D73;
 }
+
 .dot-current {
   width: 10px;
   height: 10px;
@@ -1199,7 +1238,6 @@
   border: 1px solid #28a745;
 }
 
-// Menu styles to ensure visibility
 :host ::ng-deep .p-menu-overlay {
   z-index: 99999 !important;
   position: fixed !important;
@@ -1239,7 +1277,6 @@
   cursor: not-allowed !important;
 }
 
-// Additional menu button styles
 .menu-trigger-btn {
   position: relative !important;
   z-index: 10 !important;
@@ -1248,7 +1285,6 @@
   scroll-behavior: auto !important;
 }
 
-// Menu container styles
 .menu-container {
   position: relative !important;
 }
@@ -1258,12 +1294,10 @@
   border-radius: 4px !important;
 }
 
-// Ensure menu overlay is above everything
 :host ::ng-deep .p-component-overlay {
   z-index: 99999 !important;
 }
 
-// Custom dropdown menu styles
 .custom-dropdown-menu {
   position: absolute !important;
   background: white !important;
@@ -1277,7 +1311,7 @@
   margin: 0 !important;
 }
 
-::ng-deep .custom-dropdown{
+::ng-deep .custom-dropdown {
   border-radius: 8px !important;
 }
 
@@ -1308,7 +1342,6 @@
   background-color: #f9f9f9 !important;
 }
 
-// Parsing Animation Styles
 .parsing-overlay {
   position: fixed;
   top: 0;
@@ -1325,20 +1358,90 @@
   .parsing-steps-list {
     background: transparent;
     border-radius: 12px;
-    padding: 30px 50px;
     width: 320px;
+    height: 240px; // Fixed height for 3 rows (3 * 80px)
+    overflow: hidden; // Prevent jumping
+    position: relative;
+    margin-left: 55px;
   }
 
   .step {
     display: flex;
     align-items: center;
-    margin: 20px 0;
-    opacity: 0.5;
-    transition: all 0.8s ease-in-out;
+    height: 80px; // Fixed row height
+    position: absolute;
+    width: 100%;
+    transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1); // 1.2s duration for stretched timeline
 
-    &.active { opacity: 1; }
-    &.done { opacity: 0.5; }
-    &.upcoming { opacity: 0.5; }
+    // Position mapping using fixed rowHeight
+    // pos1 = top (fading), pos2 = middle (active), pos3 = bottom (just arrived/settled)
+    // pos4+ = offscreen bottom
+
+    // Spawning at pos4 (offscreen bottom)
+    &.spawning {
+      opacity: 0.4;
+      transform: translateY(160px); // pos4: +2 * rowHeight (hidden)
+    }
+
+    // Sliding to pos3
+    &.sliding-to-pos3 {
+      opacity: 1;
+      transform: translateY(80px); // pos3: +1 * rowHeight (bottom visible)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // Settled at pos3
+    &.settled {
+      opacity: 1;
+      transform: translateY(80px); // pos3: +1 * rowHeight
+      transition: all 0.3s ease-in-out;
+    }
+
+    // pos2 (middle row)
+    &.pos2 {
+      opacity: 1;
+      transform: translateY(0px); // pos2: 0 * rowHeight (middle)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // pos1 (top row)
+    &.pos1 {
+      opacity: 1;
+      transform: translateY(-80px); // pos1: -1 * rowHeight (top)
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // Fading out from pos1
+    &.fading-out {
+      opacity: 0.38; // Fade to 0.38 opacity
+      transform: translateY(-80px); // pos1: -1 * rowHeight
+      transition: all 0.6s cubic-bezier(0.22, 0.61, 0.36, 1); // 0.6s fade duration for stretched timeline
+    }
+
+    // Position states for backward compatibility
+    &.pos4 {
+      transform: translateY(160px); // +2 * rowHeight
+    }
+
+    &.pos3 {
+      transform: translateY(80px); // +1 * rowHeight
+    }
+
+    &.bottom {
+      transform: translateY(160px); // pos4
+    }
+
+    &.sliding {
+      transform: translateY(80px); // pos3
+    }
+
+    &.resting {
+      transform: translateY(80px); // pos3
+    }
+
+    &.fading {
+      transform: translateY(-80px); // pos1
+    }
 
     .circle {
       width: 32px;
@@ -1350,14 +1453,48 @@
       margin-right: 12px;
     }
 
-    .step.active .circle svg circle {
+    // Circle styles for different states
+    .step.spawning .circle svg circle,
+    .step.sliding-to-pos3 .circle svg circle {
+      fill: transparent;
+      stroke: rgba(255, 255, 255, 0.4);
+      stroke-width: 1.6px;
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .step.spawning .circle svg path,
+    .step.sliding-to-pos3 .circle svg path {
+      fill: rgba(255, 255, 255, 0.4);
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    // Only fill checkmark when row has fully settled (animation complete)
+    .step.settled .circle svg circle,
+    .step.pos2 .circle svg circle,
+    .step.pos1 .circle svg circle {
       fill: #FFF;
       stroke: #FFF;
       stroke-width: 1.6px;
+      transition: all 0.3s ease-in-out;
     }
 
-    .step.active .circle svg path {
+    .step.settled .circle svg path,
+    .step.pos2 .circle svg path,
+    .step.pos1 .circle svg path {
       fill: #22BD52;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .step.fading-out .circle svg circle {
+      fill: rgba(255, 255, 255, 0.2);
+      stroke: rgba(255, 255, 255, 0.2);
+      stroke-width: 1.6px;
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .step.fading-out .circle svg path {
+      fill: rgba(34, 189, 82, 0.2);
+      transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .text {
@@ -1368,42 +1505,204 @@
 
       .animated-dots::after {
         content: '...';
-        animation: blinkDots 1.2s infinite;
+        animation: blinkDots 1.8s infinite;
       }
     }
 
-    // Special styling for 4th step when upcoming
-    .step.upcoming:nth-child(4) .text {
-      background: linear-gradient(180deg, #FFF -145.83%, #595959 127.08%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    // Text styles for different states
+    .step.spawning .text,
+    .step.sliding-to-pos3 .text {
+      color: rgba(255, 255, 255, 0.4);
+      transition: all 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
-    // Keep white color for 2nd and 3rd upcoming steps
-    .step.upcoming:nth-child(2) .circle svg circle,
-    .step.upcoming:nth-child(3) .circle svg circle {
-      stroke: #FFFFFF !important;
+    .step.settled .text,
+    .step.pos2 .text,
+    .step.pos1 .text {
+      color: #fff;
+      transition: all 0.3s ease-in-out;
     }
 
-    .step.upcoming:nth-child(2) .circle svg path,
-    .step.upcoming:nth-child(3) .circle svg path {
-      fill: #FFFFFF !important;
+    .step.fading-out .text {
+      color: rgba(255, 255, 255, 0.38);
+      transition: all 0.6s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
   }
 
   @keyframes blinkDots {
-    0%, 100% { opacity: 0; }
-    50% { opacity: 1; }
+
+    0%,
+    100% {
+      opacity: 0;
+    }
+
+    50% {
+      opacity: 1;
+    }
   }
 
   @keyframes pop {
-    0% { transform: scale(0.5); }
-    100% { transform: scale(1); }
+    0% {
+      transform: scale(0.5);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes slideInFromBottom {
+    0% {
+      transform: translateY(80px);
+      opacity: 0;
+    }
+
+    100% {
+      transform: translateY(0);
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes slideToPosition {
+    0% {
+      transform: translateY(80px);
+      opacity: 0.4;
+    }
+
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes shiftUp {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateY(-20px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeOutFromTop {
+    0% {
+      transform: translateY(-20px);
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateY(-40px);
+      opacity: 0;
+    }
   }
 }
 
+// Loading Screen After Parsing
+.loading-screen-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+  animation: fadeIn 0.3s ease-in-out;
 
+  .loading-screen-content {
+    text-align: center;
+    color: white;
+    max-width: 400px;
+    padding: 40px;
+  }
+
+  .loading-spinner {
+    margin-bottom: 24px;
+
+    svg {
+      animation: spin 2s linear infinite;
+    }
+  }
+
+  .loading-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 32px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .loading-progress {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(113deg, #22BD52 -4.01%, #0A6F69 42.99%, #004D73 78.24%);
+        border-radius: 3px;
+        transition: width 0.3s ease-out;
+        position: relative;
+
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+          animation: shimmer 2s infinite;
+        }
+      }
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
 
 .resume-success-toast {
   display: inline-flex;
@@ -1422,9 +1721,12 @@
   max-width: 420px;
 }
 
-// ✅ CRITICAL FIX: Override global dialog input styles for resume upload dialog
+:host ::ng-deep .p-toast {
+  z-index: 9999 !important;
+}
+
 :host ::ng-deep .resume-upload-dialog {
-  // Apply specific styling for field labels
+
   label {
     color: var(--Gray-700, #344054);
     font-family: Poppins;
@@ -1434,7 +1736,6 @@
     line-height: 20px;
   }
 
-  // Apply specific styling for mandatory asterisk
   .mandatory {
     color: #FF0004;
     font-family: Poppins;
@@ -1444,7 +1745,6 @@
     line-height: 20px;
   }
 
-  // Apply specific styling for skills table headers
   .table th {
     color: var(--Gray-700, #344054);
     font-family: Poppins;
@@ -1454,7 +1754,6 @@
     line-height: 20px;
   }
 
-  // Apply specific styling for skills title
   .skills-title {
     color: var(--Gray-700, #344054);
     font-family: Poppins;
@@ -1464,7 +1763,6 @@
     line-height: 20px;
   }
 
-  // Apply specific styling for basic details title
   .basic-details-title {
     color: var(--Text-Heading, #101828);
     font-family: Poppins;
@@ -1474,11 +1772,7 @@
     line-height: 20px;
   }
 
-  // Apply specific styling for form fields - REMOVED
 
-  // Focus and mobile styles - REMOVED
-
-  // Button styling
   .p-button {
     display: inline-flex !important;
     align-items: center !important;
@@ -1509,7 +1803,6 @@
     cursor: not-allowed !important;
   }
 
-  // Skills section styling (like the second image - horizontal row layout)
   .skills-list {
     display: flex;
     flex-direction: column;
@@ -1553,8 +1846,6 @@
     min-width: 40px;
   }
 
-  /* Custom checkbox styles removed - now using simple checkbox like create-profile-second-screen */
-
   .error-field {
     border-color: #ff0000 !important;
   }
@@ -1597,23 +1888,21 @@
     color: #fff;
   }
 
-  // Responsive design
   @media (max-width: 768px) {
     .skill-row {
       padding: 1rem;
     }
-    
+
     .skill-field {
       gap: 0.25rem;
     }
-    
+
     .skill-label {
       font-size: 13px;
     }
   }
 }
 
-// Pagination Styles
 .pagination-container {
   display: flex;
   height: 71px;
@@ -1625,6 +1914,7 @@
   border-top: 1px solid var(--Gray-200, #EAECF0);
   background: var(--Base-White, #FFF);
 }
+
 .pagination-wrapper {
   display: flex;
   align-items: center;
@@ -1720,7 +2010,6 @@
   gap: 4px;
 }
 
-// Resume Upload Popup Redesign
 :host ::ng-deep .resume-upload-dialog {
   .p-dialog {
     border-radius: 24px;
@@ -1728,23 +2017,31 @@
     background: #FFF;
     flex-shrink: 0;
     height: 502px;
+    // Add performance optimizations
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
-  
+
   .p-dialog-content {
     border-radius: 24px;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
     background: #FFF;
     flex-shrink: 0;
     height: 502px;
+    // Add performance optimizations
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
-  
+
   .p-dialog-header {
     border-radius: 24px 24px 0 0;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
     border-bottom: none;
     background: #FFF;
   }
-  
+
   .p-dialog-footer {
     border-radius: 0 0 24px 24px;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
@@ -1753,7 +2050,6 @@
   }
 }
 
-// Fallback for the original selector
 :host ::ng-deep .p-dialog[style*="width: 75vw"] {
   .p-dialog {
     border-radius: 24px;
@@ -1762,7 +2058,7 @@
     flex-shrink: 0;
     height: 502px;
   }
-  
+
   .p-dialog-content {
     border-radius: 24px;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
@@ -1770,14 +2066,14 @@
     flex-shrink: 0;
     height: 502px;
   }
-  
+
   .p-dialog-header {
     border-radius: 24px 24px 0 0;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
     border-bottom: none;
     background: #FFF;
   }
-  
+
   .p-dialog-footer {
     border-radius: 0 0 24px 24px;
     border: 1px solid var(--Gray-Primary, #C6C6C6);
@@ -1786,7 +2082,6 @@
   }
 }
 
-// Upload Resume Title Styles
 .upload-resume-title {
   width: 362px;
   height: 29px;
@@ -1800,7 +2095,6 @@
   margin-bottom: 1rem;
 }
 
-// Skills Section Styles
 .skills-title {
   color: var(--Text-Heading, #101828);
   font-family: Poppins;
@@ -1835,7 +2129,6 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  border-bottom: 1px solid #F3F4F6;
 }
 
 .form-label {
@@ -1924,15 +2217,14 @@
   line-height: 20px;
 }
 
-// Clean form styling for resume upload dialog
 ::ng-deep .resume-upload-dialog {
-  // Restore field boxes with clean styling
+
   hb-textinput {
     .form-control {
       border: 1px solid #C6C6C6 !important;
       background: #FFF !important;
       padding: 8px 12px !important;
-      
+
       &:focus {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
@@ -1949,7 +2241,7 @@
       background: #FFF !important;
       border-radius: 8px !important;
       padding: 8px 12px !important;
-      
+
       &:focus {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
@@ -1965,19 +2257,19 @@
       border: 1px solid #C6C6C6 !important;
       background: #FFF !important;
       border-radius: 8px !important;
-      
+
       &:not(.p-disabled):hover {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
       }
-      
+
       &:not(.p-disabled).p-focus {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
         box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
       }
     }
-    
+
     .p-dropdown-trigger {
       border: none !important;
       background: transparent !important;
@@ -1990,7 +2282,7 @@
       border: 1px solid #C6C6C6 !important;
       background: #FFF !important;
       padding: 8px 12px !important;
-      
+
       &:focus {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
@@ -1998,7 +2290,7 @@
         outline: none !important;
       }
     }
-    
+
     .country-picker-container {
       border: 1px solid #C6C6C6 !important;
       background: #FFF !important;
@@ -2007,17 +2299,18 @@
   }
 
   // Restore field boxes for skill dropdowns
-  .skill-dropdown, .exp-dropdown {
+  .skill-dropdown,
+  .exp-dropdown {
     .p-dropdown {
       border: 1px solid #C6C6C6 !important;
       background: #FFF !important;
       border-radius: 8px !important;
-      
+
       &:not(.p-disabled):hover {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
       }
-      
+
       &:not(.p-disabled).p-focus {
         border: 1px solid #19B00C !important;
         background: #FFF !important;
@@ -2036,7 +2329,7 @@
   // Clean form field styling
   .form-group {
     margin-bottom: 1rem;
-    
+
     label {
       display: block;
       margin-bottom: 0.5rem;
@@ -2048,13 +2341,17 @@
   }
 
   // Ensure clean appearance for all form controls
-  .form-control, .p-dropdown, .p-inputtext {
+  .form-control,
+  .p-dropdown,
+  .p-inputtext {
     border: 1px solid #C6C6C6 !important;
     background: #FFF !important;
     border-radius: 8px !important;
     padding: 8px 12px !important;
-    
-    &:focus, &:hover, &:active {
+
+    &:focus,
+    &:hover,
+    &:active {
       border: 1px solid #19B00C !important;
       background: #FFF !important;
       box-shadow: 0 0 0 2px rgba(25, 176, 12, 0.1) !important;
@@ -2083,6 +2380,7 @@
     transform: translateX(100%);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -2150,5 +2448,96 @@
 
   .skills-list {
     gap: 0.5rem;
+  }
+}
+
+// User Exists Dialog Styles
+.user-exists-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.user-exists-illustration {
+  margin-bottom: 24px;
+}
+
+.user-exists-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+.user-exists-text {
+  h3 {
+    color: #222;
+    font-family: Poppins !important;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    color: #797979;
+    text-align: center;
+    font-family: Poppins !important;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%; 
+  }
+}
+
+.user-exists-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+
+  .update-proceed-btn {
+    background: #22BD52 !important;
+    border: none !important;
+    color: #FFF !important;
+    padding: 12px 24px !important;
+    border-radius: 34px !important;
+    font-family: Poppins !important;
+    font-size: 12px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    transition: all 0.2s ease !important;
+
+    &:hover {
+      background: #1BA80F !important;
+      transform: translateY(-1px) !important;
+    }
+  }
+
+  .continue-existing-btn {
+    background: transparent !important;
+    border: none !important;
+    color:  #22BD52 !important;
+    text-decoration: underline !important;
+    padding: 8px 16px !important;
+    font-family: Poppins !important;
+    font-size: 12px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: 20px !important;
+    transition: all 0.2s ease !important;
+
+    &:hover {
+      color: #1BA80F !important;
+      background: rgba(34, 189, 82, 0.1) !important;
+    }
   }
 }

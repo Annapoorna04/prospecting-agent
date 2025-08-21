@@ -308,7 +308,7 @@
                     </p-tabPanel>
 
                     <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
-                        header="Candidates Applied">
+                        header="Jobseekers Applied">
                         <div *ngIf="activeTabIndex == 1">
                             <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter" [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
                         </div>

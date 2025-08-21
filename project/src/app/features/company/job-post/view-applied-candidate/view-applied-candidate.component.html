@@ -1,3 +1,10 @@
+<!-- Global Spinner -->
+<hb-spinner></hb-spinner>
+
+<!-- Toast Component for Error Messages -->
+<p-toast key="duplicate-email-error"></p-toast>
+<p-toast></p-toast>
+
 <!-- Success Notification Popup -->
 <div class="success-notification" *ngIf="showResumeSuccess">
   <div class="success-content">
@@ -17,42 +24,47 @@
 <!-- Parsing Overlay Animation -->
 <div class="parsing-overlay" *ngIf="isParsing">
   <div class="parsing-steps-list">
-    <div class="step" *ngFor="let step of visibleParsingSteps" [ngClass]="step.status">
+    <div class="step" *ngFor="let step of visibleParsingSteps; let i = index" [ngClass]="[step.status, step.position]"
+      [style.z-index]="visibleParsingSteps.length - i">
       <div class="circle" [ngClass]="step.status">
-        <svg *ngIf="step.status === 'done'" width="32" height="32" viewBox="0 0 32 32">
-          <defs>
-            <linearGradient id="paint0_linear_504_5875" x1="24.2857" y1="48" x2="19.0666" y2="-18.606" gradientUnits="userSpaceOnUse">
-              <stop stop-color="white"/>
-              <stop offset="1" stop-color="#595959"/>
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="16" fill="url(#paint0_linear_504_5875)"/>
+        <!-- Filled checkmark (done state) -->
+        <svg *ngIf="step.checkmarkFilled" width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="16" fill="#FFF" />
           <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52"/>
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52" />
           </svg>
         </svg>
 
-        <svg *ngIf="step.status === 'active'" width="32" height="32" viewBox="0 0 32 32">
-          <circle cx="16" cy="16" r="15.2" stroke="#FFF" stroke-width="1.6" fill="#FFF"/>
+        <!-- Spawning and sliding state (empty circle) -->
+        <svg *ngIf="step.status === 'spawning' || step.status === 'sliding-to-pos3'" width="32" height="32"
+          viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="15.2" stroke="rgba(255, 255, 255, 0.4)" stroke-width="1.6" fill="transparent" />
           <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="#22BD52"/>
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="rgba(255, 255, 255, 0.4)" />
           </svg>
         </svg>
 
-        <svg *ngIf="step.status === 'upcoming'" width="32" height="32" viewBox="0 0 32 32">
-          <defs>
-            <linearGradient id="paint0_linear_504_5890" x1="20" y1="0" x2="20" y2="40" gradientUnits="userSpaceOnUse">
-              <stop stop-color="white"/>
-              <stop offset="1" stop-color="#595959"/>
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="15.2" stroke="url(#paint0_linear_504_5890)" stroke-width="1.6" fill="transparent"/>
+        <!-- Fading out state -->
+        <svg *ngIf="step.status === 'fading-out'" width="32" height="32" viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="16" fill="rgba(255, 255, 255, 0.2)" />
           <svg x="6" y="6" width="20" height="20" viewBox="0 0 24 24">
-            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="url(#paint0_linear_504_5890)"/>
+            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="rgba(34, 189, 82, 0.2)" />
           </svg>
         </svg>
       </div>
-      <div class="text">{{ step.text }}<span *ngIf="step.status==='active'" class="animated-dots"></span></div>
+      <div class="text">{{ step.text }}<span *ngIf="step.status==='sliding-to-pos3'" class="animated-dots"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Screen After Parsing -->
+<div class="loading-screen-overlay" *ngIf="showLoadingScreen">
+  <div class="loading-screen-content">
+    <div class="loading-text">{{ loadingScreenMessage }}</div>
+    <div class="loading-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="loadingScreenProgress"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -66,7 +78,7 @@
         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
         <div class="figma-sort-dropdown">
           <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-            <option value="select" disabled [selected]="!filterForm.get('sortBy')?.value">Select</option>
+            <option value="">Select</option>
             <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
           </select>
         </div>
@@ -75,7 +87,8 @@
         <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
           <span class="excel-export-text">Export candidate list</span>
         </button>
-        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn" (click)="userResume.click()">
+        <button pButton type="submit" [disabled]="isJobExpired" class="upload-resume-btn"
+          (click)="onUploadResumeClick()">
           <span class="upload-resume-text">Upload Resume</span>
         </button>
         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="onFileSelected($event)">
@@ -353,8 +366,6 @@
   </div>
 </div>
 
-
-
 @if(this.rescheduleBotPopup){
 <p-dialog header="Reinitiate Bot Interview" [(visible)]="rescheduleBotPopup" [modal]="true"
   [breakpoints]=" {'900px': '55vw','600px': '70vw'}" [style]="{width: '35vw'}" [baseZIndex]="10000" [draggable]="false"
@@ -423,17 +434,15 @@
 
     <div class="pagination-numbers">
       <ng-container *ngFor="let page of paginationArray; let i = index">
-        <ng-container *ngIf="i === 0 || i === paginationArray.length - 1 || 
-                                   (page >= filterForm.get('pageOffSet')?.value - 2 && 
-                                    page <= filterForm.get('pageOffSet')?.value + 2)">
+        <ng-container
+          *ngIf="i === 0 || i === paginationArray.length - 1 || (page >= filterForm.get('pageOffSet')?.value - 2 && page <= filterForm.get('pageOffSet')?.value + 2)">
           <button class="pagination-number-btn" [class.active]="page === filterForm.get('pageOffSet')?.value"
             (click)="paginateList(page)">
             {{ page }}
           </button>
         </ng-container>
-        <ng-container *ngIf="i > 0 && i < paginationArray.length - 1 && 
-                                   (page === filterForm.get('pageOffSet')?.value - 3 || 
-                                    page === filterForm.get('pageOffSet')?.value + 3)">
+        <ng-container
+          *ngIf="i > 0 && i < paginationArray.length - 1 && (page === filterForm.get('pageOffSet')?.value - 3 || page === filterForm.get('pageOffSet')?.value + 3)">
           <span class="pagination-ellipsis">...</span>
         </ng-container>
       </ng-container>
@@ -446,7 +455,7 @@
   </div>
 </div>
 
-<div class="card flex text-center">
+<div class="card flex text-center" style="border:none;">
   <p-dialog [(visible)]="showReasonForSpecialRoundPopup" [modal]="true" header="Reason For Special Round"
     [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
     (onHide)="closesReasonForSpecialRoundPopup()">
@@ -460,7 +469,6 @@
     </div>
   </p-dialog>
 </div>
-
 
 <!-- Schedule Bot Interview Dialog -->
 <p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog" [modal]="true" [closable]="false"
@@ -567,7 +575,7 @@
           <div class="col-md-4">
             <label for="start-time">Date <span class="text-danger">*</span></label>
             <p-calendar id="startTime" formControlName="startTime" [hourFormat]="'24'" [minDate]="minDateTime"
-              placeholder="Select start time" [disabled]="false" [appendTo]="'body'">
+              placeholder="Select start time" [appendTo]="'body'">
             </p-calendar>
             <small *ngIf="interviewForm.get('startTime')?.invalid && interviewForm.get('startTime')?.touched"
               class="text-danger">
@@ -605,13 +613,35 @@
   </div>
 </p-dialog>
 
-
+<!-- User Exists Dialog -->
+<p-dialog header="User Already Exists" [(visible)]="showUserExistsDialog" [modal]="true" [closable]="false"
+  [style]="{width: '28vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="true">
+  <div class="user-exists-content">
+    <div class="user-exists-illustration">
+      <div class="user-exists-image">
+        <img src="assets/images-v2/userexist.svg" alt="User exists" />
+      </div>
+    </div>
+    <div class="user-exists-text">
+      <h3>User already exist</h3>
+      <p>Do you want to update the information ?</p>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="user-exists-actions">
+      <button pButton class="update-proceed-btn" type="button" label="Update & proceed" 
+        (click)="onUserExistsUpdate()"></button>
+      <button pButton class="continue-existing-btn" type="button" label="Continue with existing information" 
+        (click)="onUserExistsContinue()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
 
 <!-- Resume Upload Dialog -->
 @if(filledFormPopup){
 <p-dialog [visible]="filledFormPopup" [modal]="true" header="Upload your resume" [breakpoints]="{ '960px': '75vw' }"
-  [style]="{ width: '75vw' }" [draggable]="false" [resizable]="false" [contentStyle]="{'overflow':'auto'}"
-  (visibleChange)="onClose()" styleClass="resume-upload-dialog">
+  [style]="{ width: '85vw', minHeight: '90vh' }" [draggable]="false" [resizable]="false"
+  [contentStyle]="{'overflow':'auto'}" (visibleChange)="onClose()" styleClass="resume-upload-dialog">
   <div [formGroup]="candidateFormGroup">
     <div class="tile mt-3">
       <div class="row">
@@ -658,9 +688,9 @@
       <div class="row gap-maintain-sm" style="margin-top: 8px;">
         <div class="col-lg-3">
           <label for="location">Location<span class="mandatory">*</span></label>
-          <app-custom-dropdown [options]="formattedCity" [formControl]="candidateFormGroup.controls.locationID"
-            [optionLabel]="'name'" [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true"
-            (selectionChange)="onLocationChange($event)"
+          <app-custom-dropdown #locationDropdown [options]="formattedCity"
+            [formControl]="candidateFormGroup.controls.locationID" [optionLabel]="'name'" [optionValue]="'id'"
+            [placeholder]="'Location'" [searchable]="true" (selectionChange)="onLocationChange($event)"
             [ngClass]="{'error-field': candidateFormGroup.get('locationID')?.invalid && candidateFormGroup.get('locationID')?.touched}">
           </app-custom-dropdown>
         </div>
@@ -672,54 +702,58 @@
           <h3 class="skills-title">Skills</h3>
         </div>
 
-                  <div class="skills-list">
-            <div class="skill-label-row skill-row">
-              <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in years)<span class="mandatory">*</span></label>
-              <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
-              <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and Experience</label>
-              <span style="flex:1;"></span>
-              <span style="flex:0.3;"></span>
+        <div class="skills-list">
+          <div class="skill-label-row skill-row">
+            <label class="form-label experience-label" style="flex:1;">Skill Name<span
+                class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in years)<span
+                class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
+            <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and Experience</label>
+            <span style="flex:1;"></span>
+            <span style="flex:0.3;"></span>
+          </div>
+          <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
+            <div class="skill-field" style="flex:1;">
+              <app-custom-dropdown [options]="getFilteredSkills(pointIndex)"
+                [formControl]="getSkillFormControl(data, 'skillID')" [optionLabel]="'skillName'"
+                [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true" [allowAddNew]="true"
+                (selectionChange)="onSkillChange($event, pointIndex)"
+                [ngClass]="{'error-field': data.get('skillID')?.invalid && data.get('skillID')?.touched}">
+                <ng-template pTemplate="emptyfilter">
+                  <div class="no-results">
+                    <p>No skills found.</p>
+                  </div>
+                </ng-template>
+              </app-custom-dropdown>
             </div>
-                      <div *ngFor="let data of keySkillsFormArray.controls; let pointIndex = index" class="skill-row">
-              <div class="skill-field" style="flex:1;">
-                <app-custom-dropdown [options]="getFilteredSkills(pointIndex)"
-                  [formControl]="getSkillFormControl(data, 'skillID')" [optionLabel]="'skillName'"
-                  [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true"
-                  [ngClass]="{'error-field': data.get('skillID')?.invalid && data.get('skillID')?.touched}">
-                  <ng-template pTemplate="emptyfilter">
-                    <div class="no-results">
-                      <p>No skills found.</p>
-                    </div>
-                  </ng-template>
-                </app-custom-dropdown>
-              </div>
 
-              <div class="skill-field" style="flex:1;">
-                <input type="number" [formControl]="getSkillFormControl(data, 'yearsOfExperience')" pInputText
-                  appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
-                  (keypress)="setValue($event, data.get('yearsOfExperience'))" placeholder="Years"
-                  [ngClass]="{'error-field': data.get('yearsOfExperience')?.errors?.['required'] && data.get('yearsOfExperience')?.touched}" />
-              </div>
-
-              <div class="skill-field" style="flex:1;">
-                <input type="number" [formControl]="getSkillFormControl(data, 'monthsOfExperience')" pInputText
-                  appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
-                  (keypress)="setValue($event, data.get('monthsOfExperience'))" placeholder="Months" />
-              </div>
-
-              <div class="skill-field checkbox-field" style="flex:1;">
-                <label class="primary-checkbox">
-                  <input type="checkbox" style="margin: 10px;" [formControl]="getSkillFormControl(data, 'isPrimary')" /> Primary skill
-                </label>
-              </div>
-
-              <div class="skill-field action-field" style="flex:0.3;" *ngIf="getSkillsFormArray().length > 1">
-                <button type="button" class="delete-btn" (click)="removekeySkillData(pointIndex)">
-                  <i class="pi pi-trash"></i>
-                </button>
-              </div>
+            <div class="skill-field" style="flex:1;">
+              <input type="number" [formControl]="getSkillFormControl(data, 'yearsOfExperience')" pInputText
+                appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
+                (keypress)="setValue($event, data.get('yearsOfExperience'))" placeholder="Years"
+                [ngClass]="{'error-field': data.get('yearsOfExperience')?.errors?.['required'] && data.get('yearsOfExperience')?.touched}" />
             </div>
+
+            <div class="skill-field" style="flex:1;">
+              <input type="number" [formControl]="getSkillFormControl(data, 'monthsOfExperience')" pInputText
+                appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
+                (keypress)="setValue($event, data.get('monthsOfExperience'))" placeholder="Months" />
+            </div>
+
+            <div class="skill-field checkbox-field" style="flex:1;">
+              <label class="primary-checkbox">
+                <input type="checkbox" style="margin: 10px;" [formControl]="getSkillFormControl(data, 'isPrimary')" />
+                Primary skill
+              </label>
+            </div>
+
+            <div class="skill-field action-field" style="flex:0.3;" *ngIf="getSkillsFormArray().length > 1">
+              <button type="button" class="delete-btn" (click)="removekeySkillData(pointIndex)">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </div>
 
           <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">
             + Add More Skill
@@ -727,14 +761,12 @@
         </div>
       </div>
 
-      <!-- Submit and Cancel Buttons -->
       <div class="row mt-3">
         <div class="col-12 d-flex justify-content-between align-items-center">
           <button type="button" class="cancel-btn" (click)="onClose()">
             Cancel
           </button>
-          <button type="button" class="add-round-btn" [disabled]="!isFormValid()"
-            (click)="postCandidateInvitation()">
+          <button type="button" class="add-round-btn" [disabled]="!isFormValid()" (click)="postCandidateInvitation()">
             Add Candidate
           </button>
         </div>
