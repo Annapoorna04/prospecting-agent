@@ -150,8 +150,11 @@
     .phone-icon {
       width: 16px;
       height: 16px;
-      flex-shrink: 0;
-      aspect-ratio: 1/1;
+    }
+    
+    .timezone-icon {
+      width: 16px;
+      height: 16px;
     }
   }
 
@@ -416,6 +419,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1.5fr 1.2fr;
     border-bottom: 1px solid var(--Gray-200, #EAECF0);
+    margin-bottom: 8px;
     
     &:last-child {
       border-bottom: none;

@@ -38,6 +38,10 @@
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
                 {{ user?.mobile }}
               </p>
+              <p class="user-info" id="user-timezone-display" *ngIf="user?.timezone">
+                <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
+                {{ user?.timezone }}
+              </p>
 
               <!-- ID Verification Status -->
               <div *ngIf="user?.isIDVerified" class="verified-account">
@@ -61,7 +65,20 @@
             </div>
             <div class="detail-item" id="location-item">
               <span class="detail-label">Current Location:</span>
-              <span class="detail-value">{{ userDetails?.address || 'N/A' }}</span>
+              <span class="detail-value">
+                <ng-container *ngIf="userDetails?.cityID">
+                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails?.stateID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="userDetails?.stateID">
+                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user?.countryID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="user?.countryID">
+                  {{ user.countryID | idToNamePipe : 'countryID' | async }}
+                </ng-container>
+                <ng-container *ngIf="!userDetails?.cityID && !userDetails?.stateID && !user?.countryID">
+                  {{ userDetails?.address || 'N/A' }}
+                </ng-container>
+              </span>
             </div>
             <div class="detail-item" id="gender-item">
               <span class="detail-label">Gender:</span>
@@ -72,6 +89,10 @@
               <span class="detail-label">Date of Birth:</span>
               <span class="detail-value">{{ userDetails?.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') :
                 'N/A' }}</span>
+            </div>
+            <div class="detail-item" id="registration-date-item">
+              <span class="detail-label">Registration Date:</span>
+              <span class="detail-value">{{ user?.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
             </div>
 
             <!-- Skills Section -->
@@ -147,7 +168,7 @@
                   <div class="table-cell">{{ interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') :
                     'N/A' }}</div>
                   <div class="table-cell">{{ interview.startTime || 'N/A' }}</div>
-                  <div class="table-cell">{{ getRoundDisplayName(interview.currentRound) }}</div>
+                  <div class="table-cell">{{ getRoundDisplayName(interview.currentRound, interview.isSpecialRound) }}</div>
                   <div class="table-cell">
                     {{ getInterviewTypeDisplayName(interview.interviewType) }}
                   </div>

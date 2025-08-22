@@ -137,11 +137,14 @@
     align-items: center;
     gap: 8px;
     margin: 0;
-    color: #666;
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
     font-size: 12px;
-    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
     
-    .user-icon, .phone-icon {
+    .user-icon, .phone-icon, .timezone-icon {
       width: 16px;
       height: 16px;
     }
@@ -445,18 +448,20 @@
   }
 
   .no-data-row {
-    display: grid;
-    grid-template-columns: 1.2fr 1.1fr 1.8fr 1fr 1fr 0.7fr 1fr;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
     border-bottom: 1px solid #f3f4f6;
   }
 
   .no-data-cell {
-    grid-column: 1 / -1;
     text-align: center;
     padding: 3rem 16px;
     color: #6c757d;
     font-size: 14px;
     font-weight: 500;
+    font-family: 'Poppins', sans-serif;
   }
 }
 

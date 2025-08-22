@@ -244,6 +244,9 @@ export interface CandidateDetails {
   name: string;
   experience: number,
   cityID: number,
+  stateID?: number,
+  countryID?: number,
+  timezone?: string, // Add timezone field
   source: string,
   email: string,
   profilePhoto?: string;

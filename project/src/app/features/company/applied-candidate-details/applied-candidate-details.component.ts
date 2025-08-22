@@ -13,6 +13,7 @@ import * as CryptoJS from 'crypto-js';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
+import { TimezoneService } from '../../../shared/services/timezone.service';
 
 @Component({
   selector: 'hb-applied-candidate-details',
@@ -84,7 +85,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService,
     private availabilityService: AvailabilityService,
-    private http: HttpClient
+    private http: HttpClient,
+    private timezoneService: TimezoneService // Add timezone service
   ) {
     this.companyID = this.userService.getLoginData();
     this.companyID = this.companyID.companyID;
@@ -334,6 +336,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       currentCompany: this.userEmployments.length > 0 ? this.userEmployments[0].companyName : 'N/A',
       currentDesignation: this.userEmployments.length > 0 ? this.userEmployments[0].jobTitle : 'N/A',
       currentLocation: this.userEmployments.length > 0 ? this.userEmployments[0].cityID : 'N/A',
+      cityID: this.userDetails?.cityID || null,
+      stateID: this.userDetails?.stateID || null,
+      countryID: this.user?.countryID || null,
+      timezone: this.user?.countryID ? this.timezoneService.getTimezoneOffsetByCountryId(this.user.countryID) : undefined,
       currentCTC: this.userJobPreferences?.expectedSalary || 'N/A',
       highestEducation: this.userEducations.length > 0 ? this.userEducations[0].degreeID : 'N/A',
       schoolName: this.userEducations.length > 0 ? this.userEducations[0].school : 'N/A',

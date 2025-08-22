@@ -14,6 +14,7 @@ import { selectMasterData } from "../../../core/store/master-data/master-data.se
 import { CommonService } from '../../../shared/services/common.service';
 import { UserService } from '../../../shared/services/user.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { TimezoneService } from '../../../shared/services/timezone.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -134,7 +135,8 @@ export class InterviewerProfileComponent implements OnInit {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private spinnerService: LoadingSpinnerService,
-    private userService:UserService) {
+    private userService:UserService,
+    private timezoneService: TimezoneService) {
   }
 
   checkExpiringSoon(idExpirationDate: any) {
@@ -223,9 +225,11 @@ export class InterviewerProfileComponent implements OnInit {
         // this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         // this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userSkills = this.candidatePayload.data.userSkills;
-        this.spinnerService.hideLoading();
         
-        // Load interviews after profile data is loaded
+        // Set regDate from createdDate
+        this.user.regDate = this.user.createdDate;
+        // Set timezone based on country in format "+5:30 GMT"
+        this.user.timezone = this.timezoneService.getTimezoneOffsetByCountryId(this.user.countryID);
         this.fetchAllInterviews();
 
       },
@@ -331,10 +335,12 @@ export class InterviewerProfileComponent implements OnInit {
       { label: 'Round 3', value: 3 },
       { label: 'Round 4', value: 4 },
       { label: 'Round 5', value: 5 },
-      { label: 'Special Round', value: 'special' }
+      { label: 'Special Round', value: 99 }
     ];
     return array;
   }
+
+  // Remove the fetchRegistrationDate method as it's no longer needed
 
 
   buildForm() {
@@ -344,6 +350,7 @@ export class InterviewerProfileComponent implements OnInit {
       interviewStatus: [null],
       interviewType: [null],
       interviewRound: [null],
+      IsSpecialRound: [false], // Add special round flag
       sortBy: [false], // Default to descending (latest first)
       searchParameter: [null],
       interviewSearch: [''], // Add the required interviewSearch field
@@ -467,11 +474,17 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   // Helper method to get round display name
-  getRoundDisplayName(currentRound: number | null | undefined): string {
+  getRoundDisplayName(currentRound: number | null | undefined, isSpecialRound?: boolean): string {
     if (currentRound === null || currentRound === undefined) return 'N/A';
     
     // Log for debugging
-    console.log(`Getting round display name for currentRound: ${currentRound}`);
+    console.log(`Getting round display name for currentRound: ${currentRound}, isSpecialRound: ${isSpecialRound}`);
+    
+    // If it's a special round, show "Special Round"
+    if (isSpecialRound) {
+      console.log(`Special round detected, returning 'Special Round'`);
+      return 'Special Round';
+    }
     
     // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
     if (currentRound === 0) {
@@ -482,6 +495,8 @@ export class InterviewerProfileComponent implements OnInit {
     console.log(`Returning round number: ${currentRound}`);
     return currentRound.toString();
   }
+
+
 
   // Helper method to format status display names with proper spacing
   formatStatusDisplayName(status: string | null | undefined): string {
@@ -561,10 +576,20 @@ export class InterviewerProfileComponent implements OnInit {
       next: (data: any) => {
 
         this.paginationArray = []
-        this.interviewsList = data.data.interviewSearchData;
-        this.totalRecords = data.data.totalRecords;
-        for (let i = 1; i <= data.data.totalPages; i++) {
-          this.paginationArray.push(i)
+        let allInterviews = data.data.interviewSearchData;
+        
+        // Apply special round filtering on frontend if needed
+        if (this.filterForm.get('IsSpecialRound')?.value === true) {
+          this.interviewsList = allInterviews.filter((interview: any) => interview.isSpecialRound === true);
+          console.log('Filtering for special rounds. Total interviews:', allInterviews.length, 'Special rounds:', this.interviewsList.length);
+        } else {
+          this.interviewsList = allInterviews;
+        }
+        
+        this.totalRecords = this.interviewsList.length;
+        this.paginationArray = [];
+        for (let i = 1; i <= Math.ceil(this.totalRecords / this.pageSize); i++) {
+          this.paginationArray.push(i);
         }
         
         // Log interview data for debugging
@@ -574,6 +599,7 @@ export class InterviewerProfileComponent implements OnInit {
           console.log(`Interview ${index + 1}:`, {
             candidate: interview.candidate,
             currentRound: interview.currentRound,
+            isSpecialRound: interview.isSpecialRound,
             interviewType: interview.interviewType,
             status: interview.status
           });
@@ -730,15 +756,29 @@ export class InterviewerProfileComponent implements OnInit {
     console.log('selected keys:', selected ? Object.keys(selected) : 'null/undefined');
     
     const v = this.extractValue(selected);
-    const interviewRound = v === 'all' ? [] : [v];
-    // Keep your special round flag logic centralized here
-    const IsSpecialRound = v === 'special';
+    let interviewRound: any[] = [];
+    let IsSpecialRound = false;
+    
+    if (v === 'all') {
+      interviewRound = [];
+      IsSpecialRound = false;
+    } else if (v === 99) {
+      // Special Round selected - don't filter by round number, use special round flag
+      interviewRound = [];
+      IsSpecialRound = true;
+    } else {
+      // Regular round selected
+      interviewRound = [v];
+      IsSpecialRound = false;
+    }
+    
     console.log('Round change - selected value:', v, 'interviewRound:', interviewRound, 'IsSpecialRound:', IsSpecialRound);
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
       this.filterForm.patchValue({
         interviewRound: interviewRound,
+        IsSpecialRound: IsSpecialRound,
         pageOffSet: 1
       });
       this.fetchAllInterviews();
@@ -855,8 +895,8 @@ export class InterviewerProfileComponent implements OnInit {
       return value.trim() !== '';
     }
     
-    // For special values like 'special', they should be strings
-    if (value === 'special') {
+    // For special values like special round (99), they should be numbers
+    if (value === 99) {
       return true;
     }
     

@@ -101,7 +101,9 @@ export interface UserData {
     phone: string;
     mobile: string;
     countryID: number;
+    timezone?: string;
     isVerified: boolean;
+    regDate?: string;
     createdBy: string;
     createdDate: string;
     modifiedBy: string;

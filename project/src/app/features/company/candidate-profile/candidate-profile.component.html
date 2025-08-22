@@ -37,6 +37,10 @@
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
                 {{ user?.mobile }}
               </p>
+              <p class="user-info" id="user-timezone-display" *ngIf="user?.timezone">
+                <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
+                {{ user?.timezone }}
+              </p>
               
               <!-- ID Verification Status -->
               <div *ngIf="user?.isIDVerified" class="verified-account">
@@ -55,7 +59,20 @@
                             </div>
             <div class="detail-item" id="location-item">
               <span class="detail-label">Current Location:</span>
-              <span class="detail-value">{{ userDetails?.address || 'N/A' }}</span>
+              <span class="detail-value">
+                <ng-container *ngIf="userDetails?.cityID">
+                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails?.stateID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="userDetails?.stateID">
+                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user?.countryID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="user?.countryID">
+                  {{ user.countryID | idToNamePipe : 'countryID' | async }}
+                </ng-container>
+                <ng-container *ngIf="!userDetails?.cityID && !userDetails?.stateID && !user?.countryID">
+                  {{ userDetails?.address || 'N/A' }}
+                </ng-container>
+              </span>
                             </div>
             <div class="detail-item" id="gender-item">
               <span class="detail-label">Gender:</span>
@@ -72,6 +89,10 @@
             <div class="detail-item" id="language-item">
               <span class="detail-label">Language:</span>
               <span class="detail-value">{{ userDetails?.language ? (userDetails.language | customtitlecase) : 'N/A' }}</span>
+                    </div>
+            <div class="detail-item" id="registration-date-item">
+              <span class="detail-label">Registration Date:</span>
+              <span class="detail-value">{{ user?.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
                     </div>
 
             <!-- Skills Section - Show when All Interviews tab is active -->
@@ -152,7 +173,7 @@
                   <div class="table-cell">Start date</div>
                   <div class="table-cell">End date</div>
                   <div class="table-cell">Currently working</div>
-                  <div class="table-cell">Notice period</div>
+                  <div class="table-cell">Notice period (weeks)</div>
                         </div>
                 <div class="table-row" *ngFor="let company of currentCompanies">
                   <div class="table-cell">{{ company.companyName ? (company.companyName | customtitlecase) : 'N/A' }}</div>
@@ -245,7 +266,7 @@
                   </div>
                   <div class="table-cell">{{ interview.localDate ? (interview.localDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
                   <div class="table-cell">{{ interview.localTime || 'N/A' }}</div>
-                  <div class="table-cell">{{ interview.currentRound || 'N/A' }}</div>
+                  <div class="table-cell">{{ getRoundDisplayName(interview.currentRound, interview.isSpecialRound) }}</div>
                   <div class="table-cell">{{ interview.interviewType ? (interview.interviewType | idToNamePipe : "interviewTypeID" | async) : 'N/A' }}</div>
                 </div>
               </div>

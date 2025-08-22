@@ -12,6 +12,7 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { TimezoneService } from '../../../shared/services/timezone.service';
 
 
 @Component({
@@ -103,7 +104,7 @@ export class CandidateProfileViewComponent implements OnInit {
     { label: 'Round 3', value: 3 },
     { label: 'Round 4', value: 4 },
     { label: 'Round 5', value: 5 },
-    { label: 'Special Round', value: 'special' }
+    { label: 'Special Round', value: 99 }
   ];
 
   interviewTypeOptions = [
@@ -125,6 +126,7 @@ export class CandidateProfileViewComponent implements OnInit {
     private commonService: CommonService,
     private postJobService: PostJobService,
     private availabilityService: AvailabilityService,
+    private timezoneService: TimezoneService, // Add timezone service
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.initializeFilterForm();
@@ -203,11 +205,7 @@ export class CandidateProfileViewComponent implements OnInit {
     const sortByValue = this.filterForm.get('sortBy')?.value;
 
     // Handle special round logic
-    let isSpecialRound = false;
-    const roundValue = this.filterForm.get('interviewRound')?.value;
-    if (roundValue && roundValue.includes('special')) {
-      isSpecialRound = true;
-    }
+    let isSpecialRound = this.filterForm.get('IsSpecialRound')?.value || false;
 
     // Ensure sortBy is a primitive value
     let finalSortBy = sortByValue;
@@ -246,7 +244,15 @@ export class CandidateProfileViewComponent implements OnInit {
 
     this.postJobService.getinterviewsforcompany(cleanedPayload).subscribe({
       next: (data: any) => {
-        this.interviewList = data.data.interviewSearchData || [];
+        let allInterviews = data.data.interviewSearchData || [];
+        
+        // Apply special round filtering on frontend if needed
+        if (this.filterForm.get('IsSpecialRound')?.value === true) {
+          this.interviewList = allInterviews.filter((interview: any) => interview.isSpecialRound === true);
+          console.log('Filtering for special rounds. Total interviews:', allInterviews.length, 'Special rounds:', this.interviewList.length);
+        } else {
+          this.interviewList = allInterviews;
+        }
 
         // Process the interview data to add local date/time
         this.interviewList = this.interviewList.map((interviewData: any) => {
@@ -262,10 +268,11 @@ export class CandidateProfileViewComponent implements OnInit {
           return formData;
         });
 
-        this.totalRecords = data.data.totalRecords || 0;
+        // Update pagination based on filtered results
+        this.totalRecords = this.interviewList.length;
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.pageSize = this.filterForm.value.pageSize || 10;
-        this.totalPages = data.data.totalPages || 1;
+        this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
 
         this.spinnerService.hideLoading();
       },
@@ -345,6 +352,12 @@ export class CandidateProfileViewComponent implements OnInit {
       this.receivedUserId = this.candidateID
     }
 
+    this.loadCandidateData();
+
+    this.setupBasicDetailsForm();
+  }
+
+  loadCandidateData() {
     this.candidateService.getCandidateDataById(this.receivedUserId).subscribe({
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload
@@ -391,6 +404,12 @@ export class CandidateProfileViewComponent implements OnInit {
         this.userWorkPermits = this.candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = this.candidatePayload.data.userLocationPreferences;
         this.userQualifications = this.candidatePayload.data.userQualifications;
+        
+        // Set regDate from createdDate
+        this.user.regDate = this.user.createdDate;
+        // Set timezone based on country in format "+5:30 GMT"
+        this.user.timezone = this.timezoneService.getTimezoneOffsetByCountryId(this.user.countryID);
+        
         this.spinnerService.hideLoading();
         
         // Load interviews if we're on the interviews tab
@@ -408,8 +427,6 @@ export class CandidateProfileViewComponent implements OnInit {
         });
       }
     });
-
-    this.setupBasicDetailsForm();
   }
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
@@ -433,6 +450,7 @@ export class CandidateProfileViewComponent implements OnInit {
       executiveSummary: new FormControl('', [Validators.required, Validators.minLength(4)]),
     }, { validators: this.customValidator('stateID', 'cityID') });
   }
+
   customValidator(x: string, y: string): ValidatorFn {
     return (controls: AbstractControl) => {
       if (controls) {
@@ -571,9 +589,22 @@ export class CandidateProfileViewComponent implements OnInit {
 
   onRoundChange(sel: any): void {
     const v = this.extractValue(sel);
-    const interviewRound = v === 'all' ? [] : [v];
-    // Keep your special round flag logic centralized here
-    const IsSpecialRound = v === 'special';
+    let interviewRound: any[] = [];
+    let IsSpecialRound = false;
+    
+    if (v === 'all') {
+      interviewRound = [];
+      IsSpecialRound = false;
+    } else if (v === 99) {
+      // Special Round selected - don't filter by round number, use special round flag
+      interviewRound = [];
+      IsSpecialRound = true;
+    } else {
+      // Regular round selected
+      interviewRound = [v];
+      IsSpecialRound = false;
+    }
+    
     console.log('Round change - selected value:', v, 'interviewRound:', interviewRound, 'IsSpecialRound:', IsSpecialRound);
     
     // Validate the extracted value
@@ -697,6 +728,31 @@ export class CandidateProfileViewComponent implements OnInit {
     // Generic camelCase to spaced format conversion
     return status.replace(/([A-Z])/g, ' $1').trim();
   }
+
+  // Helper method to get round display name
+  getRoundDisplayName(currentRound: number | null | undefined, isSpecialRound?: boolean): string {
+    if (currentRound === null || currentRound === undefined) return 'N/A';
+    
+    // Log for debugging
+    console.log(`Getting round display name for currentRound: ${currentRound}, isSpecialRound: ${isSpecialRound}`);
+    
+    // If it's a special round, show "Special Round"
+    if (isSpecialRound) {
+      console.log(`Special round detected, returning 'Special Round'`);
+      return 'Special Round';
+    }
+    
+    // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
+    if (currentRound === 0) {
+      console.log(`Round 0 detected, returning 'Applied'`);
+      return 'Applied';
+    }
+    
+    console.log(`Returning round number: ${currentRound}`);
+    return currentRound.toString();
+  }
+
+
 
   // Helper methods for resilient filtering and sorting
   private extractValue(sel: any) {
@@ -846,8 +902,8 @@ export class CandidateProfileViewComponent implements OnInit {
       return value.trim() !== '';
     }
     
-    // For special values like 'special', they should be strings
-    if (value === 'special') {
+    // For special values like special round (99), they should be numbers
+    if (value === 99) {
       return true;
     }
     

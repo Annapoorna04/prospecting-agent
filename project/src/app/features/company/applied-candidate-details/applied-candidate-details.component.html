@@ -42,6 +42,12 @@
               <img src="assets/images-v2/phone.svg" alt="Phone" class="user-icon" />
               {{ appliedListData?.number }}
             </div>
+          </div>
+          <div class="candidate-timezone-row" *ngIf="appliedListData?.timezone">
+            <div class="candidate-timezone">
+              <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
+              {{ appliedListData?.timezone }}
+            </div>
             <button class="view-full-profile-btn" (click)="viewFullProfile()">
               View full profile
             </button>
@@ -72,10 +78,18 @@
         <div class="detail-row">
           <div class="detail-label">Current Location</div>
           <div class="detail-value">
-            <ng-container *ngIf="(appliedListData?.currentLocation | idToNamePipe : 'cityID' | async) as cityName; else noCity">
-              {{ cityName }}
+            <ng-container *ngIf="appliedListData?.cityID">
+              {{ appliedListData.cityID | idToNamePipe : 'cityID' | async }}{{ appliedListData?.stateID ? ', ' : '' }}
             </ng-container>
-            <ng-template #noCity>N/A</ng-template>
+            <ng-container *ngIf="appliedListData?.stateID">
+              {{ appliedListData.stateID | idToNamePipe : 'stateID' | async }}{{ appliedListData?.countryID ? ', ' : '' }}
+            </ng-container>
+            <ng-container *ngIf="appliedListData?.countryID">
+              {{ appliedListData.countryID | idToNamePipe : 'countryID' | async }}
+            </ng-container>
+            <ng-container *ngIf="!appliedListData?.cityID && !appliedListData?.stateID && !appliedListData?.countryID">
+              N/A
+            </ng-container>
           </div>
         </div>
         
@@ -221,10 +235,10 @@
                         <div class="interview-details-label"></div>
                         <div class="interview-details-value"></div>
                       </div>
-                      <div class="interview-details-col">
+                      <!-- <div class="interview-details-col">
                         <div class="interview-details-label">Interview ID</div>
                         <div class="interview-details-value">{{ round.interviewScheduleID || 'N/A' }}</div>
-                      </div>
+                      </div> -->
                     </div>
 
                     <!-- Row 3: Shortlisted by, Shortlist date & time, [Empty for balance] -->
@@ -282,7 +296,7 @@
                         <div class="interview-details-label">Email ID</div>
                         <div class="interview-details-value ellipsis">{{ round.interviewerDetails?.[0]?.email || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col">
+                      <!-- <div class="interview-details-col">
                         <div class="interview-details-label">Location</div>
                         <div class="interview-details-value ellipsis">
                           <ng-container *ngIf="(round.interviewerDetails?.[0]?.cityID | idToNamePipe : 'cityID' | async) as cityName; else locationFallback">
@@ -292,7 +306,7 @@
                             {{ round.interviewerDetails?.[0]?.cityID || 'N/A' }}
                           </ng-template>
                         </div>
-                      </div>
+                      </div> -->
                     </div>
                     <!-- Empty row for Bot interviews to maintain spacing -->
                     <div class="interview-details-row" *ngIf="isBotInterview(round)">

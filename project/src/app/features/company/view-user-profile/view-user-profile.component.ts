@@ -17,6 +17,7 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 import { Renderer2, ElementRef, AfterViewInit } from '@angular/core';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../shared/new-skill-util.service';
+import { TimezoneService } from '../../../shared/services/timezone.service';
 
 @Component({
   selector: 'hb-view-user-profile',
@@ -48,27 +49,34 @@ export class ViewUserProfileComponent implements AfterViewInit {
   ];
   maxDate: Date = new Date();
   basicDetailsFormGroup = new FormGroup({
+    firstName: new FormControl('', [Validators.required]),
+    lastName: new FormControl('', [Validators.required]),
+    email: new FormControl('', [Validators.required, Validators.email]),
     role: new FormControl(null),
-    department: new FormControl(null, [Validators.required]),
-    gender: new FormControl(null, [Validators.required]),
-    dob: new FormControl<null | any>(null, [Validators.required]),
-    countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null, [Validators.required]),
-    cityID: new FormControl(null, [Validators.required]),
-    address: new FormControl('', [Validators.required]),
+    department: new FormControl(null),
+    gender: new FormControl(null),
+    dob: new FormControl<null | any>(null),
+    countryID: new FormControl(null),
+    stateID: new FormControl(null),
+    cityID: new FormControl(null),
+    locationID: new FormControl(null),
+    address: new FormControl(''),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
-      Validators.required,
       Validators.minLength(5),
       Validators.maxLength(10),
     ]),
     userSkills: new FormControl(''),
-    yearsOfExperience: new FormControl(0, [Validators.required]),
-    monthsOfExperience: new FormControl(0, [Validators.required]),
-    isPrimary: new FormControl(false, [Validators.required]),
-    phoneNumber: new FormControl(''),
+    yearsOfExperience: new FormControl(0),
+    monthsOfExperience: new FormControl(0),
+    isPrimary: new FormControl(false),
+    phoneNumber: new FormControl('', [Validators.required]),
     phoneISDCode: new FormControl(''),
-    overallExperience: new FormControl(0, [Validators.required]),
+    overallExperience: new FormControl(0),
+  });
+
+  skillsFormGroup = new FormGroup({
+    keySkillData: new FormArray([])
   });
   number: string = '';
   isPhoneValid = false;
@@ -84,6 +92,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   userSkills: any[] = [];
   validImage = false;
   initialSkillsArray: any[] = []
+  formattedCity: any[] = []
 
   userImageUrl: any;
   userProfile = {
@@ -149,24 +158,22 @@ export class ViewUserProfileComponent implements AfterViewInit {
     private CommonService: CommonService,
     private commonService: CommonService,
     private newSkillUtilService: NewSkillUtilService,
-    private renderer: Renderer2, private el: ElementRef
+    private renderer: Renderer2, private el: ElementRef,
+    private timezoneService: TimezoneService
   ) {
     this.userImageUrl = this.images.dummy;
 
     this.route.queryParams.subscribe((params: any) => {
-
       if (params?.userId) {
-        this.fethedUser = params?.userId
-        this.previewMode = true
+        // Viewing someone else's profile
+        this.fethedUser = params?.userId;
+        this.previewMode = true;
       } else {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'User Profile',
-          detail: `Company user profile not available.`
-        });
+        // Viewing your own profile
+        this.fethedUser = null;
+        this.previewMode = false;
       }
-    })
-
+    });
   }
 
   focusStreet() {
@@ -186,16 +193,21 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
   ngOnInit() {
     this.loginData = this.userService.getLoginData();
+    
+    // Wait for login data to be available before fetching user data
+    if (this.loginData?.userID) {
+      this.fetchUserData();
+    }
+    
     this.store.select(selectMasterData).subscribe((masterData) => {
       this.masterData = masterData;
+      this.buildFormattedCity(); // Build formatted city list for location dropdown
       if (!!this.loginData?.mobile) {
         this.phoneNumAndISDCode();
       }
-
     });
+    
     this.interviewTypeList = JSON.parse(JSON.stringify(this.masterData?.interviewTypes))
-
-    this.fetchUserData(this.fethedUser);
 
     this.routerSubscription = this.router.events.subscribe((event: Event) => {
       if ((event as any).url != '/company/view-user' && event instanceof NavigationStart) {
@@ -216,6 +228,18 @@ export class ViewUserProfileComponent implements AfterViewInit {
     if (!!this.loginData?.mobile) {
       this.phoneNumAndISDCode();
     }
+    
+    // Ensure userSkills is always initialized as an array
+    if (!this.userSkills) {
+      this.userSkills = [];
+    }
+  }
+
+  // Handle route parameter changes
+  ngOnDestroy() {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
   }
 
 
@@ -232,7 +256,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
   fetchUserData(userId?: any) {
     this.loadingService.showLoading();
-    this.service.getCompanyUser(userId ? userId : this.loginData.userID).subscribe({
+    
+    // If userId is provided, use it; otherwise use current user's ID
+    const targetUserId = userId || this.fethedUser || this.loginData.userID;
+    
+    this.service.getCompanyUser(targetUserId).subscribe({
       next: (data: any) => {
 
         this.loadingService.hideLoading();
@@ -242,7 +270,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.fetchedData.dateOfBirth = new Date(data.data.dateOfBirth)
         }
         this.clonedFetchedData = JSON.parse(JSON.stringify(this.fetchedData))
-        this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills))
+        this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills || []))
 
         this.userProfile = this.fetchedData.profilePhoto
         if (this.fetchedData?.profilePhoto) {
@@ -266,6 +294,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
         }
 
         this.basicDetailsFormGroup.patchValue({
+          firstName: this.fetchedData?.firstName,
+          lastName: this.fetchedData?.lastname,
+          email: this.fetchedData?.email,
           role: this.fetchedData?.industryRoleID,
           department: this.fetchedData?.departmentID,
           gender: this.fetchedData?.gender,
@@ -273,11 +304,16 @@ export class ViewUserProfileComponent implements AfterViewInit {
           countryID: this.fetchedData?.countryID,
           stateID: this.fetchedData?.stateID,
           cityID: this.fetchedData?.cityID,
+          locationID: this.fetchedData?.locationID,
           address: this.fetchedData?.address,
           postalCode: this.fetchedData?.postalCode,
           overallExperience: this.fetchedData?.overallExperience,
         });
-        this.userSkills = this.fetchedData?.userSkills;
+
+        // Initialize skills form array with existing skills
+        this.initializeSkillsFormArray();
+
+        this.userSkills = this.fetchedData?.userSkills || [];
         this.setStates(this.fetchedData?.countryID);
         this.setCities(this.fetchedData?.stateID);
         this.setPhoneNumber();
@@ -286,6 +322,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
         if (this.selectedCountry === "") {
           this.selectedCountry = this.getIsdCodeByCountryId(this.fetchedData?.countryID)
         }
+        // Set timezone based on country
+        this.fetchedData.timezone = this.timezoneService.getTimezoneOffsetByCountryId(this.fetchedData.countryID);
       },
       error: (err: any) => {
         this.loadingService.hideLoading();
@@ -294,19 +332,105 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   showDialog() {
-    this.ngOnInit()
+    // Initialize form with current data instead of calling ngOnInit
+    this.initializeFormWithCurrentData();
     this.visible = true;
-    this.setPhoneNumber();
-    if (!!this.loginData?.mobile) {
-      this.phoneNumAndISDCode();
-    }
-    setTimeout(() => { this.ngAfterViewInit() }, 200)
+    
+    // Defer non-critical operations to make popup open faster
+    setTimeout(() => {
+      this.setPhoneNumber();
+      if (!!this.loginData?.mobile) {
+        this.phoneNumAndISDCode();
+      }
+      // Defer skills initialization to make popup open faster
+      this.initializeSkillsFormArray();
+    }, 50);
   }
 
+  // New method to initialize form data without expensive operations
+  initializeFormWithCurrentData() {
+    try {
+      if (this.fetchedData) {
+        this.basicDetailsFormGroup.patchValue({
+          firstName: this.fetchedData?.firstName || '',
+          lastName: this.fetchedData?.lastname || '',
+          email: this.fetchedData?.email || '',
+          role: this.fetchedData?.industryRoleID || null,
+          department: this.fetchedData?.departmentID || null,
+          gender: this.fetchedData?.gender || null,
+          dob: this.fetchedData?.dateOfBirth || null,
+          countryID: this.fetchedData?.countryID || null,
+          stateID: this.fetchedData?.stateID || null,
+          cityID: this.fetchedData?.cityID || null,
+          locationID: this.fetchedData?.locationID || null,
+          address: this.fetchedData?.address || '',
+          zipCode: this.fetchedData?.zipCode || '',
+          postalCode: this.fetchedData?.postalCode || '',
+          overallExperience: this.fetchedData?.overallExperience || 0,
+          phoneNumber: this.fetchedData?.mobile || '',
+          phoneISDCode: this.fetchedData?.phoneISDCode || ''
+        });
+      }
+    } catch (error) {
+      console.error('Error initializing form data:', error);
+      // Initialize with empty values if there's an error
+      this.basicDetailsFormGroup.patchValue({
+        firstName: '',
+        lastName: '',
+        email: '',
+        role: null,
+        department: null,
+        gender: null,
+        dob: null,
+        countryID: null,
+        stateID: null,
+        cityID: null,
+        locationID: null,
+        address: '',
+        zipCode: '',
+        postalCode: '',
+        overallExperience: 0,
+        phoneNumber: '',
+        phoneISDCode: ''
+      });
+    }
+  }
+
+  // Custom validation method to check only mandatory fields
+  validateMandatoryFields(): boolean {
+    const firstName = this.basicDetailsFormGroup.get('firstName')?.value;
+    const lastName = this.basicDetailsFormGroup.get('lastName')?.value;
+    const email = this.basicDetailsFormGroup.get('email')?.value;
+    const phoneNumber = this.basicDetailsFormGroup.get('phoneNumber')?.value;
+    
+    // Mark mandatory fields as touched to trigger validation styling
+    this.basicDetailsFormGroup.get('firstName')?.markAsTouched();
+    this.basicDetailsFormGroup.get('lastName')?.markAsTouched();
+    this.basicDetailsFormGroup.get('email')?.markAsTouched();
+    this.basicDetailsFormGroup.get('phoneNumber')?.markAsTouched();
+    
+    // Check if mandatory fields are filled
+    if (!firstName || !lastName || !email || !phoneNumber) {
+      return false;
+    }
+    
+    // Check if at least one skill is added
+    const skills = this.getSkillsFromFormArray();
+    if (skills.length === 0 || !skills[0].skillID) {
+      return false;
+    }
+    
+    return true;
+  }
+
+  // Method to check if a field should be highlighted in red
+  shouldHighlightField(fieldName: string): boolean {
+    const control = this.basicDetailsFormGroup.get(fieldName);
+    return control ? (control.touched && !control.value) : false;
+  }
 
   onUpdate() {
-    // this.visible = false;
-    //uncomment
+    // Check mobile verification
     if (this.isVerified === 'notverified') {
       this.toastService.add({
         severity: 'error',
@@ -314,14 +438,21 @@ export class ViewUserProfileComponent implements AfterViewInit {
         detail: 'Please verify your Mobile number before proceeding further.',
         life: 3000
       });
-      return
+      return;
     }
-    this.basicDetailsFormGroup.markAllAsTouched()
-    if (this.basicDetailsFormGroup.invalid) {
-      return
+    
+    // Validate only mandatory fields
+    if (!this.validateMandatoryFields()) {
+      // Don't show error message, just mark fields as touched for visual highlighting
+      return;
     }
+    
+    // Update local data
+    this.fetchedData.firstName = this.basicDetailsFormGroup.get('firstName')?.value;
+    this.fetchedData.lastname = this.basicDetailsFormGroup.get('lastName')?.value;
+    this.fetchedData.email = this.basicDetailsFormGroup.get('email')?.value;
+    this.fetchedData.mobile = this.basicDetailsFormGroup.get('phoneNumber')?.value;
     this.fetchedData.departmentID = this.basicDetailsFormGroup.get('department')?.value;
-    this.fetchedData.mobile = this.number;
     this.fetchedData.gender = this.basicDetailsFormGroup.get('gender')?.value;
     this.fetchedData.address = this.basicDetailsFormGroup.get('address')?.value;
     this.fetchedData.postalCode = this.basicDetailsFormGroup.get('postalCode')?.value;
@@ -330,13 +461,46 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.fetchedData.countryID = this.basicDetailsFormGroup.get('countryID')?.value;
     this.fetchedData.dateOfBirth = this.basicDetailsFormGroup.get('dob')?.value;
     this.fetchedData.overallExperience = this.basicDetailsFormGroup.get('overallExperience')?.value;
-    this.fetchedData.userSkills = this.userSkills;
-    this.visible = false
-
-    this.toastService.add({
-      summary: 'Basic Details',
-      severity: 'success',
-      detail: 'Details updated successfully. Please click on Save button to save changes.',
+    
+    // Update skills from form array
+    this.fetchedData.userSkills = this.getSkillsFromFormArray();
+    
+    // Close the dialog
+    this.visible = false;
+    
+    // Show loading
+    this.loadingService.showLoading();
+    
+    // Prepare payload and save to API
+    let temp = this.preparePayload();
+    
+    // Update userSkills with userProfileID
+    temp.userSkills.forEach((e: any, index: any) => {
+      temp.userSkills[index]['userProfileID'] = temp.userProfileID;
+    });
+    
+    // Call the API to save changes
+    this.service.updateCompanyUserNew(temp).subscribe({
+      next: (data: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Profile Update',
+          detail: 'Profile details saved successfully.',
+          life: 3000
+        });
+        // Refresh user data to show updated information
+        this.fetchUserData();
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Profile Update',
+          detail: err?.message || 'Failed to save profile details.',
+          life: 3000
+        });
+      }
     });
   }
   imageData: any
@@ -423,7 +587,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         let transformedValue =
           this.masterData?.skills?.find((c: any) => c.skillID === dat.skillID)
             ?.skillName ?? '';
-        let yearsAndMonths = this.applyMonthsToYearAndMonths(dat.yearsOfExperience);
+        let yearsAndMonths = this.applyMonthsToYearAndMonths(dat.yearsOfExperience || 0, dat.monthsOfExperience || 0);
         temp.push(` ${transformedValue} [${yearsAndMonths}]`);
       });
     }
@@ -501,6 +665,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   addSkills() {
+    // Ensure userSkills is always an array
+    if (!this.userSkills) {
+      this.userSkills = [];
+    }
+    
     let skills: any = [];
     const index = this.userSkills.findIndex(
       (skill) =>
@@ -532,6 +701,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   removeSkill(skill: any) {
+    // Ensure userSkills is always an array
+    if (!this.userSkills) {
+      this.userSkills = [];
+      return;
+    }
+    
     this.userSkills = this.userSkills.filter(
       (skills) => skills.skillID !== skill.skillID
     );
@@ -565,6 +740,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
     let formObject = {
       ...this.fetchedData,
       ...{
+        firstName: this.basicDetailsFormGroup.value.firstName,
+        lastName: this.basicDetailsFormGroup.value.lastName,
+        email: this.basicDetailsFormGroup.value.email,
         gender: this.basicDetailsFormGroup.value.gender,
         maritalStatus: '',
         dateOfBirth: this.basicDetailsFormGroup.controls.dob.value,
@@ -597,8 +775,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
   }
 
   updateSkillPayload() {
-    let initialTemp = [...JSON.parse(JSON.stringify(this.initialSkillsArray))]
-    let currentTemp = [...JSON.parse(JSON.stringify(this.userSkills))]
+    let initialTemp = [...JSON.parse(JSON.stringify(this.initialSkillsArray || []))]
+    let currentTemp = [...JSON.parse(JSON.stringify(this.userSkills || []))]
     let newArray: any[] = []
     currentTemp.forEach((initialData: any) => {
       let findTemp = initialTemp.find((dat: any) => dat.skillID == initialData.skillID)
@@ -699,7 +877,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       interviewStatus: [null],
       interviewType: [null],
       interviewRound: [null],
-      sortBy: [true],
+      sortBy: [false],
       searchParameter: [null],
       jobPostID: [null],
       companyID: [null]
@@ -879,22 +1057,26 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
   }
 
-  applyMonthsToYearAndMonths(year: number): string {
-    if (year !== null) {
-      const months = year;
-      const years = Math.floor(months / 12);
-      const remainingMonths = months % 12;
-
-      let result = '';
-      if (years > 0) {
-        result += `${years} yr${years !== 1 ? 's' : ''}`;
-      }
-      if (remainingMonths > 0) {
-        result += (result ? ' ' : '') + `${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}`;
-      }
-      return result || '0 yrs 0 months';
+  applyMonthsToYearAndMonths(years: number, months: number = 0): string {
+    if (years === null && months === null) {
+      return '';
     }
-    return '0 yrs 0 months';
+    
+    const totalMonths = (years || 0) * 12 + (months || 0);
+    const totalYears = Math.floor(totalMonths / 12);
+    const remainingMonths = totalMonths % 12;
+    
+    if (remainingMonths === 0) {
+      return `${totalYears} yrs`;
+    } else {
+      const decimal = +(totalYears + remainingMonths / 12).toFixed(1);
+      return `${decimal} yrs`;
+    }
+  }
+
+  // Method to calculate total months from years and months
+  calculateTotalMonths(years: number, months: number = 0): number {
+    return (years || 0) * 12 + (months || 0);
   }
 
   setValue(e: any, formControl: AbstractControl | any, index?: any) {
@@ -981,5 +1163,281 @@ export class ViewUserProfileComponent implements AfterViewInit {
           });
         });
     }
+  }
+
+  // Getter to ensure userSkills is always an array
+  get safeUserSkills(): any[] {
+    return this.userSkills || [];
+  }
+
+  // Profile completion percentage calculation
+  getProfileCompletionPercentage(): number {
+    let completedFields = 0;
+    let totalFields = 0;
+
+    if (this.fetchedData) {
+      // Basic profile fields
+      totalFields += 8;
+      if (this.fetchedData.firstName) completedFields++;
+      if (this.fetchedData.lastname) completedFields++;
+      if (this.fetchedData.email) completedFields++;
+      if (this.fetchedData.mobile) completedFields++;
+      if (this.fetchedData.userRoles && this.fetchedData.userRoles.length > 0) completedFields++;
+      if (this.fetchedData.departmentID) completedFields++;
+      if (this.fetchedData.address) completedFields++;
+      if (this.fetchedData.dateOfBirth) completedFields++;
+    }
+
+    // Skills
+    totalFields += 1;
+    if (this.userSkills && this.userSkills.length > 0) completedFields++;
+
+    // Location fields
+    totalFields += 3;
+    if (this.fetchedData?.cityID) completedFields++;
+    if (this.fetchedData?.stateID) completedFields++;
+    if (this.fetchedData?.countryID) completedFields++;
+
+    return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
+  }
+
+  // Calculate progress circle offset for SVG
+  getProgressOffset(): number {
+    const percentage = this.getProfileCompletionPercentage();
+    const circumference = 2 * Math.PI * 54;
+    return circumference - (circumference * percentage / 100);
+  }
+
+  // Calculate stroke dasharray for SVG circle
+  getStrokeDasharray(): string {
+    const circumference = 2 * Math.PI * 54;
+    return circumference.toString();
+  }
+
+  // Calculate stroke dashoffset for SVG circle
+  getStrokeDashoffset(): string {
+    const percentage = this.getProfileCompletionPercentage();
+    const circumference = 2 * Math.PI * 54;
+    const offset = circumference - (circumference * percentage / 100);
+    return offset.toString();
+  }
+
+
+
+  // Get status class for styling
+  getStatusClass(status: string): string {
+    if (!status) return '';
+    
+    const statusLower = status.toLowerCase();
+    if (statusLower.includes('shortlisted')) return 'shortlisted';
+    if (statusLower.includes('complete')) return 'interview-complete';
+    if (statusLower.includes('hold')) return 'on-hold';
+    if (statusLower.includes('rejected')) return 'rejected';
+    if (statusLower.includes('open')) return 'open';
+    if (statusLower.includes('closed')) return 'closed';
+    
+    return 'open'; // default
+  }
+
+  // Get interviewer type icon class
+  getInterviewTypeIcon(interviewType: number): string {
+    if (!interviewType) return '';
+    
+    switch (interviewType) {
+      case 1: return 'bot-interview';
+      case 2: return 'group-interview';
+      case 3: return 'virtual-interview';
+      default: return 'virtual-interview';
+    }
+  }
+
+  // Verify profile method (placeholder)
+  verifyProfile(): void {
+    // Implement profile verification logic here
+    console.log('Profile verification requested');
+  }
+
+  // Show edit overlay on hover
+  showEditOverlay(element: HTMLElement): void {
+    if (element) {
+      element.style.opacity = '1';
+    }
+  }
+
+  // Hide edit overlay on mouse leave
+  hideEditOverlay(element: HTMLElement): void {
+    if (element) {
+      element.style.opacity = '0';
+    }
+  }
+
+  // Build formattedCity for location dropdown
+  buildFormattedCity() {
+    this.formattedCity = [];
+    // Build formattedCity for display (city-state-country)
+    if (this.masterData?.cities) {
+      this.masterData.cities.forEach((cityData: any) => {
+        let stateTemp: any = this.masterData?.states?.filter((stateData: any) => stateData.stateID == cityData.stateID);
+        let counterTemp: any = this.masterData?.countries?.filter((countryData: any) => countryData.countryID == stateTemp?.[0]?.countryID);
+        if (stateTemp?.[0] && counterTemp?.[0]) {
+          this.formattedCity.push({ 
+            name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, 
+            id: cityData.cityID, 
+            city: cityData.cityName 
+          });
+        }
+      });
+    }
+  }
+
+  // Skills Form Array Getter
+  get skillsFormArray(): FormArray {
+    if (!this.skillsFormGroup) {
+      this.skillsFormGroup = new FormGroup({
+        keySkillData: new FormArray([])
+      });
+    }
+
+    const formArray = this.skillsFormGroup.get('keySkillData') as FormArray;
+
+    if (formArray && formArray.length === 0) {
+      formArray.push(this.createSkillFormArray());
+    }
+
+    return formArray;
+  }
+
+  // Create a new skill form array
+  createSkillFormArray() {
+    return new FormGroup({
+      skillID: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      skillName: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      userSkillID: new FormControl<number | null>(0),
+      userProfileID: new FormControl<number | null>(this.fetchedData?.userProfileID ?? null),
+      yearsOfExperience: new FormControl<number>(0, {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
+      monthsOfExperience: new FormControl<number>(0, {
+        nonNullable: true
+      }),
+      isPrimary: new FormControl<boolean>(true, {
+        nonNullable: true
+      }),
+    });
+  }
+
+  // Get skill form control
+  getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
+    const control = data.get(controlName);
+    return control as FormControl;
+  }
+
+  // Add new skill
+  addSkill() {
+    const formArray = this.skillsFormArray;
+    if (formArray) {
+      const lastControl = formArray.at(formArray.length - 1);
+      if (lastControl && !lastControl.get('skillID')?.value) {
+        return;
+      }
+      formArray.push(this.createSkillFormArray());
+    }
+  }
+
+  // Remove skill from form
+  removeSkillFromForm(index: number) {
+    const formArray = this.skillsFormArray;
+    if (formArray) {
+      formArray.removeAt(index);
+      if (formArray.length === 0) {
+        formArray.push(this.createSkillFormArray());
+      }
+    }
+  }
+
+  // Handle skill change
+  onSkillChange(event: any, index: number) {
+    const skill = event;
+    const formArray = this.skillsFormArray;
+    if (formArray && formArray.at(index)) {
+      const skillControl = formArray.at(index);
+      skillControl.get('skillID')?.setValue(skill.skillID);
+      skillControl.get('skillName')?.setValue(skill.skillName);
+    }
+  }
+
+  // Initialize skills form array with existing skills
+  initializeSkillsFormArray() {
+    const formArray = this.skillsFormArray;
+    formArray.clear(); // Clear existing form array
+    
+    if (this.fetchedData?.userSkills && this.fetchedData.userSkills.length > 0) {
+      // Add existing skills to form array
+      this.fetchedData.userSkills.forEach((skill: any) => {
+        formArray.push(new FormGroup({
+          skillID: new FormControl<string>(skill.skillID, {
+            nonNullable: true,
+            validators: [Validators.required]
+          }),
+          skillName: new FormControl<string>(skill.skillName || '', {
+            nonNullable: true,
+            validators: [Validators.required]
+          }),
+          userSkillID: new FormControl<number | null>(skill.userSkillID || 0),
+          userProfileID: new FormControl<number | null>((skill.userProfileID || this.fetchedData?.userProfileID) ?? null),
+          yearsOfExperience: new FormControl<number>(skill.yearsOfExperience || 0, {
+            nonNullable: true,
+            validators: [Validators.required]
+          }),
+          monthsOfExperience: new FormControl<number>(skill.monthsOfExperience || 0, {
+            nonNullable: true
+          }),
+          isPrimary: new FormControl<boolean>(skill.isPrimary || false, {
+            nonNullable: true
+          }),
+        }));
+      });
+    } else {
+      // Add one empty skill row if no skills exist
+      formArray.push(this.createSkillFormArray());
+    }
+  }
+
+  getSkillsFromFormArray(): any[] {
+    const formArray = this.skillsFormArray;
+    const skills: any[] = [];
+
+    formArray.controls.forEach((skillGroup: AbstractControl) => {
+      const skillFormGroup = skillGroup as FormGroup;
+      const skillID = skillFormGroup.get('skillID')?.value;
+      const userSkillID = skillFormGroup.get('userSkillID')?.value;
+      const userProfileID = skillFormGroup.get('userProfileID')?.value;
+      const yearsOfExperience = skillFormGroup.get('yearsOfExperience')?.value;
+      const monthsOfExperience = skillFormGroup.get('monthsOfExperience')?.value;
+      const isPrimary = skillFormGroup.get('isPrimary')?.value;
+
+      if (skillID) {
+        skills.push({
+          userProfileID: userProfileID,
+          userSkillID: userSkillID,
+          isPrimary: isPrimary,
+          skillID: skillID,
+          yearsOfExperience: yearsOfExperience,
+          monthsOfExperience: monthsOfExperience,
+          modifiedBy: null,
+          modifiedDate: null,
+          isActive: true,
+        });
+      }
+    });
+
+    return skills;
   }
 }

@@ -125,8 +125,8 @@
 
       .contact-row {
         display: flex;
-        align-items: center;
         justify-content: space-between;
+        align-items: center;
 
         .candidate-phone {
           display: flex;
@@ -1434,5 +1434,58 @@
     font-weight: 500;
     font-family: 'Poppins', sans-serif;
     margin: 0;
+  }
+}
+
+.candidate-timezone-row {
+  display: flex;
+  align-items: center;
+
+}
+
+.candidate-timezone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--Text-Subtext, #797979);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  
+  .timezone-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.7;
+  }
+}
+
+.view-full-profile-btn {
+  background: none;
+  color: var(--Success-Primary, #0FBB00);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.3s;
+  white-space: nowrap;
+
+  &:hover {
+    color: #0da800;
+  }
+
+  &.disabled {
+    color: var(--Text-Subtext, #797979);
+    cursor: not-allowed;
+    opacity: 0.6;
+    
+    &:hover {
+      color: var(--Text-Subtext, #797979);
+    }
   }
 }

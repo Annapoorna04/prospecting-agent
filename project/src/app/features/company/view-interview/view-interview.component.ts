@@ -14,6 +14,7 @@ import jsPDF from 'jspdf';
 import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
+import { TimezoneService } from '../../../shared/services/timezone.service';
 
 @Component({
   selector: 'hb-view-interview',
@@ -51,6 +52,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   programmingLanguage: string = ''; 
   isDownloadingPDF: boolean = false;
   videoDuration: number | null = null;
+  candidateCountryID?: number;
 
   // New properties for collapsible rounds
   expandedRounds: { [key: number]: boolean } = {};
@@ -178,7 +180,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     private clipboard: Clipboard,
     private messageService: MessageService,
     private store: Store<IAppState>,
-    private candidateService: CandidateService
+    private candidateService: CandidateService,
+    private timezoneService: TimezoneService
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[1]
@@ -493,6 +496,13 @@ export class ViewInterviewComponent implements AfterViewInit {
             phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone
           };
           
+          // Set timezone based on country (simplified approach)
+          const countryID = candidatePayload.data.user?.countryID || candidatePayload.data.userDetails?.countryID;
+          if (countryID) {
+            // We'll set timezone in the template using a getter method instead
+            this.candidateCountryID = countryID;
+          }
+
           // Try to extract applied date again after candidate profile is loaded
           this.tryExtractAppliedDateFromCandidateProfile();
         }
@@ -1387,5 +1397,13 @@ export class ViewInterviewComponent implements AfterViewInit {
   viewJobseekerFeedback(roundIndex: number): void {
     console.log('View jobseeker feedback for round:', roundIndex);
     // TODO: Implement jobseeker feedback functionality
+  }
+
+  // Getter method for timezone
+  getCandidateTimezone(): string | undefined {
+    if (this.candidateCountryID) {
+      return this.timezoneService.getTimezoneOffsetByCountryId(this.candidateCountryID);
+    }
+    return undefined;
   }
 }
