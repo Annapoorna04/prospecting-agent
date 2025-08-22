@@ -14,7 +14,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription, debounceTime, lastValueFrom, takeUntil } from 'rxjs';
+import { Subscription, debounceTime, lastValueFrom, takeUntil, forkJoin } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
@@ -495,7 +495,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   onUploadResumeClick() {
     this.clearFileInput();
-
     this.isParsing = false;
     this.visibleParsingSteps = [];
     this.currentParsingStep = 0;
@@ -555,37 +554,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const parsedEmail = res?.basicDetails?.email;
 
         if (parsedEmail) {
-
-          const filterValue = { ...this.filterForm.value };
-          if (!filterValue.jobPostID && (this.jobId || this.selectedJobPostID)) {
-            filterValue.jobPostID = this.jobId || this.selectedJobPostID;
-          }
-
-          this.service.getAppliedJobSeeker(filterValue).subscribe({
-            next: (data: any) => {
-              const appliedCandidates = data?.data?.appliedCandidates || [];
-              const emailExists = appliedCandidates.some((c: any) =>
-                c?.email?.toLowerCase().trim() === parsedEmail.toLowerCase().trim()
-              );
-
-              if (emailExists) {
-                this.duplicateEmailFound = true;
-                this.endParsingAnimation();
-                this.hideLoadingScreen();
-                this.showError(`User with email ${parsedEmail} has already applied for this job.`);
-                this.clearFileInput();
-                return;
-              }
-
-              this.proceedWithFormPopulation(res);
-            },
-            error: (error) => {
-              this.showError('Unable to fetch candidate list to validate email.');
-              this.endParsingAnimation();
-              this.hideLoadingScreen();
-              this.clearFileInput();
-            }
-          });
+          this.performParallelChecks(parsedEmail, res);
         } else {
           this.proceedWithFormPopulation(res);
         }
@@ -599,39 +568,64 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     });
   }
 
+  private performParallelChecks(parsedEmail: string, res: any) {
+    const filterValue = { ...this.filterForm.value };
+    if (!filterValue.jobPostID && (this.jobId || this.selectedJobPostID)) {
+      filterValue.jobPostID = this.jobId || this.selectedJobPostID;
+    }
+
+    const appliedJobCheck$ = this.service.getAppliedJobSeeker(filterValue);
+    
+    const userExistsCheck$ = this.cs.checkUserExistsByEmail(parsedEmail);
+
+    forkJoin({
+      appliedJobCheck: appliedJobCheck$,
+      userExistsCheck: userExistsCheck$
+    }).subscribe({
+      next: (results) => {
+        const appliedCandidates = results.appliedJobCheck?.data?.appliedCandidates || [];
+        const emailExists = appliedCandidates.some((c: any) =>
+          c?.email?.toLowerCase().trim() === parsedEmail.toLowerCase().trim()
+        );
+
+        if (emailExists) {
+          this.duplicateEmailFound = true;
+          this.endParsingAnimation();
+          this.hideLoadingScreen();
+          this.showError(`User with email ${parsedEmail} has already applied for this job.`);
+          this.clearFileInput();
+          return;
+        }
+
+        if (results.userExistsCheck?.success && results.userExistsCheck?.data === true) {
+          this.userExistsData = { email: parsedEmail };
+          this.endParsingAnimation();
+          this.startLoadingScreen();
+          return;
+        }
+
+        this.proceedWithFormPopulation(res);
+      },
+      error: (error) => {
+        console.warn('Failed to perform parallel checks:', error);
+        this.showError('Unable to perform validation checks. Please try again.');
+        this.endParsingAnimation();
+        this.hideLoadingScreen();
+        this.clearFileInput();
+      }
+    });
+  }
+
   private proceedWithFormPopulation(res: any) {
     this.duplicateEmailFound = false;
     this.phoneCountryCodeSet = false;
     this.stablePhoneCountryCode = '+91';
 
-    this.checkUserExistsInDatabase();
+    this.createInitialForms();
+    this.setPageOneValuesFromParser();
   }
 
-  private checkUserExistsInDatabase() {
-    const email = this.parserDetails?.basicDetails?.email;
-    if (!email) {
-      this.createInitialForms();
-      this.setPageOneValuesFromParser();
-      return;
-    }
 
-    this.cs.checkUserExistsByEmail(email).subscribe({
-      next: (response: any) => {
-        if (response?.success && response?.data === true) {
-          this.userExistsData = { email: email };
-          this.showUserExistsDialog = true;
-        } else {
-          this.createInitialForms();
-          this.setPageOneValuesFromParser();
-        }
-      },
-      error: (error: any) => {
-        console.warn('Failed to check user existence:', error);
-        this.createInitialForms();
-        this.setPageOneValuesFromParser();
-      }
-    });
-  }
 
   private showError(detail: string) {
     this.toastService.add({
@@ -651,13 +645,32 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   onUserExistsUpdate() {
     this.showUserExistsDialog = false;
+    this.userExistsData = null;
+    this.loadingScreenMessage = 'Preparing form data, please wait...';
+    this.showLoadingScreen = true;
+    this.loadingScreenProgress = 0;
+    this.cd.detectChanges();
+
+    this.loadingScreenTimer = setInterval(() => {
+      this.loadingScreenProgress += Math.random() * 15;
+      if (this.loadingScreenProgress >= 100) {
+        this.loadingScreenProgress = 100;
+      }
+      this.cd.detectChanges();
+    }, 200);
+
     this.createInitialForms();
     this.setPageOneValuesFromParser();
     this.updateUserFlag = true;
+
+    setTimeout(() => {
+      this.waitForFormDataAndOpenModal();
+    }, 1000);
   }
 
   onUserExistsContinue() {
     this.showUserExistsDialog = false;
+    this.userExistsData = null;
     this.hideLoadingScreen();
     this.sendCandidateInvitationWithoutForm();
   }
@@ -1951,7 +1964,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.toastService.add({
         severity: 'error',
         summary: 'Upload Failed',
-        detail: 'Only PDF, DOC, and DOCX files are allowed.'
+        detail: 'Only PDF and DOCX files are allowed.'
       });
       return;
     }
@@ -2581,6 +2594,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   startLoadingScreen(): void {
     this.showLoadingScreen = true;
     this.loadingScreenProgress = 0;
+    this.loadingScreenMessage = 'Preparing your resume review, just a second...';
     this.cd.detectChanges();
 
     this.preInitializeForms();
@@ -2644,6 +2658,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   private waitForFormDataAndOpenModal(): void {
+    if (this.userExistsData && this.userExistsData.email) {
+      this.hideLoadingScreen();
+      this.showUserExistsDialog = true;
+      return;
+    }
+
     const isFormReady = this.isFormDataReady();
 
     if (isFormReady) {
