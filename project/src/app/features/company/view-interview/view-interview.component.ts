@@ -30,9 +30,9 @@ export class ViewInterviewComponent implements AfterViewInit {
   selectedStep: number = 0;
   prevStepIndex = 0;
   items: any[] = []
-  candidateDetails?: CandidateDetails
-  jobDetails?: JobDetails;
-  interviewRoundDetails: any;
+  candidateDetails: CandidateDetails = {} as CandidateDetails;
+  jobDetails: JobDetails = {} as JobDetails;
+  interviewRoundDetails: any = {};
   allInterviewRoundDetails: any[] = []; // Store all rounds data
   userLoginType: string = '';
   appliedDate: string | null = null; // Store the applied date
@@ -43,7 +43,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   parsedCodingFeedback: any[] = [];
   currentTestIndex: number = 0;
   Math = Math;
-  botResultData: any;
+  botResultData: any = {};
   selectedVideoOption: number | null = 0;
   interviewerID: number | null = null;
   candidateID: number | null = null;

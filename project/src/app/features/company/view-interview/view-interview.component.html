@@ -4,7 +4,7 @@
   <div class="candidate-header-row">
     <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
     <div class="candidate-title-flex">
-      <span class="candidate-title-figma">{{ candidateDetails?.name }}</span>
+      <span class="candidate-title-figma">{{ candidateDetails.name }}</span>
     </div>
   </div>
 
@@ -17,11 +17,11 @@
         <div class="section-heading">Job Details</div>
 
         <div class="job-header">
-          <div class="job-title">{{ jobDetails?.title }} <span class="id-text">(ID: {{ jobDetails?.jobCode }})</span>
+          <div class="job-title">{{ jobDetails.title }} <span class="id-text">(ID: {{ jobDetails.jobCode }})</span>
           </div>
-          <button class="view-job-post-btn" (click)="viewJobPost()" [disabled]="!jobDetails?.jobPostID"
-            [class.disabled]="!jobDetails?.jobPostID"
-            [title]="!jobDetails?.jobPostID ? 'Job details not available' : 'Click to view full job post'">
+          <button class="view-job-post-btn" (click)="viewJobPost()" [disabled]="!jobDetails.jobPostID"
+            [class.disabled]="!jobDetails.jobPostID"
+            [title]="!jobDetails.jobPostID ? 'Job details not available' : 'Click to view full job post'">
             View job post
           </button>
         </div>
@@ -29,28 +29,28 @@
         <div class="job-details">
           <div class="detail-row">
             <div class="detail-label">Job type</div>
-            <div class="detail-value">{{ jobDetails?.jobTypeID | idToNamePipe: 'jobTypeID' | async }}</div>
+            <div class="detail-value">{{ jobDetails.jobTypeID | idToNamePipe: 'jobTypeID' | async }}</div>
           </div>
 
           <div class="detail-row">
             <div class="detail-label">Interview rounds</div>
-            <div class="detail-value">{{ jobDetails?.rounds || 'N/A' }}</div>
+            <div class="detail-value">{{ jobDetails.rounds || 'N/A' }}</div>
           </div>
 
           <div class="detail-row">
             <div class="detail-label">Created by</div>
-            <div class="detail-value">{{ jobDetails?.createdBYName || 'N/A' }}</div>
+            <div class="detail-value">{{ jobDetails.createdBYName || 'N/A' }}</div>
           </div>
 
           <div class="detail-row">
             <div class="detail-label">Email ID</div>
-            <div class="detail-value">{{ jobDetails?.createdBYEmail || 'N/A' }}</div>
+            <div class="detail-value">{{ jobDetails.createdBYEmail || 'N/A' }}</div>
           </div>
         </div>
 
         <div class="job-description-section">
           <div class="section-title">Job Description</div>
-          <div class="job-description-text" #jobDescriptionText [innerHTML]="jobDetails?.description">
+          <div class="job-description-text" #jobDescriptionText [innerHTML]="jobDetails.description">
           </div>
           <button *ngIf="shouldShowViewMore()" class="view-more-btn" (click)="viewMoreDescription()">
             View more
@@ -82,28 +82,28 @@
           <!-- Profile Picture -->
           <div class="profile-picture">
             <ng-container
-              *ngIf="!isDummyPhoto(candidateDetails?.profilePhoto) && candidateDetails?.profilePhoto; else initialsAvatar">
-              <img [src]="candidateDetails?.profilePhoto" alt="profile" class="profile-image" />
+              *ngIf="!isDummyPhoto(candidateDetails.profilePhoto) && candidateDetails.profilePhoto; else initialsAvatar">
+              <img [src]="candidateDetails.profilePhoto" alt="profile" class="profile-image" />
             </ng-container>
             <ng-template #initialsAvatar>
               <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(candidateDetails)}">
-                {{ getInitials(candidateDetails?.name) }}
+                {{ getInitials(candidateDetails.name) }}
               </div>
             </ng-template>
           </div>
 
           <!-- Contact Information -->
           <div class="contact-info">
-            <div class="candidate-name">{{ candidateDetails?.name }} <span class="id-text">(ID: {{
-                candidateDetails?.userID }})</span></div>
+            <div class="candidate-name">{{ candidateDetails.name }} <span class="id-text">(ID: {{
+                candidateDetails.userID }})</span></div>
             <div class="candidate-email">
               <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
-              {{ candidateDetails?.email }}
+              {{ candidateDetails.email }}
             </div>
             <div class="contact-row">
               <div class="candidate-phone">
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
-                {{ candidateDetails?.phone || 'N/A' }}
+                {{ candidateDetails.phone || 'N/A' }}
               </div>
             </div>
             <div class="candidate-timezone-row" *ngIf="getCandidateTimezone()">
@@ -125,25 +125,25 @@
         <div class="candidate-details">
           <div class="detail-row">
             <div class="detail-label">Experience</div>
-            <div class="detail-value">{{ candidateDetails?.experience || 'N/A' }} years</div>
+            <div class="detail-value">{{ candidateDetails.experience || 'N/A' }} years</div>
           </div>
 
           <div class="detail-row">
             <div class="detail-label">Current Location</div>
             <div class="detail-value">
-              <ng-container *ngIf="candidateDetails?.cityID">
-                {{ candidateDetails.cityID | idToNamePipe : 'cityID' | async }}{{ candidateDetails?.stateID ? ', ' : ''
+              <ng-container *ngIf="candidateDetails.cityID">
+                {{ candidateDetails.cityID | idToNamePipe : 'cityID' | async }}{{ candidateDetails.stateID ? ', ' : ''
                 }}
               </ng-container>
-              <ng-container *ngIf="candidateDetails?.stateID">
-                {{ candidateDetails.stateID | idToNamePipe : 'stateID' | async }}{{ candidateDetails?.countryID ? ', ' :
+              <ng-container *ngIf="candidateDetails.stateID">
+                {{ candidateDetails.stateID | idToNamePipe : 'stateID' | async }}{{ candidateDetails.countryID ? ', ' :
                 '' }}
               </ng-container>
-              <ng-container *ngIf="candidateDetails?.countryID">
+              <ng-container *ngIf="candidateDetails.countryID">
                 {{ candidateDetails.countryID | idToNamePipe : 'countryID' | async }}
               </ng-container>
               <ng-container
-                *ngIf="!candidateDetails?.cityID && !candidateDetails?.stateID && !candidateDetails?.countryID">
+                *ngIf="!candidateDetails.cityID && !candidateDetails.stateID && !candidateDetails.countryID">
                 N/A
               </ng-container>
             </div>
@@ -154,7 +154,7 @@
         <div class="skills-section">
           <div class="section-title">Skills</div>
           <div class="skills-container">
-            <ng-container *ngIf="candidateDetails?.skills && candidateDetails?.skills !== 'N/A'; else noSkills">
+            <ng-container *ngIf="candidateDetails.skills && candidateDetails.skills !== 'N/A'; else noSkills">
               <div *ngFor="let skill of getCandidateSkills()" class="skill-chip">
                 <span class="skill-name">{{ skill }}</span>
                 <span class="skill-exp" *ngIf="getCandidateSkillExperience(skill)">{{
@@ -162,7 +162,7 @@
               </div>
             </ng-container>
             <ng-template #noSkills>
-              <span class="no-skills-text">{{ candidateDetails?.skills || 'N/A' }}</span>
+              <span class="no-skills-text">{{ candidateDetails.skills || 'N/A' }}</span>
             </ng-template>
           </div>
         </div>

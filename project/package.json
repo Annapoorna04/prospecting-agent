@@ -15,7 +15,8 @@
     "serve:ssr:hiperbrains-ui": "node dist/hiperbrains-ui/server/server.mjs",
     "format:test": "prettier \"projects/**/*.{ts,html,md,scss,json}\" --list-different",
     "format:write": "prettier \"projects/**/*.{ts,html,md,scss,json}\" --write",
-    "analyze": "ng build --prod --stats-json && webpack-bundle-analyzer ./dist/hiperbrains-ui/browser/stats-es2015.json"
+    "analyze": "ng build --configuration=production --stats-json && webpack-bundle-analyzer ./dist/hiperbrains-ui/browser/stats-es2015.json",
+    "build-analyze": "ng build --configuration=production --source-map --stats-json"
   },
   "private": true,
   "dependencies": {

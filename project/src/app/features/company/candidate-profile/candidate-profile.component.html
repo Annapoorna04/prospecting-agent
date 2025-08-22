@@ -20,7 +20,7 @@
                   </ng-container>
                   <ng-template #initialsAvatar>
                     <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
-                      {{ getInitials(user?.firstName + ' ' + user?.lastname) }}
+                      {{ getInitials(user.firstName + ' ' + user.lastname) }}
                     </div>
                   </ng-template>
                 </div>
@@ -28,22 +28,22 @@
                             </div>
 
             <div class="profile-right-section" id="profile-user-info">
-              <h4 class="candidate-name" id="candidate-name-display">{{ user?.firstName ? (user.firstName | customtitlecase) : '' }} {{ user?.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
+              <h4 class="candidate-name" id="candidate-name-display">{{ user.firstName ? (user.firstName | customtitlecase) : '' }} {{ user.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
               <p class="user-info" id="user-email-display">
                 <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
-                {{ user?.email }}
+                {{ user.email }}
               </p>
               <p class="user-info" id="user-phone-display">
                 <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
-                {{ user?.mobile }}
+                {{ user.mobile }}
               </p>
-              <p class="user-info" id="user-timezone-display" *ngIf="user?.timezone">
+              <p class="user-info" id="user-timezone-display" *ngIf="user.timezone">
                 <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
-                {{ user?.timezone }}
+                {{ user.timezone }}
               </p>
               
               <!-- ID Verification Status -->
-              <div *ngIf="user?.isIDVerified" class="verified-account">
+              <div *ngIf="user.isIDVerified" class="verified-account">
                 <img src="assets/images-v2/Verified_Check.svg" alt="Verified Check" class="verified-icon" />
                 <span class="verified-text">Verified Account</span>
               </div>
@@ -55,44 +55,44 @@
           <div class="candidate-details-card" id="candidate-details">
             <div class="detail-item" id="designation-item">
               <span class="detail-label">Designation:</span>
-              <span class="detail-value">{{ userEmployments?.[0]?.jobTitle || 'N/A' | customtitlecase }}</span>
+              <span class="detail-value">{{ userEmployments[0] && userEmployments[0].jobTitle ? userEmployments[0].jobTitle : 'N/A' | customtitlecase }}</span>
                             </div>
             <div class="detail-item" id="location-item">
               <span class="detail-label">Current Location:</span>
               <span class="detail-value">
-                <ng-container *ngIf="userDetails?.cityID">
-                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails?.stateID ? ', ' : '' }}
+                <ng-container *ngIf="userDetails.cityID">
+                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails.stateID ? ', ' : '' }}
                 </ng-container>
-                <ng-container *ngIf="userDetails?.stateID">
-                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user?.countryID ? ', ' : '' }}
+                <ng-container *ngIf="userDetails.stateID">
+                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user.countryID ? ', ' : '' }}
                 </ng-container>
-                <ng-container *ngIf="user?.countryID">
+                <ng-container *ngIf="user.countryID">
                   {{ user.countryID | idToNamePipe : 'countryID' | async }}
                 </ng-container>
-                <ng-container *ngIf="!userDetails?.cityID && !userDetails?.stateID && !user?.countryID">
-                  {{ userDetails?.address || 'N/A' }}
+                <ng-container *ngIf="!userDetails.cityID && !userDetails.stateID && !user.countryID">
+                  {{ userDetails.address || 'N/A' }}
                 </ng-container>
               </span>
                             </div>
             <div class="detail-item" id="gender-item">
               <span class="detail-label">Gender:</span>
-              <span class="detail-value">{{ userDetails?.gender ? (userDetails.gender | customtitlecase) : 'N/A' }}</span>
+              <span class="detail-value">{{ userDetails.gender ? (userDetails.gender | customtitlecase) : 'N/A' }}</span>
                             </div>
             <div class="detail-item" id="dob-item">
               <span class="detail-label">Date of Birth:</span>
-              <span class="detail-value">{{ userDetails?.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') : 'N/A' }}</span>
+              <span class="detail-value">{{ userDetails.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') : 'N/A' }}</span>
                             </div>
             <div class="detail-item" id="marital-item">
               <span class="detail-label">Marital Status:</span>
-              <span class="detail-value">{{ userDetails?.maritalStatus ? (userDetails.maritalStatus | customtitlecase) : 'N/A' }}</span>
+              <span class="detail-value">{{ userDetails.maritalStatus ? (userDetails.maritalStatus | customtitlecase) : 'N/A' }}</span>
                             </div>
             <div class="detail-item" id="language-item">
               <span class="detail-label">Language:</span>
-              <span class="detail-value">{{ userDetails?.language ? (userDetails.language | customtitlecase) : 'N/A' }}</span>
+              <span class="detail-value">{{ userDetails.language ? (userDetails.language | customtitlecase) : 'N/A' }}</span>
                     </div>
             <div class="detail-item" id="registration-date-item">
               <span class="detail-label">Registration Date:</span>
-              <span class="detail-value">{{ user?.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
+              <span class="detail-value">{{ user.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
                     </div>
 
             <!-- Skills Section - Show when All Interviews tab is active -->

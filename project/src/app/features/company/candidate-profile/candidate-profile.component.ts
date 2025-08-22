@@ -28,23 +28,23 @@ export class CandidateProfileViewComponent implements OnInit {
 
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
-  user!: UserData;
-  userDetails!: UserDetails;
-  userSkills!: UserSkill[];
-  userEmployments!: UserEmployment[];
-  currentCompanies!: Array<UserEmployment>;
-  userJobPreferences!: UserJobPreferences;
-  userEducations!: UserEducation[];
-  userWorkPermits!: Array<UserWorkPermit>;
-  userLocationPreferences!: UserLocationPreference[];
-  userQualifications!: UserQualification[];
-  candidatePayload!: CandidatePayload;
-  basicDetailsForm: any;
+  user: UserData = {} as UserData;
+  userDetails: UserDetails = {} as UserDetails;
+  userSkills: UserSkill[] = [];
+  userEmployments: UserEmployment[] = [];
+  currentCompanies: Array<UserEmployment> = [];
+  userJobPreferences: UserJobPreferences = {} as UserJobPreferences;
+  userEducations: UserEducation[] = [];
+  userWorkPermits: Array<UserWorkPermit> = [];
+  userLocationPreferences: UserLocationPreference[] = [];
+  userQualifications: UserQualification[] = [];
+  candidatePayload: CandidatePayload = {} as CandidatePayload;
+  basicDetailsForm: any = {};
   showBasicDetailsModal = false;
-  receivedUserId: any;
-  safePdfUrl!: SafeResourceUrl;
+  receivedUserId: any = null;
+  safePdfUrl: SafeResourceUrl = '' as SafeResourceUrl;
   showPdfDialog: boolean = false;
-  userImageUrl: any;
+  userImageUrl: any = null;
   userType: string = '';
   validImage = false;
   images = {
