@@ -967,6 +967,7 @@ export class EditJobsComponent implements OnInit {
     this.isAutomatic = true;
     this.byPassSkillSet = false;
     this.interviewModelDisplay = true;
+    this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
     // this.ExternalInterviewer = false;
     // this.jobPostInterviewFormGroup.reset();
 
@@ -1206,6 +1207,7 @@ export class EditJobsComponent implements OnInit {
         beginerMarks + expertmarks + intermediateMarks;
       data.includeExternalInterviewer = false;
       data.IsVerifiedExternalInterviewer = false;
+      data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
 
       data.skills = data.jobPostBotInterviewRoundSkillDetails.map(
         (val: any) => val.skillID
@@ -1253,6 +1255,7 @@ export class EditJobsComponent implements OnInit {
       );
       data.includeExternalInterviewer = this.ExternalInterviewer;
       data.IsVerifiedExternalInterviewer = this.IsVerifiedExternalInterviewer;
+      data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
     }
 
 
@@ -1456,6 +1459,20 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false }
       ),
+      isAutomatic: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.isAutomatic ?? false : false,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      byPassSkillSet: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.byPassSkillSet ?? false : false,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
       communication: new FormControl(
         {
           value: jobPostIntData ? jobPostIntData.communication : null,
@@ -1531,6 +1548,55 @@ export class EditJobsComponent implements OnInit {
       isCodeTest: new FormControl(
         {
           value: jobPostIntData ? jobPostIntData.isCodeTest ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      isFacialTracking: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.isFacialTracking ?? false : false,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewTopic: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewTopic ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewLevel: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewLevel ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewOptions: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewOptions ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewTotalQuestion: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewQualifyingMarks: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks ?? null : null,
+          disabled: false,
+        },
+        { nonNullable: false }
+      ),
+      botInterviewTotalMarks: new FormControl(
+        {
+          value: jobPostIntData ? jobPostIntData.botInterviewTotalMarks ?? null : null,
           disabled: false,
         },
         { nonNullable: false }
@@ -3305,6 +3371,7 @@ export class EditJobsComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
     this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
+    this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
     this.ExternalInterviewer = false;
     this.isAutomatic = false;
     this.byPassSkillSet = false;

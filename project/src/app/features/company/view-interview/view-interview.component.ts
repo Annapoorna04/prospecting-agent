@@ -1361,7 +1361,7 @@ export class ViewInterviewComponent implements AfterViewInit {
 
 
 
-  // Status class helper for timeline
+
   getStatusClass(status: string): string {
     if (!status) return '';
     
@@ -1378,7 +1378,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     return '';
   }
 
-  // Dot class helper for timeline
+
   getDotClass(roundLabel: string, roundIndex: number): string {
     if (roundIndex === this.selectedStep) {
       return 'dot-current';
@@ -1390,13 +1390,82 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   viewInterviewerFeedback(roundIndex: number): void {
-    console.log('View interviewer feedback for round:', roundIndex);
-    // TODO: Implement interviewer feedback functionality
+
   }
 
   viewJobseekerFeedback(roundIndex: number): void {
-    console.log('View jobseeker feedback for round:', roundIndex);
-    // TODO: Implement jobseeker feedback functionality
+  
+  }
+
+
+  hasViolations(): boolean {
+    return !!(this.botResultData?.botViolationTracking && 
+              this.botResultData.botViolationTracking.length > 0);
+  }
+
+  getSkillScoreClass(score: number, totalScore: number): string {
+    const percentage = (score / totalScore) * 100;
+    if (percentage < 50) return 'low-score';
+    return '';
+  }
+
+  getFacialViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
+    );
+  }
+
+  getKeyboardViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
+    );
+  }
+
+  getVoiceViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
+    );
+  }
+
+  getViolationLabel(violation: string): string {
+    const labels: { [key: string]: string } = {
+      'NoFace': 'No face detected',
+      'MultipleFaces': 'Multi-face violations',
+      'LookingUp': 'Looked up',
+      'LookingDown': 'Looked down',
+      'LookingLeft': 'Looked left',
+      'LookingRight': 'Looked right',
+      'VoiceDetected': 'Voice detected',
+      'MultipleVoiceDetected': 'Multiple voice detected',
+      'CopyingAttempt': 'Copying attempt',
+      'ScreenshotAttempt': 'Screenshot attempt',
+      'TabSwitching': 'Tab switch detected',
+      'ForbiddenKey': 'Forbidden key detected'
+    };
+    return labels[violation] || violation;
+  }
+
+  getProgressBarClass(value: number, threshold: number): string {
+    const percentage = (value / threshold) * 100;
+    if (percentage === 0) return 'progress-green';
+    if (percentage <= 30) return 'progress-yellow';
+    if (percentage <= 70) return 'progress-orange';
+    return 'progress-red';
+  }
+
+  getViolationProgressPercentage(value: number, threshold: number): number {
+    const percentage = (value / threshold) * 100;
+    return Math.min(percentage, 100);
+  }
+
+  getScoreClass(value: number, threshold: number): string {
+    if (value === 0) return 'score-green';
+    if (value <= threshold * 0.5) return 'score-yellow';
+    if (value <= threshold * 0.8) return 'score-orange';
+    return 'score-red';
   }
 
   // Getter method for timezone

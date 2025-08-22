@@ -1098,3 +1098,18 @@ background: #FFF;
    margin: 0 !important;
    border-radius: 0 !important;
 }
+
+// ==================== TRACKING SYSTEM STYLES ====================
+
+.tracking-section {
+   margin-top: 2rem;
+   padding: 1.5rem;
+   background: #f8fafc;
+   border-radius: 12px;
+   border: 1px solid #e2e8f0;
+   
+   hb-tracking-integration {
+      display: block;
+      width: 100%;
+   }
+}

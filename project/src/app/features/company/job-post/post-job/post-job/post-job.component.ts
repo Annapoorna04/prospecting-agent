@@ -1298,6 +1298,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
     this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
     this.jobPostInterviewFormGroup.get('difficultyLevels')?.reset();
+    this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
     this.setDefaultRadio();
   }
 
@@ -1934,7 +1935,7 @@ export class PostJobComponent implements OnInit {
       data.difficultyLevel = difficultyMapping[this.autoLevel];
     }
 
-    data.facialExpressionTracking = data.interviewType === 1 ? true : false;
+            data.isFacialTracking = this.jobPostInterviewFormGroup.get('isFacialTracking')?.value ?? false;
     data.isIdVerifiedInterviewer = this.IsVerifiedExternalInterviewer;
 
     data.maxCandidatesAccept = this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.value;
@@ -1995,6 +1996,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('interviewType')?.reset();
     this.jobPostInterviewFormGroup.get('difficultyLevels')?.reset();
     this.jobPostInterviewFormGroup.get('isCodeTest')?.reset();
+    this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
 
     this.ExternalInterviewer = false;
     this.IsVerifiedExternalInterviewer = false;
@@ -2112,7 +2114,7 @@ export class PostJobComponent implements OnInit {
         this.IsVerifiedExternalInterviewer = existingRound.IsVerifiedExternalInterviewer || false;
 
         if (existingRound.interviewType === 1) {
-          existingRound.facialExpressionTracking = existingRound.facialExpressionTracking !== undefined ? existingRound.facialExpressionTracking : true;
+          existingRound.isFacialTracking = existingRound.isFacialTracking !== undefined ? existingRound.isFacialTracking : false;
         }
 
         if (existingRound.difficultyLevel === 'Medium') {
@@ -2338,7 +2340,7 @@ export class PostJobComponent implements OnInit {
     }
 
     if (intMedia?.interviewType === 1) {
-      intMedia.facialExpressionTracking = intMedia.facialExpressionTracking !== undefined ? intMedia.facialExpressionTracking : true;
+              intMedia.isFacialTracking = intMedia.isFacialTracking !== undefined ? intMedia.isFacialTracking : false;
     }
 
     if (intMedia?.botQuestionMode) {
@@ -3198,6 +3200,11 @@ export class PostJobComponent implements OnInit {
           round.isCodeTest = false;
         }
       }
+      
+      // Set default value for isFacialTracking for bot interviews
+      if (round.interviewType === 1 && (round.isFacialTracking === undefined || round.isFacialTracking === null)) {
+        round.isFacialTracking = false;
+      }
     });
   }
 
@@ -3237,6 +3244,7 @@ export class PostJobComponent implements OnInit {
     this.jobPostInterviewFormGroup.get('hourlyRate')?.reset();
     this.jobPostInterviewFormGroup.get('difficultyLevels')?.reset();
     this.jobPostInterviewFormGroup.get('internalInterviewerIds')?.reset();
+    this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
 
     this.ExternalInterviewer = false;
     this.IsVerifiedExternalInterviewer = false;
@@ -5129,7 +5137,7 @@ export class PostJobComponent implements OnInit {
       difficultyLevel: 'Medium',
       difficultyLevels: 'Medium',
       totalQuestions: 20,
-      facialExpressionTracking: true,
+                isFacialTracking: false,
       isCodeTest: false,
       IsVerifiedExternalInterviewer: false,
       communication: 3,
@@ -5320,7 +5328,7 @@ export class PostJobComponent implements OnInit {
         return {
           ...baseRound,
           totalQuestions: totalQuestions,
-          facialExpressionTracking: true,
+          isFacialTracking: false,
           byPassSkillSet: false,
           jobPostBotInterviewRoundSkillDetails: botSkillDetails,
           interviewRoundSkills: [],
@@ -5708,6 +5716,11 @@ export class PostJobComponent implements OnInit {
         }
       }
 
+      // Update form control value for isFacialTracking
+      if (property === 'isFacialTracking' && this.jobPostInterviewFormGroup) {
+        this.jobPostInterviewFormGroup.get('isFacialTracking')?.setValue(boolValue);
+      }
+
       const propertyName = this.getPropertyDisplayName(property);
       this.toastService.add({
         summary: 'Setting Updated',
@@ -5780,7 +5793,7 @@ export class PostJobComponent implements OnInit {
     const propertyNames: { [key: string]: string } = {
       'isAutomatic': 'Automatic Schedule',
       'byPassSkillSet': 'Bypass Skillset',
-      'facialExpressionTracking': 'Facial Expression Tracking',
+      'isFacialTracking': 'Facial Expression Tracking',
       'includeExternalInterviewer': 'Include Freelance Interviewer',
       'isCodingTest': 'Coding Test',
       'isIdVerifiedInterviewer': 'ID Verified Interviewers',

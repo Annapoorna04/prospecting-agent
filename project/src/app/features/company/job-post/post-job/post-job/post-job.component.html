@@ -85,7 +85,7 @@
                     <app-custom-dropdown [options]="masterData.industries"
                       [selectedOption]="jobPostFormGroup.controls.industry.value" [placeholder]="'Select'"
                       [optionLabel]="'industryName'" [optionValue]="'industryID'"
-                      (selectionChange)="jobPostFormGroup.controls.industry.setValue($event)">
+                      (selectionChange)="jobPostFormGroup.controls.industry.setValue($event?.industryID)">
                     </app-custom-dropdown>
                   </div>
                   <div class="form-group">
@@ -94,7 +94,7 @@
                       [selectedOption]="jobPostFormGroup.controls.departmentID.value"
                       [placeholder]="'Select Department'" [optionLabel]="'departmentName'"
                       [optionValue]="'departmentID'"
-                      (selectionChange)="jobPostFormGroup.controls.departmentID.setValue($event)">
+                      (selectionChange)="jobPostFormGroup.controls.departmentID.setValue($event?.departmentID)">
                     </app-custom-dropdown>
                   </div>
                   <div class="form-group">
@@ -416,8 +416,8 @@
                             <span class="setting-label">Facial expression tracking:</span>
                             <label class="switch">
                               <input type="checkbox"
-                                [checked]="getCardDisplayValue(round, 'facialExpressionTracking', true)"
-                                (change)="toggleSetting(round, 'facialExpressionTracking', $any($event.target).checked)">
+                                [checked]="getCardDisplayValue(round, 'isFacialTracking', false)"
+                                (change)="toggleSetting(round, 'isFacialTracking', $any($event.target).checked)">
                               <div class="slider round"></div>
                             </label>
                           </div>

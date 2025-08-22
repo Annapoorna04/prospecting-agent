@@ -60,7 +60,7 @@ export class PostJobService {
       desiredSkills: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
       desiredExperience: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
       desiredExperienceMonths: new FormControl({ value: 1, disabled: false }, { nonNullable: false }),
-      jobBenefits: new FormControl({ value: null, disabled: false }, { nonNullable: false }),
+      jobBenefits: new FormControl({ value: [], disabled: false }, { nonNullable: false }),
       IsVerifiedCandidate: new FormControl({ value: jobPostData ? jobPostData.IsVerifiedCandidate : false, disabled: false }, { nonNullable: false }),
       IsVerifiedExternalInterviewer: new FormControl({ value: jobPostData ? jobPostData.IsVerifiedExternalInterviewer : false, disabled: false }, { nonNullable: false }),
     });
@@ -79,11 +79,13 @@ export class PostJobService {
       includeExternalInterviewer: new FormControl({ value: jobPostIntData ? jobPostIntData.includeExternalInterviewer : null, disabled: false }, { nonNullable: false }),
       isAutomatic: new FormControl({ value: jobPostIntData ? jobPostIntData.isAutomatic : false, disabled: false }, { nonNullable: false }),
       byPassSkillSet: new FormControl({ value: jobPostIntData ? jobPostIntData.byPassSkillSet : false, disabled: false }, { nonNullable: false }),
-      // botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
-      // botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
-      // botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
-      // botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
-      // botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
+      isFacialTracking: new FormControl({ value: jobPostIntData ? jobPostIntData.isFacialTracking : false, disabled: false }, { nonNullable: false }),
+      botInterviewTopic: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTopic : null, disabled: false}, {nonNullable: false}),
+      botInterviewLevel: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewLevel : null, disabled: false}, {nonNullable: false}),
+      botInterviewOptions: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewOptions : null, disabled: false}, {nonNullable: false}),
+      botInterviewTotalQuestion: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalQuestion : null, disabled: false}, {nonNullable: false}),
+      botInterviewQualifyingMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewQualifyingMarks : null, disabled: false}, {nonNullable: false}),
+      botInterviewTotalMarks: new FormControl({value: jobPostIntData ? jobPostIntData.botInterviewTotalMarks : null, disabled: false}, {nonNullable: false}),
       communication: new FormControl({ value: jobPostIntData ? jobPostIntData.communication : null, disabled: false }, { nonNullable: false }),
       technicalAbilty: new FormControl({ value: jobPostIntData ? jobPostIntData.technicalAbilty : null, disabled: false }, { nonNullable: false }),
       attitude: new FormControl({ value: jobPostIntData ? jobPostIntData.attitude : null, disabled: false }, { nonNullable: false }),
@@ -166,7 +168,7 @@ export class PostJobService {
           description: params.formGroup.controls.jobDescription.value || null,
           payScalePeriod: Number(params.formGroup.controls.payScalePeriod.value),
           joiningPeriod: Number(params.formGroup.controls.joiningPeriod.value ?? 0),
-          industryID: Number(params.formGroup.controls.industry.value) || null,
+          industryID: Number(params.formGroup.controls.industry?.value) || null,
           jobTypeID: Number(params.formGroup.controls.jobType.value) || null,
           status: params.formGroup.controls.status.value,
           aboutCompany: params.formGroup.controls.aboutCompany.value || null,
@@ -179,7 +181,7 @@ export class PostJobService {
           POCIDs:params.formGroup.controls.POCIDs.value || [],
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
-          departmentID: Number(params.formGroup.controls.departmentID.value) || null,
+          departmentID: Number(params.formGroup.controls.departmentID?.value) || null,
           compensation: Number(params.formGroup.controls.compensation.value) || 0,
           currency: params.formGroup.controls.currency?.value || '1',
           expiryDate: params.formGroup.controls.expiryDate.value,
@@ -441,6 +443,7 @@ export class PostJobService {
         IsVerifiedExternalInterviewer: Boolean(j.IsVerifiedExternalInterviewer),
         isAutomatic: Boolean(j.isAutomatic) || false,
         byPassSkillSet: Boolean(j.byPassSkillSet) || false,
+        isFacialTracking: Boolean(j.isFacialTracking) || false,
 
         botInterviewLevel: Number(j.botInterviewLevel) || null,
         botInterviewTopic: Number(j.botInterviewTopic) || null,
@@ -458,15 +461,15 @@ export class PostJobService {
         hourlyRate: j.includeExternalInterviewer ? (j.hourlyRate ?? 30) : 0,
         isCodeTest: Boolean(j.isCodeTest) || false,
         difficultyLevels: j.difficultyLevels ?? null,
-        interviewRoundSkills: j.interviewRoundSkills.map(x => {
+        interviewRoundSkills: (j.interviewRoundSkills || []).map(x => {
           return {
             jobPostInterviewerSkillID: 0,
             jobPostInterviewDetailID: 0,
             skillID: x.skillID,
-            candRelExperience: x.candRelExperience,
-            intRelExp: x.intRelExp,
-            isMandatory: x.isMandatory,
-            isRequired: x.isRequired
+            candRelExperience: x.candRelExperience || 0,
+            intRelExp: x.intRelExp || 0,
+            isMandatory: x.isMandatory || false,
+            isRequired: x.isRequired || false
           }
         })
       } as IJobPostInterviewDetails;
@@ -476,7 +479,13 @@ export class PostJobService {
   getBenefitsPayload(formGroup: FormGroup<IJobPostFormGroup>): IJobPostBenefit[] {
     const selectedBenefits = formGroup.controls.jobBenefits.value;
     //console.log('Selected Benefits payload', selectedBenefits);
-    return selectedBenefits?.map(benefitID => {
+    
+    // Ensure selectedBenefits is an array before calling map
+    if (!selectedBenefits || !Array.isArray(selectedBenefits)) {
+      return [];
+    }
+    
+    return selectedBenefits.map(benefitID => {
       return {
         companyBenefitID: Number(benefitID),
         createdBy: 'SYSTEM',
@@ -488,7 +497,7 @@ export class PostJobService {
         modifiedBy: 'SYSTEM',
         modifiedDate: new Date()
       } as IJobPostBenefit
-    }) ?? [];
+    });
   }
 
   getSkillsPayload(reqSkillSelectionList: ISkill[], isRequired: boolean): IJobPostSkill[] {

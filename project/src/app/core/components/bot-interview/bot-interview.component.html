@@ -196,6 +196,22 @@
                      <p class="text-muted">Choose a question module from the left to begin your interview</p>
                   </div>
                </div>
+
+               <!-- Tracking System Integration -->
+               <div *ngIf="selectedSkillId" class="tracking-section">
+                  <hb-tracking-integration
+                     #trackingIntegration
+                     [userID]="userService.loggedInUser?.userID?.toString() || ''"
+                     [candidateId]="candidateId"
+                     [interviewScheduleID]="interviewScheduleID?.toString() || ''"
+                     [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
+                     [isFacialTracking]="isFacialTracking"
+                     [examDurationMinutes]="totalMinutes"
+                     (violationDetected)="onTrackingViolation($event)"
+                     (warningTriggered)="onTrackingWarning($event)"
+                     (trackingStatusChanged)="onTrackingStatusChanged($event)">
+                  </hb-tracking-integration>
+               </div>
             </div>
 
          </div>

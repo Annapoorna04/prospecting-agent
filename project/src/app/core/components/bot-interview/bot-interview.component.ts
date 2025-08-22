@@ -1,6 +1,6 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
@@ -15,7 +15,7 @@ import { loadMasterDataAction } from '../../store/master-data/master-data.action
   templateUrl: './bot-interview.component.html',
   styleUrl: './bot-interview.component.scss'
 })
-export class BotInterviewComponent  {
+export class BotInterviewComponent implements OnDestroy {
 
   apiresponse: any 
    images = {
@@ -26,6 +26,8 @@ export class BotInterviewComponent  {
   }
 
   @ViewChild("videoElement") public videoElement!: ElementRef;
+  @ViewChild("trackingIntegration") trackingIntegration!: any;
+  
   private stream: MediaStream | null = null;
   viewTermAndConditions: boolean = true;
   TandCChecked: boolean = false;
@@ -53,6 +55,11 @@ export class BotInterviewComponent  {
   warningMessage: string = 'Warning! Unusual activity detected. Please avoid switching tabs or pasting content.';
   interviewScheduleID :number = 0 ;
   showSubmitConfirmation: boolean = false;
+  
+  // Tracking System Properties
+  isFacialTracking: boolean = false; // Controls all tracking features (eye, voice, keyboard)
+  candidateId: string = '';
+  sessionId: string = '';
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
@@ -61,7 +68,7 @@ export class BotInterviewComponent  {
 
   constructor(
     private rotuer: Router,
-    private userService: UserService,
+    public userService: UserService,
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private screenRecorderService: ScreenRecorderService,
@@ -91,25 +98,46 @@ export class BotInterviewComponent  {
           await this.setupDevicesid();
         }, 1000); 
       }
-    });
-  } 
+    })
+  }
 
   ngOnDestroy(): void {
+    // Clear timer interval
+    if (this.interval) {
+      clearInterval(this.interval);
+      this.interval = null;
+    }
+    
+    // Stop tracking system if enabled
+    if (this.isFacialTracking) {
+      try {
+        this.stopProctoringSystem();
+      } catch (error) {
+        // Error stopping tracking system during destroy
+      }
+    }
+    
+    // Stop recording
+    if (this.isRecording) {
+      this.stopRecording().catch(error => {
+        // Error stopping recording during destroy
+      });
+    }
+    
+    // Remove event listeners
     if (isPlatformBrowser(this.platformId)) {
       this.document.removeEventListener('visibilitychange', this.handleBrowserEvents);
       window.removeEventListener('keydown', this.handleBrowserEvents);
       window.removeEventListener('paste', this.handlePasteEvent);
     }
   }
-handlePasteEvent = (event: ClipboardEvent): void => {
-  console.warn('Paste action detected');
+  handlePasteEvent = (event: ClipboardEvent): void => {
     this.warningMessage = 'Warning! Pasting content is not allowed.';
   this.showWarningPopup = true;
 };
 
-  handleBrowserEvents = (event: any): void => {this.next
+  handleBrowserEvents = (event: any): void => {
     if (this.document.hidden) {
-      console.warn('Tab switched or browser minimized');
         this.warningMessage = 'Warning! Tab switched or browser minimized';
         this.showWarningPopup = true;
     }
@@ -126,6 +154,11 @@ handlePasteEvent = (event: ClipboardEvent): void => {
           this.totalMinutes = res.data.timeLeft;
           this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
           this.interviewScheduleID = res.data.interviewScheduleID;
+          
+          // Extract tracking settings from backend response
+          this.isFacialTracking = res.data.isFacialTracking || false; // Extract facial tracking
+          this.candidateId = res.data.candidateId || res.data.userID || this.userService.loggedInUser?.userID?.toString() || `candidate_${Date.now()}`;
+          this.sessionId = res.data.sessionId || `session_${Date.now()}_${this.interviewScheduleID}`;
           
           if (!this.viewTermAndConditions) {
             await this.setupDevicesid();
@@ -252,6 +285,15 @@ handlePasteEvent = (event: ClipboardEvent): void => {
           this.videoElement.nativeElement.controls = false;
           this.videoElement.nativeElement.style.transform = 'scaleX(-1)';
           this.isCameraOn = true;
+          
+          // Start tracking components if tracking is enabled
+          if (this.isFacialTracking) {
+            try {
+              this.startTrackingComponentsWhenReady();
+            } catch (error) {
+              // Error starting tracking components
+            }
+          }
         } else {
           
           this.isCameraOn = false;
@@ -264,6 +306,214 @@ handlePasteEvent = (event: ClipboardEvent): void => {
 
 
       }
+    }
+  }
+
+  private startTrackingComponents(): void {
+    if (this.isFacialTracking) {
+      setTimeout(() => {
+        if (this.trackingIntegration) {
+          try {
+            this.trackingIntegration.startTracking();
+          } catch (error) {
+            // Error starting tracking
+          }
+        } else {
+          setTimeout(() => {
+            this.startTrackingComponents();
+          }, 500);
+        }
+      }, 1000);
+    }
+  }
+
+  private startTrackingComponentsWhenReady(): void {
+    if (this.isFacialTracking && this.selectedSkillId) {
+      setTimeout(() => {
+        this.checkTrackingComponentStatus();
+      }, 1000);
+      
+      try {
+        this.checkAndStartTrackingComponents();
+      } catch (error) {
+        // Error checking and starting tracking components
+      }
+      
+      setTimeout(() => {
+        this.manuallyStartTrackingComponents();
+      }, 3000);
+      
+      setTimeout(() => {
+        this.debugTrackingComponents();
+      }, 5000);
+    }
+  }
+
+  private checkAndStartTrackingComponents(): void {
+    if (this.isFacialTracking && this.selectedSkillId) {
+      this.cdr.detectChanges();
+      
+      setTimeout(() => {
+        if (this.trackingIntegration) {
+          try {
+            this.trackingIntegration.startTracking();
+            
+            setTimeout(() => {
+              if (this.trackingIntegration) {
+                this.trackingIntegration.forceStartTracking();
+              }
+            }, 2000);
+          } catch (error) {
+            // Error starting tracking components
+          }
+        } else {
+          setTimeout(() => {
+            this.checkAndStartTrackingComponents();
+          }, 1000);
+        }
+      }, 200);
+    }
+  }
+
+  private isTrackingComponentsReady(): boolean {
+    return this.trackingIntegration !== undefined && 
+           this.trackingIntegration !== null && 
+           this.isFacialTracking;
+  }
+
+  public checkTrackingComponentStatus(): void {
+    if (this.trackingIntegration) {
+      try {
+        const status = this.trackingIntegration.getComponentStatus();
+        
+        this.trackingIntegration.checkComponentInitialization();
+        
+        // Also check if components are actually sending data
+        setTimeout(() => {
+          this.trackingIntegration.checkTrackingComponentActivity();
+        }, 1000);
+      } catch (error) {
+        // Error checking tracking component status
+      }
+    } else {
+      // Tracking integration component not available
+    }
+  }
+
+  public manuallyStartTrackingComponents(): void {
+    if (this.trackingIntegration) {
+      try {
+        // Try to force start tracking components
+        this.trackingIntegration.forceStartTracking();
+        
+        // Also try to manually start individual components
+        setTimeout(() => {
+          this.trackingIntegration.manuallyStartIndividualComponents();
+        }, 1000);
+      } catch (error) {
+        // Error manually starting tracking components
+      }
+    } else {
+      // Tracking integration component not available for manual start
+    }
+  }
+
+  public debugTrackingComponents(): void {
+    if (this.trackingIntegration) {
+      try {
+        // Check component status
+        this.trackingIntegration.checkComponentInitialization();
+        
+        // Check component activity
+        setTimeout(() => {
+          this.trackingIntegration.checkTrackingComponentActivity();
+        }, 1000);
+        
+        // Try to manually start components
+        setTimeout(() => {
+          this.trackingIntegration.manuallyStartIndividualComponents();
+        }, 2000);
+        
+        // Force start eye tracking specifically
+        setTimeout(async () => {
+          await this.trackingIntegration.forceStartEyeTracking();
+        }, 4000);
+        
+        // Diagnose eye tracking issues specifically
+        setTimeout(async () => {
+          await this.trackingIntegration.diagnoseEyeTrackingIssues();
+        }, 6000);
+      } catch (error) {
+        // Error debugging tracking components
+      }
+    } else {
+      // Tracking integration component not available for debugging
+    }
+  }
+
+  public checkVideoElementStatus(): any {
+    if (!this.videoElement) {
+      return { available: false, error: 'No video element reference' };
+    }
+
+    const video = this.videoElement.nativeElement;
+    return {
+      available: true,
+      videoWidth: video.videoWidth,
+      videoHeight: video.videoHeight,
+      readyState: video.readyState,
+      paused: video.paused,
+      ended: video.ended,
+      currentTime: video.currentTime,
+      duration: video.duration,
+      src: video.src,
+      srcObject: !!video.srcObject,
+      stream: !!this.stream
+    };
+  }
+
+  public ensureVideoElementReady(): boolean {
+    if (!this.videoElement || !this.videoElement.nativeElement) {
+      return false;
+    }
+
+    const video = this.videoElement.nativeElement;
+    
+    // Check if video is properly set up
+    if (!video.srcObject && !this.stream) {
+      return false;
+    }
+
+    // Check if video dimensions are available
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      return false;
+    }
+
+    return true;
+  }
+
+  public async waitForVideoElementReady(maxWaitTime: number = 10000): Promise<boolean> {
+    const startTime = Date.now();
+    
+    while (Date.now() - startTime < maxWaitTime) {
+      if (this.ensureVideoElementReady()) {
+        return true;
+      }
+      
+      // Wait 500ms before checking again
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    return false;
+  }
+
+  public async startTrackingComponentsWhenVideoReady(): Promise<void> {
+    const videoReady = await this.waitForVideoElementReady();
+    
+    if (videoReady) {
+      this.startTrackingComponentsWhenReady();
+    } else {
+      this.startTrackingComponentsWhenReady();
     }
   }
 
@@ -300,6 +550,21 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
     this.submitAnswer();
+    
+    // Start proctoring system if enabled
+    if (this.isFacialTracking && this.interviewScheduleID) {
+      try {
+        this.startProctoringSystem();
+      } catch (error) {
+        // Error starting proctoring system
+      }
+      // Start tracking components
+      try {
+        this.startTrackingComponentsWhenReady();
+      } catch (error) {
+        // Error starting tracking components
+      }
+    }
   }
 
   async acceptTandC() {
@@ -328,6 +593,15 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     
     this.interviewStarted = true;
     this.startCountdown();
+    
+    // Start tracking components if proctoring is enabled
+    if (this.isFacialTracking) {
+      try {
+        this.startTrackingComponentsWhenReady();
+      } catch (error) {
+        // Error starting tracking components
+      }
+    }
   }
 
   setAnswer(questionid: any, answerid: any, data: any) {
@@ -419,7 +693,19 @@ handlePasteEvent = (event: ClipboardEvent): void => {
     this.loadingService.showLoading();
     
     this.submitBotInterview();
+    
+    // Stop tracking system if enabled and send final violation data
+    if (this.isFacialTracking) {
+      try {
+        this.stopProctoringSystem();
+      } catch (error) {
+        // Error stopping tracking system
+      }
+    }
+    
+    // Stop recording after tracking session is ended
     this.stopRecording().catch(error => {
+      console.error('Error stopping recording:', error);
     });
     
     this.loadingService.hideLoading();
@@ -465,10 +751,11 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
               logicalSurface: true,
               cursor: 'always'
             },
-            audio:true
+            audio: true
           };
 
           const displayStream = await navigator.mediaDevices.getDisplayMedia(constraints);
+          
           const micStream = await navigator.mediaDevices.getUserMedia({
             audio: true,
           });
@@ -484,7 +771,6 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
           const hasMicAudio = micAudioTrack && micAudioTrack.enabled && micAudioTrack.readyState === 'live';
 
           if (isEntireScreen && hasDisplayAudio && hasMicAudio) {
-
             const context = new AudioContext();
             const destination = context.createMediaStreamDestination();
 
@@ -510,7 +796,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
               };
             });
 
-            break; 
+            break;
           }
 
           [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
@@ -522,7 +808,6 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
           attempts++;
 
         } catch (err) {
-          console.warn('🚫 User cancelled screen or mic access.');
           alert("⚠️ You must allow **screen and microphone access** to proceed.");
           this.stream = null;
           attempts++;
@@ -578,101 +863,151 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
-          this.startRecording(); 
+          this.startRecording();
         }
       };
 
-      this.mediaRecorder.start(10000); 
+      this.mediaRecorder.start(10000);
       this.isRecording = true;
 
     } catch (error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Failed to start recording. Please try again.'
+      });
+      
+      // Clean up any partial streams
+      if (this.stream) {
+        this.stream.getTracks().forEach(track => track.stop());
+        this.stream = null;
+      }
+      this.isRecording = false;
     }
   }
 
+  private async stopRecording() {
+    try {
+      this.loadingService.showLoading();
+      
+      // Stop all tracks first
+      if (this.stream) {
+        this.stream.getTracks().forEach(track => {
+          track.stop();
+        });
+      }
 
-private async stopRecording() {
-  try {
-     this.loadingService.showLoading();
-    if (this.stream) {
-      this.stream.getTracks().forEach(track => track.stop());
-    }
+      // Stop media recorder if it's active
+      if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+        // Wait for recorder to stop
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error('MediaRecorder stop timeout'));
+          }, 10000); // 10 second timeout
+          
+          this.mediaRecorder!.onstop = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+          
+          this.mediaRecorder!.onerror = (event) => {
+            clearTimeout(timeout);
+            reject(new Error('MediaRecorder error'));
+          };
+          
+          this.mediaRecorder!.stop();
+        });
+      }
 
-    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-      this.mediaRecorder.stop();
-      await new Promise<void>((resolve) => {
-        this.mediaRecorder!.onstop = () => resolve();
+      // Upload any remaining chunks
+      if (this.bufferChunks.length > 0) {
+        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+        this.bufferChunks = [];
+      }
+
+      // Wait for all uploads to complete
+      await this.waitForAllChunksUploaded();
+
+      // Complete multipart upload if we have parts and valid upload data
+      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+        const completionSuccess = await this.attemptMultipartCompletion();
+        if (!completionSuccess) {
+          // Multipart completion failed, but recording was stopped successfully
+        }
+      } else {
+        // No parts were uploaded or missing upload data - skipping multipart completion
+      }
+
+      this.isRecording = false;
+      
+    } catch (error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Error stopping recording: ' + (error as Error).message
       });
-    }
-    if (this.bufferChunks.length > 0) {
-      const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-      await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+      throw error;
+    } finally {
+      this.loadingService.hideLoading();
+      
+      // Clean up
+      this.stream = null;
+      this.mediaRecorder = null;
+      this.uploadId = '';
+      this.uploadKey = '';
+      this.chunkIndex = 1;
+      this.uploadedParts = [];
+      this.pendingUploads = [];
       this.bufferChunks = [];
     }
+  }
 
-    await this.waitForAllChunksUploaded();
-
-    if (this.uploadedParts.length > 0) {
-      const completeRes = await this.commonService
-        .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
-        .toPromise();
-    } else {
-      console.warn('No parts were uploaded - skipping multipart completion');
+  private async waitForAllChunksUploaded() {
+    try {
+      await Promise.all(this.pendingUploads);
+      this.pendingUploads = [];
+    } catch (error) {
+      throw error;
     }
-
-    this.isRecording = false;
-  } catch (error) {
-    console.error('Error during recording stop:', error);
-    throw error; 
   }
-  finally {
-    this.loadingService.hideLoading(); 
-  }
-}
 
-private async waitForAllChunksUploaded() {
-  try {
-    await Promise.all(this.pendingUploads);
-    this.pendingUploads = []; 
-  } catch (error) {
-    console.error('Error waiting for uploads to complete:', error);
-    throw error;
-  }
-}
-
-private async uploadChunkToS3(chunk: Blob, partNumber: number) {
-  try {
-
-    if (chunk.size === 0) {
-      return;
-    }
-
-    const presignRes = await this.commonService
-      .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
-      .toPromise();
-
-    const response = await fetch(presignRes.url, {
-      method: 'PUT',
-      body: chunk,
-      headers: {
-        'Content-Type': 'video/webm'
+  private async uploadChunkToS3(chunk: Blob, partNumber: number) {
+    try {
+      if (chunk.size === 0) {
+        return;
       }
-    });
 
-    if (!response.ok) {
-      throw new Error(`Upload failed with status ${response.status}`);
+      const presignRes = await this.commonService
+        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
+        .toPromise();
+
+      const response = await fetch(presignRes.url, {
+        method: 'PUT',
+        body: chunk,
+        headers: {
+          'Content-Type': 'video/webm'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
+      }
+
+      const etag = response.headers.get('ETag')?.replace(/"/g, '');
+      if (!etag) {
+        throw new Error('No ETag received from S3');
+      }
+
+      // Only add to uploadedParts if we have valid data
+      if (partNumber > 0 && etag && etag.length > 0) {
+        this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+      }
+      
+    } catch (error) {
+      throw error;
     }
-
-    const etag = response.headers.get('ETag')?.replace(/"/g, '');
-    if (!etag) {
-      throw new Error('No ETag received from S3');
-    }
-
-    this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
-  } catch (error) {
-    console.error(`Chunk ${partNumber} upload failed:`, error);
-    throw error;
   }
-}
 
 private handleStopSharing() {
   this.recordingStooppedByUser = true;
@@ -846,7 +1181,7 @@ private handleStopSharing() {
             if(err.status == 401){
                   this.loadingService.hideLoading()
                   this.rotuer.navigate(['/home']);
-                   console.error('bot interview submit failed ');
+                   // Bot interview submit failed
                   if (!this.isExpiredToastDisplayed) {
                     setTimeout(() => {
                       this.toastService.add({
@@ -897,7 +1232,7 @@ private handleStopSharing() {
             this.loadingService.hideLoading();
             this.stopCamera();
             this.stopRecording().catch(error => {
-              console.error('Failed to stop recording:', error);
+              // Failed to stop recording
             });
             this.rotuer.navigate(['/home']);
             if (!this.isExpiredToastDisplayed) {
@@ -925,8 +1260,21 @@ private handleStopSharing() {
   onInterviewCompleted(){
     this.interviewCompleted = false;
     this.stopCamera();
+    
+    // Stop tracking system if enabled and send final violation data
+    if (this.isFacialTracking) {
+      try {
+        this.stopProctoringSystem();
+      } catch (error) {
+        // Error stopping tracking system
+      }
+    }
+    
+    // Stop recording after tracking session is ended
     this.stopRecording().catch(error => {
+      // Error stopping recording
     });
+    
     this.loadingService?.hideLoading?.();
     this.rotuer.navigateByUrl('/home');
   }
@@ -943,10 +1291,58 @@ private handleStopSharing() {
   onTimeExpired(){
     this.timerExpired = false;
     this.stopCamera();
+    
+    // Stop tracking system if enabled and send final violation data
+    if (this.isFacialTracking) {
+      try {
+        this.stopProctoringSystem();
+      } catch (error) {
+        // Error stopping tracking system
+      }
+    }
+    
+    // Stop recording after tracking session is ended
     this.stopRecording().catch(error => {
+      // Error stopping recording
     });
+    
     this.loadingService?.hideLoading?.();
     this.rotuer.navigateByUrl('/home');
+  }
+
+  // ==================== TRACKING SYSTEM EVENT HANDLERS ====================
+  
+  onTrackingViolation(violation: any): void {
+    // Handle tracking violations
+  }
+
+  onTrackingWarning(warning: string): void {
+    // Handle tracking warnings
+  }
+
+  onTrackingStatusChanged(status: any): void {
+    // Handle tracking status changes
+  }
+
+  // ==================== TRACKING SYSTEM MANAGEMENT ====================
+  
+  private startProctoringSystem(): void {
+    // Initialize tracking system components
+    if (this.trackingIntegration) {
+      this.trackingIntegration.initializeProctoringSystem();
+    }
+  }
+  
+  private stopProctoringSystem(): void {
+    // Stop tracking system components
+    if (this.trackingIntegration) {
+      try {
+        // End the tracking session and send final violation data
+        this.trackingIntegration.endSession();
+      } catch (error) {
+        // Error ending tracking session
+      }
+    }
   }
 
   isTimerRunning(): boolean {
@@ -1005,4 +1401,452 @@ private handleStopSharing() {
     return true; 
   }
 
+  // ==================== RECORDING DIAGNOSTICS ====================
+  
+  public checkRecordingStatus(): any {
+    const status = {
+      isRecording: this.isRecording,
+      stream: this.stream ? {
+        active: this.stream.active,
+        tracks: this.stream.getTracks().map(track => ({
+          kind: track.kind,
+          readyState: track.readyState,
+          enabled: track.enabled
+        }))
+      } : null,
+      mediaRecorder: this.mediaRecorder ? {
+        state: this.mediaRecorder.state,
+        mimeType: this.mediaRecorder.mimeType,
+        audioBitsPerSecond: this.mediaRecorder.audioBitsPerSecond,
+        videoBitsPerSecond: this.mediaRecorder.videoBitsPerSecond
+      } : null,
+      uploadStatus: {
+        uploadId: this.uploadId,
+        uploadKey: this.uploadKey,
+        chunkIndex: this.chunkIndex,
+        uploadedParts: this.uploadedParts.length,
+        pendingUploads: this.pendingUploads.length,
+        bufferChunks: this.bufferChunks.length
+      },
+      videoElement: this.videoElement ? {
+        readyState: this.videoElement.nativeElement.readyState,
+        videoWidth: this.videoElement.nativeElement.videoWidth,
+        videoHeight: this.videoElement.nativeElement.videoHeight,
+        paused: this.videoElement.nativeElement.paused,
+        ended: this.videoElement.nativeElement.ended
+      } : null
+    };
+    
+    return status;
+  }
+
+  /**
+   * Validate upload data before attempting multipart completion
+   */
+  private validateUploadData(): { isValid: boolean; issues: string[] } {
+    const issues: string[] = [];
+    
+    if (!this.uploadId) {
+      issues.push('Missing uploadId');
+    } else if (typeof this.uploadId !== 'string' || this.uploadId.trim() === '') {
+      issues.push('Invalid uploadId format');
+    }
+    
+    if (!this.uploadKey) {
+      issues.push('Missing uploadKey');
+    } else if (typeof this.uploadKey !== 'string' || this.uploadKey.trim() === '') {
+      issues.push('Invalid uploadKey format');
+    }
+    
+    if (!this.uploadedParts || !Array.isArray(this.uploadedParts)) {
+      issues.push('uploadedParts is not an array');
+    } else if (this.uploadedParts.length === 0) {
+      issues.push('No parts available for completion');
+    } else {
+      // Validate each part
+      this.uploadedParts.forEach((part, index) => {
+        if (!part) {
+          issues.push(`Part at index ${index} is null/undefined`);
+        } else {
+          if (typeof part.PartNumber !== 'number' || part.PartNumber <= 0) {
+            issues.push(`Part ${index} has invalid PartNumber: ${part.PartNumber}`);
+          }
+          if (!part.ETag || typeof part.ETag !== 'string' || part.ETag.trim() === '') {
+            issues.push(`Part ${index} has invalid ETag: ${part.ETag}`);
+          }
+        }
+      });
+    }
+    
+    return {
+      isValid: issues.length === 0,
+      issues
+    };
+  }
+
+  /**
+   * Attempt to complete multipart upload with enhanced error handling
+   */
+  private async attemptMultipartCompletion(): Promise<boolean> {
+    try {
+      // Validate upload data first
+      const validation = this.validateUploadData();
+      if (!validation.isValid) {
+        return false;
+      }
+      
+      // Filter out any potentially invalid parts
+      const validParts = this.uploadedParts.filter(part => 
+        part && 
+        typeof part.PartNumber === 'number' && 
+        part.PartNumber > 0 && 
+        part.ETag && 
+        typeof part.ETag === 'string' && 
+        part.ETag.length > 0
+      );
+      
+      if (validParts.length === 0) {
+        return false;
+      }
+      
+      if (validParts.length !== this.uploadedParts.length) {
+        // Filtered invalid parts
+      }
+      
+      // Sort parts by PartNumber to ensure correct order
+      validParts.sort((a, b) => a.PartNumber - b.PartNumber);
+      
+      // Try different payload formats if the standard one fails
+      const success = await this.tryDifferentPayloadFormats(validParts);
+      
+      if (success) {
+        return true;
+      } else {
+        return false;
+      }
+      
+    } catch (completeError) {
+      return false;
+    }
+  }
+
+  /**
+   * Try different payload formats for multipart completion
+   */
+  private async tryDifferentPayloadFormats(validParts: any[]): Promise<boolean> {
+    const payloadFormats = [
+      {
+        name: 'Standard format',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts
+        }
+      },
+      {
+        name: 'With interviewScheduleID',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts,
+          interviewScheduleID: this.interviewScheduleID
+        }
+      },
+      {
+        name: 'With token',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts,
+          token: this.token
+        }
+      },
+      {
+        name: 'Alternative parts format (partNumber, eTag)',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts.map(part => ({
+            partNumber: part.PartNumber,
+            eTag: part.ETag
+          }))
+        }
+      },
+      {
+        name: 'Alternative parts format (PartNumber, ETag)',
+        payload: {
+          uploadId: this.uploadId,
+          key: this.uploadKey,
+          parts: validParts.map(part => ({
+            PartNumber: part.PartNumber,
+            ETag: part.ETag
+          }))
+        }
+      }
+    ];
+    
+    for (const format of payloadFormats) {
+      try {
+        const completeRes = await this.commonService
+          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts)
+          .toPromise();
+        
+          return true;
+        
+      } catch (error) { 
+        if (error && typeof error === 'object') {
+          const errorObj = error as any;
+          
+          
+          // If we get a different error than 400, it might mean the format is correct but there's another issue
+          if (errorObj.status !== 400) {
+           
+          }
+        }
+      }
+      
+      // Wait a bit between attempts
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+    
+    return false;
+  }
+
+  public diagnoseRecordingIssues(): string[] {
+    const issues: string[] = [];
+    
+    // Check stream status
+    if (!this.stream) {
+      issues.push('❌ No media stream available');
+    } else if (!this.stream.active) {
+      issues.push('❌ Media stream is not active');
+    } else {
+      const tracks = this.stream.getTracks();
+      if (tracks.length === 0) {
+        issues.push('❌ No tracks in media stream');
+      } else {
+        tracks.forEach((track, index) => {
+          if (track.readyState !== 'live') {
+            issues.push(`❌ Track ${index} (${track.kind}) is not live: ${track.readyState}`);
+          }
+          if (!track.enabled) {
+            issues.push(`❌ Track ${index} (${track.kind}) is disabled`);
+          }
+        });
+      }
+    }
+    
+    // Check MediaRecorder status
+    if (!this.mediaRecorder) {
+      issues.push('❌ MediaRecorder not initialized');
+    } else if (this.mediaRecorder.state === 'inactive') {
+      issues.push('❌ MediaRecorder is inactive');
+    } else if (this.mediaRecorder.state === 'recording' && !this.isRecording) {
+      issues.push('❌ MediaRecorder is recording but isRecording flag is false');
+    }
+    
+    // Check video element
+    if (!this.videoElement) {
+      issues.push('❌ Video element not available');
+    } else {
+      const video = this.videoElement.nativeElement;
+      if (video.readyState < 2) {
+        issues.push('❌ Video element not ready (readyState < 2)');
+      }
+      if (video.videoWidth === 0 || video.videoHeight === 0) {
+        issues.push('❌ Video dimensions are 0x0');
+      }
+    }
+    
+    // Check upload status
+    if (this.isRecording && !this.uploadId) {
+      issues.push('❌ Recording but no upload ID available');
+    }
+    
+    if (issues.length === 0) {
+      issues.push('✅ No obvious issues detected');
+    }
+    
+    return issues;
+  }
+
+  public async forceRestartRecording(): Promise<void> {
+    try {
+      
+      
+      // Stop current recording if active
+      if (this.isRecording) {
+        await this.stopRecording();
+      }
+      
+      // Wait a moment for cleanup
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Restart recording
+      await this.startRecording();
+      
+    } catch (error) {
+     
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Recording Error',
+        detail: 'Failed to restart recording: ' + (error as Error).message
+      });
+    }
+  }
+
+  /**
+   * Update facial tracking flag dynamically
+   */
+  public updateFacialTracking(enabled: boolean): void {
+    this.isFacialTracking = enabled;
+    
+    
+    // Update tracking integration component if available
+    if (this.trackingIntegration) {
+      this.trackingIntegration.updateFacialTracking(enabled);
+    }
+  }
+
+  /**
+   * Handle tracking violation events
+   */
+  /**
+   * Test if the multipart completion API endpoint is accessible
+   */
+  public async testMultipartCompletionAPI(): Promise<boolean> {
+    try {
+      
+      
+      // Create a minimal test payload
+      const testPayload = {
+        uploadId: 'test-upload-id',
+        key: 'test-key',
+        parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+      };
+      
+      
+      
+      // This will likely fail with a 400, but we can check if the endpoint is reachable
+      const response = await this.commonService
+        .completeMultipartUpload(testPayload.uploadId, testPayload.key, testPayload.parts)
+        .toPromise();
+      
+      
+      return true;
+      
+    } catch (error) {
+      
+      
+      // Check if it's a 400 error (expected for invalid test data)
+      if (error && typeof error === 'object') {
+        const errorObj = error as any;
+        if (errorObj.status === 400) {
+          
+          return true;
+        } else if (errorObj.status === 401 || errorObj.status === 403) {
+          
+          return false;
+        } else if (errorObj.status >= 500) {
+          
+          return false;
+        }
+      }
+      
+      return false;
+    }
+  }
+
+  /**
+   * Test different payload formats to identify the correct one for the API
+   */
+  public async testPayloadFormats(): Promise<void> {
+
+    
+    const testFormats = [
+      {
+        name: 'Standard format',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+        }
+      },
+      {
+        name: 'With interviewScheduleID',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ PartNumber: 1, ETag: 'test-etag' }],
+          interviewScheduleID: this.interviewScheduleID
+        }
+      },
+      {
+        name: 'With token',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ PartNumber: 1, ETag: 'test-etag' }],
+          token: this.token
+        }
+      },
+      {
+        name: 'Minimal parts format',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+        }
+      }
+    ];
+    
+    for (const format of testFormats) {
+      try {
+        
+        
+        // Note: This will likely fail, but we're testing the format
+        await this.commonService
+          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts)
+          .toPromise();
+        
+        
+        
+      } catch (error) {
+       
+        
+        if (error && typeof error === 'object') {
+          const errorObj = error as any;
+          
+        }
+      }
+      
+      // Wait a bit between tests
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+
+  /**
+   * Get detailed information about the current upload state
+   */
+  public getUploadStateInfo(): any {
+    return {
+      uploadId: this.uploadId,
+      uploadKey: this.uploadKey,
+      chunkIndex: this.chunkIndex,
+      uploadedParts: this.uploadedParts,
+      pendingUploads: this.pendingUploads.length,
+      bufferChunks: this.bufferChunks.length,
+      isRecording: this.isRecording,
+      hasStream: !!this.stream,
+      hasMediaRecorder: !!this.mediaRecorder,
+      mediaRecorderState: this.mediaRecorder?.state || 'none',
+      interviewScheduleID: this.interviewScheduleID,
+      token: this.token ? 'present' : 'missing'
+    };
+  }
+ 
+  public getComponentReference(): any {
+    return this;
+  }
 }
+

@@ -279,6 +279,7 @@ export interface IJobPostInterviewDetails {
     includeExternalInterviewer: boolean | null,
     isAutomatic: boolean | null,
     byPassSkillSet: boolean,
+    isFacialTracking: boolean,
     botInterviewTopic: number,
     botInterviewLevel: number,
     botInterviewOptions: number,
@@ -313,11 +314,13 @@ export interface IJobPostInterviewDetailsControls {
     internalInterviewerIds:FormControl<Array<number> | null | [] >;
     isAutomatic?: FormControl<boolean | null>;
     byPassSkillSet?: FormControl<boolean | null>;
-    // botInterviewTopic: FormControl<number | null>,
-    // botInterviewLevel: FormControl<number | null>,
-    // botInterviewOptions: FormControl<number | null>,
-    // botInterviewTotalQuestion: FormControl<number | null>,
-    // botInterviewQualifyingMarks: FormControl<number | null>,
+    isFacialTracking?: FormControl<boolean | null>;
+    botInterviewTopic: FormControl<number | null>,
+    botInterviewLevel: FormControl<number | null>,
+    botInterviewOptions: FormControl<number | null>,
+    botInterviewTotalQuestion: FormControl<number | null>,
+    botInterviewQualifyingMarks: FormControl<number | null>,
+    botInterviewTotalMarks: FormControl<number | null>,
 
     communication: FormControl<number | null>,
     technicalAbilty: FormControl<number | null>,

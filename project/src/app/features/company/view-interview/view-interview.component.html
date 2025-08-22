@@ -338,12 +338,15 @@
                     </button>
                     <button class="feedback-btn" (click)="viewJobseekerFeedback(i)">
                       View jobseeker feedback
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+                                 </button>
+                                 <button class="feedback-btn" *ngIf="isBotInterview(i)" (click)="viewInterviewScore()">
+                                  View detailed analysis
+                                             </button>
+                              </div>
+                           </div>
+                        </div>
+                        </div>
+                     </div>
 
           <!-- Show message when no interview rounds are scheduled -->
           <div *ngIf="!items || items.length === 0" class="no-interviews-container">
@@ -483,46 +486,201 @@
 
 <!-- Bot Interview Result Dialog -->
 @if(botResultPopup){
-<p-dialog header="Bot Interview Score" [(visible)]="botResultPopup" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
-  [style]="{ width: '45vw', minHeight: '55vh' }" [draggable]="false" [resizable]="false"
-  [contentStyle]="{'overflow':'auto'}">
-  <div class="row align-items-center botInterview-content">
-    <div class="col-md-6">
-      <div style="font-size: 20px; font-weight: 500;line-height:36px">EBot Interview</div>
-      <div class="date"><i class="pi pi-calendar me-2"
-          style="color:#01AB2C;"></i>{{this.interviewRoundDetails?.interviewDetails?.localDate | date:'mediumDate'
-        || 'N/A'}}</div>
+<div class="bot-result-overlay" (click)="botResultPopup = false">
+  <div class="bot-result-container" [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}" (click)="$event.stopPropagation()">
+    <div class="bot-result-header">
+      <h2 class="bot-result-title">Ebot result analysis</h2>
+      <button class="close-btn" (click)="botResultPopup = false">
+        <img src="assets/images-v2/Close.svg" alt="Close" />
+      </button>
     </div>
-    <div class="col-md-6">
-      <div class="d-flex flex-col align-items-center totalscore">
-        <div class="score">`
-          <span>{{this.botResultData.score}}/</span>
-          {{this.botResultData.totalScore}}
-        </div>
-        <div class=" d-flex gap-2 align-items-end" style="font-size:20px"><span class="material-symbols-outlined"
-            style="color:#01AB2C;">
-            article
-          </span>Total Score</div>
-      </div>
-    </div>
-  </div>
-  <div class="row justify-content-center mt-4">
-    <ng-container *ngFor="let botData of this.botResultData.botInterviewResult">
-      <div class="col-lg-4 col-md-6 col-12">
-        <div class="ind-score text-center">
-          <div class="score">
-            <span style="color: #1BA80F;">{{botData.score}}/</span>
-            {{botData.totalScore}}
+
+    <div class="two-column-layout" [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}">
+      <div class="left-column">
+        <div class="overall-summary">
+          <div class="summary-card result-card" [ngClass]="botResultData?.overallStatus === 'Passed' ? 'passed' : 'failed'">
+                    <div class="card-content">
+          <div class="result-header">
+            <div class="card-label">Overall Final Result</div>
+            <div class="card-value">{{ botResultData?.overallStatus || 'N/A' }}</div>
           </div>
-          <div class="mt-3" style="font-size: 20px;">{{botData.skillID | idToNamePipe:'skillID' | async}}</div>
+          <div class="card-description">Final results are calculated using both question performance and any detected facial violations.</div>
+        </div>
+            
+        <div class="robot-icon" *ngIf="botResultData?.overallStatus === 'Failed'">
+          <img src="assets/images-v2/FailedRobot.svg" alt="Failed" />
+        </div>
+        
+        <div class="celebration-image" *ngIf="botResultData?.overallStatus === 'Passed'">
+          <img src="assets/images-v2/trophy.svg" alt="Celebration" />
+        </div>
+          </div>
+        </div>
+
+
+        <div class="mcq-results-card">
+        <div class="mcq-header">
+          <div class="mcq-title">
+            <div class="mcq-icon">
+              <img src="assets/images-v2/MCQ.svg" alt="MCQ" />
+            </div>
+            <h2 class="mcq-heading">Test Score</h2>
+            <div class="mcq-status-badge" [ngClass]="botResultData?.isPassed ? 'passed' : 'failed'">
+              {{ botResultData?.isPassed ? 'Passed' : 'Failed' }}
+            </div>
+          </div>
+          <div class="mcq-score">
+            <span class="score-label">Score Achieved :</span>
+            <span class="score-percentage">{{ (botResultData?.percentage || 0) | number:'1.0-1' }}%</span>
+          </div>
+        </div>
+
+
+        <div class="test-stats">
+          <div class="stats-card total-questions-card">
+            <div class="stat-item">
+              <div class="stat-label">Total Questions</div>
+              <div class="stat-value">{{ botResultData?.totalScore || 0 }}</div>
+            </div>
+          </div>
+          <div class="stats-card questions-attempted-card">
+            <div class="stat-item">
+              <div class="stat-label">Questions Attempted</div>
+              <div class="stat-value">{{ botResultData?.questionAttempted || 0 }}</div>
+            </div>
+          </div>
+          <div class="stats-card correct-answers-card">
+            <div class="stat-item">
+              <div class="stat-label">Correct Answers</div>
+              <div class="stat-value">{{ botResultData?.score || 0 }}</div>
+            </div>
+          </div>
+        </div>
+
+ 
+        <div class="score-per-skill">
+          <h3 class="section-title">Score per skill</h3>
+          <div class="skill-scores">
+            <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
+              <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
+              <div class="skill-score">
+                <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{ skill.score }}</span>
+                <span class="score-separator">/</span>
+                <span class="score-total">{{ skill.totalScore }}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </ng-container>
+    </div>
+
+
+      @if(botResultData?.botViolationTracking && botResultData?.botViolationTracking.length > 0 && botResultData?.botViolationResult){
+      <div class="violation-sections-container">
+
+        <div class="main-tracking-card">
+          <div class="main-tracking-header">
+            <div class="tracking-title">
+              <div class="tracking-icon">
+                <img src="assets/images-v2/FacialTracking.svg" alt="Facial Tracking" />
+              </div>
+              <h2 class="main-section-title">Facial expression tracking</h2>
+            </div>
+            <div class="overall-status" [ngClass]="botResultData?.botViolationResult === 'Failed' ? 'failed' : 'passed'">
+              {{ botResultData?.botViolationResult || 'N/A' }}
+            </div>
+          </div>
+          
+          @if(hasViolations() && getFacialViolations().length > 0){
+          <div class="facial-tracking">
+            <div class="violation-card">
+              <h3 class="section-title" style="font-size: 14px !important;">Eye tracking violations</h3>
+              <div class="violation-items">
+                <div *ngFor="let violation of getFacialViolations()" class="violation-item">
+                  <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                  <div class="violation-progress">
+                    <div class="progress-bar">
+                      <div class="progress-fill" 
+                           [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                           [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                      </div>
+                    </div>
+                    <div class="violation-score">
+                      <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                      <span class="violation-separator">/</span>
+                      <span class="violation-threshold">{{ violation.threshold }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+             </div>
+          </div>
+          }
+
+
+          <div class="voice-keyboard-container">
+
+            @if(hasViolations() && getKeyboardViolations().length > 0){
+            <div class="keyboard-violations">
+              <div class="violation-card">
+                <h3 class="section-title" style="font-size: 14px !important;">Keyboard activity violations</h3>
+                <div class="violation-items">
+                  <div *ngFor="let violation of getKeyboardViolations()" class="violation-item">
+                    <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                    <div class="violation-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" 
+                             [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                             [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        </div>
+                      </div>
+                      <div class="violation-score">
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                        <span class="violation-separator">/</span>
+                        <span class="violation-threshold">{{ violation.threshold }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            }
+
+
+            @if(hasViolations() && getVoiceViolations().length > 0){
+            <div class="voice-tracking">
+              <div class="violation-card">
+                <h3 class="section-title" style="font-size: 14px !important;">Voice tracking violations</h3>
+                <div class="violation-items">
+                  <div *ngFor="let violation of getVoiceViolations()" class="violation-item">
+                    <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                    <div class="violation-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" 
+                             [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                             [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        </div>
+                      </div>
+                      <div class="violation-score">
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{ violation.value }}</span>
+                        <span class="violation-separator">/</span>
+                        <span class="violation-threshold">{{ violation.threshold }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </div>
   </div>
-</p-dialog>
+   </div>
 }
 
-<!-- Coding Test Dialog -->
 @if (CodingTestPopup) {
 <p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
   [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
