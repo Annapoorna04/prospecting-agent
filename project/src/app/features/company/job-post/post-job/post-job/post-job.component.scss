@@ -92,6 +92,52 @@
   margin-top: 5px;
 }
 
+.form-check-input {
+  border: 1px solid #757575;
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #0d6efd;
+  border-color: #0d6efd;
+}
+
+.disabled-field {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+// Style for disabled form controls
+::ng-deep .form-control:disabled {
+  background-color: #f8f9fa;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.info-message {
+  color: #6c757d;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+.form-check-input:checked {
+  background-color: #004D73;
+  border-color: #004D73;
+}
+
+.form-check-input:focus {
+  border-color: #004D73;
+  box-shadow: 0 0 0 0.2rem rgba(0, 77, 115, 0.25);
+}
+
+// Disabled field styling
+.form-control:disabled {
+  background-color: #f8f9fa;
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .card {
   border: 0px !important;
 }
@@ -1298,7 +1344,7 @@
 }
 
 .setting-label {
-  color:#797979;
+  color: #797979;
   font-family: Poppins;
   font-size: 10px;
   font-style: normal;
@@ -1319,12 +1365,12 @@
 ::ng-deep .configured-round-card .p-dropdown {
   min-width: 80px;
   height: 28px;
-  
+
   .p-dropdown-trigger {
     width: 20px;
     height: 20px;
   }
-  
+
   .p-dropdown-label {
     font-size: 11px;
     font-weight: 400;
@@ -1332,10 +1378,10 @@
     padding: 4px 8px;
     line-height: 1.2;
   }
-  
+
   .p-dropdown-panel {
     font-size: 11px;
-    
+
     .p-dropdown-item {
       padding: 6px 12px;
       font-size: 11px;
@@ -1347,6 +1393,48 @@
 ::ng-deep .custom-dropdown {
   .selected-option span {
     padding-right: 8px !important;
+  }
+}
+
+// Total questions input field styles
+.setting-item input[type="number"] {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 400;
+  color: #000 !important;
+  background-color: white;
+  transition: border-color 0.2s ease;
+  height: 28px;
+  min-width: 80px;
+
+    &:focus {
+    outline: none;
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    background-color: #fff;
+  }
+  
+  &:hover {
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+  }
+  
+  &:invalid {
+    border-color: #dc3545;
+  }
+  
+  &:empty {
+    color: #6c757d;
+  }
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    opacity: 1;
+    height: 20px;
+  }
+
+  &::-webkit-outer-spin-button {
+    margin-right: 2px;
   }
 }
 
@@ -1476,21 +1564,44 @@ input:checked+.slider:before {
 
 .confirmation-content {
   padding: 14px;
+
   h2 {
-      color: #333;
-      font-family: Poppins !important;
-      font-size: 20px;
-      font-style: normal;
-      font-weight: 500;
-      margin-bottom: 16px;
+    color: #333;
+    font-family: Poppins !important;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    margin-bottom: 16px;
   }
 
   p {
-      color: #717171;
-      font-family: Poppins;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: normal;
+    color: #717171;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+}
+
+.back-btn {
+  background-color: #ffffff !important;
+  border: 1px solid #1BA80F !important;
+  color: #1BA80F !important;
+  border-radius: 25px !important;
+  padding: 8px 24px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+
+  &:hover {
+    background-color: #1BA80F !important;
+    color: #ffffff !important;
+    border-color: #1BA80F !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(27, 168, 15, 0.25) !important;
   }
 }

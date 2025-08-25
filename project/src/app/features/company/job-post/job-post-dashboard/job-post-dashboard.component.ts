@@ -205,7 +205,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (mode === 'Edit') {
       this.router.navigate(['company', 'jobs', 'edit-jobs', data?.jobPostID]);
     } else if (mode === 'Clone') {
-      this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]);
+      this.loadingService.showLoading();
+      setTimeout(() => {
+        this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch((error) => {
+          this.loadingService.hideLoading();
+        });
+      }, 10);
     } else if (mode === 'Close') {
       this.closeJob(data.title);
     } else if (mode === 'Delete') {
@@ -573,7 +580,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }).catch((error) => {
         this.loadingService.hideLoading();
       });
-    }, 50);
+    }, 10);
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {

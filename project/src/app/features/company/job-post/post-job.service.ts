@@ -36,7 +36,7 @@ export class PostJobService {
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       currency: new FormControl({ value: jobPostData ? jobPostData.currency || '1' : "1", disabled: false }, { nonNullable: true, validators: [Validators.required] }),
-      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : 0, disabled: false }, { nonNullable: false }),
+      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(1)] }),
       payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: false }),
       // isAutomatic: new FormControl({ value: jobPostData ? jobPostData.isAutomatic : false, disabled: false }, { nonNullable: true }),
@@ -126,14 +126,14 @@ export class PostJobService {
 
         const jobPostLocations: any[] = params.formGroup.controls.workPlace.value === RemoteLocationId
           ? []
-          : params.jobPostLocations.map((l: any) => ({
-              jobPostID: l?.jobPostID || 0,
-              countryID: l?.countryID || null,
-              stateID: l?.stateID || null,
-              cityID: l?.cityID || null,
-              streetAddress: l?.streetAddress || null,
-              zipCode: l?.zipCode || ""
-            }));
+          : (params.locations || []).map((l: any) => ({
+            jobPostID: l?.jobPostID || 0,
+            countryID: l?.countryID || null,
+            stateID: l?.stateID || null,
+            cityID: l?.cityID || null,
+            streetAddress: l?.streetAddress || null,
+            zipCode: l?.zipCode || ""
+          }));
 
         const jobPostQualifications: IJobPostQualification[] = this.getQulaificationsPayload(params.qualifications);
         const jobPostInterviewDetails: any[] = this.getJobPostInterviewDetailsPayload(params.jobPostInterviewDetails);
@@ -178,7 +178,7 @@ export class PostJobService {
           maxPay: Number(params.formGroup.controls.compensation.value),
           modeOfWork: Number(params.formGroup.controls.workPlace.value) ?? 0,
           poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
-          POCIDs:params.formGroup.controls.POCIDs.value || [],
+          POCIDs: params.formGroup.controls.POCIDs.value || [],
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
           departmentID: Number(params.formGroup.controls.departmentID?.value) || null,
@@ -206,7 +206,7 @@ export class PostJobService {
           isActive,
           isDeleted,
         } as IJobPost;
-      
+
 
         return data;
       })
@@ -663,7 +663,7 @@ export class PostJobService {
     return this.http.post<any>(url, requestPayload);
   }
 
-  getinterviewsforcompany(requestPayload: any){
+  getinterviewsforcompany(requestPayload: any) {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getinterviewsforcompany`;
     return this.http.post<any>(url, requestPayload);
   }
@@ -682,9 +682,9 @@ export class PostJobService {
     const url = `${environment.aggBaseUrl}/Payment/checksufficientcreditpoints?featureCode=${featureCode}&companyCode=${companyCode}`;
     return this.http.get<any>(url);
   }
-  getAddSkill(payload:any){
+  getAddSkill(payload: any) {
     const url = `${environment.aggBaseUrl}/Admin/addskills`;
-    return this.http.post<any>(url,payload);
+    return this.http.post<any>(url, payload);
   }
 
 }
