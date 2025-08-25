@@ -1605,3 +1605,26 @@ input:checked+.slider:before {
     box-shadow: 0 0 0 0.2rem rgba(27, 168, 15, 0.25) !important;
   }
 }
+
+.save-draft-btn{
+  background-color: #ffffff !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #1BA80F !important;
+  border-radius: 25px !important;
+  padding: 8px 24px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  transition: all 0.3s ease !important;
+
+  &:hover {
+    background-color: #1BA80F !important;
+    color: #ffffff !important;
+    border-color: #1BA80F !important;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 0.2rem rgba(27, 168, 15, 0.25) !important;
+  }
+}

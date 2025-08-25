@@ -13,6 +13,7 @@ import { Store } from '@ngrx/store';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { RemoteLocationId } from '../job-post-constants';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -801,6 +802,19 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.filterParams.sortByNew = event.value == 'asc' ? true : false;
     this.getJobs();
   }
+
+  getDisplayLocation(job: any): string {
+    if (job.modeOfWork === RemoteLocationId) {
+      return 'Remote';
+    }
+
+    if (job.jobPostLocations && Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0) {
+      return job.jobPostLocations[0];
+    }
+    
+    return 'Remote';
+  }
+
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
