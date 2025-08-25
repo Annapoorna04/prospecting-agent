@@ -1,6 +1,6 @@
 <div class="jobseeker-profile-container" style="background-color: #FCFCFC;">
   <hb-spinner></hb-spinner>
-  <!-- <hb-header-navbar feature="company"></hb-header-navbar> -->
+  <hb-header-navbar feature="company"></hb-header-navbar>
   <div class="profile-layout">
     <!-- Page Heading -->
     <div class="page-heading">
@@ -100,8 +100,8 @@
               <span class="detail-label">Skills:</span>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A' }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience) : '' }}</span>
+                  <span class="skill-name">{{ skill.skillName || 'N/A' }}</span>
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience) : '' }}</span>
                         </div>
                                     </div>
                                 </div>
@@ -133,8 +133,8 @@
                             </div>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A' }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience) : '' }}</span>
+                  <span class="skill-name">{{ skill.skillName || 'N/A' }}</span>
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience) : '' }}</span>
                             </div>
                         </div>
                     </div>

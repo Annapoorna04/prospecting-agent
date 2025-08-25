@@ -56,6 +56,7 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // New properties for collapsible rounds
   expandedRounds: { [key: number]: boolean } = {};
+  autoExpandedRounds: { [key: number]: boolean } = {}; // Track auto-expanded rounds
   showVideoSelection: boolean = false;
   isVideoPaused: boolean = true;
 
@@ -262,6 +263,10 @@ export class ViewInterviewComponent implements AfterViewInit {
         this.allInterviewRoundDetails.forEach((round: any, index: number) => {
           console.log(`Round ${index + 1} interview type:`, round.interviewDetails?.interviewType);
         });
+        
+        // Handle rounds data update (reset state and auto-expand if needed)
+        this.handleRoundsDataUpdate();
+        
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
@@ -866,9 +871,88 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // New methods for collapsible rounds
   toggleRoundDetails(roundIndex: number): void {
+    // Prevent collapsing if there's only one round and it's currently expanded
+    if (this.hasOnlyOneRound() && this.expandedRounds[roundIndex]) {
+      return; // Don't allow collapsing the only round
+    }
+    
     this.expandedRounds[roundIndex] = !this.expandedRounds[roundIndex];
+    
+    // If manually expanding, clear the auto-expanded flag
+    if (this.expandedRounds[roundIndex]) {
+      this.autoExpandedRounds[roundIndex] = false;
+    }
+    
     // Update timeline line height when round details are toggled
     this.updateTimelineLineHeight();
+  }
+
+  // Helper method to check if there's only one round
+  hasOnlyOneRound(): boolean {
+    return this.allInterviewRoundDetails && this.allInterviewRoundDetails.length === 1;
+  }
+
+  // Helper method to auto-expand single round
+  autoExpandSingleRound(): void {
+    if (this.hasOnlyOneRound()) {
+      this.expandedRounds[0] = true;
+      this.autoExpandedRounds[0] = true; // Mark as auto-expanded
+      // Update timeline line height after auto-expanding
+      setTimeout(() => {
+        this.updateTimelineLineHeight();
+      }, 100);
+    }
+  }
+
+  // Helper method to check if a round is expanded
+  isRoundExpanded(roundIndex: number): boolean {
+    return this.expandedRounds[roundIndex] === true;
+  }
+
+  // Method to reset expanded state
+  resetExpandedState(): void {
+    this.expandedRounds = {};
+    this.autoExpandedRounds = {}; // Also reset auto-expanded tracking
+  }
+
+  // Method to handle rounds data updates
+  handleRoundsDataUpdate(): void {
+    // Reset expanded state when rounds data changes
+    this.resetExpandedState();
+    // Auto-expand if there's only one round
+    this.autoExpandSingleRound();
+  }
+
+  // Method to check if a round was auto-expanded
+  isRoundAutoExpanded(roundIndex: number): boolean {
+    return this.autoExpandedRounds[roundIndex] === true;
+  }
+
+  // Method to ensure timeline is properly updated
+  ensureTimelineUpdate(): void {
+    // Force timeline update after any changes
+    setTimeout(() => {
+      this.updateTimelineLineHeight();
+    }, 50);
+  }
+
+  // Method to safely expand a specific round
+  expandRound(roundIndex: number): void {
+    if (roundIndex >= 0 && roundIndex < this.allInterviewRoundDetails.length) {
+      this.expandedRounds[roundIndex] = true;
+      this.ensureTimelineUpdate();
+    }
+  }
+
+  // Method to handle dynamic data loading
+  onRoundsDataLoaded(): void {
+    // This method can be called when rounds data is loaded dynamically
+    this.handleRoundsDataUpdate();
+  }
+
+  // Method to get the total number of rounds
+  getTotalRounds(): number {
+    return this.allInterviewRoundDetails ? this.allInterviewRoundDetails.length : 0;
   }
 
   // Helper methods for getting round data

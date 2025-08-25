@@ -116,6 +116,7 @@ export interface UserData {
 export interface UserSkill {
     userSkillID: number;
     skillID: number;
+    skillName?: string;
     userProfileID: number;
     yearsOfExperience: number;
     monthsOfExperience: number;
@@ -123,6 +124,7 @@ export interface UserSkill {
     isPrimary: boolean;
     createdBy: string;
     createdDate: string;
+    modifiedBy?: string; // Added modifiedBy property
     modifiedDate: string;
     isActive: boolean;
     isDeleted: boolean;
@@ -322,17 +324,5 @@ export interface CandidateInvitationResponse {
     userSkills: UserSkill[];
   }
 
-  export interface UserSkill {
-    userSkillID: number;
-    skillID: number;
-    userProfileID: number;
-    yearsOfExperience: number;
-    isPrimary: boolean;
-    createdBy: string;
-    createdDate: string; 
-    modifiedBy: string;
-    modifiedDate: string; 
-    isActive: boolean;
-    isDeleted: boolean;
-  }
+
   

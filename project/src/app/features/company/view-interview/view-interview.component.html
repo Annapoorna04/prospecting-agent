@@ -1,4 +1,5 @@
 <hb-spinner></hb-spinner>
+<hb-header-navbar feature="company"></hb-header-navbar>
 <div class="candidate-details-container" *ngIf="candidateDetails && jobDetails">
   <!-- Candidate Header with Back Button -->
   <div class="candidate-header-row">
@@ -111,7 +112,7 @@
                 <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
                 {{ getCandidateTimezone() }}
               </div>
-              <button class="view-full-profile-btn view-job-post-btn" (click)="viewFullProfile()">
+              <button class="view-full-profile-link" (click)="viewFullProfile()">
                 View full profile
               </button>
             </div>

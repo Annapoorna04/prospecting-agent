@@ -565,6 +565,23 @@ export class CandidateProfileViewComponent implements OnInit {
     return `${decimal} yrs`;
   }
 
+  formatYearsOfExperience(years: number): string {
+    if (years === null || years === undefined) {
+      return '';
+    }
+    // If years is less than 1, show in months
+    if (years < 1) {
+      const months = Math.round(years * 12);
+      return `${months} months`;
+    }
+    // If years is a whole number, show as "X yrs"
+    if (Number.isInteger(years)) {
+      return `${years} yrs`;
+    }
+    // If years has decimal, show as "X.X yrs"
+    return `${years.toFixed(1)} yrs`;
+  }
+
 
 
   // Filter functionality for interviews

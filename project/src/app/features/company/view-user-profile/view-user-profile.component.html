@@ -1,4 +1,5 @@
-<div class="page-container">
+<hb-header-navbar feature="company"></hb-header-navbar>
+<div class="page-container view-user-profile-container">
    <div style="width: 100%">
       <div class="color-bg">
          <!-- Breadcrumb Section -->
@@ -32,12 +33,12 @@
                                  <svg class="progress-circle" width="120" height="120" viewBox="0 0 120 120">
                                     <circle class="progress-bg" cx="60" cy="60" r="54" stroke="#e5e7eb" stroke-width="4"
                                        fill="transparent" />
-                                    <circle class="progress-fill" cx="60" cy="60" r="54" 
+                                    <circle class="progress-fill" cx="60" cy="60" r="54"
                                        [attr.stroke]="getProfileCompletionPercentage() < 30 ? '#ef4444' : getProfileCompletionPercentage() >= 30 && getProfileCompletionPercentage() < 70 ? '#f59e0b' : '#10b981'"
-                                       stroke-width="4" fill="transparent" 
+                                       stroke-width="4" fill="transparent"
                                        [attr.stroke-dasharray]="getStrokeDasharray()"
-                                       [attr.stroke-dashoffset]="getStrokeDashoffset()"
-                                       stroke-linecap="round" transform="rotate(-90 60 60)" />
+                                       [attr.stroke-dashoffset]="getStrokeDashoffset()" stroke-linecap="round"
+                                       transform="rotate(-90 60 60)" />
                                  </svg>
                                  <div class="percentage-text" [ngClass]="{
                                     'low': getProfileCompletionPercentage() < 30,
@@ -108,48 +109,65 @@
                               <div class="detail-value">{{fetchedData?.userRoles?.join(', ') || 'N/A'}}</div>
                            </div>
                            <div class="detail-row">
-                              <div class="detail-label">Contact Number:</div>
-                              <div class="detail-value">{{fetchedData?.mobile || fetchedData?.mobile == 0 ?
-                                 fetchedData?.mobile : 'N/A'}}</div>
-                           </div>
-                           <div class="detail-row">
-                                            <div class="detail-label">Location:</div>
-              <div class="detail-value">
-                <ng-container *ngIf="fetchedData?.cityID">
-                  {{ fetchedData.cityID | idToNamePipe : 'cityID' | async }}{{ fetchedData?.stateID ? ', ' : '' }}
-                </ng-container>
-                <ng-container *ngIf="fetchedData?.stateID">
-                  {{ fetchedData.stateID | idToNamePipe : 'stateID' | async }}{{ fetchedData?.countryID ? ', ' : '' }}
-                </ng-container>
-                <ng-container *ngIf="fetchedData?.countryID">
-                  {{ fetchedData.countryID | idToNamePipe : 'countryID' | async }}
-                </ng-container>
-                <ng-container *ngIf="!fetchedData?.cityID && !fetchedData?.stateID && !fetchedData?.countryID">
-                  {{ fetchedData?.address || 'N/A' }}
-                </ng-container>
-              </div>
+                              <div class="detail-label">Location:</div>
+                              <div class="detail-value">
+                                 <ng-container *ngIf="fetchedData?.cityID || fetchedData?.stateID || fetchedData?.countryID">
+                                    <ng-container *ngIf="fetchedData?.cityID">
+                                       {{ fetchedData.cityID | idToNamePipe : 'cityID' | async }}{{ fetchedData?.stateID ? ', ' : '' }}
+                                    </ng-container>
+                                    <ng-container *ngIf="fetchedData?.stateID">
+                                       {{ fetchedData.stateID | idToNamePipe : 'stateID' | async }}{{ fetchedData?.countryID ? ', ' : '' }}
+                                    </ng-container>
+                                    <ng-container *ngIf="fetchedData?.countryID">
+                                       {{ fetchedData.countryID | idToNamePipe : 'countryID' | async }}
+                                    </ng-container>
+                                 </ng-container>
+                                 <ng-container *ngIf="!fetchedData?.cityID && !fetchedData?.stateID && !fetchedData?.countryID">
+                                    <span *ngIf="fetchedData?.address; else locationAdd">{{ fetchedData?.address }}</span>
+                                    <ng-template #locationAdd>
+                                       <button type="button" class="add-field-btn" (click)="openLocationModal()">Add</button>
+                                    </ng-template>
+                                 </ng-container>
+                              </div>
                            </div>
                            <div class="detail-row">
                               <div class="detail-label">Gender:</div>
-                              <div class="detail-value">{{basicDetailsFormGroup.value.gender ?? 'N/A' }}</div>
+                              <div class="detail-value">
+                                 <span *ngIf="fetchedData?.gender; else genderAdd">{{ getGenderDisplay(fetchedData?.gender) }}</span>
+                                 <ng-template #genderAdd>
+                                    <button type="button" class="add-field-btn" (click)="openGenderModal()">Add</button>
+                                 </ng-template>
+                              </div>
                            </div>
                            <div class="detail-row">
                               <div class="detail-label">Date of Birth:</div>
-                              <div class="detail-value">{{ !fetchedData?.dateOfBirth || fetchedData?.dateOfBirth == 0 ?
-                                 'N/A' : fetchedData?.dateOfBirth | date:'mediumDate'}}</div>
+                              <div class="detail-value">
+                                 <span *ngIf="fetchedData?.dateOfBirth; else dobAdd">{{ fetchedData?.dateOfBirth | date:'mediumDate' }}</span>
+                                 <ng-template #dobAdd>
+                                    <button type="button" class="add-field-btn" (click)="openDobModal()">Add</button>
+                                 </ng-template>
+                              </div>
                            </div>
                            <div class="detail-item skills-item">
-                              <span class="detail-label">Skills:</span>
-                              <div class="skills-grid">
-                                 <div *ngIf="fetchedData?.userSkills?.length > 0; else noSkills">
-                                    <div *ngFor="let skill of fetchedData?.userSkills" class="skill-chip">
-                                       <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A' }}</span>
-                                       <span class="skill-exp">{{ skill.yearsOfExperience || skill.monthsOfExperience ? applyMonthsToYearAndMonths(skill.yearsOfExperience || 0, skill.monthsOfExperience || 0) : '' }}</span>
-                                    </div>
+                              <div class="detail-label-row">
+                                 <div class="detail-label">Skills:</div>
+                                 <div class="detail-action">
+                                    <ng-container *ngIf="fetchedData?.userSkills?.length > 0; else skillsAdd">
+                                       <button type="button" class="edit-field-btn" (click)="openSkillsModal()">Edit</button>
+                                    </ng-container>
+                                    <ng-template #skillsAdd>
+                                       <button type="button" class="add-field-btn" (click)="openSkillsModal()">Add</button>
+                                    </ng-template>
                                  </div>
-                                 <ng-template #noSkills>
-                                    <span>No Skills Added</span>
-                                 </ng-template>
+                              </div>
+                              <div class="skills-grid" *ngIf="fetchedData?.userSkills?.length > 0">
+                                 <div *ngFor="let skill of fetchedData?.userSkills" class="skill-chip">
+                                    <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe :
+                                       "skillID" | async) : 'N/A' }}</span>
+                                    <span class="skill-exp">{{ skill.yearsOfExperience || skill.monthsOfExperience ?
+                                       applyMonthsToYearAndMonths(skill.yearsOfExperience || 0,
+                                       skill.monthsOfExperience || 0) : '' }}</span>
+                                 </div>
                               </div>
                            </div>
                         </div>
@@ -196,6 +214,7 @@
                         </div>
                      </div>
 
+                     <!-- Interviews Table -->
                      <div class="interviews-table">
                         <div class="table-header">
                            <div class="header-cell">Jobseeker</div>
@@ -207,14 +226,14 @@
                            <div class="header-cell">Interviewer type</div>
                         </div>
 
-                        <div *ngIf="interviewsList?.length == 0" class="no-data">
+                        <div *ngIf="!interviewsList || interviewsList.length === 0" class="no-data">
                            <div class="no-data-icon">
                               <span class="material-symbols-outlined">inbox</span>
                            </div>
                            <p>No interviews found</p>
                         </div>
 
-                        <div *ngIf="interviewsList?.length > 0" class="table-body">
+                        <div *ngIf="(interviewsList && interviewsList.length > 0)" class="table-body">
                            <div *ngFor="let appliedListData of interviewsList" class="table-row">
                               <div class="table-cell jobseeker-cell">
                                  <span class="jobseeker-name" (click)="redirectToCandidate(appliedListData)">
@@ -266,91 +285,178 @@
    </div>
 
    <!-- Edit Profile Dialog -->
-   <p-dialog header="" [(visible)]="visible" [style]="{width: '800px', height: '500px'}"
+   <p-dialog header="" [(visible)]="visible" [style]="{width: '681px', height: '400px'}"
       [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0', 'height': '100%'}"
       [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
       <div class="edit-details-popup">
          <div class="popup-header">
             <h2 class="popup-title">Edit Details</h2>
          </div>
-         
-         <form [formGroup]="basicDetailsFormGroup" class="popup-form">
-            <div class="form-row">
-               <div class="form-group">
-                  <label for="firstName">First Name<span class="mandatory">*</span></label>
-                  <input type="text" id="firstName" formControlName="firstName" 
-                     class="form-input" 
-                     [ngClass]="{'error-field': shouldHighlightField('firstName')}"
-                     placeholder="Enter first name">
-               </div>
-               
-               <div class="form-group">
-                  <label for="lastName">Last Name<span class="mandatory">*</span></label>
-                  <input type="text" id="lastName" formControlName="lastName" 
-                     class="form-input" 
-                     [ngClass]="{'error-field': shouldHighlightField('lastName')}"
-                     placeholder="Enter last name">
-               </div>
-            </div>
-            
-            <div class="form-row">
-               <div class="form-group">
-                  <label for="email">Email<span class="mandatory">*</span></label>
-                  <input type="email" id="email" formControlName="email" 
-                     class="form-input" 
-                     [ngClass]="{'error-field': shouldHighlightField('email')}"
-                     placeholder="Enter email">
-               </div>
-               
-               <div class="form-group">
-                  <label for="phone">Phone Number<span class="mandatory">*</span></label>
-                  <div class="phone-input-group">
-                     <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry" [isCanada]="isCanada"
-                        [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
-                        [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
-                        [verifybutton]="this.isVerified" (mobileVerifiedStatus)="onMobileVerified($event)"
-                        [hideVerifyForIndia]="true"
-                        [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}">
-                     </app-country-picker>
+
+         <div class="popup-content-scrollable">
+            <form [formGroup]="basicDetailsFormGroup" class="popup-form">
+               <div class="form-row">
+                  <div class="form-group">
+                     <label for="firstName">First Name<span class="mandatory">*</span></label>
+                     <input type="text" id="firstName" formControlName="firstName" class="form-input"
+                        [ngClass]="{'error-field': shouldHighlightField('firstName')}" placeholder="Enter first name">
+                  </div>
+
+                  <div class="form-group">
+                     <label for="lastName">Last Name<span class="mandatory">*</span></label>
+                     <input type="text" id="lastName" formControlName="lastName" class="form-input"
+                        [ngClass]="{'error-field': shouldHighlightField('lastName')}" placeholder="Enter last name">
                   </div>
                </div>
-            </div>
-            
-            <div class="form-row">
-               <div class="form-group">
-                  <label for="gender">Gender</label>
-                  <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select" [showClear]="false"
-                     [control]="basicDetailsFormGroup.controls.gender" [required]="false" [options]="gender">
-                  </hb-dropdown>
-               </div>
-               
-               <div class="form-group">
-                  <label for="dob">Date of Birth</label>
-                  <hb-calendar-input appendTo="body" placeholder="Select Date of Birth" [maxDate]="maxDate"
-                     [control]="basicDetailsFormGroup.controls.dob">
-                  </hb-calendar-input>
-               </div>
-            </div>
-            
-            <div class="form-row">
-               <div class="form-group">
-                  <label for="location">Location</label>
-                  <app-custom-dropdown [options]="formattedCity" [formControl]="basicDetailsFormGroup.controls.locationID"
-                     [optionLabel]="'name'" [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true">
-                  </app-custom-dropdown>
-               </div>
-               
-               <div class="form-group">
-                  <label for="experience">Experience (in years)</label>
-                  <input type="number" id="experience" formControlName="overallExperience" class="form-input" 
-                     placeholder="Enter experience in years" min="0" max="1000">
-               </div>
-            </div>
 
-            <!-- Skills Section -->
+               <div class="form-row">
+                  <div class="form-group">
+                     <label for="email">Email<span class="mandatory">*</span></label>
+                     <input type="email" id="email" formControlName="email" class="form-input"
+                        [ngClass]="{'error-field': shouldHighlightField('email')}" placeholder="Enter email">
+                  </div>
+
+                  <div class="form-group">
+                     <label for="phone">Phone Number<span class="mandatory">*</span></label>
+                     <div class="phone-input-group">
+                        <app-country-picker [isRequired]="true" [defaultCountry]="selectedCountry" [isCanada]="isCanada"
+                           [defaultNumber]="basicDetailsFormGroup.controls.phoneNumber.value"
+                           [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
+                           [verifybutton]="this.isVerified" (mobileVerifiedStatus)="onMobileVerified($event)"
+                           [hideVerifyForIndia]="true" [ngClass]="{'error-field': shouldHighlightField('phoneNumber')}">
+                        </app-country-picker>
+                     </div>
+                  </div>
+               </div>
+
+               <div class="form-row">
+                  <div class="form-group">
+                     <label for="gender">Gender</label>
+                     <hb-dropdown optionLabel="genderName" optionValue="genderName" placeholder="Select"
+                        [showClear]="false" [control]="basicDetailsFormGroup.controls.gender" [required]="false"
+                        [options]="gender">
+                     </hb-dropdown>
+                  </div>
+
+                  <div class="form-group">
+                     <label for="dob">Date of Birth</label>
+                     <hb-calendar-input appendTo="body" placeholder="Select Date of Birth" [maxDate]="maxDate"
+                        [control]="basicDetailsFormGroup.controls.dob">
+                     </hb-calendar-input>
+                  </div>
+               </div>
+
+               <div class="form-row">
+                  <div class="form-group">
+                     <label for="location">Location</label>
+                     <app-custom-dropdown [options]="formattedCity"
+                        [formControl]="basicDetailsFormGroup.controls.locationID" [optionLabel]="'name'"
+                        [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true">
+                     </app-custom-dropdown>
+                  </div>
+
+                  <div class="form-group">
+                     <label for="experience">Experience (in years)</label>
+                     <input type="number" id="experience" formControlName="overallExperience" class="form-input"
+                        placeholder="Enter experience in years" min="0" max="1000">
+                  </div>
+               </div>
+            </form>
+         </div>
+
+         <div class="popup-footer">
+            <button type="button" class="btn-cancel" (click)="cancelModalEdit()">Cancel</button>
+            <button type="button" class="btn-update" (click)="onUpdate()">Update</button>
+         </div>
+      </div>
+   </p-dialog>
+
+   <!-- Individual Field Modals -->
+
+   <!-- Location Modal -->
+   <p-dialog header="" [(visible)]="locationModalVisible" [style]="{width: '500px'}"
+      [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+      [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+      <div class="field-edit-popup">
+         <div class="popup-header">
+            <h2 class="popup-title">Add Location</h2>
+         </div>
+         <form [formGroup]="locationFormGroup" class="popup-form">
+            <div class="form-group">
+               <label for="location">Location<span class="mandatory">*</span></label>
+               <app-custom-dropdown [options]="formattedCity"
+                  [formControl]="locationIDControl" [optionLabel]="'name'"
+                  [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true">
+               </app-custom-dropdown>
+            </div>
+         </form>
+         <div class="popup-footer">
+            <button type="button" class="btn-cancel" (click)="closeLocationModal()">Cancel</button>
+            <button type="button" class="btn-update" (click)="saveLocation()">Save</button>
+         </div>
+      </div>
+   </p-dialog>
+
+   <!-- Gender Modal -->
+   <p-dialog header="" [(visible)]="genderModalVisible" [style]="{width: '500px'}"
+      [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+      [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+      <div class="field-edit-popup">
+         <div class="popup-header">
+            <h2 class="popup-title">Add Gender</h2>
+         </div>
+         <form [formGroup]="genderFormGroup" class="popup-form">
+            <div class="form-group">
+               <label for="gender">Gender<span class="mandatory">*</span></label>
+               <app-custom-dropdown [options]="gender" [formControl]="genderControl"
+                  [optionLabel]="'genderName'" [optionValue]="'genderName'" [placeholder]="'Select Gender'"
+                  [searchable]="false">
+               </app-custom-dropdown>
+            </div>
+         </form>
+         <div class="popup-footer">
+            <button type="button" class="btn-cancel" (click)="closeGenderModal()">Cancel</button>
+            <button type="button" class="btn-update" (click)="saveGender()">Save</button>
+         </div>
+      </div>
+   </p-dialog>
+
+   <!-- Date of Birth Modal -->
+   <p-dialog header="" [(visible)]="dobModalVisible" [style]="{width: '500px'}"
+      [contentStyle]="{'overflow': 'visible', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+      [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+      <div class="field-edit-popup">
+         <div class="popup-header">
+            <h2 class="popup-title">Add Date of Birth</h2>
+         </div>
+         <form [formGroup]="dobFormGroup" class="popup-form">
+            <div class="form-group">
+               <label for="dob">Date of Birth<span class="mandatory">*</span></label>
+               <p-calendar formControlName="dob" [showIcon]="true" dateFormat="dd/mm/yy"
+                  [showButtonBar]="true" [maxDate]="maxDate" placeholder="Select Date"
+                  [touchUI]="false" [inline]="false" (onShow)="onCalendarShow()" (onHide)="onCalendarHide()"
+                  [readonlyInput]="false" [showOnFocus]="true" [hideOnDateTimeSelect]="true">
+               </p-calendar>
+            </div>
+         </form>
+         <div class="popup-footer">
+            <button type="button" class="btn-cancel" (click)="closeDobModal()">Cancel</button>
+            <button type="button" class="btn-update" (click)="saveDob()">Save</button>
+         </div>
+      </div>
+   </p-dialog>
+
+   <!-- Skills Modal -->
+   <p-dialog header="" [(visible)]="skillsModalVisible" [style]="{width: '800px', height: '500px'}"
+      [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+      [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+      <div class="field-edit-popup">
+         <div class="popup-header">
+            <h2 class="popup-title">{{ fetchedData?.userSkills?.length > 0 ? 'Edit Skills' : 'Add Skills' }}</h2>
+         </div>
+         <form [formGroup]="skillsFormGroup" class="popup-form">
             <div class="skills-section">
                <h3 class="skills-title">Skills</h3>
-               
                <div class="skills-list">
                   <div class="skill-label-row skill-row">
                      <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
@@ -359,55 +465,61 @@
                      <span style="flex:1;"></span>
                      <span style="flex:0.3;"></span>
                   </div>
-                  
                   <div *ngFor="let skill of skillsFormArray.controls; let skillIndex = index" class="skill-row">
                      <div class="skill-field" style="flex:1;">
                         <app-custom-dropdown [options]="masterData?.skills ?? []"
-                           [formControl]="getSkillFormControl(skill, 'skillID')" 
-                           [optionLabel]="'skillName'" [optionValue]="'skillID'" 
-                           [placeholder]="'Skill type'" [searchable]="true" [allowAddNew]="true"
-                           (selectionChange)="onSkillChange($event, skillIndex)">
+                           [formControl]="getSkillFormControl(skill, 'skillID')" [optionLabel]="'skillName'"
+                           [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true"
+                           [allowAddNew]="true" (selectionChange)="onSkillChange($event, skillIndex)">
                         </app-custom-dropdown>
                      </div>
-                     
                      <div class="skill-field" style="flex:1;">
-                        <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')" 
-                           class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
-                           (keypress)="setValue($event, skill.get('yearsOfExperience'))" placeholder="Years">
+                        <input type="number" [formControl]="getSkillFormControl(skill, 'yearsOfExperience')"
+                           class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0"
+                           [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience'))"
+                           placeholder="Years">
                      </div>
-                     
                      <div class="skill-field" style="flex:1;">
-                        <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')" 
-                           class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'" [min]="0" [max]="11"
-                           (keypress)="setValue($event, skill.get('monthsOfExperience'))" placeholder="Months">
+                        <input type="number" [formControl]="getSkillFormControl(skill, 'monthsOfExperience')"
+                           class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
+                           [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience'))"
+                           placeholder="Months">
                      </div>
-                     
                      <div class="skill-field checkbox-field" style="flex:1;">
                         <label class="primary-checkbox">
-                           <input type="checkbox" style="margin: 10px;" [formControl]="getSkillFormControl(skill, 'isPrimary')" />
+                           <input type="checkbox" style="margin: 10px;"
+                              [formControl]="getSkillFormControl(skill, 'isPrimary')" />
                            Primary skill
                         </label>
                      </div>
-                     
                      <div class="skill-field action-field" style="flex:0.3;">
-                        <button type="button" class="delete-btn" (click)="removeSkillFromForm(skillIndex)" *ngIf="skillsFormArray.length > 1">
+                        <button type="button" class="delete-btn" (click)="removeSkillFromForm(skillIndex)"
+                           *ngIf="skillsFormArray.length > 1">
                            <i class="pi pi-trash"></i>
                         </button>
                      </div>
                   </div>
-                  
-                  <button type="button" class="add-more-skill-btn" (click)="addSkill()">
-                  </button>
+                  <button type="button" class="add-more-skill-btn" (click)="addSkill()">Add More Skills</button>
                </div>
             </div>
          </form>
-         
          <div class="popup-footer">
-            <button type="button" class="btn-cancel" (click)="cancelModalEdit()">Cancel</button>
-            <button type="button" class="btn-update" (click)="onUpdate()">Update</button>
+            <button type="button" class="btn-cancel" (click)="closeSkillsModal()">Cancel</button>
+            <button type="button" class="btn-update" (click)="saveSkills()">Save</button>
          </div>
       </div>
    </p-dialog>
 
    <hb-spinner></hb-spinner>
+
+   <!-- Save Button Footer -->
+   <div class="next-btn-wrapper fixed-footer-btns" id="btn-wrapper">
+      <div class="left-btns" id="footer-left-buttons">
+         <!-- No Back button for now, add if needed -->
+      </div>
+      <div class="right-btns" id="footer-right-buttons">
+         <button type="submit" class="btn btn-success" id="save-profile-btn" (click)="onSave()"
+            [disabled]="disableSaveButton()">Save</button>
+      </div>
+   </div>
 </div>

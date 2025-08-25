@@ -113,6 +113,10 @@ const routes: Routes = [
     path: 'jobs/schedule-interview-tzv02',
     component: ScheduleInterViewTZV02Component
   },
+  {
+    path: 'applied-candidate-details/:id',
+    component: AppliedCandidateDetailsPageComponent
+  },
 ];
 
 @NgModule({

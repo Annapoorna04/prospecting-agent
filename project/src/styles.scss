@@ -422,7 +422,7 @@ textarea {
     font-family: "Poppins", sans-serif !important;
     font-size: 12px !important;
     border: none !important;
-    background: #fff !important;
+    background: #fff;
     transition: border 0.2s;
     outline: none;
     color: #000;
@@ -1130,7 +1130,7 @@ hb-email-footer {
 }
 
 .p-dialog {
-  height: auto !important;
+  height: auto;
 }
 
 .p-dialog form button.my-5 {
@@ -2305,7 +2305,7 @@ description-group {
 }
 
 .p-calendar-w-btn {
-  border: none !important;
+  border: none;
   background: #fff;
   transition: border 0.2s;
   outline: none;
@@ -2406,7 +2406,7 @@ description-group {
 
 /* Remove padding from PrimeNG datepicker trigger button globally */
 .p-datepicker-trigger {
-  border: 0.5px solid #d9d9d9 !important;
+  // border: 0.5px solid #d9d9d9 !important;
   border-left: none !important;
   border-top-left-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
