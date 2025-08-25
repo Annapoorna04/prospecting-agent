@@ -1,5 +1,6 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
     <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
+        <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
         <hb-interviews [fromInnerTab]="true" [isSpecial]="false" [companyID]="companyID" [jobPostID]="null"></hb-interviews>
         <hb-email-footer *ngIf="!fromInnerTab"></hb-email-footer>
     </div>

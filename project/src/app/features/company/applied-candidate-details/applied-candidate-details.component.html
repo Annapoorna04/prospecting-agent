@@ -293,6 +293,55 @@
                         <div class="interview-details-value">${{ round.interviewerDetails?.[0]?.rate || 0 }}/hr</div>
                       </div>
                       <div class="interview-details-col">
+                        <div class="interview-details-label">Shortlisted by</div>
+                        <div class="interview-details-value">{{ round.shortlistedByName || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Shortlist date & time</div>
+                        <div class="interview-details-value">{{ round.shortlistDateTime || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <!-- Empty column for balance -->
+                      </div>
+                    </div>
+
+                    <!-- Row 5: Shortlist Reason (if available) -->
+                    <div class="interview-details-row shortlist-row" *ngIf="round.shortlistReason && round.shortlistReason !== 'N/A' && round.shortlistReason.trim() !== ''">
+                      <div class="interview-details-col full-width">
+                        <div class="interview-details-label">Shortlist Reason</div>
+                        <div class="interview-details-value">
+                          {{ round.shortlistReason }}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Interviewer Information -->
+                    <!-- <div class="interview-details-row">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Interviewer name</div>
+                        <div class="interview-details-value">
+                          <ng-container *ngIf="round.interviewerDetails?.length > 0; else noInterviewer">
+                            <span *ngFor="let interviewer of round.interviewerDetails; let i = index" 
+                                  class="interviewer-name-link"
+                                  (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                              {{ interviewer.name || 'N/A' | customtitlecase }}
+                              <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
+                            </span><span *ngIf="i < round.interviewerDetails.length - 1">, </span>
+                          </ng-container>
+                          <ng-template #noInterviewer>
+                            N/A
+                          </ng-template>
+                        </div>
+                      </div>
+                                              
+                    </div> -->
+
+                    <div class="interview-details-row">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Rate</div>
+                        <div class="interview-details-value">${{ round.interviewerDetails?.[0]?.rate || 0 }}/hr</div>
+                      </div>
+                      <div class="interview-details-col">
                         <div class="interview-details-label">Email ID</div>
                         <div class="interview-details-value ellipsis">{{ round.interviewerDetails?.[0]?.email || 'N/A' }}</div>
                       </div>

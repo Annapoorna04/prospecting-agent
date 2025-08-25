@@ -10,7 +10,6 @@ import { InvoiceComponent } from './payments/invoice/invoice.component';
 import { PaymentsComponent } from './payments/payments.component';
 import { UpgradeSubscriptionComponent } from './payments/upgrade-subscription/upgrade-subscription.component';
 import { CompanyDashboardComponent } from './company-dashboard/company-dashboard.component';
-import { CompanyComponent } from './company.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { PaymentCheckoutComponent } from './create-profile/payment-checkout/payment-checkout.component';
 import { CountryService } from './services/country.service';
@@ -67,11 +66,11 @@ import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/sc
 import { InterviewerSelectionModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/interviewer-selection-modal/interviewer-selection-modal.component';
 import { SetInterviewModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/set-interview-modal/set-interview-modal.component';
 import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-new-job/modals/invite-modal.component';
+import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
 
 
 @NgModule({
   declarations: [
-    CompanyComponent,
     PostJobComponent,
     CompanyProfileComponent,
     ChoosePlanComponent,
@@ -131,7 +130,8 @@ import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-n
     ScheduleInterViewTZV2Component,
     InterviewerSelectionModalComponent,
     SetInterviewModalComponent,
-    InviteModalComponent
+    InviteModalComponent,
+    ScheduleInterViewTZV02Component
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule],
   exports: [

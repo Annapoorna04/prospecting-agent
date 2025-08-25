@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import moment from 'moment-timezone';
+import { DateTime } from 'luxon';
 
 export interface TimezoneInfo {
   name: string;
@@ -265,6 +266,309 @@ export class TimezoneService {
     
     // Return current timezone first, then popular ones
     return [currentTz, ...filteredPopular];
+  }
+
+  /** Strip trailing offset decorations like " (UTC+05:30)" from a label */
+  private sanitizeZoneName(name: string): string {
+    const match = name.match(/^(.*?)(\s*\(UTC[+\-].*?\))$/i);
+    return match ? match[1].trim() : name.trim();
+  }
+
+  /**
+   * Ensure we return a valid IANA timezone. If the provided name is already
+   * a valid IANA, return it. If it's a common Windows time zone name,
+   * map it to a representative IANA. Fallback to 'UTC' if unrecognized.
+   */
+  resolveToIana(timeZoneName: string | undefined | null): string {
+    const fallback = 'UTC';
+    if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') return fallback;
+    const trimmed = this.sanitizeZoneName(timeZoneName);
+    try {
+      // If Luxon accepts it directly, it's already IANA
+      if (DateTime.local().setZone(trimmed).isValid) return trimmed;
+    } catch { /* ignore */ }
+
+    // Common Windows → IANA mappings (extend as needed)
+    const windowsToIana: { [key: string]: string } = {
+      'India Standard Time': 'Asia/Kolkata',
+      'Azores Standard Time': 'Atlantic/Azores',
+      'Line Islands Time': 'Pacific/Kiritimati',
+      'Baker Island Time': 'Etc/GMT+12',
+      'Iran Standard Time': 'Asia/Tehran',
+      'Niue Time': 'Pacific/Niue',
+      'Pacific Standard Time': 'America/Los_Angeles',
+      'Pacific Daylight Time': 'America/Los_Angeles',
+      'Eastern Standard Time': 'America/New_York',
+      'Eastern Daylight Time': 'America/New_York',
+      'Central European Standard Time': 'Europe/Berlin',
+      'W. Europe Standard Time': 'Europe/Berlin',
+      'GMT Standard Time': 'Europe/London',
+      'Greenwich Standard Time': 'Atlantic/Reykjavik',
+      'UTC': 'UTC',
+      'Arabian Standard Time': 'Asia/Dubai',
+      'Arab Standard Time': 'Asia/Riyadh',
+      'SE Asia Standard Time': 'Asia/Bangkok',
+      'Singapore Standard Time': 'Asia/Singapore',
+      'China Standard Time': 'Asia/Shanghai',
+      'Tokyo Standard Time': 'Asia/Tokyo',
+      'AUS Eastern Standard Time': 'Australia/Sydney',
+      'New Zealand Standard Time': 'Pacific/Auckland'
+    };
+
+    const mapped = windowsToIana[trimmed];
+    if (mapped) return mapped;
+    return fallback;
+  }
+
+  /**
+   * Convert a UTC ISO datetime string to the target IANA timezone and format it.
+   * - utcDate: ISO string (e.g., 2024-08-20T10:00:00Z) or Date
+   * - zone: IANA zone like "Asia/Kolkata"
+   * - format: Luxon format string; default shows date, time and zone abbreviation
+   */
+  convertUtcToZone(utcDate: string | Date, zone: string, format: string = "dd LLL, hh:mm a z"): string {
+    try {
+      const utc = typeof utcDate === 'string'
+        ? DateTime.fromISO(utcDate, { zone: 'UTC' })
+        : DateTime.fromJSDate(utcDate, { zone: 'UTC' });
+      if (!utc.isValid) return String(utcDate);
+      return utc.setZone(zone).toFormat(format);
+    } catch {
+      return String(utcDate);
+    }
+  }
+
+  /**
+   * Convert a local datetime string (ISO-like) in a given IANA timezone to UTC ISO.
+   * - localDate: ISO-like string (e.g., 2024-08-20T10:00) assumed in the provided zone
+   * - zone: IANA zone
+   * Returns ISO string in UTC.
+   */
+  convertZoneToUtc(localDate: string, zone: string): string {
+    try {
+      // Try strict ISO first
+      let local = DateTime.fromISO(localDate, { zone });
+      if (!local.isValid) {
+        // Fallback: try parsing common patterns
+        const patterns = [
+          "yyyy-MM-dd HH:mm",
+          "yyyy-MM-dd hh:mm a",
+          "yyyy-MM-dd'T'HH:mm",
+          "yyyy-MM-dd'T'hh:mm a",
+          "yyyy-MM-dd HH:mm:ss",
+          "yyyy-MM-dd'T'HH:mm:ss"
+        ];
+        for (const fmt of patterns) {
+          local = DateTime.fromFormat(localDate, fmt, { zone });
+          if (local.isValid) break;
+        }
+      }
+      if (!local.isValid) return localDate;
+      return local.toUTC().toISO();
+    } catch {
+      return localDate;
+    }
+  }
+
+  /**
+   * Convert a UTC clock time (e.g., "09:00" or "09:00:00" or "9:00 AM") for a specific UTC date
+   * into the target zone and format as time only (e.g., "HH:mm" or "h:mm a").
+   * - utcTime: time-of-day string in UTC
+   * - zone: IANA zone
+   * - referenceUtcDateISO: ISO date (or datetime) used to anchor the time (e.g., the API availability date)
+   */
+  convertUtcClockToZoneTime(
+    utcTime: string,
+    zone: string,
+    referenceUtcDateISO: string,
+    outputFormat: string = 'HH:mm'
+  ): string {
+    try {
+      if (!utcTime) return '';
+      const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
+      let parsedTime: DateTime | null = null;
+      for (const fmt of timeFormats) {
+        const t = DateTime.fromFormat(utcTime, fmt, { zone: 'UTC' });
+        if (t.isValid) {
+          parsedTime = t;
+          break;
+        }
+      }
+      if (!parsedTime) {
+        // Try ISO time
+        const tIso = DateTime.fromISO(utcTime, { zone: 'UTC' });
+        if (tIso.isValid) parsedTime = tIso;
+      }
+      if (!parsedTime) return utcTime;
+
+      // Anchor to the provided UTC date
+      const ref = DateTime.fromISO(referenceUtcDateISO, { zone: 'UTC' });
+      const anchoredUtc = ref.set({ hour: parsedTime.hour, minute: parsedTime.minute, second: parsedTime.second, millisecond: 0 });
+      if (!anchoredUtc.isValid) return utcTime;
+      return anchoredUtc.setZone(zone).toFormat(outputFormat);
+    } catch {
+      return utcTime;
+    }
+  }
+
+  /**
+   * Convert a UTC clock time (e.g., "09:00") anchored to a UTC date into a date label in the target zone.
+   * Returns a formatted date string like 'August 22, 2025' by default.
+   */
+  convertUtcClockToZoneDate(
+    utcTime: string,
+    zone: string,
+    referenceUtcDateISO: string,
+    outputFormat: string = 'MMMM d, yyyy'
+  ): string {
+    try {
+      if (!utcTime) return '';
+      const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
+      let parsedTime: DateTime | null = null;
+      for (const fmt of timeFormats) {
+        const t = DateTime.fromFormat(utcTime, fmt, { zone: 'UTC' });
+        if (t.isValid) { parsedTime = t; break; }
+      }
+      if (!parsedTime) {
+        const tIso = DateTime.fromISO(utcTime, { zone: 'UTC' });
+        if (tIso.isValid) parsedTime = tIso;
+      }
+      if (!parsedTime) return utcTime;
+
+      const ref = DateTime.fromISO(referenceUtcDateISO, { zone: 'UTC' });
+      const anchoredUtc = ref.set({ hour: parsedTime.hour, minute: parsedTime.minute, second: parsedTime.second, millisecond: 0 });
+      if (!anchoredUtc.isValid) return utcTime;
+      return anchoredUtc.setZone(zone).toFormat(outputFormat);
+    } catch {
+      return utcTime;
+    }
+  }
+
+  /**
+   * Convert a local clock time (e.g., "09:00" or "9:00 AM") in the given IANA zone and reference date
+   * into a UTC clock string (formatted) or ISO depending on the caller's needs.
+   * Returns a clock string in the requested format (default: 'h:mm a').
+   */
+  convertZoneTimeToUtcClock(
+    localTime: string,
+    zone: string,
+    referenceLocalDateISO: string,
+    outputFormat: string = 'h:mm a'
+  ): string {
+    try {
+      if (!localTime) return '';
+      const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
+      let parsed: DateTime | null = null;
+      for (const fmt of timeFormats) {
+        const t = DateTime.fromFormat(localTime, fmt, { zone });
+        if (t.isValid) { parsed = t; break; }
+      }
+      if (!parsed) {
+        // Try ISO
+        const tIso = DateTime.fromISO(localTime, { zone });
+        if (tIso.isValid) parsed = tIso;
+      }
+      if (!parsed) return localTime;
+      const ref = DateTime.fromISO(referenceLocalDateISO, { zone });
+      const localDateTime = ref.set({ hour: parsed.hour, minute: parsed.minute, second: parsed.second, millisecond: 0 });
+      if (!localDateTime.isValid) return localTime;
+      return localDateTime.toUTC().toFormat(outputFormat);
+    } catch {
+      return localTime;
+    }
+  }
+
+  /**
+   * Build a UTC ISO string from a local date (YYYY-MM-DD or ISO) and local time string in a given zone.
+   */
+  toUtcIso(dateISO: string, localTime: string, zone: string): string {
+    try {
+      const datePart = DateTime.fromISO(dateISO, { zone });
+      if (!datePart.isValid) return dateISO;
+      const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
+      let parsed: DateTime | null = null;
+      for (const fmt of timeFormats) {
+        const t = DateTime.fromFormat(localTime, fmt, { zone });
+        if (t.isValid) { parsed = t; break; }
+      }
+      if (!parsed) {
+        const tIso = DateTime.fromISO(localTime, { zone });
+        if (tIso.isValid) parsed = tIso;
+      }
+      if (!parsed) return dateISO;
+      const local = datePart.set({ hour: parsed.hour, minute: parsed.minute, second: parsed.second, millisecond: 0 });
+      return local.toUTC().toISO();
+    } catch {
+      return dateISO;
+    }
+  }
+
+  /**
+   * Convert a local slot (date ISO + start/end clock in a source IANA zone) to UTC ISO instants.
+   */
+  private parseOffsetMinutesFromName(name: string): number | null {
+    const m = name.match(/UTC\s*([+-])(\d{1,2})(?::(\d{2}))?/i);
+    if (!m) return null;
+    const sign = m[1] === '-' ? -1 : 1;
+    const hh = parseInt(m[2], 10);
+    const mm = m[3] ? parseInt(m[3], 10) : 0;
+    return sign * (hh * 60 + mm);
+  }
+
+  convertLocalSlotToUtcRange(
+    localDateISO: string,
+    startTime: string,
+    endTime: string,
+    sourceZoneRaw: string
+  ): { startUtcIso: string; endUtcIso: string } {
+    const iana = this.resolveToIana(sourceZoneRaw);
+    const offsetMinutes = iana === 'UTC' ? this.parseOffsetMinutesFromName(sourceZoneRaw) : null;
+    const useFixedOffset = offsetMinutes !== null;
+    const zone = useFixedOffset ? 'UTC' : iana;
+    const parseClock = (t: string): DateTime => {
+      const formats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
+      for (const f of formats) {
+        const dt = DateTime.fromFormat(t, f, { zone });
+        if (dt.isValid) return dt;
+      }
+      const dtIso = DateTime.fromISO(t, { zone });
+      return dtIso.isValid ? dtIso : DateTime.invalid('Invalid time');
+    };
+    const dateLocal = DateTime.fromISO(localDateISO, { zone });
+    const s = parseClock(startTime);
+    const e = parseClock(endTime);
+    let startLocal = dateLocal.set({ hour: s.hour, minute: s.minute, second: s.second, millisecond: 0 });
+    let endLocal = dateLocal.set({ hour: e.hour, minute: e.minute, second: e.second, millisecond: 0 });
+    if (useFixedOffset) {
+      // local time is defined at fixed offset from UTC
+      // UTC = local - offsetMinutes
+      startLocal = startLocal.minus({ minutes: offsetMinutes! });
+      endLocal = endLocal.minus({ minutes: offsetMinutes! });
+      // Now startLocal/endLocal are UTC instants
+      return {
+        startUtcIso: startLocal.toUTC().toISO() || startLocal.toUTC().toISO({ suppressMilliseconds: true }) || startLocal.toUTC().toISODate()!,
+        endUtcIso: endLocal.toUTC().toISO() || endLocal.toUTC().toISO({ suppressMilliseconds: true }) || endLocal.toUTC().toISODate()!
+      };
+    }
+    return {
+      startUtcIso: startLocal.toUTC().toISO() || startLocal.toUTC().toISO({ suppressMilliseconds: true }) || startLocal.toUTC().toISODate()!,
+      endUtcIso: endLocal.toUTC().toISO() || endLocal.toUTC().toISO({ suppressMilliseconds: true }) || endLocal.toUTC().toISODate()!
+    };
+  }
+
+  /**
+   * Convert a UTC ISO instant to parts in a target zone.
+   */
+  convertUtcIsoToZoneParts(
+    utcIso: string,
+    targetZone: string,
+    timeFormat: string = 'HH:mm',
+    dateFormat: string = 'dd MMM yyyy'
+  ): { time: string; date: string; abbr: string } {
+    const zone = this.resolveToIana(targetZone);
+    const dt = DateTime.fromISO(utcIso, { zone: 'UTC' }).setZone(zone);
+    const abbr = this.getTimezoneAbbreviation(zone);
+    return { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
   }
 
   /**

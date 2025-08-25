@@ -2338,7 +2338,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (designationToSend) {
       sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
     }
-    this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
       queryParams: {
         userID: this.manualScheduleData.userID,
         jobId: this.jobId,
@@ -2366,7 +2366,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       if (designationToSend) {
         sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
       }
-      this.router.navigate([`/company/jobs/schedule-interview-tz-v2`], {
+      this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
         queryParams: {
           userID: data.userID,
           jobId: this.jobData.jobPostID,

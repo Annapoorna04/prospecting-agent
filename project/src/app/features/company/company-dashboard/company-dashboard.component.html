@@ -1,5 +1,6 @@
 <div class="page-container">
     <div class="page-content color-bg" style="background: #FCFCFC;">
+        <hb-header-navbar feature="company" [notifications]="notifications" [notificationData]="notificationData"></hb-header-navbar>
         <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">                    
             <ng-container *ngIf="!hasAnyData; else dashboardContent">
                 <!-- <div *ngIf="currentUser$ | async as user" class="mt-2">

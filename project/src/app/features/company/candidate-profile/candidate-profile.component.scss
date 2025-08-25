@@ -180,6 +180,29 @@
       line-height: 150%;
     }
   }
+
+  // ID Verification Status
+  .verified-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    
+    .verified-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    
+    .verified-text {
+      color: var(--Elements-Blue, #004D73);
+      font-family: Poppins;
+      font-size: 10px;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 150%;
+    }
+  }
 }
 
 .profile-divider {
