@@ -1279,16 +1279,27 @@
     }
     
     .skills-section {
-      min-height: 200px; // Ensure minimum space for skills
+      height: 100%; // Take full height of available space
+      display: flex;
+      flex-direction: column;
       
-      .skills-title {
-        color: var(--Text-Heading, #101828);
-        font-family: Poppins, sans-serif;
-        font-size: 16px;
-        font-weight: 500;
-        margin: 0 0 16px 0;
-        padding: 0;
-      }
+                .skills-title {
+            color: var(--Text-Heading, #101828);
+            font-family: Poppins, sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 0 16px 0;
+            padding: 0;
+            flex-shrink: 0; // Prevent title from shrinking
+            height: 24px !important; // Fixed height for title
+            min-height: 24px !important; // Ensure minimum height is also enforced
+            max-height: 24px !important; // Ensure maximum height is also enforced
+            overflow: hidden !important; // Ensure overflow is hidden
+            display: block !important; // Ensure block display is enforced
+            line-height: 24px !important; // Ensure line height matches height
+            text-align: left !important; // Ensure text alignment is enforced
+            font-weight: 500 !important; // Ensure font weight is enforced
+          }
       
       .skills-list {
         display: flex;
@@ -1333,8 +1344,9 @@
           display: flex;
           align-items: center;
           gap: 20px;
-          padding: 0;
+          padding: 12px 0; // Add some vertical padding for better spacing
           margin: 0;
+          min-height: 50px; // Ensure consistent row height
           
           // Ensure consistent column widths
           .skill-field {
@@ -1444,6 +1456,15 @@
           font-weight: 500;
           line-height: 20px;
           text-align: center;
+          margin-top: 16px; // Add spacing above the button
+          height: 29px !important; // Fixed height for button
+          min-height: 29px !important; // Ensure minimum height is also enforced
+      max-height: 29px !important; // Ensure maximum height is also enforced
+      overflow: hidden !important; // Ensure center justification is enforced
+      display: flex !important; // Ensure flex display is enforced
+      align-items: center !important; // Ensure center alignment is enforced
+      justify-content: center !important; // Ensure center justification is enforced
+      font-weight: 500 !important; // Ensure font weight is enforced
 
           &:hover {
             background: rgba(34, 189, 82, 0.05);
@@ -1560,6 +1581,82 @@
         }
       }
     }
+    
+    // Ensure the skills modal maintains fixed height
+    &.skills-modal {
+      height: 500px !important;
+      max-height: 500px !important;
+      min-height: 500px !important;
+      overflow: hidden !important;
+      
+      .popup-form {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        height: 340px !important; // Exactly calculated: 500px modal - 80px header - 80px footer = 340px
+        min-height: 340px !important; // Ensure minimum height is also enforced
+        max-height: 340px !important; // Ensure maximum height is also enforced
+        overflow: hidden !important; // Ensure overflow is hidden
+        display: flex !important; // Ensure flex display is enforced
+        flex-direction: column !important; // Ensure column direction is enforced
+        justify-content: flex-start !important; // Ensure content starts from top
+        align-items: stretch !important; // Ensure items stretch to fill width
+        box-sizing: border-box !important; // Ensure box sizing is enforced
+        
+        .skills-section {
+          height: 100%; // Take full height of available space
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          
+          .skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1; // Take remaining space
+            overflow-y: auto !important; // Make it scrollable with !important
+            max-height: 271px !important; // Exactly calculated: 500px modal - 80px header - 80px footer - 24px title - 45px button space = 271px
+            min-height: 271px !important; // Ensure minimum height is also enforced
+            height: 271px !important; // Ensure exact height is enforced
+            overflow: hidden !important; // Ensure overflow is hidden
+            display: flex !important; // Ensure flex display is enforced
+            flex-direction: column !important; // Ensure column direction is enforced
+            justify-content: flex-start !important; // Ensure content starts from top
+            align-items: stretch !important; // Ensure items stretch to fill width
+            padding-right: 8px; // Add some padding for scrollbar
+            
+            // Custom scrollbar styling
+            &::-webkit-scrollbar {
+              width: 6px;
+            }
+            
+            &::-webkit-scrollbar-track {
+              background: #f1f1f1;
+              border-radius: 3px;
+            }
+            
+            &::-webkit-scrollbar-thumb {
+              background: #c1c1c1;
+              border-radius: 3px;
+              
+              &:hover {
+                background: #a8a8a8;
+              }
+            }
+            
+            // Ensure consistent spacing and scrolling
+            .skill-row {
+              min-height: 50px; // Ensure consistent row height
+              align-items: center;
+              
+              &:last-child {
+                margin-bottom: 0; // Remove margin from last row
+              }
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -1622,24 +1719,36 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    max-height: 500px !important; // Ensure modal doesn't exceed this height
+    min-height: 500px !important; // Ensure modal doesn't shrink below this height
 
-    .popup-header {
-      padding: 24px 24px 0 24px;
+          .popup-header {
+        padding: 24px 24px 0 24px;
+        flex-shrink: 0; // Prevent header from shrinking
+        height: 80px !important; // Fixed height for header
+        min-height: 80px !important; // Ensure minimum height is also enforced
+        max-height: 80px !important; // Ensure maximum height is also enforced
+        overflow: hidden !important; // Ensure overflow is hidden
+        display: flex !important; // Ensure flex display is enforced
+        flex-direction: column !important; // Ensure column direction is enforced
+        justify-content: center !important; // Ensure content is centered
+        align-items: flex-start !important; // Ensure content starts from left
 
-      .popup-title {
-        color: #222;
-        font-family: Poppins;
-        font-size: 20px;
-        font-style: normal;
-        font-weight: 500;
-        line-height: 130%;
-        margin: 0;
+        .popup-title {
+          color: #222;
+          font-family: Poppins;
+          font-size: 20px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 130%;
+          margin: 0;
+        }
       }
-    }
 
     .popup-form {
       padding: 24px;
       flex: 1;
+      overflow: hidden; // Prevent overflow
 
       .form-group {
         margin-bottom: 20px;
@@ -1707,8 +1816,17 @@
     .popup-footer {
       padding: 0 24px 24px 24px;
       display: flex;
+      flex-shrink: 0; // Prevent footer from shrinking
       justify-content: space-between;
       gap: 12px;
+      height: 80px !important; // Fixed height for footer
+      min-height: 80px !important; // Ensure minimum height is also enforced
+      max-height: 80px !important; // Ensure maximum height is also enforced
+      overflow: hidden !important; // Ensure overflow is hidden
+      display: flex !important; // Ensure flex display is enforced
+      flex-direction: row !important; // Ensure row direction is enforced
+      align-items: center !important; // Ensure content is centered
+      justify-content: space-between !important; // Ensure buttons are spaced apart
 
       .btn-cancel {
         border-radius: 34px;
