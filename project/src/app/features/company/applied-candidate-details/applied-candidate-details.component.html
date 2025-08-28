@@ -1,6 +1,6 @@
+<hb-spinner></hb-spinner>
+<hb-header-navbar feature="company"></hb-header-navbar>
 <div class="candidate-details-container" *ngIf="appliedListData">
-  <hb-spinner></hb-spinner>
-  <hb-header-navbar feature="company"></hb-header-navbar>
   <!-- Candidate Header with Back Button -->
   <div class="candidate-header-row">
     <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
@@ -212,7 +212,7 @@
                     <!-- Row 2: Results, Interviewer name, Interview ID -->
                     <div class="interview-details-row">
                       <div class="interview-details-col">
-                        <div class="interview-details-label">Results</div>
+                        <div class="interview-details-label">Reason</div>
                         <div class="interview-details-value">{{ round.result || 'N/A' }}</div>
                       </div>
                       <div class="interview-details-col" *ngIf="!isBotInterview(round)">

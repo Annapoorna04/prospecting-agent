@@ -111,7 +111,142 @@
                 <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
 
                     <p-tabPanel header="Overview">
-                        <ng-container *ngIf="checkRole()">
+                      <ng-container *ngIf="checkRole()">
+                        <!-- Job Summary Section -->
+                        <div class="job-summary-box">
+                          <div class="job-summary-heading">Job Summary</div>
+                          <div class="job-summary-content">
+                            <div class="job-summary-rectangles">
+                              <div class="summary-rectangle">
+                                <div class="summary-text">
+                                                                                  <div class="summary-number">
+                                                    {{ totalCandidatesApplied }}
+                                                    <img *ngIf="weeklyCandidatesApplied > 0" src="assets/images-v2/VectorUp.svg" alt="Weekly Increase" class="vector-up-icon" />
+                                                    <span *ngIf="weeklyCandidatesApplied > 0" class="weekly-count">+{{ weeklyCandidatesApplied }} this week</span>
+                                                </div>
+                                  <div class="summary-label">Jobseeker Applied</div>
+                                </div>
+                                <div class="summary-icon">
+                                  <img src="assets/images-v2/Group.svg" alt="Jobseeker Applied" />
+                                </div>
+                              </div>
+                              <div class="summary-rectangle">
+                                <div class="summary-text">
+                                  <div class="summary-number">
+                                    {{ shortlistedCount }}
+                                    <span class="percentage-text">{{ getShortlistedPercentage() }}% of total</span>
+                                  </div>
+                                  <div class="summary-label">Shortlisted</div>
+                                </div>
+                                <div class="summary-icon">
+                                  <img src="assets/images-v2/Group2.svg" alt="Shortlisted" />
+                                </div>
+                              </div>
+                              <div class="summary-rectangle">
+                                <div class="summary-text">
+                                  <div class="summary-number">
+                                    {{ interviewScheduledCount }}
+                                    <span class="conversion-text">{{ getInterviewScheduledPercentage() }}% conversion</span>
+                                  </div>
+                                  <div class="summary-label">Interview Scheduled</div>
+                                </div>
+                                <div class="summary-icon">
+                                  <img src="assets/images-v2/Group3.svg" alt="Interview Scheduled" />
+                                </div>
+                              </div>
+                              <div class="summary-rectangle">
+                                <div class="summary-text">
+                                  <div class="summary-number">
+                                    {{ averageResponseDays }}
+                                    <span class="days-text">Days</span>
+                                  </div>
+                                  <div class="summary-label">Average Response</div>
+                                </div>
+                                <div class="summary-icon">
+                                  <img src="assets/images-v2/Group4.svg" alt="Average Response" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                    
+                          <!-- Interview Rounds and Right Side Rectangles -->
+                          <div class="interview-rounds-section">
+                            <!-- Interview Rounds (75% width) -->
+                            <div class="interview-rounds-container">
+                              <div class="interview-rounds-list">
+                                                                            <div class="interview-round-item" *ngFor="let round of jobPostData?.jobPostInterviewDetails; let i = index">
+                                                <div class="round-header">
+                                                    <span class="round-number">Round {{ i + 1 }} : {{ getRoundType(round) }}</span>
+                                                    <span class="candidate-count">{{ getCandidateCount(round) }} Candidate</span>
+                                                </div>
+                                                <div class="round-progress">
+                                                    <div class="progress-and-status">
+                                                        <div class="progress-bar">
+                                                            <div class="progress-fill" 
+                                                                 [style.width.%]="getProgressPercentage(round)"
+                                                                 [style.background]="getProgressBarColor(round)"></div>
+                                                        </div>
+                                                        <div class="status-indicators">
+                                                            <span class="pending-status">
+                                                                <img src="assets/images-v2/clock.svg" alt="Pending" class="status-icon" />
+                                                                {{ getPendingCount(round) }} Pending
+                                                            </span>
+                                                            <span class="completed-status">
+                                                                <img src="assets/images-v2/check-circle.svg" alt="Completed" class="status-icon" />
+                                                                {{ getCompletedCount(round) }} Completed
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                              </div>
+                            </div>
+                    
+                            <!-- Right Side Rectangles (25% width) -->
+                            <div class="right-side-rectangles">
+                              <div class="right-rectangle">
+                                <div class="left-section">
+                                  <div class="rectangle-icon">
+                                    <span class="rectangle-number">{{ applicationPendingApproval }}</span>
+                                  </div>
+                                </div>
+                                <div class="rectangle-content">
+                                  <span class="rectangle-text">Application pending approval</span>
+                                </div>
+                                <div class="right-arrow clickable-redirect" (click)="redirectToJobSeekersApplied()" title="View Pending Approval Candidates on double click">
+                                  <img src="assets/images-v2/Redirecting.svg" alt="Redirect to JobSeekers Applied" />
+                                </div>
+                              </div>
+                              <div class="right-rectangle">
+                                <div class="left-section">
+                                  <div class="rectangle-icon">
+                                    <span class="rectangle-number">{{ interviewPendingFeedback }}</span>
+                                  </div>
+                                </div>
+                                <div class="rectangle-content">
+                                  <span class="rectangle-text">Interview pending feedback</span>
+                                </div>
+                                <div class="right-arrow clickable-redirect" (click)="redirectToScheduledInterviews()" title="View Feedback Pending Interviews on double click">
+                                  <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Scheduled Interviews" />
+                                </div>
+                              </div>
+                              <div class="right-rectangle">
+                                <div class="left-section">
+                                  <div class="rectangle-icon">
+                                    <span class="rectangle-number">{{ interviewPendingFinalResults }}</span>
+                                  </div>
+                                </div>
+                                <div class="rectangle-content">
+                                  <span class="rectangle-text">Interview pending final results</span>
+                                </div>
+                                <div class="right-arrow clickable-redirect" (click)="redirectToDecisionPendingInterviews()" title="View Decision Pending Interviews on double click">
+                                  <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Decision Pending Interviews" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                            
                             <div class="basic-info-box">
                                 <div class="section-heading">Basic Information</div>
                                 <div class="basic-info-flex-row">

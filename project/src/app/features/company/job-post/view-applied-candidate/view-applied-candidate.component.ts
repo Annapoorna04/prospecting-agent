@@ -473,6 +473,73 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       jobPostID: [jobPostID],
       sortBy: ['']
     })
+    
+    // Check for applied status filter from view-jobs component
+    this.checkAppliedStatusFilter();
+  }
+
+  /**
+   * Check for applied status filter and apply it if present
+   */
+  private checkAppliedStatusFilter() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Check localStorage for applied status filter
+      const appliedFilter = localStorage.getItem('pendingApprovalFilter');
+      if (appliedFilter) {
+        try {
+          const filter = JSON.parse(appliedFilter);
+          if (filter.filterType === 'applied' && filter.jobPostID === this.jobId) {
+            console.log('Applying applied status filter from localStorage:', filter);
+            
+            // Apply the filter to show only candidates with "Applied" status
+            this.applyAppliedStatusFilter(filter.interviewStatus);
+            
+            // Clear the filter from localStorage after applying
+            localStorage.removeItem('pendingApprovalFilter');
+          }
+        } catch (error) {
+          console.error('Error parsing applied status filter:', error);
+          localStorage.removeItem('pendingApprovalFilter');
+        }
+      }
+      
+      // Also check query parameters for applied status filter
+      this.route.queryParams.subscribe((params: any) => {
+        if (params['filter'] === 'Applied' && params['status'] === 'Applied') {
+          console.log('Applying applied status filter from query params');
+          
+          // Apply the filter to show only candidates with "Applied" status
+          this.applyAppliedStatusFilter(['Applied']);
+        }
+      });
+    }
+  }
+
+  /**
+   * Apply applied status filter to show only candidates with "Applied" status
+   */
+  private applyAppliedStatusFilter(interviewStatuses: string[]) {
+    // Filter the candidate list to show only candidates with "Applied" status
+    if (this.candidateList && this.candidateList.length > 0) {
+      const originalCount = this.candidateList.length;
+      this.candidateList = this.candidateList.filter((candidate: any) => {
+        // Check if candidate has "Applied" status
+        return candidate.status === 'Applied';
+      });
+      
+      const filteredCount = this.candidateList.length;
+      console.log(`Filtered candidates from ${originalCount} to ${filteredCount} candidates with Applied status`);
+      
+      // Show toast message to user about the applied filter
+      if (filteredCount < originalCount) {
+        this.toastService.add({
+          severity: 'info',
+          summary: 'Filter Applied',
+          detail: `Showing ${filteredCount} candidates with Applied status`,
+          life: 5000
+        });
+      }
+    }
   }
 
   onFileSelected(event: any) {
@@ -1847,6 +1914,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.appliedCandidates
+        
+        // Apply applied status filter if present
+        this.checkAppliedStatusFilter();
 
         this.candidateList = this.candidateList.map((e: any) => {
 

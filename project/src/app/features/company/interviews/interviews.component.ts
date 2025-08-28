@@ -305,6 +305,7 @@ export class InterviewsComponent implements OnInit {
       this.candidateID = Number(this.candidateID);
     }
     this.buildForm()
+    
     if (this.startDate && this.startDate != "" && this.endDate && this.endDate != "") {
       this.filterForm.patchValue({
         minDate: new Date(this.startDate),
@@ -333,6 +334,18 @@ export class InterviewsComponent implements OnInit {
         this.filterForm.patchValue({ sortBy: false });
       }
     }
+    
+    // Check for feedback pending filter from view-jobs component AFTER form is built and localStorage restored
+    this.checkFeedbackPendingFilter();
+    
+    // Check for decision pending filter from view-jobs component
+    this.checkDecisionPendingFilter();
+    
+    // Debug: Log final form state before fetching
+    console.log('Final form state before fetchAllInterviews:', this.filterForm.value);
+    console.log('Final interviewStatus filter:', this.filterForm.get('interviewStatus')?.value);
+    
+    // Fetch interviews after all filters are applied
     this.fetchAllInterviews();
 
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -384,6 +397,150 @@ export class InterviewsComponent implements OnInit {
       isJobSeekerProfileTab: [this.isJobSeekerProfileTab],
       candidateId: [this.candidateID]
     })
+  }
+
+  /**
+   * Check for feedback pending filter and apply it if present
+   */
+  private checkFeedbackPendingFilter() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Check localStorage for feedback pending filter
+      const feedbackPendingFilter = localStorage.getItem('feedbackPendingFilter');
+      if (feedbackPendingFilter) {
+        try {
+          const filter = JSON.parse(feedbackPendingFilter);
+          if (filter.filterType === 'feedback_pending' && filter.jobPostID === this.jobPostID) {
+            console.log('Applying feedback pending filter from localStorage:', filter);
+            
+            // Apply the filter to show only interviews with FeedbackPending status
+            this.filterForm.patchValue({
+              interviewStatus: ['FeedbackPending']
+            });
+            
+            // Clear the filter from localStorage after applying
+            localStorage.removeItem('feedbackPendingFilter');
+            
+            // Debug: Log the current form values
+            console.log('Filter applied - Current form values:', this.filterForm.value);
+            console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
+            
+            // Show toast message to user about the applied filter
+            this.toastService.add({
+              severity: 'info',
+              summary: 'Filter Applied',
+              detail: 'Showing only interviews with Feedback Pending status',
+              life: 5000
+            });
+            
+            // Fetch filtered interviews immediately
+            this.fetchAllInterviews();
+          }
+        } catch (error) {
+          console.error('Error parsing feedback pending filter:', error);
+          localStorage.removeItem('feedbackPendingFilter');
+        }
+      }
+      
+      // Also check query parameters for feedback pending filter
+      this.route.queryParams.subscribe((params: any) => {
+        if (params['filter'] === 'feedback_pending' && params['status'] === 'feedback_pending') {
+          console.log('Applying feedback pending filter from query params');
+          
+          // Apply the filter to show only interviews with FeedbackPending status
+          this.filterForm.patchValue({
+            interviewStatus: ['FeedbackPending']
+          });
+          
+          // Debug: Log the current form values
+          console.log('Filter applied from query params - Current form values:', this.filterForm.value);
+          console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
+          
+          // Show toast message to user about the applied filter
+          this.toastService.add({
+            severity: 'info',
+            summary: 'Filter Applied',
+            detail: 'Showing only interviews with Feedback Pending status',
+            life: 5000
+          });
+          
+          // Fetch filtered interviews immediately
+          this.fetchAllInterviews();
+        }
+      });
+    }
+  }
+
+  /**
+   * Check for decision pending filter from view-jobs component
+   * This method is called when the component initializes to check if there's a filter
+   * that should be applied from the view-jobs component
+   */
+  private checkDecisionPendingFilter() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Check localStorage for decision pending filter
+      const decisionPendingFilter = localStorage.getItem('decisionPendingFilter');
+      if (decisionPendingFilter) {
+        try {
+          const filter = JSON.parse(decisionPendingFilter);
+          if (filter.filterType === 'decision_pending' && filter.jobPostID === this.jobPostID) {
+            console.log('Applying decision pending filter from localStorage:', filter);
+            
+            // Apply the filter to show only interviews with DecisionPending status
+            this.filterForm.patchValue({
+              interviewStatus: ['DecisionPending']
+            });
+            
+            // Clear the filter from localStorage after applying
+            localStorage.removeItem('decisionPendingFilter');
+            
+            // Debug: Log the current form values
+            console.log('Filter applied - Current form values:', this.filterForm.value);
+            console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
+            
+            // Show toast message to user about the applied filter
+            this.toastService.add({
+              severity: 'info',
+              summary: 'Filter Applied',
+              detail: 'Showing only interviews with Decision Pending status',
+              life: 5000
+            });
+            
+            // Fetch filtered interviews immediately
+            this.fetchAllInterviews();
+          }
+        } catch (error) {
+          console.error('Error parsing decision pending filter:', error);
+          localStorage.removeItem('decisionPendingFilter');
+        }
+      }
+      
+      // Also check query parameters for the filter
+      this.route.queryParams.subscribe((params: any) => {
+        if (params['filter'] === 'decision_pending' && params['status'] === 'decision_pending') {
+          console.log('Applying decision pending filter from query params');
+          
+          // Apply the filter to show only interviews with DecisionPending status
+          this.filterForm.patchValue({
+            interviewStatus: ['DecisionPending']
+          });
+          
+          // Debug: Log the current form values
+          console.log('Filter applied from query params - Current form values:', this.filterForm.value);
+          console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
+          
+          // Show toast message to user about the applied filter
+          this.toastService.add({
+            severity: 'info',
+            summary: 'Filter Applied',
+            detail: 'Showing only interviews with Decision Pending status',
+            life: 5000
+          });
+          
+          // Fetch filtered interviews immediately
+          this.fetchAllInterviews();
+        }
+      });
+    }
   }
 
   ngAfterViewInit(): void {
@@ -442,6 +599,11 @@ export class InterviewsComponent implements OnInit {
 
   fetchAllInterviews() {
     this.loader.showLoading()
+    
+    // Debug: Log what's being sent to the API
+    console.log('fetchAllInterviews - Form values being sent to API:', this.filterForm.value);
+    console.log('fetchAllInterviews - Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
+    
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
     } else {
