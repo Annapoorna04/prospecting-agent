@@ -883,6 +883,41 @@ background: #FFF;
    --Star-Gold: #FFD700;
 }
 
+// Continue Button Style Class
+.continue-btn {
+   border-radius: 24px;
+   border: 1px solid var(--Primary-Green, #22BD52);
+   background: var(--Primary-Green, #22BD52);
+   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+   width: 258px;
+   height: 34px;
+   padding: 10px 18px;
+   color: var(--Base-White, #FFF);
+   font-family: Poppins;
+   font-size: 14px;
+   font-style: normal;
+   font-weight: 500;
+   cursor: pointer;
+   transition: all 0.3s ease;
+   align-items: center;
+   justify-content: center;
+
+   &:hover:not(:disabled) {
+      background: #1EA94A;
+      border-color: #1EA94A;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(34, 189, 82, 0.3);
+   }
+
+   &:disabled {
+      background: #9CA3AF;
+      border-color: #9CA3AF;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+   }
+}
+
 // Timer Expired Dialog Styles
 .timer-expired-dialog {
    border-radius: 24px;
@@ -1089,6 +1124,17 @@ background: #FFF;
    }
 }
 
+:host ::ng-deep .p-dialog-mask {
+   backdrop-filter: blur(20px) !important;
+   -webkit-backdrop-filter: blur(20px) !important;
+   background: rgba(0, 0, 0, 0.6) !important;
+}
+
+:host ::ng-deep .p-dialog {
+   backdrop-filter: blur(20px) !important;
+   -webkit-backdrop-filter: blur(20px) !important;
+}
+
 // Target the specific dialog wrapper to remove unwanted classes
 :host ::ng-deep .p-dialog .p-dialog-content {
    background: transparent !important;
@@ -1111,5 +1157,125 @@ background: #FFF;
    hb-tracking-integration {
       display: block;
       width: 100%;
+   }
+}
+
+// ==================== FACIAL TRACKING TERMS AND CONDITIONS STYLES ====================
+
+.facial-tracking-terms {
+   .document-icon {
+      .document-svg-icon {
+         width: 48px;
+         height: 48px;
+         color: #007bff;
+         border-radius: 8px;
+         background: #004D73;
+         padding: 8px;
+      }
+   }
+
+   .terms-title {
+      color: #1F2937;
+      font-family: 'Poppins', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.2;
+   }
+
+   .terms-subtitle {
+      color: #6B7280;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.4;
+   }
+
+   .terms-content {
+      .rules-list {
+         .rule-item {
+            .term-icon {
+               flex-shrink: 0;
+               margin-top: 2px;
+               
+               .term-svg-icon {
+                  width: 28px;
+                  height: 28px;
+                  border-radius: 12px;
+                  background: var(--Error-Background, #FFE9EA);
+                  backdrop-filter: blur(25px);
+                  padding: 6px;
+                  display: block;
+                  object-fit: contain;
+               }
+            }
+
+            .term-text {
+               color: #374151;
+               font-family: 'Poppins', sans-serif;
+               font-size: 13px;
+               font-weight: 400;
+               line-height: 1.5;
+               margin: 0;
+               flex: 1;
+            }
+         }
+      }
+
+      .terms-checkbox {
+         .terms-checkbox-label {
+            color: #374151;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.5;
+            margin: 0;
+            cursor: pointer;
+         }
+      }
+   }
+
+   .terms-actions {
+      .hb-btn {
+         border-radius: 24px;
+         border: 1px solid var(--Primary-Green, #22BD52);
+         background: var(--Primary-Green, #22BD52);
+         box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+         color: var(--Base-White, #FFF);
+         font-family: Poppins;
+         font-size: 14px;
+         font-style: normal;
+         font-weight: 500;
+         padding: 8px 24px;
+         cursor: pointer;
+         transition: all 0.3s ease;
+
+         &:hover:not(:disabled) {
+            background: #1EA94A;
+            border-color: #1EA94A;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(34, 189, 82, 0.3);
+         }
+
+         &:disabled {
+            background: #9CA3AF;
+            border-color: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+         }
+      }
+   }
+
+   .terms-border {
+      .border-line {
+         height: 2px;
+         background: #E9E9E9;
+         width: 100%;
+         margin: 16px 0;
+         border: none;
+         display: block;
+      }
    }
 }

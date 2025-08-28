@@ -245,7 +245,7 @@
    </footer>
 </div>
 
-<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
+<p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: 'auto' }"
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false">
    <div class="signup-tc mt-3" style="padding: 1rem !important;">
@@ -260,6 +260,66 @@
          <button pButton type="submit" (click)="acceptTandC()" class="hb-btn p-button-primary" label="I agree"></button>
       </div>
 
+   </div>
+</p-dialog>
+
+<!-- Facial Tracking Terms and Conditions Dialog -->
+<p-dialog header="Consent and Guideline" [(visible)]="showFacialTrackingTerms" [style]="{ width: '55vw', height: '500px' } "
+   [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
+   [closable]="false" (onHide)="onFacialTrackingTermsClose()">
+   <div class="facial-tracking-terms mt-1" style="padding:0.5rem 1rem !important;">
+      <div class="text-center mb-3">
+         <div class="document-icon mb-3">
+            <img src="assets/images-v2/document.svg" alt="Document Icon" class="document-svg-icon">
+         </div>
+         <h3 class="terms-title">Consent and Guideline</h3>
+         <p class="terms-subtitle">Before starting your interview, please read the following and confirm your consent</p>
+      </div>
+      <div class="terms-border mb-3">
+         <div class="border-line"></div>
+      </div>
+
+      <div class="terms-content mb-3">
+         <div class="rules-list" *ngIf="rules.length; else empty">
+            <div class="rule-item d-flex align-items-start mb-3" *ngFor="let r of rules; trackBy: trackByText">
+               <div class="term-icon me-3">
+                  <img [src]="r.icon" [alt]="r.alt" class="term-svg-icon">
+               </div>
+               <div class="term-text">
+                  {{ r.text }}
+               </div>
+            </div>
+         </div>
+         
+         <ng-template #empty>
+            <div class="state text-center">
+               <p>Terms and conditions are being loaded...</p>
+               <p class="text-muted">Please wait while we fetch the latest guidelines.</p>
+            </div>
+         </ng-template>
+      </div>
+
+      <div class="terms-border mb-4">
+         <div class="border-line"></div>
+      </div>
+
+      <div class="terms-checkbox mb-4">
+         <div class="d-flex align-items-center" style="justify-content: center;">
+            <p-checkbox [binary]="true" [(ngModel)]="facialTrackingTermsChecked" class="me-3"></p-checkbox>
+            <label for="facialTrackingTermsConfirm" class="terms-checkbox-label">
+               I agree to the above rules and give my consent to be monitored during the interview
+            </label>
+         </div>
+      </div>
+
+      <div class="terms-actions text-center">
+         <button type="submit"
+                 (click)="acceptFacialTrackingTerms()"
+                 class="hb-btn p-button-success continue-btn"
+                 [disabled]="!facialTrackingTermsChecked">
+            <span class="continue-btn-text">Continue</span>
+         </button>
+      </div>
    </div>
 </p-dialog>
 

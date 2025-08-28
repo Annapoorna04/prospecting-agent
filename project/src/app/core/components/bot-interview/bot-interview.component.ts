@@ -10,6 +10,12 @@ import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { loadMasterDataAction } from '../../store/master-data/master-data.actions';
 
+interface RuleUI {
+  text: string;
+  icon: string;
+  alt: string;
+}
+
 @Component({
   selector: 'hb-bot-interview',
   templateUrl: './bot-interview.component.html',
@@ -33,6 +39,22 @@ export class BotInterviewComponent implements OnDestroy {
   TandCChecked: boolean = false;
   termsContent: string = ''
   userName: string = 'User';
+
+  // Facial Tracking Terms and Conditions
+  showFacialTrackingTerms: boolean = false;
+  facialTrackingTermsChecked: boolean = false;
+  facialTrackingTermsContent: string = '';
+  
+  // Dynamic terms and conditions
+  rules: RuleUI[] = [];
+  
+  private iconSeq = [
+    { src: 'assets/images-v2/camera.svg', alt: 'Camera/Mic/Screen' },
+    { src: 'assets/images-v2/multiple-face.svg', alt: 'Multiple faces / DevTools' },
+    { src: 'assets/images-v2/keyboard.svg', alt: 'Clipboard/Keyboard' },
+    { src: 'assets/images-v2/warning.svg', alt: 'Background sounds' },
+    { src: 'assets/images-v2/warning.svg', alt: 'Violations' },
+  ];
 
   skillsSelected = false
   selectedSkillId: any = null
@@ -101,6 +123,59 @@ export class BotInterviewComponent implements OnDestroy {
     })
   }
 
+  ngOnChanges() {
+    const lines = (this.facialTrackingTermsContent || '')
+      .replace(/\r/g, '')
+      .split(/\n+/)
+      .map(s => s.replace(/^\s*[-•\d. )]+/, '').trim())
+      .filter(Boolean);
+
+    this.rules = lines.map((text, i) => {
+      const icon = this.iconSeq[i] ?? this.iconSeq[this.iconSeq.length - 1];
+      return { text, icon: icon.src, alt: icon.alt };
+    });
+  }
+
+  trackByText = (_: number, r: RuleUI) => r.text;
+
+  private processTermsIntoRules() {
+    if (!this.facialTrackingTermsContent || this.facialTrackingTermsContent.trim() === '') {
+      this.rules = [];
+      return;
+    }
+
+    // Create a temporary DOM element to parse HTML content
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = this.facialTrackingTermsContent;
+    
+    // Extract text content from HTML, removing all tags
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Split by common delimiters and clean up
+    const lines = textContent
+      .replace(/\r/g, '')
+      .split(/\n+/)
+      .map(s => s.replace(/^\s*[-•\d. )]+/, '').trim())
+      .filter(line => line.length > 0 && !line.includes('{') && !line.includes('}') && !line.includes(';'))
+      .slice(0, this.iconSeq.length); // Limit to available icons
+
+    // If no meaningful content found, show empty state
+    if (lines.length === 0 || lines.every(line => line.length < 10)) {
+      this.rules = [];
+      return;
+    }
+
+    this.rules = lines.map((text, i) => {
+      const icon = this.iconSeq[i] ?? this.iconSeq[this.iconSeq.length - 1];
+      return { text, icon: icon.src, alt: icon.alt };
+    });
+  }
+
+  private setDefaultTerms() {
+    // No hardcoded terms - only use API content
+    this.rules = [];
+  }
+
   ngOnDestroy(): void {
     // Clear timer interval
     if (this.interval) {
@@ -124,6 +199,9 @@ export class BotInterviewComponent implements OnDestroy {
       });
     }
     
+    // Reset facial tracking terms
+    this.resetFacialTrackingTerms();
+    
     // Remove event listeners
     if (isPlatformBrowser(this.platformId)) {
       this.document.removeEventListener('visibilitychange', this.handleBrowserEvents);
@@ -131,10 +209,11 @@ export class BotInterviewComponent implements OnDestroy {
       window.removeEventListener('paste', this.handlePasteEvent);
     }
   }
+
   handlePasteEvent = (event: ClipboardEvent): void => {
     this.warningMessage = 'Warning! Pasting content is not allowed.';
-  this.showWarningPopup = true;
-};
+    this.showWarningPopup = true;
+  };
 
   handleBrowserEvents = (event: any): void => {
     if (this.document.hidden) {
@@ -336,7 +415,7 @@ export class BotInterviewComponent implements OnDestroy {
       try {
         this.checkAndStartTrackingComponents();
       } catch (error) {
-        // Error checking and starting tracking components
+        // Error starting tracking components
       }
       
       setTimeout(() => {
@@ -545,24 +624,54 @@ export class BotInterviewComponent implements OnDestroy {
       });
       return;
     }
+    
+   
+    if (!this.canProceedWithInterview()) {
+     
+      if (this.isFacialTracking) {
+        this.showFacialTrackingTerms = true;
+       
+        if (!this.facialTrackingTermsContent) {
+          this.commonService.getTermsAndConditions('FacialTracking')
+            .subscribe((res: any) => {
+              if (res?.data?.termsAndConditions) {
+                this.facialTrackingTermsContent = res.data.termsAndConditions;
+              } else {
+                this.facialTrackingTermsContent = '';
+              }
+              this.processTermsIntoRules();
+            }, (error) => {
+            
+              this.facialTrackingTermsContent = '';
+
+              this.processTermsIntoRules();
+            });
+        } else {
+         
+          this.processTermsIntoRules();
+        }
+      }
+      return;
+    }
+    
     this.startCountdown()
     this.interviewStarted = true
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
     this.submitAnswer();
     
-    // Start proctoring system if enabled
+   
     if (this.isFacialTracking && this.interviewScheduleID) {
       try {
         this.startProctoringSystem();
       } catch (error) {
-        // Error starting proctoring system
+       
       }
-      // Start tracking components
+     
       try {
         this.startTrackingComponentsWhenReady();
       } catch (error) {
-        // Error starting tracking components
+       
       }
     }
   }
@@ -571,9 +680,105 @@ export class BotInterviewComponent implements OnDestroy {
     this.loadingService.showLoading()
     this.viewTermAndConditions = false;
     this.visible = false
+    
+   
+    if (this.isFacialTracking) {
+      this.showFacialTrackingTerms = true;
+     
+      this.commonService.getTermsAndConditions('FacialTracking')
+        .subscribe((res: any) => {
+          if (res?.data?.termsAndConditions) {
+            this.facialTrackingTermsContent = res.data.termsAndConditions;
+           
+            this.processTermsIntoRules();
+          } else {
+           
+            this.facialTrackingTermsContent = '';
+            this.processTermsIntoRules();
+          }
+        }, (error) => {
+         
+          this.facialTrackingTermsContent = '';
+          this.processTermsIntoRules();
+        });
+    } else {
+     
+      await this.proceedToInterview();
+    }
+    
+    this.loadingService.hideLoading();
+  }
+
+  private async proceedToInterview() {
     await this.setupDevicesid();
     this.startRecording()
     this.interviewStarted = true;
+    
+
+    if (this.isFacialTracking) {
+      try {
+        this.startProctoringSystem();
+      } catch (error) {
+       
+      }
+      try {
+        this.startTrackingComponentsWhenReady();
+      } catch (error) {
+       
+      }
+    }
+  }
+
+  acceptFacialTrackingTerms() {
+    if (this.facialTrackingTermsChecked) {
+      this.showFacialTrackingTerms = false;
+      
+     
+      if (!this.interviewStarted) {
+        this.interviewStarted = true;
+        this.startCountdown();
+        
+       
+        if (this.isFacialTracking) {
+          try {
+            this.startProctoringSystem();
+          } catch (error) {
+           
+          }
+          try {
+            this.startTrackingComponentsWhenReady();
+          } catch (error) {
+           
+          }
+        }
+      }
+    }
+  }
+
+  onFacialTrackingTermsClose() {
+   
+    if (!this.facialTrackingTermsChecked) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Warning',
+        detail: 'You must accept the facial tracking terms and conditions to continue with the interview.'
+      });
+    }
+  }
+
+  resetFacialTrackingTerms() {
+    this.facialTrackingTermsChecked = false;
+    this.showFacialTrackingTerms = false;
+  }
+
+  canProceedWithInterview(): boolean {
+   
+    if (!this.isFacialTracking) {
+      return true;
+    }
+    
+   
+    return this.facialTrackingTermsChecked;
   }
 
   selectSkillAndStart(skillId: any) {
@@ -591,15 +796,41 @@ export class BotInterviewComponent implements OnDestroy {
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
     
+   
+    if (!this.canProceedWithInterview()) {
+      // Only show facial tracking terms if facial tracking is enabled
+      if (this.isFacialTracking) {
+        this.showFacialTrackingTerms = true;
+        
+        if (!this.facialTrackingTermsContent) {
+          this.commonService.getTermsAndConditions('FacialTracking')
+            .subscribe((res: any) => {
+              if (res?.data?.termsAndConditions) {
+                this.facialTrackingTermsContent = res.data.termsAndConditions;
+              } else {
+                this.facialTrackingTermsContent = '';
+              }
+              this.processTermsIntoRules();
+            }, (error) => {
+              this.facialTrackingTermsContent = '';
+              this.processTermsIntoRules();
+            });
+        } else {
+          this.processTermsIntoRules();
+        }
+      }
+      return;
+    }
+    
     this.interviewStarted = true;
     this.startCountdown();
     
-    // Start tracking components if proctoring is enabled
+    
     if (this.isFacialTracking) {
       try {
         this.startTrackingComponentsWhenReady();
       } catch (error) {
-        // Error starting tracking components
+          
       }
     }
   }
@@ -1029,6 +1260,37 @@ private handleStopSharing() {
     
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     
+    // Check if user can proceed with interview
+    if (!this.canProceedWithInterview()) {
+      // Only show facial tracking terms if facial tracking is enabled
+      if (this.isFacialTracking) {
+        this.showFacialTrackingTerms = true;
+        // Fetch facial tracking terms and conditions if not already fetched
+        if (!this.facialTrackingTermsContent) {
+          this.commonService.getTermsAndConditions('FacialTracking')
+            .subscribe((res: any) => {
+              if (res?.data?.termsAndConditions) {
+                this.facialTrackingTermsContent = res.data.termsAndConditions;
+              } else {
+                // No terms from API, show empty state
+                this.facialTrackingTermsContent = '';
+              }
+              // Process the terms into rules
+              this.processTermsIntoRules();
+            }, (error) => {
+              // If error fetching facial tracking terms, show empty state
+              this.facialTrackingTermsContent = '';
+              // Process the terms into rules
+              this.processTermsIntoRules();
+            });
+        } else {
+          // Terms already fetched, just process them
+          this.processTermsIntoRules();
+        }
+      }
+      return;
+    }
+    
     if (!this.interviewStarted) {
       this.interviewStarted = true;
       this.startCountdown();
@@ -1042,6 +1304,37 @@ private handleStopSharing() {
         summary: 'Error: Bot Interview',
         detail: 'Please enable video to continue with the interview!'
       });
+      return;
+    }
+    
+    // Check if user can proceed with interview
+    if (!this.canProceedWithInterview()) {
+      // Only show facial tracking terms if facial tracking is enabled
+      if (this.isFacialTracking) {
+        this.showFacialTrackingTerms = true;
+        // Fetch facial tracking terms and conditions if not already fetched
+        if (!this.facialTrackingTermsContent) {
+          this.commonService.getTermsAndConditions('FacialTracking')
+            .subscribe((res: any) => {
+              if (res?.data?.termsAndConditions) {
+                this.facialTrackingTermsContent = res.data.termsAndConditions;
+              } else {
+                // No terms from API, show empty state
+                this.facialTrackingTermsContent = '';
+              }
+              // Process the terms into rules
+              this.processTermsIntoRules();
+            }, (error) => {
+              // If error fetching facial tracking terms, show empty state
+              this.facialTrackingTermsContent = '';
+              // Process the terms into rules
+              this.processTermsIntoRules();
+            });
+        } else {
+          // Terms already fetched, just process them
+          this.processTermsIntoRules();
+        }
+      }
       return;
     }
     
