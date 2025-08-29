@@ -417,7 +417,7 @@
                             <span class="setting-label">Difficulty level:</span>
                             <app-custom-dropdown
                               [options]="round.interviewType === 1 ? botDifficultyLevelsOptions : DifficultyLevels"
-                              [selectedOption]="getSelectedOptionForDropdown(round, round.interviewType === 1 ? 'difficultyLevel' : 'difficultyLevels', round.interviewType === 1 ? botDifficultyLevelsOptions : DifficultyLevels, { label: round.interviewType === 1 ? 'Intermediate' : 'Medium', value: round.interviewType === 1 ? 'Intermediate' : 'Medium' })"
+                              [selectedOption]="getSelectedOptionForDropdown(round, round.interviewType === 1 ? 'difficultyLevel' : 'difficultyLevels', round.interviewType === 1 ? botDifficultyLevelsOptions : DifficultyLevels, { label: round.interviewType === 1 ? 'Intermediate' : 'Intermediate', value: round.interviewType === 1 ? 'Intermediate' : 'Intermediate' })"
                               [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select'"
                               (selectionChange)="updateRoundSettingFromCard(round, round.interviewType === 1 ? 'difficultyLevel' : 'difficultyLevels', $event?.value || $event)">
                             </app-custom-dropdown>

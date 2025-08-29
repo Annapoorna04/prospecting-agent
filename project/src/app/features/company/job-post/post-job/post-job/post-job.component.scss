@@ -143,7 +143,7 @@
 }
 
 .p-dialog .p-dialog-header {
-  background: #1BA80F !important;
+  background: #22BD52 !important;
 }
 
 .no-location {
@@ -225,7 +225,7 @@
 }
 
 ::ng-deep .add-more-btn:disabled span {
-  color: #1ba80f !important;
+  color: #22BD52 !important;
 }
 
 .add-more-inactive {
@@ -293,11 +293,11 @@
 }
 
 .hb-edit-action {
-  color: #1ba80f !important;
+  color: #22BD52 !important;
 
   &:hover,
   &:focus {
-    color: #1ba80f !important;
+    color: #22BD52 !important;
   }
 }
 
@@ -856,7 +856,7 @@
 .edit-link {
   cursor: pointer;
   margin-left: auto;
-  color: #19B00C;
+  color: #22BD52;
   font-family: Poppins;
   font-size: 12px;
   font-style: normal;
@@ -1181,7 +1181,7 @@
   transition: all 0.2s ease;
 
   // &.drag-over {
-  //   border-color: #1BA80F;
+  //   border-color: #22BD52;
   //   background-color: rgba(27, 168, 15, 0.05);
   // }
 }
@@ -1259,7 +1259,7 @@
   }
 
   &.drop-target {
-    border-color: #1BA80F;
+    border-color: #22BD52;
     background-color: rgba(27, 168, 15, 0.05);
     transform: scale(1.02);
   }
@@ -1477,7 +1477,7 @@
 }
 
 input:checked+.slider {
-  background-color: #1BA80F;
+  background-color: #22BD52;
 }
 
 input:checked+.slider:before {
@@ -1501,7 +1501,7 @@ input:checked+.slider:before {
 }
 
 .round-order-text {
-  color: #1BA80F;
+  color: #22BD52;
   font-family: Poppins;
   font-size: 13px;
   font-weight: 500;
@@ -1586,8 +1586,8 @@ input:checked+.slider:before {
 
 .back-btn {
   background-color: #ffffff !important;
-  border: 1px solid #1BA80F !important;
-  color: #1BA80F !important;
+  border: 1px solid #22BD52 !important;
+  color: #22BD52 !important;
   border-radius: 25px !important;
   padding: 8px 24px !important;
   font-family: 'Poppins', sans-serif !important;
@@ -1596,9 +1596,9 @@ input:checked+.slider:before {
   transition: all 0.3s ease !important;
 
   &:hover {
-    background-color: #1BA80F !important;
+    background-color: #22BD52 !important;
     color: #ffffff !important;
-    border-color: #1BA80F !important;
+    border-color: #22BD52 !important;
   }
 
   &:focus {
@@ -1610,7 +1610,7 @@ input:checked+.slider:before {
   background-color: #ffffff !important;
   border: none !important;
   box-shadow: none !important;
-  color: #1BA80F !important;
+  color: #22BD52 !important;
   border-radius: 25px !important;
   padding: 8px 24px !important;
   font-family: 'Poppins', sans-serif !important;
@@ -1619,9 +1619,9 @@ input:checked+.slider:before {
   transition: all 0.3s ease !important;
 
   &:hover {
-    background-color: #1BA80F !important;
-    color: #ffffff !important;
-    border-color: #1BA80F !important;
+    background-color: #C3F4D2 !important;
+    color: #22BD52 !important;
+    border-color: #C3F4D2 !important;
   }
 
   &:focus {

@@ -460,7 +460,7 @@ export class PostJobService {
         internalInterviewerIds: j.internalInterviewerIds || [],
         hourlyRate: j.includeExternalInterviewer ? (j.hourlyRate ?? 30) : 0,
         isCodeTest: Boolean(j.isCodeTest) || false,
-        difficultyLevels: j.difficultyLevels ?? null,
+        difficultyLevels: this.mapDifficultyLevels(j.difficultyLevels, j.interviewType),
         interviewRoundSkills: (j.interviewRoundSkills || []).map(x => {
           return {
             jobPostInterviewerSkillID: 0,
@@ -685,6 +685,44 @@ export class PostJobService {
   getAddSkill(payload: any) {
     const url = `${environment.aggBaseUrl}/Admin/addskills`;
     return this.http.post<any>(url, payload);
+  }
+
+  private mapDifficultyLevels(difficultyLevels: any, interviewType: number): any {
+    if (interviewType !== 2 && interviewType !== 4) {
+      return difficultyLevels;
+    }
+
+    if (!difficultyLevels) {
+      return difficultyLevels;
+    }
+
+    const difficultyMapping: { [key: string]: string } = {
+      'Beginner': 'Easy',
+      'Intermediate': 'Medium', 
+      'Expert': 'Hard'
+    };
+
+    if (typeof difficultyLevels === 'string') {
+      return difficultyMapping[difficultyLevels] || difficultyLevels;
+    }
+
+    if (Array.isArray(difficultyLevels)) {
+      return difficultyLevels.map(level => difficultyMapping[level] || level);
+    }
+
+    if (typeof difficultyLevels === 'object') {
+      const mappedLevels: any = {};
+      for (const [key, value] of Object.entries(difficultyLevels)) {
+        if (typeof value === 'string') {
+          mappedLevels[key] = difficultyMapping[value] || value;
+        } else {
+          mappedLevels[key] = value;
+        }
+      }
+      return mappedLevels;
+    }
+
+    return difficultyLevels;
   }
 
 }
