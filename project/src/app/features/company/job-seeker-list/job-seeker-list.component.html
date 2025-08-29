@@ -9,49 +9,56 @@
             <div class="page-header" [formGroup]="filterForm">
                 <h1 class="page-title">Jobseekers</h1>
                 <div class="d-flex flex-row align-items-center" style="gap: 16px;">
-                    <input type="text" class="search-field" formControlName="searchParameter" placeholder="Search by name" />
+                    <input type="text" class="search-field" formControlName="searchParameter"
+                        placeholder="Search by name" />
                     <div class="sort-container d-flex align-items-center" style="gap: 8px;">
                         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
                         <div class="figma-sort-dropdown">
-                            <select class="figma-select" formControlName="sortBy" (change)="fetchAllCandidate()">
-                                <option value="">Select</option>
-                                <option *ngFor="let option of sortByList" [value]="option.value">{{ option.name }}</option>
-                            </select>
+                            <app-custom-dropdown [options]="sortByList" [optionLabel]="'name'" [optionValue]="'value'"
+                                [placeholder]="'Select'" formControlName="sortBy"
+                                (selectionChange)="onSortByChange($event)">
+                            </app-custom-dropdown>
                         </div>
                     </div>
-                    <button pButton class="excel-export-btn" [disabled]="!candidateList?.length" (click)="exportExcel()">
+                    <button pButton class="excel-export-btn" [disabled]="!candidateList?.length"
+                        (click)="exportExcel()">
                         <span class="excel-export-text">Export candidate list</span>
                     </button>
                 </div>
             </div>
-            
+
             <div class="row candidate-filter-row">
                 <div class="col-lg-9 candidate-list-wrapper">
-                    
+
                     <!-- Candidate cards -->
                     <div *ngIf="!candidateList?.length" class="mb-3 mt-3 nodata">
                         No Data Found.
                     </div>
                     <div *ngFor="let appliedListData of candidateList; let indd = index;" class="applied-candidate-box">
                         <div style="flex: 1; width: 100%;">
-                            <div class="applied-jobs-head-group" style="display: flex; align-items: flex-start; width: 100%;">
+                            <div class="applied-jobs-head-group"
+                                style="display: flex; align-items: flex-start; width: 100%;">
                                 <div class="applied-jobs-head-img">
-                                    <ng-container *ngIf="!appliedListData.imageError && appliedListData?.profilePhoto && !isDummyPhoto(appliedListData?.profilePhoto); else initialsAvatar">
-                                        <img [src]="appliedListData?.profilePhoto"
-                                             alt="profile"
-                                             style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;"
-                                             (error)="onImageError(appliedListData)" />
+                                    <ng-container
+                                        *ngIf="!appliedListData.imageError && appliedListData?.profilePhoto && !isDummyPhoto(appliedListData?.profilePhoto); else initialsAvatar">
+                                        <img [src]="appliedListData?.profilePhoto" alt="profile"
+                                            style="width: 50px; height: 50px; object-fit: fill; border-radius:100px;"
+                                            (error)="onImageError(appliedListData)" />
                                     </ng-container>
                                     <ng-template #initialsAvatar>
-                                        <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(appliedListData)}">
+                                        <div class="initials-avatar"
+                                            [ngStyle]="{'background': getAvatarColor(appliedListData)}">
                                             {{ getInitials(appliedListData?.name) }}
                                         </div>
                                     </ng-template>
                                 </div>
-                                <div class="applied-jobs-head-details" style="flex: 1; display: flex; flex-direction: column;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                                <div class="applied-jobs-head-details"
+                                    style="flex: 1; display: flex; flex-direction: column;">
+                                    <div
+                                        style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
                                         <div style="display: flex; align-items: center; gap: 12px;">
-                                            <span class="candidate-name" style="cursor: pointer;" (click)="redirectTo(appliedListData)">
+                                            <span class="candidate-name" style="cursor: pointer;"
+                                                (click)="redirectTo(appliedListData)">
                                                 {{appliedListData?.name | customtitlecase}}
                                             </span>
                                         </div>
@@ -74,65 +81,79 @@
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Experience</div>
                                             <div class="candidate-details-value experience-salary-value">
-                                                {{ appliedListData?.experience != null ? (appliedListData.experience + ' year' + (appliedListData.experience > 1 ? 's' : '')) : 'N/A' }}
+                                                {{ appliedListData?.experience != null ? (appliedListData.experience + '
+                                                year' + (appliedListData.experience > 1 ? 's' : '')) : 'N/A' }}
                                             </div>
                                         </div>
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Current Company</div>
-                                            <div class="candidate-details-value ellipsis">{{appliedListData?.employments?.[0]?.companyName || 'N/A'}}</div>
+                                            <div class="candidate-details-value ellipsis">
+                                                {{appliedListData?.employments?.[0]?.companyName || 'N/A'}}</div>
                                         </div>
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Current Designation</div>
-                                            <div class="candidate-details-value ellipsis">{{appliedListData?.employments?.[0]?.jobTitle || 'N/A'}}</div>
+                                            <div class="candidate-details-value ellipsis">
+                                                {{appliedListData?.employments?.[0]?.jobTitle || 'N/A'}}</div>
                                         </div>
                                     </div>
                                     <div class="candidate-details-row">
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Current Location</div>
                                             <div class="candidate-details-value ellipsis">
-                                                <ng-container *ngIf="(appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async) as cityName; else noCity">{{cityName}}</ng-container>
+                                                <ng-container
+                                                    *ngIf="(appliedListData?.currentLocationCityID | idToNamePipe : 'cityID' | async) as cityName; else noCity">{{cityName}}</ng-container>
                                                 <ng-template #noCity>N/A</ng-template>
                                             </div>
                                         </div>
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Preferred Location</div>
                                             <div class="candidate-details-value ellipsis">
-                                                <ng-container *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
+                                                <ng-container
+                                                    *ngIf="(appliedListData?.preferedLocationCityID | idToNamePipe : 'cityID' | async) as prefCityName; else noPrefCity">{{prefCityName}}</ng-container>
                                                 <ng-template #noPrefCity>N/A</ng-template>
                                             </div>
                                         </div>
                                         <div class="candidate-details-col">
                                             <div class="candidate-details-label">Current CTC</div>
-                                            <div class="candidate-details-value experience-salary-value ellipsis">{{appliedListData?.expectedSalary | numberWithCommas}}</div>
+                                            <div class="candidate-details-value experience-salary-value ellipsis">
+                                                {{appliedListData?.expectedSalary | numberWithCommas}}</div>
                                         </div>
                                     </div>
                                     <div class="candidate-details-row education-row">
                                         <div class="candidate-details-label">Highest Education :</div>
                                         <div class="candidate-details-value education-value ellipsis">
-                                            {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} - {{appliedListData?.educations[0]?.school || 'N/A'}}
+                                            {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' |
+                                            async}} - {{appliedListData?.educations[0]?.school || 'N/A'}}
                                         </div>
                                     </div>
                                     <div class="candidate-details-row skills-row">
                                         <div class="candidate-details-label">Skills :</div>
                                         <div class="candidate-details-value skills-value">
                                             <ng-container *ngIf="appliedListData?.skills.length > 0">
-                                                <div class="skills-container" [ngClass]="{'expanded': isSkillsExpanded(appliedListData)}">
+                                                <div class="skills-container"
+                                                    [ngClass]="{'expanded': isSkillsExpanded(appliedListData)}">
                                                     <!-- Show limited skills initially, all when expanded -->
-                                                    <ng-container *ngFor="let skill of (isSkillsExpanded(appliedListData) ? appliedListData.skills : appliedListData.skills.slice(0, 7)); let last = last">
+                                                    <ng-container
+                                                        *ngFor="let skill of (isSkillsExpanded(appliedListData) ? appliedListData.skills : appliedListData.skills.slice(0, 7)); let last = last">
                                                         <span class="skill-item">{{ skill.skillName }}</span>
-                                                        <ng-container *ngIf="!last && !isSkillsExpanded(appliedListData)">, </ng-container>
+                                                        <ng-container
+                                                            *ngIf="!last && !isSkillsExpanded(appliedListData)">,
+                                                        </ng-container>
                                                     </ng-container>
-                                                    
+
                                                     <!-- Show "show more" button if there are more than 7 skills and not expanded -->
-                                                    <ng-container *ngIf="appliedListData.skills.length > 7 && !isSkillsExpanded(appliedListData)">
-                                                        <span class="show-more-btn" (click)="toggleSkillsExpand(appliedListData)">
+                                                    <ng-container
+                                                        *ngIf="appliedListData.skills.length > 7 && !isSkillsExpanded(appliedListData)">
+                                                        <span class="show-more-btn"
+                                                            (click)="toggleSkillsExpand(appliedListData)">
                                                             ... show more
                                                         </span>
                                                     </ng-container>
-                                                    
+
                                                     <!-- Show "show less" button if expanded -->
                                                     <ng-container *ngIf="isSkillsExpanded(appliedListData)">
-                                                        <span class="show-less-btn" (click)="toggleSkillsExpand(appliedListData)">
+                                                        <span class="show-less-btn"
+                                                            (click)="toggleSkillsExpand(appliedListData)">
                                                             ... show less
                                                         </span>
                                                     </ng-container>
@@ -148,10 +169,8 @@
 
                     <!-- Inline Pagination Component - Same width as candidate boxes -->
                     <div class="inline-pagination-container" *ngIf="totalPages > 1">
-                        <app-custom-pagination
-                            [currentPage]="filterForm.get('pageOffSet')?.value || 1"
-                            [totalPages]="totalPages"
-                            (pageChange)="paginateList($event)">
+                        <app-custom-pagination [currentPage]="filterForm.get('pageOffSet')?.value || 1"
+                            [totalPages]="totalPages" (pageChange)="paginateList($event)">
                         </app-custom-pagination>
                     </div>
 
@@ -167,21 +186,18 @@
 
                         <div class="filter-section">
                             <label class="filter-label">Location</label>
-                            <input type="text" 
-                                   class="filter-input" 
-                                   placeholder="Type here" 
-                                   (input)="searchLocation($event)"
-                                   [(ngModel)]="locationTemp"
-                                   [ngModelOptions]="{standalone: true}" />
+                            <input type="text" class="filter-input" placeholder="Type here"
+                                (input)="searchLocation($event)" [(ngModel)]="locationTemp"
+                                [ngModelOptions]="{standalone: true}" />
                             <div class="filter-pills">
                                 <!-- Show search results if searching, otherwise only selected -->
                                 <ng-container *ngIf="locationTemp && locationTemp.length > 0; else selectedLocations">
-                                    <button *ngFor="let loc of locationFilterList" type="button"
-                                        class="filter-pill"
+                                    <button *ngFor="let loc of locationFilterList" type="button" class="filter-pill"
                                         [ngClass]="{'selected': getCheckedLocation(loc.cityID)}"
                                         (click)="locationClicked(loc)">
                                         <ng-container *ngIf="getCheckedLocation(loc.cityID)">
-                                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
                                         </ng-container>
                                         <span class="pill-text">{{loc.cityName}}</span>
                                     </button>
@@ -189,11 +205,11 @@
                                 <ng-template #selectedLocations>
                                     <ng-container *ngFor="let loc of locationFilterListMaster">
                                         <button *ngIf="getCheckedLocation(loc.cityID)" type="button"
-                                        class="filter-pill selected"
-                                            (click)="locationClicked(loc)">
-                                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-                                        <span class="pill-text">{{loc.cityName}}</span>
-                                    </button>
+                                            class="filter-pill selected" (click)="locationClicked(loc)">
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
+                                            <span class="pill-text">{{loc.cityName}}</span>
+                                        </button>
                                     </ng-container>
                                 </ng-template>
                             </div>
@@ -201,21 +217,18 @@
 
                         <div class="filter-section">
                             <label class="filter-label">Skills</label>
-                            <input type="text" 
-                                   class="filter-input" 
-                                   placeholder="Type here" 
-                                   (input)="searchSkills($event)"
-                                   [(ngModel)]="skillsTemp"
-                                   [ngModelOptions]="{standalone: true}" />
+                            <input type="text" class="filter-input" placeholder="Type here"
+                                (input)="searchSkills($event)" [(ngModel)]="skillsTemp"
+                                [ngModelOptions]="{standalone: true}" />
                             <div class="filter-pills">
                                 <!-- Show search results if searching, otherwise only selected -->
                                 <ng-container *ngIf="skillsTemp && skillsTemp.length > 0; else selectedSkills">
-                                <button *ngFor="let skill of skillsFilterList" type="button"
-                                    class="filter-pill"
-                                    [ngClass]="{'selected': getCheckedSkills(skill.skillID)}"
+                                    <button *ngFor="let skill of skillsFilterList" type="button" class="filter-pill"
+                                        [ngClass]="{'selected': getCheckedSkills(skill.skillID)}"
                                         (click)="SkillsClicked(skill)">
                                         <ng-container *ngIf="getCheckedSkills(skill.skillID)">
-                                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
                                         </ng-container>
                                         <span class="pill-text">{{skill.skillName}}</span>
                                     </button>
@@ -223,9 +236,9 @@
                                 <ng-template #selectedSkills>
                                     <ng-container *ngFor="let skill of skillsFilterListMaster">
                                         <button *ngIf="getCheckedSkills(skill.skillID)" type="button"
-                                            class="filter-pill selected"
-                                            (click)="SkillsClicked(skill)">
-                                        <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                            class="filter-pill selected" (click)="SkillsClicked(skill)">
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
                                             <span class="pill-text">{{skill.skillName}}</span>
                                         </button>
                                     </ng-container>
@@ -236,48 +249,52 @@
                         <div class="filter-section">
                             <label class="filter-label">Experience</label>
                             <div class="filter-range">
-                                <input type="number" formControlName="minExp" class="filter-input experience-salary-input" placeholder="0" min="0" />
+                                <input type="number" formControlName="minExp"
+                                    class="filter-input experience-salary-input" placeholder="0" min="0" />
                                 <span class="to-label">to</span>
-                                <input type="number" formControlName="maxExp" class="filter-input experience-salary-input" placeholder="0" min="0" />
+                                <input type="number" formControlName="maxExp"
+                                    class="filter-input experience-salary-input" placeholder="0" min="0" />
                             </div>
                         </div>
 
                         <div class="filter-section">
                             <label class="filter-label">Salary (INR-Lacs)</label>
                             <div class="filter-range">
-                                <input type="number" formControlName="minSal" class="filter-input experience-salary-input" placeholder="min" min="0" />
+                                <input type="number" formControlName="minSal"
+                                    class="filter-input experience-salary-input" placeholder="min" min="0" />
                                 <span class="to-label">to</span>
-                                <input type="number" formControlName="maxSal" class="filter-input experience-salary-input" placeholder="max" min="0" />
+                                <input type="number" formControlName="maxSal"
+                                    class="filter-input experience-salary-input" placeholder="max" min="0" />
                             </div>
                         </div>
 
                         <div class="filter-section">
                             <label class="filter-label">Designation</label>
-                            <input type="text" formControlName="currentDesignation" class="filter-input" placeholder="Search designation" />
+                            <input type="text" formControlName="currentDesignation" class="filter-input"
+                                placeholder="Search designation" />
                         </div>
 
                         <div class="filter-section">
                             <label class="filter-label">Company</label>
-                            <input type="text" formControlName="currentCompany" class="filter-input" placeholder="Search company" />
+                            <input type="text" formControlName="currentCompany" class="filter-input"
+                                placeholder="Search company" />
                         </div>
 
                         <div class="filter-section">
                             <label class="filter-label">Department</label>
-                            <input type="text" 
-                                   class="filter-input" 
-                                   placeholder="Type here" 
-                                   (input)="searchDepartment($event)"
-                                   [(ngModel)]="departmentTemp"
-                                   [ngModelOptions]="{standalone: true}" />
+                            <input type="text" class="filter-input" placeholder="Type here"
+                                (input)="searchDepartment($event)" [(ngModel)]="departmentTemp"
+                                [ngModelOptions]="{standalone: true}" />
                             <div class="filter-pills">
                                 <!-- Show search results if searching, otherwise only selected -->
-                                <ng-container *ngIf="departmentTemp && departmentTemp.length > 0; else selectedDepartments">
-                                    <button *ngFor="let dept of departmentFilterList" type="button"
-                                        class="filter-pill"
+                                <ng-container
+                                    *ngIf="departmentTemp && departmentTemp.length > 0; else selectedDepartments">
+                                    <button *ngFor="let dept of departmentFilterList" type="button" class="filter-pill"
                                         [ngClass]="{'selected': getCheckedDepartment(dept.departmentID)}"
                                         (click)="DepartmentClicked(dept)">
                                         <ng-container *ngIf="getCheckedDepartment(dept.departmentID)">
-                                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
                                         </ng-container>
                                         <span class="pill-text">{{dept.departmentName}}</span>
                                     </button>
@@ -285,10 +302,10 @@
                                 <ng-template #selectedDepartments>
                                     <ng-container *ngFor="let dept of departmentFilterListMaster">
                                         <button *ngIf="getCheckedDepartment(dept.departmentID)" type="button"
-                                            class="filter-pill selected"
-                                            (click)="DepartmentClicked(dept)">
+                                            class="filter-pill selected" (click)="DepartmentClicked(dept)">
                                             <ng-container *ngIf="getCheckedDepartment(dept.departmentID)">
-                                                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                                <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                    alt="selected" />
                                             </ng-container>
                                             <span class="pill-text">{{dept.departmentName}}</span>
                                         </button>
@@ -301,45 +318,40 @@
                             <label class="filter-label">Industry</label>
                             <div class="filter-pills">
                                 <!-- Show first 4 industries, or all if expanded -->
-                                <ng-container *ngFor="let industry of (showExtraIndustry ? IndustryFilterList : IndustryFilterList.slice(0, 4)); let i = index">
-                                    <button type="button"
-                                        class="filter-pill"
+                                <ng-container
+                                    *ngFor="let industry of (showExtraIndustry ? IndustryFilterList : IndustryFilterList.slice(0, 4)); let i = index">
+                                    <button type="button" class="filter-pill"
                                         [ngClass]="{'selected': getCheckedIndustry(industry.industryID)}"
                                         (click)="IndustryClicked(industry)">
                                         <ng-container *ngIf="getCheckedIndustry(industry.industryID)">
-                                            <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                                            <img src="assets/images-v2/check.svg" class="pill-check-svg"
+                                                alt="selected" />
                                         </ng-container>
                                         <span class="industry-name">{{industry.industryName}}</span>
                                         <span class="industry-count">{{industry.count || 0}}</span>
                                     </button>
                                 </ng-container>
-                                
+
                                 <!-- Show "view more" button if there are more than 4 industries and not expanded -->
                                 <ng-container *ngIf="IndustryFilterList.length > 4 && !showExtraIndustry">
-                                    <button type="button" 
-                                            class="view-more-btn" 
-                                            (click)="toggleIndustryExpand()">
+                                    <button type="button" class="view-more-btn" (click)="toggleIndustryExpand()">
                                         + view more
                                     </button>
                                 </ng-container>
-                                
+
                                 <!-- Show "view less" button if expanded -->
                                 <ng-container *ngIf="showExtraIndustry">
-                                    <button type="button" 
-                                            class="view-less-btn" 
-                                            (click)="toggleIndustryExpand()">
+                                    <button type="button" class="view-less-btn" (click)="toggleIndustryExpand()">
                                         - view less
                                     </button>
                                 </ng-container>
                             </div>
                         </div>
-
-
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Footer Component -->
         <hb-email-footer></hb-email-footer>
     </div>

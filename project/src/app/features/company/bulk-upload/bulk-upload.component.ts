@@ -9,6 +9,8 @@ import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { Calendar } from 'primeng/calendar';
+import { UserService } from '../../../shared/services/user.service';
+import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-validators';
 
 @Component({
   selector: 'hb-bulk-upload',
@@ -29,6 +31,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     public companyService: CompanyService,
     private toastService: MessageService,
     private fb: FormBuilder,
+    private userService: UserService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     // Parse login data from localStorage
@@ -99,6 +102,8 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     { label: 'All', value: 'All' },
     { label: 'API', value: 'API' },
     { label: 'BulkJobPost', value: 'BulkJobPost' },
+    { label: 'BulkUsers', value: 'BulkUsers' },
+    { label: 'BulkJobseekers', value: 'BulkJobseekers' },
   ]
 
   statustypes = [
@@ -111,7 +116,8 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
 
   uploadTypes = [
     { label: 'Bulk Job Order', value: 'bulkJobOrder' },
-    { label: 'Bulk Users', value: 'bulkUsers' }
+    { label: 'Bulk Users', value: 'bulkUsers' },
+    { label: 'Bulk Jobseekers', value: 'bulkJobseekers' }
   ];
 
   ngOnInit() {
@@ -130,6 +136,11 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       companyID: [this.loginData?.companyID],
     });
 
+    // Initialize userListForm for bulk user upload error handling
+    this.userListForm = this.fb.group({
+      data: this.fb.array([])
+    });
+
     // Setup search with debouncing
     const searchControl = this.searchForm.get('searchStr');
     if (searchControl) {
@@ -146,6 +157,9 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
 
     // Load data on component initialization
     this.getFileMasters();
+
+    // Load roles and privileges for bulk user upload
+    this.loadRolesAndPrivileges();
   }
 
   ngOnDestroy() {
@@ -236,7 +250,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       }
 
       this.selectedFile = file;
-      this.uploadBulkJobs(); // Automatically upload the file
+      this.uploadFile(); // Automatically upload the file
     }
   }
 
@@ -303,7 +317,19 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
       }
 
       this.selectedFile = file;
-      this.uploadBulkJobs(); // Automatically upload the file
+      this.uploadFile(); // Automatically upload the file
+    }
+  }
+
+  uploadFile() {
+    const selectedValue = typeof this.selectedOption === 'object' ? this.selectedOption?.value : this.selectedOption;
+
+    if (selectedValue === 'bulkJobOrder') {
+      this.uploadBulkJobs();
+    } else if (selectedValue === 'bulkUsers') {
+      this.uploadBulkUsers();
+    } else if (selectedValue === 'bulkJobseekers') {
+      this.uploadBulkJobseekers();
     }
   }
 
@@ -347,13 +373,554 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     });
   }
 
-  downloadLogReport(fileID: number): void {
-    this.companyService.downloadFileDetails(fileID).subscribe({
+  uploadBulkJobseekers() {
+    this.isUploading = true;
+    const companyCode = this.loginData?.companyCode;
+    const createdBy = this.loginData?.email;
+
+    if (!this.selectedFile || !companyCode || !createdBy) {
+      this.isUploading = false;
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Missing Information',
+        detail: 'Please ensure file, company code, and creator are provided.'
+      });
+      return;
+    }
+
+    this.companyService.uploadBulkCandidatesFile(createdBy, this.selectedFile, this.loginData?.companyID).subscribe({
+      next: (response: any) => {
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
+        this.toastService.add({
+          summary: 'Bulk Upload',
+          severity: 'success',
+          detail: response.message
+        });
+        this.getFileMasters();
+      },
+      error: (error: any) => {
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
+        this.toastService.add({
+          summary: 'Bulk Upload Error',
+          severity: 'error',
+          detail: 'There was an error uploading the bulk jobseekers.'
+        });
+      }
+    });
+  }
+
+  async uploadBulkUsers() {
+    this.isUploading = true;
+
+    try {
+      // Read the file
+      const temp = await this.readFile(this.selectedFile);
+      this.finalResult = this.processExcelRetrievedData(temp);
+
+      if (this.finalResult.error) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Bulk upload error',
+          detail: this.finalResult?.message
+        });
+        this.isUploading = false;
+        return;
+      }
+
+      if (this.finalResult.successData.length > 0) {
+        let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData));
+        temp1 = temp1.map((e: any) => {
+          let fo = { ...e };
+          // Ensure CompanyRoleIDs is a valid number, not null or undefined
+          if (fo.CompanyRoleIDs && fo.CompanyRoleIDs !== null && fo.CompanyRoleIDs !== undefined) {
+            fo.CompanyRoleIDs = [parseInt(fo.CompanyRoleIDs)];
+          } else {
+            // If CompanyRoleIDs is null/undefined, try to get it from UserType/AccessLevel
+            const roleId = this.getRoleId(fo.UserType || fo.AccessLevel, 'id');
+            if (roleId && roleId !== null && roleId !== undefined) {
+              fo.CompanyRoleIDs = [parseInt(roleId)];
+            } else {
+              // If still no valid role ID, mark as failure
+              fo.remarks = "Invalid or missing role ID.";
+              this.finalResult.failureData.push(fo);
+              return null; // This will be filtered out
+            }
+          }
+          return fo;
+        }).filter((item: any) => item !== null); // Remove null items
+
+        if (temp1.length === 0) {
+          this.isUploading = false;
+          this.selectedFile = null;
+          this.resetFileInput();
+          setTimeout(() => {
+            this.showBulkErrorReportTrue = true;
+          });
+          this.failureData = this.finalResult.failureData;
+          this.failureData.forEach((e: any) => {
+            this.addKeyUserList(e);
+          });
+          return;
+        }
+
+        this.companyService.checkForDuplicateUser(temp1).subscribe({
+          next: (data: any) => {
+            let temp = JSON.parse(JSON.stringify(this.finalResult.successData));
+            this.finalResult.successData = [];
+
+            data.data.forEach((entry: any) => {
+              const matchedEntry = temp.find((e: any) => e.Email === entry.email);
+              if (entry.userExists) {
+                let fo = { ...matchedEntry };
+                fo.remarks = "User exist";
+                this.finalResult.failureData.push(fo);
+              } else {
+                this.finalResult.successData.push(matchedEntry);
+              }
+            });
+
+            if (this.finalResult.successData.length > 0) {
+              let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData));
+              temp1 = temp1.map((e: any) => {
+                let fo = { ...e };
+                // Ensure CompanyRoleIDs is a valid number array
+                if (fo.CompanyRoleIDs && fo.CompanyRoleIDs !== null && fo.CompanyRoleIDs !== undefined) {
+                  fo.CompanyRoleIDs = [parseInt(fo.CompanyRoleIDs)];
+                } else {
+                  const roleId = this.getRoleId(fo.UserType || fo.AccessLevel, 'id');
+                  if (roleId && roleId !== null && roleId !== undefined) {
+                    fo.CompanyRoleIDs = [parseInt(roleId)];
+                  } else {
+                    fo.remarks = "Invalid or missing role ID.";
+                    this.finalResult.failureData.push(fo);
+                    return null;
+                  }
+                }
+                return fo;
+              }).filter((item: any) => item !== null);
+
+              if (temp1.length === 0) {
+                this.isUploading = false;
+                this.selectedFile = null;
+                this.resetFileInput();
+                setTimeout(() => {
+                  this.showBulkErrorReportTrue = true;
+                });
+                this.failureData = this.finalResult.failureData;
+                this.failureData.forEach((e: any) => {
+                  this.addKeyUserList(e);
+                });
+                return;
+              }
+
+              // Send the array directly instead of wrapping in an object
+              this.companyService.bulkUploadNew(temp1).subscribe({
+                next: (data: any) => {
+                  this.isUploading = false;
+                  this.selectedFile = null;
+                  this.resetFileInput();
+
+                  if (this.finalResult.failureData.length > 0) {
+                    this.showBulkErrorReportTrue = true;
+                    this.failureData = this.finalResult.failureData;
+                    this.failureData.forEach((e: any) => {
+                      this.addKeyUserList(e);
+                    });
+                  }
+
+                  this.toastService.add({
+                    summary: 'Bulk Upload',
+                    severity: 'success',
+                    detail: data.message,
+                  });
+                  this.getFileMasters(); // Refresh the data after upload
+                },
+                error: (err: any) => {
+                  this.isUploading = false;
+                  this.selectedFile = null;
+                  this.resetFileInput();
+                  this.toastService.add({
+                    severity: 'error',
+                    summary: 'Bulk upload error',
+                    detail: 'Error uploading data'
+                  });
+                }
+              });
+            } else {
+              this.isUploading = false;
+              this.selectedFile = null;
+              this.resetFileInput();
+              this.failureData = this.finalResult.failureData;
+              this.failureData.forEach((e: any) => {
+                this.addKeyUserList(e);
+              });
+              setTimeout(() => {
+                this.showBulkErrorReportTrue = true;
+              }, 200);
+            }
+          },
+          error: (err: any) => {
+            this.isUploading = false;
+            this.selectedFile = null;
+            this.resetFileInput();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Bulk upload error',
+              detail: 'Error uploading data'
+            });
+          }
+        });
+      } else {
+        // If no successful data, show error dialog immediately
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
+        this.failureData = this.finalResult.failureData;
+        this.failureData.forEach((e: any) => {
+          this.addKeyUserList(e);
+        });
+        setTimeout(() => {
+          this.showBulkErrorReportTrue = true;
+        }, 200);
+      }
+    } catch (error) {
+      this.isUploading = false;
+      this.selectedFile = null;
+      this.resetFileInput();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'File Processing Error',
+        detail: 'Error processing the uploaded file.'
+      });
+    }
+  }
+
+  readFile(file: File): Promise<any[]> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const data = reader.result;
+        const workbook = XLSX.read(data, { type: 'binary' });
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { raw: true });
+        resolve(jsonData);
+      };
+      reader.onerror = (error) => {
+        reject(error);
+      };
+      reader.readAsBinaryString(file);
+    });
+  }
+
+  processExcelRetrievedData(data: any): any {
+    const result: any = { error: false, successData: [], failureData: [], message: '', total: 0 };
+    const loginData: any = this.userService.getLoginData();
+    const emailData = loginData.email.split('@');
+    const mailFormat = emailData[emailData.length - 1];
+    const emailRegex = /^[a-zA-Z0-9._%+-]*[a-zA-Z0-9]+[._%+-]*@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    if (data.length > 100) {
+      result.error = true;
+      result.message = "Can only process 100 data at a time.";
+    } else if (data.length == 0) {
+      result.error = true;
+      result.message = "Cannot upload empty file";
+    } else {
+      data = data.map((entry: any) => {
+        const formattedEntry: any = { ...entry };
+        formattedEntry.InvitationFrom = loginData.userID;
+        if (formattedEntry?.AccessLevel) {
+          formattedEntry.UserType = formattedEntry?.AccessLevel;
+          // Try to get CompanyRoleIDs from the entry, or derive it from AccessLevel
+          if (formattedEntry?.CompanyRoleIDs) {
+            // Keep the existing CompanyRoleIDs
+          } else {
+            const roleId = this.getRoleId(formattedEntry?.AccessLevel, 'id');
+            if (roleId) {
+              formattedEntry.CompanyRoleIDs = roleId;
+            }
+          }
+        }
+        return formattedEntry;
+      });
+
+      result.total = data.length;
+      const uniqueEmails = new Set();
+      data.forEach((entry: any) => {
+        const formattedEntry: any = { ...entry };
+        if (!formattedEntry.UserType || !formattedEntry.FirstName || !formattedEntry.LastName || !formattedEntry.Email) {
+          formattedEntry.remarks = "Required fields are missing.";
+          result.failureData.push(formattedEntry);
+        } else if (formattedEntry.FirstName.length < 3 || formattedEntry.LastName.length < 3) {
+          formattedEntry.remarks = "First name and last name must be at least 3 characters long.";
+          result.failureData.push(formattedEntry);
+        } else if (!emailRegex.test(formattedEntry.Email)) {
+          formattedEntry.remarks = "Invalid email address format.";
+          result.failureData.push(formattedEntry);
+        } else if (!formattedEntry.Email.endsWith(`@${mailFormat}`)) {
+          formattedEntry.remarks = "Email must belong to the company domain.";
+          result.failureData.push(formattedEntry);
+        } else if (uniqueEmails.has(formattedEntry.Email)) {
+          formattedEntry.remarks = "Duplicate email address.";
+          result.failureData.push(formattedEntry);
+        } else if (!formattedEntry.CompanyRoleIDs) {
+          formattedEntry.remarks = "Company role ID is required.";
+          result.failureData.push(formattedEntry);
+        } else {
+          uniqueEmails.add(formattedEntry.Email);
+          result.successData.push(formattedEntry);
+        }
+      });
+    }
+    return result;
+  }
+
+  getRoleId(data: any, type: any) {
+    if (!this.allRoles || !Array.isArray(this.allRoles) || this.allRoles.length === 0) {
+      return null;
+    }
+
+    let temp = JSON.parse(JSON.stringify(this.allRoles));
+    temp = temp.filter((e: any) => {
+      return type == 'id' ? e.companyRoleName == data : e?.companyRoleID == data;
+    });
+    return type == 'id' ? temp[0]?.companyRoleID : temp[0]?.companyRoleName;
+  }
+
+  get userListArray() {
+    return this.userListForm.get('data') as FormArray;
+  }
+
+  createUserListDaata(data?: any) {
+    return this.fb.group({
+      FirstName: [data?.FirstName || '', Validators.required],
+      LastName: [data?.LastName || '', Validators.required],
+      Email: [data?.Email || '', [Validators.required, validateEmailWithTwoDotsMax]],
+      UserType: [data?.UserType || '', Validators.required],
+      CompanyRoleIDs: [data?.CompanyRoleIDs || '', Validators.required],
+      remarks: [data?.remarks || '']
+    });
+  }
+
+  addKeyUserList(data?: any) {
+    this.userListArray.push(this.createUserListDaata(data));
+  }
+
+  closeBulkErrorReport() {
+    this.showBulkErrorReportTrue = false;
+    this.userListArray.clear();
+  }
+
+  reUploadData() {
+    this.userListForm.markAllAsTouched();
+    if (this.userListForm.invalid) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Invalid data',
+        detail: 'Please enter valid data.'
+      });
+      return;
+    }
+
+    this.isUploading = true;
+    this.finalResult = this.processExcelRetrievedData(this.userListForm.value.data);
+    this.userListArray.clear();
+    this.showBulkErrorReportTrue = false;
+
+    // Process the corrected data
+    if (this.finalResult.error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Bulk upload error',
+        detail: this.finalResult?.message
+      });
+      this.isUploading = false;
+      return;
+    }
+
+    if (this.finalResult.successData.length > 0) {
+      let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData));
+      temp1 = temp1.map((e: any) => {
+        let fo = { ...e };
+        // Ensure CompanyRoleIDs is a valid number array
+        if (fo.CompanyRoleIDs && fo.CompanyRoleIDs !== null && fo.CompanyRoleIDs !== undefined) {
+          fo.CompanyRoleIDs = [parseInt(fo.CompanyRoleIDs)];
+        } else {
+          const roleId = this.getRoleId(fo.UserType || fo.AccessLevel, 'id');
+          if (roleId && roleId !== null && roleId !== undefined) {
+            fo.CompanyRoleIDs = [parseInt(roleId)];
+          } else {
+            fo.remarks = "Invalid or missing role ID.";
+            this.finalResult.failureData.push(fo);
+            return null;
+          }
+        }
+        return fo;
+      }).filter((item: any) => item !== null);
+
+      if (temp1.length === 0) {
+        this.isUploading = false;
+        this.selectedFile = null;
+        this.resetFileInput();
+        setTimeout(() => {
+          this.showBulkErrorReportTrue = true;
+        });
+        this.failureData = this.finalResult.failureData;
+        this.failureData.forEach((e: any) => {
+          this.addKeyUserList(e);
+        });
+        return;
+      }
+
+      this.companyService.checkForDuplicateUser(temp1).subscribe({
+        next: (data: any) => {
+          let temp = JSON.parse(JSON.stringify(this.finalResult.successData));
+          this.finalResult.successData = [];
+
+          data.data.forEach((entry: any) => {
+            const matchedEntry = temp.find((e: any) => e.Email === entry.email);
+            if (entry.userExists) {
+              let fo = { ...matchedEntry };
+              fo.remarks = "User exist";
+              this.finalResult.failureData.push(fo);
+            } else {
+              this.finalResult.successData.push(matchedEntry);
+            }
+          });
+
+          if (this.finalResult.successData.length > 0) {
+            let temp1 = JSON.parse(JSON.stringify(this.finalResult.successData));
+            temp1 = temp1.map((e: any) => {
+              let fo = { ...e };
+              // Ensure CompanyRoleIDs is a valid number array
+              if (fo.CompanyRoleIDs && fo.CompanyRoleIDs !== null && fo.CompanyRoleIDs !== undefined) {
+                fo.CompanyRoleIDs = [parseInt(fo.CompanyRoleIDs)];
+              } else {
+                const roleId = this.getRoleId(fo.UserType || fo.AccessLevel, 'id');
+                if (roleId && roleId !== null && roleId !== undefined) {
+                  fo.CompanyRoleIDs = [parseInt(roleId)];
+                } else {
+                  fo.remarks = "Invalid or missing role ID.";
+                  this.finalResult.failureData.push(fo);
+                  return null;
+                }
+              }
+              return fo;
+            }).filter((item: any) => item !== null);
+
+            if (temp1.length === 0) {
+              this.isUploading = false;
+              this.selectedFile = null;
+              this.resetFileInput();
+              setTimeout(() => {
+                this.showBulkErrorReportTrue = true;
+              });
+              this.failureData = this.finalResult.failureData;
+              this.failureData.forEach((e: any) => {
+                this.addKeyUserList(e);
+              });
+              return;
+            }
+
+            // Send the array directly instead of wrapping in an object
+            this.companyService.bulkUploadNew(temp1).subscribe({
+              next: (data: any) => {
+                this.isUploading = false;
+                this.selectedFile = null;
+                this.resetFileInput();
+
+                if (this.finalResult.failureData.length > 0) {
+                  this.showBulkErrorReportTrue = true;
+                  this.failureData = this.finalResult.failureData;
+                  this.failureData.forEach((e: any) => {
+                    this.addKeyUserList(e);
+                  });
+                }
+
+                this.toastService.add({
+                  summary: 'Bulk Upload',
+                  severity: 'success',
+                  detail: data.message,
+                });
+                this.getFileMasters(); // Refresh the data after upload
+              },
+              error: (err: any) => {
+                this.isUploading = false;
+                this.selectedFile = null;
+                this.resetFileInput();
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Bulk upload error',
+                  detail: 'Error uploading data'
+                });
+              }
+            });
+          } else {
+            this.isUploading = false;
+            this.selectedFile = null;
+            this.resetFileInput();
+            this.failureData = this.finalResult.failureData;
+            this.failureData.forEach((e: any) => {
+              this.addKeyUserList(e);
+            });
+            setTimeout(() => {
+              this.showBulkErrorReportTrue = true;
+            }, 200);
+          }
+        },
+        error: (err: any) => {
+          this.isUploading = false;
+          this.selectedFile = null;
+          this.resetFileInput();
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Bulk upload error',
+            detail: 'Error uploading data'
+          });
+        }
+      });
+    } else {
+      this.isUploading = false;
+      this.selectedFile = null;
+      this.resetFileInput();
+      setTimeout(() => {
+        this.showBulkErrorReportTrue = true;
+      });
+      this.failureData = this.finalResult.failureData;
+      this.failureData.forEach((e: any) => {
+        this.addKeyUserList(e);
+      });
+    }
+  }
+
+  downloadLogReport(fileID: number, source?: string): void {
+    // Determine which service method to call based on the source
+    const isJobseeker = source?.toLowerCase().includes('jobseeker') || source?.toLowerCase().includes('candidate');
+    const isJobOrder = source?.toLowerCase().includes('job') || source?.toLowerCase().includes('order');
+    
+    const downloadObservable = isJobseeker 
+      ? this.companyService.downloadBulkJobseekerErrorDetails(fileID)
+      : this.companyService.downloadBulkJobOrderErrorDetails(fileID);
+
+    downloadObservable.subscribe({
       next: (blob: Blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `log-report-${fileID}.xlsx`;
+        
+        if (isJobseeker) {
+          a.download = `jobseeker-error-report-${fileID}.xlsx`;
+        } else if (isJobOrder) {
+          a.download = `job-order-error-report-${fileID}.xlsx`;
+        } else {
+          a.download = `log-report-${fileID}.xlsx`;
+        }
+        
         a.click();
         window.URL.revokeObjectURL(url);
       },
@@ -393,8 +960,6 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     const status = this.statustype?.value && this.statustype.value !== 'All' ? this.statustype.value : "";
     const source = this.selectedSourceType?.value && this.selectedSourceType.value !== 'All' ? this.selectedSourceType.value : "";
     const largePageSize = 10000;
-
-
 
     this.companyService.getAllFileMasters(
       1,
@@ -552,6 +1117,45 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
           });
         }
       });
+    } else if (selectedValue === 'bulkJobseekers') {
+      this.companyService.bulkuploadjobseekerstemplate().subscribe({
+        next: (data: any) => {
+
+          if (data && data instanceof Blob) {
+            try {
+              saveAs(data, 'bulk_jobseekers_template.xlsx');
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Download Successful',
+                detail: 'Bulk jobseekers template downloaded successfully.',
+                life: 3000
+              });
+            } catch (saveError) {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Save Failed',
+                detail: 'Failed to save the downloaded file.',
+                life: 3000
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Download Failed',
+              detail: 'Invalid response from server. Please try again.',
+              life: 3000
+            });
+          }
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Download Failed',
+            detail: 'Failed to download bulk jobseekers template. Please try again.',
+            life: 3000
+          });
+        }
+      });
     }
   }
 
@@ -589,4 +1193,44 @@ export class BulkUploadComponent implements OnInit, OnDestroy {
     return this.searchForm.get('searchStr') as FormControl;
   }
 
+  // Helper methods for safely getting form controls from the FormArray
+  getFirstNameControl(index: number): FormControl {
+    return this.userListArray.at(index).get('FirstName') as FormControl;
+  }
+
+  getLastNameControl(index: number): FormControl {
+    return this.userListArray.at(index).get('LastName') as FormControl;
+  }
+
+  getEmailControl(index: number): FormControl {
+    return this.userListArray.at(index).get('Email') as FormControl;
+  }
+
+  getUserTypeControl(index: number): FormControl {
+    return this.userListArray.at(index).get('UserType') as FormControl;
+  }
+
+  getCompanyRoleIDsControl(index: number): FormControl {
+    return this.userListArray.at(index).get('CompanyRoleIDs') as FormControl;
+  }
+
+  private loadRolesAndPrivileges(): void {
+    if (!this.loginData?.companyID) {
+      return;
+    }
+
+    this.companyService.getallrolesandprivilege(this.loginData.companyID).subscribe({
+      next: (response: any) => {
+        this.allRoles = response.data;
+      },
+      error: (error: any) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Roles and Privileges',
+          detail: 'Unable to load roles and privileges. Please try again.',
+          life: 3000
+        });
+      }
+    });
+  }
 }

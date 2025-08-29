@@ -899,3 +899,124 @@ textarea {
     height: 15px !important;
     color: #004D73 !important;
 }
+
+// Bulk Upload Error Report Dialog Styles
+.bulk-upload-summary {
+    .summary-header {
+        margin-bottom: 1.5rem;
+        
+        h4 {
+            color: #222;
+            font-family: Poppins;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        p {
+            color: #666;
+            font-family: Poppins;
+            font-size: 14px;
+            margin: 0;
+        }
+    }
+
+    .error-table-container {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: Poppins;
+            transition: border-color 0.2s, box-shadow 0.2s;
+
+            &:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+
+            &::placeholder {
+                color: #9ca3af;
+            }
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 500;
+        }
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding-top: 1rem;
+        border-top: 1px solid #e5e7eb;
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: Poppins;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+
+            &.btn-primary {
+                background-color: #1ba80f;
+                color: white;
+
+                &:hover:not(:disabled) {
+                    background-color: #158a0c;
+                }
+
+                &:disabled {
+                    opacity: 0.5;
+                    cursor: not-allowed;
+                }
+            }
+
+            &.btn-danger {
+                background-color: #dc2626;
+                color: white;
+
+                &:hover {
+                    background-color: #b91c1c;
+                }
+            }
+        }
+    }
+}
+
+// Dialog specific styles
+::ng-deep .p-dialog.bulk-upload-error-dialog {
+    .p-dialog-header {
+        background-color: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1rem 1.5rem;
+
+        .p-dialog-title {
+            color: #222;
+            font-family: Poppins;
+            font-size: 18px;
+            font-weight: 600;
+        }
+    }
+
+    .p-dialog-content {
+        padding: 1.5rem;
+    }
+}

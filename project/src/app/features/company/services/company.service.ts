@@ -1209,8 +1209,29 @@ export class CompanyService {
     return this.http.put<any>(url, formData);
   }
 
-  downloadFileDetails(fileID: number): Observable<Blob> {
+  bulkuploadjobseekerstemplate() {
+    const url = `${environment.aggBaseUrl}/Company/bulkuploadjobseekertemplate`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  uploadBulkCandidatesFile(createdBy: string, file: File, clientId?: number) {
+    const formData = new FormData();
+    formData.append('file', file);
+  
+    let url = `${environment.aggBaseUrl}/Company/uploadbulkcandidates?createdBy=${createdBy}`;
+    if (clientId) {
+      url += `&clientId=${clientId}`;
+    }
+    return this.http.put<any>(url, formData);
+  }  
+
+  downloadBulkJobOrderErrorDetails(fileID: number): Observable<Blob> {
     const url = `${environment.aggBaseUrl}/Company/download-file-errordetails?fileID=${fileID}`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  downloadBulkJobseekerErrorDetails(fileID: number): Observable<Blob> {
+    const url = `${environment.aggBaseUrl}/Company/download-bulk-jobseeker-errordetails?fileID=${fileID}`;
     return this.http.get(url, { responseType: 'blob' });
   }
 
