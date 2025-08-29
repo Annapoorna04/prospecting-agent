@@ -670,7 +670,7 @@
         <div class="col-lg-3">
           <label>Email Address<span class="mandatory">*</span></label>
           <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
-            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}">
+            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}" readonly style="background: #F9FAFB; color: #667085;">
         </div>
 
         <div class="col-lg-3">
