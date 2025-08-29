@@ -563,7 +563,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   getColorBasedOnJobStatus(value: any): string {
     switch (value) {
       case 'Reopen':
-        return '#1BA80F';
+        return '#22BD52';
       case 'New':
         return '';
       case 'Repost':

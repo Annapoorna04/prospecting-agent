@@ -3521,7 +3521,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   getAvatarColor(data: any): string {
-    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#1BA80F'];
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
     let str = data?.name || data?.userID || '';
     let hash = 0;
     for (let i = 0; i < str.length; i++) {

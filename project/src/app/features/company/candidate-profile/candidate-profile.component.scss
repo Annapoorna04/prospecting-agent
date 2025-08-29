@@ -297,7 +297,7 @@
       transition: all 0.2s ease;
       
       &:hover {
-        color: #1ba80f;
+        color: #22BD52;
       }
       
       &.active {
@@ -307,7 +307,7 @@
         font-style: normal;
         font-weight: 400;
         line-height: 130%;
-        border-bottom-color: #1ba80f;
+        border-bottom-color: #22BD52;
       }
     }
   }
@@ -566,7 +566,7 @@
         
         &:focus {
           outline: none;
-          border-color: #1ba80f;
+          border-color: #22BD52;
           box-shadow: 0 0 0 3px rgba(27, 168, 15, 0.1);
         }
       }
@@ -724,9 +724,9 @@
       }
       
       &.active {
-        background: #1ba80f;
+        background: #22BD52;
         color: white;
-        border-color: #1ba80f;
+        border-color: #22BD52;
       }
     }
   }

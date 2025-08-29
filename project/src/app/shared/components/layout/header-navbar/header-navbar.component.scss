@@ -20,7 +20,7 @@
 
 .activeRoute {
   position: relative;
-  color: #1BA80F !important;
+  color: #22BD52 !important;
 }
 
 .activeRoute::after {
@@ -31,7 +31,7 @@
   right: 8%;
   bottom: -16px;
   height: 2px;
-  background: #1BA80F;
+  background: #22BD52;
   border-radius: 2px;
   z-index: 2;
 }
@@ -476,8 +476,8 @@
 
   .view-all-btn {
     background: transparent;
-    border: 1px solid #1BA80F;
-    color: #1BA80F;
+    border: 1px solid #22BD52;
+    color: #22BD52;
     padding: 4px 14px;
     margin: 6px 0px 6px 0px;
     border-radius: 25px;
@@ -490,7 +490,7 @@
     text-align: center;
 
     &:hover {
-      background-color: #1BA80F;
+      background-color: #22BD52;
       color: white;
     }
   }

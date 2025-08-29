@@ -33,7 +33,7 @@
       <p style="font-weight: 600;font-size: 18px">
         What hours you are available?
       </p>
-      <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+      <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
           (click)="addData({ code:'availTimeAllDate', name:'availTimeAllDate'})">
           add
         </span> </div>
@@ -77,7 +77,7 @@
   <ng-template pTemplate="footer">
     <div *ngIf="showCalendar" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #1ba80f" (click)="showCalendar = false"></button>
+        style="color: #22BD52" (click)="showCalendar = false"></button>
       <button [disabled]="getDateArray.invalid || selectedDateCalendar.length == 0" pButton type="submit"
         class="p-button-primary " [label]=" editableMode ? 'Update' :'Add' " (click)="saveDateWiseTime()"></button>
     </div>
@@ -109,12 +109,12 @@
           </div>
 
           <div style="display: flex;flex-direction: row;gap: 10px;">
-            <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+            <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
                 (click)="addData(data)">
                 add
               </span> </div>
             <div>
-              <span class="material-symbols-outlined" style="color: #1BA80F !important; cursor: pointer;"
+              <span class="material-symbols-outlined" style="color: #22BD52 !important; cursor: pointer;"
                 (click)="toggleMenu(pointIndex,data.name)">
                 content_copy
               </span>

@@ -8,13 +8,13 @@
 
       <div>
          <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button" label="Filter"
-            (click)="op.toggle($event)" style="color: #1ba80f; border-color: #1ba80f;"></button>
+            (click)="op.toggle($event)" style="color: #22BD52; border-color: #22BD52;"></button>
       </div>
    </div>
    <div class="dash-info-sections">
       <div class="tile dash-info" (click)="appliedJobs()">
          <div class="dash-detail">
-            <div class="count-info" style="color: #1BA80F;">{{interviewDetail.jobApplyed || 0}}</div>
+            <div class="count-info" style="color: #22BD52;">{{interviewDetail.jobApplyed || 0}}</div>
             <div class="name-info">Jobs Applied</div>
          </div>
          <div>
@@ -55,7 +55,7 @@
                      [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobRole |
                      titlecase}}</div>
                   <div (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body"
-                     style="color: #1BA80F;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">
+                     style="color: #22BD52;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">
                      @if(interviewData.minExp && interviewData.maxExp)
                      {
                      {{ interviewData.minExp }}-{{ interviewData.maxExp }} years
@@ -65,13 +65,13 @@
                      }
                   </div>
                   <div (click)="navigateToInterviewView(interviewData.interviewscheduleID)" class="tbl-interview-body"
-                     [ngStyle]="{color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#1BA80F' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : ''}">
+                     [ngStyle]="{color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#22BD52' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : ''}">
                      {{ interviewData.status === 'InterviewScheduled' ? 'Interview Scheduled' : interviewData.status }}
                   </div>
 
                   <div (click)="$event.stopPropagation()" class="tbl-interview-body">
                      @if(interviewData.joinLink) {
-                     <a [href]="interviewData.joinLink" target="_blank" style="color: #1BA80F;">
+                     <a [href]="interviewData.joinLink" target="_blank" style="color: #22BD52;">
                         <button class="join-button">
                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
                               viewBox="0 0 16 16" class="video-icon">
@@ -160,7 +160,7 @@
 
 <p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true">
    <div style="padding: 20px;">
-      <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+      <span style="color: #22BD52; font-size: 14px;">Date Filter</span>
       <div class="d-flex mt-1 filterButton">
          <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
          <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>

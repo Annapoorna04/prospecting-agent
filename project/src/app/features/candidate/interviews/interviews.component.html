@@ -67,28 +67,28 @@
                            </div>
                         </div>
                         <div class="applied-jobs-head">
-                           <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Job
+                           <div style="font-size: 14px;color: #22BD52;"><span style="color: black;"> Job
                                  Code:</span>
                               <span style="cursor: pointer;" (click)="redirectToJob(interviewData)">
                                  {{interviewData?.jobPostCode}}
                               </span>
                            </div>
 
-                           <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;">
+                           <div style="font-size: 14px;color: #22BD52;"><span style="color: black;">
                                  Status:</span>
                               <span
                                  [style.color]="getColor(interviewData?.status)">{{getStatusDisplayName(interviewData?.status)}}</span>
                            </div>
-                           <div *ngIf="interviewData?.isSpecialRound; else elseRound;" style="font-size: 14px;color: #1BA80F;"><span
+                           <div *ngIf="interviewData?.isSpecialRound; else elseRound;" style="font-size: 14px;color: #22BD52;"><span
                                  style="color: black;"> Current
                                  Round:</span>
                               Special</div>
                            <ng-template #elseRound>
-                              <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Current
+                              <div style="font-size: 14px;color: #22BD52;"><span style="color: black;"> Current
                                     Round:</span>
                                  {{interviewData?.currentRound }}</div>
                            
-                              <div style="font-size: 14px;color: #1BA80F;"><span style="color: black;"> Reschedule
+                              <div style="font-size: 14px;color: #22BD52;"><span style="color: black;"> Reschedule
                                     Count:</span>
                                  {{interviewData?.resheduleCount }}</div>
                            </ng-template>
@@ -100,20 +100,20 @@
                            style="padding:4px 12px;border-radius: 40px;background-color: #E5F8E3;display: flex;flex-direction: row;gap: 10px;">
                            <span class="material-symbols-outlined" pTooltip="View" tooltipPosition="top"
                               (click)="onViewInterview(interviewData)"
-                              style="color: #1BA80F !important;cursor: pointer;">
+                              style="color: #22BD52 !important;cursor: pointer;">
                               visibility
                            </span>
 
                            <span class="material-symbols-outlined" pTooltip="Cancel Interview" tooltipPosition="top"
                               (click)="onCancelInterview(interviewData)"
-                              [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                              [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#22BD52'"
                               [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                               cancel
                            </span>
 
                            <span class="material-symbols-outlined" pTooltip="Reschedule Interview" tooltipPosition="top"
                               (click)="rescheduleInterviewSlotSelection(interviewData)"
-                              [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                              [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#22BD52'"
                               [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                               event_available
                            </span>
@@ -132,16 +132,16 @@
                            <div style="font-size: 12px;display: flex;align-items: center;gap: 4px;color: #7B7EB4;">
                               <span>
                                  <span *ngIf="interviewData?.interviewType == 3" class="material-symbols-outlined"
-                                    style="color: #1BA80F !important;">
+                                    style="color: #22BD52 !important;">
                                     airplay
                                  </span>
                                  <span *ngIf="interviewData?.interviewType == 1" class="material-symbols-outlined"
-                                    style="color: #1BA80F !important;">
+                                    style="color: #22BD52 !important;">
                                     smart_toy
                                  </span>
 
                                  <span *ngIf="interviewData?.interviewType == 2" class="material-symbols-outlined"
-                                    style="color: #1BA80F !important;">
+                                    style="color: #22BD52 !important;">
                                     groups
                                  </span>
 
@@ -215,7 +215,7 @@
                   [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                   (onChange)="onChangeSelectDate($event)"></p-dropdown>
                <div class="mt-2">
-                  <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                  <span style="color: #22BD52; font-size: 14px;">Date Range</span>
                   <div class="d-flex mt-1">
 
                      <p-calendar class="me-2" placeholder="Start Date" formControlName="minDate" [appendTo]="'body'"
@@ -254,11 +254,11 @@
                      </ng-container>
                   </ng-container>
                   <ng-container *ngIf="!showExtraStatus">
-                     <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getStatusCount() > 4"
+                     <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getStatusCount() > 4"
                         (click)="showExtraStatus = true">
                         +{{getStatusCount() - 4}} more status </span>
                   </ng-container>
-                  <span *ngIf="showExtraStatus" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                  <span *ngIf="showExtraStatus" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                      (click)="showExtraStatus = false">
                      Hide status </span>
                </div>
@@ -294,11 +294,11 @@
                   </ng-container>
 
                   <ng-container *ngIf="!showExtraRounds">
-                     <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getRoundCount() > 4"
+                     <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getRoundCount() > 4"
                         (click)="showExtraRounds = true">
                         +{{getRoundCount() - 4}} more rounds </span>
                   </ng-container>
-                  <span *ngIf="showExtraRounds" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                  <span *ngIf="showExtraRounds" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                      (click)="showExtraRounds = false">
                      Hide rounds </span>
                </div>
@@ -332,11 +332,11 @@
                   </ng-container>
 
                   <ng-container *ngIf="!showExtraType">
-                     <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getTypeCount() > 4"
+                     <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getTypeCount() > 4"
                         (click)="showExtraType = true">
                         +{{getTypeCount() - 4}} more types </span>
                   </ng-container>
-                  <span *ngIf="showExtraType" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                  <span *ngIf="showExtraType" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                      (click)="showExtraType = false">
                      Hide types </span>
                </div>

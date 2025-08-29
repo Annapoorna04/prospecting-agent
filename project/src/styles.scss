@@ -27,7 +27,7 @@ body {
 }
 
 :root {
-  --blue: #1ba80f;
+  --blue: #22BD52;
   --gray: #627e9a;
   --orange: #FF6C00;
   --light-bg: #FCFCFC;
@@ -607,7 +607,7 @@ textarea {
 }
 
 .company-breadcrum a {
-  color: #1ba80f;
+  color: #22BD52;
 }
 
 .company-breadcrum h5 {
@@ -616,12 +616,12 @@ textarea {
 }
 
 .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  color: #1ba80f !important;
+  color: #22BD52 !important;
   font-weight: 500;
 }
 
 .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-  background-color: #1ba80f !important;
+  background-color: #22BD52 !important;
 }
 
 .p-datatable .p-datatable-thead>tr>th {
@@ -630,8 +630,8 @@ textarea {
 }
 
 .form-check-input:checked {
-  background-color: #1ba80f;
-  border-color: #1ba80f;
+  background-color: #22BD52;
+  border-color: #22BD52;
 }
 
 .p-datatable .p-sortable-column:not(.p-highlight):hover,
@@ -1085,7 +1085,7 @@ ul {
 
 .schedule-action-eye span.p-button-icon.pi.pi-eye {
   margin-right: 2px;
-  color: #1ba80f;
+  color: #22BD52;
   font-size: 15px;
 }
 
@@ -1093,7 +1093,7 @@ ul {
   margin-right: 2px;
   width: 15px;
   height: 15px;
-  color: #1ba80f;
+  color: #22BD52;
 }
 
 .schedule-action-trash span.p-button-icon.pi.pi-trash {
@@ -1130,7 +1130,7 @@ hb-email-footer {
 }
 
 .p-dialog {
-  height: auto;
+  height: auto !important;
 }
 
 .p-dialog form button.my-5 {
@@ -1144,11 +1144,11 @@ hb-email-footer {
 
 form.ng-valid .p-button.p-button-outlined,
 form.ng-valid .p-button.p-button-outlined:hover {
-  border: 1px solid #1ba80f;
+  border: 1px solid #22BD52;
 }
 
 form.ng-valid .p-button-outlined .p-button-label {
-  color: #1ba80f;
+  color: #22BD52;
 }
 
 .p-disabled .p-menuitem-link .p-steps-number {
@@ -1259,7 +1259,7 @@ button {
 }
 
 .add-more {
-  background: #1BA80F !important;
+  background: #22BD52 !important;
   border-radius: 5px;
   float: right;
 }
@@ -1288,7 +1288,7 @@ button {
 .cancel-btn {
   border: 0px !important;
   background: none !important;
-  color: #1BA80F !important;
+  color: #22BD52 !important;
   font-size: 17px;
 }
 
@@ -1376,13 +1376,13 @@ ul {
 }
 
 .weekPicker .p-datepicker table td.p-datepicker-today>span {
-  background: #1BA80F;
+  background: #22BD52;
   color: white;
-  border: 1px solid #1ba80f;
+  border: 1px solid #22BD52;
 }
 
 .weekPicker .p-datepicker .p-datepicker-header {
-  background: #1BA80F !important;
+  background: #22BD52 !important;
 }
 
 .weekPicker .p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month {
@@ -1781,30 +1781,30 @@ p {
 
 // Outlined green button (Back)
 .btn-outline-success {
-  border: 1.6px solid #19B00C;
+  border: 1.6px solid #22BD52;
   background: #fff;
-  color: #19B00C;
+  color: #22BD52;
   height: 28px !important;
   font-size: 11px !important;
 }
 
 .btn-outline-success:hover,
 .btn-outline-success:focus {
-  background: #eafbe7;
-  color: #19B00C;
+  background: #22BD52;
+  color: #fff;
 }
 
 // Filled green button (Next)
 button.btn.btn-success {
-  border: 1px solid #19B00C !important;
-  background: #19B00C !important;
+  border: 1px solid #22BD52 !important;
+  background: #22BD52 !important;
   color: #fff !important;
 }
 
 button.btn.btn-success:hover,
 button.btn.btn-success:focus {
-  background: #16990a !important;
-  border-color: #16990a !important;
+  background: #22BD52 !important;
+  border-color: #22BD52 !important;
   color: #fff !important;
 }
 
@@ -1812,7 +1812,7 @@ button.btn.btn-success:focus {
 .btn-link-success {
   border: none;
   background: transparent;
-  color: #19B00C;
+  color: #22BD52;
   box-shadow: none;
   padding: 0 8px;
   height: auto;
@@ -2562,7 +2562,7 @@ description-group {
   align-items: center;
   gap: 8px;
   border-radius: 24px;
-  background: #19B00C;
+  background: #22BD52;
   color: #fff;
   font-family: "Poppins", sans-serif;
   font-size: 14px;
@@ -2687,8 +2687,8 @@ description-group {
   align-items: center;
   gap: 8px;
   border-radius: 24px;
-  border: 1.6px solid #19B00C;
-  color: #19B00C;
+  border: 1.6px solid #22BD52;
+  color: #22BD52;
   font-family: 'Poppins', sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -2697,8 +2697,8 @@ description-group {
   transition: all 0.2s;
 
   &:hover {
-    background: #eafbe7;
-    color: #19B00C;
+    background: #22BD52;
+    color: #fff;
   }
 }
 
@@ -2710,7 +2710,7 @@ description-group {
   align-items: center;
   gap: 8px;
   border-radius: 24px;
-  background: #19B00C;
+  background: #22BD52;
   color: #fff;
   font-family: 'Poppins', sans-serif;
   font-size: 14px;
@@ -2735,8 +2735,8 @@ description-group {
 .btn-outline-success:active,
 .btn-outline-success.active,
 .btn-outline-success:focus {
-  background-color: #19B00C !important;
-  border-color: #19B00C !important;
+  background-color: #22BD52 !important;
+  border-color: #22BD52 !important;
   color: #fff !important;
 }
 

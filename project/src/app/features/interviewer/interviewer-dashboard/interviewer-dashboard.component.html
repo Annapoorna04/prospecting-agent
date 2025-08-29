@@ -23,7 +23,7 @@
          <div class="dash-info-sections">
             <div class="tile dash-info" (click)="onCardClick('schedule')">
                <div class="dash-detail">
-                  <div class="count-info" style="color: #1BA80F;">
+                  <div class="count-info" style="color: #22BD52;">
                      {{this.getInterviewData('InterviewScheduled')}}
                   </div>
                   <div class="name-info">Interviews Scheduled</div>
@@ -84,10 +84,10 @@
                            (click)="onTodayInterviewClick(interviewData)">
                            <div>{{ interviewData.jobSeekerName }}</div>
                            <div>{{ interviewData.jobTitle }}</div>
-                           <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
+                           <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#22BD52':'#CD0812'}">{{
                               getInterviewStatus(interviewData.status) }}</div>
                            <div *ngIf="interviewData.joinLink">
-                              <a [href]="interviewData.joinLink" target="_blank" style="color: #1BA80F;">
+                              <a [href]="interviewData.joinLink" target="_blank" style="color: #22BD52;">
                                  <button class="join-button">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
                                        viewBox="0 0 16 16" class="video-icon">
@@ -172,7 +172,7 @@
    'color': 'red'
 }">
    <div style="padding: 20px;">
-      <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+      <span style="color: #22BD52; font-size: 14px;">Date Filter</span>
       <div class="d-flex mt-1">
          <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
          <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>

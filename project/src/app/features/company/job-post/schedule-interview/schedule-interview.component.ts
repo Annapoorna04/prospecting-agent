@@ -1989,7 +1989,7 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
       selected.date === innerData.date;
 
     if (isSelected) {
-      return { 'background-color': '#1BA80F', 'color': 'white' };
+      return { 'background-color': '#22BD52', 'color': 'white' };
     }
 
     if (this.isMatchingWithCandidate(nestedInnerData, innerData.date)) {

@@ -797,7 +797,7 @@
                                             </div>
                                             <button pButton type="button" label="Add more"
                                                 class="p-button-outlined p-button-tertiary add-more-btn"
-                                                [disabled]="isQualificationValid()" style="color: #1ba80f !important;"
+                                                [disabled]="isQualificationValid()" style="color: #22BD52 !important;"
                                                 (click)="onSave(editSections.JobPostQualification,false)"
                                                 *ngIf="currentUpdateData === null"></button>
                                         </div>
@@ -851,7 +851,7 @@
                                             </div>
                                             <button pButton type="button" label="Add more"
                                                 class="p-button-outlined p-button-tertiary add-more-btn"
-                                                [disabled]="isRequiredSkillsValid()" style="color: #1ba80f"
+                                                [disabled]="isRequiredSkillsValid()" style="color: #22BD52"
                                                 (click)="onSave(editSections.JobPostSkill,false,true)"></button>
 
                                         </div>
@@ -900,7 +900,7 @@
                                             </div>
                                             <button pButton type="button" label="Add more"
                                                 class="p-button-outlined p-button-tertiary add-more-btn"
-                                                style="color: #1ba80f !important;"
+                                                style="color: #22BD52 !important;"
                                                 (click)="onSave(editSections.JobPostSkill,false,false)"
                                                 [disabled]="isDesiredSkillsValid()"
                                                 *ngIf="currentUpdateData === null"></button>
@@ -1080,7 +1080,7 @@
                 @if(jobPostInterviewFormGroup.get('interviewType')?.value != 1){
                 <div class="row py-6 mb-3" style="margin-top:30px"
                     *ngIf="jobPostInterviewFormGroup.controls.interviewingType.value === 'Technical' || jobPostInterviewFormGroup.get('interviewType')?.value === 4">
-                    <div style="color: #1ba80f; margin-bottom:0.4rem;">Related Skill Set</div>
+                    <div style="color: #22BD52; margin-bottom:0.4rem;">Related Skill Set</div>
                     <div class="tile mt-3">
                         <div [formGroup]="jobPostInterviewFormGroup">
                             <table aria-describedby="interview round" *ngIf="interviewRoundFromArray.length >= 1"
@@ -1404,7 +1404,7 @@
                     <ng-container *ngIf="!isEditing">
                         <button pButton type="button" label="Add more rounds"
                             class="p-button-outlined p-button-tertiary add-more-btn"
-                            [disabled]="checkskill(interviewRoundFromArray.value)" style="color: #1ba80f"
+                            [disabled]="checkskill(interviewRoundFromArray.value)" style="color: #22BD52"
                             (click)="addInterviewDetails(true)"></button>
                     </ng-container>
                 </div>

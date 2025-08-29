@@ -73,7 +73,7 @@
                            *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink && !isInterviewDatePassed(interviewData)"
                            style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                            <a [href]="interviewData?.joinLink" target="_blank"
-                              style="padding: 6px 16px; border: 1px solid #1BA80F; border-radius: 20px; background: #1BA80F; color: white; font-size: 12px; margin-right: 10px;">
+                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; margin-right: 10px;">
                               Join now
                            </a>
                         </div>
@@ -81,7 +81,7 @@
                            <button
                               *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View')"
                               (click)="onViewInterview(interviewData)"
-                              style="padding: 6px 16px; border: 1px solid #1BA80F; border-radius: 20px; background: white; color: #1BA80F; font-size: 12px;">
+                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px;">
                               View details
                            </button>
                            <button
@@ -99,7 +99,7 @@
                                     pTooltip="Cancel Interview" tooltipPosition="top"
                                     (click)="onCancelInterview(interviewData)"
                                     [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
+                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#22BD52','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
                                     style="font-size: 16px;">
                                     <span class="material-symbols-outlined" style="font-size: 18px;">cancel</span>
                                     Cancel
@@ -110,10 +110,10 @@
                                     pTooltip="Reschedule Interview" tooltipPosition="left"
                                     (click)="rescheduleInterviewSlotSelection(interviewData)"
                                     [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#1BA80F','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
+                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#22BD52','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
                                     style="font-size: 16px;">
                                     <span class="material-symbols-outlined"
-                                       [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#1BA80F'"
+                                       [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#22BD52'"
                                        [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
                                        event_available
                                     </span>
@@ -378,7 +378,7 @@
       </div>
    </div>
    <ng-template pTemplate="footer">
-      <button pButton class="p-button-success" style="float: right; color: #ffffff;background: #1ba80f;" type="button"
+      <button pButton class="p-button-success" style="float: right; color: #ffffff;background: #22BD52;" type="button"
          label="Okay" (click)="this.rescheduleSuccess = false"></button>
    </ng-template>
 </p-dialog>

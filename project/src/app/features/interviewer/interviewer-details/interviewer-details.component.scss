@@ -63,7 +63,7 @@
     background: #E4E8EE;
     transition: background 0.2s;
     &.active {
-      background: #1BA80F;
+      background: #22BD52;
     }
   }
 }
@@ -105,19 +105,19 @@
   height: 34px;
   padding: 10px 18px;
   border-radius: 24px;
-  border: 1.6px solid #19B00C;
-  color: #19B00C;
+  border: 1.6px solid #22BD52;
+  color: #22BD52;
   background: transparent;
   &:hover {
-    background: #eafbe7;
-    color: #19B00C;
+    background: #22BD52;
+    color: #22BD52;
   }
 }
 
 .btn-link {
   background: none;
   border: none;
-  color: #19B00C;
+  color: #22BD52;
   padding: 0 1rem;
   text-decoration: none;
   &:hover {
@@ -414,9 +414,9 @@ app-custom-dropdown[disabled] ::ng-deep .custom-dropdown {
   min-width: 138px;
   height: 35px;
   border-radius: 24px;
-  border: 1.6px solid #19B00C;
+  border: 1.6px solid #22BD52;
   background: #fff;
-  color: #19B00C;
+  color: #22BD52;
   font-size: 14px;
                 font-weight: 500;
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
@@ -427,7 +427,7 @@ app-custom-dropdown[disabled] ::ng-deep .custom-dropdown {
 width:1081px;
 }
 .btn-upload:disabled {
-  background: #eafbe7;
+  background: #22BD52;
   color: #b7e2c0;
   cursor: not-allowed;
         }
@@ -449,7 +449,7 @@ width:1081px;
   gap: 6px;
 }
 .resume-icon {
-  color: #1BA80F;
+  color: #22BD52;
   font-size: 18px;
             }
 .resume-details {
@@ -535,7 +535,7 @@ width:1081px;
 }
 
 .resume-view-link {
-  color: #1BA80F;
+  color: #22BD52;
   font-weight: 500;
   font-size: 12px;
   margin-right: 12px;
@@ -783,7 +783,7 @@ select.disabled-field {
   margin-right: 16px;
 }
 .resume-view-link {
-  color: #19B00C;
+  color: #22BD52;
   font-weight: 500;
   margin-right: -6px;
   text-decoration: none;

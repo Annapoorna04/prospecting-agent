@@ -972,10 +972,10 @@
                   gap: 8px;
                   flex-shrink: 0;
                   border-radius: 24px;
-                  border: 1px solid #19B00C;
+                  border: 1px solid #22BD52;
                   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
                   background: transparent;
-                  color: #19B00C;
+                  color: #22BD52;
                   font-family: Poppins;
                   font-size: 12px;
                   font-style: normal;
@@ -985,7 +985,7 @@
                   transition: all 0.3s;
 
                   &:hover {
-                    background: #19B00C;
+                    background: #22BD52;
                     color: white;
                   }
                 }
@@ -1216,7 +1216,7 @@
 
               .progress-bar-fill {
                 height: 100%;
-                background: linear-gradient(90deg, #1AB00C 0%, #19B00C 100%);
+                background: linear-gradient(90deg, #1AB00C 0%, #22BD52 100%);
                 transition: width 0.3s ease;
                 border-radius: 24px;
               }

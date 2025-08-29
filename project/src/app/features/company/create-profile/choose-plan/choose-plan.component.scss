@@ -117,7 +117,7 @@
 }
 
 .progress-bar.active {
-  background: #19B00C;
+  background: #22BD52;
 }
 
 .plan-toggle-row {
@@ -201,7 +201,7 @@
 .plan-card:hover,
 .plan-card.active {
   background: #fff;
-  border: 2px solid #19B00C;
+  border: 2px solid #22BD52;
   box-shadow: 0px 42px 34px 0px rgba(0, 77, 115, 0.37);
   z-index: 3;
   transform: translateY(-16px);
@@ -263,7 +263,7 @@
 }
 
 .badge-popular {
-  background: #19B00C;
+  background: #22BD52;
   color: #fff;
   font-size: 0.75rem;
   font-weight: 600;
@@ -308,9 +308,9 @@
   width: 100%;
   margin-top: auto;
   border-radius: 24px;
-  border: 1.6px solid #19B00C;
+  border: 1.6px solid #22BD52;
   background: #fff;
-  color: #19B00C;
+  color: #22BD52;
   font-family: 'Poppins', sans-serif;
   font-size: 1rem;
   font-weight: 500;
@@ -321,12 +321,12 @@
 
 .choose-plan-btn.active,
 .choose-plan-btn:focus {
-  background: #19B00C !important;
+  background: #22BD52 !important;
   color: #fff !important;
 }
 
 .plan-card.pro .choose-plan-btn {
-  background: #19B00C !important;
+  background: #22BD52 !important;
   color: #fff !important;
 }
 
@@ -354,7 +354,7 @@
 
 .credits-info-box {
   background: #F8F8F8;
-  border: 1.5px solid #19B00C;
+  border: 1.5px solid #22BD52;
   border-radius: 16px;
   padding: 2rem;
   margin: 2rem 4rem;

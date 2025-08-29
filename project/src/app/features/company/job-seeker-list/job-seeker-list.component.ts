@@ -1004,7 +1004,7 @@ export class JobSeekerListComponent implements OnInit, OnDestroy {
   }
 
   getAvatarColor(data: any): string {
-    const colors = ['#1BA80F', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+    const colors = ['#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
     const index = data?.userID ? data.userID % colors.length : 0;
     return colors[index];
   }

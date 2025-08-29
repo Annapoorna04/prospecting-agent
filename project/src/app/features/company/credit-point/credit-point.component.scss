@@ -1119,7 +1119,7 @@
 }
 
 .sub-button {
-  background-color: #1ba80f;
+  background-color: #22BD52;
   border-radius: 5px;
 }
 
@@ -1455,9 +1455,9 @@
           font-weight: 600;
           font-size: 14px;
           transition: all 0.3s ease;
-          border: 2px solid #19B00C;
+          border: 2px solid #22BD52;
           background: transparent;
-          color: #19B00C;
+          color: #22BD52;
           cursor: pointer;
           height: 40px;
           display: flex;
@@ -1465,18 +1465,18 @@
           justify-content: center;
 
           &:hover {
-            background: #19B00C;
+            background: #22BD52;
             color: white;
           }
 
           &.active {
-            background: #19B00C;
+            background: #22BD52;
             color: white;
           }
         }
 
         &:hover .choose-plan-btn {
-          background: #19B00C;
+          background: #22BD52;
           color: white;
         }
 
@@ -1555,9 +1555,9 @@
           width: 100%;
           margin-top: auto;
           border-radius: 24px;
-          border: 1.6px solid #19B00C;
+          border: 1.6px solid #22BD52;
           background: #fff;
-          color: #19B00C;
+          color: #22BD52;
           font-family: 'Poppins', sans-serif;
           font-size: 1rem;
           font-weight: 500;
@@ -1567,13 +1567,13 @@
 
           &.active,
           &:focus {
-            background: #19B00C !important;
+            background: #22BD52 !important;
             color: #fff !important;
           }
         }
 
         &.pro .choose-plan-btn {
-          background: #19B00C !important;
+          background: #22BD52 !important;
           color: #fff !important;
         }
       }
@@ -2094,7 +2094,7 @@
   }
 
   .confirmation-text {
-    color: #1ba80f;
+    color: #22BD52;
     font-family: Poppins;
     font-size: 14px;
     font-weight: 500;
@@ -2124,9 +2124,9 @@
   .cancel-btn {
     padding: 6px 89px;
     border-radius: 24px;
-    border: 1.6px solid #19B00C !important;
+    border: 1.6px solid #22BD52 !important;
     background: #FFF;
-    color: #19B00C;
+    color: #22BD52;
     font-family: Poppins;
     font-size: 14px;
     font-weight: 500;
@@ -2144,8 +2144,8 @@
   .add-btn {
     padding: 6px 96px;
     border-radius: 24px;
-    border: 1px solid #19B00C !important;
-    background: #19B00C;
+    border: 1px solid #22BD52 !important;
+    background: #22BD52;
     color: #FFF;
     font-family: Poppins;
     font-size: 14px;
@@ -2156,7 +2156,7 @@
     box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
 
     &:hover:not(:disabled) {
-      background: #19B00C;
+      background: #22BD52;
       transform: translateY(-1px);
     }
 

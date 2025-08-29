@@ -52,7 +52,7 @@
       <p style="font-weight: 600;font-size: 18px">
         What hours you are available?
       </p>
-      <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+      <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
           (click)="addData({ code:'availTimeAllDate', name:'availTimeAllDate'})">
           add
         </span> </div>
@@ -98,7 +98,7 @@
   <ng-template pTemplate="footer">
     <div *ngIf="showDateAvailability" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #1ba80f" (click)="showDateAvailability = false" (click)="selectedData = null"></button>
+        style="color: #22BD52" (click)="showDateAvailability = false" (click)="selectedData = null"></button>
       <button [disabled]="getDateArray.invalid || selectedDateCalendar.length == 0" pButton type="submit"
         class="p-button-primary " label="Apply" (click)="saveDateWiseTime()"></button>
     </div>
@@ -132,12 +132,12 @@
               </div>
 
               <div style="display: flex;flex-direction: row;gap: 10px;">
-                <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+                <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
                     (click)="addData(data)">
                     add
                   </span> </div>
                 <div>
-                  <!-- <span class="material-symbols-outlined" style="color: #1BA80F !important; cursor: pointer;"
+                  <!-- <span class="material-symbols-outlined" style="color: #22BD52 !important; cursor: pointer;"
                     (click)="toggleMenu(pointIndex,data.name)">
                     content_copy
                   </span> -->
@@ -200,7 +200,7 @@
   <ng-template pTemplate="footer">
     <div *ngIf="showWeekAvailability" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #1ba80f" (click)="showWeekAvailability = false" (click)="selectedDay = null"
+        style="color: #22BD52" (click)="showWeekAvailability = false" (click)="selectedDay = null"
         (click)="selectedWeekDay = []"></button>
       <button pButton type="submit" [disabled]="selectedDay ? getFromarrayControls(selectedDay).invalid : false"
         class="p-button-primary " label="Apply" (click)="preparePayload()"></button>

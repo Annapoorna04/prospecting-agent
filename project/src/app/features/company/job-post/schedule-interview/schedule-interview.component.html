@@ -250,14 +250,14 @@
                 </div>
 
                 <div class="flex flex-col gap-2" style="padding-left: 30px;">
-                    <div style="color: #1BA80F;font-weight: 600;">Required Skills</div>
+                    <div style="color: #22BD52;font-weight: 600;">Required Skills</div>
 
                     <div class="grid grid-cols-3 gap-4">
                         <ng-template #otherInterviewSkills>
                         <div
                             *ngFor="let skillData of selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound-1]?.jobPostInterviewRoundSkillDetails">
                             <div class="flex flex-row gap-2">
-                                <span class="material-symbols-outlined" style="color: #1BA80F;">
+                                <span class="material-symbols-outlined" style="color: #22BD52;">
                                     check_circle
                                 </span>
                                 <div>
@@ -273,7 +273,7 @@
                         <ng-container *ngIf="selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.interviewType === 4; else otherInterviewSkills">
                             <div *ngFor="let skillData of selectedJobDetails?.jobPostSkills">
                               <div class="flex flex-row gap-2">
-                                <span class="material-symbols-outlined" style="color: #1BA80F;">
+                                <span class="material-symbols-outlined" style="color: #22BD52;">
                                   check_circle
                                 </span>
                                 <div>
@@ -287,7 +287,7 @@
                           </ng-container>
                     </div>
                     <ng-container *ngIf="selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.isCodeTest">
-                        <div style="color: #1BA80F;font-weight: 600;margin-top: 15px;">Difficulty Level</div>
+                        <div style="color: #22BD52;font-weight: 600;margin-top: 15px;">Difficulty Level</div>
                         <div>
                           {{
                             selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound - 1]?.difficultyLevels || 'N/A'
@@ -339,19 +339,19 @@
                                                             class="flex flex-row"
                                                             (click)="selectCanddiateAvailability(data,innerData)">
                                                             <div class="py-2 px-2 rounded-pill"
-                                                                style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                style="cursor: pointer;border: 1px solid #22BD52;"
+                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#22BD52' , 'color':'white'} : {'background-color': 'white','color':'#22BD52'}">
                                                                 <div class=" d-flex justify-content-center"
                                                                     style="min-width: 70px;">
                                                                     <span class="exp">{{innerData?.startTime}}</span>
                                                                 </div>
                                                             </div>
-                                                            <div class="flex items-center" style="color: #1BA80F">
+                                                            <div class="flex items-center" style="color: #22BD52">
                                                                 --
                                                             </div>
                                                             <div class="py-2 px-2 rounded-pill"
-                                                                style="cursor: pointer;border: 1px solid #1BA80F;"
-                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#1BA80F' , 'color':'white'} : {'background-color': 'white','color':'#1BA80F'}">
+                                                                style="cursor: pointer;border: 1px solid #22BD52;"
+                                                                [ngStyle]="(selectedCandidateInterviewDate == data.date && selectedCandidateAvailability.startTime == innerData.startTime && selectedCandidateAvailability.endTime == innerData.endTime  ) ? {'background-color': '#22BD52' , 'color':'white'} : {'background-color': 'white','color':'#22BD52'}">
                                                                 <div class=" d-flex justify-content-center"
                                                                     style="min-width: 70px;">
                                                                     <span class="exp">{{innerData?.endTime}}</span>
@@ -385,7 +385,7 @@
                                         class="flex flex-row gap-2 justify-center items-center"
                                         (click)="candidaeAvailabilityToogleFull = !candidaeAvailabilityToogleFull">
                                         {{candidaeAvailabilityToogleFull ? 'Hide' : 'See more' }} <span
-                                            class="material-symbols-outlined" style="color: #1BA80F;cursor: pointer;">
+                                            class="material-symbols-outlined" style="color: #22BD52;cursor: pointer;">
                                             {{candidaeAvailabilityToogleFull ? 'expand_circle_up' :
                                             'expand_circle_right' }}
                                         </span>
@@ -496,7 +496,7 @@
                                                                     <ng-container *ngIf="nestedInnerData?.isMatchingDate">
                                                                         <div class="flex flex-row"
                                                                             (click)="selectInterviewerAvailability(mainData, innerData, nestedInnerData)">
-                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #22BD52;"
                                                                                 [ngClass]="getSlotClass(mainData, nestedInnerData, innerData)"
                                                                                 [ngStyle]="getSlotStyle(mainData, nestedInnerData, innerData)"
                                                                                 [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
@@ -504,10 +504,10 @@
                                                                                     <span class="exp">{{ nestedInnerData?.startTime }}</span>
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="flex items-center" style="color: #1BA80F">
+                                                                            <div class="flex items-center" style="color: #22BD52">
                                                                                 --
                                                                             </div>
-                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #1BA80F;"
+                                                                            <div class="py-2 px-2 rounded-pill" style="cursor: pointer; border: 1px solid #22BD52;"
                                                                                 [ngClass]="getSlotClass(mainData, nestedInnerData, innerData)"
                                                                                 [ngStyle]="getSlotStyle(mainData, nestedInnerData, innerData)"
                                                                                 [pTooltip]="'This slot aligns with the candidate!'" tooltipPosition="bottom">
@@ -547,7 +547,7 @@
                                             {{mainData.selectedInterviewerAvailabilityToogleFull ? 'Hide' : 'See more'
                                             }}
                                             <span class="material-symbols-outlined"
-                                                style="color: #1BA80F;cursor: pointer;">
+                                                style="color: #22BD52;cursor: pointer;">
                                                 {{mainData.selectedInterviewerAvailabilityToogleFull ?
                                                 'expand_circle_up' :
                                                 'expand_circle_right' }}
@@ -598,7 +598,7 @@
             </div>
 
             <div class="flex flex-row justify-between" style="padding-top: 10px;">
-                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;color: #1BA80F;"
+                <div class="text-lg" style="font-weight: 600;font-size: 18px;cursor: pointer;color: #22BD52;"
                     (click)="back()">
                     Back
                 </div>
@@ -685,7 +685,7 @@
             <div class="d-flex justify-content-between" style="background: #EDF6FF;">
                 <div class="mr-auto d-flex flex-row">
                     <img class="mt-1" height="45%" src="assets/images/skills.png" alt="skills">
-                    <h2 style="color: #1BA80F;">&nbsp;Key Skills</h2>
+                    <h2 style="color: #22BD52;">&nbsp;Key Skills</h2>
                 </div>
                 <div>
                 </div>
@@ -813,16 +813,16 @@
                         <div class="grid grid-cols-3 gap-3">
                             <div *ngFor="let innerData of data.availabilityTimeDTO" class="flex flex-row"
                                 (click)="selectedAddSlotTime(data,innerData)">
-                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #1BA80F;"
+                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #22BD52;"
                                     [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
                                     <div class=" d-flex justify-content-center" style="min-width: 70px;">
                                         <span class="exp">{{innerData?.startTime}}</span>
                                     </div>
                                 </div>
-                                <div class="flex items-center" style="color: #1BA80F">
+                                <div class="flex items-center" style="color: #22BD52">
                                     --
                                 </div>
-                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #1BA80F;"
+                                <div class="py-2 px-2 rounded-pill" style="cursor: pointer;border: 1px solid #22BD52;"
                                     [ngClass]="{'main_slots_time_active': isActive(data,innerData)}">
                                     <div class=" d-flex justify-content-center" style="min-width: 70px;">
                                         <span class="exp">{{innerData?.endTime}}</span>
@@ -838,7 +838,7 @@
     <div *ngIf="availabilityForAddSlots?.length > 2" class="flex flex-row gap-2 justify-center items-center"
         (click)="addSlotsToogleFull = !addSlotsToogleFull">
         {{addSlotsToogleFull ? 'Hide' : 'See more' }} <span class="material-symbols-outlined"
-            style="color: #1BA80F;cursor: pointer;">
+            style="color: #22BD52;cursor: pointer;">
             {{addSlotsToogleFull ? 'expand_circle_up' : 'expand_circle_right' }}
         </span>
     </div>

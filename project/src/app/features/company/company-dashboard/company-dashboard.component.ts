@@ -522,7 +522,7 @@ export class CompanyDashboardComponent implements OnInit {
         encode: { x: 'month', y: 'score' },
         datasetIndex: this.totalApplicantData ? 0 : 1,
         itemStyle: {
-          color: '#1ba80f' // Set the bar color to #1ba80f
+          color: '#22BD52' // Set the bar color to #22BD52
         },
         label: {
           show: true,

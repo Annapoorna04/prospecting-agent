@@ -240,9 +240,9 @@
 
     &.edit-btn {
         border-radius: 24px;
-        border: 1px solid #19B00C;
+        border: 1px solid #22BD52;
         box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-        color: #19B00C;
+        color: #22BD52;
         font-family: Poppins;
         font-size: 12px;
         font-style: normal;
@@ -250,16 +250,16 @@
         line-height: 24px;
 
         &:hover {
-            background-color: #19B00C;
+            background-color: #22BD52;
             color: white;
         }
     }
 
     &.activate-btn {
         border-radius: 24px;
-        border: 1px solid #19B00C;
+        border: 1px solid #22BD52;
         box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-        color: #19B00C;
+        color: #22BD52;
         font-family: Poppins;
         font-size: 12px;
         font-style: normal;
@@ -267,7 +267,7 @@
         line-height: 24px;
 
         &:hover {
-            background-color: #19B00C;
+            background-color: #22BD52;
             color: white;
         }
     }
@@ -290,11 +290,11 @@
     }
 
     &.reactivate-btn {
-        border-color: #19B00C;
-        color: #19B00C;
+        border-color: #22BD52;
+        color: #22BD52;
 
         &:hover {
-            background-color: #19B00C;
+            background-color: #22BD52;
             color: white;
         }
     }
@@ -500,7 +500,7 @@
 }
 
 ::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-    background-color: #1ba80f;
+    background-color: #22BD52;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
@@ -524,7 +524,7 @@
 }
 
 .inner__page_subtitle {
-    color: #1BA80F;
+    color: #22BD52;
     font-size: 18px;
     font-style: normal;
     font-weight: 400;
@@ -532,7 +532,7 @@
 }
 
 .uploadFile__svg {
-    background-color: #1BA80F;
+    background-color: #22BD52;
     border-radius: 0px !important;
     padding: 12px 20px;
 }

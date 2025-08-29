@@ -313,12 +313,12 @@
           align-items: center;
           flex-shrink: 0;
           border-radius: 24px;
-          border: 1px solid #19B00C;
+          border: 1px solid #22BD52;
           background: transparent;
           box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
           cursor: pointer;
           transition: all 0.2s ease;
-          color: #19B00C;
+          color: #22BD52;
           font-family: Poppins, sans-serif;
           font-size: 12px;
           font-style: normal;
@@ -329,7 +329,7 @@
 
           &:hover {
             background: rgba(25, 176, 12, 0.05);
-            border-color: #19B00C;
+            border-color: #22BD52;
             transform: translateY(-1px);
             box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
           }
@@ -400,12 +400,12 @@
             gap: 8px;
             flex-shrink: 0;
             border-radius: 24px;
-            border: 1px solid #19B00C;
+            border: 1px solid #22BD52;
             background: transparent;
             box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
             cursor: pointer;
             transition: all 0.2s ease;
-            color: #19B00C;
+            color: #22BD52;
             font-family: Poppins, sans-serif;
             font-size: 12px;
             font-style: normal;
@@ -416,7 +416,7 @@
 
             &:hover {
               background: rgba(25, 176, 12, 0.05);
-              border-color: #19B00C;
+              border-color: #22BD52;
               transform: translateY(-1px);
               box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
             }
@@ -576,11 +576,11 @@
               }
               
               &:not(.p-disabled):hover {
-                border-color: #1ba80f;
+                border-color: #22BD52;
               }
               
               &.p-focus {
-                border-color: #1ba80f;
+                border-color: #22BD52;
                 box-shadow: 0 0 0 2px rgba(27, 168, 15, 0.1);
               }
               
@@ -1018,12 +1018,12 @@
             gap: 8px;
             flex-shrink: 0;
             border-radius: 24px;
-            border: 1px solid #19B00C;
+            border: 1px solid #22BD52;
             background: transparent;
             box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
             cursor: pointer;
             transition: all 0.2s ease;
-            color: #19B00C;
+            color: #22BD52;
             font-family: Poppins, sans-serif;
             font-size: 12px;
             font-style: normal;
@@ -1034,7 +1034,7 @@
 
             &:hover {
               background: rgba(25, 176, 12, 0.05);
-              border-color: #19B00C;
+              border-color: #22BD52;
               transform: translateY(-1px);
               box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
             }
@@ -1244,7 +1244,7 @@
           transition: border-color 0.2s ease;
 
           &:focus {
-            border-color: #19B00C;
+            border-color: #22BD52;
             box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.1);
           }
 
@@ -1404,7 +1404,7 @@
               transition: border-color 0.2s ease;
 
               &:focus {
-                border-color: #19B00C;
+                border-color: #22BD52;
                 box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.1);
               }
 
@@ -1519,8 +1519,8 @@
 
     .btn-update {
       border-radius: 34px;
-      border: 1px solid #19B00C;
-      background: #19B00C;
+      border: 1px solid #22BD52;
+      background: #22BD52;
       width: 138px;
       height: 35px;
       flex-shrink: 0;
@@ -1533,7 +1533,7 @@
       line-height: normal;
       color: #FFF;
       -webkit-text-stroke-width: 0.1px;
-      -webkit-text-stroke-color: #19B00C;
+      -webkit-text-stroke-color: #22BD52;
       outline: none;
 
       &:hover {
@@ -1851,8 +1851,8 @@
 
       .btn-update {
         border-radius: 34px;
-        border: 1px solid #19B00C;
-        background: #19B00C;
+        border: 1px solid #22BD52;
+        background: #22BD52;
         width: 138px;
         height: 35px;
         color: #FFF;

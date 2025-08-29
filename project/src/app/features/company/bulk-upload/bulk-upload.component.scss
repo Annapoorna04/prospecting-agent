@@ -41,7 +41,7 @@
 }
 
 ::ng-deep .p-tabview .p-tabview-nav .p-tabview-ink-bar {
-    background-color: #1ba80f;
+    background-color: #22BD52;
 }
 
 ::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:focus {
@@ -71,7 +71,7 @@
 }
 
 .inner__page_subtitle {
-    color: #1BA80F;
+    color: #22BD52;
     font-size: 18px;
     font-style: normal;
     font-weight: 400;
@@ -79,7 +79,7 @@
 }
 
 .uploadFile__svg {
-    background-color: #1BA80F;
+    background-color: #22BD52;
     border-radius: 0px !important;
     padding: 12px 20px;
 }
@@ -635,7 +635,7 @@ textarea {
 
 ::ng-deep .custom-table th.p-highlight .p-sorticon,
 ::ng-deep .custom-table th:hover .p-sorticon {
-    color: #1BA80F !important;
+    color: #22BD52 !important;
 }
 
 .pagination-container {
@@ -770,7 +770,7 @@ textarea {
 }
 
 .csv-btn:hover .pi-download {
-    color: #1BA80F;
+    color: #22BD52;
     /* primary green on hover */
 }
 
@@ -976,7 +976,7 @@ textarea {
             border: none;
 
             &.btn-primary {
-                background-color: #1ba80f;
+                background-color: #22BD52;
                 color: white;
 
                 &:hover:not(:disabled) {

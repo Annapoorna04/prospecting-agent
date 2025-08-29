@@ -60,7 +60,7 @@
   transition: border-color 0.2s;
 
   &:focus {
-    border-color: #1BA80F;
+    border-color: #22BD52;
   }
 
   &::placeholder {
@@ -84,7 +84,7 @@
   margin-bottom: 8px;
 
   &:focus {
-    border-color: #1BA80F;
+    border-color: #22BD52;
   }
 
   &::placeholder {
@@ -188,8 +188,8 @@
   height: 30px;
   flex-shrink: 0;
   border-radius: 34px;
-  border: 1px solid #19B00C;
-  background: #19B00C;
+  border: 1px solid #22BD52;
+  background: #22BD52;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -212,7 +212,7 @@
 .excel-export-text {
   color: #FFF;
   -webkit-text-stroke-width: 0.1px;
-  -webkit-text-stroke-color: #19B00C;
+  -webkit-text-stroke-color: #22BD52;
   font-family: Poppins;
   font-size: 12px;
   font-style: normal;
@@ -297,7 +297,7 @@
   gap: 8px;
   flex-shrink: 0;
   border-radius: 24px;
-  border: 1px solid #19B00C;
+  border: 1px solid #22BD52;
   background: #FFF;
   box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
   cursor: pointer;
@@ -310,7 +310,7 @@
 }
 
 .view-details-text {
-  color: #19B00C;
+  color: #22BD52;
   font-family: Poppins;
   font-size: 12px;
   font-style: normal;
@@ -345,7 +345,7 @@
 }
 
 .material-symbols-outlined {
-  color: var(--Primary-600, #1BA80F);
+  color: var(--Primary-600, #22BD52);
   font-size: 16px;
 }
 
@@ -435,7 +435,7 @@
   transition: border-color 0.2s;
 
   &:focus {
-    border-color: #1BA80F;
+    border-color: #22BD52;
   }
 }
 
@@ -595,7 +595,7 @@
   padding-top: 2%;
 
   a {
-    color: var(--Primary-600, #1BA80F);
+    color: var(--Primary-600, #22BD52);
     text-decoration: none;
     font-family: Poppins;
     font-size: 14px;
@@ -622,7 +622,7 @@
 
 // Checkbox Styles
 .checkbox {
-  accent-color: var(--Primary-600, #1BA80F);
+  accent-color: var(--Primary-600, #22BD52);
 }
 
 // Filter Fields
@@ -741,7 +741,7 @@
   transition: color 0.2s ease;
 
   &:hover {
-    color: #1BA80F;
+    color: #22BD52;
     text-decoration: underline;
   }
 }
@@ -766,7 +766,7 @@
   border-radius: 16px;
 
   &:hover {
-    color: #1BA80F;
+    color: #22BD52;
     background-color: #f0f8ff;
     text-decoration: none;
   }

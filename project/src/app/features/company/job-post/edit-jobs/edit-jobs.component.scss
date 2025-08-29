@@ -72,7 +72,7 @@
     .p-tabview-nav {
       .p-tabview-ink-bar {
         left: unset;
-        background-color: #1BA80F;
+        background-color: #22BD52;
         bottom: 0 !important;
         height: 2px !important;
         top: unset !important;
@@ -180,7 +180,7 @@
 }
 
 .p-component:disabled {
-  color: #1ba80f;
+  color: #22BD52;
 }
 
 .p-component:disabled {
@@ -245,7 +245,7 @@
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  color: #1BA80F;
+  color: #22BD52;
   font-weight: 500;
   font-size: 18px;
   border-bottom: 1px solid #6C86A0;
@@ -265,7 +265,7 @@
 .heading-job {
   display: flex;
   gap: 3px;
-  border-bottom: 2px solid #1BA80F;
+  border-bottom: 2px solid #22BD52;
   padding-left: 4px;
   padding-right: 20px;
   padding-top: 0.8rem;
@@ -329,7 +329,7 @@ hr {
     border-bottom: 1px dashed #D5D5D5;
 
     i {
-      color: #1BA80F;
+      color: #22BD52;
     }
 
     span {
@@ -402,7 +402,7 @@ h3 {
 
   a {
     float: right;
-    color: #1ba80f;
+    color: #22BD52;
   }
 }
 
@@ -420,7 +420,7 @@ h3 {
 
   .edit-btn {
     cursor: pointer;
-    color: #1ba80f
+    color: #22BD52
   }
 
   .delete-btn {
@@ -567,7 +567,7 @@ p-radiobutton {
 }
 
 .p-dialog .p-dialog-header {
-  background: #1BA80F !important;
+  background: #22BD52 !important;
 }
 
 .no-location {
@@ -725,11 +725,11 @@ input:checked+.slider .off {
 }
 
 .hb-edit-action {
-  color: #1ba80f !important;
+  color: #22BD52 !important;
 
   &:hover,
   &:focus {
-    color: #1ba80f !important;
+    color: #22BD52 !important;
   }
 }
 

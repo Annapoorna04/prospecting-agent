@@ -642,7 +642,7 @@ export class InterviewerProfileComponent implements OnInit {
   getColor(text: string): string {
     switch (text) {
       case 'Scheduled':
-        return '#1BA80F';
+        return '#22BD52';
       case 'Cancel':
         return '#E0656B';
       case 'Reject':
@@ -652,7 +652,7 @@ export class InterviewerProfileComponent implements OnInit {
       case 'Re-Scheduled':
         return '#0465CB';
       default:
-        return '#1BA80F';
+        return '#22BD52';
     }
   }
 
@@ -678,7 +678,7 @@ export class InterviewerProfileComponent implements OnInit {
   }
 
   getAvatarColor(data: any): string {
-    const colors = ['#1BA80F', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+    const colors = ['#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
     const index = data?.userID ? data.userID % colors.length : 0;
     return colors[index];
   }
