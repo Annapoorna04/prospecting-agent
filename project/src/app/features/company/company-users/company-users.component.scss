@@ -915,3 +915,33 @@ input[type=file]::file-selector-button:hover {
         box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
     }
 }
+
+::ng-deep .p-confirmdialog {
+    .p-dialog-footer {
+        display: flex !important;
+        justify-content: space-between !important;
+        gap: 0 !important;
+        padding: 1rem !important;
+        
+        .confirmation-content {
+            h2 {
+                color: #333 !important;
+                font-family: Poppins !important;
+                font-size: 20px !important;
+                font-style: normal !important;
+                font-weight: 500 !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            p {
+                color: #717171 !important;
+                text-align: center !important;
+                font-family: Poppins !important;
+                font-size: 14px !important;
+                font-style: normal !important;
+                font-weight: 400 !important;
+                line-height: normal !important;
+            }
+        }
+    }
+}

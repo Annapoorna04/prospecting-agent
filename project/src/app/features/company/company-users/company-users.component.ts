@@ -104,6 +104,8 @@ export class CompanyUsersComponent implements OnDestroy {
     { label: 'Deleted', value: 'deleted' }
   ];
 
+  confirmationMessage: string = '';
+
   deleteUserModal: boolean = false;
   disableDelete: boolean = false;
   obs: Subscription = new Subscription;
@@ -662,16 +664,15 @@ export class CompanyUsersComponent implements OnDestroy {
     }
 
     if (user.isActive) {
-      message = 'Do you want to deactivate this user?'
+      this.confirmationMessage = 'Do you want to deactivate this user?'
       status = 'inactive'
     } else {
-      message = 'Do you want to activate this user?'
+      this.confirmationMessage = 'Do you want to activate this user?'
       status = 'active'
     }
     this.confirmationService.confirm({
-      message: message,
+      message: this.confirmationMessage,
       header: 'Confirmation',
-      icon: 'pi pi-info-circle',
       accept: () => {
         this.loadingService.showLoading()
         this.changeUserStatus(user, status);
