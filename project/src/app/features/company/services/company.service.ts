@@ -398,6 +398,19 @@ export class CompanyService {
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
   }
 
+  getAllInterviewers(companyID: number, email?: string) {
+    let url = `${environment.aggBaseUrl}/ScheduleInterview/getallinterviewers?companyID=${companyID}`;
+    if (email) {
+      url += `&email=${email}`;
+    }
+    return this.http.get<any>(url);
+  }
+
+  getAvailabilityV2(userID: number, date: string) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityv2?userID=${userID}&date=${date}`;
+    return this.http.get<any>(url);
+  }
+
   getJobsPostDetails() {
     return this.http.get<any>(`${environment.aggBaseUrl}/JobPosting/getbypostingid`)
   }
@@ -1258,6 +1271,12 @@ export class CompanyService {
     const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
     const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };
     return this.http.post<any>(url, body);
+  }
+
+  // Get availability for interviewer with full user details
+  getAvailabilityForInterviewer(email: string, jobPostID: number, round: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityforinterview?email=${encodeURIComponent(email)}&jobPostID=${jobPostID}&round=${round}`;
+    return this.http.get<any>(url);
   }
 
 }

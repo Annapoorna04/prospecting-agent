@@ -687,6 +687,15 @@ export class PostJobService {
     return this.http.post<any>(url, payload);
   }
 
+  checkUserAvailability(userIDs: number[], utcTime: string) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/checkuseravailability`;
+    const payload = {
+      userIDs: userIDs,
+      utcTime: utcTime
+    };
+    return this.http.post<any>(url, payload);
+  }
+  
   private mapDifficultyLevels(difficultyLevels: any, interviewType: number): any {
     if (interviewType !== 2 && interviewType !== 4) {
       return difficultyLevels;

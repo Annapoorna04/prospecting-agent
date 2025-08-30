@@ -4,6 +4,59 @@
 }
 
 // ============================================================================
+// INITIALS CIRCLE STYLES
+// ============================================================================
+
+.profile-picture {
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  // Default size (same as avatar.sm)
+  width: 40px;
+  height: 40px;
+  
+  // Small size variant (same as avatar.xs)
+  &.xs {
+    width: 32px;
+    height: 32px;
+  }
+  
+  // Large size variant
+  &.lg {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+.initials-circle {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  color: #2B2B2B;
+  border-radius: 50%;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  
+  // Adjust font size for different profile-picture sizes
+  .profile-picture.xs & {
+    font-size: 12px;
+  }
+  
+  .profile-picture.lg & {
+    font-size: 16px;
+  }
+}
+
+// ============================================================================
 // MAIN CONTAINER & LAYOUT
 // ============================================================================
 
@@ -29,6 +82,65 @@
   align-items: center;
   gap: 0px;
   padding: 0px 0 6px;
+  
+  .date-picker-section {
+    margin-left: auto; // Push to the right
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    .date-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      white-space: nowrap;
+    }
+    
+    // Custom styling for the calendar in page bar
+    ::ng-deep .p-calendar {
+      .p-inputtext {
+        border: 1px solid #E8EDF3;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #111827;
+        background: white;
+        min-width: 140px;
+        transition: all 0.2s ease;
+
+        // &:hover {
+        //   border-color: #10b981;
+        //   box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+        // }
+
+        // &:focus {
+        //   border-color: #10b981;
+        //   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        //   outline: none;
+        // }
+      }
+
+      .p-datepicker-trigger {
+        border: none;
+        background: transparent;
+        color: #6B7280;
+        padding: 8px;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #f3f4f6;
+          color: #374151;
+        }
+
+        &:focus {
+          outline: none;
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+      }
+    }
+  }
 }
 
 .title {
@@ -91,16 +203,16 @@
     background: white;
     transition: all 0.2s ease;
 
-    &:hover {
-      border-color: #10b981;
-      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
-    }
+    // &:hover {
+    //   border-color: #10b981;
+    //   box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+    // }
 
-    &:focus {
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-      outline: none;
-    }
+    // &:focus {
+    //   border-color: #10b981;
+    //   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    //   outline: none;
+    // }
   }
 
   // Custom styling for the calendar icon button
@@ -158,8 +270,8 @@
 }
 
 .avatar {
-  width: 36px;
-  height: 36px;
+  // width: 36px;
+  // height: 36px;
   border-radius: 16px;
   overflow: hidden;
   flex-shrink: 0;
@@ -630,7 +742,7 @@
     text-align: center;
     background: #FFE9EA;
     border: 1px dashed #F4B2B3;
-    border-radius: 8px;
+    border-radius: 12px;
     margin: 0px 0;
     font-weight: 400;
 
@@ -639,6 +751,28 @@
       padding: 16px;
       font-size: 13px;
     }
+  }
+}
+
+.no-matching-slots-message-all{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 20px;
+  color: #9C080A;
+  font-size: 11px;
+  text-align: center;
+  background: #FFE9EA;
+  border: 1px dashed #F4B2B3;
+  border-radius: 12px;
+  margin: 0px 0;
+  font-weight: 400;
+
+  // Responsive adjustments
+  @media (max-width: 768px) {
+    padding: 16px;
+    font-size: 13px;
   }
 }
 
@@ -664,6 +798,27 @@
     border-color: #16a34a;
     box-shadow: 0 2px 4px rgba(34, 197, 94, 0.3);
   }
+
+  &.past {
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-color: #d1d5db;
+    cursor: not-allowed;
+    opacity: 0.6;
+
+    &:hover {
+      background: #f3f4f6;
+      border-color: #d1d5db;
+    }
+
+    &.selected {
+      background: #f3f4f6;
+      color: #9ca3af;
+      border-color: #d1d5db;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+  }
 }
 
 // ============================================================================
@@ -688,6 +843,28 @@
     font-size: 10px;
     padding: 4px 10px;
   }
+
+  &.past {
+    background: #f9fafb;
+    color: #9ca3af;
+    border-color: #e5e7eb;
+    opacity: 0.6;
+    cursor: not-allowed;
+
+    &.matching {
+      background: #f9fafb;
+      color: #9ca3af;
+      border-color: #e5e7eb;
+      opacity: 0.6;
+    }
+
+    &.selected {
+      background: #f9fafb;
+      color: #9ca3af;
+      border-color: #e5e7eb;
+      opacity: 0.6;
+    }
+  }
 }
 
 // ============================================================================
@@ -698,7 +875,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 4px;
 }
 
 .filter-dropdowns {
@@ -830,7 +1007,7 @@
   background: #FFFFFF;
   padding: 4px 8px;
   flex: 1;
-  // min-width: 220px;
+  width: 300px;
   position: relative;
 
   span {
@@ -921,6 +1098,26 @@
         }
       }
 
+      .search-loading {
+        padding: 16px;
+        text-align: center;
+        color: #6b7280;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        .material-symbols-outlined {
+          font-size: 18px;
+          color: #9ca3af;
+          
+          &.rotating {
+            animation: rotate 1s linear infinite;
+          }
+        }
+      }
+
       .search-result-item {
         display: flex;
         align-items: center;
@@ -947,61 +1144,34 @@
           // border: 2px solid #e5e7eb;
         }
 
-        .result-info {
+                .result-email {
           flex: 1;
           min-width: 0;
 
-          .result-name {
+          .email-text {
             font-weight: 500;
             color: #101828;
             font-size: 14px;
-            margin-bottom: 4px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
           }
+        }
 
-          .result-details {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 12px;
-
-            .badge {
-              background: #fef3c7;
-              color: #92400e;
-              padding: 2px 8px;
-              border-radius: 12px;
-              font-weight: 400;
-              font-size: 10px;
-              white-space: nowrap;
-            }
-
-            .score {
-              color: #616161;
-              font-weight: 400;
-              font-size: 12px;
-            }
-
-            .location-info {
-              color: #444444;
-              font-weight: 400;
-              font-size: 11px;
-              max-width: 150px;
-              overflow: hidden;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-            }
-          }
+        .result-action {
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
 
         .add-icon {
           color: #10b981;
-          font-size: 20px;
-          padding: 4px;
+          font-size: 18px;
+          padding: 6px;
           border-radius: 50%;
           background: #ecfdf5;
           transition: all 0.2s ease;
+          cursor: pointer;
 
           &:hover {
             background: #10b981;
@@ -1088,9 +1258,22 @@
   margin-top: 10px;
 }
 
+// Two-column grid layout for interviewer cards
+.interviewer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+  
+  // Responsive design - single column on smaller screens
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .iv-card {
   background: #fff;
-  border: 1px solid #edf2f6;
+  border: 1px solid #d9dbdc;
   border-radius: 16px;
   padding: 14px;
   display: grid;
@@ -1430,6 +1613,26 @@
   }
 }
 
+// Modal availability display styling
+.iv-availability {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+
+  .avail {
+    margin-left: 0; // Override the auto margin from main availability
+    font-size: 11px;
+    font-weight: 500;
+    
+    .dot {
+      width: 8px;
+      height: 8px;
+    }
+  }
+}
+
 // Remove button styling for pick list
 .pick-row .remove-btn {
   border: none;
@@ -1480,6 +1683,40 @@
   border-radius: 10px;
   margin-top: 10px;
   white-space: nowrap;
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  // Enabled state styling
+  &:not(:disabled) {
+    border: 1px solid #22BD52;
+    color: #22BD52;
+    background: #ffffff;
+    font-weight: 600;
+
+    &:hover {
+      background: #ffffff;
+      border-color: #22BD52;
+      color: #22BD52;
+    }
+
+    &:active {
+      background: #ffffff;
+      border-color: #22BD52;
+      color: #22BD52;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #22BD52;
+    }
+  }
+
+  &:disabled {
+    border: 1px solid #e5e7eb;
+    color: #9ca3af;
+    background: #f3f4f6;
+    cursor: not-allowed;
+  }
 }
 
 // ============================================================================
@@ -1544,7 +1781,7 @@
 
   .proceed-btn {
     width: 154px;
-    background: #22BD52;
+    background: #19B00C;
     color: white;
     border: none;
     border-radius: 24px;
@@ -1768,6 +2005,13 @@
           font-size: 12px;
           font-weight: 400;
         }
+
+        .busy {
+          margin-right: 50px;
+          font-weight: 500;
+          font-size: 14px;
+          color: #FF0004;
+        }
       }
 
       .cl3 {
@@ -1944,9 +2188,35 @@
       transition: all 0.2s ease;
       margin-bottom: 8px;
 
+      // Enabled state styling
+      &:not(:disabled) {
+        background: #ffffff;
+        border: 1px solid #22BD52;
+        color: #22BD52;
+        font-weight: 600;
+
+        &:hover {
+          background: #ffffff;
+          border-color: #22BD52;
+          color: #22BD52;
+        }
+
+        &:active {
+          background: #ffffff;
+          border-color: #22BD52;
+          color: #ffffff;
+        }
+
+        &:focus {
+          outline: none;
+          border-color: #22BD52;
+        }
+      }
+
       &:hover:not(:disabled) {
-        background: #f9fafb;
-        border-color: #9ca3af;
+        background: #f0fdf4;
+        border-color: #22BD52;
+        color: #22BD52;
       }
 
       &:disabled {
@@ -2045,8 +2315,8 @@
             width: 120px !important;
 
             &:hover {
-              background: #e9e9e9 !important;
-              color: #000000 !important;
+              background: #22BD52 !important;
+              color: #ffffff !important;
             }
           }
 
@@ -2114,8 +2384,8 @@
     // width: 120px !important;
 
     &:hover {
-      background: #e9e9e9 !important;
-      color: #000000 !important;
+      background: #22BD52 !important;
+      color: #ffffff !important;
     }
   }
 
@@ -2263,7 +2533,7 @@
 
 // Selected slot styling
 .pill.selected {
-  background-color: #22BD52 !important;
+  background-color: #1BA80F !important;
   color: white !important;
   border: 2px solid #0d8f00;
 }
@@ -2293,8 +2563,8 @@
 
 
   &:hover {
-    background: #e9e9e9 !important;
-    color: #000000 !important;
+    background: #22BD52 !important;
+    color: #ffffff !important;
   }
 }
 
@@ -2308,4 +2578,22 @@
   &:hover {
     background: #22BD52 !important;
   }
+}
+
+// ============================================================================
+// ANIMATIONS
+// ============================================================================
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+::ng-deep .p-datepicker{
+  top: -166.667px !important;
+  left: -60.6667px !important;
 }

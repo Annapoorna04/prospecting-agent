@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, OnInit } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnInit, ChangeDetectorRef } from '@angular/core';
 import { isPlatformBrowser, Location } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CandidateService } from '../../../../candidate/candidate.service';
@@ -8,6 +8,7 @@ import { CommonService } from '../../../../../shared/services/common.service';
 import { CustomDropdownComponent } from '../../../../../shared/custom-dropdown/custom-dropdown.component';
 import { PostJobService } from '../../post-job.service';
 import { JobPostService } from '../../job-post.service';
+import { CompanyService } from '../../../services/company.service';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import moment from 'moment';
@@ -23,6 +24,7 @@ interface Slot {
   label: string;
   startTime?: string;
   endTime?: string;
+  isPast?: boolean; // Indicates if this slot is in the past for today's date
 }
 
 interface Interviewer {
@@ -57,6 +59,11 @@ interface Interviewer {
   tabDisplayDate?: string;
   // General label for zone (IANA (ABBR)) used in Tab 1
   zoneLabel?: string;
+  // Availability check properties
+  isAvailable?: boolean; // New property for availability status from API
+  availabilityChecked?: boolean; // Track if availability was checked
+  // Search result properties
+  email?: string; // Email from search results
 }
 
 interface AvailabilityTimeDTO {
@@ -152,6 +159,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   selectedDate: Date = new Date();
   selectedDateQuick: Date = new Date(); // Date for Quick Schedule tab
   selectedDateCustom: Date = new Date(); // Date for Custom Schedule tab
+
+  // Minimum date restrictions (disable past dates)
+  minDate: Date = new Date(); // Today's date as minimum
+  minDateQuick: Date = new Date(); // For Quick Schedule tab
+  minDateCustom: Date = new Date(); // For Custom Schedule tab
   
   // Entry type properties
   isFromSpecialRound: boolean = false;
@@ -194,8 +206,34 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   // MODAL PROPERTIES
   // ============================================================================
   
-  showModal = false;
-  modalType: 'interview-preview' | 'add-time-slot' = 'interview-preview';
+  private _showModal = false;
+  
+  get showModal(): boolean {
+    return this._showModal;
+  }
+  
+  set showModal(value: boolean) {
+    if (this._showModal !== value) {
+      this._showModal = value;
+      // Reset client interviewer form state when modal opens/closes
+      if (value === false) {
+        this.closeClientInterviewerForm();
+      }
+    }
+  }
+  private _modalType: 'interview-preview' | 'add-time-slot' = 'interview-preview';
+  
+  get modalType(): 'interview-preview' | 'add-time-slot' {
+    return this._modalType;
+  }
+  
+  set modalType(value: 'interview-preview' | 'add-time-slot') {
+    if (this._modalType !== value) {
+      this._modalType = value;
+      // Reset client interviewer form state when modal type changes
+      this.closeClientInterviewerForm();
+    }
+  }
   
   // ============================================================================
   // TAB PROPERTIES
@@ -214,7 +252,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   candidate = {
     name: '',
     role: '', // Will be populated from query params only
-    avatarUrl: 'assets/images-v2/image-preview.svg',
+    avatarUrl: '', // Empty string to show initials instead of default image
     badge: '',
     note: '',
     time: '',
@@ -224,12 +262,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     timezone: ''
   };
   
-  candidateSlots = [
-    { label: '9:00–10:00' },
-    { label: '10:00–11:00' },
-    { label: '11:00–12:00' },
-    { label: '14:00–15:00' },
-    { label: '15:00–16:00' }
+  candidateSlots: Slot[] = [
+    { label: '9:00–10:00', isPast: false },
+    { label: '10:00–11:00', isPast: false },
+    { label: '11:00–12:00', isPast: false },
+    { label: '14:00–15:00', isPast: false },
+    { label: '15:00–16:00', isPast: false }
   ];
   
   selectedSlotIndex = -1;
@@ -278,6 +316,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   // Time slot options for custom dropdown
   timeSlotOptions: any[] = [];
+  originalTimeSlotOptions: any[] = []; // Store the full set of 24 options
   selectedTimeSlotMainOption: any = null;
   selectedTimeSlotSecondaryOption: any = null;
 
@@ -301,6 +340,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   interviewerSearchQuery = '';
   showInterviewerDropdown = false;
   interviewerSearchResults: Interviewer[] = [];
+
+  // Search dropdown properties
+  showSearchDropdown = false;
+  searchResults: Interviewer[] = [];
+  isSearching = false;
 
   // Search interviewers from the loaded data
   searchInterviewers(): void {
@@ -327,6 +371,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     );
 
     if (!alreadyExists) {
+      // Initialize availability status for new interviewer
+      interviewer.isAvailable = true; // Default to available
+      interviewer.availabilityChecked = false; // Not checked yet
       this.customPick.push(interviewer);
     }
 
@@ -338,6 +385,21 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     // If Tab 2 has both selections, compute display for Tab 2 rows
     if (this.selectedTimeSlotMainOption?.value && (this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
       this.updateTab2ParticipantDisplays();
+    }
+    
+    // NEW: Check availability if both time slot and timezone are selected
+    if (this.selectedTimeSlotMainOption?.value && (this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
+      this.checkInterviewerAvailability();
+    } else if (this.selectedTimeSlotMainOption?.value || (this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
+      // Show validation error if only one field is selected
+      this.showAvailabilityValidationError();
+    }
+    
+    // NEW: Also check if this interviewer needs availability status initialized
+    // This ensures newly added interviewers get proper availability tracking
+    if (interviewer && !interviewer.hasOwnProperty('isAvailable')) {
+      interviewer.isAvailable = true; // Default to available
+      interviewer.availabilityChecked = false; // Not checked yet
     }
   }
 
@@ -494,8 +556,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     private commonService: CommonService,
     private postJobService: PostJobService,
     private jobPostService: JobPostService,
+    private companyService: CompanyService,
     private loader: LoadingSpinnerService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   private lockBodyScroll(): void {
@@ -1056,7 +1120,33 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     const hasModalSelections = this.modalType !== 'add-time-slot' || (
       !!this.selectedTimeSlotSecondaryOption?.value && !!this.selectedTimezoneSecondaryOption?.value
     );
-    return hasRegular && participantCount <= 3 && hasModalSelections;
+    
+    // Check if interviewers are available (only for add-time-slot modal, not for interview-preview)
+    let interviewersAvailable = true;
+    if (this.modalType === 'add-time-slot') {
+    if (this.activeTab === 'quick') {
+      // For quick tab, check if selected interviewers are available
+      if (this.selectedInterviewers.length > 0) {
+        interviewersAvailable = this.selectedInterviewers.every(iv => iv.isAvailable === true);
+      }
+    } else {
+      // For custom tab, check if custom pick interviewers are available
+      if (this.customPick && this.customPick.length > 0) {
+        interviewersAvailable = this.customPick.every(iv => iv.isAvailable === true);
+        }
+      }
+    }
+    
+    const result = hasRegular && participantCount <= 3 && hasModalSelections && interviewersAvailable;
+    
+    if (this.activeTab === 'custom' && this.customPick && this.customPick.length > 0 && this.modalType === 'add-time-slot') {
+      console.log('isScheduleButtonEnabled - customPick availability status:');
+      this.customPick.forEach((iv, index) => {
+        console.log(`  Interviewer ${index + 1} (${iv.name}): isAvailable = ${iv.isAvailable}, availabilityChecked = ${iv.availabilityChecked}`);
+      });
+    }
+    
+    return result;
   }
 
   // Check if a specific interviewer slot is selected
@@ -1092,6 +1182,13 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
+    // Force Tab 1 (Quick Schedule) to always be active since Tab 2 is hidden
+    this.activeTab = 'quick';
+    this.quickScheduleEnabled = true;
+    this.customScheduleEnabled = false;
+    this.quickScheduleExpanded = true;
+    this.customScheduleExpanded = false;
+
     // Show global loading spinner
     this.loader.showLoading();
     this.isPageLoading = true;
@@ -1099,6 +1196,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     // Initialize both tab dates independently with current date
     this.selectedDateQuick = new Date();
     this.selectedDateCustom = new Date();
+
+    // Initialize minDate to prevent past date selection
+    this.minDate = new Date();
+    this.minDateQuick = new Date();
+    this.minDateCustom = new Date();
+
+    // Initialize original time slot options array
+    this.originalTimeSlotOptions = [];
 
     // Initialize time slots for dropdown
     this.initializeTimeSlots();
@@ -1199,6 +1304,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   private initializeTimeSlots(): void {
     this.timeSlots = [];
     this.timeSlotOptions = [];
+    this.originalTimeSlotOptions = [];
 
     for (let hour = 0; hour < 24; hour++) {
       const startTime = hour.toString().padStart(2, '0') + ':00';
@@ -1206,11 +1312,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const slotLabel = `${startTime}–${endTime}`;
       this.timeSlots.push(slotLabel);
 
-      // Add to options for custom dropdown
-      this.timeSlotOptions.push({
+      // Create option object
+      const option = {
         label: slotLabel, // will be converted to selected zone later
-        value: slotLabel  // keep value as UTC label (source-of-truth)
-      });
+        value: slotLabel, // keep value as UTC label (source-of-truth)
+        hour: hour // Store the original hour for filtering
+      };
+
+      // Add to both arrays - original and working copy
+      this.originalTimeSlotOptions.push(option);
+      this.timeSlotOptions.push(option);
     }
 
     // Do not preselect Tab 2 or modal. Force explicit selection and placeholders
@@ -1363,7 +1474,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.allInterviewers = interviewersData.map((interviewer: any) => {
       // Process availability slots
       const processedSlots = this.processInterviewerSlots(interviewer);
-      const matchingSlots = this.findMatchingSlots(processedSlots);
+      const matchingSlots = this.findMatchingSlots(processedSlots, interviewer);
       // Compute stable zone label (IANA + abbreviation) for display anywhere
       const zoneIana = this.resolveInterviewerIanaZone(interviewer);
       const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
@@ -1372,7 +1483,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       return {
         id: interviewer.userProfiles?.userProfileID || Date.now(),
         name: `${interviewer.userProfiles?.user?.firstName || ''} ${interviewer.userProfiles?.user?.lastname || ''}`.trim() || 'Unknown Interviewer',
-        avatar: 'assets/images-v2/image-preview.svg', // Will be resolved to actual URL if profilePhoto exists
+        avatar: '', // Empty string to show initials instead of default image
         timezone: this.getInterviewerTimezone(interviewer),
         rate: `$${interviewer.hourlyRate || 0}/hr`,
         score: interviewer.score || 0,
@@ -1389,7 +1500,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         timeZoneName: interviewer.timeZoneName,
         utcOffset: interviewer.utcOffset,
         // Stable zone label for quick display (e.g., Asia/Kolkata (IST))
-        zoneLabel
+        zoneLabel,
+        // Availability check properties
+        isAvailable: interviewer.isAvailable,
+        availabilityChecked: interviewer.availabilityChecked
       };
     });
     
@@ -1413,6 +1527,17 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
     // Update matching slots for all interviewers after processing
     this.updateInterviewerMatchingSlots();
+    
+    // Initialize availability status for all interviewers
+    this.initializeInterviewerAvailabilityStatus();
+  }
+  
+  // Initialize availability status for all interviewers
+  private initializeInterviewerAvailabilityStatus(): void {
+    this.allInterviewers.forEach(interviewer => {
+      interviewer.isAvailable = true; // Default to available
+      interviewer.availabilityChecked = false; // Not checked yet
+    });
   }
   
   // Process interviewer time slots based on availability logic
@@ -1444,13 +1569,13 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     );
 
     if (dateSpecificAvailability && dateSpecificAvailability.availabilityTimeDTO?.length > 0) {
-      // Use date-specific availability directly (API times are UTC)
+      // Use date-specific availability directly (API times are already in the correct timezone)
       const anchorDateUtc = dateSpecificAvailability.date;
       const zone = this.getSelectedDisplayTimezone();
       dateSpecificAvailability.availabilityTimeDTO.forEach((slot: any) => {
         const startLabel = this.timezoneService.convertUtcClockToZoneTime(String(slot.startTime), zone, anchorDateUtc, 'HH:mm');
         const endLabel = this.timezoneService.convertUtcClockToZoneTime(String(slot.endTime), zone, anchorDateUtc, 'HH:mm');
-        processedSlots.push({ label: `${startLabel}–${endLabel}` });
+        processedSlots.push({ label: `${startLabel}–${endLabel}`, isPast: false });
       });
     } else {
       // 2. Fallback to userAvailabilityDayTime for the matching day
@@ -1465,57 +1590,348 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       );
 
       if (daySpecificAvailability && daySpecificAvailability.availabilityTimeDTO?.length > 0) {
-        // Generate 1-hour slots from time ranges (UTC), then map to selected zone
-        const timezone = 'UTC';
-        const zone = this.getSelectedDisplayTimezone();
-        const anchorDateUtc = this.getUTCDateString(this.getCurrentActiveDate());
-
-        daySpecificAvailability.availabilityTimeDTO.forEach((slot: any, index: number) => {
-          // Check if times are valid
+        // IMPORTANT: The backend times are already in the interviewer's timezone, NOT UTC
+        // We need to convert them to the display timezone and divide into 1-hour slots
+        
+        // Get the interviewer's timezone from the API response
+        const interviewerTimezone = this.getInterviewerIanaZoneFromAPI(interviewer);
+        
+        // Use the currently selected date as reference
+        const selectedDate = this.getCurrentActiveDate();
+        const dateString = selectedDate.toISOString().split('T')[0];
+        
+        // Debug logging for timezone resolution
+        console.log(`🌍 Interviewer Timezone Debug:`);
+        console.log(`  API timeZoneName: ${interviewer.timeZoneName}`);
+        console.log(`  API utcOffset: ${interviewer.utcOffset}`);
+        console.log(`  Resolved IANA: ${interviewerTimezone}`);
+        console.log(`  Display timezone: ${this.getSelectedDisplayTimezone()}`);
+        console.log(`  Date: ${dateString}`);
+        
+        // Process each time range and divide into 1-hour slots
+        daySpecificAvailability.availabilityTimeDTO.forEach((slot: any) => {
           if (slot.startTime && slot.endTime && slot.startTime !== 'Invalid date' && slot.endTime !== 'Invalid date') {
-            // Generate 1-hour slots from the time range
-            const hourlySlots = this.generateHourlySlots(slot.startTime, slot.endTime, timezone);
-            const mapped = hourlySlots.map((s: any) => ({
-              label: this.mapUtcLabelToZone(s.label, zone, anchorDateUtc)
-            }));
-            processedSlots.push(...mapped);
-          } else {
-            // Try to provide fallback slots if the data format is different
-            if (slot.startTime && typeof slot.startTime === 'string' && slot.startTime.includes(':')) {
-              // Try to extract time from string if it contains time-like format
-              const timeMatch = slot.startTime.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-              if (timeMatch) {
-                const fixedStartTime = `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}:${timeMatch[3] || '00'}`;
-                // Similar for end time
-                if (slot.endTime && typeof slot.endTime === 'string' && slot.endTime.includes(':')) {
-                  const endTimeMatch = slot.endTime.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-                  if (endTimeMatch) {
-                    const fixedEndTime = `${endTimeMatch[1].padStart(2, '0')}:${endTimeMatch[2]}:${endTimeMatch[3] || '00'}`;
-                    const hourlySlots = this.generateHourlySlots(fixedStartTime, fixedEndTime, timezone);
-                    const mapped = hourlySlots.map((s: any) => ({
-                      label: this.mapUtcLabelToZone(s.label, zone, anchorDateUtc)
-                    }));
-                    processedSlots.push(...mapped);
-                  }
-                }
+            try {
+              // First, convert the time range from interviewer's timezone to display timezone
+              const startInDisplayZone = this.convertTimeBetweenZones(
+                slot.startTime, 
+                interviewerTimezone, 
+                this.getSelectedDisplayTimezone(),
+                dateString
+              );
+              const endInDisplayZone = this.convertTimeBetweenZones(
+                slot.endTime, 
+                interviewerTimezone, 
+                this.getSelectedDisplayTimezone(),
+                dateString
+              );
+              
+              if (startInDisplayZone && endInDisplayZone) {
+                // Now divide this time range into 1-hour slots
+                const hourlySlots = this.divideTimeRangeIntoHourlySlots(startInDisplayZone, endInDisplayZone);
+                processedSlots.push(...hourlySlots);
               }
+            } catch (error) {
+              console.warn('Error converting time slot:', error);
+              // Fallback: divide original times into hourly slots
+              const hourlySlots = this.divideTimeRangeIntoHourlySlots(slot.startTime, slot.endTime);
+              processedSlots.push(...hourlySlots);
             }
           }
         });
-      } else {
-        
       }
     }
-    return processedSlots;
+
+    // Remove duplicate slots (backend is sending duplicates)
+    const uniqueSlots = this.removeDuplicateSlots(processedSlots);
+
+    // Filter out past time slots based on interviewer's timezone
+    const filteredSlots = this.filterInterviewerPastTimeSlots(uniqueSlots, interviewer);
+
+    // Sort slots by time order (00:00, 01:00, 02:00, ..., 23:00)
+    const sortedSlots = this.sortSlotsByTime(filteredSlots);
+
+    console.log(`Interviewer slots processed: ${processedSlots.length} → ${uniqueSlots.length} unique → ${filteredSlots.length} filtered → ${sortedSlots.length} sorted slots`);
+    console.log(`Past slots in interviewer: ${sortedSlots.filter((s: any) => s.isPast).length}`);
+
+    return sortedSlots;
   }
   
   // Find matching slots between interviewer and candidate
-  private findMatchingSlots(interviewerSlots: Slot[]): Slot[] {
-    if (!this.selectedSlot) return interviewerSlots; // Show all slots when no candidate slot is selected
-    
-    return interviewerSlots.filter(slot => 
+  private findMatchingSlots(interviewerSlots: Slot[], interviewer?: Interviewer): Slot[] {
+    if (!this.selectedSlot) {
+      // Filter out past slots when no candidate slot is selected
+      if (interviewer && this.activeTab === 'quick') {
+        // For Tab 1, filter based on interviewer's timezone
+        const filteredSlots = this.filterInterviewerPastTimeSlots(interviewerSlots, interviewer);
+        console.log(`🔍 No candidate slot selected: showing ${filteredSlots.length} interviewer slots (filtered by interviewer timezone)`);
+        return filteredSlots;
+          } else {
+        // For other cases, use display timezone or local time
+        const filteredSlots = this.filterPastTimeSlots(interviewerSlots);
+        console.log(`🔍 No candidate slot selected: showing ${filteredSlots.length} interviewer slots`);
+        return filteredSlots;
+      }
+    }
+
+    // For Tab 1 (Quick Schedule), we need to convert the candidate slot to the interviewer's timezone
+    if (interviewer && this.activeTab === 'quick') {
+      return this.findMatchingSlotsByTimezone(interviewerSlots, interviewer);
+    }
+
+    // For other tabs, use the old exact label matching
+    const matchingSlots = interviewerSlots.filter(slot =>
       slot.label === this.selectedSlot.label
     );
+
+    console.log(`🎯 Matching Slots Debug (Exact Label Match):`);
+    console.log(`  Candidate slot: ${this.selectedSlot.label}`);
+    console.log(`  Total interviewer slots: ${interviewerSlots.length}`);
+    console.log(`  Found matching: ${matchingSlots.length}`);
+    console.log(`  Matching labels:`, matchingSlots.map(s => s.label));
+
+    const filteredMatchingSlots = this.filterPastTimeSlots(matchingSlots);
+    console.log(`🎯 Candidate slot selected (${this.selectedSlot.label}): ${filteredMatchingSlots.length} matching interviewer slots`);
+    return filteredMatchingSlots;
+  }
+
+  // Find matching slots by converting candidate slot to interviewer's timezone (Tab 1 only)
+  private findMatchingSlotsByTimezone(interviewerSlots: Slot[], interviewer: Interviewer): Slot[] {
+    try {
+      // Get candidate's timezone and interviewer's timezone
+      const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
+      const interviewerZone = this.getInterviewerIanaZoneFromAPI(interviewer);
+      const selectedDate = this.getCurrentActiveDate();
+      const dateString = selectedDate.toISOString().split('T')[0];
+
+      console.log(`🌍 Timezone-Based Matching Debug:`);
+      console.log(`  Candidate zone: ${candidateZone}`);
+      console.log(`  Interviewer zone: ${interviewerZone}`);
+      console.log(`  Date: ${dateString}`);
+
+      // Extract start time from candidate slot (e.g., "13:00-14:00" → "13:00")
+      const candidateSlotStart = this.selectedSlot.label.split('–')[0].trim();
+      
+      // Convert candidate slot time to interviewer's timezone
+      const candidateTimeInInterviewerZone = this.convertTimeBetweenZones(
+        candidateSlotStart, 
+        candidateZone, 
+        interviewerZone, 
+        dateString
+      );
+
+      console.log(`🕐 Timezone Conversion for Matching:`);
+      console.log(`  Candidate slot: ${this.selectedSlot.label} (${candidateZone})`);
+      console.log(`  Converted to ${interviewerZone}: ${candidateTimeInInterviewerZone}`);
+
+      // Find interviewer slots that match the converted time
+      const matchingSlots = interviewerSlots.filter(slot => {
+        const slotStart = slot.label.split('–')[0].trim();
+        return slotStart === candidateTimeInInterviewerZone;
+      });
+
+      console.log(`🎯 Timezone-Based Matching Results:`);
+      console.log(`  Looking for: ${candidateTimeInInterviewerZone} in ${interviewerZone}`);
+      console.log(`  Found matching: ${matchingSlots.length}`);
+      console.log(`  Matching labels:`, matchingSlots.map(s => s.label));
+
+      // Filter out past slots based on interviewer's timezone
+      const filteredMatchingSlots = this.filterInterviewerPastTimeSlots(matchingSlots, interviewer);
+      
+      // Convert the matching slots to show times in the interviewer's timezone
+      const convertedMatchingSlots = filteredMatchingSlots.map(slot => ({
+        ...slot,
+        label: this.convertSlotLabelToInterviewerTimezone(slot, interviewer, dateString)
+      }));
+
+      console.log(`🎯 Final Matching Slots (${interviewerZone}):`);
+      console.log(`  Converted labels:`, convertedMatchingSlots.map(s => s.label));
+
+      return convertedMatchingSlots;
+
+    } catch (error) {
+      console.warn('Error in timezone-based matching, falling back to exact label match:', error);
+      
+      // Fallback to exact label matching
+      const matchingSlots = interviewerSlots.filter(slot =>
+        slot.label === this.selectedSlot.label
+      );
+      
+      return this.filterInterviewerPastTimeSlots(matchingSlots, interviewer);
+    }
+  }
+
+  // Convert slot label to show time in interviewer's timezone
+  private convertSlotLabelToInterviewerTimezone(slot: Slot, interviewer: Interviewer, dateString: string): string {
+    try {
+      const interviewerZone = this.getInterviewerIanaZoneFromAPI(interviewer);
+      
+      // Extract start and end times from the slot
+      const [startTime, endTime] = slot.label.split('–').map(t => t.trim());
+      
+      // The slot times are already in the interviewer's timezone, so we just return them as-is
+      // This method is called to ensure consistency, but no conversion is needed
+      return `${startTime}–${endTime}`;
+    } catch (error) {
+      console.warn('Error in slot label conversion:', error);
+      return slot.label; // Return original if conversion fails
+    }
+  }
+  
+  // Get interviewer's IANA timezone from API response (timeZoneName + utcOffset)
+  private getInterviewerIanaZoneFromAPI(interviewer: any): string {
+    if (interviewer.timeZoneName && interviewer.utcOffset && typeof interviewer.utcOffset === 'string') {
+      // Map common timezone names to IANA format
+      if (interviewer.timeZoneName === 'India Standard Time' && interviewer.utcOffset === '+05:30') {
+        return 'Asia/Kolkata';
+      } else if (interviewer.timeZoneName === 'Eastern Standard Time' && interviewer.utcOffset === '-05:00') {
+        return 'America/New_York';
+      } else if (interviewer.timeZoneName === 'Pacific Standard Time' && interviewer.utcOffset === '-08:00') {
+        return 'America/Los_Angeles';
+      } else if (interviewer.timeZoneName === 'Central European Time' && interviewer.utcOffset === '+01:00') {
+        return 'Europe/Paris';
+      } else if (interviewer.timeZoneName === 'Greenwich Mean Time' && interviewer.utcOffset === '+00:00') {
+        return 'Europe/London';
+      } else if (interviewer.utcOffset && typeof interviewer.utcOffset === 'string') {
+        // For other timezones, try to construct from offset
+        const offsetHours = parseInt(interviewer.utcOffset.replace(':', ''));
+        if (!isNaN(offsetHours)) {
+          // Create a custom timezone based on offset
+          const sign = offsetHours >= 0 ? '+' : '-';
+          const absHours = Math.abs(offsetHours);
+          const hours = Math.floor(absHours / 100);
+          const minutes = absHours % 100;
+          const offsetString = `${sign}${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+          return `UTC${offsetString}`;
+        }
+      }
+    }
+    
+    // Fallback to country-based timezone
+    if (interviewer.userProfiles?.user?.countryID) {
+      try {
+        return this.timezoneService.resolveToIana(
+          this.timezoneService.getTimezoneByCountryId(interviewer.userProfiles.user.countryID)
+        );
+      } catch (error) {
+        console.warn('Error resolving country timezone:', error);
+      }
+    }
+    
+    // Final fallback
+    return 'UTC';
+  }
+
+
+
+  // Convert time between two timezones
+  private convertTimeBetweenZones(time: string, fromZone: string, toZone: string, dateString: string): string {
+    try {
+      // Create a DateTime object in the source timezone
+      const fullDateTime = `${dateString}T${time}`;
+      const sourceDateTime = DateTime.fromISO(fullDateTime, { zone: fromZone });
+      
+      if (!sourceDateTime.isValid) {
+        console.warn('Invalid source datetime:', fullDateTime, 'in zone:', fromZone);
+        return time;
+      }
+      
+      // Convert to target timezone
+      const targetDateTime = sourceDateTime.setZone(toZone);
+      
+      // Debug logging for timezone conversion
+      console.log(`🕐 Timezone Conversion Debug:`);
+      console.log(`  From: ${time} in ${fromZone}`);
+      console.log(`  To: ${targetDateTime.toFormat('HH:mm')} in ${toZone}`);
+      console.log(`  Date: ${dateString}`);
+      console.log(`  Source ISO: ${sourceDateTime.toISO()}`);
+      console.log(`  Target ISO: ${targetDateTime.toISO()}`);
+      
+      // Return time in HH:mm format
+      return targetDateTime.toFormat('HH:mm');
+    } catch (error) {
+      console.warn('Error converting time between zones:', error);
+      return time;
+    }
+  }
+
+  // Remove duplicate time slots
+  private removeDuplicateSlots(slots: Slot[]): Slot[] {
+    const seen = new Set<string>();
+    return slots.filter(slot => {
+      const key = slot.label;
+      if (seen.has(key)) {
+        return false;
+      }
+      seen.add(key);
+      return true;
+    });
+  }
+
+  // Sort slots by time order (00:00, 01:00, 02:00, ..., 23:00)
+  private sortSlotsByTime(slots: Slot[]): Slot[] {
+    return slots.sort((a, b) => {
+      const timeA = this.getSlotStartMinutes(a.label);
+      const timeB = this.getSlotStartMinutes(b.label);
+      return timeA - timeB;
+    });
+  }
+
+  // Divide a time range into 1-hour slots (e.g., 16:30-17:30 becomes 16:00-17:00, 17:00-18:00)
+  private divideTimeRangeIntoHourlySlots(startTime: string, endTime: string): Slot[] {
+    const slots: Slot[] = [];
+    
+    try {
+      // Parse start and end times
+      const startParts = startTime.split(':').map(Number);
+      const endParts = endTime.split(':').map(Number);
+      
+      if (startParts.length < 2 || endParts.length < 2) {
+        // Invalid time format, return original as single slot
+        return [{ label: `${startTime}–${endTime}`, isPast: false }];
+      }
+      
+      let startHour = startParts[0];
+      let startMinute = startParts[1];
+      let endHour = endParts[0];
+      let endMinute = endParts[1];
+      
+      // Handle day overflow (e.g., 23:00 to 01:00 next day)
+      if (endHour < startHour) {
+        endHour += 24;
+      }
+      
+      // Round start time down to the nearest hour
+      const roundedStartHour = startMinute > 0 ? startHour + 1 : startHour;
+      
+      // Round end time up to the nearest hour
+      const roundedEndHour = endMinute > 0 ? endHour + 1 : endHour;
+      
+      // Generate 1-hour slots
+      for (let hour = roundedStartHour; hour < roundedEndHour; hour++) {
+        const actualHour = hour % 24; // Handle 24-hour overflow
+        const nextHour = (hour + 1) % 24;
+        
+        const slotStart = `${String(actualHour).padStart(2, '0')}:00`;
+        const slotEnd = `${String(nextHour).padStart(2, '0')}:00`;
+        
+        slots.push({
+          label: `${slotStart}–${slotEnd}`,
+          isPast: false
+        });
+      }
+      
+      // If no slots were generated (e.g., very short time range), return original
+      if (slots.length === 0) {
+        return [{ label: `${startTime}–${endTime}`, isPast: false }];
+      }
+      
+      return slots;
+    } catch (error) {
+      console.warn('Error dividing time range into hourly slots:', error);
+      // Return original as single slot on error
+      return [{ label: `${startTime}–${endTime}`, isPast: false }];
+    }
   }
   
   // Get interviewer timezone with location and timezone shortcut
@@ -1650,11 +2066,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         if (currentSlot.clone().add(1, 'hour').isAfter(endMoment)) {
           // This is the last slot - adjust end time to match actual end time
           const slotLabel = `${slotStart}–${endMoment.format('HH:mm')}`;
-          slots.push({ label: slotLabel });
+          slots.push({ label: slotLabel, isPast: false });
         } else {
           // Normal 1-hour slot
           const slotLabel = `${slotStart}–${slotEnd}`;
-          slots.push({ label: slotLabel });
+          slots.push({ label: slotLabel, isPast: false });
         }
 
         currentSlot.add(1, 'hour');
@@ -1765,9 +2181,194 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   
   // Handle search text changes
   onSearchTextChange(): void {
-    // For search, we just filter the existing data without making API calls
-    this.refreshCurrentInterviewers();
+    // Use the new API to search for interviewers
+    if (this.searchText && this.searchText.trim().length > 0) {
+      this.searchInterviewersByAPI(this.searchText.trim());
+    } else {
+      // If search is empty, hide dropdown and reload all interviewers
+      this.showSearchDropdown = false;
+      this.searchResults = [];
+      this.getInterviewerData();
+    }
   }
+
+  // Search interviewers using the new API
+  private searchInterviewersByAPI(searchText: string): void {
+    if (!this.companyID) {
+      return;
+    }
+
+    this.isSearching = true;
+    this.showSearchDropdown = true;
+
+    this.companyService.getAllInterviewers(this.companyID, searchText).subscribe({
+      next: (response: any) => {
+        this.isSearching = false;
+        if (response && response.data) {
+          // Process the search results for dropdown display
+          this.searchResults = this.processSearchResults(response.data);
+        } else {
+          this.searchResults = [];
+        }
+        // Don't refresh the main list - keep it unchanged
+      },
+      error: (error) => {
+        this.isSearching = false;
+        this.searchResults = [];
+        console.error('Error searching interviewers:', error);
+      }
+    });
+  }
+
+  // Process search results for dropdown display
+  // The API returns an array of email strings, so we create minimal Interviewer objects
+  private processSearchResults(data: any[]): Interviewer[] {
+    return data.map((email: string) => ({
+      id: 0, // Will be set when we get full details
+      name: email, // Use email as name for display
+      avatar: '', // Empty string to show initials instead of default image
+      timezone: 'UTC',
+      rate: 'N/A',
+      score: 0,
+      badge: '',
+      available: true,
+      availableSlots: [],
+      matchingSlots: [],
+      userProfiles: null,
+      hourlyRate: 0,
+      isExternalInterviewer: false,
+      timeZoneName: '',
+      utcOffset: '',
+      zoneLabel: '',
+      email: email // Store the email for later use
+    }));
+  }
+
+  // Handle search result selection
+  onSearchResultSelect(interviewer: Interviewer): void {
+    if (!this.companyID || !interviewer.email || !this.jobPostID) {
+      console.error('Missing companyID, email, or jobPostID for availability check');
+      return;
+    }
+
+    // Call the existing API to get availability and user details in one call
+    this.companyService.getAvailabilityForInterviewer(
+      interviewer.email, 
+      this.jobPostID, 
+      1  // Always send round = 1 as requested
+    ).subscribe({
+      next: (response: any) => {
+        if (response && response.success && response.data) {
+          // Create a full interviewer object from the API response
+          const fullInterviewer = {
+            id: response.data.userProfiles?.userProfileID || 0,
+            name: response.data.userProfiles?.user?.firstName && response.data.userProfiles?.user?.lastname ? 
+              `${response.data.userProfiles.user.firstName} ${response.data.userProfiles.user.lastname}` : 
+              response.data.userProfiles?.user?.email || interviewer.name,
+            avatar: response.data.userProfiles?.user?.resume || '',
+            timezone: response.data.userProfiles?.userDetails?.timezone || 'UTC',
+            rate: response.data.hourlyRate ? `$${response.data.hourlyRate}/hr` : 'N/A',
+            score: response.data.score || 0,
+            badge: response.data.isExternalInterviewer ? 'Freelance Interviewer' : 'Internal Interviewer',
+            available: true,
+            availableSlots: [],
+            matchingSlots: [],
+            userProfiles: response.data.userProfiles,
+            hourlyRate: response.data.hourlyRate,
+            isExternalInterviewer: response.data.isExternalInterviewer,
+            timeZoneName: response.data.timeZoneName,
+            utcOffset: response.data.utcOffset,
+            zoneLabel: response.data.timeZoneName || 'UTC',
+            userAvailabilityDateTime: response.data.userAvailabilityDateTime || [],
+            userAvailabilityDayTime: response.data.userAvailabilityDayTime || [],
+            isAvailable: true,
+            availabilityChecked: true,
+            email: interviewer.email
+          };
+          
+          // Add to main list at the top
+          this.addInterviewerToMainList(fullInterviewer, response.data);
+        } else {
+          console.error('Failed to get availability for interviewer:', response?.message);
+        }
+      },
+      error: (error) => {
+        console.error('Error getting availability for interviewer:', error);
+      }
+    });
+
+    // Hide search dropdown and clear search
+    this.showSearchDropdown = false;
+    this.searchText = '';
+    this.searchResults = [];
+  }
+
+  // Add interviewer to main list after availability check
+  private addInterviewerToMainList(interviewer: Interviewer, availabilityData: any): void {
+    // Process availability data similar to processInterviewerResponse
+    const processedInterviewer = {
+      ...interviewer,
+      userAvailabilityDateTime: availabilityData.userAvailabilityDateTime || [],
+      userAvailabilityDayTime: availabilityData.userAvailabilityDayTime || [],
+      isAvailable: true,
+      availabilityChecked: true
+    };
+
+    // Add to the beginning of the allInterviewers list (at the top)
+    this.allInterviewers.unshift(processedInterviewer);
+    
+    // Get the filtered and sorted interviewers (excluding the newly added one)
+    const filteredInterviewers = this.getFilteredAndSortedInterviewers();
+    
+    // Add the newly added interviewer at the very top of the filtered results
+    this.currentInterviewers = [processedInterviewer, ...filteredInterviewers];
+  }
+  
+  // Format date for API call
+  private formatDateForAPI(date: Date): string {
+    return date.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+  }
+
+  // Get initials from name (first letter of first and last name)
+  getInitials(name: string): string {
+    if (!name) return '';
+    
+    const nameParts = name.trim().split(' ');
+    if (nameParts.length === 1) {
+      return nameParts[0].charAt(0).toUpperCase();
+    } else {
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+    }
+  }
+
+  // Get consistent color for initials based on name
+  getInitialsColor(data: any): string {
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
+    
+    // Use name to generate consistent color for each person
+    if (data?.name) {
+      let hash = 0;
+      for (let i = 0; i < data.name.length; i++) {
+        hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const index = Math.abs(hash) % colors.length;
+      return colors[index];
+    }
+    
+    // Fallback to userID if name is not available
+    const index = data?.userID ? data.userID % colors.length : 0;
+    return colors[index];
+  }
+
+  // Hide search dropdown when clicking outside
+  onSearchInputBlur(): void {
+    // Use setTimeout to allow click events on dropdown items to fire first
+    setTimeout(() => {
+      this.showSearchDropdown = false;
+    }, 200);
+  }
+
+
   
 
   
@@ -1837,7 +2438,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   // Update matching slots for all interviewers based on selected candidate slot
   private updateInterviewerMatchingSlots(): void {
     this.allInterviewers.forEach(interviewer => {
-      interviewer.matchingSlots = this.findMatchingSlots(interviewer.availableSlots);
+      interviewer.matchingSlots = this.findMatchingSlots(interviewer.availableSlots, interviewer);
     });
     
     // Refresh the current interviewers list
@@ -1886,13 +2487,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   getFilteredAndSortedInterviewers(): Interviewer[] {
     let filtered = [...this.allInterviewers];
 
-    // Apply search filter
-    if (this.searchText.trim()) {
-      filtered = filtered.filter(iv => 
-        iv.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
-        iv.badge?.toLowerCase().includes(this.searchText.toLowerCase())
-      );
-    }
+    // Note: Search filter is now handled by API call in onSearchTextChange()
+    // The allInterviewers array is already filtered by the API response
 
     // Apply interviewer type filter
     if (this.selectedInterviewerType && this.selectedInterviewerType !== 'All Interviewers') {
@@ -2062,8 +2658,52 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   hasMatchingSlots(interviewer: Interviewer): boolean {
     if (!this.selectedSlot) return false;
     
-    const allSlots = [...(interviewer.matchingSlots || []), ...(interviewer.availableSlots || [])];
-    return allSlots.some(slot => slot.label === this.selectedSlot?.label);
+    // Check if there are any matching slots specifically
+    const matchingSlots = interviewer.matchingSlots || [];
+    const hasMatches = matchingSlots.length > 0;
+    
+    console.log(`🔍 hasMatchingSlots check for ${interviewer.name}:`);
+    console.log(`  Selected slot: ${this.selectedSlot.label}`);
+    console.log(`  Matching slots count: ${matchingSlots.length}`);
+    console.log(`  Matching slot labels:`, matchingSlots.map(s => s.label));
+    console.log(`  Has matches: ${hasMatches}`);
+    
+    return hasMatches;
+  }
+
+  // Check if interviewer should show "No Matching Slots" message
+  shouldShowNoMatchingMessage(interviewer: Interviewer): boolean {
+    if (!this.selectedSlot) return false;
+    
+    // Show message for all displayed interviewers when there are no matching slots
+    const matchingSlots = interviewer.matchingSlots || [];
+    const hasMatches = matchingSlots.length > 0;
+    
+    console.log(`🔍 shouldShowNoMatchingMessage check for ${interviewer.name}:`);
+    console.log(`  Selected slot: ${this.selectedSlot.label}`);
+    console.log(`  Matching slots count: ${matchingSlots.length}`);
+    console.log(`  Should show message: ${!hasMatches}`);
+    
+    return !hasMatches;
+  }
+
+  // Check if any interviewers in the current view have no matching slots
+  hasAnyInterviewersWithoutMatchingSlots(): boolean {
+    if (!this.selectedSlot || !this.currentInterviewers || this.currentInterviewers.length === 0) {
+      return false;
+    }
+    
+    // Check if any interviewer has no matching slots
+    const hasAnyWithoutMatches = this.currentInterviewers.some(interviewer => {
+      const matchingSlots = interviewer.matchingSlots || [];
+      return matchingSlots.length === 0;
+    });
+    
+    console.log(`🔍 hasAnyInterviewersWithoutMatchingSlots check:`);
+    console.log(`  Total interviewers: ${this.currentInterviewers.length}`);
+    console.log(`  Has any without matches: ${hasAnyWithoutMatches}`);
+    
+    return hasAnyWithoutMatches;
   }
 
   getSelectedInterviewersCount(): number {
@@ -2115,8 +2755,26 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
     this.showModal = true;
     this.lockBodyScroll();
-    this.updateCandidateCardDisplay();
+    
+    // Reset client interviewer form state when modal type changes
+    this.closeClientInterviewerForm();
+    
+    // Only update modal-specific displays when opening modal
+    if (this.modalType === 'add-time-slot') {
+      this.updateModalCandidateCardDisplay();
+    }
     this.updateModalInterviewerDisplays();
+    
+    // Ensure time slot options are properly filtered for the current date when modal opens
+    // Only rebuild modal-specific options to avoid affecting main page
+    this.rebuildModalTimeSlotOptionLabels();
+    
+    // NEW: Reset availability status for newly added interviewers and check availability when modal opens
+    // This ensures newly added interviewers get availability status even if time slot/timezone were already selected
+    if (this.selectedInterviewers.length > 0) {
+      this.resetNewModalInterviewerAvailabilityStatus();
+      this.checkModalInterviewerAvailabilityOnOpen();
+    }
   }
 
   // ============================================================================
@@ -2198,7 +2856,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         email: this.clientInterviewerForm.email.trim(),
         timezone: this.clientInterviewerForm.timezone,
         type: 'Client Interviewer',
-        avatar: 'assets/images-v2/image-preview.svg',
+        avatar: '', // Empty string to show initials instead of default image
         zoneLabel: this.clientInterviewerForm.timezone ? `${this.clientInterviewerForm.timezone} (${this.timezoneService.getTimezoneAbbreviation(this.timezoneService.resolveToIana(this.clientInterviewerForm.timezone))})` : ''
       };
       // If in any modal (add-time-slot or interview-preview), push to modal list; otherwise Tab 2 list
@@ -2257,6 +2915,15 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.requiredSlotMain = selectedOption.value;
     this.recalculateAllDisplaySlots();
     this.updateCandidateCardDisplay();
+    
+    // NEW: Check availability for all added interviewers if both fields are selected
+    if (this.customPick.length > 0) {
+      if (this.selectedTimezoneMainOption?.value || this.selectedTzMain) {
+        this.checkInterviewerAvailability();
+      } else {
+        this.showAvailabilityValidationError();
+      }
+    }
   }
 
   // Timezone main change handler for custom dropdown
@@ -2265,23 +2932,51 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.selectedTzMain = selectedOption.value;
     this.recalculateAllDisplaySlots();
     this.updateCandidateCardDisplay();
+    
+    // NEW: Check availability for all added interviewers if both fields are selected
+    if (this.customPick.length > 0) {
+      if (this.selectedTimeSlotMainOption?.value) {
+        this.checkInterviewerAvailability();
+      } else {
+        this.showAvailabilityValidationError();
+      }
+    }
   }
 
   // Time slot secondary change handler for custom dropdown
   onTimeSlotSecondaryChange(selectedOption: any): void {
     this.selectedTimeSlotSecondaryOption = selectedOption;
     this.requiredSlotSecondary = selectedOption.value;
-    this.updateCandidateCardDisplay();
+    // Only update modal-specific displays, don't affect main page
+    this.updateModalCandidateCardDisplay();
     this.updateModalInterviewerDisplays();
+    
+    // NEW: Check availability for modal interviewers if both fields are selected
+    if (this.selectedInterviewers.length > 0) {
+      if (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary) {
+        this.checkModalInterviewerAvailability();
+      } else {
+        this.showModalAvailabilityValidationError();
+      }
+    }
   }
 
   // Timezone secondary change handler for custom dropdown
   onTimezoneSecondaryChange(selectedOption: any): void {
     this.selectedTimezoneSecondaryOption = selectedOption;
     this.selectedTzSecondary = selectedOption.value;
-    this.recalculateAllDisplaySlots();
-    this.updateCandidateCardDisplay();
+    // Only update modal displays, don't affect main page
+    this.updateModalCandidateCardDisplay();
     this.updateModalInterviewerDisplays();
+    
+    // NEW: Check availability for modal interviewers if both fields are selected
+    if (this.selectedInterviewers.length > 0) {
+      if (this.selectedTimeSlotSecondaryOption?.value) {
+        this.checkModalInterviewerAvailability();
+      } else {
+        this.showModalAvailabilityValidationError();
+      }
+    }
   }
 
   // Modal timezone change handler for custom dropdown
@@ -2316,6 +3011,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (this.jobPostID && this.companyID) {
         this.getInterviewerData();
       }
+      
+      // Ensure time slot options are properly filtered for the current date
+      this.rebuildTimeSlotOptionLabels();
     } else {
       this.quickScheduleEnabled = false;
       this.customScheduleEnabled = true;
@@ -2328,6 +3026,15 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.getCandidateAvailability();
       if (this.jobPostID && this.companyID) {
         this.getInterviewerData();
+      }
+      
+      // Ensure time slot options are properly filtered for the current date
+      this.rebuildTimeSlotOptionLabels();
+      
+      // NEW: Check availability for any newly added interviewers when switching to custom tab
+      // This ensures interviewers added via modal get availability checked when returning to main tab
+      if (this.customPick.length > 0) {
+        this.checkMainTabInterviewerAvailabilityOnDemand();
       }
     }
   }
@@ -2365,10 +3072,26 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.rebuildTimeSlotOptionLabels();
     this.updateCandidateCardDisplay();
     this.updateTab2ParticipantDisplays();
+
+    // Update interviewer slots for the new date
+    this.recalculateAllDisplaySlots();
+
+    // Reset availability status since date has changed
+    this.resetInterviewerAvailabilityStatus();
+
+    // Check interviewer availability for the new date if time slot and timezone are already selected
+    this.checkMainTabInterviewerAvailabilityOnDemand();
+    
+    // Update modal interviewer displays if modal is open (to reflect new date)
+    if (this.showModal && this.selectedInterviewers.length > 0) {
+      this.updateModalInterviewerDisplays();
+    }
   }
 
   onDateSelectedCustom(event: any): void {
+    console.log('onDateSelectedCustom called with event:', event);
     this.selectedDateCustom = event;
+    console.log('selectedDateCustom set to:', this.selectedDateCustom);
     // No global date syncing - keep tabs independent
     
     // Reset selected slot when date changes
@@ -2387,6 +3110,22 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.rebuildTimeSlotOptionLabels();
     this.updateCandidateCardDisplay();
     this.updateTab2ParticipantDisplays();
+
+    // Update interviewer slots for the new date
+    this.recalculateAllDisplaySlots();
+
+    // Reset availability status since date has changed
+    this.resetInterviewerAvailabilityStatus();
+
+    // Check interviewer availability for the new date if time slot and timezone are already selected
+    this.checkMainTabInterviewerAvailabilityOnDemand();
+    
+    // Update modal interviewer displays if modal is open (to reflect new date)
+    if (this.showModal && this.selectedInterviewers.length > 0) {
+      this.updateModalInterviewerDisplays();
+    }
+    
+    console.log('onDateSelectedCustom - method completed');
   }
 
   // Helper method to get the current active date based on active tab
@@ -2438,8 +3177,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.candidate.name = `${user.firstName} ${user.lastname}`.trim();
       this.candidate.countryID = user.countryID;
       this.candidate.timezone = this.getTimezoneDisplay(user.countryID);
-      // Set avatar from API response or use fallback
-      this.candidate.avatarUrl = user.profilePhoto || 'assets/images-v2/image-preview.svg';
+      // Set avatar from API response or use empty string to show initials
+      this.candidate.avatarUrl = user.profilePhoto || '';
       try {
         if (user.profilePhoto) {
           this.commonService.getFiles(user.profilePhoto).subscribe({
@@ -2480,7 +3219,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       return;
     }
     
-    const zone = this.getSelectedDisplayTimezone();
+    const displayZone = this.getSelectedDisplayTimezone();
+    const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
     const slots: Slot[] = [];
     
     // dateTimeData may be either a flat list of {startTime,endTime} or a list of {date, availabilityTimeDTO: [{startTime,endTime}]}
@@ -2491,35 +3231,281 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         : (entry?.startTime && entry?.endTime ? [{ startTime: entry.startTime, endTime: entry.endTime, isInterviewScheduled: entry.isInterviewScheduled }] : []);
       ranges.forEach((r: any) => {
         if (!r?.startTime || !r?.endTime) return;
-        const startLabel = this.timezoneService.convertUtcClockToZoneTime(String(r.startTime), zone, anchorDateUtc, 'HH:mm');
-        const endLabel = this.timezoneService.convertUtcClockToZoneTime(String(r.endTime), zone, anchorDateUtc, 'HH:mm');
-        if (startLabel && endLabel) slots.push({ label: `${startLabel}–${endLabel}` });
+        
+        try {
+          // Convert from candidate's timezone to display timezone
+          const startLabel = this.convertTimeBetweenZones(String(r.startTime), candidateZone, displayZone, anchorDateUtc.split('T')[0]);
+          const endLabel = this.convertTimeBetweenZones(String(r.endTime), candidateZone, displayZone, anchorDateUtc.split('T')[0]);
+          if (startLabel && endLabel) slots.push({ label: `${startLabel}–${endLabel}`, isPast: false });
+        } catch (error) {
+          console.warn('Error converting candidate time slot:', error);
+          // Fallback: use original times
+          slots.push({ label: `${r.startTime}–${r.endTime}`, isPast: false });
+        }
       });
     });
+    
     // De-duplicate by label and sort by time
-    const seen = new Set<string>();
-    const unique = slots.filter(s => {
-      const key = s.label;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    this.candidateSlots = this.sortSlotsByTime(unique);
+    const unique = this.removeDuplicateSlots(slots);
+
+    // Filter out past time slots based on candidate's timezone
+    const filteredSlots = this.filterCandidatePastTimeSlots(unique);
+    this.candidateSlots = this.sortSlotsByTime(filteredSlots);
     this.updateCandidateCardDisplay();
   }
 
-  private sortSlotsByTime(slots: Slot[]): Slot[] {
-    const toMinutes = (label: string): number => {
-      if (!label) return 0;
-      const sep = label.includes('–') ? '–' : (label.includes('-') ? '-' : '–');
-      const parts = label.split(sep).map(p => p.trim());
+
+
+  // Filter out past time slots based on individual timezones (Tab 1 only)
+  private filterPastTimeSlots(slots: Slot[]): Slot[] {
+    // For Tab 1, use timezone-aware filtering
+    if (this.activeTab === 'quick') {
+      return this.filterPastTimeSlotsByTimezone(slots);
+    }
+    
+    // For other tabs, fall back to local time filtering
+    return this.filterPastTimeSlotsByLocalTime(slots);
+  }
+
+  // Filter candidate slots based on candidate's timezone
+  private filterCandidatePastTimeSlots(slots: Slot[]): Slot[] {
+    if (!this.candidate.timezone) {
+      // If no candidate timezone, show all slots
+      return slots.map(slot => ({ ...slot, isPast: false }));
+    }
+
+    try {
+      const selectedDate = this.getCurrentActiveDate();
+      const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
+      
+      if (!candidateZone || candidateZone === 'UTC') {
+        // Fallback to local time if timezone resolution fails
+        return this.filterPastTimeSlotsByLocalTime(slots);
+      }
+
+      const now = DateTime.now().setZone(candidateZone);
+      const selectedDateInTz = DateTime.fromJSDate(selectedDate).setZone(candidateZone);
+      
+      const isToday = selectedDateInTz.hasSame(now, 'day');
+      
+      console.log(`📅 Date Comparison Debug (${candidateZone}):`);
+      console.log(`  Selected date: ${selectedDate.toDateString()}`);
+      console.log(`  Current time in ${candidateZone}: ${now.toISO()}`);
+      console.log(`  Selected date in ${candidateZone}: ${selectedDateInTz.toISO()}`);
+      console.log(`  Is today? ${isToday}`);
+      console.log(`  Current hour in ${candidateZone}: ${now.hour}`);
+      console.log(`  Current minute in ${candidateZone}: ${now.minute}`);
+      console.log(`  Current time in minutes: ${now.hour * 60 + now.minute}`);
+      
+      if (!isToday) {
+        // For future dates, all slots are available
+        console.log(`  📅 Not today - showing all ${slots.length} slots`);
+        return slots.map(slot => ({ ...slot, isPast: false }));
+      }
+      
+      console.log(`  📅 Today - filtering past slots`);
+      
+      // For today's date, filter based on candidate's timezone time
+      const currentTimeInTz = now.hour * 60 + now.minute;
+      
+      console.log(`  🔍 Filtering ${slots.length} slots:`);
+      slots.forEach((slot, index) => {
+        const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+        const isFuture = slotStartMinutes > currentTimeInTz;
+        console.log(`    Slot ${index + 1}: ${slot.label} → ${slotStartMinutes} minutes (${isFuture ? 'FUTURE' : 'PAST'})`);
+      });
+      
+      // IMPORTANT: Completely filter out past slots, don't just mark them
+      const filteredSlots = slots.filter(slot => {
+        const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+        const isFuture = slotStartMinutes > currentTimeInTz;
+        
+        // Debug each slot
+        if (!isFuture) {
+          console.log(`  ❌ Filtering out past slot: ${slot.label} (${slotStartMinutes} minutes vs current ${currentTimeInTz} minutes)`);
+        }
+        
+        return isFuture;
+      });
+      
+      console.log(`⏰ Candidate Past Time Filtering (${candidateZone}):`);
+      console.log(`  Current time in ${candidateZone}: ${now.hour}:${now.minute.toString().padStart(2, '0')}`);
+      console.log(`  Total slots: ${slots.length}`);
+      console.log(`  Future slots: ${filteredSlots.length}`);
+      console.log(`  Past slots filtered out: ${slots.length - filteredSlots.length}`);
+      
+      // Mark remaining slots as not past
+      return filteredSlots.map(slot => ({ ...slot, isPast: false }));
+    } catch (error) {
+      console.warn('Error filtering candidate slots by timezone, falling back to local time:', error);
+      return this.filterPastTimeSlotsByLocalTime(slots);
+    }
+  }
+
+  // Filter interviewer slots based on interviewer's timezone
+  private filterInterviewerPastTimeSlots(slots: Slot[], interviewer: Interviewer): Slot[] {
+    console.log(`🚀 filterInterviewerPastTimeSlots called for ${interviewer.name || 'unknown'}`);
+    console.log(`  Input slots: ${slots.length}`);
+    console.log(`  Interviewer timezone: ${interviewer.timeZoneName} (${interviewer.utcOffset})`);
+    
+    // Get interviewer timezone - try API data first, then fallback to country-based
+    let interviewerZone: string;
+    
+    if (interviewer.timeZoneName && interviewer.utcOffset) {
+      // Use API timezone data
+      interviewerZone = this.getInterviewerIanaZoneFromAPI(interviewer);
+      console.log(`  ✅ Using API timezone: ${interviewerZone}`);
+    } else {
+      // Fallback to country-based timezone
+      if (interviewer.userProfiles?.user?.countryID) {
+        try {
+          interviewerZone = this.timezoneService.resolveToIana(
+            this.timezoneService.getTimezoneByCountryId(interviewer.userProfiles.user.countryID)
+          );
+          console.log(`  🔄 Fallback to country-based timezone: ${interviewerZone} (Country ID: ${interviewer.userProfiles.user.countryID})`);
+        } catch (error) {
+          console.warn('Error resolving country timezone:', error);
+          interviewerZone = 'UTC';
+        }
+      } else {
+        interviewerZone = 'UTC';
+      }
+    }
+    
+    if (!interviewerZone || interviewerZone === 'UTC') {
+      // If no timezone can be resolved, show all slots
+      console.log(`  ❌ No timezone resolved - showing all ${slots.length} slots`);
+      return slots.map(slot => ({ ...slot, isPast: false }));
+    }
+
+    try {
+      const selectedDate = this.getCurrentActiveDate();
+      
+      // interviewerZone is already set above, no need to redeclare
+
+      const now = DateTime.now().setZone(interviewerZone);
+      const selectedDateInTz = DateTime.fromJSDate(selectedDate).setZone(interviewerZone);
+      
+      const isToday = selectedDateInTz.hasSame(now, 'day');
+      
+      console.log(`📅 Date Comparison Debug (${interviewerZone}):`);
+      console.log(`  Selected date: ${selectedDate.toDateString()}`);
+      console.log(`  Current time in ${interviewerZone}: ${now.toISO()}`);
+      console.log(`  Selected date in ${interviewerZone}: ${selectedDateInTz.toISO()}`);
+      console.log(`  Is today? ${isToday}`);
+      console.log(`  Current hour in ${interviewerZone}: ${now.hour}`);
+      console.log(`  Current minute in ${interviewerZone}: ${now.minute}`);
+      console.log(`  Current time in minutes: ${now.hour * 60 + now.minute}`);
+      
+      if (!isToday) {
+        // For future dates, all slots are available
+        console.log(`  📅 Not today - showing all ${slots.length} slots`);
+        return slots.map(slot => ({ ...slot, isPast: false }));
+      }
+      
+      console.log(`  📅 Today - filtering past slots`);
+      
+      // For today's date, filter based on interviewer's timezone time
+      const currentTimeInTz = now.hour * 60 + now.minute;
+      
+      console.log(`  🔍 Filtering ${slots.length} slots:`);
+      slots.forEach((slot, index) => {
+        const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+        const isFuture = slotStartMinutes > currentTimeInTz;
+        console.log(`    Slot ${index + 1}: ${slot.label} → ${slotStartMinutes} minutes (${isFuture ? 'FUTURE' : 'PAST'})`);
+      });
+      
+      // IMPORTANT: Completely filter out past slots, don't just mark them
+      const filteredSlots = slots.filter(slot => {
+        const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+        const isFuture = slotStartMinutes > currentTimeInTz;
+        
+        // Debug each slot
+        if (!isFuture) {
+          console.log(`  ❌ Filtering out past slot: ${slot.label} (${slotStartMinutes} minutes vs current ${currentTimeInTz} minutes)`);
+        }
+        
+        return isFuture;
+      });
+      
+      console.log(`⏰ Interviewer Past Time Filtering (${interviewerZone}):`);
+      console.log(`  Current time in ${interviewerZone}: ${now.hour}:${now.minute.toString().padStart(2, '0')}`);
+      console.log(`  Total slots: ${slots.length}`);
+      console.log(`  Future slots: ${filteredSlots.length}`);
+      console.log(`  Past slots filtered out: ${slots.length - filteredSlots.length}`);
+      
+      // Mark remaining slots as not past
+      return filteredSlots.map(slot => ({ ...slot, isPast: false }));
+    } catch (error) {
+      console.warn('Error filtering interviewer slots by timezone, falling back to local time:', error);
+      return this.filterPastTimeSlotsByLocalTime(slots);
+    }
+  }
+
+  // Filter slots based on the selected display timezone (for Tab 1)
+  private filterPastTimeSlotsByTimezone(slots: Slot[]): Slot[] {
+    const selectedTimezone = this.getSelectedDisplayTimezone();
+    
+    if (!selectedTimezone || selectedTimezone === 'UTC') {
+      // If no timezone selected, show all slots
+      return slots.map(slot => ({ ...slot, isPast: false }));
+    }
+
+    try {
+      const selectedDate = this.getCurrentActiveDate();
+      const now = DateTime.now().setZone(selectedTimezone);
+      const selectedDateInTz = DateTime.fromJSDate(selectedDate).setZone(selectedTimezone);
+      
+      const isToday = selectedDateInTz.hasSame(now, 'day');
+      
+      if (!isToday) {
+        // For future dates, all slots are available
+        return slots.map(slot => ({ ...slot, isPast: false }));
+      }
+      
+      // For today's date, filter based on selected timezone time
+      const currentTimeInTz = now.hour * 60 + now.minute;
+      
+      return slots.filter(slot => {
+        const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+        return slotStartMinutes > currentTimeInTz;
+      }).map(slot => ({ ...slot, isPast: false }));
+    } catch (error) {
+      console.warn('Error filtering slots by selected timezone, falling back to local time:', error);
+      return this.filterPastTimeSlotsByLocalTime(slots);
+    }
+  }
+
+  // Fallback method using local browser time
+  private filterPastTimeSlotsByLocalTime(slots: Slot[]): Slot[] {
+    const selectedDate = this.getCurrentActiveDate();
+    const today = new Date();
+    const isToday = selectedDate.toDateString() === today.toDateString();
+
+    if (!isToday) {
+      // For future dates, all slots are available (not past)
+      return slots.map(slot => ({ ...slot, isPast: false }));
+    }
+
+    // For today's date, filter out past time slots completely
+    const currentTime = today.getHours() * 60 + today.getMinutes(); // Current time in minutes
+
+    return slots.filter(slot => {
+      const slotStartMinutes = this.getSlotStartMinutes(slot.label);
+      return slotStartMinutes > currentTime; // Only keep future slots
+    }).map(slot => ({ ...slot, isPast: false })); // Mark remaining slots as not past
+  }
+
+  // Helper to get start time of a slot in minutes
+  private getSlotStartMinutes(slotLabel: string): number {
+    if (!slotLabel) return 0;
+    const sep = slotLabel.includes('–') ? '–' : (slotLabel.includes('-') ? '-' : '–');
+    const parts = slotLabel.split(sep).map(p => p.trim());
       const start = parts[0] || '00:00';
       const hm = start.split(':');
       const h = Number(hm[0] || 0);
       const m = Number(hm[1] || 0);
       return h * 60 + m;
-    };
-    return [...(slots || [])].sort((a, b) => toMinutes(a.label) - toMinutes(b.label));
   }
   
   // Update candidate slots from availability data
@@ -2532,8 +3518,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     
     // Generate slots only for the selected date
     this.candidateSlots = this.generateTimeSlotsForSelectedDate(availabilityData);
-    this.applyDisplayTimezoneToCandidateSlots();
+    
+    // Convert slots from candidate's timezone to display timezone
+    this.convertCandidateSlotsToDisplayTimezone();
+    
     this.candidateSlots = this.sortSlotsByTime(this.candidateSlots);
+
+    // Filter out past time slots based on candidate's timezone
+    this.candidateSlots = this.filterCandidatePastTimeSlots(this.candidateSlots);
     
     // If no slots were generated for the selected date, show a message
     if (this.candidateSlots.length === 0) {
@@ -2585,16 +3577,51 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     
     if (dayData && dayData.availabilityTimeDTO && dayData.availabilityTimeDTO.length > 0) {
       
+              // Get candidate's timezone and display timezone
+        const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
+        const displayZone = this.getSelectedDisplayTimezone();
+        const selectedDate = this.getCurrentActiveDate();
+        const dateString = selectedDate.toISOString().split('T')[0];
+        
+        // Debug logging for candidate timezone resolution
+        console.log(`👤 Candidate Timezone Debug:`);
+        console.log(`  Candidate timezone: ${this.candidate.timezone}`);
+        console.log(`  Resolved IANA: ${candidateZone}`);
+        console.log(`  Display timezone: ${displayZone}`);
+        console.log(`  Date: ${dateString}`);
+      
       dayData.availabilityTimeDTO.forEach(timeRange => {
+        try {
+          // First convert from candidate's timezone to display timezone
+          const startInDisplayZone = this.convertTimeBetweenZones(
+            timeRange.startTime, 
+            candidateZone, 
+            displayZone,
+            dateString
+          );
+          const endInDisplayZone = this.convertTimeBetweenZones(
+            timeRange.endTime, 
+            candidateZone, 
+            displayZone,
+            dateString
+          );
+          
+          if (startInDisplayZone && endInDisplayZone) {
+            // Now divide into 1-hour slots
+            const daySlots = this.divideTimeRangeIntoHourlySlots(startInDisplayZone, endInDisplayZone);
+            slots.push(...daySlots);
+          }
+        } catch (error) {
+          console.warn('Error converting candidate time range:', error);
+          // Fallback: use original method
         const daySlots = this.generateSlotsForTimeRange(
           timeRange.startTime, 
           timeRange.endTime, 
           selectedDay
         );
         slots.push(...daySlots);
+        }
       });
-    } else {
-      
     }
     
     // If no slots generated for the selected date, return empty array (no availability)
@@ -2634,7 +3661,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       // Only add slot if it doesn't exceed the end time
       if (this.isTimeLessThan(slotEndTime, end) || this.isTimeEqual(slotEndTime, end)) {
         const slotLabel = this.formatTimeSlot(currentTime, slotEndTime, day);
-        slots.push({ label: slotLabel });
+        slots.push({ label: slotLabel, isPast: false });
       }
       
       currentTime = slotEndTime;
@@ -2749,9 +3776,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
     // Rebuild interviewer slots for all interviewers
     if (this.allInterviewers && this.allInterviewers.length > 0) {
+      console.log(`Processing ${this.allInterviewers.length} interviewers for slot updates`);
       this.allInterviewers = this.allInterviewers.map((iv: any) => {
         const processedSlots = this.processInterviewerSlots(iv);
-        const matchingSlots = this.findMatchingSlots(processedSlots);
+        const matchingSlots = this.findMatchingSlots(processedSlots, iv);
+        console.log(`Interviewer ${iv.name}: ${processedSlots.length} available slots, ${matchingSlots.length} matching slots`);
         return { ...iv, availableSlots: processedSlots, matchingSlots };
       });
       this.refreshCurrentInterviewers();
@@ -2764,31 +3793,148 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.updateCandidateCardDisplay();
 
     // Compute Tab 2 display for selected interviewers and client interviewers (same as modal but using main dropdowns)
-    if (!(this.showModal && this.modalType === 'add-time-slot')) {
+    // Always update Tab 2 displays when date changes, regardless of modal state
       this.updateTab2ParticipantDisplays();
-    }
   }
 
   // Rebuilds display labels for timeSlotOptions from their UTC values for current zone
   private rebuildTimeSlotOptionLabels(): void {
-    // Always show 24 on-the-hour local slots like HH:00–HH+1:00 for UI clarity
-    // Keep the underlying value unchanged (UTC label) for reference; conversions use the label
-    this.timeSlotOptions = (this.timeSlotOptions || []).map((opt, idx) => {
-      const startHour = idx % 24;
-      const endHour = (idx + 1) % 24;
+    // Always start with a fresh copy of the original 24 options
+    // This ensures we don't lose options when switching between dates
+    let updatedOptions = (this.originalTimeSlotOptions || []).map((opt) => {
+      const startHour = opt.hour;
+      const endHour = (opt.hour + 1) % 24;
       const start = String(startHour).padStart(2, '0') + ':00';
       const end = String(endHour).padStart(2, '0') + ':00';
       return { ...opt, label: `${start}–${end}` };
     });
 
-    // Keep selected option objects coherent with updated labels
+    // Filter out past time slots if selected date is today
+    const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
+    
+    if (this.activeTab === 'quick') {
+      // For Tab 1, use timezone-aware filtering
+      const selectedTimezone = this.getSelectedDisplayTimezone();
+      if (selectedTimezone && selectedTimezone !== 'UTC') {
+        try {
+          const now = DateTime.now().setZone(selectedTimezone);
+          const selectedDateInTz = DateTime.fromJSDate(selectedDate).setZone(selectedTimezone);
+          const isToday = selectedDateInTz.hasSame(now, 'day');
+          
+          if (isToday) {
+            const currentHourInTz = now.hour;
+            // Filter out past slots based on selected timezone
+            updatedOptions = updatedOptions.filter((opt) => opt.hour > currentHourInTz);
+          }
+        } catch (error) {
+          console.warn('Error filtering by timezone, falling back to local time:', error);
+          // Fallback to local time
+          const today = new Date();
+          const isToday = selectedDate.toDateString() === today.toDateString();
+          if (isToday) {
+            const currentHour = today.getHours();
+            updatedOptions = updatedOptions.filter((opt) => opt.hour > currentHour);
+          }
+        }
+      } else {
+        // No timezone selected, use local time
+        const today = new Date();
+        const isToday = selectedDate.toDateString() === today.toDateString();
+        if (isToday) {
+          const currentHour = today.getHours();
+          updatedOptions = updatedOptions.filter((opt) => opt.hour > currentHour);
+        }
+      }
+    } else {
+      // For other tabs, use local time
+      const today = new Date();
+      const isToday = selectedDate.toDateString() === today.toDateString();
+      if (isToday) {
+        const currentHour = today.getHours();
+        updatedOptions = updatedOptions.filter((opt) => opt.hour > currentHour);
+      }
+    }
+
+    console.log(`rebuildTimeSlotOptionLabels: ${updatedOptions.length} slots processed`);
+
+    this.timeSlotOptions = updatedOptions;
+
+    // Clear invalid time slot selections when options are filtered
     if (this.selectedTimeSlotMainOption?.value) {
       const updated = this.timeSlotOptions.find(o => o.value === this.selectedTimeSlotMainOption.value);
-      if (updated) this.selectedTimeSlotMainOption = updated;
+      if (updated) {
+        this.selectedTimeSlotMainOption = updated;
+      } else {
+        // Clear selection if the previously selected time slot is no longer available
+        this.selectedTimeSlotMainOption = null;
+        this.requiredSlotMain = '';
+      }
     }
     if (this.selectedTimeSlotSecondaryOption?.value) {
       const updated2 = this.timeSlotOptions.find(o => o.value === this.selectedTimeSlotSecondaryOption.value);
-      if (updated2) this.selectedTimeSlotSecondaryOption = updated2;
+      if (updated2) {
+        this.selectedTimeSlotSecondaryOption = updated2;
+      } else {
+        // Clear selection if the previously selected time slot is no longer available
+        this.selectedTimeSlotSecondaryOption = null;
+        this.requiredSlotSecondary = '';
+      }
+    }
+  }
+
+  // Modal-specific time slot option labels rebuild that doesn't affect main page
+  private rebuildModalTimeSlotOptionLabels(): void {
+    // Only rebuild modal time slot options when in modal mode
+    if (!this.showModal || this.modalType !== 'add-time-slot') {
+      return;
+    }
+
+    // Always start with a fresh copy of the original 24 options
+    // This ensures we don't lose options when switching between dates
+    let updatedOptions = (this.originalTimeSlotOptions || []).map((opt) => {
+      const startHour = opt.hour;
+      const endHour = (opt.hour + 1) % 24;
+      const start = String(startHour).padStart(2, '0') + ':00';
+      const end = String(endHour).padStart(2, '0') + ':00';
+      return { ...opt, label: `${start}–${end}` };
+    });
+
+    // Filter out past time slots if selected date is today
+    const selectedDate = this.getCurrentActiveDate();
+    
+    // Use local time for modal filtering
+    const today = new Date();
+    const isToday = selectedDate.toDateString() === today.toDateString();
+    if (isToday) {
+      const currentHour = today.getHours();
+      updatedOptions = updatedOptions.filter((opt) => opt.hour > currentHour);
+    }
+
+    console.log(`rebuildModalTimeSlotOptionLabels: ${updatedOptions.length} slots processed`);
+
+    // Update the timeSlotOptions but preserve main page selections
+    // This ensures modal works while not affecting main page
+    const currentMainSelection = this.selectedTimeSlotMainOption?.value;
+    this.timeSlotOptions = updatedOptions;
+    
+    // Restore main page selection if it was affected
+    if (currentMainSelection) {
+      const mainOption = this.timeSlotOptions.find(o => o.value === currentMainSelection);
+      if (mainOption) {
+        this.selectedTimeSlotMainOption = mainOption;
+      }
+    }
+
+    // Clear invalid modal time slot selections when options are filtered
+    if (this.selectedTimeSlotSecondaryOption?.value) {
+      const updated = this.timeSlotOptions.find((o: any) => o.value === this.selectedTimeSlotSecondaryOption.value);
+      if (updated) {
+        this.selectedTimeSlotSecondaryOption = updated;
+      } else {
+        // Clear selection if the previously selected time slot is no longer available
+        this.selectedTimeSlotSecondaryOption = null;
+        this.requiredSlotSecondary = '';
+      }
     }
   }
 
@@ -2816,6 +3962,40 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       return `${abbreviation} (${abbreviation} Time)`;
     } catch (error) {
       return 'UTC (+00:00)';
+    }
+  }
+
+  // Convert candidate slots from candidate's timezone to display timezone
+  private convertCandidateSlotsToDisplayTimezone(): void {
+    if (!this.candidate.timezone) return;
+    
+    try {
+      const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
+      const displayZone = this.getSelectedDisplayTimezone();
+      const selectedDate = this.getCurrentActiveDate();
+      const dateString = selectedDate.toISOString().split('T')[0];
+      
+      this.candidateSlots = this.candidateSlots.map(slot => {
+        try {
+          const sep = slot.label.includes('–') ? '–' : (slot.label.includes('-') ? '-' : '–');
+          const parts = slot.label.split(sep).map(p => p.trim());
+          if (parts.length !== 2) return slot;
+          
+          const [startTime, endTime] = parts;
+          const convertedStart = this.convertTimeBetweenZones(startTime, candidateZone, displayZone, dateString);
+          const convertedEnd = this.convertTimeBetweenZones(endTime, candidateZone, displayZone, dateString);
+          
+          return {
+            ...slot,
+            label: `${convertedStart}–${convertedEnd}`
+          };
+        } catch (error) {
+          console.warn('Error converting candidate slot timezone:', error);
+          return slot;
+        }
+      });
+    } catch (error) {
+      console.warn('Error in convertCandidateSlotsToDisplayTimezone:', error);
     }
   }
 
@@ -2853,7 +4033,46 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const candEndParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
 
       // Set candidate card display values
-      // this.candidate.time = `${candStartParts.time}–${candEndParts.time} | ${candStartParts.date} ${candStartParts.abbr}`;
+      // this.candidate.time = `${candStartParts.time}–${candEndParts.time} | {{candStartParts.date} ${candStartParts.abbr}`;
+      this.candidate.time = `${candStartParts.time}–${candEndParts.time} | ${candStartParts.date}`;
+      this.candidate.tz = ``;
+    } catch {
+      // Safely ignore display update errors
+    }
+  }
+
+  // Modal-specific candidate card display update that doesn't affect main page
+  private updateModalCandidateCardDisplay(): void {
+    try {
+      // Only update candidate card when in modal mode
+      if (!this.showModal || this.modalType !== 'add-time-slot') {
+        return;
+      }
+
+      const zoneFromDropdown = this.timezoneService.resolveToIana(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || 'UTC');
+      const localDate = this.getCurrentActiveDate().toISOString().split('T')[0];
+
+      // Determine the selected slot label from dropdown
+      const currentLabel = this.selectedTimeSlotSecondaryOption?.label || this.selectedTimeSlotSecondaryOption?.value || this.requiredSlotSecondary || '';
+      
+      const sep = currentLabel.includes('–') ? '–' : (currentLabel.includes('-') ? '-' : '–');
+      const parts = currentLabel.split(sep).map((p: string) => p.trim());
+      if (parts.length !== 2) {
+        this.candidate.time = '';
+        this.candidate.tz = '';
+        return;
+      }
+      const [localStart, localEnd] = parts;
+
+      // Normalize via UTC using robust local->UTC range conversion
+      const utcRange = this.timezoneService.convertLocalSlotToUtcRange(`${localDate}T00:00:00`, localStart, localEnd, zoneFromDropdown);
+
+      // Now convert UTC clocks -> candidate zone clocks for display
+      const candidateZone = this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0));
+      const candStartParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.startUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
+      const candEndParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
+
+      // Set candidate card display values for modal only
       this.candidate.time = `${candStartParts.time}–${candEndParts.time} | ${candStartParts.date}`;
       this.candidate.tz = ``;
     } catch {
@@ -2864,10 +4083,24 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   // Tab 2: use main dropdowns to compute display for selected participants
   private updateTab2ParticipantDisplays(): void {
     try {
+      console.log('updateTab2ParticipantDisplays called');
+      console.log('selectedTimeSlotMainOption:', this.selectedTimeSlotMainOption);
+      console.log('selectedTimezoneMainOption:', this.selectedTimezoneMainOption);
+      console.log('selectedTzMain:', this.selectedTzMain);
+      
       // Require main dropdown selections
-      if (!this.selectedTimeSlotMainOption?.value || !(this.selectedTimezoneMainOption?.value || this.selectedTzMain)) return;
+      if (!this.selectedTimeSlotMainOption?.value || !(this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
+        console.log('Missing required selections, returning early');
+        return;
+      }
       const zoneFromDropdown = this.timezoneService.resolveToIana(this.selectedTimezoneMainOption?.value || this.selectedTzMain || 'UTC');
-      const localDate = this.selectedDateCustom.toISOString().split('T')[0];
+      
+      // Use the currently selected date from the calendar
+      const selectedDate = this.selectedDateCustom || this.selectedDateQuick;
+      const localDate = selectedDate instanceof Date ? selectedDate.toISOString().split('T')[0] : selectedDate;
+      console.log('updateTab2ParticipantDisplays - selectedDate:', selectedDate);
+      console.log('updateTab2ParticipantDisplays - localDate:', localDate);
+      
       const currentLabel = (this.selectedTimeSlotMainOption?.label || this.selectedTimeSlotMainOption?.value || this.requiredSlotMain || '').toString();
       const sep = currentLabel.includes('–') ? '–' : (currentLabel.includes('-') ? '-' : '–');
       const parts = currentLabel.split(sep).map((p: string) => p.trim());
@@ -2876,13 +4109,18 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
       // Custom pick interviewers (Tab 2 list)
       if (this.customPick && this.customPick.length > 0) {
+        console.log('updateTab2ParticipantDisplays - processing customPick:', this.customPick.length, 'interviewers');
         this.customPick = this.customPick.map((iv: any) => {
           const zone = this.resolveInterviewerIanaZone(iv);
           const s = this.timezoneService.convertUtcIsoToZoneParts(utcRange.startUtcIso, zone, 'HH:mm', 'dd MMM yyyy');
           const e = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, zone, 'HH:mm', 'dd MMM yyyy');
           const zoneFull = `${zone} (${s.abbr})`;
-          return { ...iv, tabDisplaySlot: `${s.time}–${e.time}`, tabDisplayZone: s.abbr, tabDisplayZoneFull: zoneFull, tabDisplayDate: s.date, zoneLabel: zoneFull };
+          const updatedIv = { ...iv, tabDisplaySlot: `${s.time}–${e.time}`, tabDisplayZone: s.abbr, tabDisplayZoneFull: zoneFull, tabDisplayDate: s.date, zoneLabel: zoneFull };
+          console.log('updateTab2ParticipantDisplays - updated interviewer:', iv.name, 'tabDisplayDate:', updatedIv.tabDisplayDate);
+          return updatedIv;
         });
+      } else {
+        console.log('updateTab2ParticipantDisplays - no customPick interviewers to process');
       }
 
       // Selected interviewers
@@ -2907,6 +4145,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           return { ...ci, tabDisplaySlot: `${s.time}–${e.time}`, tabDisplayZone: s.abbr, tabDisplayZoneFull: zoneFull, tabDisplayDate: s.date, zoneLabel: zoneFull };
         });
       }
+      
+      // Force change detection to ensure UI updates
+      this.cdr.detectChanges();
     } catch {}
   }
 
@@ -2941,7 +4182,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         // Add time slot modal: use secondary dropdowns
         const zoneFromDropdown = this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || this.getSelectedDisplayTimezone();
         sourceZoneRaw = zoneFromDropdown;
-        anchorDateLocal = `${this.getCurrentActiveDate().toISOString().split('T')[0]}T00:00:00`;
+        // Use the selected date from calendar instead of current active date
+        const selectedDate = this.selectedDateCustom || this.selectedDateQuick;
+        anchorDateLocal = `${selectedDate instanceof Date ? selectedDate.toISOString().split('T')[0] : selectedDate}T00:00:00`;
         const currentLabel = (this.selectedTimeSlotSecondaryOption?.label || this.selectedTimeSlotSecondaryOption?.value || this.requiredSlotSecondary || '').toString();
         if (!currentLabel) return;
         const sep = currentLabel.includes('–') ? '–' : (currentLabel.includes('-') ? '-' : '–');
@@ -2982,6 +4225,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           return { ...ci, modalDisplaySlot: `${cStartParts.time}–${cEndParts.time}`, modalDisplayZone: cStartParts.abbr, modalDisplayZoneFull: zoneFull, modalDisplayDate: cStartParts.date, zoneLabel: zoneFull };
         });
       }
+      
+      // Force change detection to ensure UI updates
+      this.cdr.detectChanges();
     } catch {
       // ignore display errors
     }
@@ -3183,4 +4429,403 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
     return false;
   }
+
+  // Check interviewer availability using the new API
+  private checkInterviewerAvailability(): void {
+    // VALIDATION: Both time slot and timezone must be selected
+    if (!this.selectedTimeSlotMainOption?.value || !(this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
+      this.showAvailabilityValidationError();
+      return;
+    }
+    
+    const allInterviewerIDs = [
+      ...this.customPick.map(iv => iv.userProfiles?.userID || iv.id),
+      ...this.selectedInterviewers.map(iv => iv.userProfiles?.userID || iv.id)
+    ].filter(id => id);
+    
+    if (allInterviewerIDs.length === 0) return;
+    
+    try {
+      // Convert selected time to UTC
+      const utcTime = this.convertSelectedTimeToUTC();
+      
+      this.postJobService.checkUserAvailability(allInterviewerIDs, utcTime)
+        .subscribe({
+          next: (response) => {
+            this.updateInterviewerAvailabilityStatus(response);
+          },
+          error: (error) => {
+            console.error('Availability check failed:', error);
+            // Mark all as available to avoid blocking UI
+            this.markAllInterviewersAsAvailable();
+          }
+        });
+    } catch (error) {
+      console.error('Error preparing availability check:', error);
+      // Mark all as available to avoid blocking UI
+      this.markAllInterviewersAsAvailable();
+    }
+  }
+
+  // Convert selected time slot to UTC for API call
+  private convertSelectedTimeToUTC(): string {
+    try {
+      const selectedDate = this.selectedDateCustom || this.selectedDateQuick;
+      if (!selectedDate || !this.selectedTimeSlotMainOption?.value) {
+        throw new Error('Date or time slot not selected');
+      }
+
+      // Check for timezone selection (either from custom dropdown or direct selection)
+      const selectedTimezone = this.selectedTimezoneMainOption?.value || this.selectedTzMain;
+      if (!selectedTimezone) {
+        throw new Error('Timezone not selected');
+      }
+      
+      // Resolve timezone to IANA format for proper conversion
+      const resolvedTimezone = this.timezoneService.resolveToIana(selectedTimezone);
+
+      // Parse the time slot (e.g., "09:00–10:00")
+      const timeSlot = this.selectedTimeSlotMainOption.value;
+      const timeMatch = timeSlot.match(/(\d{1,2}):(\d{2})/);
+      
+      if (!timeMatch) {
+        throw new Error('Invalid time slot format');
+      }
+
+      const hours = parseInt(timeMatch[1]);
+      const minutes = parseInt(timeMatch[2]);
+      
+      // Use the same logic as timezoneService.toUtcIso() for consistency
+      // Create a DateTime object in the selected timezone
+      const dateString = selectedDate instanceof Date ? selectedDate.toISOString().split('T')[0] : selectedDate;
+      const datePart = DateTime.fromISO(dateString, { zone: resolvedTimezone });
+      if (!datePart.isValid) {
+        throw new Error('Invalid date format');
+      }
+      
+      // Set the time on that date in the selected timezone
+      const localDateTime = datePart.set({ 
+        hour: hours, 
+        minute: minutes, 
+        second: 0, 
+        millisecond: 0 
+      });
+      
+      // Convert to UTC
+      const utcTime = localDateTime.toUTC().toISO();
+      
+      console.log(`Converting ${hours}:${minutes} in ${resolvedTimezone} to UTC: ${utcTime}`);
+      return utcTime;
+    } catch (error) {
+      console.error('Error converting time to UTC:', error);
+      throw error; // Re-throw to let caller handle it
+    }
+  }
+
+  // Update interviewer availability status based on API response
+  private updateInterviewerAvailabilityStatus(response: any): void {
+    try {
+      console.log('updateInterviewerAvailabilityStatus called with response:', response);
+      if (!response || !response.location) {
+        console.log('updateInterviewerAvailabilityStatus - invalid response, returning');
+        return;
+      }
+      
+      console.log('updateInterviewerAvailabilityStatus - processing customPick interviewers:', this.customPick.length);
+      // Update custom pick interviewers
+      this.customPick.forEach(interviewer => {
+        const userID = interviewer.userProfiles?.userID || interviewer.id;
+        const availabilityData = response.location.find((item: any) => item.userID === userID);
+        
+        if (availabilityData) {
+          interviewer.isAvailable = availabilityData.isAvailable || false;
+          interviewer.availabilityChecked = true;
+          console.log(`updateInterviewerAvailabilityStatus - ${interviewer.name}: isAvailable = ${interviewer.isAvailable}`);
+        } else {
+          interviewer.isAvailable = true; // Default to available if not found
+          interviewer.availabilityChecked = true;
+          console.log(`updateInterviewerAvailabilityStatus - ${interviewer.name}: defaulted to available`);
+        }
+      });
+      
+      // Update modal interviewers
+      this.selectedInterviewers.forEach(interviewer => {
+        const userID = interviewer.userProfiles?.userID || interviewer.id;
+        const availabilityData = response.location.find((item: any) => item.userID === userID);
+        
+        if (availabilityData) {
+          interviewer.isAvailable = availabilityData.isAvailable || false;
+          interviewer.availabilityChecked = true;
+        } else {
+          interviewer.isAvailable = true; // Default to available if not found
+          interviewer.availabilityChecked = true;
+        }
+      });
+    } catch (error) {
+      console.error('Error updating availability status:', error);
+      this.markAllInterviewersAsAvailable();
+    }
+  }
+
+  // Mark all interviewers as available (fallback method)
+  private markAllInterviewersAsAvailable(): void {
+    console.log('markAllInterviewersAsAvailable called');
+    this.customPick.forEach(interviewer => {
+      interviewer.isAvailable = true;
+      interviewer.availabilityChecked = true;
+      console.log(`markAllInterviewersAsAvailable - ${interviewer.name}: set to available`);
+    });
+    
+    this.selectedInterviewers.forEach(interviewer => {
+      interviewer.isAvailable = true;
+      interviewer.availabilityChecked = true;
+      console.log(`markAllInterviewersAsAvailable - ${interviewer.name}: set to available`);
+    });
+  }
+
+  // Show validation error for missing time slot or timezone
+  private showAvailabilityValidationError(): void {
+    const missingFields = [];
+    
+    if (!this.selectedTimeSlotMainOption?.value) {
+      missingFields.push('Time Slot');
+    }
+    
+    if (!this.selectedTimezoneMainOption?.value && !this.selectedTzMain) {
+      missingFields.push('Timezone');
+    }
+    
+    if (missingFields.length > 0) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Selection Required',
+        detail: `Please select both ${missingFields.join(' and ')} to check interviewer availability.`,
+        life: 4000
+      });
+    }
+  }
+
+  // Show validation error for modal fields (secondary dropdowns)
+  private showModalAvailabilityValidationError(): void {
+    const missingFields = [];
+    
+    if (!this.selectedTimeSlotSecondaryOption?.value) {
+      missingFields.push('Time Slot');
+    }
+    
+    if (!this.selectedTimezoneSecondaryOption?.value && !this.selectedTzSecondary) {
+      missingFields.push('Timezone');
+    }
+    
+    if (missingFields.length > 0) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Selection Required',
+        detail: `Please select both ${missingFields.join(' and ')} to check interviewer availability.`,
+        life: 4000
+      });
+    }
+  }
+
+  // Check modal interviewer availability using the new API
+  private checkModalInterviewerAvailability(): void {
+    // VALIDATION: Both time slot and timezone must be selected for modal
+    if (!this.selectedTimeSlotSecondaryOption?.value || !(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)) {
+      this.showModalAvailabilityValidationError();
+      return;
+    }
+    
+    const modalInterviewerIDs = this.selectedInterviewers.map(iv => iv.userProfiles?.userID || iv.id).filter(id => id);
+    
+    if (modalInterviewerIDs.length === 0) return;
+    
+    try {
+      // Convert selected modal time to UTC
+      const utcTime = this.convertModalTimeToUTC();
+      
+      this.postJobService.checkUserAvailability(modalInterviewerIDs, utcTime)
+        .subscribe({
+          next: (response) => {
+            this.updateModalInterviewerAvailabilityStatus(response);
+          },
+          error: (error) => {
+            console.error('Modal availability check failed:', error);
+            // Mark all as available to avoid blocking UI
+            this.markModalInterviewersAsAvailable();
+          }
+        });
+    } catch (error) {
+      console.error('Error preparing modal availability check:', error);
+      // Mark all as available to avoid blocking UI
+      this.markModalInterviewersAsAvailable();
+    }
+  }
+
+  // Convert selected modal time slot to UTC for API call
+  private convertModalTimeToUTC(): string {
+    try {
+      const selectedDate = this.selectedDateCustom || this.selectedDateQuick;
+      if (!selectedDate || !this.selectedTimeSlotSecondaryOption?.value) {
+        throw new Error('Modal date or time slot not selected');
+      }
+
+      // Check for timezone selection (either from custom dropdown or direct selection)
+      const selectedTimezone = this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary;
+      if (!selectedTimezone) {
+        throw new Error('Modal timezone not selected');
+      }
+      
+      // Resolve timezone to IANA format for proper conversion
+      const resolvedTimezone = this.timezoneService.resolveToIana(selectedTimezone);
+
+      // Parse the time slot (e.g., "09:00–10:00")
+      const timeSlot = this.selectedTimeSlotSecondaryOption.value;
+      const timeMatch = timeSlot.match(/(\d{1,2}):(\d{2})/);
+      
+      if (!timeMatch) {
+        throw new Error('Invalid modal time slot format');
+      }
+
+      const hours = parseInt(timeMatch[1]);
+      const minutes = parseInt(timeMatch[2]);
+      
+      // Use the same logic as timezoneService.toUtcIso() for consistency
+      // Create a DateTime object in the selected timezone
+      const dateString = selectedDate instanceof Date ? selectedDate.toISOString().split('T')[0] : selectedDate;
+      const datePart = DateTime.fromISO(dateString, { zone: resolvedTimezone });
+      if (!datePart.isValid) {
+        throw new Error('Invalid date format');
+      }
+      
+      // Set the time on that date in the selected timezone
+      const localDateTime = datePart.set({ 
+        hour: hours, 
+        minute: minutes, 
+        second: 0, 
+        millisecond: 0 
+      });
+      
+      // Convert to UTC
+      const utcTime = localDateTime.toUTC().toISO();
+      
+      console.log(`Converting modal ${hours}:${minutes} in ${resolvedTimezone} to UTC: ${utcTime}`);
+      return utcTime;
+    } catch (error) {
+      console.error('Error converting modal time to UTC:', error);
+      throw error;
+    }
+  }
+
+  // Update modal interviewer availability status based on API response
+  private updateModalInterviewerAvailabilityStatus(response: any): void {
+    try {
+      if (!response || !response.location) return;
+      
+      // Update modal interviewers
+      this.selectedInterviewers.forEach(interviewer => {
+        const userID = interviewer.userProfiles?.userID || interviewer.id;
+        const availabilityData = response.location.find((item: any) => item.userID === userID);
+        
+        if (availabilityData) {
+          interviewer.isAvailable = availabilityData.isAvailable || false;
+          interviewer.availabilityChecked = true;
+        } else {
+          interviewer.isAvailable = true; // Default to available if not found
+          interviewer.availabilityChecked = true;
+        }
+      });
+    } catch (error) {
+      console.error('Error updating modal availability status:', error);
+      this.markModalInterviewersAsAvailable();
+    }
+  }
+
+  // Mark all modal interviewers as available (fallback)
+  private markModalInterviewersAsAvailable(): void {
+    this.selectedInterviewers.forEach(interviewer => {
+      interviewer.isAvailable = true;
+      interviewer.availabilityChecked = true;
+    });
+  }
+
+  // Check modal interviewer availability when modal opens (if fields are already selected)
+  private checkModalInterviewerAvailabilityOnOpen(): void {
+    // Only check if both time slot and timezone are already selected
+    if (this.selectedTimeSlotSecondaryOption?.value && (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)) {
+      console.log('Modal opened with pre-selected fields - checking availability for interviewers');
+      
+      // Check if there are any interviewers that haven't been checked yet
+      const uncheckedInterviewers = this.selectedInterviewers.filter(iv => !iv.availabilityChecked);
+      
+      if (uncheckedInterviewers.length > 0) {
+        console.log(`Found ${uncheckedInterviewers.length} unchecked modal interviewers - checking availability`);
+        this.checkModalInterviewerAvailability();
+      } else {
+        console.log('All modal interviewers already have availability status');
+      }
+    } else {
+      console.log('Modal opened without pre-selected fields - availability check will happen when fields are selected');
+    }
+  }
+
+  // Reset availability status for all interviewers when date changes
+  private resetInterviewerAvailabilityStatus(): void {
+    console.log('resetInterviewerAvailabilityStatus called');
+    // Reset main tab interviewers
+    this.customPick.forEach(interviewer => {
+      interviewer.isAvailable = undefined;
+      interviewer.availabilityChecked = false;
+      console.log(`resetInterviewerAvailabilityStatus - ${interviewer.name}: reset availability`);
+    });
+
+    // Reset modal interviewers
+    this.selectedInterviewers.forEach(interviewer => {
+      interviewer.isAvailable = undefined;
+      interviewer.availabilityChecked = false;
+      console.log(`resetInterviewerAvailabilityStatus - ${interviewer.name}: reset availability`);
+    });
+
+    console.log('Reset availability status for all interviewers due to date change');
+  }
+
+  // Reset availability status for newly added modal interviewers only
+  private resetNewModalInterviewerAvailabilityStatus(): void {
+    console.log('resetNewModalInterviewerAvailabilityStatus called');
+    
+    // Only reset availability for interviewers that don't have availabilityChecked = true
+    // This ensures we don't re-check already verified interviewers
+    this.selectedInterviewers.forEach(interviewer => {
+      if (!interviewer.availabilityChecked) {
+        interviewer.isAvailable = undefined;
+        interviewer.availabilityChecked = false;
+        console.log(`resetNewModalInterviewerAvailabilityStatus - ${interviewer.name}: reset availability for new interviewer`);
+      } else {
+        console.log(`resetNewModalInterviewerAvailabilityStatus - ${interviewer.name}: keeping existing availability status`);
+      }
+    });
+  }
+
+  // Check if there are any interviewers that need availability checking on the main tab
+  private checkMainTabInterviewerAvailabilityOnDemand(): void {
+    console.log('checkMainTabInterviewerAvailabilityOnDemand called');
+    console.log('selectedTimeSlotMainOption:', this.selectedTimeSlotMainOption);
+    console.log('selectedTimezoneMainOption:', this.selectedTimezoneMainOption);
+    console.log('selectedTzMain:', this.selectedTzMain);
+    
+    // Only check if both time slot and timezone are already selected
+    if (this.selectedTimeSlotMainOption?.value && (this.selectedTimezoneMainOption?.value || this.selectedTzMain)) {
+      // Check if there are any interviewers that haven't been checked yet
+      const uncheckedInterviewers = this.customPick.filter(iv => !iv.availabilityChecked);
+      
+      if (uncheckedInterviewers.length > 0) {
+        console.log(`Found ${uncheckedInterviewers.length} unchecked interviewers - checking availability`);
+        this.checkInterviewerAvailability();
+      } else {
+        console.log('All main tab interviewers already have availability status');
+      }
+    } else {
+      console.log('Missing required selections for availability check');
+    }
+  }
+
 }
