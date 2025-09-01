@@ -62,11 +62,10 @@ import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { CompanyManagementComponent } from './company-management/company-management.component';
 import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
 import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
-import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
-import { InterviewerSelectionModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/interviewer-selection-modal/interviewer-selection-modal.component';
-import { SetInterviewModalComponent } from './job-post/schedule-interview/schedule-inter-view-tz-v2/set-interview-modal/set-interview-modal.component';
 import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-new-job/modals/invite-modal.component';
 import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
+import { PerformanceStatisticsComponent } from './company-dashboard/dashboard-pages/performance-statistics/performance-statistics.component';
+import { MessageService } from 'primeng/api';
 
 
 @NgModule({
@@ -127,11 +126,9 @@ import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/s
     CompanyManagementComponent,
     AppliedCandidateDetailsComponent,
     AppliedCandidateDetailsPageComponent,
-    ScheduleInterViewTZV2Component,
-    InterviewerSelectionModalComponent,
-    SetInterviewModalComponent,
     InviteModalComponent,
-    ScheduleInterViewTZV02Component
+    ScheduleInterViewTZV02Component,
+    PerformanceStatisticsComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule],
   exports: [
@@ -147,6 +144,6 @@ import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/s
     BulkUploadComponent,
     ReactiveFormsModule
   ],
-  providers: [CompanyService, CountryService],
+  providers: [CompanyService, CountryService, MessageService],
 })
 export class CompanyModule {}

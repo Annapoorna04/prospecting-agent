@@ -44,7 +44,6 @@ import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { CompanyManagementComponent } from './company-management/company-management.component';
 import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
 import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
-import { ScheduleInterViewTZV2Component } from './job-post/schedule-interview/schedule-inter-view-tz-v2/schedule-inter-view-tz-v2.component';
 import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
 
 const routes: Routes = [
@@ -104,10 +103,6 @@ const routes: Routes = [
   {
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent
-  },
-  {
-    path: 'jobs/schedule-interview-tz-v2',
-    component: ScheduleInterViewTZV2Component
   },
   {
     path: 'jobs/schedule-interview-tzv02',

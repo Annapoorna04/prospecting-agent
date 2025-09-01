@@ -1,11 +1,6 @@
-// Ensure toast appears above modal overlay when modal is open
 :host ::ng-deep .p-toast {
   z-index: 100000 !important;
 }
-
-// ============================================================================
-// INITIALS CIRCLE STYLES
-// ============================================================================
 
 .profile-picture {
   border-radius: 50%;
@@ -13,18 +8,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  // Default size (same as avatar.sm)
+
   width: 40px;
   height: 40px;
-  
-  // Small size variant (same as avatar.xs)
+
   &.xs {
     width: 32px;
     height: 32px;
   }
-  
-  // Large size variant
+
   &.lg {
     width: 50px;
     height: 50px;
@@ -45,23 +37,18 @@
   border-radius: 50%;
   text-transform: uppercase;
   letter-spacing: 1px;
-  
-  // Adjust font size for different profile-picture sizes
+
+
   .profile-picture.xs & {
     font-size: 12px;
   }
-  
+
   .profile-picture.lg & {
     font-size: 16px;
   }
 }
 
-// ============================================================================
-// MAIN CONTAINER & LAYOUT
-// ============================================================================
-
 .schedule-interview-container {
-  // max-width: 1400px;
   margin: 0 auto;
   padding: 8px 12px;
   font-family: Poppins;
@@ -73,30 +60,25 @@
   min-height: 600px;
 }
 
-// ============================================================================
-// PAGE HEADER & NAVIGATION
-// ============================================================================
-
 .page-bar {
   display: flex;
   align-items: center;
   gap: 0px;
   padding: 0px 0 6px;
-  
+
   .date-picker-section {
-    margin-left: auto; // Push to the right
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 8px;
-    
+
     .date-label {
       font-size: 14px;
       font-weight: 500;
       color: #374151;
       white-space: nowrap;
     }
-    
-    // Custom styling for the calendar in page bar
+
     ::ng-deep .p-calendar {
       .p-inputtext {
         border: 1px solid #E8EDF3;
@@ -167,19 +149,11 @@
   }
 }
 
-// ============================================================================
-// DATE PICKER SECTION
-// ============================================================================
 
 .date-picker-section {
   display: flex;
   align-items: center;
   gap: 8px;
-  // margin: 16px 0;
-  // padding: 12px 16px;
-  // background: #f8f9fa;
-  // border-radius: 8px;
-  // border: 1px solid #e9ecef;
 }
 
 .date-label {
@@ -192,7 +166,7 @@
 .date-calendar {
   min-width: 140px;
 
-  // Custom styling for the calendar input
+
   ::ng-deep .p-inputtext {
     border: 1px solid #E8EDF3;
     border-radius: 8px;
@@ -215,7 +189,7 @@
     // }
   }
 
-  // Custom styling for the calendar icon button
+
   ::ng-deep .p-datepicker-trigger {
     border: none;
     background: transparent;
@@ -236,9 +210,7 @@
   }
 }
 
-// ============================================================================
-// CANDIDATE CARD SECTION
-// ============================================================================
+
 
 .product-header-strip {
   margin-bottom: 2px;
@@ -253,7 +225,7 @@
   width: 100%;
 }
 
-// Top Row Layout
+
 .top-row {
   display: flex;
   align-items: center;
@@ -261,7 +233,7 @@
   margin-bottom: 12px;
 }
 
-// Left Section: Avatar + Name/Subtext
+
 .left-section {
   display: flex;
   align-items: center;
@@ -270,8 +242,7 @@
 }
 
 .avatar {
-  // width: 36px;
-  // height: 36px;
+
   border-radius: 16px;
   overflow: hidden;
   flex-shrink: 0;
@@ -303,7 +274,7 @@
   line-height: 1.2;
 }
 
-// Center Section: Location
+
 .center-section {
   flex: 1;
   display: flex;
@@ -333,7 +304,7 @@
   color: #444444;
 }
 
-// Right Section: Badge
+
 .right-section {
   flex: 1;
   display: flex;
@@ -353,7 +324,7 @@
   padding-right: 20px;
 }
 
-// Information Bar - Left-aligned with text block
+
 .info-bar {
   background: #EBF9FF;
   border: 0.5px solid #A2D3EB;
@@ -364,11 +335,11 @@
   gap: 8px;
   min-height: 38px;
   max-height: 44px;
-  // width: fit-content;
-  margin-left: 48px; // 36px avatar + 12px gap to align with text block
-  margin-top: 12px; // Add some spacing from the top row
 
-  // Animation for smooth appearance
+  margin-left: 48px;
+  margin-top: 12px;
+
+
   animation: fadeInUp 0.3s ease-out;
 }
 
@@ -385,9 +356,9 @@
 }
 
 .note-chip {
-  // background: #DFF0FF;
-  // border: 1px solid #CFE7FF;
-  // border-radius: 6px;
+
+
+
   padding: 0px 0px;
   font-size: 11px;
   font-weight: 500 !important;
@@ -404,20 +375,14 @@
   flex: 1;
 }
 
-// ============================================================================
-// TAB HEADERS
-// ============================================================================
+
 
 .custom-tab-headers {
   display: flex;
   border-bottom: 1px solid #E9E9E9;
   margin-bottom: 10px;
-  justify-content: flex-start; // Align tabs to the left
-  // margin-top: 10px;
-  // background-color: #fff;
-  // border-radius: 8px 8px 0 0;
-  // overflow: hidden;
-  // box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  justify-content: flex-start;
+
 
   .tab-header {
     flex: 1;
@@ -429,22 +394,22 @@
     cursor: pointer;
     transition: all 0.3s ease;
     border-bottom: 3px solid transparent;
-    // background-color: #f8f9fa;
+
     position: relative;
-    min-width: 0; // Allow flex items to shrink below content size
+    min-width: 0;
 
     &:hover {
-      // background-color: #e9ecef;
+
       color: #495057;
     }
 
     &.active {
       color: #004D73;
-      // background-color: #fff;
+
       border-bottom-color: #004D73;
       font-weight: 500;
       font-size: 14px;
-      // box-shadow: 0 0 10px rgba(25, 118, 210, 0.1);
+
     }
 
     &:not(.active) {
@@ -457,22 +422,20 @@
   }
 }
 
-// ============================================================================
-// TAB CONTENT CONTAINER
-// ============================================================================
+
 
 .tab-content-container {
   display: flex;
   gap: 10px;
-  // min-height: 600px;
+
   transition: all 0.5s ease;
   position: relative;
 
-  // Dynamic border for active tab content
+
   &::before {
     content: '';
     position: absolute;
-    top: -10px; // Position above the content to connect with tab header
+    top: -10px;
     left: 0;
     width: 0;
     height: 3px;
@@ -482,37 +445,32 @@
   }
 }
 
-// Dynamic tab header expansion for active tab
+
 .custom-tab-headers .tab-header.active {
-  flex: 0 0 auto; // Don't grow, don't shrink, size to content
+  flex: 0 0 auto;
 }
 
-// Quick Schedule tab active - expand to cover Quick Schedule content width
+
 .custom-tab-headers .tab-header:first-child.active {
   width: calc(64.8% - 2px);
   margin-right: 15px;
 }
 
-// Custom Schedule tab active - expand to cover Custom Schedule content width  
+
 .custom-tab-headers .tab-header:nth-child(2).active {
   width: calc(58.8% - 14px);
   margin-left: 15px;
 }
 
-// ============================================================================
-// QUICK SCHEDULE CONTENT
-// ============================================================================
+
 
 .quick-schedule-content {
   transition: all 0.5s ease;
   position: relative;
   flex: 2;
-  // background: white;
-  // border-radius: 12px;
-  // padding: 20px;
-  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
-  // Enabled state
+
+
   &.enabled {
     opacity: 1;
     pointer-events: auto;
@@ -523,13 +481,11 @@
       top: 0;
       left: 0;
       right: 0;
-      // height: 3px;
-      // background: linear-gradient(90deg, #4caf50, #8bc34a);
-      // border-radius: 3px 3px 0 0;
+
     }
   }
 
-  // Disabled state
+
   &.disabled {
     opacity: 0.6;
     pointer-events: none;
@@ -556,12 +512,12 @@
     }
   }
 
-  // Expansion states
+
   &.expanded {
     flex: 2;
     transform: scale(1.0);
     z-index: 10;
-    // box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
   }
 
   &.collapsed {
@@ -571,20 +527,15 @@
   }
 }
 
-// ============================================================================
-// CUSTOM SCHEDULE CONTENT
-// ============================================================================
+
 
 .custom-schedule-content {
   transition: all 0.5s ease;
   position: relative;
   flex: 1;
-  // background: white;
-  // border-radius: 12px;
-  // padding: 20px;
-  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 
-  // Enabled state
+
+
   &.enabled {
     opacity: 1;
     pointer-events: auto;
@@ -595,13 +546,11 @@
       top: 0;
       left: 0;
       right: 0;
-      // height: 3px;
-      // background: linear-gradient(90deg, #ff9800, #ffc107);
-      // border-radius: 3px 3px 0 0;
+
     }
   }
 
-  // Disabled state
+
   &.disabled {
     opacity: 0.6;
     pointer-events: none;
@@ -628,12 +577,12 @@
     }
   }
 
-  // Expansion states
+
   &.expanded {
     flex: 3;
     transform: scale(1.0);
     z-index: 10;
-    // box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
   }
 
   &.collapsed {
@@ -643,9 +592,7 @@
   }
 }
 
-// ============================================================================
-// CARD COMPONENTS
-// ============================================================================
+
 
 .card {
   background: #FFFFFF;
@@ -654,13 +601,9 @@
   padding: 12px 16px;
 }
 
-// .section {
-//   margin-top: 10px;
-// }
 
-// ============================================================================
-// SECTION HEADINGS
-// ============================================================================
+
+
 
 .section-head {
   display: flex;
@@ -696,9 +639,7 @@
   }
 }
 
-// ============================================================================
-// INTERVIEWER SLOT TITLES
-// ============================================================================
+
 
 .slots-title {
   font-weight: 500;
@@ -720,17 +661,15 @@
   }
 }
 
-// ============================================================================
-// CANDIDATE AVAILABILITY CHIPS
-// ============================================================================
+
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  // min-height: 40px;  Ensure consistent height even when empty
 
-  // Style for the no slots message
+
+
   .no-slots-message {
     display: flex;
     align-items: center;
@@ -746,7 +685,7 @@
     margin: 0px 0;
     font-weight: 400;
 
-    // Responsive adjustments
+
     @media (max-width: 768px) {
       padding: 16px;
       font-size: 13px;
@@ -754,7 +693,7 @@
   }
 }
 
-.no-matching-slots-message-all{
+.no-matching-slots-message-all {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -769,7 +708,7 @@
   margin: 0px 0;
   font-weight: 400;
 
-  // Responsive adjustments
+
   @media (max-width: 768px) {
     padding: 16px;
     font-size: 13px;
@@ -821,9 +760,7 @@
   }
 }
 
-// ============================================================================
-// INTERVIEWER SLOT PILLS
-// ============================================================================
+
 
 .pill {
   border: 1px solid #C6C6C6B8;
@@ -867,9 +804,7 @@
   }
 }
 
-// ============================================================================
-// FILTERS SECTION
-// ============================================================================
+
 
 .filters {
   display: flex;
@@ -931,7 +866,7 @@
   }
 }
 
-// Filter dropdown styling
+
 ::ng-deep .filter-dropdown {
   min-width: 140px;
   background: #FFFFFF;
@@ -1036,7 +971,7 @@
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
   }
 
-  // Search dropdown styling
+
   .search-dropdown {
     position: absolute;
     top: 100%;
@@ -1111,7 +1046,7 @@
         .material-symbols-outlined {
           font-size: 18px;
           color: #9ca3af;
-          
+
           &.rotating {
             animation: rotate 1s linear infinite;
           }
@@ -1144,14 +1079,26 @@
           // border: 2px solid #e5e7eb;
         }
 
-                .result-email {
+        .result-email {
           flex: 1;
           min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
 
           .email-text {
             font-weight: 500;
             color: #101828;
             font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+
+          .email-subtext {
+            font-weight: 400;
+            color: #6b7280;
+            font-size: 12px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1183,7 +1130,7 @@
     }
   }
 
-  // Compact search variant
+
   &.compact {
     min-width: 180px;
     max-width: 300px;
@@ -1205,9 +1152,7 @@
   color: #797979;
 }
 
-// ============================================================================
-// TOGGLE SWITCH
-// ============================================================================
+
 
 .switch {
   position: relative;
@@ -1247,9 +1192,7 @@
   }
 }
 
-// ============================================================================
-// INTERVIEWER LIST
-// ============================================================================
+
 
 .list {
   display: flex;
@@ -1258,14 +1201,12 @@
   margin-top: 10px;
 }
 
-// Two-column grid layout for interviewer cards
 .interviewer-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   margin-top: 10px;
-  
-  // Responsive design - single column on smaller screens
+
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
@@ -1371,9 +1312,7 @@
   gap: 8px;
 }
 
-// ============================================================================
-// CUSTOM SCHEDULE FORM
-// ============================================================================
+
 
 .right-head {
   font-weight: 500;
@@ -1434,9 +1373,7 @@
   }
 }
 
-// ============================================================================
-// CANDIDATE CHIP
-// ============================================================================
+
 
 .candidate-chip {
   display: flex;
@@ -1471,9 +1408,7 @@
   text-align: right;
 }
 
-// ============================================================================
-// INTERVIEWER PICK LIST
-// ============================================================================
+
 
 .pick-list {
   display: flex;
@@ -1603,7 +1538,7 @@
     }
   }
 
-  // Neutral state when no slot is selected
+
   &.neutral {
     color: #6b7280;
 
@@ -1613,7 +1548,7 @@
   }
 }
 
-// Modal availability display styling
+
 .iv-availability {
   margin-top: 8px;
   padding: 8px 12px;
@@ -1622,10 +1557,10 @@
   border: 1px solid #e9ecef;
 
   .avail {
-    margin-left: 0; // Override the auto margin from main availability
+    margin-left: 0;
     font-size: 11px;
     font-weight: 500;
-    
+
     .dot {
       width: 8px;
       height: 8px;
@@ -1633,7 +1568,7 @@
   }
 }
 
-// Remove button styling for pick list
+
 .pick-row .remove-btn {
   border: none;
   border-radius: 50%;
@@ -1649,9 +1584,6 @@
   background: transparent;
 
   &:hover {
-    // background: #dc2626;
-    // color: white;
-    // border-color: #dc2626;
     transform: scale(1.05);
   }
 
@@ -1660,9 +1592,7 @@
   }
 }
 
-// ============================================================================
-// BUTTONS
-// ============================================================================
+
 
 .btn.ghost {
   border: 1px solid #22BD52;
@@ -1719,9 +1649,7 @@
   }
 }
 
-// ============================================================================
-// INTERVIEWER SELECTION BUTTON
-// ============================================================================
+
 
 .select-btn {
   width: 32px;
@@ -1750,9 +1678,7 @@
   }
 }
 
-// ============================================================================
-// FOOTER ACTION BAR
-// ============================================================================
+
 
 .footer-action-bar {
   position: fixed;
@@ -1801,9 +1727,7 @@
   }
 }
 
-// ============================================================================
-// NO MATCHING SLOTS MESSAGE
-// ============================================================================
+
 
 .no-matching-slots-message {
   color: #FF0004;
@@ -1811,9 +1735,7 @@
   font-weight: 400;
 }
 
-// ============================================================================
-// MODAL STYLES
-// ============================================================================
+
 
 .modal-overlay {
   position: fixed;
@@ -2424,9 +2346,7 @@
   }
 }
 
-// ============================================================================
-// LOADING & ERROR STATES
-// ============================================================================
+
 
 .loading-state,
 .error-state,
@@ -2492,9 +2412,7 @@
   }
 }
 
-// ============================================================================
-// RESPONSIVE DESIGN
-// ============================================================================
+
 
 @media (max-width: 960px) {
   .candidate-card {
@@ -2529,9 +2447,8 @@
   }
 }
 
-// Debug info styling (not used)
 
-// Selected slot styling
+
 .pill.selected {
   background-color: #1BA80F !important;
   color: white !important;
@@ -2580,20 +2497,19 @@
   }
 }
 
-// ============================================================================
-// ANIMATIONS
-// ============================================================================
+
 
 @keyframes rotate {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
 }
 
-::ng-deep .p-datepicker{
+::ng-deep .p-datepicker {
   top: -166.667px !important;
   left: -60.6667px !important;
 }
