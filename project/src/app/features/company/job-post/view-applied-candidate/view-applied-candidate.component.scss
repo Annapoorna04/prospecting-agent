@@ -1302,11 +1302,11 @@
   position: absolute !important;
   background: white !important;
   border: 1px solid #ddd !important;
-  border-radius: 4px !important;
+  border-radius: 10px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
   z-index: 999999 !important;
   min-width: 150px !important;
-  max-width: 200px !important;
+  max-width: 224px !important;
   transform: none !important;
   margin: 0 !important;
 }
@@ -1318,7 +1318,6 @@
 .menu-item {
   padding: 10px 15px !important;
   cursor: pointer !important;
-  border-bottom: 1px solid #eee !important;
   transition: background-color 0.2s !important;
   font-size: 14px !important;
   color: #333 !important;

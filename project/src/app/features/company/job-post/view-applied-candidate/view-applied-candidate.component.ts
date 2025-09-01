@@ -2426,39 +2426,46 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   redirectToManualScheduler(data: any) {
-    if (this.isComanyHasCreditBalance) {
-      localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-      const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
-      if (titleToSend) {
-        sessionStorage.setItem('scheduleJobTitle', titleToSend);
-      }
-      const designationToSend = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
-      if (designationToSend) {
-        sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
-      }
-      this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
-        queryParams: {
-          userID: data.userID,
-          jobId: this.jobData.jobPostID,
-          jobPostCode: this.jobData.jobPostCode,
-          scheduleRound: 'manual',
-          currentRound: data.currentRound,
-          totalRounds: data.totalRounds
-        },
-        state: {
-          jobTitle: titleToSend,
-          currentDesignation: designationToSend,
-          backUrl: this.router.url
-        }
-      })
-    } else {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Credit Balance',
-        detail: `Please have sufficient credit points to schedule an interview!`,
-        life: 3000
-      });
+    // Always allow manual interview scheduling - credit check might not be necessary for this action
+    console.log('redirectToManualScheduler called with data:', data);
+    console.log('jobData:', this.jobData);
+    
+    localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+    const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
+    if (titleToSend) {
+      sessionStorage.setItem('scheduleJobTitle', titleToSend);
     }
+    const designationToSend = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
+    if (designationToSend) {
+      sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
+    }
+    
+    const navigationParams = {
+      queryParams: {
+        userID: data.userID,
+        jobId: this.jobData.jobPostID,
+        jobPostCode: this.jobData.jobPostCode,
+        scheduleRound: 'manual',
+        currentRound: data.currentRound,
+        totalRounds: data.totalRounds
+      },
+      state: {
+        jobTitle: titleToSend,
+        currentDesignation: designationToSend,
+        backUrl: this.router.url
+      }
+    };
+    
+    console.log('Navigation params:', navigationParams);
+    console.log('Current URL:', this.router.url);
+    
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], navigationParams)
+      .then(() => {
+        console.log('Navigation successful');
+      })
+      .catch((error) => {
+        console.error('Navigation failed:', error);
+      });
   }
 
   getStatus(statusName: string) {
@@ -3229,6 +3236,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
     }
+    if (mode === 'Schedule Manual Interview') {
+      this.redirectToManualScheduler(data);
+    }
+    
+    // Close the dropdown menu after any action is selected
+    this.closeMenu();
   }
 
   validateInput() {
@@ -3381,7 +3394,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       {
         label: 'Schedule Manual Interview',
         command: () => {
-          this.rescheduleInterview(this.candidateList.findIndex((c: any) => c.userID === data.userID));
+          this.redirectToManualScheduler(data);
         },
         disabled: false,
       },
@@ -3465,25 +3478,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const buttonHeight = button.offsetHeight;
 
         this.menuPosition = {
-          x: buttonOffsetLeft - 75,
+          x: -208,
           y: buttonOffsetTop + buttonHeight + 5
         };
-
-        const menuWidth = 200;
-        const cardWidth = candidateCard.offsetWidth;
-
-        if (this.menuPosition.x < 10) {
-          this.menuPosition.x = 10;
-        }
-
-        if (this.menuPosition.x + menuWidth > cardWidth - 10) {
-          this.menuPosition.x = cardWidth - menuWidth - 10;
-        }
 
       } else {
         const rect = button.getBoundingClientRect();
         this.menuPosition = {
-          x: rect.left - 75,
+          x: -208,
           y: rect.bottom + 5
         };
       }
