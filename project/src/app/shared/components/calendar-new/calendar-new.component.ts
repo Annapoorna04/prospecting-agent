@@ -228,7 +228,7 @@ export class CalendarNewComponent implements OnInit {
     const data = localStorage.getItem('loginData');
     if (data) {
       const loginData = JSON.parse(data);
-      this.userID = loginData?.userID;
+      this.userID = loginData?.userID ?? loginData?.user?.userID ?? null;
       this.loadTodayInterviewSchedule(this.userID);
       this.loadTodayInterviewScheduleForInterviewer(this.userID);
     }
