@@ -222,13 +222,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     timezone: ''
   };
 
-  candidateSlots: Slot[] = [
-    { label: '9:00–10:00', isPast: false },
-    { label: '10:00–11:00', isPast: false },
-    { label: '11:00–12:00', isPast: false },
-    { label: '14:00–15:00', isPast: false },
-    { label: '15:00–16:00', isPast: false }
-  ];
+  candidateSlots: Slot[] = [];
 
   selectedSlotIndex = -1;
   selectedSlot: any = null;
@@ -282,6 +276,82 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       : null;
     const raw = modalRaw || this.selectedTimezoneMainOption?.value || this.selectedTzMain || this.selectedTz || 'UTC';
     return this.timezoneService.resolveToIana(raw);
+  }
+
+  // Simple UTC offset-based time conversion utility
+  private convertTimeWithOffset(timeStr: string, fromOffset: string, toOffset: string, dateStr?: string): string {
+    try {
+      // Parse time (handle formats like "16:30:00" or "16:30")
+      const timeParts = timeStr.split(':');
+      const hours = Number(timeParts[0]);
+      const minutes = Number(timeParts[1] || 0);
+      if (isNaN(hours) || isNaN(minutes)) return timeStr;
+
+      // Parse offsets (format: "+05:30" or "-05:00")
+      const parseOffset = (offset: string): number => {
+        const sign = offset.charAt(0) === '+' ? 1 : -1;
+        const [h, m] = offset.substring(1).split(':').map(Number);
+        return sign * (h * 60 + m); // Return total minutes
+      };
+
+      const fromMinutes = parseOffset(fromOffset);
+      const toMinutes = parseOffset(toOffset);
+      
+      // Convert to UTC first, then to target timezone
+      let totalMinutes = hours * 60 + minutes - fromMinutes + toMinutes;
+      
+      // Handle day overflow/underflow
+      if (totalMinutes >= 24 * 60) totalMinutes -= 24 * 60;
+      if (totalMinutes < 0) totalMinutes += 24 * 60;
+
+      const newHours = Math.floor(totalMinutes / 60);
+      const newMinutes = totalMinutes % 60;
+
+      return `${String(newHours).padStart(2, '0')}:${String(newMinutes).padStart(2, '0')}`;
+    } catch (error) {
+      console.error('Time conversion error:', error, { timeStr, fromOffset, toOffset });
+      return timeStr;
+    }
+  }
+
+  // Get offset from candidate or interviewer data
+  private getCandidateOffset(): string {
+    const offset = this.selectedCandidateDetails?.utcOffset || '+00:00';
+    console.log('getCandidateOffset:', { 
+      selectedCandidateDetails: this.selectedCandidateDetails, 
+      utcOffset: offset 
+    });
+    return offset;
+  }
+
+  private getInterviewerOffset(interviewer: any): string {
+    return interviewer?.utcOffset || '+00:00';
+  }
+
+  private getDisplayOffset(): string {
+    let offset = '+00:00';
+    if (this.showModal && this.modalType === 'add-time-slot') {
+      const selectedTz = this.selectedTimezoneSecondaryOption?.data || this.timezones.find(tz => tz.timeZoneName === this.selectedTzSecondary);
+      offset = selectedTz?.utcOffset || '+00:00';
+    } else {
+      const selectedTz = this.selectedTimezoneMainOption?.data || this.timezones.find(tz => tz.timeZoneName === this.selectedTzMain);
+      offset = selectedTz?.utcOffset || '+00:00';
+    }
+    
+    // If no timezone is selected, default to candidate's timezone for display
+    if (offset === '+00:00' && this.selectedCandidateDetails?.utcOffset) {
+      offset = this.selectedCandidateDetails.utcOffset;
+    }
+    
+    console.log('getDisplayOffset:', { 
+      showModal: this.showModal, 
+      modalType: this.modalType,
+      selectedTimezoneMain: this.selectedTimezoneMainOption,
+      selectedTzMain: this.selectedTzMain,
+      candidateOffset: this.selectedCandidateDetails?.utcOffset,
+      finalOffset: offset 
+    });
+    return offset;
   }
 
   interviewerSearchQuery = '';
@@ -384,8 +454,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     const email = selected.userProfiles?.user?.email || '';
 
     const slotValue: string = (this.selectedTimeSlotMainOption?.label || this.selectedTimeSlotMainOption?.value) || this.requiredSlotMain || '';
-    let startTime = '09:00';
-    let endTime = '10:00';
+    let startTime = '';
+    let endTime = '';
     if (slotValue && (slotValue.includes('–') || slotValue.includes('-'))) {
       const sep = slotValue.includes('–') ? '–' : '-';
       const parts = slotValue.split(sep).map(p => p.trim());
@@ -417,6 +487,27 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   isPageLoading = true;
   isLoadingInterviewers = false;
   interviewerLoadError = false;
+
+  // Loading state management
+  private loadingStates = {
+    candidateData: false,
+    interviewerData: false,
+    jobDetails: false,
+    timezones: false
+  };
+
+  private checkAllDataLoaded(): void {
+    const allLoaded = Object.values(this.loadingStates).every(loaded => loaded === true);
+    if (allLoaded && this.isPageLoading) {
+      this.loader.hideLoading();
+      this.isPageLoading = false;
+    }
+  }
+
+  private setLoadingState(key: keyof typeof this.loadingStates, loaded: boolean): void {
+    this.loadingStates[key] = loaded;
+    this.checkAllDataLoaded();
+  }
 
 
   timeSlots: string[] = [];
@@ -612,7 +703,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       ? ((this.selectedTimeSlotSecondaryOption?.label || this.selectedTimeSlotSecondaryOption?.value || this.requiredSlotSecondary || '') as string)
       : (this.selectedCandidateAvailability?.startTime && this.selectedCandidateAvailability?.endTime
         ? `${this.selectedCandidateAvailability.startTime}–${this.selectedCandidateAvailability.endTime}`
-        : (this.requiredSlotMain || this.selectedTimeSlotMainOption?.label || this.selectedTimeSlotMainOption?.value || '09:00–10:00'));
+        : (this.requiredSlotMain || this.selectedTimeSlotMainOption?.label || this.selectedTimeSlotMainOption?.value || ''));
     const hasEnDash = typeof slotLabel === 'string' && slotLabel.includes('–');
     const hasHyphen = typeof slotLabel === 'string' && slotLabel.includes('-');
     const sep = hasEnDash ? '–' : (hasHyphen ? '-' : '–');
@@ -1111,10 +1202,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       }
     });
     this.refreshCurrentInterviewers();
-    setTimeout(() => {
-      this.loader.hideLoading();
-      this.isPageLoading = false;
-    }, 1000);
   }
 
   ngOnDestroy(): void {
@@ -1122,16 +1209,23 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   }
 
   private fetchJobDetails(): void {
-    if (!this.jobPostID) return;
+    if (!this.jobPostID) {
+      this.setLoadingState('jobDetails', true);
+      return;
+    }
     try {
       this.jobPostService.getJobPostByJobPostId(this.jobPostID).subscribe({
         next: (res: any) => {
           this.selectedJobDetails = res?.data || res;
+          this.setLoadingState('jobDetails', true);
         },
         error: (_err: any) => {
+          this.setLoadingState('jobDetails', true); // Still mark as loaded even on error
         }
       });
-    } catch { }
+    } catch { 
+      this.setLoadingState('jobDetails', true);
+    }
   }
   private initializeTimeSlots(): void {
     this.timeSlots = [];
@@ -1195,9 +1289,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         } else {
           this.timezones = [];
         }
+        this.setLoadingState('timezones', true);
       },
       error: (error: any) => {
         this.timezones = [];
+        this.setLoadingState('timezones', true); // Still mark as loaded even on error
       }
     });
   }
@@ -1235,6 +1331,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   private getInterviewerData(): void {
     if (!this.jobPostID || !this.companyID) {
+      this.setLoadingState('interviewerData', true);
       return;
     }
 
@@ -1265,14 +1362,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         }
 
         this.refreshCurrentInterviewers();
+        this.setLoadingState('interviewerData', true);
       },
       error: (error) => {
         this.isLoadingInterviewers = false;
         this.interviewerLoadError = true;
-        this.loader.hideLoading();
-        this.isPageLoading = false;
         this.allInterviewers = [];
         this.refreshCurrentInterviewers();
+        this.setLoadingState('interviewerData', true); // Still mark as loaded even on error
       }
     });
   }
@@ -1369,11 +1466,13 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     );
 
     if (dateSpecificAvailability && dateSpecificAvailability.availabilityTimeDTO?.length > 0) {
-      const anchorDateUtc = dateSpecificAvailability.date;
-      const zone = this.getSelectedDisplayTimezone();
+      // Use simple offset conversion for date-specific availability
+      const interviewerOffset = this.getInterviewerOffset(interviewer);
+      const displayOffset = this.getDisplayOffset();
+      
       dateSpecificAvailability.availabilityTimeDTO.forEach((slot: any) => {
-        const startLabel = this.timezoneService.convertUtcClockToZoneTime(String(slot.startTime), zone, anchorDateUtc, 'HH:mm');
-        const endLabel = this.timezoneService.convertUtcClockToZoneTime(String(slot.endTime), zone, anchorDateUtc, 'HH:mm');
+        const startLabel = this.convertTimeWithOffset(String(slot.startTime), interviewerOffset, displayOffset);
+        const endLabel = this.convertTimeWithOffset(String(slot.endTime), interviewerOffset, displayOffset);
         processedSlots.push({ label: `${startLabel}–${endLabel}`, isPast: false });
       });
     } else {
@@ -1386,29 +1485,18 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         }
       );
       if (daySpecificAvailability && daySpecificAvailability.availabilityTimeDTO?.length > 0) {
-        const interviewerTimezone = this.getInterviewerIanaZoneFromAPI(interviewer);
-        const selectedDate = this.getCurrentActiveDate();
-        const dateString = selectedDate.toISOString().split('T')[0];
+        // Use simple offset conversion for day-specific availability
+        const interviewerOffset = this.getInterviewerOffset(interviewer);
+        const displayOffset = this.getDisplayOffset();
+        
         daySpecificAvailability.availabilityTimeDTO.forEach((slot: any) => {
           if (slot.startTime && slot.endTime && slot.startTime !== 'Invalid date' && slot.endTime !== 'Invalid date') {
             try {
-              const startInDisplayZone = this.convertTimeBetweenZones(
-                slot.startTime,
-                interviewerTimezone,
-                this.getSelectedDisplayTimezone(),
-                dateString
-              );
-              const endInDisplayZone = this.convertTimeBetweenZones(
-                slot.endTime,
-                interviewerTimezone,
-                this.getSelectedDisplayTimezone(),
-                dateString
-              );
+              const startInDisplayZone = this.convertTimeWithOffset(slot.startTime, interviewerOffset, displayOffset);
+              const endInDisplayZone = this.convertTimeWithOffset(slot.endTime, interviewerOffset, displayOffset);
 
-              if (startInDisplayZone && endInDisplayZone) {
                 const hourlySlots = this.divideTimeRangeIntoHourlySlots(startInDisplayZone, endInDisplayZone);
                 processedSlots.push(...hourlySlots);
-              }
             } catch (error) {
               const hourlySlots = this.divideTimeRangeIntoHourlySlots(slot.startTime, slot.endTime);
               processedSlots.push(...hourlySlots);
@@ -2759,13 +2847,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
             if (response.success && response.data) {
               this.updateCandidateData(response.data);
             }
+            this.setLoadingState('candidateData', true);
           },
           error: (error) => {
-            // Hide global loading spinner on error
-            this.loader.hideLoading();
-            this.isPageLoading = false;
+            this.setLoadingState('candidateData', true); // Still mark as loaded even on error
           }
         });
+      } else {
+        this.setLoadingState('candidateData', true);
       }
     });
   }
@@ -2823,37 +2912,56 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   private updateCandidateSlotsFromDateTime(dateTimeData: any[]): void {
     if (!dateTimeData || dateTimeData.length === 0) {
-      this.updateCandidateSlots([]);
+      this.candidateSlots = [];
       return;
     }
 
-    const displayZone = this.getSelectedDisplayTimezone();
-    const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
+    const candidateOffset = this.getCandidateOffset();
+    const displayOffset = this.getDisplayOffset();
     const slots: Slot[] = [];
 
-
+    // Process each date entry - times in userAvailabilityDateTime are in UTC
     dateTimeData.forEach((entry: any) => {
-      const anchorDateUtc = entry?.date || this.getUTCDateString(this.getCurrentActiveDate());
       const ranges = Array.isArray(entry?.availabilityTimeDTO) && entry.availabilityTimeDTO.length > 0
         ? entry.availabilityTimeDTO
-        : (entry?.startTime && entry?.endTime ? [{ startTime: entry.startTime, endTime: entry.endTime, isInterviewScheduled: entry.isInterviewScheduled }] : []);
+        : [];
+      
       ranges.forEach((r: any) => {
         if (!r?.startTime || !r?.endTime) return;
 
         try {
-
-          const startLabel = this.convertTimeBetweenZones(String(r.startTime), candidateZone, displayZone, anchorDateUtc.split('T')[0]);
-          const endLabel = this.convertTimeBetweenZones(String(r.endTime), candidateZone, displayZone, anchorDateUtc.split('T')[0]);
-          if (startLabel && endLabel) slots.push({ label: `${startLabel}–${endLabel}`, isPast: false });
-        } catch (error) { /* no-op */
-
-          slots.push({ label: `${r.startTime}–${r.endTime}`, isPast: false });
+          // For quick schedule, just convert UTC directly to candidate timezone
+          // For custom schedule, convert to display timezone
+          const targetOffset = this.activeTab === 'quick' ? candidateOffset : displayOffset;
+          
+          const startLabel = this.convertTimeWithOffset(String(r.startTime), '+00:00', targetOffset);
+          const endLabel = this.convertTimeWithOffset(String(r.endTime), '+00:00', targetOffset);
+          
+          // Debug log to verify conversion
+          console.log('UTC conversion:', {
+            activeTab: this.activeTab,
+            utcTime: `${r.startTime}-${r.endTime}`,
+            convertedTime: `${startLabel}-${endLabel}`,
+            candidateOffset,
+            displayOffset,
+            targetOffset
+          });
+          
+          // Manual test: 16:30:00 UTC + 05:30 IST should = 22:00:00
+          if (r.startTime === "16:30:00") {
+            const manualTest = this.convertTimeWithOffset("16:30:00", "+00:00", "+05:30");
+            console.log('Manual test - 16:30:00 UTC to IST +05:30:', manualTest, '(should be 22:00:00)');
+          }
+          
+          slots.push({ label: `${startLabel}–${endLabel}`, isPast: false });
+        } catch (error) {
+          // Skip invalid slots
+          console.error('Error processing slot:', error);
         }
       });
     });
 
     const unique = this.removeDuplicateSlots(slots);
-
     const filteredSlots = this.filterCandidatePastTimeSlots(unique);
     this.candidateSlots = this.sortSlotsByTime(filteredSlots);
     this.updateCandidateCardDisplay();
@@ -3092,16 +3200,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     });
 
 
-    if (slots.length === 0) {
-      return [
-        { label: '9:00–10:00' },
-        { label: '10:00–11:00' },
-        { label: '11:00–12:00' },
-        { label: '14:00–15:00' },
-        { label: '15:00–16:00' }
-      ];
-    }
-
+    // Return empty array if no slots found
     return slots;
   }
 
@@ -3109,43 +3208,28 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   private generateTimeSlotsForSelectedDate(availabilityData: UserAvailabilityDayTime[]): Slot[] {
     const slots: Slot[] = [];
 
-
+    // Get the selected day name
     const selectedDay = this.getCurrentActiveDate().toLocaleDateString('en-US', { weekday: 'long' });
 
-
+    // Find availability for the selected day
     const dayData = availabilityData.find(day => day.day === selectedDay);
 
     if (dayData && dayData.availabilityTimeDTO && dayData.availabilityTimeDTO.length > 0) {
-
-
-      const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
-      const displayZone = this.getSelectedDisplayTimezone();
-      const selectedDate = this.getCurrentActiveDate();
-      const dateString = selectedDate.toISOString().split('T')[0];
+      // Use simple offset conversion
+      const candidateOffset = this.getCandidateOffset();
+      const displayOffset = this.getDisplayOffset();
 
       dayData.availabilityTimeDTO.forEach(timeRange => {
         try {
+          // Convert from candidate timezone to display timezone using simple offset conversion
+          const startInDisplayZone = this.convertTimeWithOffset(timeRange.startTime, candidateOffset, displayOffset);
+          const endInDisplayZone = this.convertTimeWithOffset(timeRange.endTime, candidateOffset, displayOffset);
 
-          const startInDisplayZone = this.convertTimeBetweenZones(
-            timeRange.startTime,
-            candidateZone,
-            displayZone,
-            dateString
-          );
-          const endInDisplayZone = this.convertTimeBetweenZones(
-            timeRange.endTime,
-            candidateZone,
-            displayZone,
-            dateString
-          );
-
-          if (startInDisplayZone && endInDisplayZone) {
-
+          // Divide the time range into hourly slots
             const daySlots = this.divideTimeRangeIntoHourlySlots(startInDisplayZone, endInDisplayZone);
             slots.push(...daySlots);
-          }
         } catch (error) {
-
+          // Fallback to original times if conversion fails
           const daySlots = this.generateSlotsForTimeRange(
             timeRange.startTime,
             timeRange.endTime,
@@ -3156,7 +3240,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       });
     }
 
-
+    // Return empty array if no slots found
     if (slots.length === 0) {
       return [];
     }
@@ -3480,13 +3564,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
   private convertCandidateSlotsToDisplayTimezone(): void {
-    if (!this.candidate.timezone) return;
-
     try {
-      const candidateZone = this.timezoneService.resolveToIana(this.candidate.timezone);
-      const displayZone = this.getSelectedDisplayTimezone();
-      const selectedDate = this.getCurrentActiveDate();
-      const dateString = selectedDate.toISOString().split('T')[0];
+      const candidateOffset = this.getCandidateOffset();
+      const displayOffset = this.getDisplayOffset();
 
       this.candidateSlots = this.candidateSlots.map(slot => {
         try {
@@ -3495,8 +3575,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           if (parts.length !== 2) return slot;
 
           const [startTime, endTime] = parts;
-          const convertedStart = this.convertTimeBetweenZones(startTime, candidateZone, displayZone, dateString);
-          const convertedEnd = this.convertTimeBetweenZones(endTime, candidateZone, displayZone, dateString);
+          const convertedStart = this.convertTimeWithOffset(startTime, candidateOffset, displayOffset);
+          const convertedEnd = this.convertTimeWithOffset(endTime, candidateOffset, displayOffset);
 
           return {
             ...slot,
@@ -3507,21 +3587,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         }
       });
     } catch (error) {
+      // Fallback - keep original slots
     }
   }
 
 
   private updateCandidateCardDisplay(): void {
     try {
-
-      const zoneFromDropdown = (this.showModal && this.modalType === 'add-time-slot')
-        ? this.timezoneService.resolveToIana(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || 'UTC')
-        : this.getSelectedDisplayTimezone();
-      const localDate = (this.showModal && this.modalType === 'add-time-slot')
-        ? this.getCurrentActiveDate().toISOString().split('T')[0]
-        : (this.selectedCandidateInterviewDate || this.getCurrentActiveDate().toISOString().split('T')[0]);
-
-
+      // Get the current time slot
       const currentLabel = (this.showModal && this.modalType === 'add-time-slot')
         ? (this.selectedTimeSlotSecondaryOption?.label || this.selectedTimeSlotSecondaryOption?.value || this.requiredSlotSecondary || '')
         : (this.selectedTimeSlotMainOption?.label || this.selectedTimeSlotMainOption?.value || this.requiredSlotMain || this.selectedSlot?.label || '');
@@ -3533,33 +3606,37 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         this.candidate.tz = '';
         return;
       }
-      const [localStart, localEnd] = parts;
+      const [displayStart, displayEnd] = parts;
 
-
-      const utcRange = this.timezoneService.convertLocalSlotToUtcRange(`${localDate}T00:00:00`, localStart, localEnd, zoneFromDropdown);
-
-
-      const candidateZone = this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0));
-      const candStartParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.startUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
-      const candEndParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
-      this.candidate.time = `${candStartParts.time}–${candEndParts.time} | ${candStartParts.date}`;
+      // Convert from display timezone to candidate timezone using simple offset conversion
+      const displayOffset = this.getDisplayOffset();
+      const candidateOffset = this.getCandidateOffset();
+      
+      const candidateStart = this.convertTimeWithOffset(displayStart, displayOffset, candidateOffset);
+      const candidateEnd = this.convertTimeWithOffset(displayEnd, displayOffset, candidateOffset);
+      
+      // Format date for display
+      const localDate = (this.showModal && this.modalType === 'add-time-slot')
+        ? this.getCurrentActiveDate()
+        : (this.selectedCandidateInterviewDate ? new Date(this.selectedCandidateInterviewDate) : this.getCurrentActiveDate());
+      
+      const dateStr = localDate.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+      
+      this.candidate.time = `${candidateStart}–${candidateEnd} | ${dateStr}`;
       this.candidate.tz = ``;
     } catch {
-
+      // Fallback
+      this.candidate.time = '';
+      this.candidate.tz = '';
     }
   }
 
 
   private updateModalCandidateCardDisplay(): void {
     try {
-
       if (!this.showModal || this.modalType !== 'add-time-slot') {
         return;
       }
-
-      const zoneFromDropdown = this.timezoneService.resolveToIana(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || 'UTC');
-      const localDate = this.getCurrentActiveDate().toISOString().split('T')[0];
-
 
       const currentLabel = this.selectedTimeSlotSecondaryOption?.label || this.selectedTimeSlotSecondaryOption?.value || this.requiredSlotSecondary || '';
 
@@ -3570,21 +3647,24 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         this.candidate.tz = '';
         return;
       }
-      const [localStart, localEnd] = parts;
+      const [displayStart, displayEnd] = parts;
 
+      // Convert from display timezone to candidate timezone using simple offset conversion
+      const displayOffset = this.getDisplayOffset();
+      const candidateOffset = this.getCandidateOffset();
+      
+      const candidateStart = this.convertTimeWithOffset(displayStart, displayOffset, candidateOffset);
+      const candidateEnd = this.convertTimeWithOffset(displayEnd, displayOffset, candidateOffset);
+      
+      const localDate = this.getCurrentActiveDate();
+      const dateStr = localDate.toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 
-      const utcRange = this.timezoneService.convertLocalSlotToUtcRange(`${localDate}T00:00:00`, localStart, localEnd, zoneFromDropdown);
-
-
-      const candidateZone = this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0));
-      const candStartParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.startUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
-      const candEndParts = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, candidateZone, 'HH:mm', 'dd MMM yyyy');
-
-
-      this.candidate.time = `${candStartParts.time}–${candEndParts.time} | ${candStartParts.date}`;
+      this.candidate.time = `${candidateStart}–${candidateEnd} | ${dateStr}`;
       this.candidate.tz = ``;
     } catch {
-
+      // Fallback
+      this.candidate.time = '';
+      this.candidate.tz = '';
     }
   }
 
