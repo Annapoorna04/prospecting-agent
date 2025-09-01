@@ -1,10 +1,5 @@
 **Release Notes**
 
-**Version:** [Upcoming Version Number]
+- No new changes or updates have been made in this release. 
 
-**Date:** [Release Date]
-
-**Summary:** 
-This release does not include any new commits or updates.
-
-We are continuously working on improvements and features. Stay tuned for future updates!
+Thank you for your continued support!
