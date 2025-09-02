@@ -171,6 +171,28 @@
       line-height: 150%;
     }
   }
+
+  // Not Verified Account Status
+  .not-verified-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    
+    .not-verified-icon {
+      width: 16px;
+      height: 16px;
+      filter: brightness(0) saturate(100%) invert(60%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0.6) contrast(0.6);
+    }
+    
+    .not-verified-text {
+      color: #878787; // Silver/grey color
+      font-family: Poppins;
+      font-size: 10px;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 150%;
+    }
+  }
 }
 
 .profile-divider {

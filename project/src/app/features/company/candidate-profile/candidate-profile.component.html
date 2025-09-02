@@ -47,6 +47,10 @@
                 <img src="assets/images-v2/Verified_Check.svg" alt="Verified Check" class="verified-icon" />
                 <span class="verified-text">Verified Account</span>
               </div>
+              <div *ngIf="!user.isIDVerified" class="not-verified-account">
+                <img src="assets/images-v2/alert-triangle.svg" alt="Not Verified" class="not-verified-icon" />
+                <span class="not-verified-text">Not Verified</span>
+              </div>
                         </div>
                     </div>
 

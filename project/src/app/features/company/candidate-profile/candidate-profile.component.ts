@@ -919,6 +919,11 @@ export class CandidateProfileViewComponent implements OnInit {
       return value.trim() !== '';
     }
     
+    // For boolean values (like sortBy for ascending/descending), they should be boolean
+    if (typeof value === 'boolean') {
+      return true;
+    }
+    
     // For special values like special round (99), they should be numbers
     if (value === 99) {
       return true;
