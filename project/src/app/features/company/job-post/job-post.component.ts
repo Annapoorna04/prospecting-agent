@@ -346,9 +346,11 @@ export class JobPostComponent implements OnInit, OnDestroy {
       this.router.navigate([
         'company',
         'jobs',
-        'edit-jobs',
+        'view-jobs',
         event.data.jobCode,
-      ]);
+      ], {
+        queryParams: { showEditJobs: 'true' }
+      });
     }
     else if (event.action.toLowerCase() === 'clone') {
       this.router.navigate([

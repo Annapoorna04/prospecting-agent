@@ -2477,7 +2477,7 @@ description-group {
   font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
   padding: 0 !important;
   overflow: visible !important;
-  width: 30vw;
+  // width: 30vw;
 }
 
 .p-dialog .p-dialog-content {
@@ -2490,7 +2490,7 @@ description-group {
 }
 
 .p-dialog .p-dialog-footer {
-  padding: 0 32px 32px 32px !important;
+  padding: 0 24px 24px 24px !important;
   background: transparent !important;
   border: none !important;
 }

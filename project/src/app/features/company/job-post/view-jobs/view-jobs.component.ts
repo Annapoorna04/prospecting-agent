@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, Input, OnInit, PLATFORM_ID, ViewChild, ElementRef, AfterViewInit, AfterViewChecked } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../../core/store/core.state';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -35,11 +35,29 @@ import { loadMasterDataAction } from '../../../../core/store/master-data/master-
   templateUrl: './view-jobs.component.html',
   styleUrls: ['./view-jobs.component.scss'],
 })
-export class ViewJobsComponent implements OnInit {
+export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecked {
   @Input() user: string = 'company';
   @Input() isApplied: boolean = false;
   @Input() clientPage: boolean = false;
+  @Input() set showEditJobs(value: boolean) {
+    this._showEditJobs = value;
+    if (value) {
+      this.hasScrolledToEditJobs = false; // Reset scroll flag when showing
+    }
+  }
+  get showEditJobs(): boolean {
+    return this._showEditJobs;
+  }
+  private _showEditJobs: boolean = false;
+  @ViewChild('editJobsSection', { static: false }) set editJobsSection(value: ElementRef) {
+    this._editJobsSection = value;
+  }
+  get editJobsSection(): ElementRef {
+    return this._editJobsSection;
+  }
+  private _editJobsSection!: ElementRef;
   showResumePopup = false
+  private hasScrolledToEditJobs: boolean = false;
 
   // Job Summary Statistics
   totalCandidatesApplied: number = 0;
@@ -223,7 +241,7 @@ export class ViewJobsComponent implements OnInit {
     this.companyID = this.clientPage ? null : this.userService.getLoginData()
     this.companyID = this.clientPage ? null : this.companyID.companyID
     this.loginData = this.clientPage ? null : this.userService.getLoginData()
-    
+
     // Initialize the form in constructor
     this.applyForm = new FormGroup({
       email: new FormControl({ value: null, disabled: true }, [Validators.required, Validators.email]),
@@ -258,9 +276,38 @@ export class ViewJobsComponent implements OnInit {
         this.initializeJobData();
       }
     }
-    
+
     // Initialize job summary statistics
     this.initializeJobSummaryStats();
+
+    // Auto-scroll to edit-jobs section if showEditJobs is true
+    if (this.showEditJobs) {
+      setTimeout(() => {
+        this.scrollToEditJobs();
+      }, 500);
+    }
+  }
+
+  ngAfterViewInit() {
+    // Check if we need to scroll to edit-jobs section after view is initialized
+    if (this.showEditJobs) {
+      // Use a longer delay to ensure the component is fully rendered
+      setTimeout(() => {
+        this.scrollToEditJobs();
+      }, 800);
+    }
+  }
+
+  ngAfterViewChecked() {
+    // This will be called after every change detection cycle
+    // We can use this to ensure the component is fully rendered
+    if (this.showEditJobs && this.editJobsSection) {
+      // Only scroll if we haven't scrolled yet
+      if (!this.hasScrolledToEditJobs) {
+        this.hasScrolledToEditJobs = true;
+        this.scrollToEditJobs();
+      }
+    }
   }
 
   private initializeJobData() {
@@ -278,15 +325,27 @@ export class ViewJobsComponent implements OnInit {
     })
     this.activatedRoute.queryParams.subscribe((params: any) => {
       this.jobPostCode = params.jobPosCode
-    
+
     })
-    this.activatedRoute.queryParams.subscribe((params:any)=>{
+    this.activatedRoute.queryParams.subscribe((params: any) => {
 
     })
     this.activatedRoute.queryParams.subscribe((params: any) => {
       this.searchParameter = params.searchParameter
     })
-    
+
+    // Check if showEditJobs query parameter is set
+    this.activatedRoute.queryParams.subscribe((params: any) => {
+      if (params.showEditJobs === 'true') {
+        this.showEditJobs = true;
+        this.hasScrolledToEditJobs = false; // Reset the flag
+        // Trigger scroll after a delay to ensure the component is rendered
+        setTimeout(() => {
+          this.scrollToEditJobs();
+        }, 1000);
+      }
+    })
+
 
     this.activatedRoute.params
       .pipe(
@@ -302,17 +361,17 @@ export class ViewJobsComponent implements OnInit {
               this.jobPostData = resp.jobPosts.data;
               this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
                 const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
-              
+
                 if (isCodingTestRound && !detail.difficultyLevels) {
                   detail.difficultyLevels = 'Not Selected';
                 }
-              
+
                 return detail;
               });
               this.startCheckRole = true;
               this.jobDescription = resp.jobPosts.data.description;
               this.companyId = resp.jobPosts.data.companyID;
-            
+
               this.isJobExpired = this.hasExpiryTimePassed(this.jobPostData?.expiryDate);
               if (this.isJobExpired) {
                 this.isAutomatic = false;
@@ -394,10 +453,10 @@ export class ViewJobsComponent implements OnInit {
                 this.jobPostService.getQualificationControls(
                   this.masterData.qualifications
                 );
-              
+
               // Get job summary data from API
               this.getJobSummaryData();
-              
+
               if (!this.clientPage) {
                 this.fetchCompanyUsers(this.companyId);
               }
@@ -633,7 +692,7 @@ export class ViewJobsComponent implements OnInit {
   }
 
   getMandatorySkills(skills: any, interviewType: any) {
-    if(interviewType == 1){
+    if (interviewType == 1) {
       return '';
     }
     let temp: any[] = [];
@@ -655,13 +714,13 @@ export class ViewJobsComponent implements OnInit {
 
   changeIndex(index: any) {
     this.activeTabIndex = index.index
-    if(index.index == 2){
+    if (index.index == 2) {
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}&subTab=0`)
-    }else{
+    } else {
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
     }
   }
-  changeSubIndex(event: any){
+  changeSubIndex(event: any) {
     this.activeTabSubIndex = event.index
     this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=${event.index}`)
   }
@@ -669,24 +728,24 @@ export class ViewJobsComponent implements OnInit {
   checkRole(): boolean {
     if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
       let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
-      if(poc){
+      if (poc) {
         return true
       }
       return this.companySerice.getRoleManagementPrivilege(2, 'View Job Details', true);
     } else return true;
   }
 
-  checkPOC(){
+  checkPOC() {
     let poc = this.jobPostData?.jobPostPOCDTOs?.find((x: any) => x.userId == this.loginData.userID);
-    if(poc){
+    if (poc) {
       return true
-    } else return false; 
+    } else return false;
   }
 
-  ngOnDestroy(){
-    if(isPlatformBrowser(this.platformId)){
-    localStorage.removeItem("job-seekers-applied-filter");
-    localStorage.removeItem("job-summary-filter");
+  ngOnDestroy() {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("job-seekers-applied-filter");
+      localStorage.removeItem("job-summary-filter");
     }
   }
   applyMonthsToYearAndMonths(year: any): string {
@@ -722,12 +781,12 @@ export class ViewJobsComponent implements OnInit {
     if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
       return '—';
     }
-    
+
     const uniqueCountryIds = [...new Set(this.jobPostData.jobPostLocations.map((location: any) => location.countryID))];
-    const countryNames = uniqueCountryIds.map(countryId => 
+    const countryNames = uniqueCountryIds.map(countryId =>
       this.masterMapData['countries']?.[countryId as number]
     );
-    
+
     return countryNames.join(', ');
   }
 
@@ -735,27 +794,18 @@ export class ViewJobsComponent implements OnInit {
     if (!this.jobPostData?.jobPostLocations || this.jobPostData.jobPostLocations.length === 0) {
       return '—';
     }
-    
+
     const cityNames = this.jobPostData.jobPostLocations.map((location: any) => {
       const cityName = this.masterMapData['cities']?.[location.cityID];
       return cityName;
     });
-    
+
     return cityNames.join(', ');
   }
 
-
-
-      /**
-   * Get job summary data from the API
-   */
   getJobSummaryData() {
     if (!this.jobPostID) return;
 
-    console.log('Current jobPostID value:', this.jobPostID, 'Type:', typeof this.jobPostID);
-    
-    // Use the EXACT same approach as view-applied-candidate component
-    // Call getappliedcandidatesbyfilter API to get total jobseekers applied
     const filterParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10),
       searchParameter: '',
@@ -771,37 +821,31 @@ export class ViewJobsComponent implements OnInit {
       industry: [],
       education: null,
       pageOffSet: 1,
-      pageSize: 1000, // Get all candidates
+      pageSize: 1000,
       sortBy: 'AppliedDate_Desc'
     };
 
-    console.log('Calling getAppliedJobSeeker (getappliedcandidatesbyfilter) with params:', filterParams);
 
     this.postJobService.getAppliedJobSeeker(filterParams).subscribe({
       next: (response) => {
-        console.log('getAppliedJobSeeker API Response:', response);
-        
+
         if (response?.success && response?.data?.appliedCandidates) {
           const appliedCandidates = response.data.appliedCandidates;
-          console.log('Applied Candidates Data:', appliedCandidates);
-          
-          // Get total jobseekers applied - this is what we need for "Jobseeker Applied"
+
           this.totalCandidatesApplied = appliedCandidates.length;
-          
-          // Count candidates with "Applied" status for the rectangle
-          const appliedStatusCount = appliedCandidates.filter((candidate: any) => 
+
+          const appliedStatusCount = appliedCandidates.filter((candidate: any) =>
             candidate.status === 'Applied'
           ).length;
-          
-          console.log('Total Jobseekers Applied:', this.totalCandidatesApplied);
-          console.log('Candidates with Applied status:', appliedStatusCount);
-          
-          // Store the applied status count for use in getAppliedInterviewStatusCount
+
+
+
+
           this.appliedStatusCount = appliedStatusCount;
-          
-          // Now get interview data to populate other statistics
+
+
           this.getInterviewDataForStatistics();
-          
+
         } else {
           console.warn('getAppliedJobSeeker API failed, using fallback data');
           this.extractStatsFromJobPostData();
@@ -815,39 +859,26 @@ export class ViewJobsComponent implements OnInit {
     });
   }
 
-  /**
-   * Get interview data to populate other statistics after we have the total candidates count
-   */
   private getInterviewDataForStatistics() {
-    // Use getinterviewsforcompany API to get comprehensive interview data
     const interviewParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10)
     };
-    
-    console.log('Calling getinterviewsforcompany to get interview statistics with params:', interviewParams);
-    
+
     this.postJobService.getinterviewsforcompany(interviewParams).subscribe({
       next: (response) => {
-        console.log('getinterviewsforcompany API Response for Statistics:', response);
-        
+
         if (response?.success && response?.data) {
           const interviews = response.data;
-          
-          // Extract interview status counts
+
           const interviewStatusCount = interviews.interviewStatusCount || [];
-          console.log('Interview Status Counts:', interviewStatusCount);
-          
-          // Extract interview round counts to get total interviews scheduled
+
           const interviewRoundCount = interviews.interviewRoundCount || [];
-          console.log('Interview Round Counts:', interviewRoundCount);
-          
-          // Calculate total interviews scheduled from all rounds
+
           let totalInterviewsScheduled = 0;
           interviewRoundCount.forEach((roundItem: any) => {
             totalInterviewsScheduled += roundItem.count || 0;
           });
-          
-          // Map interview status counts to our statistics
+
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
@@ -855,11 +886,11 @@ export class ViewJobsComponent implements OnInit {
           let noShowCount = 0;
           let rescheduleTriggeredCount = 0;
           let decisionPendingCount = 0;
-          
+
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
             const count = statusItem.count || 0;
-            
+
             if (status.includes('shortlisted')) {
               shortlistedCount = count;
             } else if (status.includes('feedback') && status.includes('pending')) {
@@ -874,58 +905,20 @@ export class ViewJobsComponent implements OnInit {
               decisionPendingCount = count;
             }
           });
-          
-          // For conversion percentage, we need unique candidates with interviews, not total interview count
-          // Since we can't get unique candidate count from round counts, we'll use a different approach
-          // We'll show total interviews scheduled but calculate conversion based on candidates who have interviews
+
           interviewScheduledCount = totalInterviewsScheduled;
-          
-          // Calculate unique candidates with interviews (this is an approximation)
-          // If total interviews > total candidates, it means some candidates have multiple interviews
+
           let uniqueCandidatesWithInterviews = Math.min(totalInterviewsScheduled, this.totalCandidatesApplied);
-          
-          console.log('Interview Statistics:', {
-            totalInterviewsScheduled,
-            totalCandidatesApplied: this.totalCandidatesApplied,
-            uniqueCandidatesWithInterviews,
-            conversionPercentage: Math.round((uniqueCandidatesWithInterviews / this.totalCandidatesApplied) * 100),
-            decisionPendingCount,
-            shortlistedCount,
-            feedbackPendingCount
-          });
-          
-          // Set the statistics
+
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
-          
-          // Set interview pending final results from API data (Decision Pending status)
+
           this.interviewPendingFinalResults = decisionPendingCount;
-          
-          // Calculate other statistics
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
-          
-          // Set right side rectangle data - show count of candidates with "Applied" interview status
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
-          
-          // Calculate average response days dynamically
           this.calculateAverageResponseDays();
-          
-          console.log('Final Calculated Statistics from getinterviewsforcompany:', {
-            totalCandidatesApplied: this.totalCandidatesApplied,
-            weeklyCandidatesApplied: this.weeklyCandidatesApplied,
-            shortlistedCount: this.shortlistedCount,
-            interviewScheduledCount: this.interviewScheduledCount,
-            averageResponseDays: this.averageResponseDays,
-            applicationPendingApproval: this.applicationPendingApproval,
-            interviewPendingFeedback: this.interviewPendingFeedback,
-            interviewPendingFinalResults: this.interviewPendingFinalResults,
-            // Additional data for debugging
-            interviewCompletedCount,
-            noShowCount,
-            rescheduleTriggeredCount
-          });
-          
+
         } else {
           console.warn('getinterviewsforcompany failed, trying getInterviews as fallback');
           this.tryGetInterviewsAsFallback();
@@ -933,49 +926,39 @@ export class ViewJobsComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching interview statistics from getinterviewsforcompany:', error);
-        console.log('Trying getInterviews as fallback');
         this.tryGetInterviewsAsFallback();
       }
     });
   }
 
-  /**
-   * Fallback method to try getInterviews API if getinterviewsforcompany fails
-   */
   private tryGetInterviewsAsFallback() {
     const interviewParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10)
     };
-    
-    console.log('Calling getInterviews as fallback with params:', interviewParams);
-    
+
     this.postJobService.getInterviews(interviewParams).subscribe({
       next: (response) => {
-        console.log('getInterviews Fallback API Response:', response);
-        
+
         if (response?.success && response?.data) {
           const interviews = response.data;
-          
-          // Extract interview status counts and round counts
+
           const interviewStatusCount = interviews.interviewStatusCount || [];
           const interviewRoundCount = interviews.interviewRoundCount || [];
-          
-          // Calculate total interviews scheduled from all rounds
+
           let totalInterviewsScheduled = 0;
           interviewRoundCount.forEach((roundItem: any) => {
             totalInterviewsScheduled += roundItem.count || 0;
           });
-          
-          // Map interview status counts to our statistics
+
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
           let decisionPendingCount = 0;
-          
+
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
             const count = statusItem.count || 0;
-            
+
             if (status.includes('shortlisted')) {
               shortlistedCount = count;
             } else if (status.includes('feedback') && status.includes('pending')) {
@@ -984,53 +967,22 @@ export class ViewJobsComponent implements OnInit {
               decisionPendingCount = count;
             }
           });
-          
-          // Set interview scheduled count from round counts
+
           interviewScheduledCount = totalInterviewsScheduled;
-          
-          // Calculate unique candidates with interviews for conversion percentage
+
           let uniqueCandidatesWithInterviews = Math.min(totalInterviewsScheduled, this.totalCandidatesApplied);
-          
-          console.log('Interview Statistics (Fallback):', {
-            totalInterviewsScheduled,
-            totalCandidatesApplied: this.totalCandidatesApplied,
-            uniqueCandidatesWithInterviews,
-            conversionPercentage: Math.round((uniqueCandidatesWithInterviews / this.totalCandidatesApplied) * 100),
-            decisionPendingCount,
-            shortlistedCount,
-            feedbackPendingCount
-          });
-          
-          // Set the statistics
+
+
+
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
-          
-          // Set interview pending final results from API data (Decision Pending status)
           this.interviewPendingFinalResults = decisionPendingCount;
-          
-          // Calculate other statistics
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
-          
-          // Set right side rectangle data - show count of candidates with "Applied" interview status
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
-          
-          // Calculate average response days dynamically
           this.calculateAverageResponseDays();
-          
-          console.log('Final Calculated Statistics from getInterviews Fallback:', {
-            totalCandidatesApplied: this.totalCandidatesApplied,
-            weeklyCandidatesApplied: this.weeklyCandidatesApplied,
-            shortlistedCount: this.shortlistedCount,
-            interviewScheduledCount: this.interviewScheduledCount,
-            averageResponseDays: this.averageResponseDays,
-            applicationPendingApproval: this.applicationPendingApproval,
-            interviewPendingFeedback: this.interviewPendingFeedback,
-            interviewPendingFinalResults: this.interviewPendingFinalResults
-          });
-          
+
         } else {
-          console.warn('getInterviews fallback also failed, setting default values');
           this.setDefaultStatistics();
         }
       },
@@ -1041,36 +993,17 @@ export class ViewJobsComponent implements OnInit {
     });
   }
 
-  /**
-   * Set default statistics when APIs fail
-   */
   private setDefaultStatistics() {
-    // Set default values based on total candidates applied
     this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
     this.shortlistedCount = Math.floor(this.totalCandidatesApplied * 0.25);
     this.interviewScheduledCount = Math.floor(this.totalCandidatesApplied * 0.3);
-    this.applicationPendingApproval = this.getAppliedInterviewStatusCount(); // Show count with Applied interview status
+    this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
     this.interviewPendingFeedback = Math.floor(this.totalCandidatesApplied * 0.2);
     this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1);
-    
-    // Calculate average response days dynamically
     this.calculateAverageResponseDays();
-    
-    console.log('Set Default Statistics:', {
-      totalCandidatesApplied: this.totalCandidatesApplied,
-      weeklyCandidatesApplied: this.weeklyCandidatesApplied,
-      shortlistedCount: this.shortlistedCount,
-      interviewScheduledCount: this.interviewScheduledCount,
-      averageResponseDays: this.averageResponseDays,
-      applicationPendingApproval: this.applicationPendingApproval,
-      interviewPendingFeedback: this.interviewPendingFeedback,
-      interviewPendingFinalResults: this.interviewPendingFinalResults
-    });
+
   }
 
-  /**
-   * Fallback method to try getAppliedJobSeeker API
-   */
   private tryGetAppliedJobSeeker() {
     const filterParams = {
       jobPostID: parseInt(this.jobPostID.toString(), 10),
@@ -1091,28 +1024,23 @@ export class ViewJobsComponent implements OnInit {
       sortBy: 'AppliedDate_Desc'
     };
 
-    console.log('Calling getAppliedJobSeeker with params:', filterParams);
 
     this.postJobService.getAppliedJobSeeker(filterParams).subscribe({
       next: (response) => {
-        console.log('getAppliedJobSeeker API Response:', response);
-        
+
         if (response?.success && response?.data?.appliedCandidates) {
           const appliedCandidates = response.data.appliedCandidates;
-          console.log('Applied Candidates Data:', appliedCandidates);
-          
-          // Calculate statistics from actual candidate data
+
           this.totalCandidatesApplied = appliedCandidates.length;
-          
-          // Count candidates by status
+
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
           let pendingApprovalCount = 0;
-          
+
           appliedCandidates.forEach((candidate: any) => {
             const status = candidate.status?.toLowerCase() || '';
-            
+
             if (status.includes('shortlisted') || status.includes('shortlist')) {
               shortlistedCount++;
             }
@@ -1126,31 +1054,19 @@ export class ViewJobsComponent implements OnInit {
               pendingApprovalCount++;
             }
           });
-          
+
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
           this.applicationPendingApproval = pendingApprovalCount;
-          
-          // Calculate weekly candidates (assume 20% applied this week)
+
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
-          
-          // Calculate average response days (assume 2 days for now)
+
           this.averageResponseDays = 2;
-          
-          // Set remaining right side rectangle data
+
           this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1); // 10% of total
-          
-          console.log('Calculated Statistics from Applied Candidates:', {
-            totalCandidatesApplied: this.totalCandidatesApplied,
-            weeklyCandidatesApplied: this.weeklyCandidatesApplied,
-            shortlistedCount: this.shortlistedCount,
-            interviewScheduledCount: this.interviewScheduledCount,
-            averageResponseDays: this.averageResponseDays,
-            applicationPendingApproval: this.applicationPendingApproval,
-            interviewPendingFeedback: this.interviewPendingFeedback,
-            interviewPendingFinalResults: this.interviewPendingFinalResults
-          });
+
+
         } else {
           console.warn('getAppliedJobSeeker API also failed, using fallback data');
           this.extractStatsFromJobPostData();
@@ -1158,17 +1074,14 @@ export class ViewJobsComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error fetching applied candidates data:', error);
-        console.log('Using fallback data from existing jobPostData');
         this.extractStatsFromJobPostData();
       }
     });
   }
 
-  /**
-   * Initialize job summary statistics with default values
-   */
+
   private initializeJobSummaryStats() {
-    // Initialize all values to 0 - they will be populated from backend data
+
     this.totalCandidatesApplied = 0;
     this.weeklyCandidatesApplied = 0;
     this.shortlistedCount = 0;
@@ -1178,23 +1091,12 @@ export class ViewJobsComponent implements OnInit {
     this.interviewPendingFeedback = 0;
     this.interviewPendingFinalResults = 0;
     this.appliedStatusCount = 0;
-    
-    console.log('Job Summary Stats initialized with default values');
+
   }
 
 
-
-  /**
-   * Try to extract statistics from existing jobPostData as fallback
-   */
   private extractStatsFromJobPostData() {
     if (this.jobPostData) {
-      console.log('Attempting to extract stats from existing jobPostData:', this.jobPostData);
-      
-      // Try to find statistics in the existing data
-      // This is a fallback if the API calls fail
-      
-      // Check for direct statistics properties
       if (this.jobPostData.candidatesAppliedCount !== undefined) {
         this.totalCandidatesApplied = this.jobPostData.candidatesAppliedCount;
       }
@@ -1207,34 +1109,27 @@ export class ViewJobsComponent implements OnInit {
       if (this.jobPostData.days !== undefined) {
         this.averageResponseDays = this.jobPostData.days;
       } else {
-        // Calculate average response days dynamically if not available
         this.calculateAverageResponseDays();
       }
-      
-      // Check for alternative property names
+
       if (this.jobPostData.appliedCount !== undefined) {
         this.totalCandidatesApplied = this.jobPostData.appliedCount;
       }
-      
-      // Try to calculate from interview details if available
+
       if (this.jobPostData.jobPostInterviewDetails && Array.isArray(this.jobPostData.jobPostInterviewDetails)) {
-        console.log('Found interview details:', this.jobPostData.jobPostInterviewDetails);
-        
-        // Calculate total candidates from interview rounds
+
         let totalCandidates = 0;
         this.jobPostData.jobPostInterviewDetails.forEach((round: any) => {
           if (round.maxCandidatesAccept) {
             totalCandidates += round.maxCandidatesAccept;
           }
         });
-        
+
         if (totalCandidates > 0) {
           this.totalCandidatesApplied = totalCandidates;
-          console.log('Calculated total candidates from interview details:', totalCandidates);
         }
       }
-      
-      // Set some default values for right side rectangles if not available
+
       if (this.applicationPendingApproval === 0) {
         this.applicationPendingApproval = this.getAppliedInterviewStatusCount(); // Show count with Applied interview status
       }
@@ -1244,29 +1139,16 @@ export class ViewJobsComponent implements OnInit {
       if (this.interviewPendingFinalResults === 0) {
         this.interviewPendingFinalResults = Math.floor(this.totalCandidatesApplied * 0.1); // 10% of total
       }
-      
-      // Calculate weekly candidates applied if not available
+
       if (this.weeklyCandidatesApplied === 0 && this.totalCandidatesApplied > 0) {
-        // Assume 20% of total candidates applied this week
         this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
-        console.log('Calculated weekly candidates applied:', this.weeklyCandidatesApplied);
       }
-      
-      console.log('Extracted/calculated stats from jobPostData:', {
-        totalCandidatesApplied: this.totalCandidatesApplied,
-        shortlistedCount: this.shortlistedCount,
-        interviewScheduledCount: this.interviewScheduledCount,
-        averageResponseDays: this.averageResponseDays,
-        applicationPendingApproval: this.applicationPendingApproval,
-        interviewPendingFeedback: this.interviewPendingFeedback,
-        interviewPendingFinalResults: this.interviewPendingFinalResults
-      });
+
+
     }
   }
 
-  /**
-   * Get the round type for display
-   */
+
   getRoundType(round: any): string {
     if (round.interviewType === 1) {
       return 'Bot Interview';
@@ -1280,32 +1162,19 @@ export class ViewJobsComponent implements OnInit {
     return 'Interview';
   }
 
-  /**
-   * Get candidate count for the round
-   */
   getCandidateCount(round: any): number {
-    // Use the total candidates applied for all rounds
     return this.totalCandidatesApplied || 0;
   }
 
-  /**
-   * Get pending count for the round
-   */
   getPendingCount(round: any): number {
-    // Calculate pending based on interview status
     const total = this.getCandidateCount(round);
     const completed = this.getCompletedCount(round);
     return Math.max(0, total - completed);
   }
 
-  /**
-   * Get completed count for the round
-   */
   getCompletedCount(round: any): number {
-    // Calculate completed based on interview status
     const total = this.getCandidateCount(round);
-    
-    // Use different completion rates for different rounds
+
     if (round.round === 1) {
       return Math.floor(total * 0.3); // 30% for first round
     } else if (round.round === 2) {
@@ -1315,65 +1184,45 @@ export class ViewJobsComponent implements OnInit {
     }
   }
 
-  /**
-   * Calculate progress percentage for the round
-   */
   getProgressPercentage(round: any): number {
     const total = this.getCandidateCount(round);
     const completed = this.getCompletedCount(round);
     const pending = this.getPendingCount(round);
-    
+
     if (total === 0) return 0;
-    
-    // Calculate progress based on completed candidates
+
     const progressPercentage = Math.round((completed / total) * 100);
-    
-    // Ensure the percentage doesn't exceed 100%
+
     const finalPercentage = Math.min(progressPercentage, 100);
-    
-    // Debug logging
-    console.log(`Round progress: ${completed}/${total} = ${finalPercentage}%`);
-    
+
     return finalPercentage;
   }
 
-  /**
-   * Calculate shortlisted percentage dynamically
-   */
+
   getShortlistedPercentage(): number {
     if (this.totalCandidatesApplied === 0) return 0;
     const percentage = Math.round((this.shortlistedCount / this.totalCandidatesApplied) * 100);
     return percentage;
   }
 
-  /**
-   * Calculate interview scheduled percentage dynamically
-   */
+
   getInterviewScheduledPercentage(): number {
     if (this.totalCandidatesApplied === 0) return 0;
-    
-    // Calculate conversion percentage: how many unique candidates had interviews scheduled
-    // If total interviews > total candidates, it means some candidates have multiple interviews
-    // In that case, conversion should be 100% (all candidates have interviews)
+
+
     const uniqueCandidatesWithInterviews = Math.min(this.interviewScheduledCount, this.totalCandidatesApplied);
     const percentage = Math.round((uniqueCandidatesWithInterviews / this.totalCandidatesApplied) * 100);
-    
+
     return percentage;
   }
 
-  /**
-   * Get count of candidates with "Applied" interview status
-   */
+
   private getAppliedInterviewStatusCount(): number {
-    // Return the count of candidates with status: 'Applied'
-    // This is populated from the getAppliedJobSeeker API response
+
     return this.appliedStatusCount || 0;
   }
 
-  /**
-   * Calculate average response days dynamically
-   * This calculates the average days between job posting and candidate applications
-   */
+
   private calculateAverageResponseDays() {
     if (!this.jobPostData || !this.jobPostData.postedDate || this.totalCandidatesApplied === 0) {
       this.averageResponseDays = 0;
@@ -1381,150 +1230,105 @@ export class ViewJobsComponent implements OnInit {
     }
 
     try {
-      // Get job posted date
+
       const jobPostedDate = new Date(this.jobPostData.postedDate);
       const currentDate = new Date();
-      
-      // Calculate days since job was posted
+
+
       const timeDiff = currentDate.getTime() - jobPostedDate.getTime();
       const daysSincePosted = Math.ceil(timeDiff / (1000 * 3600 * 24));
-      
-      // For now, we'll use a simple calculation
-      // In a real scenario, we'd need the actual application dates from the API
-      // This gives us an approximation: how many days on average it took to get applications
+
+
       if (daysSincePosted > 0) {
-        // If job was posted recently and we got applications quickly, show lower number
-        // If job was posted long ago and we got applications slowly, show higher number
+
         this.averageResponseDays = Math.max(1, Math.floor(daysSincePosted / this.totalCandidatesApplied));
       } else {
-        this.averageResponseDays = 1; // Same day response
+        this.averageResponseDays = 1;
       }
-      
-      console.log('Average Response Days Calculation:', {
-        jobPostedDate: this.jobPostData.postedDate,
-        currentDate: currentDate.toISOString(),
-        daysSincePosted,
-        totalCandidatesApplied: this.totalCandidatesApplied,
-        calculatedAverageResponseDays: this.averageResponseDays
-      });
-      
+
     } catch (error) {
       console.error('Error calculating average response days:', error);
       this.averageResponseDays = 0;
     }
   }
 
-  /**
-   * Redirect to JobSeekers Applied tab with Applied status filter
-   */
+
   redirectToJobSeekersApplied() {
-    console.log('Redirecting to JobSeekers Applied tab with Applied status filter');
-    
-    // Switch to the JobSeekers Applied tab (index 1)
+
     this.activeTabIndex = 1;
-    
-    // Store filter parameters for the view-applied-candidate component
-    // This will be used to auto-apply filters for candidates with "Applied" status
     const appliedFilter = {
       status: 'applied',
       jobPostID: this.jobPostID,
       filterType: 'applied',
       interviewStatus: ['Applied']
     };
-    
-    // Store in localStorage for the view-applied-candidate component to pick up
+
     localStorage.setItem('pendingApprovalFilter', JSON.stringify(appliedFilter));
-    
-    // Navigate to the same route but with query parameters to trigger filter
+
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
-      queryParams: { 
+      queryParams: {
         tab: 'jobseekers-applied',
         filter: 'Applied',
         status: 'Applied'
       },
       queryParamsHandling: 'merge'
     });
-    
-    console.log('Navigation completed with Applied status filter');
   }
 
-  /**
-   * Redirect to Scheduled Interviews tab with FeedbackPending status filter
-   */
+
   redirectToScheduledInterviews() {
-    console.log('Redirecting to Scheduled Interviews tab with FeedbackPending status filter');
-    
-    // Switch to the Scheduled Interviews tab (index 2)
     this.activeTabIndex = 2;
-    
-    // Store filter parameters for the interviews component
-    // This will be used to auto-apply filters for interviews with "FeedbackPending" status
+
     const feedbackPendingFilter = {
       status: 'feedback_pending',
       jobPostID: this.jobPostID,
       filterType: 'feedback_pending',
       interviewStatus: ['FeedbackPending']
     };
-    
-    // Store in localStorage for the interviews component to pick up
+
     localStorage.setItem('feedbackPendingFilter', JSON.stringify(feedbackPendingFilter));
-    
-    // Navigate to the same route but with query parameters to trigger filter
+
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
-      queryParams: { 
+      queryParams: {
         tab: 'scheduled-interviews',
         filter: 'feedback_pending',
         status: 'feedback_pending'
       },
       queryParamsHandling: 'merge'
     });
-    
-    console.log('Navigation completed with FeedbackPending status filter');
+
   }
 
-  /**
-   * Redirect to Scheduled Interviews tab with DecisionPending status filter
-   */
   redirectToDecisionPendingInterviews() {
-    console.log('Redirecting to Scheduled Interviews tab with DecisionPending status filter');
-    
-    // Switch to the Scheduled Interviews tab (index 2)
+
     this.activeTabIndex = 2;
-    
-    // Store filter parameters for the interviews component
-    // This will be used to auto-apply filters for interviews with "DecisionPending" status
+
     const decisionPendingFilter = {
       status: 'decision_pending',
       jobPostID: this.jobPostID,
       filterType: 'decision_pending',
       interviewStatus: ['DecisionPending']
     };
-    
-    // Store in localStorage for the interviews component to pick up
+
     localStorage.setItem('decisionPendingFilter', JSON.stringify(decisionPendingFilter));
-    
-    // Navigate to the same route but with query parameters to trigger filter
+
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
-      queryParams: { 
+      queryParams: {
         tab: 'scheduled-interviews',
         filter: 'decision_pending',
         status: 'decision_pending'
       },
       queryParamsHandling: 'merge'
     });
-    
-    console.log('Navigation completed with DecisionPending status filter');
+
   }
 
-  /**
-   * Get the progress bar color based on completion status
-   */
   getProgressBarColor(round: any): string {
     const percentage = this.getProgressPercentage(round);
-    
+
     if (percentage >= 80) {
       return 'linear-gradient(90deg, var(--Success-600, #059669) 0%, var(--Success-500, #10B981) 100%)';
     } else if (percentage >= 50) {
@@ -1534,5 +1338,71 @@ export class ViewJobsComponent implements OnInit {
     } else {
       return 'linear-gradient(90deg, var(--Gray-600, #4B5563) 0%, var(--Gray-500, #6B7280) 100%)';
     }
+  }
+
+  scrollToEditJobs() {
+    if (this.editJobsSection && this.showEditJobs) {
+      try {
+        // Use window.scrollTo for more precise control
+        const element = this.editJobsSection.nativeElement;
+        const rect = element.getBoundingClientRect();
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Calculate position to place the element at the top of the viewport
+        // Account for any fixed headers (adjust this value if you have a fixed header)
+        const headerOffset = 10; // Increased offset to position section higher up
+        const targetPosition = scrollTop + rect.top - headerOffset;
+        
+        window.scrollTo({
+          top: targetPosition,
+          behavior: 'smooth'
+        });
+      } catch (error) {
+        // Fallback: use scrollIntoView
+        try {
+          this.editJobsSection.nativeElement.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start',
+            inline: 'nearest'
+          });
+        } catch (fallbackError) {
+          // Silent fallback - scroll failed
+        }
+      }
+    } else {
+      // Try again after a short delay in case the component is still rendering
+      if (this.showEditJobs) {
+        setTimeout(() => {
+          this.scrollToEditJobs();
+        }, 300);
+      }
+    }
+  }
+
+  // Public method to manually trigger scroll to edit jobs section
+  public triggerScrollToEditJobs() {
+    this.showEditJobs = true;
+    this.hasScrolledToEditJobs = false; // Reset the flag
+    setTimeout(() => {
+      this.scrollToEditJobs();
+    }, 500);
+  }
+
+  // Called when the edit-jobs component is initialized
+  onEditJobsComponentInit() {
+    this.hasScrolledToEditJobs = false; // Reset the flag
+    setTimeout(() => {
+      this.scrollToEditJobs();
+    }, 200);
+  }
+
+
+
+  // Method to scroll to the very top of the page
+  scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   }
 }

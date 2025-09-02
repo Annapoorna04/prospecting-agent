@@ -204,7 +204,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.currentJobPostID = data?.jobPostID
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     if (mode === 'Edit') {
-      this.router.navigate(['company', 'jobs', 'edit-jobs', data?.jobPostID]);
+      this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID], {
+        queryParams: { showEditJobs: 'true' }
+      });
     } else if (mode === 'Clone') {
       this.loadingService.showLoading();
       setTimeout(() => {

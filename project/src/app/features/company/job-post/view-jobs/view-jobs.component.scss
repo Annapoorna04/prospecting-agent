@@ -90,6 +90,7 @@
 
   .p-tabview-panels {
     box-shadow: none !important;
+    padding: 0.75rem 0 !important;
   }
 
   .p-tabview {
@@ -97,7 +98,7 @@
 
       ol,
       ul {
-        padding-left: unset;
+        padding-left: 0 !important;
       }
     }
 
@@ -1341,8 +1342,7 @@ input:checked+.slider .off {
 .job-header-row {
   display: flex;
   align-items: center;
-  margin-bottom: 0;
-  margin-top: 0;
+  margin: 1rem 0;
 }
 
 .job-title-flex {
