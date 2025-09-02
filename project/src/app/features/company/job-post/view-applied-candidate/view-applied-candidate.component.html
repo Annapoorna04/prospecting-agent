@@ -139,10 +139,47 @@
                 </span>
               </div>
               <div #block style="display: flex; align-items: center; gap: 8px;">
-                <!-- View Details Button should come first -->
+                <!-- Reject Button - show only for Applied status -->
+                <!-- <button *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic" 
+                        class="reject-btn" 
+                        (click)="showRejectConfirmation(appliedListData)">
+                  <span class="reject-text">Reject</span>
+                </button> -->
+                
+                <!-- Shortlist Button - show only for Applied status -->
+                <button *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic" 
+                        class="shortlist-btn" 
+                        (click)="onManualShortlistForApplied(appliedListData)">
+                  <span class="shortlist-text">Shortlist</span>
+                </button>
+                
+                
+                <!-- Schedule Bot Interview Manually Button - show only for Shortlisted status and Bot interview type -->
+                <button *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotInterview(appliedListData)" 
+                        class="schedule-bot-interview-btn" 
+                        (click)="openConfirmationDialog(appliedListData)">
+                  <span class="schedule-bot-interview-text">Schedule e-bot Interview</span>
+                </button>
+                
+                <!-- Reinitiate Bot Interview Button - show only for Bot interviews with pending/noshow status -->
+                <button *ngIf="isBotInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'" 
+                        class="schedule-bot-interview-btn" 
+                        (click)="reinitiateBot(appliedListData.interviewScheduleID)">
+                  <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
+                </button>
+                
+                <!-- Schedule Manual Interview Button - show only for Shortlisted status and non-Bot interview types -->
+                <button *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData)" 
+                        class="schedule-bot-interview-btn" 
+                        (click)="redirectToManualScheduler(appliedListData)">
+                  <span class="schedule-bot-interview-text">Schedule Interview</span>
+                </button>
+
+                <!-- View Details Button -->
                 <button class="view-details-btn" (click)="redirectTo(appliedListData)">
                   <span class="view-details-text">View details</span>
                 </button>
+                
                 <!-- Replace the three dots div with a button for menu trigger -->
                 <div class="menu-container" style="position: relative;">
                   <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn"
@@ -155,7 +192,7 @@
                   <div *ngIf="isMenuOpen && currentMenuData === appliedListData" class="custom-dropdown-menu"
                     [style.left.px]="menuPosition.x" [style.top.px]="menuPosition.y">
                     <div *ngFor="let item of currentMenuModel" class="menu-item" [class.disabled]="item.disabled"
-                      (click)="onActionClick(item.label, appliedListData)">
+                      (click)="handleMenuItemClick(item, appliedListData, $event)">
                       <span>{{ item.label }}</span>
                     </div>
                   </div>
@@ -166,7 +203,7 @@
                     <ng-template pTemplate="item" let-item>
                       <div
                         style="padding: 10px; cursor: pointer; background-color: #fff; border-bottom: 1px solid #eee;"
-                        (click)="onActionClick(item.label, appliedListData)">
+                        (click)="handleMenuItemClick(item, appliedListData, $event)">
                         <span>{{ item.label }}</span>
                       </div>
                     </ng-template>
@@ -471,31 +508,138 @@
 </div>
 
 <!-- Schedule Bot Interview Dialog -->
-<p-dialog header="Schedule Bot Interview" [(visible)]="showConfirmationDialog" [modal]="true" [closable]="false"
-  [style]="{width: '36vw'}">
-  <div class="p-fluid">
-    <label for="scheduleDateTime">Schedule bot interview on:</label>
-    <p-calendar [(ngModel)]="scheduledDateTime" (onSelect)="onDateSelected($event)" [showTime]="true"
-      [hourFormat]="'12'" [showIcon]="true" inputId="scheduleDateTime" dateFormat="yy-mm-dd" [minDate]="minDate">
-    </p-calendar>
-    <small *ngIf="dateTimeError" class="p-error">Please select a valid date and time.</small>
-  </div>
+<div *ngIf="showConfirmationDialog" class="bot-interview-popup-overlay" (click)="closeBotInterviewPopup()">
+  <div class="bot-interview-popup" (click)="$event.stopPropagation()">
+    <div class="bot-interview-header">
+      <h2 class="bot-interview-title">Schedule Bot Interview</h2>
+      <p class="bot-interview-scheduled-info">
+        Interview Scheduled on : {{ scheduledDateTime | date: 'd MMM, y, HH:mm' }}
+      </p>
+    </div>
 
-  <div *ngIf="scheduledDateTime" class="mt-3">
-    <p style="font-weight: 500;">
-      <strong>Selected Date & Time:</strong> {{ scheduledDateTime | date: 'MMM d,y,h:mm a' }}
-    </p>
-    <div style="display: flex; align-items: center; color: #007ad9 ; margin-top: 0.5rem;">
-      <i class="pi pi-info-circle" style="margin-right: 0.5rem;"></i>
-      <small>The Ebot interview link is valid for 72 hours from the scheduled time.</small>
+    <div class="bot-interview-content">
+      <div class="date-section">
+        <label class="select-date-label">Select Date</label>
+                  <div class="calendar-container">
+            <div class="calendar-header">
+              <button class="calendar-nav-btn prev" (click)="goToPrevious()">
+                <i class="pi pi-chevron-left"></i>
+              </button>
+              <div class="month-year-selector">
+                <span class="calendar-month-year month-selector" (click)="switchToMonthView()">
+                  {{ currentMonth | date: 'MMMM' }}
+                  <i class="pi pi-chevron-down"></i>
+                </span>
+                <span class="calendar-month-year year-selector" (click)="switchToYearView()">
+                  {{ currentMonth | date: 'y' }}
+                  <i class="pi pi-chevron-down"></i>
+                </span>
+              </div>
+              <button class="calendar-nav-btn next" (click)="goToNext()">
+                <i class="pi pi-chevron-right"></i>
+              </button>
+            </div>
+            
+            <!-- Dynamic Calendar Content -->
+            <div class="calendar-grid">
+              <!-- Date View (Default) -->
+              <div *ngIf="calendarView === 'date'" class="date-view">
+                <div class="calendar-days">
+                  <div class="day-header">SUN</div>
+                  <div class="day-header">MON</div>
+                  <div class="day-header">TUE</div>
+                  <div class="day-header">WED</div>
+                  <div class="day-header">THU</div>
+                  <div class="day-header">FRI</div>
+                  <div class="day-header">SAT</div>
+                </div>
+                <div class="calendar-dates">
+                  <div *ngFor="let date of calendarDates" 
+                       class="calendar-date" 
+                       [class.other-month]="date.otherMonth"
+                       [class.selected]="date.selected"
+                       [class.today]="date.today"
+                       [class.disabled]="date.disabled"
+                       (click)="selectDate(date)">
+                    {{ date.day }}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Month View -->
+              <div *ngIf="calendarView === 'month'" class="month-view">
+                <div class="view-header">
+                  <span class="view-title">Select Month</span>
+                  <button class="close-view-btn" (click)="switchToDateView()">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+                <div class="month-grid">
+                  <div *ngFor="let month of months" 
+                       class="month-item" 
+                       [class.selected]="month.value === currentMonth.getMonth()"
+                       (click)="selectMonth(month.value)">
+                    {{ month.label }}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Year View -->
+              <div *ngIf="calendarView === 'year'" class="year-view">
+                <div class="view-header">
+                  <button class="year-nav-btn" (click)="goToPreviousYear()">
+                    <i class="pi pi-chevron-left"></i>
+                  </button>
+                  <span class="year-range">{{ yearRange }}</span>
+                  <button class="year-nav-btn" (click)="goToNextYear()">
+                    <i class="pi pi-chevron-right"></i>
+                  </button>
+                  <button class="close-view-btn" (click)="switchToDateView()">
+                    <i class="pi pi-times"></i>
+                  </button>
+                </div>
+                <div class="year-grid">
+                  <div *ngFor="let year of years" 
+                       class="year-item" 
+                       [class.selected]="year === currentMonth.getFullYear()"
+                       (click)="selectYear(year)">
+                    {{ year }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+
+                   <div class="time-section">
+               <label class="select-time-label">Select Time</label>
+               <div class="time-dropdown-container">
+                 <select class="time-dropdown" [(ngModel)]="selectedTime" (change)="onTimeChange($event)">
+                   <option *ngFor="let time of availableTimes" 
+                           [value]="time.value" 
+                           [disabled]="isTimeDisabled(time.value)">
+                     {{ time.label }}
+                   </option>
+                 </select>
+                 <i class="pi pi-chevron-down"></i>
+               </div>
+             </div>
+
+      <div class="info-message">
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">The Ebot interview link is only valid upto 72 hours from the scheduled time</span>
+      </div>
+    </div>
+
+    <div class="bot-interview-actions">
+      <button class="bot-interview-cancel-btn" (click)="closeBotInterviewPopup()">
+        <span class="bot-interview-cancel-text">Cancel</span>
+      </button>
+      <button class="bot-interview-schedule-btn" (click)="confirmSchedule()">
+        <span class="bot-interview-schedule-text">Schedule Interview</span>
+      </button>
     </div>
   </div>
-  <div class="p-dialog-footer">
-    <button pButton label="Confirm" class="confirm" icon="pi pi-check" (click)="confirmSchedule()"></button>
-    <button pButton label="Cancel" style="border-radius: 4px;" icon="pi pi-times" class="p-button-secondary"
-      (click)="showConfirmationDialog = false"></button>
-  </div>
-</p-dialog>
+</div>
 
 <!-- Manual Schedule Interview Dialog -->
 <p-dialog header="Manual Schedule Interview" [(visible)]="visible" [breakpoints]="{'960px': '75vw', '640px': '85vw' }"
@@ -776,3 +920,23 @@
 
 </p-dialog>
 }
+
+<!-- Reject Confirmation Popup -->
+<div *ngIf="showRejectPopup" class="reject-popup-overlay" (click)="closeRejectPopup()">
+  <div class="reject-popup" (click)="$event.stopPropagation()">
+    <div class="reject-popup-header">
+      <h3 class="reject-popup-title">Reject Jobseeker</h3>
+    </div>
+    <div class="reject-popup-content">
+      <p class="reject-popup-message">Do you really want to reject this jobseeker?</p>
+    </div>
+    <div class="reject-popup-actions">
+      <button class="reject-popup-close-btn" (click)="closeRejectPopup()">
+        <span class="reject-popup-close-text">Close</span>
+      </button>
+      <button class="reject-popup-reject-btn" (click)="confirmReject()">
+        <span class="reject-popup-reject-text">Reject</span>
+      </button>
+    </div>
+  </div>
+</div>

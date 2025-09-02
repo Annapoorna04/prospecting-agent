@@ -320,6 +320,687 @@
   }
 }
 
+// Shortlist Button Styles
+.shortlist-btn {
+  display: flex;
+  width: 93px;
+  height: 28px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: var(--Primary-Green, #22BD52);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #16A00A;
+    border-color: #16A00A;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .shortlist-text {
+    color: #FFF;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+}
+
+// Reject Button Styles
+.reject-btn {
+  display: flex;
+  width: 87px;
+  height: 28px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Error-Primary, #FF0004);
+  background: transparent;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #FF0004;
+    .reject-text {
+      color: #FFF;
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .reject-text {
+    color: var(--Error-Primary, #FF0004);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+}
+
+// Schedule Bot Interview Manually Button Styles
+.schedule-bot-interview-btn {
+  display: flex;
+  height: 28px;
+  padding: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: var(--Primary-Green, #22BD52);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+
+  &:hover {
+    background: #16A00A;
+    border-color: #16A00A;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  .schedule-bot-interview-text {
+    color: #FFF;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 20px;
+  }
+}
+
+// Reject Confirmation Popup Styles
+.reject-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.reject-popup {
+  width: 347px;
+  height: 144px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Primary, #C6C6C6);
+  background: #FFF;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.reject-popup-header {
+  margin-bottom: 12px;
+}
+
+.reject-popup-title {
+  color: #222;
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin: 0;
+  text-align: center;
+}
+
+.reject-popup-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.reject-popup-message {
+  color: var(--Text-Subtext, #797979);
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  margin: 0;
+}
+
+.reject-popup-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reject-popup-close-btn {
+  width: 91px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: #FFF;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #f0f9f0;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.reject-popup-close-text {
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.reject-popup-reject-btn {
+  width: 92px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid var(--Error-Primary, #FF0004);
+  background: var(--Error-Primary, #FF0004);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #d60000;
+    border-color: #d60000;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+  .reject-popup-reject-text {
+    color: #FFF;
+    -webkit-text-stroke-width: 0.1px;
+    -webkit-text-stroke-color: var(--Error-Primary, #FF0004);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+// Bot Interview Popup Styles
+.bot-interview-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.bot-interview-popup {
+  width: 287px;
+  height: 558px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Primary, #C6C6C6);
+  background: #FFF;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.bot-interview-title {
+  width: 322px;
+  height: 29px;
+  flex-shrink: 0;
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+  margin: 0 0 0 0;
+}
+
+.bot-interview-scheduled-info {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0;
+}
+
+.bot-interview-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.date-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.select-date-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0;
+}
+
+.calendar-container {
+  background: var(--Blue-100, #DFF1FA);
+  border-radius: 24px;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-nav-btn {
+  background: var(--Blue-50, #EBF9FF);
+  border: 1px solid var(--Blue-100, #DFF1FA);
+  border-radius: 16px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--Blue-600, #0066CC);
+
+  &:hover {
+    background: var(--Blue-100, #DFF1FA);
+    border-color: var(--Blue-200, #B3E0F2);
+  }
+
+  i {
+    font-size: 12px;
+  }
+}
+
+.calendar-month-year {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--Blue-600, #0066CC);
+  font-family: 'Poppins', sans-serif;
+}
+
+.calendar-grid {
+  width: 100%;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.day-header {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--Text-Grey-Text-General, #969696);
+  font-family: 'Poppins', sans-serif;
+  padding: 6px 2px;
+  text-transform: uppercase;
+}
+
+.calendar-dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  background: var(--Blue-100, #DFF1FA);
+  border-radius: 12px;
+}
+
+.calendar-date {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: #495057;
+  font-family: 'Poppins', sans-serif;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+
+  &:hover {
+    background: var(--Blue-50, #EBF9FF);
+    color: var(--Blue-600, #0066CC);
+  }
+
+  &.other-month {
+    color: #adb5bd;
+  }
+
+  &.today {
+    background: var(--Blue-400, #1273A2);
+    color: white;
+    font-weight: 600;
+  }
+
+  &.selected {
+    background: var(--Blue-400, #1273A2);
+    color: white;
+    font-weight: 600;
+    border: 2px solid var(--Blue-600, #0066CC);
+  }
+
+  &.disabled {
+    color: #adb5bd;
+    cursor: not-allowed;
+    background: #f8f9fa;
+
+    &:hover {
+      background: #f8f9fa;
+      color: #adb5bd;
+    }
+  }
+}
+
+.month-year-selector {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.month-selector,
+.year-selector {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--Blue-50, #EBF9FF);
+  }
+
+  i {
+    font-size: 10px;
+  }
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--Blue-100, #DFF1FA);
+  margin-bottom: 8px;
+}
+
+.view-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--Blue-600, #0066CC);
+}
+
+.close-view-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  color: #666;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--Blue-50, #EBF9FF);
+    color: var(--Blue-600, #0066CC);
+  }
+
+  i {
+    font-size: 12px;
+  }
+}
+
+.month-view .month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.year-view .year-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
+.month-item,
+.year-item {
+  padding: 8px 12px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+
+  &:hover {
+    background: var(--Blue-50, #EBF9FF);
+    color: var(--Blue-600, #0066CC);
+    border-color: var(--Blue-100, #DFF1FA);
+  }
+
+  &.selected {
+    background: var(--Blue-400, #1273A2);
+    color: white;
+    border-color: var(--Blue-600, #0066CC);
+    font-weight: 600;
+  }
+}
+
+.year-nav-btn {
+  background: var(--Blue-50, #EBF9FF);
+  border: 1px solid var(--Blue-100, #DFF1FA);
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--Blue-600, #0066CC);
+
+  &:hover {
+    background: var(--Blue-100, #DFF1FA);
+  }
+
+  i {
+    font-size: 10px;
+  }
+}
+
+.year-range {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--Blue-600, #0066CC);
+}
+
+.time-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.select-time-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0;
+}
+
+.time-dropdown-container {
+  position: relative;
+  display: flex;
+  height: 40px;
+  padding: 8px 12px 8px 14px;
+  align-items: center;
+  gap: 8px;
+  flex: 1 0 0;
+  border: 1px solid var(--Gray-300, #D0D5DD);
+  border-radius: 8px;
+  background: #FFF;
+}
+
+.time-dropdown {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: Poppins;
+  font-size: 14px;
+  color: var(--Text-Heading, #101828);
+}
+
+.info-message {
+  display: flex;
+  height: 28px;
+  flex-direction: column;
+  justify-content: center;
+  flex-shrink: 0;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.info-icon {
+  color: var(--Blue-300, #52ABD7);
+  font-size: 14px;
+}
+
+.info-text {
+  color: var(--Blue-300, #52ABD7);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.bot-interview-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.bot-interview-cancel-btn {
+  width: 91px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: #FFF;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #f0f9f0;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.bot-interview-cancel-text {
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.bot-interview-schedule-btn {
+  width: 153px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid #19B00C;
+  background: #19B00C;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #16A00A;
+    border-color: #16A00A;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.bot-interview-schedule-text {
+  color: #FFF;
+  -webkit-text-stroke-width: 0.1px;
+  -webkit-text-stroke-color: #19B00C;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
 .menu-container {
   position: relative;
 }

@@ -287,6 +287,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   isMenuOpen: boolean = false;
   currentMenuData: any = null;
   menuPosition: { x: number; y: number } = { x: 0, y: 0 };
+  showRejectPopup: boolean = false;
+  selectedCandidateForReject: any = null;
+  selectedTime: string = '13:00';
+  availableTimes: any[] = [];
+  calendarDates: any[] = [];
+  currentMonth: Date = new Date();
+  showMonthDropdown: boolean = false;
+  showYearDropdown: boolean = false;
+  showMonthGrid: boolean = false;
+  showYearGrid: boolean = false;
+  calendarView: 'date' | 'month' | 'year' = 'date';
+  months: any[] = [];
+  years: number[] = [];
+  yearRange: string = '';
+  currentYearPage: number = 0;
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -489,7 +504,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         try {
           const filter = JSON.parse(appliedFilter);
           if (filter.filterType === 'applied' && filter.jobPostID === this.jobId) {
-            console.log('Applying applied status filter from localStorage:', filter);
             
             // Apply the filter to show only candidates with "Applied" status
             this.applyAppliedStatusFilter(filter.interviewStatus);
@@ -506,7 +520,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       // Also check query parameters for applied status filter
       this.route.queryParams.subscribe((params: any) => {
         if (params['filter'] === 'Applied' && params['status'] === 'Applied') {
-          console.log('Applying applied status filter from query params');
           
           // Apply the filter to show only candidates with "Applied" status
           this.applyAppliedStatusFilter(['Applied']);
@@ -528,7 +541,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       });
       
       const filteredCount = this.candidateList.length;
-      console.log(`Filtered candidates from ${originalCount} to ${filteredCount} candidates with Applied status`);
       
       // Show toast message to user about the applied filter
       if (filteredCount < originalCount) {
@@ -2426,9 +2438,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   redirectToManualScheduler(data: any) {
-    // Always allow manual interview scheduling - credit check might not be necessary for this action
-    console.log('redirectToManualScheduler called with data:', data);
-    console.log('jobData:', this.jobData);
     
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
@@ -2455,16 +2464,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         backUrl: this.router.url
       }
     };
-    
-    console.log('Navigation params:', navigationParams);
-    console.log('Current URL:', this.router.url);
+
     
     this.router.navigate([`/company/jobs/schedule-interview-tzv02`], navigationParams)
       .then(() => {
-        console.log('Navigation successful');
       })
       .catch((error) => {
-        console.error('Navigation failed:', error);
       });
   }
 
@@ -2930,8 +2935,253 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
     this.scheduledDateTime = new Date();
+    this.currentMonth = new Date(); // Set current month to today
     this.dateTimeError = false;
     this.showConfirmationDialog = true;
+    this.calendarView = 'date'; // Reset to date view
+    this.generateAvailableTimes();
+    this.generateCalendar();
+    this.initializeMonthYearData();
+  }
+
+  closeBotInterviewPopup() {
+    this.showConfirmationDialog = false;
+    this.selectedApplicantData = null;
+    this.scheduledDateTime = null;
+  }
+
+  generateAvailableTimes() {
+    this.availableTimes = [];
+    for (let hour = 0; hour <= 23; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        this.availableTimes.push({
+          value: timeString,
+          label: timeString
+        });
+      }
+    }
+  }
+
+  initializeMonthYearData() {
+    // Initialize months
+    this.months = [
+      { label: 'Jan', value: 0 },
+      { label: 'Feb', value: 1 },
+      { label: 'Mar', value: 2 },
+      { label: 'Apr', value: 3 },
+      { label: 'May', value: 4 },
+      { label: 'Jun', value: 5 },
+      { label: 'Jul', value: 6 },
+      { label: 'Aug', value: 7 },
+      { label: 'Sep', value: 8 },
+      { label: 'Oct', value: 9 },
+      { label: 'Nov', value: 10 },
+      { label: 'Dec', value: 11 }
+    ];
+
+    // Initialize years (current year + 5 years)
+    const currentYear = new Date().getFullYear();
+    this.years = [];
+    for (let year = currentYear; year <= currentYear + 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  switchToDateView() {
+    this.calendarView = 'date';
+  }
+
+  switchToMonthView() {
+    this.calendarView = 'month';
+  }
+
+  switchToYearView() {
+    this.calendarView = 'year';
+  }
+
+  goToPrevious() {
+    if (this.calendarView === 'date') {
+      this.goToPreviousMonth();
+    } else if (this.calendarView === 'month') {
+      this.goToPreviousYear();
+    } else if (this.calendarView === 'year') {
+      this.goToPreviousYear();
+    }
+  }
+
+  goToNext() {
+    if (this.calendarView === 'date') {
+      this.goToNextMonth();
+    } else if (this.calendarView === 'month') {
+      this.goToNextYear();
+    } else if (this.calendarView === 'year') {
+      this.goToNextYear();
+    }
+  }
+
+  selectMonth(monthValue: number) {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), monthValue, 1);
+    this.calendarView = 'date';
+    this.generateCalendar();
+  }
+
+  selectYear(year: number) {
+    this.currentMonth = new Date(year, this.currentMonth.getMonth(), 1);
+    this.calendarView = 'date';
+    this.generateCalendar();
+  }
+
+  goToPreviousYear() {
+    const firstYear = this.years[0];
+    const lastYear = this.years[this.years.length - 1];
+    this.years = [];
+    for (let year = firstYear - 5; year <= lastYear - 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  goToNextYear() {
+    const firstYear = this.years[0];
+    const lastYear = this.years[this.years.length - 1];
+    this.years = [];
+    for (let year = firstYear + 5; year <= lastYear + 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  onTimeChange(event: any) {
+    if (this.scheduledDateTime && this.selectedTime) {
+      const [hours, minutes] = this.selectedTime.split(':');
+      this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+    } else if (this.selectedTime && !this.scheduledDateTime) {
+      // If no date is selected, use today's date
+      this.scheduledDateTime = new Date();
+      const [hours, minutes] = this.selectedTime.split(':');
+      this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+    }
+  }
+
+  isTimeDisabled(timeValue: string): boolean {
+    if (!this.scheduledDateTime) return false;
+    
+    const today = new Date();
+    const selectedDate = new Date(this.scheduledDateTime);
+    
+    // If selected date is today, check if time is in the past
+    if (selectedDate.toDateString() === today.toDateString()) {
+      const [hours, minutes] = timeValue.split(':');
+      const timeDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(hours), parseInt(minutes));
+      return timeDate <= today;
+    }
+    
+    return false;
+  }
+
+  generateCalendar() {
+    this.calendarDates = [];
+    const year = this.currentMonth.getFullYear();
+    const month = this.currentMonth.getMonth();
+    
+    // Get first day of the month
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    
+    // Get the day of week for first day (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfWeek = firstDay.getDay();
+    
+    // Get the last date of previous month
+    const lastDayOfPrevMonth = new Date(year, month, 0);
+    
+    // Add dates from previous month to fill the first week
+    for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+      const day = lastDayOfPrevMonth.getDate() - i;
+      this.calendarDates.push({
+        day: day,
+        date: new Date(year, month - 1, day),
+        otherMonth: true,
+        selected: false,
+        today: false
+      });
+    }
+    
+    // Add dates of current month
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const today = new Date();
+      const isToday = date.toDateString() === today.toDateString();
+      const isSelected = this.scheduledDateTime && 
+        date.getFullYear() === this.scheduledDateTime.getFullYear() &&
+        date.getMonth() === this.scheduledDateTime.getMonth() &&
+        date.getDate() === this.scheduledDateTime.getDate();
+      
+      // Check if date is in the past
+      const isPastDate = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      
+      this.calendarDates.push({
+        day: day,
+        date: date,
+        otherMonth: false,
+        selected: isSelected,
+        today: isToday,
+        disabled: isPastDate
+      });
+    }
+    
+    // Add dates from next month to fill the remaining weeks (only up to 5 rows = 35 days total)
+    const totalDaysNeeded = 35; // 5 rows * 7 days = 35
+    const remainingDays = totalDaysNeeded - this.calendarDates.length;
+    
+    if (remainingDays > 0) {
+      for (let day = 1; day <= remainingDays; day++) {
+        this.calendarDates.push({
+          day: day,
+          date: new Date(year, month + 1, day),
+          otherMonth: true,
+          selected: false,
+          today: false
+        });
+      }
+    }
+  }
+
+  selectDate(dateInfo: any) {
+    if (dateInfo.otherMonth || dateInfo.disabled) return;
+    
+    // Update selected state for all dates
+    this.calendarDates.forEach(date => {
+      date.selected = false;
+    });
+    
+    // Set selected date
+    dateInfo.selected = true;
+    
+    // Update scheduled date time
+    if (this.scheduledDateTime) {
+      this.scheduledDateTime.setFullYear(dateInfo.date.getFullYear());
+      this.scheduledDateTime.setMonth(dateInfo.date.getMonth());
+      this.scheduledDateTime.setDate(dateInfo.date.getDate());
+    } else {
+      this.scheduledDateTime = new Date(dateInfo.date);
+    }
+    
+    // Update the time if it's already set
+    if (this.selectedTime) {
+      this.onTimeChange(null);
+    }
+  }
+
+  goToPreviousMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
+    this.generateCalendar();
+  }
+
+  goToNextMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
+    this.generateCalendar();
   }
 
   confirmSchedule() {
@@ -3112,13 +3362,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   onManualShortlistForApplied(appliedData: any) {
-    let payload = {
+    const payload = {
       userID: appliedData.userID,
-      round: 1,
-      reason: '',
-      jobPostID: this.jobId,
+      round: appliedData.currentRound || 1,
+      reason: '',  // match the example payload format
+      jobPostID: (this.jobId || this.jobData?.jobPostID)?.toString(),  // fallback to jobData.jobPostID if jobId is undefined
       shortlistedBy: this.loginData.email,
     };
+    this.loadingService.showLoading();
 
     this.companyService.manualShortlist(payload).subscribe({
       next: (response) => {
@@ -3126,25 +3377,115 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'success',
-          summary: 'Update Interview Details',
-          detail: 'Interview details updated successfully.',
+          summary: 'Shortlisted',
+          detail: 'Candidate has been shortlisted manually.',
           life: 3000
         });
-        this.interviewForm.reset();
         this.fetchAllCandidate();
-        this.visible = false;
+        
+        // Close the dropdown menu after successful shortlisting
+        this.closeMenu();
       },
-      error: (error) => {
-        let errorMessage = error?.error?.message?.trim();
+      error: () => {
+        this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'error',
-          summary: 'Update Interview Details',
+          summary: 'Error',
           detail: this.userService.getErrorMassage(),
           life: 3000
         });
-      },
+        
+        // Close the dropdown menu even on error
+        this.closeMenu();
+      }
     });
   }
+
+  showRejectConfirmation(appliedData: any) {
+    this.selectedCandidateForReject = appliedData;
+    this.showRejectPopup = true;
+  }
+
+  closeRejectPopup() {
+    this.showRejectPopup = false;
+    this.selectedCandidateForReject = null;
+  }
+
+  confirmReject() {
+    if (!this.selectedCandidateForReject) {
+      return;
+    }
+
+    const payload = {
+      userID: this.selectedCandidateForReject.userID,
+      jobPostID: this.jobId || this.jobData?.jobPostID,
+      currentRound: this.selectedCandidateForReject.currentRound || 1,
+      status: 'Rejected',
+      modifiedBy: this.loginData.email,
+      modifiedDate: new Date()
+    };
+
+    this.loadingService.showLoading();
+
+    this.service.appliedJobseekerChangeStatus(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Rejected',
+          detail: 'Candidate has been rejected.',
+          life: 3000
+        });
+        this.closeRejectPopup();
+        this.fetchAllCandidate();
+      },
+      error: () => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+      }
+    });
+  }
+
+  onRejectCandidate(appliedData: any) {
+    const payload = {
+      userID: appliedData.userID,
+      jobPostID: this.jobId || this.jobData?.jobPostID,
+      currentRound: appliedData.currentRound || 1,
+      status: 'Rejected',
+      modifiedBy: this.loginData.email,
+      modifiedDate: new Date()
+    };
+
+    this.loadingService.showLoading();
+
+    this.service.appliedJobseekerChangeStatus(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Rejected',
+          detail: 'Candidate has been rejected.',
+          life: 3000
+        });
+        this.fetchAllCandidate();
+      },
+      error: () => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+      }
+    });
+  }
+
   onManualShortlist(input: any) {
     let request: any = { ...input }
     request.reason = this.reason
@@ -3187,7 +3528,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     });
   }
 
+  handleMenuItemClick(item: any, data: any, event?: MouseEvent) {
+    event?.stopPropagation();
+    if (item?.disabled) { return; }
+
+    // Prefer the item's command if present (this carries the candidate `data` via closure)
+    if (typeof item?.command === 'function') {
+      item.command();
+    } else {
+      // Fallback: keep supporting label-driven actions
+      this.onActionClick(item?.label, data);
+    }
+
+    // Close after execution
+    this.closeMenu();
+  }
+
   onActionClick(mode: string, data: any) {
+    
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
@@ -3273,7 +3631,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         }
       }, error: (err: Error) => {
-        console.log("checkCreditBalance:: ERROR: " + err)
       }
     })
   }
@@ -3354,7 +3711,31 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
   }
 
+  getInterviewTypeName(interviewTypeId: number): string {
+    if (this.masterData?.interviewTypes) {
+      const interviewType = this.masterData.interviewTypes.find(
+        (type: any) => type.interviewTypeID === interviewTypeId
+      );
+      return interviewType?.interviewTypeName || 'N/A';
+    }
+    return 'N/A';
+  }
+
+  isBotInterview(appliedListData: any): boolean {
+    if (!appliedListData?.interviewType) return false;
+    
+    const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
+    return interviewTypeName?.toLowerCase().includes('bot');
+  }
+
   candiateItems(data: any) {
+    // Get interview type name
+    const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
+    const isBot = interviewTypeName?.toLowerCase().includes('bot');
+    const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
+    
+
+    
     const menuItems = [
       {
         label: 'Push to next round',
@@ -3369,34 +3750,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.onActionClick('Special Round', data);
         },
         disabled: data?.status === 'SpecialInterviewScheduled',
-      },
-      {
-        label: 'Shortlist Manually',
-        command: () => {
-          this.onManualShortlistForApplied(data);
-        },
-        disabled: !['applied'].includes(data?.status?.toLowerCase()) || data?.isAutomatic,
-      },
-      {
-        label: 'Reinitiate Bot Interview',
-        command: () => {
-          this.reinitiateBot(data.interviewScheduleID);
-        },
-        disabled: !(data?.interviewType == 1 && ['pending', 'noshow'].includes(data.status.toLowerCase()) && this.jobData?.status == 'ACTIVE'),
-      },
-      {
-        label: 'Schedule Bot Interview Manually',
-        command: () => {
-          this.openConfirmationDialog(data);
-        },
-        disabled: !(data?.interviewType == '1' && ['shortlisted'].includes(data.status.toLowerCase()) && !data.isAutomatic),
-      },
-      {
-        label: 'Schedule Manual Interview',
-        command: () => {
-          this.redirectToManualScheduler(data);
-        },
-        disabled: false,
       },
     ];
 
@@ -3478,14 +3831,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const buttonHeight = button.offsetHeight;
 
         this.menuPosition = {
-          x: -208,
+          x: -146,
           y: buttonOffsetTop + buttonHeight + 5
         };
 
       } else {
         const rect = button.getBoundingClientRect();
         this.menuPosition = {
-          x: -208,
+          x: -146,
           y: rect.bottom + 5
         };
       }
@@ -3710,7 +4063,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   onLocationChange(event: any) {
-    console.log('Location selected:', event);
   }
 
   isFormValid(): boolean {
