@@ -499,6 +499,9 @@ export class EditJobsComponent implements OnInit {
               );
 
               this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
+                console.log('Processing job interview round:', jobInterviewRounds);
+                console.log('jobPostInterviewRoundSkillDetails:', jobInterviewRounds.jobPostInterviewRoundSkillDetails);
+                
                 jobInterviewRounds.jobPostInterviewDetailID =
                   jobInterviewRounds?.jobPostInterviewDetailID ?? 0;
                 jobInterviewRounds.jobPostID =
@@ -524,8 +527,10 @@ export class EditJobsComponent implements OnInit {
                     (val: any) => val.skillID
                   );
                 jobInterviewRounds.interviewRoundSkills.forEach((val: any) => {
+                  console.log('Processing interview round skill:', val);
                   val.intRelExp = val.interviewerRelativeExperience;
                   val.candRelExperience = val.candidateRelativeExperience;
+                  console.log('After processing - intRelExp:', val.intRelExp, 'candRelExperience:', val.candRelExperience);
                 });
 
                 if (
@@ -1011,9 +1016,16 @@ export class EditJobsComponent implements OnInit {
     this.isAutomatic = true;
     this.byPassSkillSet = false;
     this.interviewModelDisplay = true;
+    
+    // Reset the form to ensure jobPostInterviewDetailID is 0 for new rounds
+    this.jobPostInterviewFormGroup.reset();
+    this.jobPostInterviewFormGroup.patchValue({
+      jobPostInterviewDetailID: 0,
+      round: 1
+    });
+    
     this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
     // this.ExternalInterviewer = false;
-    // this.jobPostInterviewFormGroup.reset();
 
     let temp = this.jobInterviewRounds.filter((data: any) => {
       if (!data.isDeleted) {
@@ -1022,6 +1034,10 @@ export class EditJobsComponent implements OnInit {
     });
     this.countRound = temp.length;
     this.resetRadio();
+    
+    // Populate skills for new interview round
+    this.populateInterviewRoundSkills();
+    
     if (
       this.jobPostInterviewFormGroup.get('interviewType')?.value == 4 &&
       !this.jobPostInterviewFormGroup.get('difficultyLevels')?.value
@@ -1165,9 +1181,7 @@ export class EditJobsComponent implements OnInit {
     const rawValue: any = this.jobPostInterviewFormGroup.getRawValue();
 
     const data: any = {
-      jobPostInterviewDetailID: rawValue.jobPostInterviewDetailID
-        ? rawValue.jobPostInterviewDetailID
-        : 0,
+      jobPostInterviewDetailID: this.isEditing ? (rawValue.jobPostInterviewDetailID || 0) : 0,
       jobPostID: rawValue.jobPostID ? rawValue.jobPostID : this.jobPostID,
       ...rawValue,
     };
@@ -1594,8 +1608,8 @@ export class EditJobsComponent implements OnInit {
         },
         { nonNullable: false }
       ),
-      interviewRoundSkills: new FormGroup({}),
-      jobPostBotInterviewRoundSkillDetails: new FormGroup({}),
+      interviewRoundSkills: new FormArray([]),
+      jobPostBotInterviewRoundSkillDetails: new FormArray([]),
       jobPostInterviewDetailID: new FormControl({
         value: jobPostIntData ? jobPostIntData.jobPostInterviewDetailID : 0,
         disabled: false,
@@ -2565,7 +2579,7 @@ export class EditJobsComponent implements OnInit {
           this.jobPostData?.jobPostQualifications.length,
           this.requiredListSkills.length,
           this.desiredListSKills.length,
-          this.jobPostInterviewModel.length,
+          this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length,
         ].includes(0)
       ) {
         this.toastService.add({
@@ -2660,54 +2674,67 @@ export class EditJobsComponent implements OnInit {
     finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTO
 
-    let tempJobinternRounds = JSON.parse(JSON.stringify(this.jobInterviewRounds))
-    let temp = JSON.parse(JSON.stringify(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails))
-    temp.forEach((dat: any, index: any) => {
-      if (dat.interviewType == 1) {
-        temp[index] = this.jobInterviewRounds[index]
-      }
-    })
-
-    finalPayload.jobPostInterviewDetails = this.jobInterviewRounds
+    // Use the current jobInterviewRounds directly instead of mixing with cloned data
+    finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))
 
     finalPayload.jobPostInterviewDetails.forEach((val: any) => {
-      // Initialize jobPostInterviewRoundSkillDetails to an empty array if it's null or undefined
-      val.jobPostInterviewRoundSkillDetails =
-        val.jobPostInterviewRoundSkillDetails || [];
+      // Clean up the interview detail object to only include necessary fields
+      const cleanInterviewDetail: any = {
+        jobPostInterviewDetailID: val.jobPostInterviewDetailID || 0,
+        jobPostID: val.jobPostID,
+        interviewType: val.interviewType,
+        interviewingType: val.interviewingType,
+        interviewerExperence: val.interviewerExperence,
+        round: val.round,
+        maxCandidatesAccept: val.maxCandidatesAccept,
+        appearance: val.appearance,
+        attitude: val.appearance,
+        communication: val.communication,
+        technicalAbilty: val.technicalAbilty,
+        presentation: val.presentation,
+        isActive: val.isActive,
+        isDeleted: val.isDeleted || false,
+        isAutomatic: val.isAutomatic,
+        isCodeTest: val.isCodeTest,
+        byPassSkillSet: val.byPassSkillSet,
+        includeExternalInterviewer: val.includeExternalInterviewer,
+        internalInterviewerIds: val.internalInterviewerIds || [],
+        hourlyRate: val.hourlyRate,
+        difficultyLevels: val.difficultyLevels,
+        isFacialTracking: val.isFacialTracking,
+        isVerifiedExternalInterviewer: val.IsVerifiedExternalInterviewer,
+        jobPostBotInterviewRoundSkillDetails: [],
+        jobPostInterviewRoundSkillDetails: []
+      };
 
       if (val?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
-        val.jobPostInterviewRoundSkillDetails = [];
-
         val.jobPostBotInterviewRoundSkillDetails?.forEach((bval: any) => {
-          bval.jobPostBotInterviewRoundSkillDetailsID =
-            bval?.jobPostBotInterviewRoundSkillDetailsID || 0;
-          bval.jobPostInterviewDetailID = val.jobPostInterviewDetailID
-          delete bval.jobPostInterviewerSkillID;
-          delete bval.candRelExperience;
-          delete bval.skillName;
-          delete bval.checked;
-
+          const cleanBotSkill = {
+            jobPostBotInterviewRoundSkillDetailsID: bval?.jobPostBotInterviewRoundSkillDetailsID || 0,
+            jobPostInterviewDetailID: val.jobPostInterviewDetailID,
+            skillID: bval.skillID,
+            isActive: bval.isActive !== false,
+            isDeleted: bval.isDeleted || false
+          };
+          cleanInterviewDetail.jobPostBotInterviewRoundSkillDetails.push(cleanBotSkill);
         });
-
-        delete val.interviewerRelevantExperience;
-        delete val.skills;
-        delete val.interviewRoundSkills;
-        delete val.interviewingRole;
-        delete val.Mandatory;
-      } else if (val?.jobPostInterviewRoundSkillDetails.length > 0) {
-        val.jobPostBotInterviewRoundSkillDetails = [];
-        val.jobPostInterviewRoundSkillDetails = val.interviewRoundSkills || [];
-        if (val?.jobPostInterviewRoundSkillDetails?.length > 0) {
-          val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
-            skill.candidateRelativeExperience = this.convertExperienceStringToMonths(skill.candRelExperience);
-            skill.interviewerRelativeExperience = this.convertExperienceStringToMonths(skill.intRelExp);
-            delete skill.jobPostInterviewerSkillID;
-            delete skill.candRelExperience;
-            delete skill.intRelExp;
-          });
-          delete val.interviewRoundSkills;
-        }
+      } else if (val?.jobPostInterviewRoundSkillDetails?.length > 0) {
+        val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
+          const cleanSkill = {
+            jobPostInterviewRoundSkillDetailsID: skill.jobPostInterviewRoundSkillDetailsID || 0,
+            jobPostInterviewDetailID: val.jobPostInterviewDetailID,
+            skillID: skill.skillID,
+            skillName: skill.skillName || null,
+            interviewerRelativeExperience: val.intRelExp,
+            isMandatory: skill.isMandatory,
+            yearsOfExperience: skill.yearsOfExperience
+          };
+          cleanInterviewDetail.jobPostInterviewRoundSkillDetails.push(cleanSkill);
+        })
       }
+
+      // Replace the original object with the cleaned one
+      Object.assign(val, cleanInterviewDetail);
     });
 
     finalPayload.jobPostSkills.forEach((e: any) => {
@@ -2803,7 +2830,8 @@ export class EditJobsComponent implements OnInit {
           severity: 'error',
           detail: `Error ${result}`,
         });
-        this.jobInterviewRounds = tempJobinternRounds
+        // Reset jobInterviewRounds to original state on error
+        this.jobInterviewRounds = JSON.parse(JSON.stringify(this.jobPostData?.jobPostInterviewDetails || []));
 
       },
     });
@@ -3569,8 +3597,18 @@ export class EditJobsComponent implements OnInit {
       this.setStates(selectedData.countryID);
       this.setCities(selectedData.stateID);
     } else if (selectedDataKey === 'InterviewDetail') {
-      selectedData =
-        this.jobInterviewRounds[this.selectedDataIndexWhileEditing];
+      // Store the original data for later use
+      const originalData = selectedData;
+      
+      // Use the original data instead of reassigning to preserve interviewRoundSkills
+      if (originalData.interviewRoundSkills && originalData.interviewRoundSkills.length > 0) {
+        selectedData = originalData;
+      } else {
+        selectedData = this.jobInterviewRounds[this.selectedDataIndexWhileEditing];
+      }
+      
+      console.log('Selected data for editing:', selectedData);
+      console.log('Interview round skills:', selectedData.interviewRoundSkills);
     }
     if (selectedData.interviewType == 1) {
       this.botInterviewRoundFromArray.clear();
@@ -3674,6 +3712,22 @@ export class EditJobsComponent implements OnInit {
     }
 
     this.populateFormForEdit(selectedFormGroup, selectedData);
+    
+    // Populate interview round skills with existing data when editing
+    if (selectedDataKey === 'InterviewDetail' && selectedData.interviewRoundSkills) {
+      console.log('Editing interview round with skills:', selectedData.interviewRoundSkills);
+      this.populateExistingInterviewRoundSkills(selectedData.interviewRoundSkills);
+    } else if (selectedDataKey === 'InterviewDetail') {
+      console.log('No interviewRoundSkills found in selectedData:', selectedData);
+      console.log('Available properties:', Object.keys(selectedData));
+      
+      // Fallback: populate skills from jobPostSkills if interviewRoundSkills is empty
+      if (this.jobPostData?.jobPostSkills && this.jobPostData.jobPostSkills.length > 0) {
+        console.log('Falling back to jobPostSkills for candidate experience');
+        this.populateInterviewRoundSkills();
+      }
+    }
+    
     if (selectedData.interviewType == 1) {
       this.sortBotInterviewRoundArray();
     }
@@ -4047,6 +4101,8 @@ export class EditJobsComponent implements OnInit {
   }
 
   addInterviewRoundArray(data: any, isRequired: any) {
+    console.log('Adding interview round array with data:', data);
+    
     const newSkillControl = this.createinterviewRoundFromArray(data, isRequired);
     this.interviewRoundFromArray.push(newSkillControl);
 
@@ -4058,7 +4114,32 @@ export class EditJobsComponent implements OnInit {
       if (intRelExpControl) {
         intRelExpControl.setValue(autoExp);
       }
+    } else {
+      // Ensure intRelExp is set to the correct value from existing data
+      const intRelExpControl = newSkillControl.get('intRelExp');
+      if (intRelExpControl && !intRelExpControl.value) {
+        // If intRelExp is not set, try to get it from the data
+        const experienceValue = data.interviewerRelativeExperience || data.intRelExp;
+        intRelExpControl.setValue(experienceValue);
+      }
     }
+
+    // Ensure candidate experience is preserved from existing data
+    const candRelExpControl = newSkillControl.get('candRelExperience');
+    if (candRelExpControl && !candRelExpControl.value) {
+      const candidateExpValue = data.candRelExperience || data.candidateRelativeExperience;
+      if (candidateExpValue) {
+        console.log('Setting candidate experience to:', candidateExpValue);
+        candRelExpControl.setValue(candidateExpValue);
+      } else {
+        console.log('No candidate experience value found in data');
+      }
+    }
+    
+    console.log('Final form control values:', {
+      candRelExperience: newSkillControl.get('candRelExperience')?.value,
+      intRelExp: newSkillControl.get('intRelExp')?.value
+    });
   }
 
   removInterviewRoundArrayData(index: any) {
@@ -4066,7 +4147,15 @@ export class EditJobsComponent implements OnInit {
   }
 
   createinterviewRoundFromArray(data?: any, isRequired?: any) {
-    return new FormGroup({
+    console.log('Creating interview round form array with data:', data);
+    console.log('Candidate experience data:', {
+      candRelExperience: data?.candRelExperience,
+      candidateRelativeExperience: data?.candidateRelativeExperience,
+      yearsOfExperience: data?.yearsOfExperience,
+      experience: data?.experience
+    });
+    
+    const formGroup = new FormGroup({
       jobPostInterviewerSkillID: new FormControl(
         data?.jobPostInterviewerSkillID ? data?.jobPostInterviewerSkillID : null
       ),
@@ -4080,11 +4169,16 @@ export class EditJobsComponent implements OnInit {
       ),
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
-      yearsOfExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? null)),
-      intRelExp: new FormControl<number | null>(null),
+      yearsOfExperience: new FormControl(this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? data.experience ?? null)),
+      intRelExp: new FormControl<number | null>(data?.intRelExp ?? data?.interviewerRelativeExperience ?? null),
       isMandatory: new FormControl(isRequired == 'required' ? true : false),
       // isRequired: new FormControl(false),
+      candRelExperience: new FormControl(data?.candRelExperience ?? data?.candidateRelativeExperience ?? this.applyMonthsToYearAndMonths(data.yearsOfExperience ?? data.experience) ?? null),
     });
+    
+    console.log('Form group created with candRelExperience value:', formGroup.get('candRelExperience')?.value);
+    
+    return formGroup;
   }
 
   getMandatorySkills(skills: any, mandatory: any, exp: any, interviewType: any) {
@@ -4265,7 +4359,7 @@ export class EditJobsComponent implements OnInit {
         this.jobPostData?.jobPostQualifications.length,
         this.requiredListSkills.length,
         this.desiredListSKills.length,
-        this.jobPostInterviewModel.length,
+        this.jobInterviewRounds.filter((x: any) => !x.isDeleted).length,
       ].includes(0)
     ) {
       this.toastService.add({
@@ -4304,7 +4398,7 @@ export class EditJobsComponent implements OnInit {
       err += 'Job Type, ';
     }
 
-    if (!this.checkIfNotDeletedInterview(this.jobPostInterviewModel)) {
+    if (!this.checkIfNotDeletedInterview(this.jobInterviewRounds)) {
       err += 'Interview rounds, ';
     }
 
@@ -4383,17 +4477,11 @@ export class EditJobsComponent implements OnInit {
     );
     finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTOs;
-    let temp = JSON.parse(JSON.stringify(this.clonedjobDetailsUpdatingForPayload.jobPostInterviewDetails))
-    temp.forEach((dat: any, index: any) => {
-      if (dat.interviewType == 1) {
-        temp[index] = this.jobInterviewRounds[index]
-      }
-    })
-
-    finalPayload.jobPostInterviewDetails = temp
+    // Use the current jobInterviewRounds directly instead of mixing with cloned data
+    finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))
 
     finalPayload.jobPostInterviewDetails.forEach((val: any) => {
-      // Initialize jobPostInterviewRoundSkillDetails to an empty array if it's null or undefined
+      // Clean up the interview detail object to only include necessary fields
       if (val.interviewType === 4) {
         val.interviewingType = 'Technical';
       }
@@ -4402,43 +4490,64 @@ export class EditJobsComponent implements OnInit {
       );
 
       val.isCodeTest = matchingRound?.isCodeTest ?? false;
-      val.difficultyLevels = matchingRound?.difficultyLevels ?? null;
-      val.jobPostInterviewRoundSkillDetails =
-        val.jobPostInterviewRoundSkillDetails || [];
+      val.difficultyLevels = (matchingRound?.difficultyLevels?.value || matchingRound?.difficultyLevels) ?? null;
+
+      const cleanInterviewDetail: any = {
+        jobPostInterviewDetailID: val.jobPostInterviewDetailID || 0,
+        jobPostID: val.jobPostID,
+        interviewType: val.interviewType,
+        interviewingType: val.interviewingType,
+        interviewerExperence: val.interviewerExperence,
+        round: val.round,
+        maxCandidatesAccept: val.maxCandidatesAccept,
+        appearance: val.appearance,
+        attitude: val.appearance,
+        communication: val.communication,
+        technicalAbilty: val.technicalAbilty,
+        presentation: val.presentation,
+        isActive: val.isActive,
+        isDeleted: val.isDeleted || false,
+        isAutomatic: val.isAutomatic,
+        isCodeTest: val.isCodeTest,
+        byPassSkillSet: val.byPassSkillSet,
+        includeExternalInterviewer: val.includeExternalInterviewer,
+        internalInterviewerIds: val.internalInterviewerIds || [],
+        hourlyRate: val.hourlyRate,
+        difficultyLevels: val.difficultyLevels,
+        isFacialTracking: val.isFacialTracking,
+        isVerifiedExternalInterviewer: val.IsVerifiedExternalInterviewer,
+        jobPostBotInterviewRoundSkillDetails: [],
+        jobPostInterviewRoundSkillDetails: []
+      };
 
       if (val?.jobPostBotInterviewRoundSkillDetails?.length > 0) {
-        val.jobPostInterviewRoundSkillDetails = [];
-
         val.jobPostBotInterviewRoundSkillDetails?.forEach((bval: any) => {
-          bval.jobPostBotInterviewRoundSkillDetailsID =
-            bval?.jobPostBotInterviewRoundSkillDetailsID || 0;
-          bval.jobPostInterviewDetailID = val.jobPostInterviewDetailID
-          delete bval.jobPostInterviewerSkillID;
-          delete bval.candRelExperience;
-          delete bval.skillName;
-          delete bval.checked;
-
+          const cleanBotSkill = {
+            jobPostBotInterviewRoundSkillDetailsID: bval?.jobPostBotInterviewRoundSkillDetailsID || 0,
+            jobPostInterviewDetailID: val.jobPostInterviewDetailID,
+            skillID: bval.skillID,
+            isActive: bval.isActive !== false,
+            isDeleted: bval.isDeleted || false
+          };
+          cleanInterviewDetail.jobPostBotInterviewRoundSkillDetails.push(cleanBotSkill);
         });
-
-        delete val.interviewerRelevantExperience;
-        delete val.skills;
-        delete val.interviewRoundSkills;
-        delete val.interviewingRole;
-        delete val.Mandatory;
-      } else if (val?.jobPostInterviewRoundSkillDetails.length > 0) {
-        val.jobPostBotInterviewRoundSkillDetails = [];
-        val.jobPostInterviewRoundSkillDetails = val.interviewRoundSkills || [];
-        if (val?.jobPostInterviewRoundSkillDetails?.length > 0) {
-          val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
-            skill.candidateRelativeExperience = this.convertExperienceStringToMonths(skill.candRelExperience);
-            skill.interviewerRelativeExperience = this.convertExperienceStringToMonths(skill.intRelExp);
-            delete skill.jobPostInterviewerSkillID;
-            delete skill.candRelExperience;
-            delete skill.intRelExp;
-          });
-          delete val.interviewRoundSkills;
-        }
+      } else if (val?.jobPostInterviewRoundSkillDetails?.length > 0) {
+        val.jobPostInterviewRoundSkillDetails.forEach((skill: any) => {
+          const cleanSkill = {
+            jobPostInterviewRoundSkillDetailsID: skill.jobPostInterviewRoundSkillDetailsID || 0,
+            jobPostInterviewDetailID: val.jobPostInterviewDetailID,
+            skillID: skill.skillID,
+            skillName: skill.skillName || null,
+            interviewerRelativeExperience: skill.intRelExp,
+            isMandatory: skill.isMandatory,
+            yearsOfExperience: skill.yearsOfExperience
+          };
+          cleanInterviewDetail.jobPostInterviewRoundSkillDetails.push(cleanSkill);
+        });
       }
+
+      // Replace the original object with the cleaned one
+      Object.assign(val, cleanInterviewDetail);
     });
 
     finalPayload.jobPostSkills.forEach((e: any) => {
@@ -4842,6 +4951,88 @@ export class EditJobsComponent implements OnInit {
     this.requiredListSkills.forEach((e: any) => {
       this.addBotInterviewRoundArray(e, true)
     })
+  }
+
+  populateInterviewRoundSkills() {
+    // Clear existing skills
+    while (this.interviewRoundFromArray.length > 0) {
+      this.interviewRoundFromArray.removeAt(0);
+    }
+
+    // Add required skills with skill names
+    this.requiredListSkills.forEach((skill: any) => {
+      // Get skill name from master data
+      const masterSkill = this.masterData?.skills?.find(
+        (masterSkill) => masterSkill.skillID === skill.skillID
+      );
+      const skillWithName = {
+        ...skill,
+        skillName: masterSkill?.skillName || `Skill ${skill.skillID}`
+      };
+      this.addInterviewRoundArray(skillWithName, 'required');
+    });
+
+    // Add desired skills with skill names
+    this.desiredListSKills.forEach((skill: any) => {
+      // Get skill name from master data
+      const masterSkill = this.masterData?.skills?.find(
+        (masterSkill) => masterSkill.skillID === skill.skillID
+      );
+      const skillWithName = {
+        ...skill,
+        skillName: masterSkill?.skillName || `Skill ${skill.skillID}`
+      };
+      this.addInterviewRoundArray(skillWithName, '');
+    });
+  }
+
+  populateExistingInterviewRoundSkills(existingSkills: any[]) {
+    console.log('Populating existing interview round skills:', existingSkills);
+    
+    // Clear existing skills
+    while (this.interviewRoundFromArray.length > 0) {
+      this.interviewRoundFromArray.removeAt(0);
+    }
+
+    // Populate with existing skill details
+    existingSkills.forEach((skill: any) => {
+      console.log('Processing skill:', skill);
+      console.log('Skill candidate experience:', skill.candRelExperience, skill.candidateRelativeExperience);
+      
+      // Get skill name from master data
+      const masterSkill = this.masterData?.skills?.find(
+        (masterSkill) => masterSkill.skillID === skill.skillID
+      );
+      
+      // Try to get candidate experience from multiple sources
+      let candidateExperience = skill.candRelExperience || 
+                               skill.candidateRelativeExperience || 
+                               skill.yearsOfExperience || 
+                               skill.experience;
+      
+      // If we still don't have candidate experience, try to get it from jobPostSkills
+      if (!candidateExperience && this.jobPostData?.jobPostSkills) {
+        const jobPostSkill = this.jobPostData.jobPostSkills.find(
+          (jobSkill: any) => jobSkill.skillID === skill.skillID
+        );
+        if (jobPostSkill) {
+          candidateExperience = jobPostSkill.yearsOfExperience || jobPostSkill.experience;
+        }
+      }
+      
+      const skillWithData = {
+        ...skill,
+        skillName: masterSkill?.skillName || `Skill ${skill.skillID}`,
+        // Preserve existing candidate experience and interviewer experience
+        candRelExperience: candidateExperience,
+        intRelExp: skill.intRelExp || skill.interviewerRelativeExperience,
+        yearsOfExperience: skill.yearsOfExperience || skill.experience
+      };
+      
+      console.log('Skill with processed data:', skillWithData);
+      
+      this.addInterviewRoundArray(skillWithData, skill.isMandatory ? 'required' : '');
+    });
   }
 
   resetControl(index: any) {

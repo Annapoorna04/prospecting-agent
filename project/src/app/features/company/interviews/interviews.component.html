@@ -73,54 +73,39 @@
                            *ngIf="loginData.userID == interviewData.interviewScheduledBY && interviewData?.status === 'InterviewScheduled' && interviewData?.joinLink && !isInterviewDatePassed(interviewData)"
                            style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                            <a [href]="interviewData?.joinLink" target="_blank"
-                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; margin-right: 10px;">
+                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; margin-right: 10px; height: 28px; display: flex; align-items: center;">
                               Join now
                            </a>
                         </div>
-                        <div class="d-flex align-items-center gap-2" style="margin-right: -13px;">
+                        <div class="d-flex align-items-center gap-2">
                            <button
-                              *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View')"
-                              (click)="onViewInterview(interviewData)"
-                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px;">
-                              View details
+                              *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Cancel')) && !(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
+                              pTooltip="Cancel Interview" tooltipPosition="top"
+                              (click)="onCancelInterview(interviewData)"
+                              [ngStyle]="{'border-radius': '24px', 'border': '1px solid #FF0004', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'height': '28px', 'padding': '10px 5px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'background': 'white', 'cursor': 'pointer'}"
+                              style="border: none;">
+                              <img src="assets/images-v2/x-closed.svg" alt="Cancel" style="width: 16px; height: 16px;" />
+                           </button>
+                           <button
+                              *ngIf="(loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')) && !(interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') || interviewData?.status === 'FeedbackPending')"
+                              pTooltip="Reschedule Interview" tooltipPosition="left"
+                              (click)="rescheduleInterviewSlotSelection(interviewData)"
+                              [ngStyle]="{'border-radius': '24px', 'border': '1px solid #22BD52', 'box-shadow': '0 1px 2px 0 rgba(16, 24, 40, 0.05)', 'display': 'flex', 'width': '28px', 'height': '28px', 'padding': '10px 4px', 'justify-content': 'center', 'align-items': 'center', 'gap': '8px', 'flex-shrink': '0', 'background': 'white', 'cursor': 'pointer'}"
+                              style="border: none;">
+                              <img src="assets/images-v2/Reschedule.svg" alt="Reschedule" style="width: 16px; height: 16px;" />
                            </button>
                            <button
                               *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.interviewerFeedbackID === 0"
                               (click)="onAddFeedback(interviewData)"
-                              style="padding: 6px 16px; border: 1px solid #FF6B35; border-radius: 20px; background: white; color: #FF6B35; font-size: 12px;">
-                              Add interviewer feedback
+                              style="border-radius: 24px; background: #22BD52; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; height: 28px; padding: 10px 18px; justify-content: center; align-items: center; gap: 8px; flex-shrink: 0; color: white; font-size: 12px; border: none;">
+                              Add feedback
                            </button>
-                           <i class="pi pi-ellipsis-v" style="cursor: pointer;" (click)="menu.toggle($event)"></i>
-                           <p-overlayPanel #menu>
-                              <div class="d-flex flex-column">
-                                 <button
-                                    *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Cancel')"
-                                    class="dropdown-item px-2 py-1 d-flex align-items-center gap-1"
-                                    pTooltip="Cancel Interview" tooltipPosition="top"
-                                    (click)="onCancelInterview(interviewData)"
-                                    [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#22BD52','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
-                                    style="font-size: 16px;">
-                                    <span class="material-symbols-outlined" style="font-size: 18px;">cancel</span>
-                                    Cancel
-                                 </button>
-                                 <button
-                                    *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'Reshedule')"
-                                    class="dropdown-item px-2 py-1 d-flex align-items-center gap-1"
-                                    pTooltip="Reschedule Interview" tooltipPosition="left"
-                                    (click)="rescheduleInterviewSlotSelection(interviewData)"
-                                    [disabled]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')"
-                                    [ngStyle]="{'color': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? '#D8DFE7' : '#22BD52','cursor': (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) ? 'not-allowed' : 'pointer','background': 'none','border': 'none'}"
-                                    style="font-size: 16px;">
-                                    <span class="material-symbols-outlined"
-                                       [style.color]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? '#D8DFE7' : '#22BD52'"
-                                       [style.cursor]="interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel') ? 'not-allowed' : 'pointer'">
-                                       event_available
-                                    </span>
-                                    Reschedule
-                                 </button>
-                              </div>
-                           </p-overlayPanel>
+                           <button
+                              *ngIf="loginData.userID == interviewData.interviewerID || companySerice.getRoleManagementPrivilege(5,'View')"
+                              (click)="onViewInterview(interviewData)"
+                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px; height: 28px; display: flex; align-items: center;">
+                              View details
+                           </button>
                         </div>
                      </div>
 

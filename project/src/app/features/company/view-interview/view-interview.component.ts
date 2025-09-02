@@ -1,4 +1,5 @@
 import { Component, ElementRef, signal, ViewChild, WritableSignal, AfterViewInit } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -266,6 +267,9 @@ export class ViewInterviewComponent implements AfterViewInit {
         
         // Handle rounds data update (reset state and auto-expand if needed)
         this.handleRoundsDataUpdate();
+        
+        // Check video availability for all rounds after data is loaded
+        this.checkVideoAvailabilityForAllRounds();
         
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if (this.selectedStep < 0) this.selectedStep = 0
@@ -559,6 +563,8 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   videoLinks: string[] | null = null;
   videoLink: WritableSignal<string> = signal<string>('');
+  roundsWithVideos: Set<number> = new Set(); // Track rounds that have videos
+  roundsWithoutVideos: Set<number> = new Set(); // Track rounds that don't have videos
 
   onClickInterviewVideo(interviewScheduleID: number) {
     this.spinnerService.showLoading();
@@ -1043,6 +1049,78 @@ export class ViewInterviewComponent implements AfterViewInit {
   hasVideo(roundIndex: number): boolean {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     return roundData?.interviewDetails?.interviewScheduleID ? true : false;
+  }
+
+  hasActualVideo(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    // Check if this round has been verified to have videos
+    return roundData?.interviewDetails?.interviewScheduleID && 
+           this.roundsWithVideos.has(roundData.interviewDetails.interviewScheduleID);
+  }
+
+  shouldShowVideoThumbnail(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    // Show video thumbnail if:
+    // 1. Round has interview schedule ID
+    // 2. Round hasn't been verified to NOT have videos
+    return roundData?.interviewDetails?.interviewScheduleID && 
+           !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID);
+  }
+
+  // Method to automatically check video availability for all rounds
+  async checkVideoAvailabilityForAllRounds(): Promise<void> {
+    console.log('Checking video availability for all rounds...');
+    
+    if (!this.allInterviewRoundDetails || this.allInterviewRoundDetails.length === 0) {
+      console.log('No interview rounds to check');
+      return;
+    }
+
+    const roundsToCheck = this.allInterviewRoundDetails.filter(round => 
+      round?.interviewDetails?.interviewScheduleID
+    );
+
+    console.log(`Found ${roundsToCheck.length} rounds with interview schedule IDs to check`);
+
+    // Check each round's video availability
+    for (const round of roundsToCheck) {
+      const interviewScheduleID = round.interviewDetails.interviewScheduleID;
+      if (interviewScheduleID) {
+        await this.checkVideoAvailabilityForRound(interviewScheduleID);
+      }
+    }
+  }
+
+  // Method to check video availability for a specific round
+  async checkVideoAvailabilityForRound(interviewScheduleID: number): Promise<void> {
+    console.log(`Checking video availability for interview schedule ID: ${interviewScheduleID}`);
+    
+    try {
+      const response = await firstValueFrom(this.companyService.getinterviewrecordingslink(interviewScheduleID));
+      
+      if (response && response.success && response.data) {
+        try {
+          const decryptedLinks: string[] = this.decrypt(response.data);
+          
+          if (Array.isArray(decryptedLinks) && decryptedLinks.length > 0) {
+            console.log(`Round ${interviewScheduleID} has ${decryptedLinks.length} video(s)`);
+            this.roundsWithVideos.add(interviewScheduleID);
+          } else {
+            console.log(`Round ${interviewScheduleID} has no videos`);
+            this.roundsWithoutVideos.add(interviewScheduleID);
+          }
+        } catch (e) {
+          console.log(`Round ${interviewScheduleID} - decryption failed`);
+          this.roundsWithoutVideos.add(interviewScheduleID);
+        }
+      } else {
+        console.log(`Round ${interviewScheduleID} - no video data received`);
+        this.roundsWithoutVideos.add(interviewScheduleID);
+      }
+    } catch (error) {
+      console.log(`Round ${interviewScheduleID} - API error`);
+      this.roundsWithoutVideos.add(interviewScheduleID);
+    }
   }
 
   viewVideo(roundIndex: number): void {

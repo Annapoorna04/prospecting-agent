@@ -1341,7 +1341,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   }
 
   scrollToEditJobs() {
-    if (this.editJobsSection && this.showEditJobs) {
+    if (this.editJobsSection) {
       try {
         // Use window.scrollTo for more precise control
         const element = this.editJobsSection.nativeElement;
@@ -1371,11 +1371,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       }
     } else {
       // Try again after a short delay in case the component is still rendering
-      if (this.showEditJobs) {
-        setTimeout(() => {
-          this.scrollToEditJobs();
-        }, 300);
-      }
+      setTimeout(() => {
+        this.scrollToEditJobs();
+      }, 300);
     }
   }
 
@@ -1390,10 +1388,13 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
   // Called when the edit-jobs component is initialized
   onEditJobsComponentInit() {
-    this.hasScrolledToEditJobs = false; // Reset the flag
-    setTimeout(() => {
-      this.scrollToEditJobs();
-    }, 200);
+    // Only scroll if showEditJobs is true (i.e., when Edit button was clicked)
+    if (this.showEditJobs) {
+      this.hasScrolledToEditJobs = false; // Reset the flag
+      setTimeout(() => {
+        this.scrollToEditJobs();
+      }, 200);
+    }
   }
 
 

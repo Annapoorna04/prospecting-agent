@@ -28,33 +28,33 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   };
 
   form = new FormGroup({
-    firstName: new FormControl('', { 
-      nonNullable: true, 
+    firstName: new FormControl('', {
+      nonNullable: true,
       validators: [
-        Validators.required, 
-        Validators.minLength(2), 
+        Validators.required,
+        Validators.minLength(2),
         Validators.maxLength(50),
         Validators.pattern(/^[a-zA-Z]+$/)
-      ] 
+      ]
     }),
-    lastName: new FormControl('', { 
-      nonNullable: true, 
+    lastName: new FormControl('', {
+      nonNullable: true,
       validators: [
-        Validators.required, 
-        Validators.minLength(2), 
+        Validators.required,
+        Validators.minLength(2),
         Validators.maxLength(50),
         Validators.pattern(/^[a-zA-Z]+$/)
-      ] 
+      ]
     }),
-    email: new FormControl('', { 
-      nonNullable: true, 
+    email: new FormControl('', {
+      nonNullable: true,
       validators: [
-        Validators.required, 
+        Validators.required,
         Validators.email,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-      ] 
+      ]
     }),
-    roleId: new FormControl<number | null>(null), // used only for company
+    roleId: new FormControl<number | null>(null),
   });
 
   get title(): string { return this.titleMap[this.type]; }
@@ -62,10 +62,9 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   roles: Array<{ companyRoleID: number; companyRoleName: string }> = [];
   loginData: any;
   isSubmitting = false;
-  mailFormat: string = ''; // Company email domain
-  private emailValueSubscription: any; // To unsubscribe from previous subscription
+  mailFormat: string = '';
+  private emailValueSubscription: any;
 
-  // Validation error messages
   validationMessages: Record<string, Record<string, string>> = {
     firstName: {
       required: 'First name is required',
@@ -97,20 +96,18 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     private companyService: CompanyService,
     private candidateService: CandidateSharedService,
     private loading: LoadingSpinnerService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loginData = this.userService.getLoginData();
     this.store.select(selectCountries).subscribe(c => this.countries = c || []);
-    
-    // Set up company email domain
     if (this.loginData?.email) {
       const temp = this.loginData.email.split('@');
       if (temp?.length > 1) {
         this.mailFormat = temp[temp.length - 1];
       }
     }
-    
+
     this.configureValidators();
     this.loadRolesIfNeeded();
     this.setupEmailValidation();
@@ -130,76 +127,60 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Setup real-time email validation
   private setupEmailValidation(): void {
-    // Clear any existing subscription
     if (this.emailValueSubscription) {
       this.emailValueSubscription.unsubscribe();
     }
-    
-    // Set up new subscription for email validation
+
     this.emailValueSubscription = this.form.controls.email.valueChanges.subscribe(value => {
       if (value) {
-        // Mark as touched to show errors while typing
         this.form.controls.email.markAsTouched();
-        // Trigger validation
         this.form.controls.email.updateValueAndValidity({ emitEvent: false });
       }
     });
   }
 
-  // Company email validator
   private companyEmailValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const email: string = control.value;
-      
-      // First check if it's a valid email format
       const isValidEmail = Validators.email(control);
       if (isValidEmail) {
         return isValidEmail;
       }
-      
-      // Then check if it matches company domain
+
       if (!email || !this.mailFormat) {
         return { 'validity': true };
       }
-      
+
       const validity = email.toLowerCase().endsWith(`@${this.mailFormat.toLowerCase()}`);
-      console.log('Email validation:', { email, mailFormat: this.mailFormat, validity });
-      
+
       return validity ? null : { 'validity': true };
     };
   }
 
   private configureValidators(): void {
-    // Clear existing validators first
     this.form.controls.roleId.clearValidators();
     this.form.controls.email.clearValidators();
-    
+
     if (this.type === 'company') {
-      // Company type: requires role and company email domain validation
       this.form.controls.roleId.addValidators([Validators.required]);
       this.form.controls.email.addValidators([
-        Validators.required, 
-        Validators.email, 
+        Validators.required,
+        Validators.email,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
         this.companyEmailValidator()
       ]);
     } else {
-      // Jobseeker and Freelancer: only basic email validation
       this.form.controls.roleId.setValue(null);
       this.form.controls.email.addValidators([
-        Validators.required, 
-        Validators.email, 
+        Validators.required,
+        Validators.email,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
       ]);
     }
-    
-    // Update validity
+
     this.form.controls.roleId.updateValueAndValidity({ emitEvent: false });
     this.form.controls.email.updateValueAndValidity({ emitEvent: false });
-    
-    // Re-setup email validation for the new type
     this.setupEmailValidation();
   }
 
@@ -211,25 +192,25 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         next: (res: any) => {
           this.roles = (res?.data || []).filter((r: any) => r.companyRoleName !== 'COMPANY ADMIN');
         },
-        error: () => { 
-          this.roles = []; 
-          this.toast.add({ 
-            severity: 'error', 
-            summary: 'Error', 
-            detail: 'Failed to load user roles' 
+        error: () => {
+          this.roles = [];
+          this.toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load user roles'
           });
         }
       });
     }
   }
 
-  onCancel(): void { 
-    this.cancel.emit(); 
+  onCancel(): void {
+    this.cancel.emit();
   }
 
   submit(): void {
     this.form.markAllAsTouched();
-    
+
     if (this.form.invalid) {
       this.showValidationErrors();
       return;
@@ -252,7 +233,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
 
   private showValidationErrors(): void {
     const errors: string[] = [];
-    
+
     Object.keys(this.form.controls).forEach(key => {
       const control = this.form.get(key);
       if (control && control.errors && control.touched) {
@@ -270,11 +251,11 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     if (errors.length > 0) {
-      this.toast.add({ 
-        severity: 'error', 
-        summary: 'Validation Error', 
+      this.toast.add({
+        severity: 'error',
+        summary: 'Validation Error',
         detail: errors[0],
-        life: 5000 
+        life: 5000
       });
     }
   }
@@ -282,7 +263,6 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   getFieldError(fieldName: string): string {
     const control = this.form.get(fieldName);
     if (control && control.errors) {
-      // For email, show errors while typing
       if (fieldName === 'email') {
         if (control.value) {
           const errors = control.errors;
@@ -293,7 +273,6 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
           }
         }
       } else {
-        // For other fields, show errors only when touched
         if (control.touched) {
           const errors = control.errors;
           const firstError = Object.keys(errors)[0];
@@ -307,7 +286,6 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     return '';
   }
 
-  // Get email validation message based on type
   getEmailValidationMessage(): string {
     if (this.type === 'company') {
       return 'Please enter a valid company email address';
@@ -319,32 +297,41 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   isFieldInvalid(fieldName: string): boolean {
     const control = this.form.get(fieldName);
     if (fieldName === 'email') {
-      // For email, show errors while typing
       return !!(control && control.invalid && control.value);
     }
-    // For other fields, show errors only when touched
     return !!(control && control.invalid && control.touched);
   }
 
   private inviteCompanyMember(): void {
     const { firstName, lastName, email, roleId } = this.form.value;
-    
+
     if (!this.validateRequiredFields(firstName, lastName, email, roleId)) {
       this.isSubmitting = false;
       return;
+    }
+
+    let extractedRoleId: number | null = null;
+    if (roleId) {
+      if (typeof roleId === 'object' && roleId !== null && 'companyRoleID' in roleId) {
+        extractedRoleId = (roleId as any).companyRoleID;
+      } else if (typeof roleId === 'number') {
+        extractedRoleId = roleId;
+      } else {
+        extractedRoleId = parseInt(roleId as string);
+      }
     }
 
     const payload: any = {
       email,
       firstName,
       lastName,
-      companyRoleIDs: roleId ? [roleId] : [],
+      companyRoleIDs: extractedRoleId ? [extractedRoleId] : [],
       userType: 'COMPANY_USER',
       countryID: this.loginData?.countryID,
       companyName: this.loginData?.companyName,
       companyID: this.loginData?.companyID,
       invitationFrom: this.loginData?.userID,
-      IsPrivilegeModified: false
+      IsPrivilegeModified: extractedRoleId ? false : false
     };
 
     this.loading.showLoading();
@@ -353,27 +340,27 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         this.loading.hideLoading();
         this.isSubmitting = false;
         if (res?.statusCode === 200 || res?.success) {
-          this.toast.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: res?.message || 'Company member invitation sent successfully.' 
+          this.toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res?.message || 'Company member invitation sent successfully.'
           });
           this.done.emit();
         } else {
-          this.toast.add({ 
-            severity: 'error', 
-            summary: 'Invite Failed', 
-            detail: res?.message || 'Unable to send company member invite.' 
+          this.toast.add({
+            severity: 'error',
+            summary: 'Invite Failed',
+            detail: res?.message || 'Unable to send company member invite.'
           });
         }
       },
       error: (error) => {
         this.loading.hideLoading();
         this.isSubmitting = false;
-        this.toast.add({ 
-          severity: 'error', 
-          summary: 'Error', 
-          detail: this.userService.getErrorMassage() || 'Failed to send invitation' 
+        this.toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage() || 'Failed to send invitation'
         });
       }
     });
@@ -381,7 +368,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
 
   private inviteJobseeker(): void {
     const { firstName, lastName, email } = this.form.value;
-    
+
     if (!this.validateRequiredFields(firstName, lastName, email)) {
       this.isSubmitting = false;
       return;
@@ -391,8 +378,8 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       companyID: this.loginData?.companyID,
       companyName: this.loginData?.companyName,
       countryID: this.loginData?.countryID,
-      mobile: null,
-      phoneISDCode: null,
+      mobile: '',
+      phoneISDCode: '',
       invitation: {
         invitationTo: email,
         invitationFrom: this.loginData?.userID,
@@ -406,8 +393,8 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         createdDate: new Date(),
         isActive: true,
         countryID: this.loginData?.countryID,
-        mobile: null,
-        phoneISDCode: null
+        mobile: '',
+        phoneISDCode: ''
       }
     };
 
@@ -417,27 +404,27 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         this.loading.hideLoading();
         this.isSubmitting = false;
         if (res?.success) {
-          this.toast.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: res.message || 'Jobseeker invitation sent successfully.' 
+          this.toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message || 'Jobseeker invitation sent successfully.'
           });
           this.done.emit();
         } else {
-          this.toast.add({ 
-            severity: 'error', 
-            summary: 'Invite Failed', 
-            detail: res?.message || 'Unable to send jobseeker invite.' 
+          this.toast.add({
+            severity: 'error',
+            summary: 'Invite Failed',
+            detail: res?.message || 'Unable to send jobseeker invite.'
           });
         }
       },
       error: (error) => {
         this.loading.hideLoading();
         this.isSubmitting = false;
-        this.toast.add({ 
-          severity: 'error', 
-          summary: 'Error', 
-          detail: this.userService.getErrorMassage() || 'Failed to send invitation' 
+        this.toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage() || 'Failed to send invitation'
         });
       }
     });
@@ -445,7 +432,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
 
   private inviteFreelancer(): void {
     const { firstName, lastName, email } = this.form.value;
-    
+
     if (!this.validateRequiredFields(firstName, lastName, email)) {
       this.isSubmitting = false;
       return;
@@ -461,7 +448,7 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
       companyName: this.loginData?.companyName,
       companyID: this.loginData?.companyID,
       invitationFrom: this.loginData?.userID,
-      isPrivilegeModified: false,
+      IsPrivilegeModified: false,
       fromBulkUpload: false
     };
 
@@ -471,27 +458,27 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
         this.loading.hideLoading();
         this.isSubmitting = false;
         if (res?.success) {
-          this.toast.add({ 
-            severity: 'success', 
-            summary: 'Success', 
-            detail: res.message || 'Freelancer invitation sent successfully.' 
+          this.toast.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: res.message || 'Freelancer invitation sent successfully.'
           });
           this.done.emit();
         } else {
-          this.toast.add({ 
-            severity: 'error', 
-            summary: 'Invite Failed', 
-            detail: res?.message || 'Unable to send freelancer invite.' 
+          this.toast.add({
+            severity: 'error',
+            summary: 'Invite Failed',
+            detail: res?.message || 'Unable to send freelancer invite.'
           });
         }
       },
       error: (error) => {
         this.loading.hideLoading();
         this.isSubmitting = false;
-        this.toast.add({ 
-          severity: 'error', 
-          summary: 'Error', 
-          detail: this.userService.getErrorMassage() || 'Failed to send invitation' 
+        this.toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage() || 'Failed to send invitation'
         });
       }
     });
@@ -500,10 +487,10 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
   private validateRequiredFields(...fields: any[]): boolean {
     for (const field of fields) {
       if (!field || (typeof field === 'string' && field.trim() === '')) {
-        this.toast.add({ 
-          severity: 'error', 
-          summary: 'Validation Error', 
-          detail: 'Please fill in all required fields.' 
+        this.toast.add({
+          severity: 'error',
+          summary: 'Validation Error',
+          detail: 'Please fill in all required fields.'
         });
         return false;
       }
@@ -511,23 +498,19 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     return true;
   }
 
-  // Method to reset form
   resetForm(): void {
     this.form.reset();
     this.form.markAsUntouched();
     this.isSubmitting = false;
   }
 
-  // Method to check if form is valid for submission
   canSubmit(): boolean {
     return this.form.valid && !this.isSubmitting;
   }
 
-  // Block invalid characters for first name
   onFirstNameInput(event: any): void {
     const input = event.target;
     const value = input.value;
-    // Remove any non-alphabetic characters
     const cleanValue = value.replace(/[^a-zA-Z]/g, '');
     if (value !== cleanValue) {
       input.value = cleanValue;
@@ -535,11 +518,9 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Block invalid characters for last name
   onLastNameInput(event: any): void {
     const input = event.target;
     const value = input.value;
-    // Remove any non-alphabetic characters
     const cleanValue = value.replace(/[^a-zA-Z]/g, '');
     if (value !== cleanValue) {
       input.value = cleanValue;
@@ -547,7 +528,6 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Block invalid characters on keypress for first name
   onFirstNameKeyPress(event: KeyboardEvent): void {
     const char = String.fromCharCode(event.charCode);
     if (!/[a-zA-Z]/.test(char)) {
@@ -555,7 +535,6 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Block invalid characters on keypress for last name
   onLastNameKeyPress(event: KeyboardEvent): void {
     const char = String.fromCharCode(event.charCode);
     if (!/[a-zA-Z]/.test(char)) {
@@ -563,30 +542,19 @@ export class InviteModalComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Email input handler for real-time validation
+
   onEmailInput(event: any): void {
     const value = event.target.value;
-    console.log('Email input:', { value, type: this.type, mailFormat: this.mailFormat });
-    
     if (value) {
-      // Mark as touched and trigger validation
       this.form.controls.email.markAsTouched();
       this.form.controls.email.updateValueAndValidity({ emitEvent: false });
-      
-      // Force validation check for all types
       if (this.type === 'company') {
-        // For company type, check company domain validation
         const email = value.toLowerCase();
         const isValidCompanyEmail = email.endsWith(`@${this.mailFormat.toLowerCase()}`);
-        console.log('Company email validation:', { email, mailFormat: this.mailFormat, isValidCompanyEmail });
         if (!isValidCompanyEmail) {
           this.form.controls.email.setErrors({ ...this.form.controls.email.errors, validity: true });
         }
       }
-      
-      console.log('Email errors:', this.form.controls.email.errors);
     }
   }
 }
-
-
