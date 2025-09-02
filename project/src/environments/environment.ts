@@ -1,11 +1,11 @@
 export const environment = {
   production: false,
- //  apiUrl: 'https://localhost:7193/api',
+  // apiUrl: 'https://localhost:7193/api',
   // aggBaseUrl: 'https://localhost:7193/api',
-   //apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
-   //aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
-  apiUrl: 'https://aggregatordev.hiperbrains.com/api',
-  aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
+  // apiUrl: 'https://aggregatorqa.hiperbrains.com/api',
+  // aggBaseUrl: 'https://aggregatorqa.hiperbrains.com/api',
+    apiUrl: 'https://aggregatordev.hiperbrains.com/api',
+    aggBaseUrl: 'https://aggregatordev.hiperbrains.com/api',
   secKey: 'MTIzNDU2Nzg5MEFCQ0RFRkdISUpLTE1O',
   tokenHeaderKey: 'Authorization',
   tokenHeaderKeyNode: 'x-access-token',
@@ -23,7 +23,6 @@ export const environment = {
     clientId: '863zezt5c7zyon',
     scope: 'r_basicprofile openid profile email'
   },
-  videocallingBaseUrl: 'https://videocallingdev.hiperbrains.com',
-  showHiperBrainsToggle: true,
-  hiperBrainsUrl: 'https://hbdev.hiperbrains.com'
+  showOldHiperBrainsToggle: true,
+  oldHiperBrainsUrl: 'https://dev.hiperbrains.com'
 };

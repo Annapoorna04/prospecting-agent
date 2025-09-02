@@ -1,0 +1,25 @@
+<div class="top-recruiters-container">
+    <div class="job-postings-header">Top Recruiters</div>
+    <div class="recruiter-list">
+        <div class="recruiter-row" *ngFor="let recruiter of recruiters">
+            <div class="recruiter-avatar">
+                <div class="profile-picture" *ngIf="!recruiter.avatarUrl">
+                    <div class="initials-circle" [style.background]="getInitialsColor(recruiter)">
+                        {{ getInitials(recruiter.name) }}
+                    </div>
+                </div>
+                <img *ngIf="recruiter.avatarUrl" [src]="recruiter.avatarUrl" [alt]="recruiter.name" />
+            </div>
+            <div class="recruiter-info">
+                <div class="recruiter-name">{{ recruiter.name }}</div>
+                <div class="recruiter-hired">Candidate Hired: {{ recruiter.interviewCount }}</div>
+            </div>
+            <div class="recruiter-arrow">
+                <svg width="24" height="24" fill="none">
+                    <path d="M9 6l6 6-6 6" stroke="#7A7A7A" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>

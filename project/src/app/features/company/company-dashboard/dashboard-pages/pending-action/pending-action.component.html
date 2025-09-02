@@ -1,0 +1,71 @@
+<div class="upcoming-interviews-container">
+    <div class="job-postings-header">
+        <h2>Pending Action</h2>
+        <a class="view-all-link" (click)="onViewAll()">View all</a>
+    </div>
+    <div class="interview-cards-container">
+        <div class="interview-card" *ngFor="let interview of interviews">
+            <div class="candidate-header">
+                <div class="candidate-name-section">
+                    <div class="candidate-name">{{ interview.candidate }}</div>
+                </div>
+                <span class="interview-id">#{{ interview.jobPostCode }}</span>
+                <span class="reminder-badge">{{ interview.status }}</span>
+            </div>
+            <div class="details-grid">
+                <div class="details-left">
+                    <div class="details-row">
+                        <span class="details-label">Interview Type :</span>
+                        <span class="details-value">{{ interview.interviewType === 2 ? 'Virtual' : 'In-Person' }}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Round :</span>
+                        <span class="details-value">{{ interview.currentRound }}</span>
+                    </div>
+                    <div class="details-row mt-2">
+                        <button
+                            *ngIf="interview?.status === 'FeedbackPending' && interview?.interviewerFeedbackID === 0"
+                            (click)="onAddFeedback(interview)"
+                            class="view-all-btn"
+                            >
+                            Give Feedback
+                        </button>
+                    </div>
+                    <!-- <div class="details-row">
+                        <span class="details-label">Interviewer:</span>
+                        <ng-container *ngIf="(interview.interviewerDetails?.length || 0) > 0; else noInterviewer">
+                            <span class="details-value" *ngFor="let interviewer of interview.interviewerDetails; let last = last">
+                                <span 
+                                    [ngStyle]="{'cursor': interviewer.userID !== 0 ? 'pointer' : 'default','text-decoration': 'underline', 'color': '#7c8194' }"
+                                    (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                                    {{ interviewer.name || ' ' | customtitlecase }}
+                                    <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
+                                </span>{{ last ? '' : ', ' }}
+                            </span>
+                        </ng-container>
+                        <ng-template #noInterviewer></ng-template>
+                    </div> -->
+                </div>
+                <div class="details-right">
+                    <div class="details-row">
+                        <span class="icon">
+                            <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" width="16" height="16" />
+                        </span>
+                        <span>{{ interview.localDateStr }}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="icon">
+                            <img src="assets/images-v2/Clock_dash.svg" alt="Clock Icon" width="16" height="16" />
+                        </span>
+                        <span>{{ interview.localStartTimeStr }} – {{ interview.localEndTimeStr }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="interview-card" *ngIf="interviews.length === 0">
+            <div class="interview-card-content">
+                <div class="interview-card-text">No Pending Action</div>
+            </div>
+        </div>
+    </div>
+</div>

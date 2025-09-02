@@ -65,10 +65,12 @@ export class CommonService {
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
-      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
+      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
-      terms: new FormControl(false)
+      terms: new FormControl(false),
+      mobile: new FormControl(''),
+      phoneISDCode: new FormControl(null)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
   }
 
@@ -80,8 +82,8 @@ export class CommonService {
       email: new FormControl('', [Validators.required, Validators.email, Validators.pattern('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'), validateEmailWithTwoDotsMax]),
       password: new FormControl('', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,20}$')]),
       confirmPassword: new FormControl('', [Validators.required]),
-      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
-      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z]+$/), Validators.minLength(3), Validators.maxLength(50)]),
+      firstName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
+      lastName: new FormControl('', [Validators.required, Validators.pattern(/^[a-zA-Z][a-zA-Z\s'-]*$/), Validators.minLength(3), Validators.maxLength(50)]),
       userType: new FormControl(''),
       terms: new FormControl(false)
     }, [RegisterValidators.match('password', 'confirmPassword')]);
@@ -487,11 +489,74 @@ export class CommonService {
   }
 
   completeMultipartUpload(uploadId: string, key: string, parts: { PartNumber: number, ETag: string }[]) {
-    return this.http.post<any>(`${environment.aggBaseUrl}/ScheduleInterview/complete`, {
+    console.log('🔄 CommonService: Initiating multipart upload completion...');
+    console.log('📤 Request payload:', { uploadId, key, parts });
+    console.log('🌐 API endpoint:', `${this.aggBaseUrl}/ScheduleInterview/complete`);
+    
+    // Validate input parameters
+    if (!uploadId || !key || !parts || !Array.isArray(parts) || parts.length === 0) {
+      console.error('❌ CommonService: Invalid parameters for multipart completion');
+      console.error('Validation:', {
+        uploadId: !!uploadId,
+        key: !!key,
+        parts: !!parts,
+        isArray: Array.isArray(parts),
+        partsLength: parts?.length || 0
+      });
+      throw new Error('Invalid parameters for multipart completion');
+    }
+    
+    // Log parts details for debugging
+    parts.forEach((part, index) => {
+      console.log(`Part ${index}:`, {
+        PartNumber: part.PartNumber,
+        ETag: part.ETag,
+        ETagLength: part.ETag?.length || 0,
+        isValid: part && typeof part.PartNumber === 'number' && part.PartNumber > 0 && part.ETag && typeof part.ETag === 'string' && part.ETag.length > 0
+      });
+    });
+    
+    const payload = {
       uploadId,
       key,
       parts
-    });
+    };
+    
+    console.log('📤 Final payload:', payload);
+    
+    return this.http.post<any>(`${this.aggBaseUrl}/ScheduleInterview/complete`, payload);
+  }
+
+  /**
+   * Test the multipart completion API endpoint with different payload formats
+   */
+  testMultipartCompletionEndpoint(): Observable<any> {
+    console.log('🧪 CommonService: Testing multipart completion endpoint...');
+    
+    const testPayloads = [
+      {
+        name: 'Standard format',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ PartNumber: 1, ETag: 'test-etag' }]
+        }
+      },
+      {
+        name: 'Alternative parts format',
+        payload: {
+          uploadId: 'test-upload-id',
+          key: 'test-key',
+          parts: [{ partNumber: 1, eTag: 'test-etag' }]
+        }
+      }
+    ];
+    
+    // Return the first test payload for now
+    const testPayload = testPayloads[0];
+    console.log('🧪 Testing with payload:', testPayload);
+    
+    return this.http.post<any>(`${this.aggBaseUrl}/ScheduleInterview/complete`, testPayload.payload);
   }
   getMaintenanceBanner() {
   return this.http.post<{ isActive: boolean; data: any }>(`${environment.aggBaseUrl}/common/maintenance`,{});

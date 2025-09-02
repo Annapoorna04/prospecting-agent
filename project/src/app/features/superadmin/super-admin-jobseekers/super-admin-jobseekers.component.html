@@ -55,12 +55,12 @@
                                     </ng-container>
                                 </ng-container>
                                 <ng-container *ngIf="!showExtraLocation">
-                                    <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    <span style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                         *ngIf="getLocationCount() > 4" (click)="showExtraLocation = true">
                                         +{{getLocationCount() - 4}} more location </span>
                                 </ng-container>
                                 <span *ngIf="showExtraLocation"
-                                    style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                     (click)="showExtraLocation = false">
                                     Hide location </span>
                             </div>
@@ -170,12 +170,12 @@
                                 </ng-container>
 
                                 <ng-container *ngIf="!showExtraDepartment">
-                                    <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    <span style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                         (click)="showExtraDepartment = true" *ngIf="getDepartmentCount() > 4">
                                         +{{getDepartmentCount() - 4}} more departments </span>
                                 </ng-container>
                                 <span *ngIf="showExtraDepartment"
-                                    style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                     (click)="showExtraDepartment = false">
                                     Hide department </span>
                             </div>
@@ -209,12 +209,12 @@
                                     </ng-container>
                                 </ng-container>
                                 <ng-container *ngIf="!showExtraInductry">
-                                    <span style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    <span style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                         (click)="showExtraInductry = true" *ngIf="getIndustryCount() > 4">
                                         +{{getIndustryCount() - 4}} more indistries </span>
                                 </ng-container>
                                 <span *ngIf="showExtraInductry"
-                                    style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                                    style="font-size: 12px; color: #22BD52; cursor: pointer;"
                                     (click)="showExtraInductry = false">
                                     Hide indistries </span>
                             </div>
@@ -462,7 +462,7 @@
                                         <div style="display: flex;flex-direction: column; gap: 6px;">
 
                                             <div class="phone-display-button-outline d-flex flex-row mt-2"
-                                                style="cursor: pointer;color: #1BA80F;" (click)="numberModal = true"
+                                                style="cursor: pointer;color: #22BD52;" (click)="numberModal = true"
                                                 (click)="seletedNumber = {phoneNumber:appliedListData?.number ? appliedListData?.number : 'N/A',email:appliedListData?.email ? appliedListData?.email : 'N/A'}">
                                                 <span class="applied-jobs-body center-text" style="padding:8px;">
                                                     View&nbsp;Contact&nbsp;Details

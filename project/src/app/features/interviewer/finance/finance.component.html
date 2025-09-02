@@ -42,7 +42,7 @@
                                             [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                                             (onChange)="onChangeSelectDate($event)"></p-dropdown>
                                         <div class="mt-2">
-                                            <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                                            <span style="color: #22BD52; font-size: 14px;">Date Range</span>
                                             <div class="d-flex mt-1">
                                                 <p-calendar class="me-2" placeholder="Start Date" formControlName="startDate"
                                                     (ngModelChange)="onChangeDate()"></p-calendar>
@@ -115,10 +115,10 @@
                                     <div class="tile tab-tile w-full mt-3">
                                         <div class="row">
                                             <div class="col-12 col-sm-12 col-md-12">
-                                                <div style="color: #1BA80F; font-weight: 500;">{{data.companyName}}</div>
+                                                <div style="color: #22BD52; font-weight: 500;">{{data.companyName}}</div>
                                                 <div class="d-flex align-items-baseline">
                                                     <div style="font-weight: 500;" class="mt-1 me-2">{{data.jobTitle}}</div>
-                                                    <div style="font-size: 16px; font-weight: 400; color: #1BA80F; font-style: italic; width: 196px;"
+                                                    <div style="font-size: 16px; font-weight: 400; color: #22BD52; font-style: italic; width: 196px;"
                                                         class="job-code fs-14">(Job Code: {{data?.jobPostCode}})</div>
                                                 </div>
                                             </div>
@@ -221,7 +221,7 @@
                 <img src="assets/images/save-money.png" alt="save-money"/>
                 <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Total Amount</div>
             </div>
-            <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #1BA80F; font-size: 40px; font-weight: 600;">
+            <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #22BD52; font-size: 40px; font-weight: 600;">
                 ${{this.avilableBalance}}
             </div>
         </div>

@@ -1,24 +1,4 @@
-<div [ngClass]="fromInnerTab ? '' : 'page-container'">
-    <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
-    <div [ngClass]="fromInnerTab ? '' : 'color-bg page-content'" style="overflow: unset;">
-        <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
-        <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
-            <p-tabPanel header="Profile">
-                <div *ngIf="activeTabIndex == 0">
-                    <hb-candidate-profile [fromInnerTab]="true" [candidateID]="candidateID"></hb-candidate-profile>
-                </div>
-            </p-tabPanel>
-                <p-tabPanel header="Interviews">
-                    <div *ngIf="activeTabIndex == 1">
-                        <hb-interviews [fromInnerTab]="true" [isJobSeekerProfileTab]="true" [candidateID]="candidateID" [companyID]="companyID"></hb-interviews>
-                    </div>
-                </p-tabPanel>
-        </p-tabView>
-        <hb-email-footer *ngIf="!fromInnerTab"></hb-email-footer>
-    </div>
+<div style="background-color: #FCFCFC; min-height: 100vh;">
+    <hb-candidate-profile [fromInnerTab]="true" [candidateID]="candidateID"></hb-candidate-profile>
+    <hb-email-footer *ngIf="!fromInnerTab"></hb-email-footer>
 </div>
-
-
-
-
-

@@ -17,7 +17,7 @@
 }
 
 .green {
-  color: #1BA80F;
+  color: #22BD52;
 }
 
 .job-tile h5 span {
@@ -43,12 +43,54 @@
 
 ::ng-deep {
   .p-tabview-title {
-    font-size: 18px;
-    color: #627E9A;
+    font-size: 14px !important;
+    font-family: 'Poppins', Arial, sans-serif !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+  }
+  .p-tabview-nav li .p-tabview-nav-link {
+    font-size: 14px !important;
+    font-family: 'Poppins', Arial, sans-serif !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    color: var(--Text-Subtext, #797979) !important;
+    background: none !important;
+    position: relative;
+    padding-bottom: 8px !important;
+  }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    color: var(--Text-Heading, #101828) !important;
+    font-weight: 400 !important;
+    background: none !important;
+  }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link .p-tabview-title {
+    color: var(--Text-Heading, #101828) !important;
+  }
+  .p-tabview-nav .p-tabview-ink-bar {
+    display: none !important;
+  }
+  .p-tabview-nav li.p-highlight .p-tabview-nav-link::after {
+    content: '';
+    display: block;
+    margin: 0 auto;
+    width: 100%;
+    height: 2.4px;
+    background: url('/assets/images-v2/Line 214.svg') no-repeat center/contain, var(--Success-Primary, #0FBB00);
+    min-width: 40px;
+    max-width: 160px;
+    /* fallback for browsers that don't support SVG as background */
+    border-bottom: 2.4px solid var(--Success-Primary, #0FBB00);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
   }
 
   .p-tabview-panels {
     box-shadow: none !important;
+    padding: 0.75rem 0 !important;
   }
 
   .p-tabview {
@@ -56,14 +98,14 @@
 
       ol,
       ul {
-        padding-left: unset;
+        padding-left: 0 !important;
       }
     }
 
     .p-tabview-nav {
       .p-tabview-ink-bar {
         left: unset;
-        background-color: #1BA80F;
+        background-color: #22BD52;
         bottom: 0 !important;
         height: 2px !important;
         top: unset !important;
@@ -76,7 +118,7 @@
         box-shadow: none !important;
 
         .p-tabview-title {
-          color: #18B50A
+          color: var(--Text-Heading, #101828);
         }
 
         :focus {
@@ -134,7 +176,7 @@
   margin-bottom: 13px;
   margin-right: 20px;
   border: 1px solid #9EDB99;
-  color: #1BA80F;
+  color: #22BD52;
   position: relative;
   border-radius: 4px;
 }
@@ -156,11 +198,9 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  color: #1BA80F;
+  color: #22BD52;
   font-weight: 500;
   font-size: 18px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #D3CFCF;
 
 }
 
@@ -182,7 +222,6 @@
   background-color: white;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 .grid-container-skill {
@@ -224,7 +263,7 @@ hr {
     border-bottom: 1px dashed #D5D5D5;
 
     i {
-      color: #1BA80F;
+      color: #22BD52;
     }
 
     span {
@@ -447,7 +486,7 @@ input:checked+.slider .off {
   padding-bottom: 2%;
 
   a {
-    color: #1ba80f;
+    color: #22BD52;
   }
 }
 
@@ -458,10 +497,1059 @@ input:checked+.slider .off {
 
 .p-button-link {
   font-size: 21px;
-  color: #1BA80F;
+  color: #22BD52;
   border: none;
 }
 
 .p-button-link:hover {
   text-decoration: underline;
+}
+
+// Job Summary Section
+.job-summary-box {
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Background, #F4F4F4);
+  background: url('/assets/images-v2/Mask group.svg') no-repeat center/cover;
+  margin: 2px auto 0 auto;
+  padding: 28px 14px 11px 25px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin-bottom: 24px;
+}
+
+.job-summary-heading {
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px; /* 142.857% */
+  margin-bottom: 16px;
+}
+
+.job-summary-content {
+  width: 100%;
+}
+
+.job-summary-rectangles {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+.summary-rectangle {
+  flex: 1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.80);
+  height: 77px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+}
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.summary-icon img {
+  width: 24px;
+  height: 24px;
+}
+
+.summary-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  text-align: left;
+}
+
+.summary-number {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vector-up-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+}
+
+.weekly-count {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%; /* 13px */
+  margin-left: 4px;
+}
+
+.percentage-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%; /* 13px */
+  margin-left: 4px;
+}
+
+.conversion-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%; /* 13px */
+  margin-left: 4px;
+}
+
+.days-text {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%; /* 14.3px */
+  margin-left: 4px;
+}
+
+.summary-label {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+// Responsive design for job summary
+@media (max-width: 768px) {
+  .job-summary-rectangles {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .summary-rectangle {
+    height: auto;
+    min-height: 77px;
+  }
+}
+
+@media (max-width: 480px) {
+  .job-summary-box {
+    padding: 20px 12px 16px 16px;
+  }
+  
+  .summary-rectangle {
+    padding: 12px;
+  }
+  
+  .summary-number {
+    font-size: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .vector-up-icon {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .weekly-count {
+    font-size: 9px;
+  }
+  
+  .percentage-text,
+  .conversion-text {
+    font-size: 9px;
+  }
+  
+  .days-text {
+    font-size: 10px;
+  }
+  
+  .summary-label {
+    font-size: 12px;
+  }
+}
+
+// Interview Rounds Section
+.interview-rounds-section {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+  width: 100%;
+}
+
+.interview-rounds-container {
+  width: 75%;
+  border-radius: 16px;
+  opacity: 0.6;
+  background: #FFF;
+  min-height: 196px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.interview-rounds-title {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 20px;
+}
+
+.interview-rounds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.interview-round-item {
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+  padding-bottom: 16px;
+}
+
+.interview-round-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.round-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.round-number {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.round-type {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.round-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-and-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.progress-bar {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 4px;
+  background: #FFF;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 8px 0;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  position: relative;
+  display: block;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--Primary-Blue, #004D73);
+  border-radius: 6px;
+  transition: width 0.5s ease-in-out;
+  position: relative;
+  min-width: 4px;
+}
+
+// Fallback background color if CSS variables are not defined
+.progress-fill {
+  background: #2563EB;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+// Enhanced progress bar styling
+.progress-bar {
+  position: relative;
+}
+
+.progress-bar:hover .progress-fill::after {
+  animation-play-state: paused;
+}
+
+// Round stats enhancement
+.round-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.candidate-count {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  padding: 4px 8px;
+}
+
+.status-indicators {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.pending-status,
+.completed-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  padding: 2px 6px;
+}
+
+.pending-status {
+  color: var(--Error-600, #DC2626);
+}
+
+.completed-status {
+  color: var(--Success-600, #059669);
+}
+
+.status-icon {
+  width: 12px;
+  height: 12px;
+}
+
+// Right Side Rectangles (25% width)
+.right-side-rectangles {
+  width: 25%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.right-rectangle {
+  height: 60px;
+  border-radius: 16px;
+  background: var(--Green-300, #22BD52);
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.13);
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  box-sizing: border-box;
+}
+
+.left-section {
+  display: flex;
+  align-items: center;
+  margin-right: 16px;
+}
+
+.rectangle-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  opacity: 0.5;
+  background: var(--Green-100, #EBFFF1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.rectangle-number {
+  color: var(--Green-800, #07491B);
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%; /* 26px */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+.rectangle-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  text-align: left;
+}
+
+.rectangle-text {
+  color: var(--Text-Heading, #101828);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.right-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 12px;
+  
+  &.clickable-redirect {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 50%;
+    padding: 4px;
+    
+    &:hover {
+      background-color: rgba(7, 73, 27, 0.1);
+      transform: scale(1.1);
+      box-shadow: 0 2px 8px rgba(7, 73, 27, 0.2);
+    }
+    
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+.right-arrow img {
+  width: 30px;
+  height: 30px;
+}
+
+// Responsive design for interview rounds
+@media (max-width: 768px) {
+  .interview-rounds-section {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .interview-rounds-container,
+  .right-side-rectangles {
+    width: 100%;
+  }
+  
+  .right-side-rectangles {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  
+  .right-rectangle {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .interview-rounds-container {
+    padding: 16px;
+  }
+  
+  .round-stats {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .status-indicators {
+    gap: 12px;
+  }
+  
+  .right-rectangle {
+    padding: 10px 12px;
+  }
+  
+  .rectangle-icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .rectangle-number {
+    font-size: 18px;
+  }
+  
+  .rectangle-text {
+    font-size: 12px;
+  }
+  
+  .right-arrow img {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.basic-info-box {
+  // width: 1201px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Background, #F4F4F4);
+  background: #FFF;
+  margin: 2px auto 0 auto;
+  padding: 28px 14px 11px 25px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.job-title-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.job-title {
+  color: #222;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+  width: 362px;
+  height: 29px;
+  flex-shrink: 0;
+}
+
+.job-id {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+// Section Headings (Basic Information, Qualifications and Skills, Interview Rounds)
+.section-heading {
+  color: var(--Gray-700, #344054);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
+  margin-bottom: 16px;
+  border-bottom: none !important;
+}
+
+// Field Labels (Job Type, Compensation, etc.)
+.field-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Field Values (e.g. Full Time, $50,000, etc.)
+.field-value {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Qualifications and Specialization Labels
+.qual-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Qualifications and Specialization Values
+.qual-value {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+}
+
+// Required/Desired Skills Section Label
+.skills-section-label {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-bottom: 8px;
+  margin-top: 16px;
+}
+
+// Skill Chip
+.skill-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 119px;
+  height: 28px;
+  width: max-content;
+  padding: 0 8px 0 14px;
+  gap: 8px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Background, #F4F4F4);
+  margin-bottom: 8px;
+  position: relative;
+  padding-right: 50px;
+}
+
+// Skill Name
+.skill-name {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  white-space: nowrap;
+  text-align: center;
+}
+
+// Skill Experience
+.skill-exp {
+  width: 34px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--Gray-Light, #E9E9E9);
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  right: 0px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+// Interview Rounds Table
+.interview-table-box {
+  display: flex;
+  width: 1051px;
+  height: 166px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-200, #EAECF0);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+// Interview Table Headers
+.interview-table-box th {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+// Interview Table Cells
+.interview-table-box td {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.job-description-label {
+  width: 1157px;
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-top: 0px;
+  margin-bottom: 4px;
+}
+
+.job-description-value {
+  width: 1157px;
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  margin-top: 4px;
+}
+
+.job-description-value .view-more-link {
+  color: var(--Primary-Blue, #004D73);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 150%;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.view-more-link:hover {
+  text-decoration: underline;
+  color: #00334d;
+}
+
+.desc-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  width: 100%;
+}
+
+.desc-text,
+.desc-text * {
+  color: var(--Text-Paragraph, #444) !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 12px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: 150% !important;
+}
+
+.field-value.desc-text {
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.qualifications-skills-box {
+  margin-bottom: -8px;
+}
+
+// Figma-style tab navigation for p-tabPanel headers
+.p-tabview-nav {
+  background: transparent !important;
+  border: none !important;
+  margin-bottom: 0;
+  padding-left: 0;
+  justify-content: flex-start;
+}
+
+.p-tabview-nav li {
+  margin-right: 40px !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link {
+  color: var(--Text-Subtext, #797979) !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-size: 14px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 0 8px 0 !important;
+  margin: 0;
+  transition: color 0.2s;
+  box-shadow: none !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link.p-highlight,
+.p-tabview-nav li.p-highlight .p-tabview-nav-link {
+  color: #22BD52 !important;
+  font-weight: 600 !important;
+  border-bottom: 3px solid #22BD52 !important;
+  background: none !important;
+  padding-bottom: 4px !important;
+}
+
+.p-tabview-nav .p-tabview-nav-link:focus {
+  box-shadow: none !important;
+}
+
+// Job title and code (Figma)
+.job-header-row {
+  display: flex;
+  align-items: center;
+  margin: 1rem 0;
+}
+
+.job-title-flex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-title-figma {
+  color: #101828;
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 130%;
+}
+
+.job-code-figma {
+  color: var(--Text-Subtext, #797979);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.basic-info-flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.basic-info-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
+  box-sizing: border-box;
+}
+
+.qual-spec-flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.qual-spec-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
+  box-sizing: border-box;
+}
+
+.qual-spec-col:first-child {
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
+}
+
+.qual-spec-col:last-child {
+  flex: 1;
+  min-width: 180px;
+  max-width: 250px;
+}
+
+.interview-table-figma {
+  display: flex;
+  width: 1160px;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-200, #EAECF0);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0px 1px 3px 0px rgba(16, 24, 40, 0.10), 0px 1px 2px 0px rgba(16, 24, 40, 0.06);
+  margin-top: 24px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.interview-table-figma table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.interview-header-cell {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px;
+  background: var(--Gray-50, #F9FAFB);
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.interview-type-cell {
+  color: var(--Gray-900, #101828);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 176%;
+  background: transparent;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-body-cell {
+  color: var(--Gray-500, #667085);
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 33px;
+  background: transparent;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-table-figma tr {
+  border-bottom: 1px solid var(--Gray-200, #EAECF0);
+}
+
+.interview-table-figma tr:last-child {
+  border-bottom: none;
+}
+
+.back-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  vertical-align: middle;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.job-description-block {
+  margin-top: 8px;
+}
+.page-container, .color-bg, .page-content, body, html {
+  background: #FCFCFC !important;
+}
+
+// Responsive breakpoints for basic info layout
+@media screen and (max-width: 1200px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 160px;
+    max-width: 220px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 20px;
+  }
+}
+
+@media screen and (max-width: 992px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 140px;
+    max-width: 200px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 16px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 120px;
+    max-width: 180px;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 12px;
+  }
+}
+
+@media screen and (max-width: 576px) {
+  .basic-info-col,
+  .qual-spec-col {
+    min-width: 100%;
+    max-width: 100%;
+    flex: 1 0 100%;
+  }
+  
+  .basic-info-flex-row,
+  .qual-spec-flex-row {
+    gap: 16px;
+  }
 }

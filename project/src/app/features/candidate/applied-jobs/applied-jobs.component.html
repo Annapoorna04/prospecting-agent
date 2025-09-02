@@ -57,9 +57,9 @@
          <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
          <div class="w-full d-flex justify-content-start flex-column">
             <button pButton class=" p-button-outlined mx-2" type="submit"
-               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #22BD52 !important;color: #22BD52 !important;border-radius: 100px;"
                (click)="userResume.click()">
-               <span class="material-symbols-outlined" style="color: #1BA80F;">
+               <span class="material-symbols-outlined" style="color: #22BD52;">
                   upload_file
                </span>
                Upload Resume</button>
@@ -107,18 +107,18 @@
          <div class="d-flex flex-column" style="gap: 10px;">
             <div class="bold green">{{searchJobData.companyName | customtitlecase}}</div>
             <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
-               <span class="job-title">{{searchJobData.title | customtitlecase}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
+               <span class="job-title">{{searchJobData.title | customtitlecase}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #22BD52;font-style: italic;width: 196px;"
                class="job-code fs-14 ms-2">(Job Code:
                {{searchJobData?.jobPostCode}})</div>
             </a>
          </div>
          <div class="me-2">
-            <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
+            <svg [attr.fill]="searchJobData.isSaved ? '#22BD52' : 'none'"
                (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
                class="save-job mb-2 me-2" width="26" height="24" viewBox="0 0 26 24" xmlns="http://www.w3.org/2000/svg">
                <path
                   d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z"
-                  stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <!-- applyJob(searchJobData.jobPostID) -->
             <button *ngIf="!searchJobData.isApplied"

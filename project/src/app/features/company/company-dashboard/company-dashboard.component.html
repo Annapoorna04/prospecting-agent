@@ -1,371 +1,511 @@
 <div class="page-container">
-    <hb-sidebar></hb-sidebar>
-    <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
-        <div class="container-fluid" style="display: flex;flex-direction: column;gap: 12px;">
-            <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
-                <div  *ngIf="currentUser$ | async as user">
-                    <span class="inner-title mb-0">Welcome, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}</span>
-                    <p>Explore seamless screening & hiring process</p>
-                </div>
-                <div class="d-flex justify-content-end" style="position: relative !important; flex-direction: column;">
-                    <p-dropdown [style]="{ width: '200px'}" [options]=" dorpdownValue" [showClear]="true"
-                        [(ngModel)]="drodownSelectedValue" (ngModelChange)="toggleDropdownValue($event)"
-                        optionLabel="name" optionValue="value" placeholder="Filter" [appendTo]="'body'" />
-                        <button #mainFilterDiv (click)="op.toggle($event)" style="height: 0px;visibility: hidden;"></button>
-
-                    <p-overlayPanel #op class="dashboard-overlay" [dismissable]="false" [showCloseIcon]="true" (onHide)="drodownSelectedValue = ''">
-                        <div style="padding: 20px;">
-                            <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
-                            <div class="d-flex mt-1">
-                                <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
-                                <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>
-                            </div>
-                            <div class="mt-3">
-                                <button pButton class="p-button-primary me-2" label="Apply"
-                                    (click)="applyFilter()"></button>
-                                <button pButton class="p-button-outlined  p-button-danger" label="Clear"
-                                    (click)="clearFilter()"></button>
-                            </div>
-                        </div>
-                    </p-overlayPanel>
-                </div>
-            </div>
-
-            <div class="dashboard-cardlist-section">
-                <div class="dashboard-cardlist-parent">
-                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Job Posted</div>
-                    <div class="dashboard-cardlist">
-                        <div class="dashboard-card" style="background-color: #FFF4DE ;"
-                            [ngStyle]="{ 'cursor' : getJobSumTotal() > 0 ? 'pointer' : 'default' }"
-                            (click)=" getJobSumTotal() > 0 ? navigateToJob('') : ''">
-                            <span class="card-value" style="color: #000000;">
-                                {{ getJobSumTotal() }}
-                            </span>
-                            <span class="card-head">Total</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.ACTIVE  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.ACTIVE  > 0 ? navigateToJob('OPEN') : ''">
-                            <span class="card-value" style="color: #FF0000;">{{jobCardData.ACTIVE}}</span>
-                            <span class="card-head">Open</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
-                            <span class="card-value" style="color: #FFAA00;">{{jobCardData.ONHOLD}}</span>
-                            <span class="card-head">OnHold</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.CLOSED  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.CLOSED  > 0 ? navigateToJob('CLOSED') : ''">
-                            <span class="card-value" style="color: #02C545;">{{jobCardData.CLOSED}}</span>
-                            <span class="card-head">Closed</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #FFF4DE;"
-                            [ngStyle]="{ 'cursor' : jobCardData.CANCELLED  > 0 ? 'pointer' : 'default' }"
-                            (click)=" jobCardData.CANCELLED  > 0 ? navigateToJob('CANCELLED') : ''">
-                            <span class="card-value" style="color: #6302BC;">{{jobCardData.CANCELLED}}</span>
-                            <span class="card-head">Cancelled</span>
-                        </div>
-                    </div>
-
-                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Total Applicants
-                    </div>
-                    <div class="dashboard-cardlist">
-                        <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #000000;">{{
-                                applicantsCardData.InterviewScheduled + applicantsCardData.Applied +
-                                applicantsCardData.Shortlisted + applicantsCardData.Rejected}}</span>
-                            <span class="card-head">Total</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #FF0000;">{{applicantsCardData.Applied}}</span>
-                            <span class="card-head">To Review</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #FFAA00;">{{applicantsCardData.Shortlisted}}</span>
-                            <span class="card-head">Shortlisted</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value"
-                                style="color: #02C545;">{{applicantsCardData.InterviewScheduled}}</span>
-                            <span class="card-head">Onhold</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #F4E8FF;">
-                            <span class="card-value" style="color: #6302BC;">{{applicantsCardData.Rejected}}</span>
-                            <span class="card-head">Rejected</span>
-                        </div>
-                    </div>
-
-                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Interviews</div>
-                    <div class="dashboard-cardlist">
-                        <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
-                            (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
-                            <span class="card-value" style="color: #000000;">{{
-                                getJobInterviewTotal() }}</span>
-                            <span class="card-head">Total</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
-                            (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
-
-                            <span class="card-value"
-                                style="color: #FF0000;">{{interviewCardData.InterviewScheduled}}</span>
-                            <span class="card-head">Scheduled</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
-                            (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
-                            <span class="card-value" style="color: #FFAA00;">{{interviewCardData.Cancelled}}</span>
-                            <span class="card-head">Cancelled</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
-                            (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
-                            <span class="card-value"
-                                style="color: #02C545;">{{interviewCardData.InterviewCompleted}}</span>
-                            <span class="card-head">Completed</span>
-                        </div>
-                        <div class="dashboard-card" style="background-color: #DCFCE7;"
-                            [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
-                            (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
-                            <span class="card-value" style="color: #6302BC;">{{interviewCardData.FinalSelection}}</span>
-                            <span class="card-head">Final Selection</span>
-                        </div>
-                    </div>
-                    <div style="font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">Number of applicants
-                        per month</div>
-                    <div style="display: flex;flex-direction: row;align-items: center;background-color: white;">
-                        <div style="height: 40vh;width: 100%;" echarts [autoResize]="true"
-                            (chartInit)="onChartInit($event)" [options]="option" class="demo-chart"></div>
-                    </div>
-                </div>
-                <div class="dashboard-graph-section">
-
-                    <div style="width: 100%;">
-                        <label for="credit-balance">Credit Balance</label>
-                    <div style="position: relative;">
-                        <p-progressBar [value]="this.commonService.creditBalance$.value.userPointsInPercentage"
-                        [style]="{ height: '36px'}">
-                    </p-progressBar>
-                        <div class="used-points" *ngIf="this.commonService.creditBalance$.value.usedBalance > 0" pTooltip="Used Points" tooltipPosition="top">
-                            {{this.commonService.creditBalance$.value.usedBalance}}
-                        </div>
-                        <div class="remaining-points" pTooltip="Remaining Points" tooltipPosition="left">
-                            {{this.commonService.creditBalance$.value.availableBalance}}</div>
-                    </div>
-                    </div>
-
-                    <div
-                        style="padding: 10px;width: 100%;background-color: white;display: flex;flex-direction: column;gap: 10px;">
-                        <div
-                            style="display: flex;justify-content: space-between;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
-                            <div>Employee ({{totalRecords || 0}})</div>
-                            <div style="font-weight: 300 !important;font-size: 14px !important;"
-                                [ngStyle]="{ 'cursor' : comapnyservice.getRoleManagementPrivilege(3,'View' ) ? 'pointer' : 'default'  }"
-                                (click)="comapnyservice.getRoleManagementPrivilege(3,'View' ) ? viewAllEmployee(): '' ">
-                                View All</div>
-                        </div>
-                        <div style="display: flex;flex-direction: row;gap: 20px;flex-wrap: wrap;">
-                            <div *ngFor="let data of users">
-                                <div style="display: flex;flex-direction: column;gap: 4px;justify-content: center;align-items: center;"
-                                    [ngStyle]="{ 'cursor' : comapnyservice.getRoleManagementPrivilege(3,'View' ) ? 'pointer' : 'default'  }"
-                                    (click)=" comapnyservice.getRoleManagementPrivilege(3,'View' ) ? navigateToUserProfile(data) : ''">
-                                    <div>
-                                        <img [src]="data?.profilePhoto"
-                                            style="height: 70px;width: 70px;border-radius: 100%; " alt="user"/>
-                                    </div>
-                                    <div style="text-align:center;">{{data.firstName | customtitlecase}}</div>
+    <div class="page-content color-bg" style="background: #FCFCFC;">
+        <hb-header-navbar feature="company" [notifications]="notifications"
+            [notificationData]="notificationData"></hb-header-navbar>
+        <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">
+            <ng-container *ngIf="!hasAnyData; else dashboardContent">
+                <!-- <div *ngIf="currentUser$ | async as user" class="mt-2">
+                    <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}!</span>
+                    <p class="inner-title-description">Manage all your job posting, interview scheduling and candidate search from one place.</p>
+                </div> -->
+                <div class="dashboard-empty-state">
+                    <div class="empty-hero">
+                        <div class="empty-art">
+                            <img class="bg" src="assets/images-v2/empty-dashboard-bg.svg" alt="Cloud background" />
+                            <img class="illustration" src="assets/images-v2/empty-dashboard-illustration.svg"
+                                alt="Start hiring illustration" (error)="onEmptyImageError($event)" />
+                            <div class="copy">
+                                <div class="empty-title">
+                                    Welcome to Hiperbrain!
+                                </div>
+                                <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
+                                <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
+                                <div class="empty-actions">
+                                    <button pButton label="Post new job" icon="pi pi-arrow-right" iconPos="right"
+                                        class="cta" (click)="goToPostJob()"></button>
                                 </div>
                             </div>
                         </div>
-
                     </div>
-
-                    <div *ngIf="this.cardData?.interviewCompleteTimeCount?.length"
-                        style="padding: 10px;min-height: 35vh;width: 100%;background-color: white;display: flex;flex-direction: column;gap: 10px;">
-                        <div
-                            style="display: flex;justify-content: center;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
-                            Avg. time to complete an application</div>
-                        <div *ngFor="let avgData of this.cardData?.interviewCompleteTimeCount" style="width: 100%;"
-                            style="display: flex;flex-direction: row;gap: 12px;">
-                            <div style="display: flex;justify-content: start;width: 30%;align-items: center;">
-                                {{avgData.status}}
-                            </div>
-                            <div style="width: 70%;display: flex;flex-direction: row;">
-                                <div [ngStyle]="{'width.%': avgData.percent}"
-                                    style="height: 4vh;background-color: #1BA80F;display: flex;align-items: center;justify-content: center;color: white;">
-                                    <span style="width: 100%; overflow-wrap: break-word; font-size: 12px; text-align: center" [pTooltip]="avgData.percent+'%'" tooltipPosition="top">
-                                        <div *ngIf="avgData.percent>=15">
-                                            {{avgData.percent}}%
+                </div>
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <hb-post-new-job [isEmptyState]="true"></hb-post-new-job>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-template #dashboardContent>
+                <div class="d-flex flex-wrap gap-2" style="padding: 12px;" *ngIf="isCompanyAdmin">
+                    <div *ngIf="currentUser$ | async as user">
+                        <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
+                            user.lastname | customtitlecase }}!</span>
+                        <p class="inner-title-description">Manage all your job posting, interview scheduling and
+                            candidate search from one place.</p>
+                    </div>
+                    <!-- Search and Date Filter Section - Only for COMPANY_ADMIN -->
+                    <div class="filters-row d-flex justify-content-start align-items-end flex-wrap gap-3 mb-3">
+                        <!-- Search Dropdown -->
+                        <div class="search-filter-container">
+                            <label class="filter-label">Search Users</label>
+                            <p-dropdown [options]="searchUsers" [(ngModel)]="selectedUser" optionLabel="displayName"
+                                placeholder="Search by name or email" [filter]="true" filterBy="displayName,email"
+                                [showClear]="true" (onFilter)="onSearchUsers($event)" (onShow)="onDropdownShow()" (onChange)="onUserSelected($event.value)"
+                                [loading]="isSearchLoading" styleClass="search-dropdown" appendTo="body" [virtualScroll]="true" [virtualScrollItemSize]="46"
+                                [autoZIndex]="true">
+                                <ng-template pTemplate="item" let-user>
+                                    <div class="user-dropdown-item">
+                                        <div class="user-info">
+                                            <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+                                            <small class="user-email">{{ user.email }}</small>
                                         </div>
-                                    </span>
+                                    </div>
+                                </ng-template>
+                                <ng-template pTemplate="selectedItem" let-user>
+                                    <div class="selected-user" *ngIf="user">
+                                        <span>{{ user.firstName }} {{ user.lastName }}</span>
+                                    </div>
+                                </ng-template>
+                            </p-dropdown>
+                        </div>
+
+                        <!-- Date Range Selector -->
+                        <div class="date-filter-container">
+                            <label class="filter-label">Select Date Range</label>
+                            <p-calendar [(ngModel)]="dateRange" selectionMode="range" [readonlyInput]="false"
+                                dateFormat="dd/mm/yy" placeholder="Select date range" [showIcon]="true"
+                                iconDisplay="input" styleClass="date-range-picker" appendTo="body" [numberOfMonths]="2"
+                                [showButtonBar]="true" (onSelect)="onDateRangeChange($event)">
+                            </p-calendar>
+                        </div>
+                    </div>
+                    
+                    <!-- Profile Information - Always visible -->
+                    <div class="d-flex gap-2" style="align-items: center;">
+                        <div> <hb-pending-profile-information></hb-pending-profile-information></div>
+                        <!-- <div style="cursor: pointer;">
+                            <img src="/assets/images/widget-icon.svg" alt="widget-icon">
+                        </div> -->
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;" *ngIf="!isCompanyAdmin">
+                    <div *ngIf="currentUser$ | async as user">
+                        <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
+                            user.lastname | customtitlecase }}!</span>
+                        <p class="inner-title-description">Manage all your job posting, interview scheduling and
+                            candidate search from one place.</p>
+                    </div>                    
+                    <!-- Profile Information - Always visible -->
+                    <div class="d-flex gap-2" style="align-items: center;">
+                        <div> <hb-pending-profile-information></hb-pending-profile-information></div>
+                        <!-- <div style="cursor: pointer;">
+                            <img src="/assets/images/widget-icon.svg" alt="widget-icon">
+                        </div> -->
+                    </div>
+                </div>
+                <div *ngIf="!isMobileView && !showInterviewerDashboard" class="dashboard-cardlist-section">
+                    <div class="dashboard-cardlist-parent">
+                        <div class="dashboard-summary-container">
+                            <div class="dashboard-summary-row">
+                                <!-- Total Job Posted -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card"
+                                        [ngStyle]="{ 'cursor' : getJobSumTotal() > 0 ? 'pointer' : 'default' }"
+                                        (click)=" getJobSumTotal() > 0 ? navigateToJob('') : ''">
+                                        <div class="summary-total-value">
+                                            {{ getJobSumTotal() }}
+                                        </div>
+                                        <div class="summary-total-label">Total Job Posted</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.ACTIVE  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.ACTIVE  > 0 ? navigateToJob('OPEN') : ''">
+                                            <div class="status-value">{{jobCardData.ACTIVE}}</div>
+                                            <div class="status-label">Open</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
+                                            <div class="status-value">{{jobCardData.ONHOLD}}</div>
+                                            <div class="status-label">On Hold</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.CLOSED  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.CLOSED  > 0 ? navigateToJob('CLOSED') : ''">
+                                            <div class="status-value">{{jobCardData.CLOSED}}</div>
+                                            <div class="status-label">Closed</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.CANCELLED  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.CANCELLED  > 0 ? navigateToJob('CANCELLED') : ''">
+                                            <div class="status-value">{{jobCardData.CANCELLED}}</div>
+                                            <div class="status-label">Cancelled</div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div *ngIf="avgData.percent<15 && avgData.percent != 0" 
-                                style="overflow-wrap: break-word; font-size: 12px;color: #1BA80F;padding-left: 3px; display: flex;align-items: center;justify-content: center">
-                                    {{avgData.percent}}%
+                                <!-- Total Applicants -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card">
+                                        <div class="summary-total-value">{{
+                                            applicantsCardData.InterviewScheduled + applicantsCardData.Applied +
+                                            applicantsCardData.Shortlisted + applicantsCardData.Rejected}}</div>
+                                        <div class="summary-total-label">Total Applicants</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Applied}}</div>
+                                            <div class="status-label">Pending Review</div>
+                                        </div>
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Shortlisted}}</div>
+                                            <div class="status-label">Shortlisted</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.InterviewScheduled}}</div>
+                                            <div class="status-label">On Hold</div>
+                                        </div>
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Rejected}}</div>
+                                            <div class="status-label">Rejected</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Total Interviews -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card"
+                                        [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                        (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                        <div class="summary-total-value">{{
+                                            getJobInterviewTotal() }}</div>
+                                        <div class="summary-total-label">Total Interviews</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                            <div class="status-label">Scheduled</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                            <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                            <div class="status-label">Cancelled</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                            <div class="status-label">Completed</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                            <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                            <div class="status-label">Final Selection</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                            <hb-dashboard-job-postings [selectedUser]="selectedUser"></hb-dashboard-job-postings>             
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <hb-pending-action [selectedUser]="selectedUser"></hb-pending-action>
+                                </div>
+                                <div class="col-md-6">
+                                    <hb-performance-statistics [selectedUser]="selectedUser"></hb-performance-statistics>
+                                </div>
+                            </div>
+                            <hb-dashboard-all-interviews [selectedUser]="selectedUser"></hb-dashboard-all-interviews>
+                                                  
                     </div>
-
-                    <div style="padding: 10px;height: 42vh;width: 100%;background-color: white;">
-                        <div
-                            style="display: flex;justify-content: center;font-weight: 600;font-size: 20px; padding: 10px;margin: 10px 0px;">
-                            Interview Activity</div>
-                        <div style="height:38vh;" echarts [autoResize]="true"
-                            (chartInit)="onCharrtInitStackedBar($event)" [options]="stackedLineBarOption"
-                            class="demo-chart"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="footer-card">
-                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
-                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
-                        <div>
-                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-
-                        </div>
-                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">01</div>
-                    </div>
-                    <div style="display: flex;flex-direction: column;gap: 4px;">
-                        <div style="font-weight: 600;font-size: 16px;">
-                            Invite Users (Co-Workers)
-                        </div>
-                        <div>
-                            Grow together and take your professional bonding to the next level
-                        </div>
-                    </div>
-                    <div>
-                        <button pButton type="button" label="Invite" class="p-button-primary "
-                            routerLink="/company/users/add-user"></button>
+                    <div class="dashboard-graph-section">
+                        <hb-post-new-job [selectedUser]="selectedUser"></hb-post-new-job>
+                        <hb-upcoming-interviews [selectedUser]="selectedUser"></hb-upcoming-interviews>
+                        <!-- <hb-recent-activities [notifications]="notifications" [notificationData]="notificationData"></hb-recent-activities> -->
+                        <hb-candidate-pipeline [selectedUser]="selectedUser"></hb-candidate-pipeline>
+                        <hb-top-recruiter [selectedUser]="selectedUser" 
+                        *ngIf="!showRecruiterDashboard && isCompanyAdmin"></hb-top-recruiter>
                     </div>
                 </div>
+                <div *ngIf="isMobileView && !showInterviewerDashboard" class="dashboard-cardlist-section row">
+                    <div class="dashboard-cardlist-parent col-md-12">
+                        <div class="dashboard-summary-container">
+                            <div class="dashboard-summary-row">
+                                <!-- Total Job Posted -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card"
+                                        [ngStyle]="{ 'cursor' : getJobSumTotal() > 0 ? 'pointer' : 'default' }"
+                                        (click)=" getJobSumTotal() > 0 ? navigateToJob('') : ''">
+                                        <div class="summary-total-value">
+                                            {{ getJobSumTotal() }}
+                                        </div>
+                                        <div class="summary-total-label">Total Job Posted</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.ACTIVE  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.ACTIVE  > 0 ? navigateToJob('OPEN') : ''">
+                                            <div class="status-value">{{jobCardData.ACTIVE}}</div>
+                                            <div class="status-label">Open</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.ONHOLD  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.ONHOLD  > 0 ? navigateToJob('ONHOLD') : ''">
+                                            <div class="status-value">{{jobCardData.ONHOLD}}</div>
+                                            <div class="status-label">On Hold</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.CLOSED  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.CLOSED  > 0 ? navigateToJob('CLOSED') : ''">
+                                            <div class="status-value">{{jobCardData.CLOSED}}</div>
+                                            <div class="status-label">Closed</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : jobCardData.CANCELLED  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" jobCardData.CANCELLED  > 0 ? navigateToJob('CANCELLED') : ''">
+                                            <div class="status-value">{{jobCardData.CANCELLED}}</div>
+                                            <div class="status-label">Cancelled</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Total Applicants -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card">
+                                        <div class="summary-total-value">{{
+                                            applicantsCardData.InterviewScheduled + applicantsCardData.Applied +
+                                            applicantsCardData.Shortlisted + applicantsCardData.Rejected}}</div>
+                                        <div class="summary-total-label">Total Applicants</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Applied}}</div>
+                                            <div class="status-label">Pending Review</div>
+                                        </div>
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Shortlisted}}</div>
+                                            <div class="status-label">Shortlisted</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.InterviewScheduled}}</div>
+                                            <div class="status-label">On Hold</div>
+                                        </div>
+                                        <div class="summary-status-card">
+                                            <div class="status-value">{{applicantsCardData.Rejected}}</div>
+                                            <div class="status-label">Rejected</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Total Interviews -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card"
+                                        [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                        (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                        <div class="summary-total-value">{{
+                                            getJobInterviewTotal() }}</div>
+                                        <div class="summary-total-label">Total Interviews</div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                            <div class="status-label">Scheduled</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                            <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                            <div class="status-label">Cancelled</div>
+                                        </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                            <div class="status-label">Completed</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                            <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                            <div class="status-label">Final Selection</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
-                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
-                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
-                        <div>
-                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-
-                        </div>
-                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">02</div>
+                             <hb-dashboard-job-postings [selectedUser]="selectedUser"></hb-dashboard-job-postings>                             
+                             <hb-dashboard-all-interviews [selectedUser]="selectedUser" ></hb-dashboard-all-interviews>
                     </div>
-                    <div style="display: flex;flex-direction: column;gap: 4px;">
-                        <div style="font-weight: 600;font-size: 16px;">
-                            Invite Job Seekers
+                    <div class="col-md-12">
+                        <div class="row">
+                                <div class="col-md-6 mt-2">
+                             <hb-pending-action [selectedUser]="selectedUser"></hb-pending-action>
+                             </div>
+                             <div class="col-md-6 mt-2">
+                                <hb-performance-statistics [selectedUser]="selectedUser"></hb-performance-statistics>
+                             </div>
+                            <div class="col-md-6 mt-2">
+                                <hb-post-new-job [selectedUser]="selectedUser"></hb-post-new-job>
+                            </div>
+                            <div class="col-md-6 mt-2">
+                                <hb-candidate-pipeline [selectedUser]="selectedUser"></hb-candidate-pipeline>
+                            </div>
+                            <div class="col-md-6 mt-2">
+                                <hb-top-recruiter [selectedUser]="selectedUser" *ngIf="!showRecruiterDashboard"></hb-top-recruiter>
+                            </div>
                         </div>
-                        <div>
-                            Find the best talent from the market for your esteemed organization.
-                        </div>
-                    </div>
-                    <div>
-                        <button pButton type="button" label="Invite" class="p-button-primary" routerLink="/company/jobseekers/add"></button>
                     </div>
                 </div>
 
-                <div style="display: flex;flex-direction: column;gap: 10px;background-color: white;padding: 20px;">
-                    <div style="display: flex;flex-direction: row;justify-content: space-between;">
-                        <div>
-                            <svg width="82" height="82" viewBox="0 0 82 82" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M33.7969 43.9401C33.7969 45.7329 34.5091 47.4523 35.7768 48.7201C37.0446 49.9878 38.764 50.7001 40.5569 50.7001C42.3497 50.7001 44.0692 49.9878 45.3369 48.7201C46.6047 47.4523 47.3169 45.7329 47.3169 43.9401C47.3169 42.1472 46.6047 40.4278 45.3369 39.16C44.0692 37.8923 42.3497 37.1801 40.5569 37.1801C38.764 37.1801 37.0446 37.8923 35.7768 39.16C34.5091 40.4278 33.7969 42.1472 33.7969 43.9401Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M27.0391 70.98V67.6C27.0391 65.8071 27.7513 64.0877 29.019 62.8199C30.2868 61.5522 32.0062 60.84 33.7991 60.84H47.3191C49.1119 60.84 50.8314 61.5522 52.0991 62.8199C53.3668 64.0877 54.0791 65.8071 54.0791 67.6V70.98"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M50.7031 16.9C50.7031 18.6929 51.4153 20.4123 52.6831 21.6801C53.9508 22.9478 55.6703 23.66 57.4631 23.66C59.256 23.66 60.9754 22.9478 62.2432 21.6801C63.5109 20.4123 64.2231 18.6929 64.2231 16.9C64.2231 15.1072 63.5109 13.3877 62.2432 12.12C60.9754 10.8522 59.256 10.14 57.4631 10.14C55.6703 10.14 53.9508 10.8522 52.6831 12.12C51.4153 13.3877 50.7031 15.1072 50.7031 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M57.4609 33.8H64.2209C66.0138 33.8 67.7332 34.5123 69.001 35.78C70.2687 37.0478 70.9809 38.7672 70.9809 40.56V43.94"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M16.8984 16.9C16.8984 18.6929 17.6106 20.4123 18.8784 21.6801C20.1461 22.9478 21.8656 23.66 23.6584 23.66C25.4513 23.66 27.1707 22.9478 28.4385 21.6801C29.7062 20.4123 30.4184 18.6929 30.4184 16.9C30.4184 15.1072 29.7062 13.3877 28.4385 12.12C27.1707 10.8522 25.4513 10.14 23.6584 10.14C21.8656 10.14 20.1461 10.8522 18.8784 12.12C17.6106 13.3877 16.8984 15.1072 16.8984 16.9Z"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                                <path
-                                    d="M10.1406 43.94V40.56C10.1406 38.7672 10.8528 37.0478 12.1206 35.78C13.3883 34.5123 15.1078 33.8 16.9006 33.8H23.6606"
-                                    stroke="black" stroke-width="5.26" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-
+                <!-- interviewer dashboard components -->
+                <div *ngIf="!isMobileView && showInterviewerDashboard" class="dashboard-cardlist-section">
+                    <div class="dashboard-cardlist-parent">
+                        <hb-interviews-upcoming-interviews [selectedUser]="selectedUser"></hb-interviews-upcoming-interviews>   
+                        <hb-dashboard-all-interviews [selectedUser]="selectedUser"></hb-dashboard-all-interviews>                                                
                         </div>
-                        <div style="color: #CFD5DC;font-weight: 600;font-size: 54px;">03</div>
-                    </div>
-                    <div style="display: flex;flex-direction: column;gap: 4px;">
-                        <div style="font-weight: 600;font-size: 16px;">
-                            Invite Freelancers
-                        </div>
-                        <div>
-                            Find professional help to optimize the interview process
-                        </div>
-                    </div>
-                    <div>
-                        <button pButton type="button" label="Invite" class="p-button-primary" routerLink="/company/freelancers/add"></button>
+                        <div class="dashboard-graph-section">
+                            <div class="dashboard-summary-container" style="width: 100% !important; height: 364px !important;">
+                                <div class="dashboard-summary-row">
+                                    <!-- Total Interviews -->
+                                    <div class="dashboard-summary-col">
+                                        <div class="summary-total-card" style="width: 100% !important;"
+                                            [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                            (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                            <div class="summary-total-value">{{
+                                                getJobInterviewTotal() }}</div>
+                                            <div class="summary-total-label">Total Interviews</div>
+                                        </div>
+                                        <div class="summary-status-row">
+                                            <div class="summary-status-card"
+                                                [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                                (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                                <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                                <div class="status-label">Scheduled</div>
+                                            </div>
+                                            <div class="summary-status-card"
+                                                [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                                (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                                <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                                <div class="status-label">Cancelled</div>
+                                            </div>
+                                        </div>
+                                        <div class="summary-status-row">
+                                            <div class="summary-status-card"
+                                                [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                                (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                                <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                                <div class="status-label">Completed</div>
+                                            </div>
+                                            <div class="summary-status-card"
+                                                [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                                (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                                <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                                <div class="status-label">Final Selection</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div> 
+                        <hb-pending-action [selectedUser]="selectedUser"></hb-pending-action>                       
                     </div>
                 </div>
-            </div>
+                <div *ngIf="isMobileView && showInterviewerDashboard" class="dashboard-cardlist-section row">
+                    <div class="dashboard-cardlist-parent col-md-12">
+                                             
+                             <hb-interviews-upcoming-interviews [selectedUser]="selectedUser"></hb-interviews-upcoming-interviews>   
+                            <hb-dashboard-all-interviews [selectedUser]="selectedUser" ></hb-dashboard-all-interviews>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="row">
+                                <div class="col-md-6 mt-2">
+                             <hb-pending-action [selectedUser]="selectedUser"></hb-pending-action>
+                             </div>
+                             <div class="col-md-6 mt-2">
+                                <div class="dashboard-summary-container" style="width: 100% !important;">
+                                    <div class="dashboard-summary-row">
+                                        <!-- Total Interviews -->
+                                        <div class="dashboard-summary-col">
+                                            <div class="summary-total-card" style="width: 100% !important;"
+                                                [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                                (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                                <div class="summary-total-value">{{
+                                                    getJobInterviewTotal() }}</div>
+                                                <div class="summary-total-label">Total Interviews</div>
+                                            </div>
+                                            <div class="summary-status-row">
+                                                <div class="summary-status-card"
+                                                    [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                                    (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                                    <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                                    <div class="status-label">Scheduled</div>
+                                                </div>
+                                                <div class="summary-status-card"
+                                                    [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                                    (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                                    <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                                    <div class="status-label">Cancelled</div>
+                                                </div>
+                                            </div>
+                                            <div class="summary-status-row">
+                                                <div class="summary-status-card"
+                                                    [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                                    (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                                    <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                                    <div class="status-label">Completed</div>
+                                                </div>
+                                                <div class="summary-status-card"
+                                                    [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                                    (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                                    <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                                    <div class="status-label">Final Selection</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>     
+                             </div>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
         </div>
         <hb-email-footer></hb-email-footer>
     </div>
-</div>  
+</div>
 
 
 <hb-spinner></hb-spinner>
 
-<p-dialog [(visible)]="isEnterprise" (onHide)="isEnterpriseOk()" [style]="{ width: '45vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Enterprise Plan" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }" >
+<p-dialog [(visible)]="isEnterprise" (onHide)="isEnterpriseOk()" [style]="{ width: '45vw'}" [modal]="true"
+    [contentStyle]="{'overflow':'auto'}" header="Enterprise Plan" [breakpoints]="{ '960px': '70vw', '600px':'90vw' }">
     <div class="text-center pe-4 ps-4">
-       <div>
-        <img src="assets/icons/info_img.png" alt="infoicon">
-       </div>
-       <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing Enterprise Plan</div>
-        Our sales team will contact you soon. Until your plan gets finalized with the Hiperbrains team, please continue using the services with your available balance or Top up option.
+        <div>
+            <img src="assets/icons/info_img.png" alt="infoicon">
+        </div>
+        <div class="mb-3 mt-2" style="font-size: 24px; font-weight: 500; line-height: 1.1;">Thank you for choosing
+            Enterprise Plan</div>
+        Our sales team will contact you soon. Until your plan gets finalized with the Hiperbrains team, please continue
+        using the services with your available balance or Top up option.
     </div>
     <div class="mt-4 mb-3 text-center ">
-        <button pButton  class="p-button-danger me-3" label="Close"
-            (click)="isEnterpriseOk()"></button>
+        <button pButton class="p-button-danger me-3" label="Close" (click)="isEnterpriseOk()"></button>
     </div>
 </p-dialog>
 <p-dialog header="Low Balance Alert" [(visible)]="lowBalanceAlertVisible" [modal]="true" [closable]="false"
@@ -384,8 +524,8 @@
         </div>
     </div>
 </p-dialog>
-<p-dialog header="Low Balance Alert" [(visible)]="remindAdminPopupVisible" [modal]="true"
-    [closable]="false" [dismissableMask]="false" [style]="{ width: '400px' }">
+<p-dialog header="Low Balance Alert" [(visible)]="remindAdminPopupVisible" [modal]="true" [closable]="false"
+    [dismissableMask]="false" [style]="{ width: '400px' }">
     <div class="low-balance-content">
         <p class="message-text">
             Your account balance is running low.<br />

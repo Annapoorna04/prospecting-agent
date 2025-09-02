@@ -1,5 +1,4 @@
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
-import { environment } from '../../../environments/environment';
 import { Observable } from 'rxjs';
 import { ICurrentUser } from '../../core/interfaces/current-user';
 import { IAppState } from '../../core/store/core.state';
@@ -12,6 +11,7 @@ import { MessageService } from 'primeng/api';
 import { ScreenRecorderService } from '../../shared/services/screen-recording.service';
 import { LoadingSpinnerService } from '../../shared/services/loading-spinner.service';
 import { CommonService } from '../../shared/services/common.service';
+import { environment } from '../../../environments/environment';
 
 const IMAGEDATA = [
   {
@@ -40,8 +40,8 @@ const IMAGEDATA = [
   styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
-  showToggle = environment.showHiperBrainsToggle;
-  hiperBrainsUrl = environment.hiperBrainsUrl;
+  showOldToggle = environment.showOldHiperBrainsToggle;
+  oldHiperBrainsUrl = environment.oldHiperBrainsUrl;
 
   currentUser$: Observable<ICurrentUser | null>;
   imagesData = IMAGEDATA;
@@ -56,6 +56,9 @@ export class HomeComponent implements OnInit {
   bannerText: string = '';
   repeatCount = Array(100);
   isBrowser = false
+  selectedRole: 'company' | 'jobseeker' | 'interviewer' | null = null;
+  isLoggedOut = false;
+
   constructor(
     private store: Store<IAppState>,
     private router: Router,
@@ -70,59 +73,69 @@ export class HomeComponent implements OnInit {
     this.isBrowser = isPlatformBrowser(this.platformId)
   }
 
-  ngOnInit(): void {
- if (isPlatformBrowser(this.platformId)) {
-    const refreshed = sessionStorage.getItem('homePageRefreshed');
-    if (!refreshed) {
+  // Add a robust logout/session clear and go home method
+  logoutAndGoHome() {
+    try {
       localStorage.removeItem('loginData');
+      localStorage.removeItem('registrationProgress');
       sessionStorage.clear();
-      sessionStorage.setItem('homePageRefreshed', 'true');
-      location.reload();
-      return;
-    }
-    sessionStorage.removeItem('homePageRefreshed');
+    } catch (e) {}
+    this.userData = null;
+    this.isLoggedOut = true;
+    this.router.navigate(['/']);
   }
 
-  this.currentUser$?.subscribe(userData => {
-    this.userData = userData;
-    if (!this.userData && isPlatformBrowser(this.platformId)) {
-      let loginData: any = localStorage.getItem('loginData');
-      if (loginData) {
-        loginData = JSON.parse(loginData);
-        if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
-          this.userData = loginData;
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const refreshed = sessionStorage.getItem('homePageRefreshed');
+      if (!refreshed) {
+        localStorage.removeItem('loginData');
+        sessionStorage.clear();
+        sessionStorage.setItem('homePageRefreshed', 'true');
+      }
+      sessionStorage.removeItem('homePageRefreshed');
+    }
+
+    this.currentUser$?.subscribe(userData => {
+      this.userData = userData;
+      if (!this.userData && isPlatformBrowser(this.platformId)) {
+        let loginData: any = localStorage.getItem('loginData');
+        if (loginData) {
+          loginData = JSON.parse(loginData);
+          if (loginData?.roles[0]?.roleName === "EXTERNAL_INTERVIEWER") {
+            this.userData = loginData;
+          }
         }
       }
-    }
-  });
+    });
 
-  if (this.isBrowser) {
-    if (sessionStorage.getItem('status')) {
-      setTimeout(() => {
-        this.toastService.add({
-          summary: 'Session Expired!',
-          severity: 'error',
-          detail: sessionStorage.getItem('status') || 'Please login again'
+    if (this.isBrowser && !this.isLoggedOut) {
+      if (sessionStorage.getItem('status')) {
+        setTimeout(() => {
+          this.toastService.add({
+            summary: 'Session Expired!',
+            severity: 'error',
+            detail: sessionStorage.getItem('status') || 'Please login again'
+          });
+          sessionStorage.removeItem('status');
         });
-        sessionStorage.removeItem('status');
+      }
+
+      this.commonService.getMaintenanceBanner().subscribe({
+        next: (res: any) => {
+          const banner = res?.data;
+          this.bannerText = banner?.bannerText ?? '';
+          this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
+        },
+        error: () => {
+          this.bannerText = '';
+          this.isMaintenanceActive = false;
+        }
       });
     }
 
-    this.commonService.getMaintenanceBanner().subscribe({
-      next: (res: any) => {
-        const banner = res?.data;
-        this.bannerText = banner?.bannerText ?? '';
-        this.isMaintenanceActive = banner?.isActive === 'Active' && !!this.bannerText;
-      },
-      error: () => {
-        this.bannerText = '';
-        this.isMaintenanceActive = false;
-      }
-    });
+    this.loadingService?.hideLoading?.();
   }
-
-  this.loadingService?.hideLoading?.();
-}
   private stream: MediaStream | null = null;
   isRecording = false;
 
@@ -131,7 +144,7 @@ export class HomeComponent implements OnInit {
     try {
       this.stream = await navigator.mediaDevices.getDisplayMedia({
         video: {
-          displaySurface: 'monitor' // Suggests capturing the entire screen
+          displaySurface: 'monitor'
         }
       });
 
@@ -148,20 +161,19 @@ export class HomeComponent implements OnInit {
     try {
       if (this.stream) {
         this.stream.getTracks().forEach(track => track.stop());
-        this.stream = null; // Clear the stream after stopping
+        this.stream = null;
       }
 
       const blob = await this.screenRecorderService.stopRecording();
       const url = URL.createObjectURL(blob);
 
-      // Create a link element and simulate a click to download the recording
       const a = document.createElement('a');
       a.href = url;
       a.download = 'recording.webm';
-      document.body.appendChild(a); // Append to body for Firefox
+      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a); // Remove the link from the document
-      URL.revokeObjectURL(url); // Clean up the URL object
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
 
       this.isRecording = false;
     } catch (error) {
@@ -171,19 +183,16 @@ export class HomeComponent implements OnInit {
   monitorStream(): void {
     if (!this.stream) return;
 
-    // Listen for the end of the stream
     this.stream.getTracks().forEach(track => {
       track.onended = () => {
         this.stopRecording();
       };
     });
 
-    // Handle stream errors
     this.stream.addEventListener('inactive', () => {
       this.stopRecording();
     });
 
-    // Listen for track removals
     this.stream.addEventListener('ended', () => {
       this.stopRecording();
     });
@@ -197,25 +206,44 @@ export class HomeComponent implements OnInit {
     this.stopRecording();
   }
 
-onRouteGuardedLinkClick(path: string): void {
-  this.commonService.getMaintenanceBanner().subscribe(
-    (res: any) => {
-      if (res && res.data?.isActive === "Active") {
-        this.isMaintenanceActive = true;
-        this.router.navigate(['/maintenance']);
-      } else {
+  onRouteGuardedLinkClick(path: string): void {
+    this.commonService.getMaintenanceBanner().subscribe(
+      (res: any) => {
+        if (res && res.data?.isActive === "Active") {
+          this.isMaintenanceActive = true;
+          this.router.navigate(['/maintenance']);
+        } else {
+          this.router.navigate([path]);
+        }
+      },
+      error => {
+        console.error('Failed to check maintenance status', error);
         this.router.navigate([path]);
       }
-    },
-    error => {
-      console.error('Failed to check maintenance status', error);
-      this.router.navigate([path]);
-    }
-  );
-}
-navigateToV2() {
-  if (this.hiperBrainsUrl) {
-    window.location.href = this.hiperBrainsUrl;
+    );
   }
-}
+
+  navigateBack() {
+    this.router.navigate(['/']);
+  }
+
+  selectRole(role: 'company' | 'jobseeker' | 'interviewer') {
+    this.selectedRole = role;
+  }
+
+  onRoleSelected(role: 'company' | 'jobseeker' | 'interviewer') {
+    this.selectedRole = role;
+    if (role === 'company') {
+      this.router.navigate(['/login/company']);
+    } else if (role === 'jobseeker') {
+      this.router.navigate(['/login/candidate']);
+    } else if (role === 'interviewer') {
+      this.router.navigate(['/login/interviewer']);
+    }
+  }
+  navigateToV1() {
+    if (this.oldHiperBrainsUrl) {
+      window.location.href = this.oldHiperBrainsUrl;
+    }
+  }
 }

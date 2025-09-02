@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, Output, EventEmitter } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
@@ -22,6 +22,8 @@ import { Router } from '@angular/router';
   styleUrls: ['./company-user.component.scss']
 })
 export class CompanyUserComponent implements OnInit {
+  @Output() userCreated = new EventEmitter<void>();
+  @Output() dialogClosed = new EventEmitter<void>();
   adminId: number | null | undefined = null;
   addUserFormGroup!: FormGroup<ISignUpFormGroup>;
   showRoleError = false;
@@ -77,6 +79,41 @@ export class CompanyUserComponent implements OnInit {
     private router: Router,
     private store: Store<IAppState>) { }
 
+  onRoleChange(selectedValue: any) {
+    if (selectedValue && selectedValue !== null && selectedValue !== undefined) {
+      let roleId: number;
+      
+      // Handle both object and direct ID values
+      if (typeof selectedValue === 'object' && selectedValue.companyRoleID) {
+        roleId = selectedValue.companyRoleID;
+      } else if (typeof selectedValue === 'number') {
+        roleId = selectedValue;
+      } else {
+        roleId = parseInt(selectedValue);
+      }
+      
+      if (!isNaN(roleId) && roleId > 0) {
+        this.inviteUserForm.patchValue({
+          companyRoleIDs: [roleId],
+          userType: (this.adminId && roleId === this.adminId) ? 'COMPANY_ADMIN' : 'COMPANY_USER'
+        });
+        this.showRoleError = false;
+      } else {
+        this.inviteUserForm.patchValue({
+          companyRoleIDs: [],
+          userType: 'COMPANY_USER'
+        });
+        this.showRoleError = true;
+      }
+    } else {
+      this.inviteUserForm.patchValue({
+        companyRoleIDs: [],
+        userType: 'COMPANY_USER'
+      });
+      this.showRoleError = true;
+    }
+  }
+
   roleChanged(ev: Event, role: any) {
     const isChecked = (ev.target as HTMLInputElement).checked;
     let compRoleIds: Array<number> = this.inviteUserForm.get("companyRoleIDs")?.value || [];
@@ -96,6 +133,11 @@ export class CompanyUserComponent implements OnInit {
     });
     this.showRoleError = !compRoleIds.length;
   }
+
+  closeDialog() {
+    this.dialogClosed.emit();
+  }
+  
   ngOnInit() {
     if (this.loginData)
       this.loginData = JSON.parse(this.loginData)
@@ -120,7 +162,6 @@ export class CompanyUserComponent implements OnInit {
       this.currentCompany = data[0];
       this.currentUser = data[1];
     });
-    this.loadingService.showLoading();
     this.companyService.getallrolesandprivilege(temp.companyID).subscribe({
       next: (res) => {
         this.roleList = res.data;
@@ -129,11 +170,8 @@ export class CompanyUserComponent implements OnInit {
         this.roleList = this.roleList.filter((e: any) => {
           return e?.companyRoleName != "COMPANY ADMIN"
         })
-
-        this.loadingService.hideLoading();
       }, error: (err: Error) => {
         this.roleList = [];
-        this.loadingService.hideLoading();
       }
     })
 
@@ -162,7 +200,15 @@ export class CompanyUserComponent implements OnInit {
     }
     this.loadingService.showLoading();
     let formObject: any = { ...this.inviteUserForm?.value }
-    formObject.IsPrivilegeModified = this.inviteUserForm.value?.companyRoleIDs && this.inviteUserForm.value?.companyRoleIDs?.length > 1 ? true : false   
+    
+    // Ensure companyRoleIDs is always an array and filter out any null values
+    if (formObject.companyRoleIDs) {
+      formObject.companyRoleIDs = formObject.companyRoleIDs.filter((id: any) => id !== null && id !== undefined);
+    } else {
+      formObject.companyRoleIDs = [];
+    }
+    
+    formObject.IsPrivilegeModified = this.inviteUserForm.value?.companyRoleIDs && this.inviteUserForm.value?.companyRoleIDs?.length > 1 ? true : false
     this.candidateservice.inviteUser(formObject).subscribe({
       next: (response) => {
         if (response?.statusCode === 200) {
@@ -170,8 +216,9 @@ export class CompanyUserComponent implements OnInit {
           this.inviteUserForm.get('email')?.reset();
           this.inviteUserForm.get('firstName')?.reset();
           this.inviteUserForm.get('lastName')?.reset();
+          this.inviteUserForm.get('companyRoleIDs')?.reset();
           this.inviteUserForm.get('userType')?.reset();
-          this.router.navigateByUrl(`company/users`);
+          this.userCreated.emit();
           setTimeout(() => {
             this.toastService.add({
               severity: 'success',

@@ -1,0 +1,98 @@
+<div class="eyetracking-container" *ngIf="isEnabled">
+  <!-- Hidden canvas for face detection -->
+  <canvas #canvasElement class="detection-canvas" style="display: none;"></canvas>
+  
+  <!-- Status indicator -->
+  <div class="status-indicator" [class.active]="isTracking$ | async">
+    <div class="status-dot" [class.tracking]="(isTracking$ | async)"></div>
+    <span class="status-text">{{ (isTracking$ | async) ? 'Tracking Active' : 'Tracking Inactive' }}</span>
+  </div>
+
+  <!-- Face detection status -->
+  <div class="face-status" *ngIf="eyeTrackingData$ | async as data">
+    <div class="status-item">
+      <i class="fas" [class.fa-eye]="data.faceDetected" [class.fa-eye-slash]="!data.faceDetected"></i>
+      <span>{{ data.faceDetected ? 'Face Detected' : 'No Face' }}</span>
+    </div>
+    
+    <div class="status-item" *ngIf="data.faceDetected">
+      <i class="fas" [class.fa-check]="data.isLookingAtScreen" [class.fa-times]="!data.isLookingAtScreen"></i>
+      <span>{{ data.isLookingAtScreen ? 'Looking at Screen' : 'Looking Away' }}</span>
+    </div>
+    
+    <div class="status-item" *ngIf="data.faceDetected">
+      <i class="fas" [class.fa-eye]="data.eyesOpen" [class.fa-eye-slash]="!data.eyesOpen"></i>
+      <span>{{ data.eyesOpen ? 'Eyes Open' : 'Eyes Closed' }}</span>
+    </div>
+    
+    <div class="status-item" *ngIf="data.multipleFaces">
+      <i class="fas fa-exclamation-triangle text-warning"></i>
+      <span>Multiple Faces Detected</span>
+    </div>
+  </div>
+
+  <!-- Calibration status -->
+  <div class="calibration-status" *ngIf="!(isTracking$ | async)">
+    <div class="calibration-indicator" [class.completed]="getTrackingStats().isCalibrated">
+      <i class="fas" [class.fa-spinner]="!getTrackingStats().isCalibrated" [class.fa-check]="getTrackingStats().isCalibrated"></i>
+      <span>{{ getTrackingStats().isCalibrated ? 'Calibrated' : 'Calibrating...' }}</span>
+    </div>
+  </div>
+
+  <!-- Warning popup -->
+  <div class="warning-popup" *ngIf="showWarning" [@warningAnimation]>
+    <div class="warning-content">
+      <div class="warning-header">
+        <i class="fas fa-exclamation-triangle warning-icon"></i>
+        <span class="warning-title">Warning</span>
+      </div>
+      <div class="warning-message">{{ currentWarning }}</div>
+      <button class="warning-close" (click)="closeWarning()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tracking controls -->
+  <div class="tracking-controls" *ngIf="isEnabled">
+    <button class="control-btn" 
+            [class.active]="(isTracking$ | async)"
+            (click)="toggleTracking()">
+      <i class="fas" [class.fa-play]="!(isTracking$ | async)" [class.fa-stop]="(isTracking$ | async)"></i>
+      {{ (isTracking$ | async) ? 'Stop Tracking' : 'Start Tracking' }}
+    </button>
+    
+    <button class="control-btn" (click)="recalibrate()" [disabled]="(isTracking$ | async)">
+      <i class="fas fa-crosshairs"></i>
+      Recalibrate
+    </button>
+  </div>
+
+  <!-- Statistics display -->
+  <div class="tracking-stats" *ngIf="(isTracking$ | async)">
+    <div class="stats-header">
+      <h4>Eye Tracking Statistics</h4>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Face Detected:</span>
+        <span class="stat-value" [class.success]="getTrackingStats().faceDetected">
+          {{ getTrackingStats().faceDetected ? 'Yes' : 'No' }}
+        </span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Gaze Accuracy:</span>
+        <span class="stat-value">{{ (getTrackingStats().gazeAccuracy * 100).toFixed(1) }}%</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Calibration:</span>
+        <span class="stat-value" [class.success]="getTrackingStats().isCalibrated">
+          {{ getTrackingStats().isCalibrated ? 'Complete' : 'In Progress' }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden video element reference -->
+<video #videoElement style="display: none;"></video> 

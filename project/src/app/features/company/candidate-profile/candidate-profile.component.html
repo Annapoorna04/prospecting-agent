@@ -1,365 +1,288 @@
-<div class="page-container">
-    @if(this.userType != 'SUPER_ADMIN'){
-        <hb-sidebar *ngIf="!fromInnerTab"></hb-sidebar>
-    }
-    <div class="page-content color-bg">
-        <hb-header-navbar  *ngIf="!fromInnerTab" [feature]="userType == 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'company'"></hb-header-navbar>
-        <div style="width:100%">
-            <div *ngIf="user" class="color-bg">
+<div class="jobseeker-profile-container" style="background-color: #FCFCFC;">
+  <hb-spinner></hb-spinner>
+  <hb-header-navbar feature="company"></hb-header-navbar>
+  <div class="profile-layout">
+    <!-- Page Heading -->
+    <div class="page-heading">
+      <h1 class="jobseeker-profile-title">Jobseeker profile</h1>
+    </div> 
 
-                <div class="text-md-end text-start ms-md-2 me-md-2">
-                    <a  class="d-flex justify-content-end" (click)="back()" >
-                        <span class="mt-1" style="color: #1BA80F">Back</span></a>
+    <div class="content-layout">
+      <!-- Left Column - Jobseeker Profile (30% width) -->
+      <div class="left-column">
+        <div class="fixed-profile-summary-card">
+          <div class="profile-summary-card">
+            <div class="profile-left-section">
+              <div class="photo-container" id="candidate-profile-container">
+                <div class="profile-image" id="candidate-profile-image">
+                  <ng-container *ngIf="validImage && userImageUrl && !isDummyPhoto(userImageUrl); else initialsAvatar">
+                    <img [src]="userImageUrl" alt="Candidate Profile" id="candidate-profile-pic" />
+                  </ng-container>
+                  <ng-template #initialsAvatar>
+                    <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
+                      {{ getInitials(user.firstName + ' ' + user.lastname) }}
+                    </div>
+                  </ng-template>
                 </div>
-                <div class="ms-md-2 me-md-2">
-                    <div class="pt-3">
-                    </div> 
-
-                    <div class="head-banner">
-                        <div class="d-flex justify-content-center flex-wrap">
-                            <div style="padding: 10px;display: flex; align-items: center;">
-                                <div style="width: 100%;">
-                                    <img [src]="validImage ? userImageUrl : images.dummy" alt="dummy"
-                                        style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
-                                </div>
-                            </div>
-                            <div class="d-flex flex-column justify-content-center">
-                                <div class="mb-3 d-flex">
-                                    <div class="yellow me-2" style="font-size: 24px;margin-top: 8px;">
-                                        {{user.firstName | customtitlecase }}&nbsp;&nbsp;{{user.lastname | customtitlecase }}
-                                    </div>
-                                    <div style="width: fit-content;padding:6px 6px; border-radius: 20px;" tooltipPosition="top" [pTooltip]="isExpiring.isExpiringSoon ? isExpiring.daysUntilExpiration : ''"
-                                    [style.background-color]="user.isIDVerified ? (isExpiring.isExpiringSoon ? 'orange' : '#28FF14') : 'red'" class="verified">
-                                        <svg width="25" height="25" viewBox="0 0 25 25" fill="none"
-                                            xmlns="http://www.w3.org/2000/svg">
-                                            <path *ngIf="user.isIDVerified"
-                                                d="M6.98177 20.101L4.11719 19.476C3.85677 19.4239 3.64844 19.2892 3.49219 19.0718C3.33594 18.8552 3.27517 18.6166 3.3099 18.3562L3.59635 15.4135L1.64323 13.1739C1.46962 12.9829 1.38281 12.7572 1.38281 12.4968C1.38281 12.2364 1.46962 12.0107 1.64323 11.8197L3.59635 9.58015L3.3099 6.63744C3.27517 6.37703 3.33594 6.13848 3.49219 5.92182C3.64844 5.70446 3.85677 5.56973 4.11719 5.51765L6.98177 4.89265L8.49219 2.34057C8.63108 2.11487 8.82205 1.9673 9.0651 1.89786C9.30816 1.82841 9.55122 1.83709 9.79427 1.9239L12.5026 3.06973L15.2109 1.9239C15.454 1.83709 15.697 1.82841 15.9401 1.89786C16.1832 1.9673 16.3741 2.11487 16.513 2.34057L18.0234 4.89265L20.888 5.51765C21.1484 5.56973 21.3568 5.70446 21.513 5.92182C21.6693 6.13848 21.73 6.37703 21.6953 6.63744L21.4089 9.58015L23.362 11.8197C23.5356 12.0107 23.6224 12.2364 23.6224 12.4968C23.6224 12.7572 23.5356 12.9829 23.362 13.1739L21.4089 15.4135L21.6953 18.3562C21.73 18.6166 21.6693 18.8552 21.513 19.0718C21.3568 19.2892 21.1484 19.4239 20.888 19.476L18.0234 20.101L16.513 22.6531C16.3741 22.8788 16.1832 23.0263 15.9401 23.0958C15.697 23.1652 15.454 23.1565 15.2109 23.0697L12.5026 21.9239L9.79427 23.0697C9.55122 23.1565 9.30816 23.1652 9.0651 23.0958C8.82205 23.0263 8.63108 22.8788 8.49219 22.6531L6.98177 20.101ZM10.6797 15.4656C10.8707 15.6565 11.1137 15.752 11.4089 15.752C11.704 15.752 11.947 15.6565 12.138 15.4656L16.5651 11.0385C16.7734 10.8302 16.8776 10.5826 16.8776 10.2958C16.8776 10.0097 16.7734 9.76244 16.5651 9.55411C16.3568 9.34578 16.1095 9.24161 15.8234 9.24161C15.5366 9.24161 15.2891 9.34578 15.0807 9.55411L11.4089 13.226L9.89844 11.7416C9.6901 11.5506 9.44288 11.4593 9.15677 11.4677C8.86997 11.4767 8.63108 11.5767 8.4401 11.7676C8.24913 11.9586 8.15365 12.2017 8.15365 12.4968C8.15365 12.792 8.24913 13.035 8.4401 13.226L10.6797 15.4656Z"
-                                                fill="black" />
-                                            <path *ngIf="!user.isIDVerified" d="M20 4L4 20" stroke="white"
-                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                            <path *ngIf="!user.isIDVerified" d="M4 4L20 20" stroke="white"
-                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                        <span *ngIf="isScreenSizeGreaterThan500"
-                                            [ngStyle]="{'font-weight': '600', 'color': user.isIDVerified ? '' : 'white'}">
-                                            {{user.isIDVerified ? 'Verified' : 'Not Verified'}}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="grid-contents" style="color: white;font-size:16px;">
-                                    <div class="mt-2 d-flex gap-2">
-                                        <div><span class="material-symbols-outlined yellow">
-                                                business_center
-                                            </span></div>
-                                        <div>{{userEmployments[0]?.jobTitle || 'N/A' | customtitlecase}}</div>
-                                    </div>
-                                    <div class="mt-2 d-flex gap-2">
-                                        <div>
-                                            <span class="material-symbols-outlined yellow">
-                                                mail
-                                            </span>
-                                        </div>
-                                        <div> {{user.email}}</div>
-                                    </div>
-
-                                    <div class="mt-2 d-flex gap-2">
-                                        <div>
-                                            <span class="material-symbols-outlined yellow">
-                                                call
-                                            </span>
-                                        </div>
-                                        {{user.mobile}}
-                                    </div>
-                                    <div class="mt-2 d-flex gap-2">
-                                        <div><span class="material-symbols-outlined yellow">
-                                                location_on
-                                            </span></div> {{userDetails.address}}
-                                    </div>
-
-                                </div>
+              </div>
                             </div>
 
-                        </div>
-                        <div *ngIf="pdfUrl"  class="resume-button pe-3">
-                            <button pButton pRipple type="button" label="View Resume"
-                                class="p-button-raised p-button-warning" (click)="viewResume()" ></button>
+            <div class="profile-right-section" id="profile-user-info">
+              <h4 class="candidate-name" id="candidate-name-display">{{ user.firstName ? (user.firstName | customtitlecase) : '' }} {{ user.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
+              <p class="user-info" id="user-email-display">
+                <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
+                {{ user.email }}
+              </p>
+              <p class="user-info" id="user-phone-display">
+                <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
+                {{ user.mobile }}
+              </p>
+              <p class="user-info" id="user-timezone-display" *ngIf="user.timezone">
+                <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
+                {{ user.timezone }}
+              </p>
+              
+              <!-- ID Verification Status -->
+              <div *ngIf="user.isIDVerified" class="verified-account">
+                <img src="assets/images-v2/Verified_Check.svg" alt="Verified Check" class="verified-icon" />
+                <span class="verified-text">Verified Account</span>
+              </div>
                         </div>
                     </div>
 
-                    <div *ngIf="userDetails" class="p-2" style="background: white;">
-                  
-                        <div class="mt-4 basic-details-part">
-                            <div class="grid-title">Phone Number</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{user.mobile}}
+          <div class="profile-divider"></div>
+
+          <div class="candidate-details-card" id="candidate-details">
+            <div class="detail-item" id="designation-item">
+              <span class="detail-label">Designation:</span>
+              <span class="detail-value">{{ userEmployments[0] && userEmployments[0].jobTitle ? userEmployments[0].jobTitle : 'N/A' | customtitlecase }}</span>
                             </div>
-                            <div class="grid-title">Address</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userDetails.address}}
+            <div class="detail-item" id="location-item">
+              <span class="detail-label">Current Location:</span>
+              <span class="detail-value">
+                <ng-container *ngIf="userDetails.cityID">
+                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails.stateID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="userDetails.stateID">
+                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user.countryID ? ', ' : '' }}
+                </ng-container>
+                <ng-container *ngIf="user.countryID">
+                  {{ user.countryID | idToNamePipe : 'countryID' | async }}
+                </ng-container>
+                <ng-container *ngIf="!userDetails.cityID && !userDetails.stateID && !user.countryID">
+                  {{ userDetails.address || 'N/A' }}
+                </ng-container>
+              </span>
                             </div>
-                            <div class="grid-title">State</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.stateID | idToNamePipe : "stateID" |
-                                async
-                                }},
+            <div class="detail-item" id="gender-item">
+              <span class="detail-label">Gender:</span>
+              <span class="detail-value">{{ userDetails.gender ? (userDetails.gender | customtitlecase) : 'N/A' }}</span>
                             </div>
-                            <div class="grid-title">Zip code / Postal Code</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.postalCode }}
+            <div class="detail-item" id="dob-item">
+              <span class="detail-label">Date of Birth:</span>
+              <span class="detail-value">{{ userDetails.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') : 'N/A' }}</span>
                             </div>
-                            <div class="grid-title">Country</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ user.countryID | idToNamePipe : "countryID" | async
-                                }}
+            <div class="detail-item" id="marital-item">
+              <span class="detail-label">Marital Status:</span>
+              <span class="detail-value">{{ userDetails.maritalStatus ? (userDetails.maritalStatus | customtitlecase) : 'N/A' }}</span>
                             </div>
-                        </div>
+            <div class="detail-item" id="language-item">
+              <span class="detail-label">Language:</span>
+              <span class="detail-value">{{ userDetails.language ? (userDetails.language | customtitlecase) : 'N/A' }}</span>
+                    </div>
+            <div class="detail-item" id="registration-date-item">
+              <span class="detail-label">Registration Date:</span>
+              <span class="detail-value">{{ user.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
                     </div>
 
-                    <div *ngIf="userQualifications" class="p-2 mt-4" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="mr-auto d-flex flex-row left-padding-margin">
-                                <img class="mt-1" height="45%" src="assets/images/skills.png" alt="skill">
-                                <h2 style="color: #1BA80F;">&nbsp;Key Skills</h2>
-                            </div>
-                            <!-- <div>
-                                <button pButton pRipple style="border-radius: 30px;" type="button"
-                                    class="mt-1 me-4 p-button-outlined p-button-success">
-                                    <svg width="25" height="31" viewBox="0 0 25 31" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M2.80188 6.03003L3.74688 10.055L2.80188 14.0625L6.31938 16.2325L8.47188 19.75L12.4969 18.805L16.5219 19.75L18.6744 16.2325L22.1919 14.0625L21.2469 10.055L22.1919 6.03003L18.6919 3.86003L16.5219 0.342529L12.4969 1.30503L8.48938 0.360029L6.30188 3.86003L2.80188 6.03003ZM12.5144 17.125C10.6579 17.125 8.87738 16.3875 7.56463 15.0748C6.25187 13.762 5.51438 11.9815 5.51438 10.125C5.51438 8.26851 6.25187 6.48804 7.56463 5.17528C8.87738 3.86253 10.6579 3.12503 12.5144 3.12503C16.3644 3.12503 19.4969 6.25753 19.4969 10.1075C19.4969 13.9925 16.3644 17.125 12.5144 17.125ZM12.4794 15.375C9.57438 15.375 7.24688 13.03 7.24688 10.125C7.24688 7.23753 9.57438 4.87503 12.4794 4.87503C15.3844 4.87503 17.7469 7.23753 17.7469 10.125C17.7469 13.03 15.3844 15.375 12.4794 15.375ZM19.1994 17.3L16.9594 21.22L13.3194 20.3975L17.7469 30.6L20.1969 26.75H24.5719L19.1994 17.3ZM5.72438 17.4225L7.91188 21.36L11.6394 20.4675L7.24688 30.6L4.79688 26.75H0.421875L5.72438 17.4225Z"
-                                            fill="#1BB50C" />
-                                    </svg><i>Badges earned</i>
-                                    <b class="ms-1">- {{userQualifications.length}}</b>
-                                </button>
-                            </div> -->
-
+            <!-- Skills Section - Show when All Interviews tab is active -->
+            <div class="detail-item skills-item" id="skills-item" *ngIf="activeTabIndex === 1 && userSkills?.length">
+              <span class="detail-label">Skills:</span>
+              <div class="skills-grid">
+                <div *ngFor="let skill of userSkills" class="skill-chip">
+                  <span class="skill-name">{{ skill.skillName || 'N/A' }}</span>
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience) : '' }}</span>
                         </div>
-                        <div class="pt-3 grid-title margin-botton">
-                            Skill sets with experience
-                        </div>
-                        <div *ngIf="userSkills" class="grid-comp-resp mt-2">
-                            <div *ngFor="let userSkill of userSkills">
-                                <div class="grid-desc">
-                                    <div class="d-flex gap-1" style="flex-direction: column;">
-                                        <span class="d-flex" style="padding-left: 5px;">
-                                            <button pButton type="button" icon="pi pi-check" iconPos="left"
-                                                class="p-button-primary p-button-rounded skills-btn-check">
-                                            </button>
-                                            <p class="fw-medium" style="margin: 0; display: flex; flex-direction: column;">
-                                                <span style="color:black;">
-                                                    <ng-container *ngIf="userSkill.skillName?.trim(); else resolveById">
-                                                        {{ userSkill.skillName }}
-                                                      </ng-container>
-                                                      <ng-template #resolveById>
-                                                        {{ userSkill.skillID | idToNamePipe : 'skillID' | async }}
-                                                      </ng-template>
-                                                      <i class="fw-small">
-                                                        ({{ userSkill.formatedYearsOfExperience }}&nbsp;of Experience)
-                                                      </i>
-                                                </span>
-                                            </p>
-                                        </span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div *ngIf="currentCompanies" class="mt-4 p-2" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row left-padding-margin">
-                                <img class="mt-1" height="45%" src="assets/images/employment.png" alt="employment">
-                                <h2 style="color: #1BA80F;">&nbsp;Employment</h2>
+      <!-- Right Column - Details/Interviews (70% width) -->
+      <div class="right-column">
+        <div class="content-card" id="candidate-details-content">
+          <div class="card-header" id="details-header">
+            <div class="tab-container">
+              <button class="tab-button" [class.active]="activeTabIndex === 0" (click)="setActiveTab(0)">
+                Details
+              </button>
+              <button class="tab-button" [class.active]="activeTabIndex === 1" (click)="setActiveTab(1)">
+                All Interviews
+              </button>
                             </div>
                         </div>
-                        <div *ngFor="let currentCompany of currentCompanies" class="mt-4 basic-details-part">
-                            <div class="grid-title">Current company name</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{currentCompany.companyName | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Title</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{currentCompany.jobTitle | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Employment Type</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ currentCompany.employmentType | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Location</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ currentCompany.cityID | idToNamePipe : "cityID" |
-                                async
-                                }},
-                            </div>
-                            <div class="grid-title">Start date</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ currentCompany.startDate | date:'dd MMMM yyyy' }}
-                            </div>
-                            <div class="grid-title">Job description</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>
-                                <div [innerHTML]="currentCompany.jobDescription"></div>
-                            </div>
-                            <p-divider *ngIf="currentCompanies.length>1" type="solid" align="center"></p-divider>
-                        </div>
-                    </div>
 
-                    <div *ngIf="userJobPreferences" class="mt-4 p-2" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row left-padding-margin">
-                                <img class="mt-1" height="45%" src="assets/images/employment.png" alt="eployment">
-                                <h2 style="color: #1BA80F;">&nbsp;Job preference</h2>
+          <!-- Details Tab Content -->
+          <div class="card-content" *ngIf="activeTabIndex === 0" id="details-content">
+            
+            <!-- Skills Section -->
+            <div class="content-section" *ngIf="userSkills?.length">
+              <div class="section-header">
+                <h3 class="section-title">Skills</h3>
                             </div>
-                        </div>
-                        <div class="mt-4 basic-details-part">
-                            <div class="grid-title">Expected Salary (per Annum)</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userJobPreferences.expectedSalary}}
-                            </div>
-                            <div class="grid-title">Preferred Job Type</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userJobPreferences.preferredJobType | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Preferred Employment Type</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userJobPreferences.preferredEmploymentType | customtitlecase }}
-                            </div>
-                            <div class="grid-title">Preferred Location</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>
-                                <ng-container *ngFor="let userLocationPreference of userLocationPreferences">
-                                    <p class="me-4">{{ userLocationPreference.cityID | idToNamePipe : "cityID" |
-                                        async}}</p>
-                                </ng-container>
+              <div class="skills-grid">
+                <div *ngFor="let skill of userSkills" class="skill-chip">
+                  <span class="skill-name">{{ skill.skillName || 'N/A' }}</span>
+                  <span class="skill-exp">{{ skill.yearsOfExperience ? formatYearsOfExperience(skill.yearsOfExperience) : '' }}</span>
                             </div>
                         </div>
                     </div>
 
-                    <div *ngIf="userEducations" class="mt-4 p-2" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row left-padding-margin">
-                                <img height="70%" src="assets/images/qualificationicon.png" alt="qualification">
-                                <h2 style="color: #1BA80F;">&nbsp;Education</h2>
+            <!-- Education Section -->
+            <div class="content-section" *ngIf="userEducations?.length">
+              <div class="section-header">
+                <h3 class="section-title">Education</h3>
                             </div>
+              <div class="education-table">
+                <div class="table-header">
+                  <div class="table-cell">Institute</div>
+                  <div class="table-cell">Degree</div>
+                  <div class="table-cell">Start date</div>
+                  <div class="table-cell">End date</div>
                         </div>
-                        <div class="mt-3 basic-details-part" *ngFor="let userEducation of userEducations">
-                            <div class="grid-title">School</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.school | customtitlecase}}
+                <div class="table-row" *ngFor="let education of userEducations">
+                  <div class="table-cell">{{ education.school ? (education.school | customtitlecase) : 'N/A' }}</div>
+                  <div class="table-cell">{{ education.degreeID ? (education.degreeID | idToNamePipe : "degreeID" | async) : 'N/A' }}{{ education.fieldofStudy ? ', ' + (education.fieldofStudy | customtitlecase) : '' }}</div>
+                  <div class="table-cell">{{ education.startDate ? (education.startDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
+                  <div class="table-cell">{{ education.endDate ? (education.endDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
                             </div>
-                            <div class="grid-title">Degree</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userEducation.degreeID | idToNamePipe : "degreeID" |
-                                async}}
-                            </div>
-                            <div class="grid-title">Field of study</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.fieldofStudy | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Start date</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.startDate | date:'dd MMMM yyyy'}}
-                            </div>
-                            <div class="grid-title">End date</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.endDate | date:'dd MMMM yyyy'}}
-                            </div>
-                            <div class="grid-title">Grade</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.grade}}
-                            </div>
-                            <div class="grid-title">Activities</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userEducation.activities}}
-                            </div>
-                            <div class="grid-title">Description</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>
-                                <div [innerHTML]="userEducation.description"></div>
-                            </div>
-                            <p-divider *ngIf="userEducations.length>1" type="solid" align="center"></p-divider>
                         </div>
                     </div>
 
-
-                    <div *ngIf="userDetails" class="mt-4 p-2" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row left-padding-margin">
-                                <img class="mt-1" height="45%" src="assets/images/person.png" alt="person">
-                                <h2 style="color: #1BA80F;">&nbsp;Personal details</h2>
+            <!-- Experience Section -->
+            <div class="content-section" *ngIf="currentCompanies?.length">
+              <div class="section-header">
+                <h3 class="section-title">Experience</h3>
                             </div>
+              <div class="experience-table">
+                <div class="table-header">
+                  <div class="table-cell">Company</div>
+                  <div class="table-cell">Designation</div>
+                  <div class="table-cell">Location</div>
+                  <div class="table-cell">Start date</div>
+                  <div class="table-cell">End date</div>
+                  <div class="table-cell">Currently working</div>
+                  <div class="table-cell">Notice period (weeks)</div>
                         </div>
-                        <div class="mt-3 basic-details-part">
-                            <div class="grid-title">Gender</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userDetails.gender | customtitlecase}}
+                <div class="table-row" *ngFor="let company of currentCompanies">
+                  <div class="table-cell">{{ company.companyName ? (company.companyName | customtitlecase) : 'N/A' }}</div>
+                  <div class="table-cell">{{ company.jobTitle ? (company.jobTitle | customtitlecase) : 'N/A' }}</div>
+                  <div class="table-cell">{{ company.cityID ? (company.cityID | idToNamePipe : "cityID" | async) : 'N/A' }}</div>
+                  <div class="table-cell">{{ company.startDate ? (company.startDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
+                  <div class="table-cell">{{ company.endDate ? (company.endDate | date:'MMM dd, yyyy') : '-' }}</div>
+                  <div class="table-cell">{{ company.isWorkingCurrently ? 'Yes' : 'No' }}</div>
+                  <div class="table-cell">{{ company.noticePeriod ? company.noticePeriod : '-' }}</div>
                             </div>
-                            <div class="grid-title">Marital Status</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userDetails.maritalStatus | customtitlecase}}
                             </div>
-                            <div class="grid-title">Date of Birth</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.dateOfBirth | date:'dd MMMM yyyy' }}
-                            </div>
-                            <div class="grid-title">Language</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{ userDetails.language | customtitlecase}}
                             </div>
 
-                        </div>
-                    </div>
+                            </div>
 
-                    <div *ngIf="userWorkPermits" class="mt-4 p-2 mb-4" style="background: white;">
-                        <div class="d-flex justify-content-between" style="background: #EDF6FF;">
-                            <div class="d-flex flex-row left-padding-margin">
-                                <img class="mt-1" height="45%" src="assets/images/person.png" alt="person">
-                                <h2 style="color: #1BA80F;">&nbsp;Work Permits</h2>
-                            </div>
-                        </div>
-                        <div *ngFor="let userWorkPermit of userWorkPermits" class="mt-3 basic-details-part">
-                            <div class="grid-title">Work permit type</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userWorkPermit.workPermitType | customtitlecase}}
-                            </div>
-                            <div class="grid-title">Country</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>{{userWorkPermit.countryID | idToNamePipe : "countryID"
-                                |
-                                async }}
-                            </div>
-                            <div class="grid-title">Expiry date</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span> {{userWorkPermit.expiryDate | date:'dd MMMM yyyy'}}
-                            </div>
-                            <div class="grid-title">Description</div>
-                            <div class="grid-desc">
-                                <span class="colon">:</span>
-                                <div [innerHTML]="userWorkPermit.description"></div>
-                            </div>
-                            <p-divider *ngIf="userWorkPermits.length>1" type="solid" align="center"></p-divider>
+          <!-- Interviews Tab Content -->
+          <div class="card-content" *ngIf="activeTabIndex === 1" id="interviews-content">
+            <div class="interviews-container">
+              <div class="search-filters">
+                <div class="search-box">
+                  <i class="pi pi-search"></i>
+                  <input 
+                    type="text" 
+                    placeholder="Search by role, code..." 
+                    [formControl]="searchParameterControl" />
+                </div>
+                <div class="sort-section">
+                  <span class="sort-label">Sort by:</span>
+                  <p-dropdown 
+                    [options]="sortOptions" 
+                    [ngModel]="currentSortOptionValue"
+                    optionLabel="label"
+                    placeholder="Descending by date"
+                    (onChange)="onSortByChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                </div>
+                <div class="filter-dropdowns">
+                  <p-dropdown 
+                    [options]="statusOptions" 
+                    [ngModel]="currentStatusOption"
+                    optionLabel="label"
+                    placeholder="Status"
+                    (onChange)="onStatusChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                  <p-dropdown 
+                    [options]="roundOptions" 
+                    [ngModel]="currentRoundOption"
+                    optionLabel="label"
+                    placeholder="Round"
+                    (onChange)="onRoundChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                  <p-dropdown 
+                    [options]="interviewTypeOptions" 
+                    [ngModel]="currentInterviewTypeOption"
+                    optionLabel="label"
+                    placeholder="Interview type"
+                    (onChange)="onInterviewTypeChange($event)"
+                    styleClass="custom-dropdown">
+                  </p-dropdown>
+                </div>
+              </div>
+
+              <div class="interviews-table">
+                <div class="table-header">
+                  <div class="table-cell">Jobseeker</div>
+                  <div class="table-cell">Job code</div>
+                  <div class="table-cell">Status</div>
+                  <div class="table-cell">Interview Date</div>
+                  <div class="table-cell">Start time</div>
+                  <div class="table-cell">Round</div>
+                  <div class="table-cell">Interview type</div>
+                </div>
+                
+                <!-- Show "No Data Found" when no interviews -->
+                <div class="table-row no-data-row" *ngIf="!interviewList || interviewList.length === 0">
+                  <div class="table-cell no-data-cell" colspan="7">No Data Found</div>
+                </div>
+                
+                <!-- Show interview rows when data exists -->
+                <div class="table-row" *ngFor="let interview of interviewList">
+                  <div class="table-cell">{{ interview.candidate || 'N/A' }}</div>
+                  <div class="table-cell">{{ interview.jobPostCode || 'N/A' }}</div>
+                  <div class="table-cell">
+                    <span class="status-badge" [ngClass]="getStatusClass(interview.status)">
+                      {{ formatStatusDisplayName(interview.status) }}
+                    </span>
+                  </div>
+                  <div class="table-cell">{{ interview.localDate ? (interview.localDate | date:'MMM dd, yyyy') : 'N/A' }}</div>
+                  <div class="table-cell">{{ interview.localTime || 'N/A' }}</div>
+                  <div class="table-cell">{{ getRoundDisplayName(interview.currentRound, interview.isSpecialRound) }}</div>
+                  <div class="table-cell">{{ interview.interviewType ? (interview.interviewType | idToNamePipe : "interviewTypeID" | async) : 'N/A' }}</div>
+                </div>
+              </div>
+
+              <!-- Inline Pagination Component - Same as job-seeker-list -->
+              <div class="inline-pagination-container" *ngIf="totalPages > 1">
+                <app-custom-pagination
+                    [currentPage]="currentPage"
+                    [totalPages]="totalPages"
+                    (pageChange)="goToPage($event)">
+                </app-custom-pagination>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <hb-email-footer  *ngIf="!fromInnerTab"></hb-email-footer>
-        <hb-spinner></hb-spinner>
-        <hb-spinner></hb-spinner>
     </div>
-    <div class="pdf-viewer">
-        <p-dialog header="Title" header="View Resume" [(visible)]="showPdfDialog" [modal]="true"
-        [style]="{width: '80vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false">
-        <button pRipple pButton type="button" label="Download Resume"
-            class="p-button-raised p-button-success" icon="pi pi-cloud-download" iconPos="right" (click)="downloadDocument()" style="margin-bottom: 5px;">
-        </button>
-        <ng-template pTemplate="body">
-            <ngx-doc-viewer [url]="pdf" viewer="pdf" style="width:100%;height:77vh;"
-            (loaded)="contentLoaded()">
-                <div>Loading</div>
-            </ngx-doc-viewer>
-        </ng-template>
-        </p-dialog>
-    </div>
+  </div>
 </div>

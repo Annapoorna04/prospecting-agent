@@ -22,6 +22,11 @@ import { SetPassword } from './components/setPassword/set-password.component';
 import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
 import { ScreenRecorderService } from '../shared/services/screen-recording.service';
 import { ViewRecordingComponent } from '../features/company/view-recording/view-recording.component';
+import { ProctoringIntegrationComponent } from './components/bot-interview/tracking-integration/tracking-integration.component';
+import { KeyboardtrackingComponent } from './components/bot-interview/keyboardtracking/keyboardtracking.component';
+import { VoicetrackingComponent } from './components/bot-interview/voicetracking/voicetracking.component';
+import { EyetrackingComponent } from './components/bot-interview/eyetracking/eyetracking.component';
+
 
 
 
@@ -43,6 +48,10 @@ import { ViewRecordingComponent } from '../features/company/view-recording/view-
     SlotSelectionComponent,
     SetPassword,
     BotInterviewComponent,
+    ProctoringIntegrationComponent,
+    EyetrackingComponent,
+    VoicetrackingComponent,
+    KeyboardtrackingComponent,
     ViewRecordingComponent
   ],
   imports: [

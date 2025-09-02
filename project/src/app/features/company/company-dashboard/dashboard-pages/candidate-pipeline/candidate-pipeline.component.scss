@@ -1,0 +1,196 @@
+.candidate-pipeline-container {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px 22px;
+  max-width: 600px;
+  border: 1px solid #E6E6E6;
+  font-family: "Poppins";
+}
+
+.job-postings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  
+  span:first-child {
+    color: #222;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+}
+
+.total-count {
+  font-size: 14px;
+  font-weight: 500;
+  color: #22BD52;
+  background: #f0f9ff;
+  padding: 4px 12px;
+  border-radius: 16px;
+  border: 1px solid #e0f9de;
+}
+
+.pipeline-bar {
+  border-radius: 4px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 400;
+  color: #101828;
+  margin-bottom: 22px;
+  padding: 10px 8px;
+  position: relative;
+  min-width: 120px;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+
+  &:nth-child(1) { background: hsl(200, 70%, 80%); }
+  &:nth-child(2) { background: hsl(45, 90%, 75%); }
+  &:nth-child(3) { background: hsl(140, 60%, 80%); }
+  &:nth-child(4) { background: hsl(0, 80%, 85%); }
+  &:nth-child(5) { background: hsl(160, 60%, 85%); }
+  &:nth-child(6) { background: hsl(280, 40%, 85%); }
+  &:nth-child(n+7) { background: hsl(calc(var(--bar-index, 0) * 37), 70%, 80%); }
+}
+
+.pipeline-bar:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pipeline-label {
+  color: #101828;
+  font-family: Poppins;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+
+.pipeline-value {
+  font-weight: 600;
+  color: #222222;
+  margin-left: 18px;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 6px;
+  border-radius: 8px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.loading-text {
+  color: #666;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  gap: 16px;
+}
+
+.error-text {
+  color: #dc3545;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+}
+
+.retry-btn {
+  background: #22BD52;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.retry-btn:hover {
+  background: #159a0d;
+}
+
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+}
+
+.empty-text {
+  color: #666;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .candidate-pipeline-container {
+    padding: 16px 6px;
+    max-width: 100%;
+  }
+  
+  .job-postings-header {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .total-count {
+    font-size: 12px;
+    padding: 3px 8px;
+  }
+  
+  .pipeline-bar {
+    font-size: 1rem;
+    padding: 0 12px 0 10px;
+    height: 40px;
+  }
+  
+  .pipeline-label {
+    font-size: 12px;
+    max-width: 90px;
+  }
+  
+  .pipeline-value {
+    font-size: 12px;
+    margin-left: 12px;
+  }
+  
+  .error-state {
+    height: 150px;
+    gap: 12px;
+  }
+  
+  .retry-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
+}
+  

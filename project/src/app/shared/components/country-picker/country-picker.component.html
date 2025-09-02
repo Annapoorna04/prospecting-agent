@@ -1,68 +1,59 @@
 <div style="width: 100%;">
-    <div class="phone-main-section" style="justify-content: start;">
-        <ng-select style="flex: 1;flex-basis:256px;" #Selecter placeholder="Select Country" [disabled]="disableBothField || disabledCountryPicker" (search)="onSearch($event)"
-            class="country" [(ngModel)]="selectedCountry" (ngModelChange)="focusTextField()"
-            (open)="openDropdown()" (clear)="handleClearEvent();" required>
+    <div class="phone-main-section" 
+         [ngClass]="{'error': (isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.errors?.['required'])) || (!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping))}"
+         style="justify-content: start;">
+        <ng-select style="flex-basis:155px" #Selecter placeholder="Select"
+            [disabled]="disableBothField || disabledCountryPicker" class="country"
+            [(ngModel)]="selectedCountry" (ngModelChange)="onCountryChange($event)" (open)="openDropdown()"
+            (clear)="handleClearEvent();" [searchable]="false" required>
             <ng-template ng-label-tmp let-item="item" *ngIf="!showFlag">
                 <span *ngIf="!selectedCountry">
-                    <img [src]="item?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon" />
+                    <img [src]="item?.flags?.svg" style="width: 22px; height: 18px;" alt="flag-icon" />
                 </span>
                 {{item.dial_code}}
             </ng-template>
             <ng-option *ngFor="let country of filteredCountryList" [value]="country">
                 <span>
-                    <img [src]="country?.flags?.svg" style="width: 35px; height: 20px;" alt="flag-icon"/>
-                </span> ({{country.dial_code}})
-                <span style="display: none;">{{country.name.common}}</span> </ng-option>
+                    <img [src]="country?.flags?.svg" style="width: 22px; height: 18px;" alt="flag-icon" />
+                </span>
+                ({{country.dial_code}})
+                <span style="display: none;">{{country.name?.common}}</span> </ng-option>
         </ng-select>
         <div class="phone-section" [formGroup]="fb">
-            <input [ngClass]="(isRequired && (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' " #phoneNumberSection
-                class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
-                formControlName="searchControl"  (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
+            <input
+                [ngClass]="(isRequired && (fb.get('searchControl')?.dirty && fb.get('searchControl')?.hasError) && !valid) || (!isRequired && !!fb.value.searchControl && !valid)  ? 'formInValid' : 'formValid' "
+                #phoneNumberSection class="phoneNumberInput" [placeholder]="placeHolder" type="text" pInputText
+                formControlName="searchControl" (blur)="handleBlur($event)" (keydown)="handleKeyDown($event)"
                 appNumbersOnly
+                maxlength="10"
                 [ngStyle]="{'background':isRequired && (!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo))?'#d7d7d7':''}"
-                [readOnly]="!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo)" />
-                @if(buttonverify() === 'verified'){
-                    <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
-                        verified
-                    </span>
-
-                    }
-                     @else if(buttonverify() === 'notverified'){
-                        <!-- <span  *ngIf="!(fromSignUp || fromResumeUpload)"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
-                        <!-- <span  *ngIf="!fromSignUp || fromResumeUpload && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')"  class="word-inside-input" (click)="onVerifyClickInternal()">Verify</span> -->
-                        <span 
-                        *ngIf="!(fromSignUp || fromResumeUpload) && (!hideVerifyForIndia || selectedCountry?.dial_code !== '+91')" 
-                        class="word-inside-input" 
-                        (click)="onVerifyClickInternal()">
-                        Verify
-                      </span>
-                    }
+                [readOnly]="!selectedCountry || disableBothField || (buttonverify() === 'verified' && !notDisableForVerifiedToo)" style="border-top-left-radius: 0px !important; border-bottom-left-radius: 0px !important;" />
+            @if(buttonverify() === 'verified'){
+            <span class="material-symbols-outlined verified-mobile" pTooltip="Verified" tooltipPosition="top">
+                verified
+            </span>
+            }
         </div>
     </div>
-    <div *ngIf=" ( (fb.get('searchControl')?.touched && fb.get('searchControl')?.hasError) && isRequired  && !valid)" style="font-size: 14px; color:red">
-        @if(fb.get('searchControl')?.errors?.['required'])
-        {
-            <span>Phone is required.</span>
-        }
-        @else {
-            <span>
-                Invalid phone number
-            </span>
-        }
-    </div>  
-    <div *ngIf="!isRequired && !!fb.value.searchControl && !valid" style="font-size: 14px; color:red">
-        Invalid phone number
-    </div>  
+    <div *ngIf="fb.get('searchControl')?.touched || hasStoppedTyping">
+        <span class="text-danger" *ngIf="fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.touched">
+            Phone number is required.
+        </span>
+        <span class="text-danger" *ngIf="!fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.value && !valid && hasStoppedTyping">
+            Invalid phone number.
+        </span>
+    </div>
+    <div class="text-danger" *ngIf="!isRequired && !!fb.value.searchControl && !valid && ((fb.get('searchControl')?.touched || elementBlurred) || hasStoppedTyping)">
+        Invalid phone number.
+    </div>
 </div>
 
-<p-dialog [(visible)]="otpPopup" [breakpoints]="{ '960px': '75vw', '600px': '90vw' }"
-  [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" [modal]="true">
-  <hb-otp-verification
-    [phone]="fb.get('searchControl')?.value"
-    [countryCode]="selectedCountry?.dial_code?.replace('+', '')"
-    [countryName]="selectedCountry?.name.common"
-    (cancellation)="handleOtpClosure($event)">
-  </hb-otp-verification>
+<!-- OTP VERIFICATION - TEMPORARILY DISABLED
+<p-dialog *ngIf="!hideVerifyButton" [(visible)]="otpPopup"
+    [draggable]="false" [resizable]="false" [modal]="true">
+    <hb-otp-verification [phone]="fb.get('searchControl')?.value"
+        [countryCode]="selectedCountry?.dial_code?.replace('+', '')" [countryName]="selectedCountry?.name?.common"
+        (cancellation)="handleOtpClosure($event)">
+    </hb-otp-verification>
 </p-dialog>
-
+-->

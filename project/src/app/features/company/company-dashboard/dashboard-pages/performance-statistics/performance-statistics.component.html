@@ -1,0 +1,39 @@
+<div class="performance-statistics-container">
+  <div class="chart-header">
+    <h3 class="chart-title">Performance Statistics</h3>
+    <div class="chart-legend">
+      <div class="legend-item">
+        <div class="legend-dot scheduled"></div>
+        <span>Scheduled</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-dot completed"></div>
+        <span>Completed</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-content">
+      <div class="chart-bars">
+        <div class="bar-group" *ngFor="let item of performanceData; let i = index">
+          <div class="bars-container">
+            <div class="bar scheduled" 
+                 [style.height]="getBarHeight(item.scheduled)"
+                 [title]="'Scheduled: ' + item.scheduled">
+            </div>
+            <div class="bar completed" 
+                 [style.height]="getBarHeight(item.completed)"
+                 [title]="'Completed: ' + item.completed">
+            </div>
+          </div>
+          <div class="bar-label">{{ item.category }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="spinner"></div>
+  </div>
+</div>

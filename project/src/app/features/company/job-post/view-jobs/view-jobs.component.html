@@ -1,415 +1,472 @@
-
-<p-dialog  *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
-   [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
-   <div style="width: 100%;" class="d-flex mb-3">
-      <img src="assets/images/dummy-user.png" alt="dummy-user"
-         style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
-      <div class="d-flex flex-column justify-content-center ms-4">
-         <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
-         <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe
-            :
-            "countryID" | async }}</p>
-      </div>
-   </div>
-   <div [formGroup]="applyForm">
-      <div class="grid-comp-resp">
-
-         <div>
-            <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
-               label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
-               emailErrorMessage="Please enter valid Email">
-               <span class="p-inputgroup-addon" leftIcon>
-                  <i class="pi pi-envelope"></i>
-               </span>
-            </hb-email>
-         </div>
-
-         <div>
-            <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number" placeholder=""
-               [required]="true" requiredErrorMessage="Please enter mobile number">
-               <span class="p-inputgroup-addon" leftIcon>{{ clientPage ? 'N/A' : candidateInfo?.mobile[0]}}</span>
-            </hb-textinput>
-         </div>
-      </div>
-
-
-      <div class=" grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
-
-         <div>
-            Be sure to include an updated resume
-         </div>
-   
-   
-         <div *ngIf="uploadedFileName"
-            style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
-            <div
-               [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
-               {{uploadedFileType == 'application/pdf' ? 'PDF' : 'DOCX'}}</div>
-            <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
-               <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
-               <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate'
-                  }}</span>
-            </div>
-            <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
-               <p-radioButton (click)="radioClicked($event)"></p-radioButton>
-            </div>
-         </div>
-   
-         <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
-         <div class="w-full d-flex justify-content-start flex-column">
-            <button pButton class=" p-button-outlined mx-2" type="submit"
-               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
-               (click)="userResume.click()">
-               <span class="material-symbols-outlined" style="color: #1BA80F;">
-                  upload_file
-               </span>
-               Upload Resume</button>
-            <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
-         </div>
-   
-      </div>
-
-      <button pButton class="p-button-primary mx-2" type="submit" label="Apply"
-         (click)="applyJob()"></button>
-      <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
-   </div>
-</p-dialog>
-
-<div class="page-container" style="overflow: unset;">
-    <hb-sidebar *ngIf="user==='company'"></hb-sidebar>
-
-    <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
-        <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
-        <div class="container-fluid">
-            <div class="d-flex justify-content-end mt-3">
-                <a class="green" routerLink="/"><i class="pi pi-home me-2"></i>DASHBOARD</a>
-            </div>
-            <div class="d-flex justify-content-between">
-                <h1 class="inner-title">{{jobPostData?.title | customtitlecase}}</h1>
-
-            </div>
-            <div class="tile job-tile">
-                    <div style="display: flex; gap: 10px; justify-content: space-between;flex-wrap: wrap;">
-                            <div >
-                                <p class="mt-3 overflow-wrap" [innerHTML]="jobPostData?.description"></p>
-                                <!-- <p class="mt-3 overflow-wrap">
-                                    {{jobPostData?.description}}
-                                </p> -->
-                               <!-- <quill-editor  style="overflow: clip !important;border-bottom: 1px solid #CCCCCC !important;"  [disabled]="true" style="width: 300px;" [(ngModel)]="jobDescription" [style]="{width: '100%'}"
-                                    placeholder="Job Description"
-                                    [modules]="quillConfig"  [ngModelOptions]="{standalone: true}"></quill-editor> -->
-
-                            </div>
-                            <div  *ngIf="user==='candidate'">
-                                <!-- applyJob(searchJobData.jobPostID) -->
-                                <button *ngIf="!isApplied"
-                                    (click)=" clientPage ? redirectToLogin('apply to') :  openApplyJobModal()"
-                                    type="button" pButton class="p-button-primary rounded-button me-2 ms-2"
-                                    [label]="'Apply'"></button>
-                                <button *ngIf="isApplied" type="button" pButton
-                                    class="rounded-button p-button-outlined p-button-success me-2 ms-2"
-                                    [label]="'Applied'"></button>
-                            </div>
-                </div>
-            </div>
-
-            <div class=" mt-3 ">
-                <!-- Job details============================================================================ -->
-                <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
-
-                    <p-tabPanel header="Job Details">
-                        <ng-container *ngIf="checkRole()">
-                            <div class="mt-4 job-details-part">
-                                <div class="grid-title">Industry</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span>
-                                    {{jobPostData?masterMapData['industries'][jobPostData?.industryID]:''}}
-                                </div>
-                                <div class="grid-title">Job Type</div>
-                                <div class="grid-desc">
-                                    <span
-                                        class="colon">:</span>{{jobPostData?masterMapData['jobTypes'][jobPostData?.jobTypeID]:''}}
-                                </div>
-                                <div class="grid-title">Compensation</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{ jobPostData?.compensation }}
-                                </div>
-
-                                <div class="grid-title">Pay Scale Period</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{
-                                    jobDataMap['payScalePeriodsMap'][jobPostData?.payScalePeriod] }}
-                                </div>
-                                <div class="grid-title">Joining Period</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{
-                                    jobDataMap['joiningPeriodsMap'][jobPostData?.joiningPeriod] }}
-                                </div>
-                                <div class="grid-title">Workplace</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{ getWorkPlace(jobPostData?.modeOfWork) }}
-                                </div>
-                                <div class="grid-title">Point of Contact</div>
-                                <div class="grid-desc"  >
-                                    <span class="colon">:</span>
-                                     <!-- {{ getUser(jobPostData?.jobPostPOCDTOs) }} -->
-                                       <span *ngFor="let contact of jobPostData?.jobPostPOCDTOs; let pocInd = index" >
-                                        {{contact?.fullName}}
-                                        <span *ngIf="pocInd != jobPostData?.jobPostPOCDTOs.length-1">,&nbsp;</span>
-                                       </span>
-                                </div>
-                                <div class="grid-title">Department</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{ jobPostData?.departmentID | idToNamePipe:
-                                    'departmentID'
-                                    | async }}
-                                </div>
-                                <div class="grid-title">Valid Till</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{ jobPostData?.expiryDate | date: 'medium' }}
-                                </div>
-                                <div class="grid-title">Open Positions</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span> {{ jobPostData?.requirement }}
-                                </div>
-                                <div class="grid-title">About Company</div>
-                                <div class="grid-desc">
-                                    <span class="colon">:</span>
-                                    <span lang="de">
-                                        {{ jobPostData?.aboutCompany }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="row mt-5">
-
-                                <div class="row mt-5">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Locations</div>
-                                        </div>
-                                        <div *ngIf="!companyLocations?.length">
-                                            <p class="pl-1">No Locations Added</p>
-                                        </div>
-                                        <div class="list-records" *ngIf="!!companyLocations?.length">
-                                            <ul class="locations">
-                                                <li *ngFor="let location of companyLocations">
-                                                    <i class="pi pi-map-marker"></i>&nbsp;
-                                                    <span>
-                                                        {{ location.streetAddress && location.streetAddress + ", "
-                                                        }}{{ location.cityID | idToNamePipe : "cityID" | async }},
-                                                        {{ location.stateID | idToNamePipe : "stateID" | async }},
-                                                        {{ location.countryID | idToNamePipe : "countryID" | async }}
-                                                        {{ location.zipCode }}
-                                                    </span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-5">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Qualifications</div>
-                                        </div>
-                                        <div *ngIf="!jobPostData?.jobPostQualifications.length">
-                                            <p class="pl-1">No Qualifications Added</p>
-                                        </div>
-                                        <ng-container *ngIf="!!jobPostData?.jobPostQualifications.length">
-                                            <ul class="qualifications">
-                                                <li *ngFor="let qualification of jobPostData?.jobPostQualifications;">
-                                                    <img src="./../../../../../assets/images/qualificationicon.png"
-                                                        alt="qualification">
-                                                    &nbsp; <span>
-                                                        {{masterMapData['qualifications'][qualification.qualificationID]}},&nbsp;
-                                                        {{masterMapData['specializations'][qualification.specializationID]}}</span>
-                                                </li>
-                                            </ul>
-                                        </ng-container>
-                                    </div>
-                                </div>
-                                <div class="row mt-5">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Skills</div>
-                                        </div>
-
-                                        <div class="skills-body-heading">
-                                            <h3>Required Skills</h3>
-                                        </div>
-                                        <div *ngIf="!requiredListSkills.length">
-                                            <p class="pl-1">No Required SKills Added</p>
-                                        </div>
-                                        <div class="row row-cols-6 gap-2 text-center"
-                                            *ngIf="!!requiredListSkills.length">
-                                            <ng-container *ngFor="let reqSkill of requiredListSkills">
-                                                <div class="col py-2 px-2 border border-success rounded-pill">
-                                                    <div class="d-flex flex-grow-4 justify-content-center">
-                                                        <strong>{{masterMapData['skills'][reqSkill.skillID]}}</strong>
-                                                        &nbsp;
-                                                        <span class="exp"
-                                                            style="color: green;">({{ applyMonthsToYearAndMonths(reqSkill.yearsOfExperience) }})</span>
-                                                    </div>
-                                                </div>
-                                            </ng-container>
-                                        </div>
-
-
-                                        <div class="skills-body-heading">
-                                            <h3>Desired Skills</h3>
-                                        </div>
-                                        <div *ngIf="!desiredListSKills.length">
-                                            <p class="pl-1">No Required SKills Added</p>
-                                        </div>
-                                        <div class="row row-cols-6 gap-2 text-center"
-                                            *ngIf="!!desiredListSKills.length">
-                                            <ng-container *ngFor="let desSkill of desiredListSKills">
-                                                <div class="col py-2 px-2 border border-success rounded-pill">
-                                                    <div class="d-flex flex-grow-4 justify-content-center">
-                                                        <strong>{{masterMapData['skills'][desSkill.skillID]}}</strong>&nbsp;
-                                                        <span class="exp"
-                                                            style="color: green;">({{ applyMonthsToYearAndMonths(desSkill.yearsOfExperience) }})</span>
-                                                    </div>
-                                                </div>
-                                            </ng-container>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-5">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div>Benefits</div>
-                                        </div>
-                                        <div *ngIf="!companyBenefits?.length">
-                                            <p class="pl-1">No Benefit Added</p>
-                                        </div>
-                                        <ul class="benefits-section" *ngIf="!!companyBenefits?.length">
-                                            <li *ngFor="let benefit of companyBenefits; let i = index"
-                                                class="d-flex flex-column gap-1">
-                                                <div class="d-flex gap-1" style="flex-direction: column;">
-                                                    <span class="d-flex" style="padding-left: 5px;">
-                                                        <button pButton type="button" icon="pi pi-check" iconPos="left"
-                                                            class="p-button-primary p-button-rounded   benefit-name benefit-btn-check">
-                                                        </button>
-                                                        <p class="fw-bold">{{ benefit.benefitName }}</p>
-                                                    </span>
-                                                    <p lang="de" class="description"
-                                                        style="padding-left: 20px;word-break: break-word; hyphens: auto;">
-                                                        {{
-                                                        benefit.description }}</p>
-                                                </div>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-
-                                <div *ngIf="this.loginData?.userType && (this.loginData?.userType[0] == 'COMPANY_USER' || this.loginData?.userType[0] == 'COMPANY_ADMIN')" class="row mt-4">
-                                    <div class="skills-section">
-                                        <div class="skills-head ">
-                                            <div class="heading-job"><span>Interview Details</span></div>
-                                        </div>
-                                   
-                                        <p-table [value]="this.jobPostData?.jobPostInterviewDetails" [tableStyle]="{ 'min-width': '50rem' }"
-                                            class="interview-rounds">
-                                            <ng-template pTemplate="header">
-                                                <tr>
-                                                    <th scope="col">Round</th>
-                                                    <th scope="col">Interview Type</th>
-                                                    <th scope="col">Interview Round Type</th>
-                                                    <th scope="col">Difficulty Levels</th>
-                                                    <th scope="col">Interviewer Overall Experience</th>
-                                                    <th scope="col">Mandatory(Interviewer Relevant Experience)</th>
-                                                    <th scope="col">External Interviewer</th>
-                                                    <th scope="col">Automatic Schedule</th>
-                                                </tr>
-                                            </ng-template>
-                                            <ng-template pTemplate="body" let-jobInterviewRounds let-rowIndex="rowIndex">
-                                                <ng-container *ngIf="!jobInterviewRounds.isDeleted">
-    
-                                                    <tr>
-                                                        <td>{{ jobInterviewRounds.round }}</td>
-                                                        <td>{{ jobInterviewRounds.interviewType | idToNamePipe:
-                                                            'interviewTypeID' | async }}</td>
-                                                        <td>{{jobInterviewRounds.interviewType == 1 || jobInterviewRounds.interviewType == 4 ? '' :jobInterviewRounds.interviewingType }}</td>
-                                                        <td>
-                                                            <ng-container *ngIf="jobInterviewRounds.interviewType === 4 ">
-                                                              {{ jobInterviewRounds.difficultyLevels || 'Not Selected' }}
-                                                            </ng-container>
-                                                            <ng-container *ngIf="jobInterviewRounds.interviewType === 2 && jobInterviewRounds.isCodeTest">
-                                                              {{ jobInterviewRounds.difficultyLevels || 'Not Selected' }}
-                                                            </ng-container>
-                                                          </td>
-                                                        <td>{{jobInterviewRounds.interviewType == 1 ? '' : jobInterviewRounds.interviewerExperence }}</td>
-                                                        <td>{{ getMandatorySkills(jobInterviewRounds.jobPostInterviewRoundSkillDetails, jobInterviewRounds.interviewType) }}</td>
-                                                        <td>{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' : 'No'
-                                                            }}
-                                                        </td>
-                                                        <td>{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
-                                                    </tr>
-                                                </ng-container>
-    
-                                            </ng-template>
-                                        </p-table>
-    
-    
-                                    </div>
-    
-                                </div>
-
-
-                            </div>
-                        </ng-container>
-                        <ng-container *ngIf="!checkRole() && startCheckRole">
-                            You don't have access to view this details.
-                        </ng-container>
-
-                    </p-tabPanel>
-
-                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
-                        header="Job Seekers Applied">
-                        <div *ngIf="activeTabIndex == 1">
-                            <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode" [jobData]="this.jobPostData" [candidateName]="this.searchParameter" [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
-                        </div>
-                    </p-tabPanel>
-                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Interviews">
-                        <div *ngIf="activeTabIndex == 2">
-                            <p-tabView (onChange)="changeSubIndex($event);" [activeIndex]="activeTabSubIndex"> 
-                                <p-tabPanel header="All Interviews">
-                                    <div *ngIf="activeTabSubIndex == 0">
-                                        <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
-                                            [isSpecial]="false"></hb-interviews>
-                                    </div>
-                                </p-tabPanel>
-                                <p-tabPanel header="Special Interviews">
-                                    <div *ngIf="activeTabSubIndex == 1">
-                                        <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
-                                            [isSpecial]="true"></hb-interviews >
-                                    </div>
-                                </p-tabPanel>
-                            </p-tabView>
-                        </div>
-                    </p-tabPanel>
-
-                    <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)" header="Job Summary">
-                        <hb-round-wise-summary [jobPostID]="jobPostID"></hb-round-wise-summary>
-                    </p-tabPanel>
-                </p-tabView>
-            </div>
-
-
-
-            <div class="row mt-4 mb-3">
-                <div class="col-6">
-                    <hb-spinner></hb-spinner>
-                    <!-- <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button> -->
-                    <button type="button" class="p-button-link ms-2" (click)="onBack()">Back</button>
-                </div>
-                <!-- <div class="offset-5 col-1" *ngIf="user==='candidate'">
-                    <button (click)="applyJob()" type="button" pButton
-               class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
-                </div> -->
-            </div>
+<div class="page-container" style="overflow: unset;" *ngIf="jobPostData; else loading">
+  <div [class]="user === 'company' ? 'page-content' : ''">
+    <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
+    <div class="container-fluid" style="padding: 0 2rem;">
+      <div class="job-header-row">
+        <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
+        <div class="job-title-flex">
+          <span class="job-title-figma">{{ jobPostData?.title }}</span>
+          <span class="job-code-figma">({{ jobPostData?.jobPostCode }})</span>
         </div>
-        <hb-email-footer></hb-email-footer>
+      </div>
+      <div>
+        <!-- Job details============================================================================ -->
+        <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
+          <p-tabPanel header="Overview">
+            <ng-container *ngIf="checkRole()">
+              <!-- Job Summary Section -->
+              <div class="job-summary-box">
+                <div class="job-summary-heading">Job Summary</div>
+                <div class="job-summary-content">
+                  <div class="job-summary-rectangles">
+                    <div class="summary-rectangle">
+                      <div class="summary-text">
+                        <div class="summary-number">
+                          {{ totalCandidatesApplied }}
+                          <img *ngIf="weeklyCandidatesApplied > 0" src="assets/images-v2/VectorUp.svg"
+                            alt="Weekly Increase" class="vector-up-icon" />
+                          <span *ngIf="weeklyCandidatesApplied > 0" class="weekly-count">+{{ weeklyCandidatesApplied }}
+                            this week</span>
+                        </div>
+                        <div class="summary-label">Jobseeker Applied</div>
+                      </div>
+                      <div class="summary-icon">
+                        <img src="assets/images-v2/Group.svg" alt="Jobseeker Applied" />
+                      </div>
+                    </div>
+                    <div class="summary-rectangle">
+                      <div class="summary-text">
+                        <div class="summary-number">
+                          {{ shortlistedCount }}
+                          <span class="percentage-text">{{ getShortlistedPercentage() }}% of total</span>
+                        </div>
+                        <div class="summary-label">Shortlisted</div>
+                      </div>
+                      <div class="summary-icon">
+                        <img src="assets/images-v2/Group2.svg" alt="Shortlisted" />
+                      </div>
+                    </div>
+                    <div class="summary-rectangle">
+                      <div class="summary-text">
+                        <div class="summary-number">
+                          {{ interviewScheduledCount }}
+                          <span class="conversion-text">{{ getInterviewScheduledPercentage() }}% conversion</span>
+                        </div>
+                        <div class="summary-label">Interview Scheduled</div>
+                      </div>
+                      <div class="summary-icon">
+                        <img src="assets/images-v2/Group3.svg" alt="Interview Scheduled" />
+                      </div>
+                    </div>
+                    <div class="summary-rectangle">
+                      <div class="summary-text">
+                        <div class="summary-number">
+                          {{ averageResponseDays }}
+                          <span class="days-text">Days</span>
+                        </div>
+                        <div class="summary-label">Average Response</div>
+                      </div>
+                      <div class="summary-icon">
+                        <img src="assets/images-v2/Group4.svg" alt="Average Response" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Interview Rounds and Right Side Rectangles -->
+                <div class="interview-rounds-section">
+                  <!-- Interview Rounds (75% width) -->
+                  <div class="interview-rounds-container">
+                    <div class="interview-rounds-list">
+                      <div class="interview-round-item"
+                        *ngFor="let round of jobPostData?.jobPostInterviewDetails; let i = index">
+                        <div class="round-header">
+                          <span class="round-number">Round {{ i + 1 }} : {{ getRoundType(round) }}</span>
+                          <span class="candidate-count">{{ getCandidateCount(round) }} Candidate</span>
+                        </div>
+                        <div class="round-progress">
+                          <div class="progress-and-status">
+                            <div class="progress-bar">
+                              <div class="progress-fill" [style.width.%]="getProgressPercentage(round)"
+                                [style.background]="getProgressBarColor(round)"></div>
+                            </div>
+                            <div class="status-indicators">
+                              <span class="pending-status">
+                                <img src="assets/images-v2/clock.svg" alt="Pending" class="status-icon" />
+                                {{ getPendingCount(round) }} Pending
+                              </span>
+                              <span class="completed-status">
+                                <img src="assets/images-v2/check-circle.svg" alt="Completed" class="status-icon" />
+                                {{ getCompletedCount(round) }} Completed
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Right Side Rectangles (25% width) -->
+                  <div class="right-side-rectangles">
+                    <div class="right-rectangle">
+                      <div class="left-section">
+                        <div class="rectangle-icon">
+                          <span class="rectangle-number">{{ applicationPendingApproval }}</span>
+                        </div>
+                      </div>
+                      <div class="rectangle-content">
+                        <span class="rectangle-text">Application pending approval</span>
+                      </div>
+                      <div class="right-arrow clickable-redirect" (click)="redirectToJobSeekersApplied()"
+                        title="View Pending Approval Candidates on double click">
+                        <img src="assets/images-v2/Redirecting.svg" alt="Redirect to JobSeekers Applied" />
+                      </div>
+                    </div>
+                    <div class="right-rectangle">
+                      <div class="left-section">
+                        <div class="rectangle-icon">
+                          <span class="rectangle-number">{{ interviewPendingFeedback }}</span>
+                        </div>
+                      </div>
+                      <div class="rectangle-content">
+                        <span class="rectangle-text">Interview pending feedback</span>
+                      </div>
+                      <div class="right-arrow clickable-redirect" (click)="redirectToScheduledInterviews()"
+                        title="View Feedback Pending Interviews on double click">
+                        <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Scheduled Interviews" />
+                      </div>
+                    </div>
+                    <div class="right-rectangle">
+                      <div class="left-section">
+                        <div class="rectangle-icon">
+                          <span class="rectangle-number">{{ interviewPendingFinalResults }}</span>
+                        </div>
+                      </div>
+                      <div class="rectangle-content">
+                        <span class="rectangle-text">Interview pending final results</span>
+                      </div>
+                      <div class="right-arrow clickable-redirect" (click)="redirectToDecisionPendingInterviews()"
+                        title="View Decision Pending Interviews on double click">
+                        <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Decision Pending Interviews" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div #editJobsSection *ngIf="showEditJobs">
+                <hb-edit-jobs (ngAfterViewInit)="onEditJobsComponentInit()"></hb-edit-jobs>
+              </div>
+
+              <!-- <div class="basic-info-box">
+                <div class="section-heading">Basic Information</div>
+                <div class="basic-info-flex-row">
+                  <div class="basic-info-col">
+                    <div class="field-label">Job Type</div>
+                    <div class="field-value">
+                      {{ jobPostData ? masterMapData['jobTypes']?.[jobPostData?.jobTypeID] : '' }}
+                    </div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Compensation</div>
+                    <div class="field-value">{{ jobPostData?.compensation }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Work Mode</div>
+                    <div class="field-value">{{ getWorkPlace(jobPostData?.modeOfWork) }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Industry</div>
+                    <div class="field-value">{{ jobPostData? masterMapData['industries']?.[jobPostData?.industryID]:''
+                      }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Department</div>
+                    <div class="field-value">{{ jobPostData?.departmentID | idToNamePipe: 'departmentID' | async }}
+                    </div>
+                  </div>
+                </div>
+                <div class="basic-info-flex-row">
+                  <div class="basic-info-col">
+                    <div class="field-label">Country</div>
+                    <div class="field-value">{{ getCountryNames() }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Location/s</div>
+                    <div class="field-value">{{ getLocationNames() }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Open Positions</div>
+                    <div class="field-value">{{ jobPostData?.requirement }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Applied On</div>
+                    <div class="field-value">{{ jobPostData?.jobPostInterviewDetails?.[0]?.createdDate ?
+                      (jobPostData.jobPostInterviewDetails[0].createdDate | date: 'mediumDate') : '—' }}</div>
+                  </div>
+                  <div class="basic-info-col">
+                    <div class="field-label">Valid Till</div>
+                    <div class="field-value">{{ jobPostData?.expiryDate | date: 'mediumDate' }}</div>
+                  </div>
+                </div>
+                <div class="job-description-block">
+                  <div class="job-description-label">Job Description</div>
+                  <div class="field-value desc-text">
+                    <span [innerHTML]="cleanedDescription"></span>
+                    <span *ngIf="jobPostData?.description && showViewMore" class="view-more-link"
+                      (click)="expandDescription()"> View more</span>
+                  </div>
+                </div>
+                <div class="section-heading">Qualifications and skills</div>
+                <div class="qualifications-skills-box">
+                  <div class="qual-spec-flex-row">
+                    <div class="qual-spec-col">
+                      <div class="qual-label">Qualification</div>
+                      <div class="qual-value">{{
+                        masterMapData['qualifications']?.[jobPostData?.jobPostQualifications[0]?.qualificationID] || '—'
+                        }}</div>
+                    </div>
+                    <div class="qual-spec-col">
+                      <div class="qual-label">Specialization</div>
+                      <div class="qual-value">{{
+                        masterMapData['specializations']?.[jobPostData?.jobPostQualifications[0]?.specializationID] ||
+                        '—' }}</div>
+                    </div>
+                  </div>
+                  <div class="skills-section-label mt-2">Required Skills</div>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <ng-container *ngIf="requiredListSkills.length; else noRequiredSkills">
+                      <div *ngFor="let reqSkill of requiredListSkills" class="skill-chip">
+                        <span class="skill-name">{{ masterMapData['skills']?.[reqSkill.skillID] }}</span>
+                        <span class="skill-exp">{{ reqSkill.yearsOfExperience ?
+                          applyMonthsToYearAndMonths(reqSkill.yearsOfExperience) : '' }}</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noRequiredSkills>
+                      <span class="qual-label">No Required Skills Added</span>
+                    </ng-template>
+                  </div>
+                  <div class="skills-section-label mt-2">Desired Skills</div>
+                  <div class="d-flex flex-wrap gap-2 mb-2">
+                    <ng-container *ngIf="desiredListSKills.length; else noDesiredSkills">
+                      <div *ngFor="let desSkill of desiredListSKills" class="skill-chip">
+                        <span class="skill-name">{{ masterMapData['skills']?.[desSkill.skillID] }}</span>
+                        <span class="skill-exp">{{ desSkill.yearsOfExperience ?
+                          applyMonthsToYearAndMonths(desSkill.yearsOfExperience) : '' }}</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noDesiredSkills>
+                      <span class="qual-label">No Desired Skills Added</span>
+                    </ng-template>
+                  </div>
+                </div>
+                <div
+                  *ngIf="loginData?.userType && (loginData?.userType[0] == 'COMPANY_USER' || loginData?.userType[0] == 'COMPANY_ADMIN')"
+                  class="row mt-4">
+                  <div class="skills-section">
+                    <div class="skills-head ">
+                      <div class="section-heading"><span>Interview Rounds</span></div>
+                    </div>
+
+                    <div class="interview-table-figma">
+                      <table style="width:100%">
+                        <thead>
+                          <tr>
+                            <th class="interview-header-cell">Round</th>
+                            <th class="interview-header-cell">Interview type</th>
+                            <th class="interview-header-cell">Round type</th>
+                            <th class="interview-header-cell">Automatic schedule</th>
+                            <th class="interview-header-cell">Relevant Skills</th>
+                            <th class="interview-header-cell">Interviewers Experience</th>
+                            <th class="interview-header-cell">External Interviewer</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngFor="let jobInterviewRounds of jobPostData?.jobPostInterviewDetails; let i = index">
+                            <td class="interview-body-cell">{{ jobInterviewRounds.round }}</td>
+                            <td class="interview-type-cell">{{ jobInterviewRounds.interviewType | idToNamePipe:
+                              'interviewTypeID' | async }}</td>
+                            <td class="interview-body-cell">{{ jobInterviewRounds.interviewType == 1 ||
+                              jobInterviewRounds.interviewType == 4 ? '' : jobInterviewRounds.interviewingType }}</td>
+                            <td class="interview-body-cell">{{ jobInterviewRounds.isAutomatic ? 'Yes' : 'No' }}</td>
+                            <td class="interview-body-cell">{{ jobInterviewRounds.relevantSkills }}</td>
+                            <td class="interview-body-cell">{{ jobInterviewRounds.interviewerExperence }}</td>
+                            <td class="interview-body-cell">{{ jobInterviewRounds.includeExternalInterviewer ? 'Yes' :
+                              'No' }}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div> -->
+
+              <!-- <div class="row mt-5">
+                <div class="row mt-5">
+                  <div class="skills-section">
+                    <div class="skills-head ">
+                      <div>Locations</div>
+                    </div>
+                    <div *ngIf="!companyLocations?.length">
+                      <p class="pl-1">No Locations Added</p>
+                    </div>
+                    <div class="list-records" *ngIf="!!companyLocations?.length">
+                      <ul class="locations">
+                        <li *ngFor="let location of companyLocations">
+                          <i class="pi pi-map-marker"></i>&nbsp;
+                          <span>
+                            {{ location.streetAddress && location.streetAddress + ", "
+                            }}{{ location.cityID | idToNamePipe : "cityID" | async }},
+                            {{ location.stateID | idToNamePipe : "stateID" | async }},
+                            {{ location.countryID | idToNamePipe : "countryID" | async }}
+                            {{ location.zipCode }}
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mt-5">
+                  <div class="skills-section">
+                    <div class="skills-head ">
+                      <div>Benefits</div>
+                    </div>
+                    <div *ngIf="!companyBenefits?.length">
+                      <p class="pl-1">No Benefit Added</p>
+                    </div>
+                    <ul class="benefits-section" *ngIf="!!companyBenefits?.length">
+                      <li *ngFor="let benefit of companyBenefits; let i = index" class="d-flex flex-column gap-1">
+                        <div class="d-flex gap-1" style="flex-direction: column;">
+                          <span class="d-flex" style="padding-left: 5px;">
+                            <button pButton type="button" icon="pi pi-check" iconPos="left"
+                              class="p-button-primary p-button-rounded   benefit-name benefit-btn-check">
+                            </button>
+                            <p class="fw-bold">{{ benefit.benefitName }}</p>
+                          </span>
+                          <p lang="de" class="description"
+                            style="padding-left: 20px;word-break: break-word; hyphens: auto;">
+                            {{
+                            benefit.description }}</p>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div> -->
+            </ng-container>
+            <ng-container *ngIf="!checkRole() && startCheckRole">
+              You don't have access to view this details.
+            </ng-container>
+          </p-tabPanel>
+
+          <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+            header="Jobseekers Applied">
+            <div *ngIf="activeTabIndex == 1">
+              <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode"
+                [jobData]="this.jobPostData" [candidateName]="this.searchParameter"
+                [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
+            </div>
+          </p-tabPanel>
+          <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+            header="Scheduled Interviews">
+            <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
+              [isSpecial]="false"></hb-interviews>
+          </p-tabPanel>
+        </p-tabView>
+      </div>
+      <!-- <div class="row mt-4 mb-3">
+        <div class="col-6">
+          <hb-spinner></hb-spinner>
+          <button pButton class="p-button-primary me-2" label="Back" (click)="onBack()"></button>
+          <button type="button" class="p-button-link ms-2" (click)="onBack()">Back</button>
+        </div>
+        <div class="offset-5 col-1" *ngIf="user==='candidate'">
+          <button (click)="applyJob()" type="button" pButton class="p-button-primary rounded-button me-2 ms-2"
+            [label]="'Apply'"></button>
+        </div>
+      </div> -->
     </div>
-    <!-- <p-toast></p-toast> -->
+    <hb-email-footer></hb-email-footer>
+  </div>
 </div>
+
+<ng-template #loading>
+  <div class="page-container" style="overflow: unset;">
+    <div class="color-bg" [class]="user === 'company' ? 'page-content' : ''">
+      <hb-header-navbar *ngIf="user==='company'" feature="company"></hb-header-navbar>
+      <div class="container-fluid">
+        <div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
+          <hb-spinner></hb-spinner>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<!-- <p-dialog *ngIf="user==='candidate'" header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
+  [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
+  <div style="width: 100%;" class="d-flex mb-3">
+    <img src="assets/images/dummy-user.png" alt="dummy-user"
+      style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
+    <div class="d-flex flex-column justify-content-center ms-4">
+      <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
+      <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe :
+        "countryID" | async }}</p>
+    </div>
+  </div>
+  <div [formGroup]="applyForm">
+    <div class="grid-comp-resp">
+      <div>
+        <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
+          label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
+          emailErrorMessage="Please enter valid Email">
+          <span class="p-inputgroup-addon" leftIcon>
+            <i class="pi pi-envelope"></i>
+          </span>
+        </hb-email>
+      </div>
+
+      <div>
+        <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number" placeholder=""
+          [required]="true" requiredErrorMessage="Please enter mobile number">
+          <span class="p-inputgroup-addon" leftIcon>{{ clientPage ? 'N/A' : candidateInfo?.mobile[0]}}</span>
+        </hb-textinput>
+      </div>
+    </div>
+
+    <div class=" grid-comp-resp" style="display: flex;flex-direction: column; gap: 20px;">
+
+      <div>
+        Be sure to include an updated resume
+      </div>
+
+      <div *ngIf="uploadedFileName"
+        style="height: 60px;width: 100%;display: flex;flex-direction: row;border: 1px solid black;">
+        <div
+          [ngStyle]="{'width': '10%', 'backgroundColor': getBackgroundColor(), 'display': 'flex', 'justify-content': 'center', 'align-items': 'center', 'color': 'white'}">
+          {{uploadedFileType == 'application/pdf' ? 'PDF' : 'DOCX'}}</div>
+        <div style="width: 80%;display: flex; flex-direction: column; justify-content: center;align-items: center;">
+          <span> {{uploadedFileName ? uploadedFileName : 'My_resume_2024'}} </span>
+          <span style="font-size: 12px;"> Updated on {{loggedInCandidate.user.modifiedDate | date:'shortDate'
+            }}</span>
+        </div>
+        <div style="width: 10%;display: flex;align-items: center;justify-content: center;">
+          <p-radioButton (click)="radioClicked($event)"></p-radioButton>
+        </div>
+      </div>
+
+      <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
+      <div class="w-full d-flex justify-content-start flex-column">
+        <button pButton class=" p-button-outlined mx-2" type="submit"
+          style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #22BD52 !important;color: #22BD52 !important;border-radius: 100px;"
+          (click)="userResume.click()">
+          <span class="material-symbols-outlined" style="color: #22BD52;">
+            upload_file
+          </span>
+          Upload Resume</button>
+        <div style="font-size: 12px;padding-left: 10px;"> DOC / DOCX / PDF (2MB)</div>
+      </div>
+    </div>
+
+    <button pButton class="p-button-primary mx-2" type="submit" label="Apply" (click)="applyJob()"></button>
+    <button pButton type="button" label="Cancel" class="p-button-danger" (click)="modalOptions.show=false"></button>
+  </div>
+</p-dialog> -->

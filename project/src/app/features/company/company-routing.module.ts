@@ -41,6 +41,10 @@ import { JobSeekerTabComponent } from './job-seeker-tab/job-seeker-tab.component
 import { InterviewerFeedbackComponent } from '../interviewer/interviewer-feedback/interviewer-feedback.component';
 import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-feed/interviewer-view-feed.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
+import { CompanyManagementComponent } from './company-management/company-management.component';
+import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
+import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
+import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: CompanyDashboardComponent },
@@ -93,8 +97,20 @@ const routes: Routes = [
     component: InterviewerFeedbackComponent
   },
   {
+    path: 'company-management',
+    component: CompanyManagementComponent
+  },
+  {
     path: 'view-interviewer-feedback/:id',
     component: InterviewerViewFeedComponent
+  },
+  {
+    path: 'jobs/schedule-interview-tzv02',
+    component: ScheduleInterViewTZV02Component
+  },
+  {
+    path: 'applied-candidate-details/:id',
+    component: AppliedCandidateDetailsPageComponent
   },
 ];
 

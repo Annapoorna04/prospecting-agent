@@ -6,7 +6,7 @@ import { FormControl } from '@angular/forms';
   templateUrl: './email.component.html',
   styles: [`
   .p-inputtext.ng-dirty.ng-invalid {
-    border-color: #B00020!important;
+    border-color: #FF0004!important;
   }
 `]
 })

@@ -1,0 +1,174 @@
+
+.pixel-perfect-container {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  background: #fff;
+  border-radius: 32px;
+  padding: 12px;
+  max-width: 480px;
+  border: 1px solid #e6e6e6;
+}
+
+.pixel-perfect-left {
+  background: url("/assets/app-images/wave.png") no-repeat center/cover;
+  border-radius: 32px;
+  width: 290px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  box-shadow: 0 4px 24px 0 rgba(11, 76, 106, 0.08);
+}
+
+.pixel-perfect-art {
+  width: 100%;
+  height: 120px;
+  border-radius: 24px;
+  margin-bottom: 8px;
+}
+
+.pixel-perfect-left h2 {
+  margin: 0 0 8px 0;
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+}
+
+.pixel-perfect-btn {
+  background: #22BD52;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 400;
+  border: none;
+  border-radius: 32px;
+  padding: 12px 30px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px 0 rgba(25, 194, 11, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.2s;
+}
+
+.pixel-perfect-btn:hover {
+  background: #13a10e;
+}
+
+.pixel-perfect-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
+.pixel-perfect-right {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pixel-perfect-right-empty-state {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  padding: 24px;
+}
+
+.pixel-perfect-invite-card {
+  background: #eaf7fd;
+  border-radius: 24px;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px 0 rgba(11, 76, 106, 0.04);
+  padding: 0 16px;
+  font-family: "Poppins";
+  margin-left: 8px;
+  transition: box-shadow 0.2s, padding 0.2s, width 0.2s;
+  cursor: pointer;
+}
+
+.pixel-perfect-invite-card-empty-state {
+  background: #eaf7fd;
+  border-radius: 24px;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px 0 rgba(11, 76, 106, 0.04);
+  padding: 0 16px;
+  font-family: "Poppins";
+  margin: 0 8px;
+  transition: box-shadow 0.2s, padding 0.2s, width 0.2s;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.pixel-perfect-invite-content {
+  line-height: 1.3;
+  padding-top: 20px;
+  color: #004D73;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.pixel-perfect-invite-content-empty-state {
+  line-height: 1.3;
+  padding-top: 2px;
+  color: #004D73;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .pixel-perfect-container {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .pixel-perfect-right {
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .pixel-perfect-invite-card {
+    min-height: 64px;
+    margin-left: 0;
+    width: 100%;
+    padding: 8px 12px;
+    box-shadow: 0 1px 6px 0 rgba(11, 76, 106, 0.08);
+  }
+  .pixel-perfect-invite-card-empty-state {
+    min-height: 64px;
+    margin-left: 0;
+    width: 100%;
+    padding: 8px 12px;
+    box-shadow: 0 1px 6px 0 rgba(11, 76, 106, 0.08);
+    justify-content: space-between;
+  }
+  .pixel-perfect-invite-content {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .pixel-perfect-invite-content-empty-state {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}
+  

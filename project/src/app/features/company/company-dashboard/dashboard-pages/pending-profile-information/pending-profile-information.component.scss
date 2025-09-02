@@ -1,0 +1,110 @@
+.profile-status-card {
+    display: flex;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 2rem;
+    // padding: 6px 14px;
+    padding-right: 12px;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    font-family: 'Poppins';
+    width: fit-content;
+  
+    .progress-circle {
+      width: 40px;
+      height: 40px;
+  
+      svg {
+        width: 100%;
+        height: 100%;
+  
+        .circle-bg {
+          fill: none;
+          stroke: #e6e6e6;
+          stroke-width: 3.8;
+        }
+  
+                .circle-progress {
+          fill: none;
+          stroke: #fbbc05; // Default yellow color
+          stroke-width: 3.8;
+          stroke-linecap: round;
+          stroke-dasharray: 70, 100;
+          transform: rotate(77deg) scaleX(-1);
+          transform-origin: 50% 50%;
+
+          // Dynamic color classes based on completion percentage
+          &.low {
+            stroke: #ef4444; // Red for < 30%
+          }
+
+          &.medium {
+            stroke: #f59e0b; // Orange for 30-70%
+          }
+
+          &.high {
+            stroke: #10b981; // Green for >= 70%
+          }
+        }
+
+        .percentage {
+          fill: #000;
+          font-size: 10px;
+          font-weight: 600;
+          text-anchor: middle;
+          dominant-baseline: middle;
+
+          // Dynamic color classes for percentage text
+          &.low {
+            fill: #ef4444; // Red for < 30%
+          }
+
+          &.medium {
+            fill: #f59e0b; // Orange for 30-70%
+          }
+
+          &.high {
+            fill: #10b981; // Green for >= 70%
+          }
+        }
+      }
+    }
+  
+    .profile-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+  
+      .status-text {
+        font-size: 13px;
+        color: #666666;
+      }
+  
+      .complete-link {
+        font-size: 14px;
+        font-weight: 600;
+        color: #00b300;
+        text-decoration: underline;
+  
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  
+    // .icon-wrapper {
+    //   background-color: #f5f5f5;
+    //   border-radius: 50%;
+    //   width: 32px;
+    //   height: 32px;
+    //   display: flex;
+    //   align-items: center;
+    //   justify-content: center;
+  
+    //   .material-icons {
+    //     font-size: 18px;
+    //     color: #333;
+    //   }
+    // }
+  }
+  

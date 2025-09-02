@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { Observable, debounceTime, fromEvent } from 'rxjs';
 import { CalendarOptions } from '@fullcalendar/core'; // useful for typechecking
@@ -16,6 +16,10 @@ import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
+import { collection, doc, Firestore, onSnapshot, updateDoc } from '@angular/fire/firestore';
+import { Messaging, onMessage } from '@angular/fire/messaging';
+import { inject } from '@angular/core';
+
 @Component({
   selector: 'hb-company-dashboard',
   templateUrl: './company-dashboard.component.html',
@@ -23,6 +27,8 @@ import { CommonService } from '../../../shared/services/common.service';
   providers: [provideEcharts()],
 })
 export class CompanyDashboardComponent implements OnInit {
+  isMobileView: boolean = false;
+  hasAnyData: boolean = false;
 
   @ViewChild("mainFilterDiv") mainFilterDiv !: ElementRef;
 
@@ -62,6 +68,19 @@ export class CompanyDashboardComponent implements OnInit {
   lowBalanceAlertVisible: boolean = false;
   lowBalanceAlertShown = false;
   remindAdminPopupVisible = false;
+
+  // Search and filter properties
+  searchUsers: any[] = [];
+  selectedUser: any = null;
+  isSearchLoading: boolean = false;
+  dateRange: Date[] = [];
+  
+  // Role-based dashboard properties
+  currentUserRole: string = '';
+  showAdminDashboard: boolean = true;
+  showInterviewerDashboard: boolean = false;
+  showRecruiterDashboard: boolean = false;
+  isCompanyAdmin: boolean = false;
 
   echartsIntance!: ECharts;
   echartsIntanceAvgTimeOption!: ECharts;
@@ -123,6 +142,10 @@ export class CompanyDashboardComponent implements OnInit {
   ]
   plan: number = 0;
   isEnterprise: boolean = false;
+  notifications: any[] = [];
+  notificationData: { [key: string]: any[] } = {};
+  private firestore: Firestore = inject(Firestore);
+  private msg: Messaging = inject(Messaging);
 
   constructor(
     private store: Store<IAppState>,
@@ -137,15 +160,20 @@ export class CompanyDashboardComponent implements OnInit {
 
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    this.resize();
+    if (isPlatformBrowser(this.platformId)) {
+      this.resize();
+    }
   }
   userID: any
   companyID: any
 
   ngOnInit(): void {
+    this.checkViewport();
     this.updateChartOptions();
     this.updateStackedBarOptions();
     this.updateStackedLineBarOption();
+    this.initNotifications();
+    this.checkUserType();
   
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -203,18 +231,20 @@ export class CompanyDashboardComponent implements OnInit {
   };
 
   resize() {
-    fromEvent(window, 'resize')
-      .pipe(debounceTime(200))
-      .subscribe((e) => {
-        if (this.echartsIntance) {
-          this.echartsIntance.resize({
-            animation: {
-              duration: 1500,
-              easing: 'elasticOut',
-            },
-          });
-        }
-      });
+    if (typeof window !== 'undefined') {
+      fromEvent(window, 'resize')
+        .pipe(debounceTime(200))
+        .subscribe((e) => {
+          if (this.echartsIntance) {
+            this.echartsIntance.resize({
+              animation: {
+                duration: 1500,
+                easing: 'elasticOut',
+              },
+            });
+          }
+        });
+    }
   }
 
   toggleDropdownValue(e: any) {
@@ -254,6 +284,13 @@ export class CompanyDashboardComponent implements OnInit {
 
     fo.companyAdminID = this.userID
     fo.companyID = this.companyID
+    
+    // Add selected user ID if available
+    if (this.selectedUser && this.selectedUser.userID) {
+      fo.selectedUserID = this.selectedUser.userID;
+      console.log('Dashboard summary with selected user:', this.selectedUser.userID);
+    }
+    
     if (startDate && endDate) {
       fo.startDate = startDate
       fo.endDate = endDate
@@ -282,6 +319,8 @@ export class CompanyDashboardComponent implements OnInit {
         this.applicantsCardData.Applied = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Applied')
         this.applicantsCardData.Shortlisted = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Shortlisted')
         this.applicantsCardData.Rejected = this.getCountByStatus(this.cardData?.totalJobApplicantsStatusCount, 'Rejected')
+
+        this.updateHasAnyData();
 
         this.comapnyservice.getCompanyDahboardGraphData(fo).subscribe({
           next: (gd: any) => {
@@ -508,7 +547,7 @@ export class CompanyDashboardComponent implements OnInit {
         encode: { x: 'month', y: 'score' },
         datasetIndex: this.totalApplicantData ? 0 : 1,
         itemStyle: {
-          color: '#1ba80f' // Set the bar color to #1ba80f
+          color: '#22BD52' // Set the bar color to #22BD52
         },
         label: {
           show: true,
@@ -817,6 +856,22 @@ export class CompanyDashboardComponent implements OnInit {
     return sum
   }
 
+  getApplicantsTotal() {
+    const sum = this.applicantsCardData.InterviewScheduled + this.applicantsCardData.Applied +
+      this.applicantsCardData.Shortlisted + this.applicantsCardData.Rejected;
+    return sum;
+  }
+
+  private updateHasAnyData(): void {
+    const total = this.getJobSumTotal() + this.getJobInterviewTotal() + this.getApplicantsTotal();
+    this.hasAnyData = total > 0;
+  }
+
+  onEmptyImageError(e: Event) {
+    const target = e.target as HTMLImageElement;
+    target.src = 'assets/images-v2/otp.svg';
+  }
+
   navigateToInterview(status: any) {
     this.router.navigate([`/company/interviews`], {
       queryParams: {
@@ -839,6 +894,14 @@ export class CompanyDashboardComponent implements OnInit {
     })
   }
 
+  goToPostJob() {
+    this.router.navigate(['/company/jobs/post-job']);
+  }
+
+  goToSearchCandidates() {
+    this.router.navigate(['/company/search-candidates']);
+  }
+
   isEnterpriseOk() {
     this.isEnterprise = false;
     this.resetRoute();
@@ -849,5 +912,253 @@ export class CompanyDashboardComponent implements OnInit {
     this.router.navigate([currentPath], { queryParams: {} });
   }
 
+  initNotifications() {
+    const userService = this.userSrvc;
+    const loginData: any = userService.getLoginData();
+    const loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
+    const userProfileCollection = collection(this.firestore, 'notifications');
+    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
+      this.notifications = [];
+      snapshot.docChanges().forEach((change) => {
+        if (change.doc.data().UserId == loggedInUserID) {
+          let data = change.doc.data();
+          data.id = change.doc.id;
+          this.notifications.push(data);
+        }
+      });
+      this.groupNotifications();
+    });
+  }
+
+  groupNotifications() {
+    this.notificationData = this.notifications.reduce((acc, item) => {
+      if (!acc[item.CategoryId]) {
+        acc[item.CategoryId] = [];
+      }
+      acc[item.CategoryId].push(item);
+      return acc;
+    }, {} as any);
+    const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
+      if (a.IsSeen === b.IsSeen) {
+        if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
+          return (
+            b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
+          );
+        }
+        return b.NotificationTime.seconds - a.NotificationTime.seconds;
+      }
+      return a.IsSeen - b.IsSeen;
+    };
+    for (let key in this.notificationData) {
+      if (this.notificationData.hasOwnProperty(key)) {
+        this.notificationData[key].sort(sortByIsSeenAndTime);
+      }
+    }
+  }
+  @HostListener('window:resize', [])
+  onWindowResize() {
+    this.checkViewport();
+  }
+
+  private checkViewport() {
+    this.isMobileView = window.innerWidth < 1200;
+  }
+
+  // Search functionality methods
+  onDropdownShow(): void {
+    // Load all users when dropdown opens
+    if (this.searchUsers.length === 0) {
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+              console.log('All users loaded for dropdown on show:', this.searchUsers.length, 'users');
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error loading all users on dropdown show:', error);
+          }
+        });
+    }
+  }
+
+  onSearchUsers(event: any): void {
+    const searchText = event.filter || '';
+    if (searchText.length >= 2) {
+      // Search with specific text
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, searchText)
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error searching users:', error);
+          }
+        });
+    } else {
+      // Show all users when dropdown opens without search
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+              console.log('All users loaded for dropdown:', this.searchUsers.length, 'users');
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error loading all users:', error);
+          }
+        });
+    }
+  }
+
+  // Date filter methods
+  onDateRangeChange(event: any): void {
+    if (this.dateRange && this.dateRange.length === 2 && this.dateRange[0] && this.dateRange[1]) {
+      // Automatically apply the filter when date range is selected
+      this.startDate = this.dateRange[0];
+      this.endDate = this.dateRange[1];
+      this.getDashboardSummary(this.startDate, this.endDate);
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Date Filter Applied',
+        detail: `Showing data from ${this.dateRange[0].toLocaleDateString()} to ${this.dateRange[1].toLocaleDateString()}`,
+        life: 3000
+      });
+    }
+  }
+
+  // Handle user selection from dropdown
+  onUserSelected(user: any): void {
+    // Only allow user selection if current user is COMPANY_ADMIN
+    if (!this.isCompanyAdmin) {
+      console.log('User selection not allowed - not a COMPANY_ADMIN');
+      return;
+    }
+    
+    this.selectedUser = user;
+    console.log('User selected:', user);
+    
+    if (user) {
+      this.currentUserRole = user.role;
+      this.updateDashboardVisibility();
+      
+      this.toastService.add({
+        severity: 'info',
+        summary: 'User Selected',
+        detail: `Viewing dashboard for ${user.firstName} ${user.lastName} (${user.role})`,
+        life: 3000
+      });
+      
+      // Refresh dashboard data with selected user
+      this.getDashboardSummary(this.startDate, this.endDate);
+    } else {
+      // Reset to admin view when no user selected
+      this.currentUserRole = '';
+      this.updateDashboardVisibility();
+      this.getDashboardSummary(this.startDate, this.endDate);
+    }
+  }
+
+  // Update dashboard visibility based on user role
+  updateDashboardVisibility(): void {
+    // Reset all flags
+    this.showAdminDashboard = false;
+    this.showInterviewerDashboard = false;
+    this.showRecruiterDashboard = false;
+    
+    // Set appropriate dashboard based on role
+    switch (this.currentUserRole) {
+      case 'COMPANY_ADMIN':
+      case '':
+        this.showAdminDashboard = true;
+        break;
+      case 'INTERVIEWER':
+        this.showInterviewerDashboard = true;
+        break;
+      case 'RECRUITER':
+        this.showRecruiterDashboard = true;
+        break;
+      default:
+        this.showAdminDashboard = true;
+        break;
+    }
+    
+    console.log('Dashboard visibility updated:', {
+      role: this.currentUserRole,
+      admin: this.showAdminDashboard,
+      interviewer: this.showInterviewerDashboard,
+      recruiter: this.showRecruiterDashboard
+    });
+  }
+
+  // Check if current user is COMPANY_ADMIN
+  checkUserType(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData = localStorage.getItem('loginData');
+      if (loginData) {
+        try {
+          const parsedData = JSON.parse(loginData);
+          this.isCompanyAdmin = parsedData?.userType?.includes('COMPANY_ADMIN') || false;
+          console.log('User type check:', { userType: parsedData?.userType, isCompanyAdmin: this.isCompanyAdmin });
+        } catch (error) {
+          console.error('Error parsing login data:', error);
+          this.isCompanyAdmin = false;
+        }
+      } else {
+        this.isCompanyAdmin = false;
+      }
+    } else {
+      this.isCompanyAdmin = false;
+    }
+  }
+
+  clearDateFilter(): void {
+    this.dateRange = [];
+    this.startDate = '';
+    this.endDate = '';
+    this.selectedUser = null;
+    this.currentUserRole = '';
+    this.updateDashboardVisibility();
+    this.getDashboardSummary();
+    
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Filters Cleared',
+      detail: 'All filters have been reset.',
+      life: 3000
+    });
+  }
 }
 

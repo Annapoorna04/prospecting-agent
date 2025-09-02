@@ -1,0 +1,6 @@
+<nav class="nav-bar-v2">
+    <div class="nav-logo">
+      <img [src]="'assets/images-v2/Vector.svg'" alt="HiperBrains Logo" class="logo-icon">
+    </div>
+    <button *ngIf="showLogout$ | async" class="btn-link-success" type="button" (click)="skipButton ? skip() : logOut()">{{ skipButton ? 'Skip' : 'Logout' }}</button>
+</nav> 

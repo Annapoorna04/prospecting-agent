@@ -1,0 +1,895 @@
+<hb-header-navbar feature="company"></hb-header-navbar>
+
+<!-- Global Loading Spinner -->
+<hb-spinner *ngIf="isPageLoading"></hb-spinner>
+
+<div class="schedule-interview-container">
+  <div class="page-bar">
+    <button type="button" class="back-btn" (click)="goBack()" aria-label="Go back">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 class="title">{{ title }}</h1>
+    <!-- <div class="date-picker-section">
+       <span class="date-label">Date:</span>
+       <p-calendar [(ngModel)]="selectedDateQuick" [showIcon]="true" dateFormat="dd MM yy"
+         [readonlyInput]="true" [disabled]="activeTab !== 'quick'" [minDate]="minDateQuick"
+         (onSelect)="onDateSelectedQuick($event)" (onChange)="onDateSelectedQuick($event)">
+       </p-calendar>
+     </div> -->
+  </div>
+
+  <!-- Minimal Product UI Header Strip -->
+  <div class="product-header-strip">
+    <div class="header-card">
+      <!-- Top Row -->
+      <div class="top-row">
+        <!-- Left: Avatar + Name/Subtext -->
+        <div class="left-section">
+          <div class="avatar">
+            <div class="profile-picture" *ngIf="!candidate.avatarUrl">
+              <div class="initials-circle" [style.background]="getInitialsColor(candidate)">
+                {{ getInitials(candidate.name || 'Unknown') }}
+              </div>
+            </div>
+            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" [alt]="candidate.name" />
+          </div>
+          <div class="text-block">
+            <div class="name">{{ candidate.name || 'Unknown Name' }}</div>
+            <div class="subtext">{{ candidate.role || 'No Role' }}</div>
+          </div>
+        </div>
+
+        <!-- Center: Location -->
+        <div class="center-section">
+          <div class="location-line">
+            <img src="assets/images-v2/locate-icon.svg" alt="">
+            <span class="location-text">
+              <ng-container *ngIf="candidate.stateID && candidate.countryID">
+                {{ candidate.stateID | idToNamePipe:'stateID' | async }}, {{ candidate.countryID |
+                idToNamePipe:'countryID' | async }}
+              </ng-container>
+              <ng-container *ngIf="!candidate.stateID && candidate.countryID">
+                {{ candidate.countryID | idToNamePipe:'countryID' | async }}
+              </ng-container>
+              <ng-container *ngIf="candidate.stateID && !candidate.countryID">
+                {{ candidate.stateID | idToNamePipe:'stateID' | async }}
+              </ng-container>
+              <ng-container *ngIf="!candidate.stateID && !candidate.countryID">
+                Location not specified
+              </ng-container>
+              <ng-container *ngIf="candidate.timezone && (candidate.stateID || candidate.countryID)">
+                ; {{ candidate.timezone.split(' ')[0] }} ({{ candidate.timezone.split(' ')[0] === 'IST' ? 'India
+                Standard Time' : candidate.timezone }})
+              </ng-container>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Badge -->
+        <div class="right-section">
+          <img src="assets/images-v2/round-icon.svg" class="badge-img">
+          <div class="candidate-badge">{{ candidate.badge }}</div>
+        </div>
+      </div>
+
+      <!-- Bottom: Information Bar - Full Width -->
+      <div class="info-bar" *ngIf="isFromSpecialRound && candidate.note">
+        <div class="note-chip">Note:</div>
+        <div class="note-text">{{ candidate.note }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- <div class="custom-tab-headers">
+      <div class="tab-header" [class.active]="activeTab === 'quick'" (click)="setActiveTab('quick')">
+        Quick Schedule
+      </div>
+      <div class="tab-header" [class.active]="activeTab === 'custom'" (click)="setActiveTab('custom')">
+        Custom Schedule
+      </div>
+    </div> -->
+
+    <!-- Full width content - no tab container constraints -->
+    <div class="quick-schedule-content" [class.enabled]="true" [class.disabled]="false" [class.expanded]="true"
+      [class.collapsed]="false">
+      <div class="card">
+        <div class="section">
+          <div class="section-head between">
+            <div>
+              <h3>Candidate availability</h3>
+              <p *ngIf="candidateSlots.length > 0">Select a time slot that aligns with the interviewer's
+                availability.</p>
+            </div>
+            <div class="date-picker-section">
+              <span class="date-label">Date:</span>
+              <p-calendar [(ngModel)]="selectedDateQuick" [showIcon]="true" dateFormat="dd MM yy" [readonlyInput]="true"
+                [disabled]="activeTab !== 'quick'" [minDate]="minDateQuick" (onSelect)="onDateSelectedQuick($event)"
+                (onChange)="onDateSelectedQuick($event)">
+              </p-calendar>
+            </div>
+          </div>
+
+          <div class="chips">
+            <button class="chip" *ngFor="let s of candidateSlots; let i = index"
+              [class.selected]="selectedSlotIndex === i" [class.past]="s.isPast" [disabled]="s.isPast"
+              (click)="onCandidateSlotClick(i, s)">
+              {{s.label}}
+            </button>
+            <div class="no-slots-message" *ngIf="candidateSlots.length === 0">
+              No time slots available for {{ selectedDateQuick | date:'EEEE' }}.
+            </div>
+          </div>
+        </div>
+
+        <div class="section mt-2">
+          <div style="display: flex; justify-content: space-between;">
+            <div class="section-head between">
+              <h3 [class.matching-slots]="getSectionHeading() === 'Matching Slots'">
+                {{ getSectionHeading() }}
+              </h3>
+              <!-- <div class="d-flex align-items-center gap-2">
+                <div class="search">
+                  <span class="material-symbols-outlined">search</span>
+                  <input type="text" placeholder="Search by name or email" [(ngModel)]="searchText" (ngModelChange)="onSearchTextChange()">
+                </div>
+                  <button class="btn ghost">Add interviewer</button>
+                </div> -->
+            </div>
+
+            <div class="filters">
+              <div class="filter-dropdowns">
+                <app-custom-dropdown [options]="interviewerTypeOptions" [selectedOption]="selectedInterviewerTypeOption"
+                  (selectionChange)="onInterviewerTypeChange($event)" placeholder="All Interviewers"
+                  customClass="filter-dropdown">
+                </app-custom-dropdown>
+                <app-custom-dropdown [options]="rateFilterOptions" [selectedOption]="selectedRateFilterOption"
+                  (selectionChange)="onRateFilterChange($event)" placeholder="Any rate" customClass="filter-dropdown">
+                </app-custom-dropdown>
+                <app-custom-dropdown [options]="starRatingFilterOptions"
+                  [selectedOption]="selectedStarRatingFilterOption" (selectionChange)="onStarRatingFilterChange($event)"
+                  placeholder="Any rating" customClass="filter-dropdown">
+                </app-custom-dropdown>
+                <div class="search">
+                  <span class="material-symbols-outlined">search</span>
+                  <input type="text" placeholder="Search by name or email" [(ngModel)]="searchText"
+                    (ngModelChange)="onSearchTextChange()" (blur)="onSearchInputBlur()">
+
+                  <!-- Search Dropdown -->
+                  <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching)">
+                    <div class="search-results">
+                      <!-- Loading State -->
+                      <div *ngIf="isSearching" class="search-loading">
+                        <span class="material-symbols-outlined rotating">refresh</span>
+                        Searching...
+                      </div>
+
+                      <!-- No Results -->
+                      <div *ngIf="!isSearching && searchResults.length === 0 && searchText.trim()" class="no-results">
+                        No interviewers found for "{{ searchText }}"
+                      </div>
+
+                      <!-- Search Results -->
+                      <div *ngFor="let interviewer of searchResults" class="search-result-item"
+                        (click)="onSearchResultSelect(interviewer)">
+                        <div class="result-email">
+                          <span class="email-text">{{ interviewer.name }}</span>
+                          <span class="email-subtext">{{ interviewer.email }}</span>
+                        </div>
+                        <div class="result-action">
+                          <span class="material-symbols-outlined add-icon">add</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- <div class="add-interviewer-btn">
+                  <button class="btn ghost">Add interviewer</button>
+                </div> -->
+              </div>
+              <!-- <label class="tog">
+                Matching slot interviewers only
+                <span class="switch">
+                  <input type="checkbox" [(ngModel)]="showOnlyMatching" (ngModelChange)="onMatchingToggleChange()">
+                  <span></span>
+                </span>
+              </label> -->
+            </div>
+          </div>
+
+
+
+          <!-- Error State -->
+          <div class="error-state" *ngIf="interviewerLoadError && !isLoadingInterviewers">
+            <p>Failed to load interviewers. Please try again.</p>
+            <button class="btn retry-btn" (click)="retryLoadingInterviewers()">Retry</button>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state"
+            *ngIf="!isLoadingInterviewers && !interviewerLoadError && currentInterviewers.length === 0">
+            <!-- <p>No interviewers available for the selected criteria.</p> -->
+            <p>No interviewers available.</p>
+          </div>
+
+
+
+          <!-- No Matching Slots Message for All Interviewers 
+            <div class="no-matching-slots-message-all" *ngIf="selectedSlot && hasAnyInterviewersWithoutMatchingSlots()">
+              No matching time slots found for some interviewers, but you can still add them and they'll be notified
+            </div> -->
+
+          <!-- Interviewer List - Two Column Grid Layout -->
+          <div class="interviewer-grid"
+            *ngIf="!isLoadingInterviewers && !interviewerLoadError && currentInterviewers.length > 0">
+            <div class="iv-card" *ngFor="let iv of currentInterviewers; trackBy: trackByInterviewer">
+              <div class="iv-left">
+                <div class="profile-picture" *ngIf="!iv.avatar">
+                  <div class="initials-circle" [style.background]="getInitialsColor(iv)">
+                    {{ getInitials(iv.name || 'Unknown') }}
+                  </div>
+                </div>
+                <img *ngIf="iv.avatar" [src]="iv.avatar" alt="" class="avatar sm">
+                <div class="meta">
+                  <div class="name-row">
+                    <span class="name">{{iv.name || 'Unknown Name'}}</span>
+                    <span class="badge" *ngIf="iv.badge">{{iv.badge || 'No Badge'}}</span>
+                  </div>
+                  <div class="sub">
+                    <!-- For newly added interviewers from search, show simplified info -->
+                    <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerInfo">
+                      <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/mail-01.svg" alt=""> {{iv.email || 'No email'}}
+                    </ng-container>
+                    <!-- For existing interviewers, show location and availability -->
+                    <ng-template #existingInterviewerInfo>
+                      <img src="assets/images-v2/locate-icon.svg" alt="">
+                      <span class="location-info">
+                        <ng-container *ngIf="iv.tabDisplayZoneFull || iv.zoneLabel; else apiZoneQuick">{{
+                          iv.tabDisplayZoneFull || iv.zoneLabel }}</ng-container>
+                        <ng-template #apiZoneQuick>
+                          <ng-container *ngIf="iv.timeZoneName && iv.utcOffset">; {{ iv.timeZoneName.split(' ')[0] }}
+                            ({{ iv.utcOffset }})</ng-container>
+                        </ng-template>
+                      </span>
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                      <span class="gap"></span>
+                      <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                    </ng-template>
+                  </div>
+                </div>
+              </div>
+
+              <div class="iv-right">
+                <button class="select-btn" [class.selected]="isInterviewerSelected(iv)"
+                  (click)="toggleInterviewerSelection(iv)">
+                  <span *ngIf="!isInterviewerSelected(iv)"><img src="assets/images-v2/add-icon.svg" alt=""></span>
+                  <span *ngIf="isInterviewerSelected(iv)"><img src="assets/images-v2/selected-icon.svg" alt=""></span>
+                </button>
+              </div>
+
+              <!-- No Matching Slots Message -->
+              <div class="no-matching-slots-message"
+                *ngIf="selectedSlot && isInterviewerSelected(iv) && !hasMatchingSlots(iv)">
+                No matching time slot found, but you can still add this interviewer and they'll be notified
+              </div>
+
+              <!-- Hide availability slots for newly added interviewers from search -->
+              <div class="slots" *ngIf="!iv.isNewlyAddedFromSearch">
+                <div class="slots-title" [class.matching-slots]="getInterviewerSlotsTitle(iv) === 'Matching Slots'">
+                  {{ getInterviewerSlotsTitle(iv) }}
+                </div>
+                <div class="slot-row">
+                  <span class="pill" *ngFor="let s of (iv.matchingSlots?.length ? iv.matchingSlots : iv.availableSlots)"
+                    [class.matching]="isSlotMatching(iv, s)"
+                    [class.dimmed]="!isSlotMatching(iv, s) || (isInterviewerSelected(iv) && !hasMatchingSlots(iv))"
+                    [class.selected]="isInterviewerSlotSelected(iv, s)" [class.past]="s.isPast">
+                    <!-- (click)="selectInterviewerAvailability(iv, {date: selectedDateQuick.toISOString().split('T')[0]}, s)"> -->
+                    {{s.label}}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- <div class="custom-schedule-content" [class.enabled]="customScheduleEnabled"
+        [class.disabled]="!customScheduleEnabled" [class.expanded]="customScheduleExpanded"
+        [class.collapsed]="!customScheduleExpanded">
+        <div class="card">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <div class="right-head">Schedule interview via new time slot</div>
+
+            <div class="date-picker-section">
+              <span class="date-label">Date:</span>
+              <p-calendar [(ngModel)]="selectedDateCustom" [showIcon]="true" dateFormat="dd MM yy"
+                [readonlyInput]="true" [disabled]="activeTab !== 'custom'" [minDate]="minDateCustom"
+                (onSelect)="onDateSelectedCustom($event)" (onChange)="onDateSelectedCustom($event)">
+              </p-calendar>
+            </div>
+          </div>
+
+          <div class="custom-schedule-form">
+            <div class="field">
+              <label>Required time slot</label>
+              <app-custom-dropdown [options]="timeSlotOptions" [selectedOption]="selectedTimeSlotMainOption"
+                (selectionChange)="onTimeSlotMainChange($event)" placeholder="Select time slot"
+                customClass="time-slot-dropdown" [searchable]="true">
+              </app-custom-dropdown>
+            </div>
+            <div class="field">
+              <label>Time zone</label>
+              <app-custom-dropdown [options]="timezoneOptions" [selectedOption]="selectedTimezoneMainOption"
+                (selectionChange)="onTimezoneMainChange($event)"
+                [placeholder]="timezones.length === 0 ? 'Loading timezones...' : 'Select time zone'"
+                customClass="timezone-dropdown" [searchable]="true">
+              </app-custom-dropdown>
+            </div>
+          </div>
+
+          <div class="candidate-chip">
+            <div class="profile-picture" *ngIf="!candidate.avatarUrl">
+              <div class="initials-circle" [style.background]="getInitialsColor(candidate)">
+                {{ getInitials(candidate.name || 'Unknown') }}
+              </div>
+            </div>
+            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" alt="Candidate" class="avatar sm">
+            <div class="cmeta">
+              <div class="cl1">Candidate</div>
+              <div class="cl2">{{candidate.name || 'Unknown Name'}}</div>
+            </div>
+            <div class="ctime">
+              <div class="cl2">
+                <ng-container
+                  *ngIf="selectedTimeSlotMainOption?.value && (selectedTimezoneMainOption?.value || selectedTzMain); else needSelectTab2">
+                  {{candidate.time}}
+                </ng-container>
+                <ng-template #needSelectTab2>
+                  <span class="no-slot" *ngIf="!quickScheduleEnabled || !quickScheduleExpanded">Select time slot and
+                    time zone</span>
+                </ng-template>
+              </div>
+              <div class="cl3">
+                <img src="assets/images-v2/locate-icon.svg" alt="">
+                <span class="location-info">
+                  <ng-container *ngIf="candidate.stateID && candidate.countryID && candidate.timezone">
+                    {{ candidate.stateID | idToNamePipe:'stateID' | async }}/{{ candidate.countryID |
+                    idToNamePipe:'countryID' | async }} ({{ candidate.timezone.split(' ')[0] }})
+                  </ng-container>
+                  <ng-container *ngIf="!candidate.stateID && candidate.countryID && candidate.timezone">
+                    {{ candidate.countryID | idToNamePipe:'countryID' | async }} ({{ candidate.timezone.split(' ')[0]
+                    }})
+                  </ng-container>
+                  <ng-container *ngIf="candidate.stateID && !candidate.countryID && candidate.timezone">
+                    {{ candidate.stateID | idToNamePipe:'stateID' | async }} ({{ candidate.timezone.split(' ')[0] }})
+                  </ng-container>
+                </span>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="section">
+            <div class="section-head">
+              <h4>Select Interviewers</h4>
+            </div>
+            <div class="search compact">
+              <span class="material-symbols-outlined">search</span>
+              <input type="text" [(ngModel)]="interviewerSearchQuery" (input)="searchInterviewers()"
+                placeholder="Search by name">
+              <div class="search-dropdown" *ngIf="showInterviewerDropdown">
+                <div class="search-results">
+                  <div *ngIf="interviewerSearchResults.length === 0 && interviewerSearchQuery.trim()"
+                    class="no-results">
+                    <span class="material-symbols-outlined">info</span>
+                    No interviewers found
+                  </div>
+                  <div *ngFor="let interviewer of interviewerSearchResults" class="search-result-item"
+                    (click)="addToCustomPick(interviewer)">
+                                      <div class="profile-picture xs" *ngIf="!interviewer.avatar">
+                                      <div class="initials-circle" [style.background]="getInitialsColor(interviewer)">
+                    {{ getInitials(interviewer.name || 'Unknown') }}
+                  </div>
+                  </div>
+                    <img *ngIf="interviewer.avatar" [src]="interviewer.avatar" class="avatar xs" alt="">
+                    <div class="result-info">
+                      <div class="result-name">{{interviewer.name || 'Unknown Name'}}</div>
+                      <div class="result-details">
+                        <span class="badge" *ngIf="interviewer.badge">{{interviewer.badge || 'No Badge'}}</span>
+                        <span class="score">Score: {{interviewer.score !== undefined && interviewer.score !== null ? interviewer.score : 'N/A'}}</span>
+                        <span class="location-info">
+                          <ng-container *ngIf="interviewer.timeZoneName && interviewer.utcOffset">
+                            {{ interviewer.timeZoneName.split(' ')[0] }} ({{ interviewer.utcOffset }})
+                          </ng-container>
+                        </span>
+                      </div>
+                    </div>
+                    <span class="material-symbols-outlined add-icon">add</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pick-list">
+              <div class="pick-row" *ngFor="let iv of customPick">
+                <div class="profile-picture" *ngIf="!iv.avatar">
+                  <div class="initials-circle" [style.background]="getInitialsColor(iv)">
+                    {{ getInitials(iv.name || 'Unknown') }}
+                  </div>
+                </div>
+                <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm" alt="">
+                <div class="pcol">
+                  <div class="prow" style="display: flex; align-items: center; justify-content: space-between;">
+                    <div><span class="pname">{{iv.name || 'Unknown Name'}} <span class="pbadge"
+                          *ngIf="iv.badge">{{iv.badge || 'No Badge'}}</span></span></div>
+                    <div class="p-summary">
+                      <ng-container
+                        *ngIf="selectedTimeSlotMainOption?.value && (selectedTimezoneMainOption?.value || selectedTzMain); else needSelectTab2Iv">
+                        <span class="slot-date" *ngIf="iv.tabDisplaySlot && iv.tabDisplayDate">
+                          {{iv.tabDisplaySlot}} | {{iv.tabDisplayDate}}
+                        </span>
+                      </ng-container>
+                      <ng-template #needSelectTab2Iv>
+                        <span class="no-slot">Select time slot and time zone</span>
+                      </ng-template>
+                    </div>
+                  </div>
+                  <div class="psub">
+                    <span class="material-symbols-outlined">location_on</span>
+                    <span class="location-info">
+                      <ng-container *ngIf="iv.zoneLabel">{{ iv.zoneLabel }}</ng-container>
+                      <ng-container *ngIf="!iv.zoneLabel && iv.timeZoneName && iv.utcOffset">; {{
+                        iv.timeZoneName.split(' ')[0] }} ({{ iv.utcOffset }})</ng-container>
+                      <ng-container *ngIf="!iv.zoneLabel && !iv.timeZoneName && iv.timezone">{{ iv.timezone
+                        }}</ng-container>
+                    </span>
+                    <span class="gap"></span>
+                    <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                    <span class="gap"></span>
+                    <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+
+
+                  </div>
+                </div>
+                <button class="remove-btn" (click)="removeFromCustomPick(iv)" title="Remove interviewer">
+                  <img src="assets/images-v2/cancle-red-icon.svg">
+                </button>
+              </div>
+            </div>
+
+            <div class="pick-list" *ngIf="clientInterviewers.length > 0">
+              <div class="pick-row" *ngFor="let ci of clientInterviewers">
+                <div class="profile-picture" *ngIf="!ci.avatar">
+                  <div class="initials-circle" [style.background]="getInitialsColor(ci)">
+                    {{ getInitials(ci.name || 'Unknown') }}
+                  </div>
+                </div>
+                <img *ngIf="ci.avatar" [src]="ci.avatar" class="avatar sm" alt="">
+                <div class="pcol">
+                  <div class="prow">
+                    <div><span class="pname">{{ci.name || 'Unknown Name'}} <span class="pbadge">Client Interviewer</span></span></div>
+                    <div class="p-summary">
+                      <ng-container
+                        *ngIf="selectedTimeSlotMainOption?.value && (selectedTimezoneMainOption?.value || selectedTzMain); else needSelectTab2Ci">
+                        <span class="slot-date" *ngIf="ci.tabDisplaySlot && ci.tabDisplayDate">
+                          {{ci.tabDisplaySlot}} | {{ci.tabDisplayDate}}
+                        </span>
+                      </ng-container>
+                      <ng-template #needSelectTab2Ci>
+                        <span class="no-slot">Select time slot and time zone</span>
+                      </ng-template>
+                    </div>
+                  </div>
+                  <div class="psub">
+                    <span class="material-symbols-outlined">mail</span>
+                    {{ci.email || 'No email'}}
+                    <span class="gap"></span>
+                    <span class="material-symbols-outlined">location_on</span>
+                    <span class="location-info">
+                      <ng-container *ngIf="ci.zoneLabel">{{ ci.zoneLabel }}</ng-container>
+                      <ng-container *ngIf="!ci.zoneLabel && ci.timeZoneName && ci.utcOffset">; {{
+                        ci.timeZoneName.split(' ')[0] }} ({{ ci.utcOffset }})</ng-container>
+                      <ng-container *ngIf="!ci.zoneLabel && !ci.timeZoneName && ci.timezone">{{ ci.timezone
+                        }}</ng-container>
+                    </span>
+
+                  </div>
+                </div>
+
+                <button class="remove-btn" (click)="removeClientInterviewer(ci.id)" title="Remove interviewer">
+                  <img src="assets/images-v2/cancle-red-icon.svg">
+                </button>
+              </div>
+            </div>
+
+            <button class="btn outline small" [disabled]="getCustomParticipantsCount() >= 3"
+              (click)="openClientInterviewerModal()">+ Add Client Interviewer</button>
+            <p class="constraint-message" *ngIf="getCustomParticipantsCount() >= 3">
+              Remove one interviewer to add client interviewer.
+            </p>
+            <div class="client-interviewer-form" *ngIf="showClientInterviewerForm">
+              <div class="form-fields">
+                <div class="field-row">
+                  <div class="field">
+                    <label>Name</label>
+                    <input type="text" [(ngModel)]="clientInterviewerForm.name" placeholder="Enter name"
+                      [class.error]="clientInterviewerErrors.name">
+                    <p class="error-message" *ngIf="clientInterviewerErrors.name">Name is required.</p>
+                  </div>
+                  <div class="field">
+                    <label>Time zone</label>
+                    <app-custom-dropdown [options]="timezoneOptions" [selectedOption]="selectedModalTimezoneOption"
+                      (selectionChange)="onModalTimezoneChange($event)"
+                      [placeholder]="timezones.length === 0 ? 'Loading timezones...' : 'Select timezone'"
+                      [error]="clientInterviewerErrors.timezone" customClass="timezone-dropdown" [searchable]="true">
+                    </app-custom-dropdown>
+                    <p class="error-message" *ngIf="clientInterviewerErrors.timezone">Time zone is required.</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Email</label>
+                  <input type="email" [(ngModel)]="clientInterviewerForm.email" placeholder="Enter email"
+                    [class.error]="clientInterviewerErrors.email">
+                  <p class="error-message" *ngIf="clientInterviewerErrors.email">Email is required.</p>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn cancel-btn small tab-cancel-btn"
+                  (click)="closeClientInterviewerForm()">Cancel</button>
+                <button class="btn add-btn small tab-add-btn" (click)="addClientInterviewer()">Add</button>
+              </div>
+            </div>
+          </div>
+                 </div>
+       </div> -->
+  </div>
+
+  <!-- Footer Action Bar -->
+  <div class="footer-action-bar"
+    *ngIf="(activeTab === 'quick' && getSelectedInterviewersCount() > 0) || (activeTab === 'custom' && getCustomParticipantsCount() > 0)">
+    <div class="footer-content">
+      <div class="selected-count">
+        <ng-container *ngIf="activeTab === 'quick'; else customCount">
+          {{ getSelectedInterviewersCount() }} interviewer{{ getSelectedInterviewersCount() !== 1 ? 's' : '' }} selected
+        </ng-container>
+        <ng-template #customCount>
+          {{ getCustomParticipantsCount() }} participant{{ getCustomParticipantsCount() !== 1 ? 's' : '' }} selected
+        </ng-template>
+      </div>
+      <button class="proceed-btn"
+        (click)="activeTab === 'custom' ? onFooterProceed() : proceedWithSelectedInterviewers()">
+        {{ activeTab === 'custom' ? 'Schedule interview' : 'Proceed' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()" (wheel)="$event.stopPropagation()"
+    (touchmove)="$event.stopPropagation()">
+    <div class="modal-content" (click)="$event.stopPropagation()" (wheel)="$event.stopPropagation()"
+      (touchmove)="$event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <div class="modal-title">
+          <p>{{ modalType === 'interview-preview' ? 'Interview Preview' : 'Add time slot' }}</p>
+          <p class="modal-info">Only 4 participants can be added in meeting room.</p>
+        </div>
+        <button class="close-btn" (click)="closeModal()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <!-- Time Slot and Timezone Fields (only for Add time slot) -->
+        <div class="form-fields" *ngIf="modalType === 'add-time-slot'">
+          <div class="field-row">
+            <div class="field">
+              <label>Required time slot</label>
+              <app-custom-dropdown [options]="timeSlotOptions" [selectedOption]="selectedTimeSlotSecondaryOption"
+                (selectionChange)="onTimeSlotSecondaryChange($event)" placeholder="Select time slot"
+                customClass="time-slot-dropdown" [searchable]="true">
+              </app-custom-dropdown>
+            </div>
+            <div class="field">
+              <label>Time zone</label>
+              <app-custom-dropdown [options]="timezoneOptions" [selectedOption]="selectedTimezoneSecondaryOption"
+                (selectionChange)="onTimezoneSecondaryChange($event)"
+                [placeholder]="timezones.length === 0 ? 'Loading timezones...' : 'Select time zone'"
+                customClass="timezone-dropdown" [searchable]="true">
+              </app-custom-dropdown>
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Information Card -->
+        <div class="candidate-card-modal">
+          <div class="profile-picture" *ngIf="!candidate.avatarUrl">
+            <div class="initials-circle" [style.background]="getInitialsColor(candidate)">
+              {{ getInitials(candidate.name || 'Unknown') }}
+            </div>
+          </div>
+          <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" alt="Candidate" class="avatar sm">
+          <div class="cmeta">
+            <div class="cl1">Candidate</div>
+            <div class="cl2">{{candidate.name || 'Unknown Name'}}</div>
+          </div>
+          <div class="ctime">
+            <div class="cl2">
+              <!-- Show time slot based on modal type -->
+              <ng-container *ngIf="modalType === 'interview-preview'">
+                <!-- Show selected candidate slot -->
+                <ng-container *ngIf="selectedSlot; else noSlotSelected">
+                  <span class="cl2-2">{{selectedSlot.label}}</span> | <span class="cl2-1">{{selectedDateQuick |
+                    date:'MMMM d, yyyy'}}</span>
+                </ng-container>
+                <ng-template #noSlotSelected>
+                  <span class="no-slot">No slot selected</span>
+                </ng-template>
+              </ng-container>
+              <ng-container *ngIf="modalType === 'add-time-slot'">
+                <!-- Show computed candidate slot only when both modal dropdowns are chosen -->
+                <ng-container
+                  *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else noTimeSlot">
+                  <span class="cl2-2">{{candidate.time}}</span>
+                </ng-container>
+                <ng-template #noTimeSlot>
+                  <span class="no-slot">Select time slot and time zone</span>
+                </ng-template>
+              </ng-container>
+            </div>
+            <div class="cl3">
+              <!-- Show location and timezone information -->
+              <ng-container *ngIf="candidate.stateID && candidate.countryID && candidate.timezone">
+                {{ candidate.stateID | idToNamePipe:'stateID' | async }}/{{ candidate.countryID |
+                idToNamePipe:'countryID' | async }} ({{ candidate.timezone.split(' ')[0] }})
+              </ng-container>
+              <ng-container *ngIf="!candidate.stateID && candidate.countryID && candidate.timezone">
+                {{ candidate.countryID | idToNamePipe:'countryID' | async }} ({{ candidate.timezone.split(' ')[0] }})
+              </ng-container>
+              <ng-container *ngIf="candidate.stateID && !candidate.countryID && candidate.timezone">
+                {{ candidate.stateID | idToNamePipe:'stateID' | async }} ({{ candidate.timezone.split(' ')[0] }})
+              </ng-container>
+              <ng-container *ngIf="!candidate.timezone">
+                Timezone not specified
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!-- Select Interviewers Section -->
+        <div class="section">
+          <div class="section-head">
+            <h4>Select Interviewers</h4>
+          </div>
+
+          <div class="interviewer-list-modal">
+            <div class="interviewer-card-modal" *ngFor="let iv of selectedInterviewers">
+              <div class="profile-picture" *ngIf="!iv.avatar">
+                <div class="initials-circle" [style.background]="getInitialsColor(iv)">
+                  {{ getInitials(iv.name || 'Unknown') }}
+                </div>
+              </div>
+              <img *ngIf="iv.avatar" [src]="iv.avatar" alt="Interviewer" class="avatar sm">
+              <div class="iv-info">
+                <div class="iv-header">
+                  <div class="iv-name">{{iv.name || 'Unknown Name'}}</div>
+                  <div class="iv-summary">
+                    <ng-container *ngIf="modalType === 'interview-preview'; else modalSlotMode">
+                      <span class="iv-slot" *ngIf="iv.modalDisplaySlot && iv.modalDisplayDate">{{iv.modalDisplaySlot}} |
+                        {{iv.modalDisplayDate}}
+                        <!-- <ng-container *ngIf="iv.modalDisplayZone">| {{iv.modalDisplayZone}}</ng-container>
+                        <ng-container *ngIf="iv.modalDisplayZoneFull">| {{iv.modalDisplayZoneFull}}</ng-container> -->
+                      </span>
+                      <span class="no-slot" *ngIf="!iv.modalDisplaySlot || !iv.modalDisplayDate">No slot selected</span>
+                    </ng-container>
+                    <ng-template #modalSlotMode>
+                      <ng-container
+                        *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else ivNoSel">
+                        <ng-container *ngIf="iv.availabilityChecked; else checkingAvailability">
+                          <span class="iv-slot" *ngIf="iv.isAvailable && iv.modalDisplaySlot && iv.modalDisplayDate">
+                            <img class="notbusy-icon mb-2" src="assets/images-v2/notbusy-Icon.svg" alt="">
+                            {{iv.modalDisplaySlot}} | {{iv.modalDisplayDate}}
+                            <!-- <ng-container *ngIf="iv.modalDisplayZone">| {{iv.modalDisplayZone}}</ng-container>
+                            <ng-container *ngIf="iv.modalDisplayZoneFull">| {{iv.modalDisplayZoneFull}}</ng-container> -->
+                          </span>
+                          <span class="no-slot busy" *ngIf="!iv.isAvailable"> <img class="busy-icon mb-2"
+                              src="assets/images-v2/busy-Icon.svg" alt=""> Busy</span>
+                        </ng-container>
+                        <ng-template #checkingAvailability>
+                          <span class="no-slot">Checking availability...</span>
+                        </ng-template>
+                      </ng-container>
+                      <ng-template #ivNoSel>
+                        <span class="no-slot">Select time slot and time zone</span>
+                      </ng-template>
+                    </ng-template>
+
+                  </div>
+                </div>
+                <div class="iv-details">
+                  <span class="score">
+                    <img src="assets/images-v2/Star-icon.svg" alt="">
+                    Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                  </span>
+                  <span class="rate">
+                    <img src="assets/images-v2/pay-icon.svg" alt="">
+                    {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                  </span>
+                  <span class="timezone">
+                    <img src="assets/images-v2/locate-icon.svg" alt="">
+                    <span class="location-info">
+                      <!-- <ng-container *ngIf="iv.userProfiles?.userDetails?.stateID && iv.userProfiles?.user?.countryID">
+                         {{ iv.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}, {{ iv.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
+                      </ng-container>
+                      <ng-container *ngIf="!iv.userProfiles?.userDetails?.stateID && iv.userProfiles?.user?.countryID">
+                         {{ iv.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
+                      </ng-container>
+                      <ng-container *ngIf="iv.userProfiles?.userDetails?.stateID && !iv.userProfiles?.user?.countryID">
+                         {{ iv.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}
+                      </ng-container> -->
+                      <ng-container
+                        *ngIf="iv.modalDisplayZoneFull || iv.tabDisplayZoneFull || iv.zoneLabel; else apiModalZone">
+                        {{ iv.modalDisplayZoneFull || iv.tabDisplayZoneFull || iv.zoneLabel }}
+                      </ng-container>
+                      <ng-template #apiModalZone>
+                        <ng-container *ngIf="iv.timeZoneName && iv.utcOffset">; {{ iv.timeZoneName.split(' ')[0] }} ({{
+                          iv.utcOffset }})</ng-container>
+                      </ng-template>
+                    </span>
+                  </span>
+                </div>
+              </div>
+              <button class="remove-btn" (click)="toggleInterviewerSelection(iv)">
+                <img src="assets/images-v2/cancle-red-icon.svg">
+              </button>
+            </div>
+          </div>
+
+          <!-- Remove the incorrectly placed availability display -->
+
+          <!-- Client Interviewers Section (modal-only list) -->
+          <div class="client-interviewers-section" *ngIf="modalClientInterviewers.length > 0">
+            <div class="section-head">
+              <h4>Client Interviewer</h4>
+            </div>
+            <div class="interviewer-list-modal">
+              <div class="interviewer-card-modal client" *ngFor="let ci of modalClientInterviewers">
+                <img [src]="ci.avatar" alt="Client Interviewer" class="avatar sm">
+                <div class="iv-info">
+                  <div class="iv-header">
+                    <div class="iv-name">{{ci.name}}</div>
+                    <div class="iv-summary">
+                      <ng-container *ngIf="modalType === 'interview-preview'; else clientModalSlotMode">
+                        <span class="iv-slot" *ngIf="ci.modalDisplaySlot && ci.modalDisplayDate">{{ci.modalDisplaySlot}}
+                          | {{ci.modalDisplayDate}}
+                          <!-- <ng-container *ngIf="ci.modalDisplayZone">| {{ci.modalDisplayZone}}</ng-container>
+                          <ng-container *ngIf="ci.modalDisplayZoneFull">| {{ci.modalDisplayZoneFull}}</ng-container> -->
+                        </span>
+                        <span class="no-slot" *ngIf="!ci.modalDisplaySlot || !ci.modalDisplayDate">No slot
+                          selected</span>
+                      </ng-container>
+                      <ng-template #clientModalSlotMode>
+                        <ng-container
+                          *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else ciNoSel">
+                          <span class="iv-slot" *ngIf="ci.modalDisplaySlot && ci.modalDisplayDate">
+                            {{ci.modalDisplaySlot}} | {{ci.modalDisplayDate}}
+                            <!-- <ng-container *ngIf="ci.modalDisplayZone">| {{ci.modalDisplayZone}}</ng-container>
+                            <ng-container *ngIf="ci.modalDisplayZoneFull">| {{ci.modalDisplayZoneFull}}</ng-container> -->
+                          </span>
+                        </ng-container>
+                        <ng-template #ciNoSel>
+                          <span class="no-slot">Select time slot and time zone</span>
+                        </ng-template>
+                      </ng-template>
+                    </div>
+                  </div>
+                  <div class="iv-details">
+                    <span class="email">
+                      <img src="assets/images-v2/email-icon.svg" alt="">
+                      {{ci.email}}
+                    </span>
+                    <span class="timezone">
+                      <img src="assets/images-v2/locate-icon.svg" alt="">
+                      <span class="location-info">
+                        <ng-container *ngIf="ci.userProfiles?.userDetails?.stateID && ci.userProfiles?.user?.countryID">
+                          {{ ci.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}, {{
+                          ci.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
+                        </ng-container>
+                        <ng-container
+                          *ngIf="!ci.userProfiles?.userDetails?.stateID && ci.userProfiles?.user?.countryID">
+                          {{ ci.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
+                        </ng-container>
+                        <ng-container
+                          *ngIf="ci.userProfiles?.userDetails?.stateID && !ci.userProfiles?.user?.countryID">
+                          {{ ci.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}
+                        </ng-container>
+                        <ng-container *ngIf="ci.modalDisplayZoneFull || ci.tabDisplayZoneFull; else apiClientZone">
+                          {{ ci.modalDisplayZoneFull || ci.tabDisplayZoneFull }}
+                        </ng-container>
+                        <ng-template #apiClientZone>
+                          <ng-container *ngIf="ci.timeZoneName && ci.utcOffset">; {{ ci.timeZoneName.split(' ')[0] }}
+                            ({{ ci.utcOffset }})</ng-container>
+                          <ng-container *ngIf="!ci.timeZoneName && ci.timezone">; {{ ci.timezone }}</ng-container>
+                        </ng-template>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <button class="remove-btn" (click)="removeClientInterviewer(ci.id)">
+                  <img src="assets/images-v2/cancle-red-icon.svg">
+                </button>
+
+
+              </div>
+            </div>
+          </div>
+
+          <button class="add-interviewer-btn"
+            [disabled]="(selectedInterviewers.length + modalClientInterviewers.length) >= 3"
+            (click)="openClientInterviewerModal()">
+            +Add Client Interviewer
+          </button>
+          <p class="constraint-message" *ngIf="(selectedInterviewers.length + modalClientInterviewers.length) >= 3">
+            Remove one participant to add client interviewer.
+          </p>
+
+
+
+          <!-- Inline Client Interviewer Form (modal-only) -->
+          <div class="client-interviewer-form" *ngIf="showModalClientInterviewerForm">
+            <div class="form-fields">
+              <div class="field-row">
+                <div class="field">
+                  <label>Name</label>
+                  <input type="text" [(ngModel)]="clientInterviewerForm.name" placeholder="Enter name"
+                    [class.error]="clientInterviewerErrors.name">
+                  <p class="error-message" *ngIf="clientInterviewerErrors.name">Name is required.</p>
+                </div>
+                <div class="field">
+                  <label>Time zone</label>
+                  <app-custom-dropdown [options]="timezoneOptions" [selectedOption]="selectedModalTimezoneOption"
+                    (selectionChange)="onModalTimezoneChange($event)"
+                    [placeholder]="timezones.length === 0 ? 'Loading timezones...' : 'Select timezone'"
+                    [error]="clientInterviewerErrors.timezone" customClass="timezone-dropdown" [searchable]="true">
+                  </app-custom-dropdown>
+                  <p class="error-message" *ngIf="clientInterviewerErrors.timezone">Time zone is required.</p>
+                </div>
+              </div>
+              <div class="field">
+                <label>Email</label>
+                <input type="email" [(ngModel)]="clientInterviewerForm.email" placeholder="Enter email"
+                  [class.error]="clientInterviewerErrors.email">
+                <p class="error-message" *ngIf="clientInterviewerErrors.email">Email is required.</p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn cancel-btn small" (click)="closeClientInterviewerForm()">Cancel</button>
+              <button class="btn add-btn small" (click)="addClientInterviewer()">Add</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal-footer">
+        <button class="btn cancel-btn" (click)="closeModal()">Cancel</button>
+        <div class="schedule-section">
+          <!-- <p class="schedule-message" *ngIf="getScheduleButtonMessage()">
+            {{ getScheduleButtonMessage() }}
+          </p> -->
+          <button class="btn schedule-btn" [disabled]="!isScheduleButtonEnabled()" (click)="scheduleInterview()">
+            Schedule interview
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -24,6 +24,9 @@ export class SocialMediaValidators {
   private static urlValidatorFactory(pattern: RegExp, errorKey: string): ValidatorFn {
     return (control: AbstractControl) => {
       const url = control.value;
+      if (!url || url.trim() === '') {
+        return null; // Don't validate empty values
+      }
       return pattern.test(url) ? null : { [errorKey]: true };
     };
   }

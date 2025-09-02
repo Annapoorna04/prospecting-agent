@@ -1,12 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import {
-  Component,
-  Inject,
-  OnDestroy,
-  OnInit,
-  PLATFORM_ID,
-  ViewChild,
-} from '@angular/core';
+import { Component,Inject,OnDestroy,OnInit,PLATFORM_ID,ViewChild} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
@@ -19,6 +12,8 @@ import { IAppState } from '../../../../core/store/core.state';
 import { Store } from '@ngrx/store';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { CompanyService } from '../../services/company.service';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { RemoteLocationId } from '../job-post-constants';
 
 interface FilterParametersJobDashboard {
   searchParameter: string;
@@ -41,7 +36,6 @@ interface FilterParametersJobDashboard {
 })
 export class JobPostDashboardComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
-  @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePanel2') toggleablePanel2: Panel | any;
   @ViewChild('toggleablePanel3') toggleablePanel3: Panel | any;
   private destroy$: Subject<void> = new Subject<void>();
@@ -62,22 +56,26 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     { label: 'Last 12 months' },
   ];
 
+  public dateMode: 'single' | 'range' = 'single';
+
   sortByOption: any[] = [
-    { name: 'Asc', value: 'asc' },
-    { name: 'Desc', value: 'desc' },
+    { name: 'Ascending by date', value: 'asc' },
+    { name: 'Descending by date', value: 'desc' },
   ];
   currentJobPostID = 0;
   currentDate: Date = new Date();
   closeJobPostModal: boolean = false;
   isSufficientCreditJobModal = false;
+  showShareModal: boolean = false;
+  shareEmail: string = '';
   filterFormGroup: any;
   loginData: any = '';
-  selectDate: string = '';
+  selectDate: string | null | undefined = '';
   jobStatus: any[] = [];
   isOtherReasons: boolean = false;
   jobType: any;
+  selectedJobTypes: string[] = [];
   checkedJobStatus: { [key: string]: boolean } = {};
-  checkedJobType: { [key: string]: boolean } = {};
   checkedJobPosted: { [key: string]: boolean } = {};
 
   jobPostedBy: any[] = [];
@@ -169,6 +167,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   startDate: any;
   endDate: any;
   public routerSubscription: Subscription | undefined;
+  searchControl: FormControl = new FormControl('');
+  searchPostedByControl: FormControl = new FormControl('');
+  showDropdown = true;
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private loadingService: LoadingSpinnerService,
@@ -180,17 +181,12 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private store: Store<IAppState>,
     private confirmationService: ConfirmationService,
-    // private clipboard: Clipboard
+
   ) {
-    // if (isPlatformBrowser(this.platformId)) {
-    //   if (this.route?.snapshot?.queryParams['isCreditSufficient']) {
-    //     this.isSufficientCreditJobModal = true;
-    //   }
-    // }
+
     this.currentDate = this.formatDate(new Date())
 
     this.route.queryParams.subscribe((params: any) => {
-      console.log(params);
       if (params?.jobStatus) {
         this.fethedJobStatus = params?.jobStatus
         this.checkedJobStatus[this.fethedJobStatus] = true
@@ -208,12 +204,20 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.currentJobPostID = data?.jobPostID
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     if (mode === 'Edit') {
-      this.router.navigate(['company', 'jobs', 'edit-jobs', data?.jobPostID]);
+      this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID], {
+        queryParams: { showEditJobs: 'true' }
+      });
     } else if (mode === 'Clone') {
-      this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]);
+      this.loadingService.showLoading();
+      setTimeout(() => {
+        this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch((error) => {
+          this.loadingService.hideLoading();
+        });
+      }, 10);
     } else if (mode === 'Close') {
       this.closeJob(data.title);
-      // this.closeJobPostModal = true;
     } else if (mode === 'Delete') {
       this.deleteJobPost(data?.jobPostID);
     } else {
@@ -226,8 +230,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   deleteJobPost(jobPostID: number) {
     this.confirmationService.confirm({
       message: "Are you sure you want to delete this Job?",
-      header: 'Confirmation',
-      icon: 'pi pi-info-circle',
       accept: () => {
         this.loadingService.showLoading();
         this.jobPostService.deleteJobPost(jobPostID).subscribe(data => {
@@ -281,9 +283,15 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (filterData) {
       this.filterParams = JSON.parse(filterData);
       this.currentDate;
+      // If no status is set, default to OPEN
+      if (!this.filterParams.status || this.filterParams.status.length === 0) {
+        this.filterParams.status = ['OPEN'];
+      }
       this.getJobs();
     } else {
       this.resetFilterParams();
+      this.filterParams.status = ['OPEN'];
+      this.getJobs();
     }
     if (this.fethedJobStatus) {
       this.filterParams.status.push(this.fethedJobStatus)
@@ -312,6 +320,31 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.searchControl.setValue(this.filterParams?.searchParameter || '');
+    this.searchControl.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((search: string) => {
+        this.filterParams.searchParameter = search;
+        this.filterParams.pageOffSet = 1;
+        this.getJobs();
+      });
+    this.searchPostedByControl.setValue(this.filterParams?.jobPostedByEmail || '');
+    this.searchPostedByControl.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((email: string) => {
+        this.filterParams.jobPostedByEmail = email;
+        this.filterParams.pageOffSet = 1;
+        this.getJobs();
+      });
+
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
@@ -330,7 +363,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       searchParameter: '',
       minDate: '',
       maxDate: '',
-      status: [],
+      status: ['OPEN'],
       jobTypeID: [],
       jobPostedby: [],
       pageOffSet: 1,
@@ -339,10 +372,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       companyID: this.loginData.companyID,
       jobPostedByEmail: ''
     };
-    // this.filterParams.minDate.setFullYear(
-    //   this.filterParams.minDate.getFullYear() - 1
-    // );
-    this.selectDate = '';
+
+    this.selectDate = undefined;
     this.searchPostedBy = '';
   }
 
@@ -350,8 +381,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.loadingService.showLoading();
 
     let ind: any = this.filterParams.status.findIndex((e: any) => e == 'OPEN')
-
-    console.log("ind::::" + ind);
 
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
       this.filterParams.status[ind] = 'ACTIVE'
@@ -427,11 +456,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
           let jobData = JSON.parse(JSON.stringify(response.data.companySearchJobDatas))
           jobData.forEach((e: any) => {
             let itemList: any = [...this.items[e.status]]
-            console.log(e);
-
-            // if (e?.candidatesAppliedCount > 0) {
-            //   itemList = itemList.filter((dat: any) => dat?.label != 'Edit')
-            // }
 
             if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
               e.menuItemList = [...itemList]
@@ -494,7 +518,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
     //for Job Type
     this.filterParams.jobTypeID.forEach((jobType) => {
-      this.checkedJobType[jobType] = true;
+      this.checkedJobStatus[jobType] = true;
     });
 
     //for Job posted by
@@ -507,8 +531,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   ngAfterViewInit(): void {
     this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel2.collapseIcon = 'pi pi-chevron-down';
     this.toggleablePanel2.expandIcon = 'pi pi-chevron-up';
     this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
@@ -543,7 +565,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   getColorBasedOnJobStatus(value: any): string {
     switch (value) {
       case 'Reopen':
-        return '#1BA80F';
+        return '#22BD52';
       case 'New':
         return '';
       case 'Repost':
@@ -554,34 +576,14 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   public postJob(): void {
-    this.router.navigate(['/company/jobs/post-job']);
-    // const companyCode = this.loginData?.companyCode;
-    // this.loadingService.showLoading();
-    // this.jobPostService
-    //   ?.checkCreditSufficient(companyCode, 'CREATEJOB')
-    //   ?.subscribe(
-    //     (res) => {
-    //       this.loadingService.hideLoading();
-    //       if (res?.data) {
-    //         this.router.navigate(['/company/jobs/post-job']);
-    //       } else {
-    //         this.isSufficientCreditJobModal = false;
-    //         // this.toastService.add({
-    //         //   summary: 'POST JOB',
-    //         //   severity: 'error',
-    //         //   detail: `You don't have sufficient balance for proceeding to post a Job. Please check your subscription or plan.`,
-    //         // });
-    //       }
-    //     },
-    //     (err) => {
-    //       this.loadingService.hideLoading();
-    //       this.toastService.add({
-    //         summary: 'Create Profile',
-    //         severity: 'error',
-    //         detail: `Error ${this.userService.getErrorMassage()}`,
-    //       });
-    //     }
-    //   );
+    this.loadingService.showLoading();
+    setTimeout(() => {
+      this.router.navigate(['/company/jobs/post-job']).then(() => {
+        this.loadingService.hideLoading();
+      }).catch((error) => {
+        this.loadingService.hideLoading();
+      });
+    }, 10);
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {
@@ -619,16 +621,15 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  onChangeJobType(jobType: any, event: Event) {
-    this.checkedJobType[jobType.jobTypeID] = (event.target as HTMLInputElement).checked;
-    if ((event.target as HTMLInputElement).checked) {
-      this.filterParams.jobTypeID.push(jobType.jobTypeID);
+  onToggleJobType(jobTypeID: string) {
+    const idx = this.selectedJobTypes.indexOf(jobTypeID);
+    if (idx > -1) {
+      this.selectedJobTypes.splice(idx, 1);
     } else {
-      this.filterParams.jobTypeID = this.filterParams.jobTypeID.filter(
-        (type) => type !== jobType.jobTypeID
-      );
-      this.removeStatus(jobType.jobTypeID);
+      this.selectedJobTypes.push(jobTypeID);
     }
+    this.filterParams.jobTypeID = [...this.selectedJobTypes];
+    this.getJobs(); // Immediately apply the filter
   }
 
   onChangeJobPostedBy(jobPostedBy: any, event: Event) {
@@ -641,7 +642,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       );
       this.removeStatus(jobPostedBy.createdBy);
     }
-    //console.log('filter', this.filterParams);
   }
 
 
@@ -653,8 +653,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
 
   candidateAppliedClick(data: any) {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
-    console.log('inside candidate applied', data);
     this.router.navigateByUrl(`company/jobs/view-jobs/${data?.jobPostID}?activeTab=1&jobPosCode=${data?.jobPostCode}`)
+  }
+
+  interviewScheduledClick(data: any) {
+    this.redirectToInterview(data);
   }
 
   redirectToInterview(data: any) {
@@ -667,24 +670,44 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.getJobs();
   }
 
-  onChangeSelectDate(event: any) {
-    this.filterParams.maxDate = new Date();
-    this.filterParams.minDate = new Date();
-    if (event.value === 'Last 7 days') {
-      this.filterParams.minDate.setDate(new Date().getDate() - 6);
-    } else if (event.value === 'Last 30 days') {
-      this.filterParams.minDate.setMonth(new Date().getMonth() - 1);
-    } else if (event.value === 'Last 3 months') {
-      this.filterParams.minDate.setMonth(new Date().getMonth() - 3);
-    } else if (event.value === 'Last 6 months') {
-      this.filterParams.minDate.setMonth(new Date().getMonth() - 6);
-    } else if (event.value === 'Last 12 months') {
-      this.filterParams.minDate.setFullYear(new Date().getFullYear() - 1);
+  onChangeSelectDate(selected: any) {
+    // Handle both string and object
+    const selectedValue = typeof selected === 'string' ? selected : selected?.label;
+    console.log('Dropdown value:', selectedValue);
+
+    const now = new Date();
+    let minDate = new Date(now);
+    let maxDate = new Date(now);
+
+    switch (selectedValue) {
+      case 'Last 7 days':
+        minDate.setDate(now.getDate() - 6);
+        break;
+      case 'Last 30 days':
+        minDate.setDate(now.getDate() - 29);
+        break;
+      case 'Last 3 months':
+        minDate.setMonth(now.getMonth() - 3);
+        break;
+      case 'Last 6 months':
+        minDate.setMonth(now.getMonth() - 6);
+        break;
+      case 'Last 12 months':
+        minDate.setFullYear(now.getFullYear() - 1);
+        break;
+      default:
+        break;
     }
+
+    this.filterParams.minDate = minDate;
+    this.filterParams.maxDate = maxDate;
+    this.getJobs();
   }
 
   onChangeDate() {
-    this.selectDate = '';
+    if (this.dateMode === 'range' && this.filterParams.maxDate) {
+      this.getJobs();
+    }
   }
 
   newPage(i: number) {
@@ -707,9 +730,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (status === 'CLOSED') {
       payload.cancellationReason = this.closeJobForm.controls.reason.value;
       summary = 'Close';
-      // if (this.closeJobForm.controls.radio.value == 2) {
-      //   payload.status = 'CANCELLED';
-      // }
       detail = ['closed', 'closing'];
     } else if (status === 'ONHOLD') {
       summary = 'Onhold';
@@ -757,17 +777,26 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   onClearFilterClick() {
-    this.loadingService.showLoading();
-    for (const jobType of this.jobType) {
-      this.checkedJobType[jobType.jobTypeID] = false;
-    }
-    for (const jobPostedBy of this.jobPostedBy) {
-      this.checkedJobPosted[jobPostedBy.createdBy] = false;
-    }
-    for (const jobStatus of this.jobStatus) {
-      this.checkedJobStatus[jobStatus.jobStatus] = false;
-    }
     this.resetFilterParams();
+    this.showDropdown = false;
+    setTimeout(() => {
+      this.selectDate = undefined;
+      this.showDropdown = true;
+    });
+    // Reset form controls and UI-bound variables
+    if (this.filterFormGroup) {
+      this.filterFormGroup.reset({
+        pageSize: 10,
+        sortBy: 'desc',
+      });
+    }
+    this.searchControl.setValue('');
+    this.searchPostedByControl.setValue('');
+    this.selectedJobTypes = [];
+    this.checkedJobStatus = {};
+    this.checkedJobPosted = {};
+    this.selectDate = '';
+    this.dateMode = 'single';
     this.getJobs();
   }
 
@@ -775,6 +804,19 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.filterParams.sortByNew = event.value == 'asc' ? true : false;
     this.getJobs();
   }
+
+  getDisplayLocation(job: any): string {
+    if (job.modeOfWork === RemoteLocationId) {
+      return 'Remote';
+    }
+
+    if (job.jobPostLocations && Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0) {
+      return job.jobPostLocations[0];
+    }
+    
+    return 'Remote';
+  }
+
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
@@ -793,7 +835,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   rows: number = 10;
 
   onPageChange(event: any) {
-    console.log(event)
     if (event.page + 1 !== this.filterParams.pageOffSet || event.rows != this.filterParams.pageSize) {
       this.filterParams.pageOffSet = event.page + 1;
       this.filterParams.pageSize = event.rows;
@@ -805,7 +846,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   closeJob(jobTitle: string) {
     this.jobPostService.getinterviewsforjobpost(this.currentJobPostID).subscribe({
       next: (res: any) => {
-        console.log(res)
         if (res.data.anyScheduledInterview) {
           this.showInterviewPopup = true;
           this.jobInterviewData = res.data.interviewsForJobPostDTOs;
@@ -854,6 +894,10 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   copyLink() {
+    this.showShareModal = true;
+  }
+
+  copyJobBoardLink() {
     const jobURL = window.location.origin + '/jobs/career' + `/${this.loginData.companyCode}`;
     navigator.clipboard
       .writeText(jobURL)
@@ -873,6 +917,89 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       });
   }
 
+  sendJobBoardEmail() {
+    const email = (this.shareEmail || '').trim();
+    if (!email) {
+      this.toastService.add({ 
+        summary: 'Error', 
+        severity: 'error', 
+        detail: 'Please enter a valid email address.' 
+      });
+      return;
+    }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      this.toastService.add({ 
+        summary: 'Error', 
+        severity: 'error', 
+        detail: 'Please enter a valid email address.' 
+      });
+      return;
+    }
+
+    // Build the same URL you copy to clipboard
+    const jobBoardUrl = `${window.location.origin}/jobs/career/${this.loginData?.companyCode}`;
+
+    this.loadingService.showLoading();
+    this.companySerice
+      .sendJobBoardShareEmail(
+        this.loginData?.companyID,
+        email,
+        jobBoardUrl,
+        this.loginData?.companyName || '',
+        this.loginData?.firstName || ''
+      )
+      .subscribe({
+        next: (res) => {
+          this.loadingService.hideLoading();
+          if (res?.success) {
+            this.toastService.add({ 
+              summary: 'Success', 
+              severity: 'success', 
+              detail: `Sent to ${email}.` 
+            });
+            this.shareEmail = '';
+          } else {
+            this.toastService.add({ 
+              summary: 'Error', 
+              severity: 'error', 
+              detail: res?.message || 'Failed to send email.' 
+            });
+          }
+        },
+        error: () => {
+          this.loadingService.hideLoading();
+          this.toastService.add({ 
+            summary: 'Error', 
+            severity: 'error', 
+            detail: this.userService.getErrorMassage() 
+          });
+        }
+      });
+  }
+
+  shareOnSocial(platform: string) {
+    const jobURL = `${window.location.origin}/jobs/career/${this.loginData.companyCode}`;
+    let shareUrl = '';
+    
+    switch (platform) {
+      case 'linkedin':
+        shareUrl = `https://www.linkedin.com/feed/?shareActive=true&shareUrl=${encodeURIComponent(jobURL)}`;
+        break;
+      case 'facebook':
+        shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(jobURL)}`;
+        break;
+      case 'twitter':
+        shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(jobURL)}&text=Check out our job opportunities!`;
+        break;
+    }
+
+    if (shareUrl) {
+      window.open(shareUrl, '_blank');
+    }
+  }
+
   shareJobOnPlatform(platform: string, jobId: string) {
     const jobURL = `${window.location.origin}/jobs/career/${this.loginData.companyCode}/${jobId}`;
 
@@ -890,5 +1017,11 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     }
 
     window.open(shareUrl, '_blank');
+  }
+
+  onStatusTabClick(tab: string) {
+    this.filterParams.status = [tab];
+    this.filterParams.pageOffSet = 1;
+    this.getJobs();
   }
 }

@@ -1,0 +1,52 @@
+<!-- Tracking panel removed - only keeping minimal structure -->
+<div class="tracking-integration-container" *ngIf="isFacialTracking">
+  <!-- Eye Tracking Component -->
+  <hb-eyetracking
+    #eyeTracking
+    [userID]="userID"
+    [candidateId]="candidateId"
+    [interviewScheduleID]="interviewScheduleID"
+    [sessionId]="sessionId"
+    [isEnabled]="isFacialTracking"
+    [examDurationMinutes]="examDurationMinutes"
+    (violationDetected)="onEyeTrackingViolation($event)"
+    (warningTriggered)="onEyeTrackingWarning($event)">
+  </hb-eyetracking>
+
+  <!-- Voice Tracking Component -->
+  <hb-voicetracking
+    #voiceTracking
+    [userID]="userID"
+    [candidateId]="candidateId"
+    [interviewScheduleID]="interviewScheduleID"
+    [sessionId]="sessionId"
+    [isEnabled]="isFacialTracking"
+    (violationDetected)="onVoiceTrackingViolation($event)"
+    (warningTriggered)="onVoiceTrackingWarning($event)">
+  </hb-voicetracking>
+
+  <!-- Keyboard Tracking Component -->
+  <hb-keyboardtracking
+    #keyboardTracking
+    [userID]="userID"
+    [candidateId]="candidateId"
+    [interviewScheduleID]="interviewScheduleID"
+    [sessionId]="sessionId"
+    [isEnabled]="isFacialTracking"
+    (violationDetected)="onKeyboardTrackingViolation($event)"
+    (warningTriggered)="onKeyboardTrackingWarning($event)">
+  </hb-keyboardtracking>
+</div>
+
+<!-- Hidden when tracking is disabled -->
+<div class="tracking-disabled" *ngIf="!isFacialTracking">
+  <div class="disabled-content">
+    <i class="fas fa-eye-slash"></i>
+    <h4>Proctoring Disabled</h4>
+    <p>Facial tracking is not enabled for this session.</p>
+    <button class="enable-btn" (click)="enableTracking()">
+      <i class="fas fa-eye"></i>
+      Enable Proctoring
+    </button>
+  </div>
+</div> 

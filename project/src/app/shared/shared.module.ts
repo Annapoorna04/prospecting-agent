@@ -5,8 +5,7 @@ import { RouterModule, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { PrimeNgModule } from './primeng.module';
 import { EmailFooterComponent } from './components/layout/email-footer/email-footer.component';
-import { EmailHeaderComponent } from './components/layout/email-header/email-header.component';
-import { MainLayoutComponent } from './components/layout/main-layout/main-layout.component';
+import { NavbarComponent } from './components/layout/navbar/navbar.component';
 import { SidebarComponent } from './components/layout/sidebar/sidebar.component';
 import { InvitationVerificationComponent } from './components/verify-invitation/verify-invitation.component';
 import { HeaderNavbarComponent } from './components/layout/header-navbar/header-navbar.component';
@@ -82,12 +81,17 @@ import { JobSeekerTabComponent } from '../features/company/job-seeker-tab/job-se
 import { InterviewsComponent } from '../features/company/interviews/interviews.component';
 import { MaxNumberDirective } from './directives/max-number.directive';
 import { ChatComponent } from './components/chat/chat.component';
+import { AuthLeftSectionComponent } from './components/auth-left-section/auth-left-section.component';
+import { CustomTooltipComponent } from '../shared/custom-tooltip/custom-tooltip.component';
+import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdown.component';
+import { FileSizePipe } from './pipes/file-size.pipe';
+import { CustomPaginationComponent } from '../shared/components/custom-pagination/custom-pagination.component';
+import { ViewAllNotificationsComponent } from './components/view-all-notifications/view-all-notifications.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
-    MainLayoutComponent,
-    EmailHeaderComponent,
     EmailFooterComponent,
+    NavbarComponent,
     SidebarComponent,
     InvitationVerificationComponent,
     HeaderNavbarComponent,
@@ -146,7 +150,13 @@ import { ChatComponent } from './components/chat/chat.component';
     JobSeekerTabComponent,
     InterviewsComponent,
     MaxNumberDirective,
-    ChatComponent
+    ChatComponent,
+    AuthLeftSectionComponent,
+    CustomTooltipComponent,
+    CustomDropdownComponent,
+    FileSizePipe,
+    CustomPaginationComponent,
+    ViewAllNotificationsComponent
   ],
   imports: [
     FullCalendarModule,
@@ -190,9 +200,8 @@ import { ChatComponent } from './components/chat/chat.component';
     //  HttpClientModule,
     ReactiveFormsModule,
     CandidateProfileViewComponent,
-    MainLayoutComponent,
-    EmailHeaderComponent,
     EmailFooterComponent,
+    NavbarComponent,
     SidebarComponent,
     InvitationVerificationComponent,
     HeaderNavbarComponent,
@@ -248,7 +257,13 @@ import { ChatComponent } from './components/chat/chat.component';
     JobSeekerTabComponent,
     InterviewsComponent,
     MaxNumberDirective,
-    ChatComponent
+    ChatComponent,
+    AuthLeftSectionComponent,
+    CustomTooltipComponent,
+    CustomDropdownComponent,
+    FileSizePipe,
+    CustomPaginationComponent,
+    ViewAllNotificationsComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

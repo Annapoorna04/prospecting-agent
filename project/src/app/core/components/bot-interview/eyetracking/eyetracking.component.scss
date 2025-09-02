@@ -1,0 +1,344 @@
+.eyetracking-container {
+  position: relative;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+  margin-bottom: 1rem;
+
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #6c757d;
+      transition: all 0.3s ease;
+
+      &.tracking {
+        background: #28a745;
+        box-shadow: 0 0 8px rgba(40, 167, 69, 0.4);
+      }
+    }
+
+    .status-text {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #495057;
+    }
+  }
+
+  .face-status {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+      font-size: 0.875rem;
+
+      i {
+        width: 16px;
+        text-align: center;
+        
+        &.fa-eye {
+          color: #28a745;
+        }
+        
+        &.fa-eye-slash {
+          color: #dc3545;
+        }
+        
+        &.fa-check {
+          color: #28a745;
+        }
+        
+        &.fa-times {
+          color: #dc3545;
+        }
+        
+        &.fa-exclamation-triangle {
+          color: #ffc107;
+        }
+      }
+
+      span {
+        color: #495057;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .calibration-status {
+    margin-bottom: 1rem;
+
+    .calibration-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      background: white;
+      border-radius: 6px;
+      border: 1px solid #dee2e6;
+      font-size: 0.875rem;
+
+      i {
+        width: 16px;
+        text-align: center;
+        
+        &.fa-spinner {
+          color: #007bff;
+          animation: spin 1s linear infinite;
+        }
+        
+        &.fa-check {
+          color: #28a745;
+        }
+      }
+
+      span {
+        color: #495057;
+        font-weight: 500;
+      }
+
+      &.completed {
+        border-color: #28a745;
+        background: #f8fff9;
+      }
+    }
+  }
+
+  .warning-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border: 2px solid #ffc107;
+    min-width: 300px;
+    max-width: 400px;
+
+    .warning-content {
+      padding: 1.5rem;
+      position: relative;
+
+      .warning-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+
+        .warning-icon {
+          color: #ffc107;
+          font-size: 1.25rem;
+        }
+
+        .warning-title {
+          font-size: 1.125rem;
+          font-weight: 600;
+          color: #495057;
+        }
+      }
+
+      .warning-message {
+        color: #6c757d;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        margin-bottom: 1rem;
+      }
+
+      .warning-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        background: none;
+        border: none;
+        color: #6c757d;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background: #f8f9fa;
+          color: #495057;
+        }
+      }
+    }
+  }
+
+  .tracking-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .control-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      background: white;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      color: #495057;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover:not(:disabled) {
+        background: #f8f9fa;
+        border-color: #adb5bd;
+      }
+
+      &.active {
+        background: #dc3545;
+        border-color: #dc3545;
+        color: white;
+
+        &:hover {
+          background: #c82333;
+          border-color: #c82333;
+        }
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      i {
+        width: 16px;
+        text-align: center;
+      }
+    }
+  }
+
+  .tracking-stats {
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    overflow: hidden;
+
+    .stats-header {
+      padding: 1rem;
+      background: #f8f9fa;
+      border-bottom: 1px solid #dee2e6;
+
+      h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #495057;
+      }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      padding: 1rem;
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        .stat-label {
+          font-size: 0.75rem;
+          color: #6c757d;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #495057;
+
+          &.success {
+            color: #28a745;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .eyetracking-container {
+    padding: 0.75rem;
+
+    .face-status {
+      grid-template-columns: 1fr;
+    }
+
+    .tracking-controls {
+      flex-direction: column;
+    }
+
+    .tracking-stats .stats-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// Dark mode support
+@media (prefers-color-scheme: dark) {
+  .eyetracking-container {
+    background: #2d3748;
+    border-color: #4a5568;
+
+    .status-indicator,
+    .face-status .status-item,
+    .calibration-status .calibration-indicator,
+    .tracking-controls .control-btn,
+    .tracking-stats {
+      background: #4a5568;
+      border-color: #718096;
+      color: #e2e8f0;
+    }
+
+    .status-text,
+    .status-item span,
+    .calibration-indicator span,
+    .stats-header h4,
+    .stat-value {
+      color: #e2e8f0;
+    }
+
+    .stat-label {
+      color: #a0aec0;
+    }
+  }
+} 

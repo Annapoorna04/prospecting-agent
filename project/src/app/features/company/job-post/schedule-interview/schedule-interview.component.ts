@@ -92,6 +92,7 @@ interface InterviewerModal {
   providers: [NewCalendarConversionService, NewConversionService]
 })
 export class ScheduleInterviewComponent implements OnInit {
+  date2: Date = new Date();
 
   selectedInterviewerAvailability: any
   selectedInteviewer: any
@@ -453,6 +454,11 @@ export class ScheduleInterviewComponent implements OnInit {
 
   searchStrChanged(value: string) {
     this.searchSubject.next(value);
+  }
+
+  onScoreChange(selectedScore: any) {
+    this.filterParams.score = selectedScore?.value || null;
+    this.fetchInterviewerandAvailability();
   }
 
   get getDateArray() {
@@ -1997,7 +2003,7 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
       selected.date === innerData.date;
 
     if (isSelected) {
-      return { 'background-color': '#1BA80F', 'color': 'white' };
+      return { 'background-color': '#22BD52', 'color': 'white' };
     }
 
     if (this.isMatchingWithCandidate(nestedInnerData, innerData.date)) {

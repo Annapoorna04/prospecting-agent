@@ -1,0 +1,173 @@
+<div class="keyboardtracking-container" *ngIf="isEnabled">
+  <!-- Status indicator -->
+  <div class="status-indicator" [class.active]="isActive$ | async">
+    <div class="status-dot" [class.detecting]="(isActive$ | async)"></div>
+    <span class="status-text">{{ (isActive$ | async) ? 'Keyboard Monitoring Active' : 'Keyboard Monitoring Inactive' }}</span>
+  </div>
+
+  <!-- Violation summary -->
+  <div class="violation-summary" *ngIf="(isActive$ | async)">
+    <div class="summary-header">
+      <h4>Keyboard Violations</h4>
+      <span class="violation-count">{{ getViolationCount() }}</span>
+    </div>
+    
+    <div class="summary-grid">
+      <div class="summary-item">
+        <span class="summary-label">Tab Switching:</span>
+        <span class="summary-value">{{ getViolationCountByType('TAB_SWITCHING') }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Copy/Paste:</span>
+        <span class="summary-value">{{ getViolationCountByType('COPYING_ATTEMPT') + getViolationCountByType('PASTE_ATTEMPT') }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Developer Tools:</span>
+        <span class="summary-value">{{ getViolationCountByType('DEVELOPER_TOOLS') }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Screenshots:</span>
+        <span class="summary-value">{{ getViolationCountByType('SCREENSHOT_ATTEMPT') }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent violations list -->
+  <div class="violations-list" *ngIf="(isActive$ | async) && violations.length > 0">
+    <div class="list-header">
+      <h5>Recent Violations</h5>
+      <button class="clear-btn" (click)="clearViolations()">
+        <i class="fas fa-trash"></i>
+        Clear
+      </button>
+    </div>
+    
+    <div class="violations-container">
+      <div class="violation-item" *ngFor="let violation of violations$ | async; trackBy: trackViolation">
+        <div class="violation-icon">
+          <i class="fas" [class]="getViolationIcon(violation.type)"></i>
+        </div>
+        <div class="violation-details">
+          <div class="violation-type">{{ violation.type.replace('_', ' ') }}</div>
+          <div class="violation-key">{{ violation.keyCombination }}</div>
+          <div class="violation-time">{{ violation.timestamp | date:'HH:mm:ss' }}</div>
+        </div>
+        <div class="violation-status" [class.blocked]="violation.prevented">
+          {{ violation.prevented ? 'BLOCKED' : 'DETECTED' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blocked keys info -->
+  <div class="blocked-keys-info">
+    <div class="blocked-keys-header">
+      <h5>Blocked Key Combinations</h5>
+    </div>
+    <div class="blocked-keys-grid">
+      <div class="key-group">
+        <h6>Navigation</h6>
+        <div class="key-item">Alt+Tab</div>
+        <div class="key-item">Win Key</div>
+        <div class="key-item">F1-F12</div>
+      </div>
+      <div class="key-group">
+        <h6>Copy/Paste</h6>
+        <div class="key-item">Ctrl+C</div>
+        <div class="key-item">Ctrl+V</div>
+        <div class="key-item">Ctrl+X</div>
+      </div>
+      <div class="key-group">
+        <h6>File Operations</h6>
+        <div class="key-item">Ctrl+S</div>
+        <div class="key-item">Ctrl+P</div>
+        <div class="key-item">Ctrl+O</div>
+      </div>
+      <div class="key-group">
+        <h6>Developer</h6>
+        <div class="key-item">F12</div>
+        <div class="key-item">Ctrl+Shift+I</div>
+        <div class="key-item">Ctrl+Shift+J</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warning popup -->
+  <div class="warning-popup" *ngIf="showWarning" [@warningAnimation]>
+    <div class="warning-content">
+      <div class="warning-header">
+        <i class="fas fa-exclamation-triangle warning-icon"></i>
+        <span class="warning-title">Keyboard Warning</span>
+      </div>
+      <div class="warning-message">{{ currentWarning }}</div>
+      <button class="warning-close" (click)="closeWarning()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Tracking controls -->
+  <div class="tracking-controls" *ngIf="isEnabled">
+    <button class="control-btn primary" 
+            [class.active]="(isActive$ | async)"
+            (click)="toggleKeyboardTracking()">
+      <i class="fas" [class.fa-play]="!(isActive$ | async)" [class.fa-stop]="(isActive$ | async)"></i>
+      {{ (isActive$ | async) ? 'Stop Monitoring' : 'Start Monitoring' }}
+    </button>
+    
+    <button class="control-btn" (click)="clearViolations()" [disabled]="getViolationCount() === 0">
+      <i class="fas fa-trash"></i>
+      Clear Violations
+    </button>
+  </div>
+
+  <!-- Test controls -->
+  <div class="test-controls" *ngIf="(isActive$ | async)">
+    <div class="test-header">
+      <h5>Test Violations</h5>
+    </div>
+    <div class="test-buttons">
+      <button class="test-btn" (click)="simulateViolation('TAB_SWITCHING')">
+        <i class="fas fa-window-restore"></i>
+        Tab Switch
+      </button>
+      <button class="test-btn" (click)="simulateViolation('COPYING_ATTEMPT')">
+        <i class="fas fa-copy"></i>
+        Copy Attempt
+      </button>
+      <button class="test-btn" (click)="simulateViolation('DEVELOPER_TOOLS')">
+        <i class="fas fa-code"></i>
+        Dev Tools
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics display -->
+  <div class="tracking-stats" *ngIf="(isActive$ | async)">
+    <div class="stats-header">
+      <h4>Keyboard Monitoring Statistics</h4>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Total Violations:</span>
+        <span class="stat-value">{{ getViolationCount() }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Monitoring Status:</span>
+        <span class="stat-value" [class.success]="(isActive$ | async)">
+          {{ (isActive$ | async) ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Last Violation:</span>
+        <span class="stat-value">
+          {{ getViolationStats().lastViolationTime ? (getViolationStats().lastViolationTime | date:'short') : 'None' }}
+        </span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Most Common:</span>
+        <span class="stat-value">{{ getMostCommonViolationType() }}</span>
+      </div>
+    </div>
+  </div>
+</div> 

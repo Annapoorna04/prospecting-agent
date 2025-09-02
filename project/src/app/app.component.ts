@@ -58,13 +58,10 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
-      // if (loginData.token && localStorage.getItem('rememberMe') === 'true') {
-      //   sessionStorage.setItem('auth-token', loginData.token);
-      // }
-       if (loginData?.token) {
-       localStorage.setItem('auth-token', loginData.token);
-       sessionStorage.setItem('auth-token', loginData.token);
-       }
+      if (loginData?.token) {
+        localStorage.setItem('auth-token', loginData.token);
+        sessionStorage.setItem('auth-token', loginData.token);
+      }
       let temp = localStorage.getItem('errorPaymentApi');
       let paymentObject: any = localStorage.getItem(
         'payment-transaction-detils'
@@ -131,6 +128,7 @@ export class AppComponent implements OnInit {
       const logdata = localStorage.getItem('loginData');
       let loginData: any = {};
       if (logdata) loginData = JSON.parse(logdata);
+      
 
       let afterLoginRestictedRoutes = [
         '/signup',
@@ -170,13 +168,13 @@ export class AppComponent implements OnInit {
                 this.navigateTo('/jobseeker/jobseeker-registration/1');
                 break;
 
-              case !loginData?.educations || loginData?.educations?.length < 1:
-                this.navigateTo('/jobseeker/jobseeker-registration/2');
-                break;
+              // case !loginData?.userEducation || loginData?.userEducation?.length < 1:
+              //   this.navigateTo('/jobseeker/jobseeker-registration/2');
+              //   break;
 
-              case !loginData.isKYC:
-                this.navigateTo('/jobseeker/jobseeker-registration/3');
-                break;
+              // case !loginData.isKYC:
+              //   this.navigateTo('/jobseeker/jobseeker-registration/3');
+              //   break;
 
               default:
                 if (
@@ -259,10 +257,13 @@ export class AppComponent implements OnInit {
             break;
 
           case !this.userService.isPaymentDone():
+            // Allow payment-checkout routes even when payment is not done (for subscription changes)
             if (data.startsWith('/company/payment-checkout')) {
               this.navigateTo(data);
+              return; // Exit early to prevent fallthrough to default case
             } else {
               this.navigateTo('/company/paymentPlan');
+              return; // Exit early to prevent fallthrough to default case
             }
             break;
 
@@ -276,6 +277,12 @@ export class AppComponent implements OnInit {
             break;
 
           default:
+            // Special handling for payment-checkout routes
+            if (data.startsWith('/company/payment-checkout')) {
+              this.navigateTo(data);
+              return;
+            }
+            
             if (
               afterLoginRestictedRoutes.some((route) => data.startsWith(route))
             ) {

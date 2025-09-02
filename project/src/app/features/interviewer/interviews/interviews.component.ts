@@ -306,7 +306,7 @@ export class InterviewsInterviewerComponent implements OnInit {
   getColor(text: string): string {
     switch (text) {
       case 'Scheduled':
-        return '#1BA80F';
+        return '#22BD52';
       case 'Cancel':
         return '#E0656B';
       case 'Reject':
@@ -316,7 +316,7 @@ export class InterviewsInterviewerComponent implements OnInit {
       case 'Re-Scheduled':
         return '#0465CB';
       default:
-        return '#1BA80F';
+        return '#22BD52';
     }
   }
 
