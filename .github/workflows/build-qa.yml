@@ -3,12 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-<<<<<<<< HEAD:.github/workflows/build-qa.yml
     - QA
-========
-    - HBDEV
->>>>>>>> origin/HBDEV:.github/workflows/build-hb.yml
-
 jobs:
   build:
     runs-on: qa
@@ -29,6 +24,6 @@ jobs:
          docker stop "hiperbrains-ui-${{ env.GIT_BRANCH }}" 2> /dev/null || true
          docker rm -f "hiperbrains-ui-${{ env.GIT_BRANCH }}" 2> /dev/null || true
          echo "Starting New container!"
-         docker run -d --name="hiperbrains-ui-${{ env.GIT_BRANCH }}" -p 8011:80 "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}"
+         docker run -d --name="hiperbrains-ui-${{ env.GIT_BRANCH }}" -p 8010:80 "${{ env.GIT_REPO }}:${{ env.GIT_BRANCH }}-${{ env.GIT_SHA }}"
          echo "System and image cleanup!"
          docker system prune -a -f
