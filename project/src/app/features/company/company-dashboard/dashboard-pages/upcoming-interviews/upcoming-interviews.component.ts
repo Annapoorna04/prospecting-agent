@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { InterviewSchedule } from '../../../models/company.model';
@@ -20,7 +20,7 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
 })
 export class UpcomingInterviewsComponent implements OnInit {
   interviews: ExtendedInterviewSchedule[] = [];
-
+  @Input() selectedUser: any = null;
   constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
 
   ngOnInit(): void {
@@ -41,13 +41,13 @@ export class UpcomingInterviewsComponent implements OnInit {
         candidateId: null,
         companyID: companyID,
         interviewRound: [],
-        interviewStatus: [],
+        interviewStatus: ['InterviewScheduled'],
         interviewType: [],
         isJobSeekerProfileTab: false,
         isNoAccess: false,
         jobPostID: null,
-        minDate: minDate,
-        maxDate: maxDateString,
+        minDate: null,
+        maxDate: null,
         pageOffSet: 1,
         pageSize: 1000000000,
         searchParameter: '',

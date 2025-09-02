@@ -284,6 +284,7 @@ export interface ITopRecruiterItem {
   name: string;
   interviewCount: number;
   recruiterID: number;
+  avatarUrl?: string;
 }
 
 export interface ITopRecruiterResponse {

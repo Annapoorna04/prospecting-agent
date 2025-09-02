@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 
@@ -16,6 +16,7 @@ interface CalendarDay {
   styleUrl: './dashboard-all-interviews.component.scss'
 })
 export class DashboardAllInterviewsComponent implements OnInit {
+  @Input() selectedUser: any = null;
   calendar: CalendarDay[][] = [];
   currentMonth: number = 0;
   currentYear: number = 0;

@@ -3,7 +3,12 @@
     <div class="recruiter-list">
         <div class="recruiter-row" *ngFor="let recruiter of recruiters">
             <div class="recruiter-avatar">
-                <img src="https://randomuser.me/api/portraits/men/32.jpg" [alt]="recruiter.name" />
+                <div class="profile-picture" *ngIf="!recruiter.avatarUrl">
+                    <div class="initials-circle" [style.background]="getInitialsColor(recruiter)">
+                        {{ getInitials(recruiter.name) }}
+                    </div>
+                </div>
+                <img *ngIf="recruiter.avatarUrl" [src]="recruiter.avatarUrl" [alt]="recruiter.name" />
             </div>
             <div class="recruiter-info">
                 <div class="recruiter-name">{{ recruiter.name }}</div>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 
@@ -19,6 +19,7 @@ interface PipelineStage {
   styleUrl: './candidate-pipeline.component.scss'
 })
 export class CandidatePipelineComponent implements OnInit {
+  @Input() selectedUser: any = null;
   pipelineData: CandidatePipelineData | null = null;
   pipelineStages: PipelineStage[] = [];
   isLoading = true;

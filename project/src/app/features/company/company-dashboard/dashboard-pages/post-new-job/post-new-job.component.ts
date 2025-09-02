@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 })
 export class PostNewJobComponent {
   @Input() isEmptyState: boolean = false;
-  
+  @Input() selectedUser: any = null;
   constructor(private router: Router) {}
 
   // Dialog visibility flags for invite actions

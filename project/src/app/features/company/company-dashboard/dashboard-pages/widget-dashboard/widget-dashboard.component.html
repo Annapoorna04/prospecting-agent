@@ -1,44 +1,131 @@
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            main
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-8">
-            hi
-        </div>
-        <div class="col-md-4">
-            hello
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-8">
-            hi
-        </div>
-        <div class="col-md-4">
-            hello
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            hi
-        </div>
-        <div class="col-md-4">
-            hello
-        </div>
-        <div class="col-md-4">
-            how
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-8">
-            hi
-        </div>
-        <div class="col-md-4">
-            hello
-        </div>
+<div class="page-container">
+    <div class="page-content color-bg" style="background: #FCFCFC;">
+        <hb-header-navbar feature="company" [notifications]="notifications"
+            [notificationData]="notificationData"></hb-header-navbar>
+            <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">
+                <ng-container *ngIf="!hasAnyData; else dashboardContent">
+                    <div class="dashboard-empty-state">
+                        <div class="empty-hero">
+                            <div class="empty-art">
+                                <img class="bg" src="assets/images-v2/empty-dashboard-bg.svg" alt="Cloud background" />
+                                <img class="illustration" src="assets/images-v2/empty-dashboard-illustration.svg"
+                                    alt="Start hiring illustration" (error)="onEmptyImageError($event)" />
+                                <div class="copy">
+                                    <div class="empty-title">
+                                        Welcome to Hiperbrain!
+                                    </div>
+                                    <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
+                                    <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
+                                    <div class="empty-actions">
+                                        <button pButton label="Post new job" icon="pi pi-arrow-right" iconPos="right"
+                                            class="cta" (click)="goToPostJob()"></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <hb-post-new-job [isEmptyState]="true"></hb-post-new-job>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <ng-template #dashboardContent>
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;">
+                                    <div *ngIf="currentUser$ | async as user">
+                                        <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
+                                            user.lastname | customtitlecase }}!</span>
+                                        <p class="inner-title-description">Manage all your job posting, interview scheduling and
+                                            candidate search <br/> from one place.</p>
+                                    </div>
+                                    <!-- Search and Date Filter Section -->
+                                    <div class="filters-row d-flex justify-content-start align-items-end flex-wrap gap-3 mb-3">
+                                        <!-- Search Dropdown -->
+                                        <div class="search-filter-container">
+                                            <label class="filter-label">Search Users</label>
+                                            <p-dropdown [options]="searchUsers" [(ngModel)]="selectedUser" optionLabel="displayName"
+                                                placeholder="Search by name or email" [filter]="true" filterBy="displayName,email"
+                                                [showClear]="true" (onFilter)="onSearchUsers($event)" (onShow)="onDropdownShow()" (onChange)="onUserSelected($event.value)"
+                                                [loading]="isSearchLoading" styleClass="search-dropdown" appendTo="body" [virtualScroll]="true" [virtualScrollItemSize]="46"
+                                                [autoZIndex]="true">
+                                                <ng-template pTemplate="item" let-user>
+                                                    <div class="user-dropdown-item">
+                                                        <div class="user-info">
+                                                            <span class="user-name">{{ user.firstName }} {{ user.lastName }}</span>
+                                                            <small class="user-email">{{ user.email }}</small>
+                                                        </div>
+                                                    </div>
+                                                </ng-template>
+                                                <ng-template pTemplate="selectedItem" let-user>
+                                                    <div class="selected-user" *ngIf="user">
+                                                        <span>{{ user.firstName }} {{ user.lastName }}</span>
+                                                    </div>
+                                                </ng-template>
+                                            </p-dropdown>
+                                        </div>
+
+                                        <!-- Date Range Selector -->
+                                        <div class="date-filter-container">
+                                            <label class="filter-label">Select Date Range</label>
+                                            <p-calendar [(ngModel)]="dateRange" selectionMode="range" [readonlyInput]="false"
+                                                dateFormat="dd/mm/yy" placeholder="Select date range" [showIcon]="true"
+                                                iconDisplay="input" styleClass="date-range-picker" appendTo="body" [numberOfMonths]="2"
+                                                [showButtonBar]="true" (onSelect)="onDateRangeChange($event)">
+                                            </p-calendar>
+                                        </div>
+                                        <div class="d-flex gap-2" style="align-items: center;">
+                                            <div> <hb-pending-profile-information></hb-pending-profile-information></div>
+                                            <!-- <div style="cursor: pointer;">
+                                                <img src="/assets/images/widget-icon.svg" alt="widget-icon">
+                                            </div> -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="row">
+                            <div class="col-md-8">
+                                <hb-company-dashboard></hb-company-dashboard>
+                            </div>
+                            <div class="col-md-4">
+                                <hb-post-new-job></hb-post-new-job>
+                            </div>
+                        </div> -->
+                        <div class="row">
+                            <div class="col-md-8">
+                                <hb-dashboard-job-postings></hb-dashboard-job-postings>
+                            </div>
+                            <div class="col-md-4">
+                                <hb-upcoming-interviews></hb-upcoming-interviews>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <hb-pending-action></hb-pending-action>
+                            </div>
+                            <div class="col-md-4">
+                                <hb-performance-statistics></hb-performance-statistics>
+                            </div>
+                            <div class="col-md-4">
+                                <hb-candidate-pipeline></hb-candidate-pipeline>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <hb-dashboard-all-interviews></hb-dashboard-all-interviews>
+                            </div>
+                            <div class="col-md-4">
+                                <hb-top-recruiter></hb-top-recruiter>
+                            </div>
+                        </div>
+                    </div>
+                </ng-template>
+            </div>
     </div>
 </div>
-
-<h1>Widget Dashboard</h1>

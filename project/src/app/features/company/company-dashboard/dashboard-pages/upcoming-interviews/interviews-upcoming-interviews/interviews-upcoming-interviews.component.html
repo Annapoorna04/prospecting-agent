@@ -1,0 +1,43 @@
+<div class="job-postings-container">
+    <div class="job-postings-header">
+        <span>Upcoming interviews</span>
+        <a class="view-all-link" (click)="onViewAll()">View all</a>
+    </div>
+    <div class="job-postings-list">
+        <div *ngIf="loading" class="loading-spinner">Loading...</div>
+        <div *ngIf="!loading && interviewData.length === 0" class="no-results">No upcoming interviews found.</div>
+        <div *ngFor="let interview of interviewData" class="job-card">
+            <div class="job-card-header">
+                <div>
+                    <div class="job-title">{{ interview.candidateName }}</div>
+                    <div class="job-id">{{ interview.candidateIDDisplay }}</div>
+                </div>
+                <div class="job-card-menu">⋮</div>
+            </div>
+            <hr class="job-card-divider" />
+            <div class="job-card-details">
+                <div class="job-card-detail-row">
+                    <span class="job-card-detail-text">Interview Type : {{ interview.interviewTypeText }}</span>
+                </div>
+                <div class="job-card-detail-row">
+                    <span class="job-card-detail-text">Round : {{ interview.roundText }}</span>
+                </div>
+                <div class="job-card-detail-row">
+                    <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" class="job-card-icon" />
+                    <span class="job-card-detail-text">{{ interview.formattedDate }}</span>
+                </div>
+                <div class="job-card-detail-row">
+                    <img src="assets/images-v2/Clock_Dashboard.svg" alt="Clock Icon" class="job-card-icon" />
+                    <span class="job-card-detail-text">{{ interview.formattedTime }}</span>
+                </div>
+                <div class="job-card-detail-row">
+                    <span class="job-card-detail-text">Interviewer : <a (click)="redirectToInterviewer(interview)">{{ interview.interviewerName }}</a></span>
+                </div>
+            </div>
+            
+            <div class="job-card-links">
+                <a class="view-resume-link" (click)="viewResume(interview)">View Resume</a>
+            </div>
+        </div>
+    </div>
+</div>

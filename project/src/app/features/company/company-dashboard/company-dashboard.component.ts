@@ -69,6 +69,19 @@ export class CompanyDashboardComponent implements OnInit {
   lowBalanceAlertShown = false;
   remindAdminPopupVisible = false;
 
+  // Search and filter properties
+  searchUsers: any[] = [];
+  selectedUser: any = null;
+  isSearchLoading: boolean = false;
+  dateRange: Date[] = [];
+  
+  // Role-based dashboard properties
+  currentUserRole: string = '';
+  showAdminDashboard: boolean = true;
+  showInterviewerDashboard: boolean = false;
+  showRecruiterDashboard: boolean = false;
+  isCompanyAdmin: boolean = false;
+
   echartsIntance!: ECharts;
   echartsIntanceAvgTimeOption!: ECharts;
   echartStackedBargraphOption!: ECharts;
@@ -147,7 +160,9 @@ export class CompanyDashboardComponent implements OnInit {
 
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
-    this.resize();
+    if (isPlatformBrowser(this.platformId)) {
+      this.resize();
+    }
   }
   userID: any
   companyID: any
@@ -158,6 +173,7 @@ export class CompanyDashboardComponent implements OnInit {
     this.updateStackedBarOptions();
     this.updateStackedLineBarOption();
     this.initNotifications();
+    this.checkUserType();
   
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -215,18 +231,20 @@ export class CompanyDashboardComponent implements OnInit {
   };
 
   resize() {
-    fromEvent(window, 'resize')
-      .pipe(debounceTime(200))
-      .subscribe((e) => {
-        if (this.echartsIntance) {
-          this.echartsIntance.resize({
-            animation: {
-              duration: 1500,
-              easing: 'elasticOut',
-            },
-          });
-        }
-      });
+    if (typeof window !== 'undefined') {
+      fromEvent(window, 'resize')
+        .pipe(debounceTime(200))
+        .subscribe((e) => {
+          if (this.echartsIntance) {
+            this.echartsIntance.resize({
+              animation: {
+                duration: 1500,
+                easing: 'elasticOut',
+              },
+            });
+          }
+        });
+    }
   }
 
   toggleDropdownValue(e: any) {
@@ -266,6 +284,13 @@ export class CompanyDashboardComponent implements OnInit {
 
     fo.companyAdminID = this.userID
     fo.companyID = this.companyID
+    
+    // Add selected user ID if available
+    if (this.selectedUser && this.selectedUser.userID) {
+      fo.selectedUserID = this.selectedUser.userID;
+      console.log('Dashboard summary with selected user:', this.selectedUser.userID);
+    }
+    
     if (startDate && endDate) {
       fo.startDate = startDate
       fo.endDate = endDate
@@ -937,6 +962,203 @@ export class CompanyDashboardComponent implements OnInit {
 
   private checkViewport() {
     this.isMobileView = window.innerWidth < 1200;
+  }
+
+  // Search functionality methods
+  onDropdownShow(): void {
+    // Load all users when dropdown opens
+    if (this.searchUsers.length === 0) {
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+              console.log('All users loaded for dropdown on show:', this.searchUsers.length, 'users');
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error loading all users on dropdown show:', error);
+          }
+        });
+    }
+  }
+
+  onSearchUsers(event: any): void {
+    const searchText = event.filter || '';
+    if (searchText.length >= 2) {
+      // Search with specific text
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, searchText)
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error searching users:', error);
+          }
+        });
+    } else {
+      // Show all users when dropdown opens without search
+      this.isSearchLoading = true;
+      this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
+        .subscribe({
+          next: (response: any) => {
+            this.isSearchLoading = false;
+            if (response.success && response.data) {
+              this.searchUsers = response.data.map((user: any) => ({
+                ...user,
+                displayName: `${user.firstName} ${user.lastName}`,
+              }));
+              console.log('All users loaded for dropdown:', this.searchUsers.length, 'users');
+            } else {
+              this.searchUsers = [];
+            }
+          },
+          error: (error: any) => {
+            this.isSearchLoading = false;
+            this.searchUsers = [];
+            console.error('Error loading all users:', error);
+          }
+        });
+    }
+  }
+
+  // Date filter methods
+  onDateRangeChange(event: any): void {
+    if (this.dateRange && this.dateRange.length === 2 && this.dateRange[0] && this.dateRange[1]) {
+      // Automatically apply the filter when date range is selected
+      this.startDate = this.dateRange[0];
+      this.endDate = this.dateRange[1];
+      this.getDashboardSummary(this.startDate, this.endDate);
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Date Filter Applied',
+        detail: `Showing data from ${this.dateRange[0].toLocaleDateString()} to ${this.dateRange[1].toLocaleDateString()}`,
+        life: 3000
+      });
+    }
+  }
+
+  // Handle user selection from dropdown
+  onUserSelected(user: any): void {
+    // Only allow user selection if current user is COMPANY_ADMIN
+    if (!this.isCompanyAdmin) {
+      console.log('User selection not allowed - not a COMPANY_ADMIN');
+      return;
+    }
+    
+    this.selectedUser = user;
+    console.log('User selected:', user);
+    
+    if (user) {
+      this.currentUserRole = user.role;
+      this.updateDashboardVisibility();
+      
+      this.toastService.add({
+        severity: 'info',
+        summary: 'User Selected',
+        detail: `Viewing dashboard for ${user.firstName} ${user.lastName} (${user.role})`,
+        life: 3000
+      });
+      
+      // Refresh dashboard data with selected user
+      this.getDashboardSummary(this.startDate, this.endDate);
+    } else {
+      // Reset to admin view when no user selected
+      this.currentUserRole = '';
+      this.updateDashboardVisibility();
+      this.getDashboardSummary(this.startDate, this.endDate);
+    }
+  }
+
+  // Update dashboard visibility based on user role
+  updateDashboardVisibility(): void {
+    // Reset all flags
+    this.showAdminDashboard = false;
+    this.showInterviewerDashboard = false;
+    this.showRecruiterDashboard = false;
+    
+    // Set appropriate dashboard based on role
+    switch (this.currentUserRole) {
+      case 'COMPANY_ADMIN':
+      case '':
+        this.showAdminDashboard = true;
+        break;
+      case 'INTERVIEWER':
+        this.showInterviewerDashboard = true;
+        break;
+      case 'RECRUITER':
+        this.showRecruiterDashboard = true;
+        break;
+      default:
+        this.showAdminDashboard = true;
+        break;
+    }
+    
+    console.log('Dashboard visibility updated:', {
+      role: this.currentUserRole,
+      admin: this.showAdminDashboard,
+      interviewer: this.showInterviewerDashboard,
+      recruiter: this.showRecruiterDashboard
+    });
+  }
+
+  // Check if current user is COMPANY_ADMIN
+  checkUserType(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData = localStorage.getItem('loginData');
+      if (loginData) {
+        try {
+          const parsedData = JSON.parse(loginData);
+          this.isCompanyAdmin = parsedData?.userType?.includes('COMPANY_ADMIN') || false;
+          console.log('User type check:', { userType: parsedData?.userType, isCompanyAdmin: this.isCompanyAdmin });
+        } catch (error) {
+          console.error('Error parsing login data:', error);
+          this.isCompanyAdmin = false;
+        }
+      } else {
+        this.isCompanyAdmin = false;
+      }
+    } else {
+      this.isCompanyAdmin = false;
+    }
+  }
+
+  clearDateFilter(): void {
+    this.dateRange = [];
+    this.startDate = '';
+    this.endDate = '';
+    this.selectedUser = null;
+    this.currentUserRole = '';
+    this.updateDashboardVisibility();
+    this.getDashboardSummary();
+    
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Filters Cleared',
+      detail: 'All filters have been reset.',
+      life: 3000
+    });
   }
 }
 

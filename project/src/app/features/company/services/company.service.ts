@@ -398,6 +398,11 @@ export class CompanyService {
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
   }
 
+  getCompanyUsersInterviewersRecruiters(companyID: number, searchText: string = '') {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getcompanyusersinterviewersrecruiters?companyID=${companyID}&searchText=${searchText}`;
+    return this.http.get<any>(url);
+  }
+
   getAllInterviewers(companyID: number, searchText?: string) {
     let url = `${environment.aggBaseUrl}/ScheduleInterview/getallinterviewers?companyID=${companyID}`;
     if (searchText) {

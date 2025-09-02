@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -16,6 +16,7 @@ interface PerformanceData {
   styleUrl: './performance-statistics.component.scss'
 })
 export class PerformanceStatisticsComponent implements OnInit, OnDestroy {
+  @Input() selectedUser: any = null;
   performanceData: PerformanceData[] = [];
   isLoading = false;
   private subscription = new Subscription();

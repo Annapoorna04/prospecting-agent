@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -16,6 +16,7 @@ import { Router } from '@angular/router';
   styleUrl: './dashboard-job-postings.component.scss'
 })
 export class DashboardJobPostingsComponent implements OnInit {
+  @Input() selectedUser: any = null;
   interviewData: any[] = [];
   loading = false;
   pageOffSet = 1;

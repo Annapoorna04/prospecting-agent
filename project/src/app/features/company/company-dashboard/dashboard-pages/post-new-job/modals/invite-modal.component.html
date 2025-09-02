@@ -7,11 +7,35 @@
     <div class="form-row">
       <div class="field">
         <label>First Name<span class="req">*</span></label>
-        <input type="text" pInputText [formControl]="form.controls.firstName" placeholder="First Name" />
+        <input 
+          type="text" 
+          pInputText 
+          [formControl]="form.controls.firstName" 
+          placeholder="First Name"
+          [class.invalid]="isFieldInvalid('firstName')"
+          (blur)="form.controls.firstName.markAsTouched()"
+          (input)="onFirstNameInput($event)"
+          (keypress)="onFirstNameKeyPress($event)"
+        />
+        <small *ngIf="isFieldInvalid('firstName')" class="error-message">
+          {{ getFieldError('firstName') }}
+        </small>
       </div>
       <div class="field">
         <label>Last Name<span class="req">*</span></label>
-        <input type="text" pInputText [formControl]="form.controls.lastName" placeholder="Last Name" />
+        <input 
+          type="text" 
+          pInputText 
+          [formControl]="form.controls.lastName" 
+          placeholder="Last Name"
+          [class.invalid]="isFieldInvalid('lastName')"
+          (blur)="form.controls.lastName.markAsTouched()"
+          (input)="onLastNameInput($event)"
+          (keypress)="onLastNameKeyPress($event)"
+        />
+        <small *ngIf="isFieldInvalid('lastName')" class="error-message">
+          {{ getFieldError('lastName') }}
+        </small>
       </div>
     </div>
 
@@ -20,33 +44,77 @@
       <div class="form-row">
         <div class="field">
           <label>Email<span class="req">*</span></label>
-          <input type="email" pInputText [formControl]="form.controls.email" placeholder="Email" />
+          <input 
+            type="email" 
+            pInputText 
+            [formControl]="form.controls.email" 
+            placeholder="Email"
+            [class.invalid]="isFieldInvalid('email')"
+            (blur)="form.controls.email.markAsTouched()"
+            (input)="onEmailInput($event)"
+          />
+          <small *ngIf="isFieldInvalid('email')" class="error-message">
+            {{ getFieldError('email') }}
+          </small>
         </div>
-                 <div class="field">
-           <label>User Role<span class="req">*</span></label>
-           <app-custom-dropdown 
-             [options]="roles" 
-             optionLabel="companyRoleName" 
-             optionValue="companyRoleID" 
-             [formControl]="form.controls.roleId" 
-             placeholder="Select">
-           </app-custom-dropdown>
-         </div>
+        <div class="field">
+          <label>User Role<span class="req">*</span></label>
+          <app-custom-dropdown 
+            [options]="roles" 
+            optionLabel="companyRoleName" 
+            optionValue="companyRoleID" 
+            [formControl]="form.controls.roleId" 
+            placeholder="Select"
+            [class.invalid]="isFieldInvalid('roleId')"
+            (blur)="form.controls.roleId.markAsTouched()"
+          >
+          </app-custom-dropdown>
+          <small *ngIf="isFieldInvalid('roleId')" class="error-message">
+            {{ getFieldError('roleId') }}
+          </small>
+        </div>
       </div>
     </ng-container>
     <ng-template #nonCompanyEmail>
       <div class="form-row">
         <div class="field full-width">
           <label>Email<span class="req">*</span></label>
-          <input type="email" pInputText [formControl]="form.controls.email" placeholder="Email" />
+          <input 
+            type="email" 
+            pInputText 
+            [formControl]="form.controls.email" 
+            placeholder="Email"
+            [class.invalid]="isFieldInvalid('email')"
+            (blur)="form.controls.email.markAsTouched()"
+            (input)="onEmailInput($event)"
+          />
+          <small *ngIf="isFieldInvalid('email')" class="error-message">
+            {{ getFieldError('email') }}
+          </small>
         </div>
       </div>
     </ng-template>
   </form>
 
   <div class="actions">
-    <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">Cancel</button>
-    <button type="button" class="btn btn-success" (click)="submit()" [disabled]="form.invalid">Send Invite</button>
+    <button 
+      type="button" 
+      class="btn btn-outline-secondary" 
+      (click)="onCancel()"
+      [disabled]="isSubmitting"
+    >
+      Cancel
+    </button>
+    <button 
+      type="button" 
+      class="btn btn-success" 
+      (click)="submit()" 
+      [disabled]="!canSubmit()"
+      [class.loading]="isSubmitting"
+    >
+      <span *ngIf="!isSubmitting">Send Invite</span>
+      <span *ngIf="isSubmitting">Sending...</span>
+    </button>
   </div>
 </div>
 

@@ -66,6 +66,8 @@ import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-n
 import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
 import { PerformanceStatisticsComponent } from './company-dashboard/dashboard-pages/performance-statistics/performance-statistics.component';
 import { MessageService } from 'primeng/api';
+import { PendingActionComponent } from './company-dashboard/dashboard-pages/pending-action/pending-action.component';
+import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/interviews-upcoming-interviews/interviews-upcoming-interviews.component';
 
 
 @NgModule({
@@ -128,7 +130,9 @@ import { MessageService } from 'primeng/api';
     AppliedCandidateDetailsPageComponent,
     InviteModalComponent,
     ScheduleInterViewTZV02Component,
-    PerformanceStatisticsComponent
+    PerformanceStatisticsComponent,
+    PendingActionComponent,
+    InterviewsUpcomingInterviewsComponent
   ],
   imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule],
   exports: [
