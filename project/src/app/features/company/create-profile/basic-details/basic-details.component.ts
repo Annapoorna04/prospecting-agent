@@ -33,13 +33,13 @@ import { CountryService } from '../../services/country.service';
   styleUrls: ['./basic-details.component.scss'],
 })
 export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
-  @HostListener('click', ['$event'])
-  onClick(event: any) {
-    const clickedElement = event.target;
-    if (clickedElement.classList.contains('phoneNumberInput')) {
-      this.setPhoneValidation();
-    }
-  }
+  // @HostListener('click', ['$event'])
+  // onClick(event: any) {
+  //   const clickedElement = event.target;
+  //   if (clickedElement.classList.contains('phoneNumberInput')) {
+  //     this.setPhoneValidation();
+  //   }
+  // }
 
   @Output() onStepSelection: EventEmitter<number> = new EventEmitter<number>();
   isEditing: boolean = false;
@@ -85,7 +85,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     nodata: `/assets/app-images/nodata.png`,
     dummy: './../../../../../assets/images/dummy-user.png',
   };
-  isPhoneValid = false;
+  // isPhoneValid = false;
 
   socialMediaErrorMessages: { [key: string]: string } = {
     invalidFacebookUrl: 'Invalid Facebook URL.',
@@ -122,8 +122,11 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     githubUrl: new FormControl('', [SocialMediaValidators.mediaValidator(5)]),
     linkedinUrl: new FormControl('', [SocialMediaValidators.mediaValidator(1)]),
     twitterUrl: new FormControl('', [SocialMediaValidators.mediaValidator(4)]),
+    instagramUrl: new FormControl('', [SocialMediaValidators.mediaValidator(3)]),
+    facebookUrl: new FormControl('', [SocialMediaValidators.mediaValidator(2)]),
   });
 
+  showAdditionalSocialMedia: boolean = false;
   vatEnabled: boolean = false;
 
   configOption: ConfigurationOptions = new ConfigurationOptions();
@@ -170,7 +173,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   companyLogoError: boolean = false;
-  phoneInputBlurred: boolean = false;
+  // phoneInputBlurred: boolean = false;
 
   locationForm!: FormGroup;
 
@@ -447,9 +450,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     }, 200);
   }
 
-  setPhoneValidation() {
-    this.companyProfileForm?.get('phone')?.markAsTouched();
-  }
+  // setPhoneValidation() {
+  //   this.companyProfileForm?.get('phone')?.markAsTouched();
+  // }
 
   updateValue(e: any) {
     this.selectedCountryName = e?.countryName || e?.countryDetail?.countryName || '';
@@ -460,7 +463,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     ((this.companyProfileForm?.get('phoneISDCode') as unknown) as FormControl<any>)?.setValue(e.countryCode.substring(1));
     ((this.companyProfileForm?.get('phoneCountry') as unknown) as FormControl<any>)?.setValue(e.countryCode); // keep in sync
     this.selectedCountry = e.countryCode.substring(1);
-    this.isPhoneValid = e.validNumber;
+    // this.isPhoneValid = e.validNumber;
     if (e.countryCode == '+91') {
       this.isVerified = '';
       this.isCanada = false;
@@ -513,6 +516,10 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         socialMediaName: 'Github',
       },
     ];
+  }
+
+  public toggleAdditionalSocialMedia(): void {
+    this.showAdditionalSocialMedia = !this.showAdditionalSocialMedia;
   }
 
   public onSelect(event: any): void {
@@ -584,6 +591,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
         socialMediaID: 4, // Twitter
         socialMediaLink: this.socialMediaFormGroup.get('twitterUrl')?.value ?? null,
         icon: 'pi-twitter'
+      },
+      {
+        socialMediaID: 3, // Instagram
+        socialMediaLink: this.socialMediaFormGroup.get('instagramUrl')?.value ?? null,
+        icon: 'pi-instagram'
+      },
+      {
+        socialMediaID: 2, // Facebook
+        socialMediaLink: this.socialMediaFormGroup.get('facebookUrl')?.value ?? null,
+        icon: 'pi-facebook'
       }
     ].filter(s => !!s.socialMediaLink);
 
@@ -1084,9 +1101,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       : false;
   }
 
-  onMobileVerified(status: boolean) {
-    this.isVerified = status ? 'verified' : 'notverified';
-  }
+  // onMobileVerified(status: boolean) {
+  //   this.isVerified = status ? 'verified' : 'notverified';
+  // }
 
   onNext() {
     this.submitted = true;
@@ -1166,9 +1183,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   get citiesList() {
     return Array.isArray(this.cities) ? this.cities : [];
   }
-  onPhoneCountryChange(event: any) {
-    this.companyForm.get('phoneCountry')?.setValue(event?.value ?? null);
-  }
+  // onPhoneCountryChange(event: any) {
+  //   this.companyForm.get('phoneCountry')?.setValue(event?.value ?? null);
+  // }
   onIndustryChange(selected: any) {
     this.companyForm.get('industry')?.setValue(selected?.value ?? null);
   }
@@ -1218,13 +1235,13 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   flattenCompanyForm(nestedForm: FormGroup<any>): FormGroup {
-    const tenDigitsValidator: ValidatorFn = (control: AbstractControl) => {
-      const value = control.value || '';
-      if (value.length > 0 && value.length !== 10) {
-        return { tenDigits: true };
-      }
-      return null;
-    };
+    // const tenDigitsValidator: ValidatorFn = (control: AbstractControl) => {
+    //   const value = control.value || '';
+    //   if (value.length > 0 && value.length !== 10) {
+    //     return { tenDigits: true };
+    //   }
+    //   return null;
+    // };
     return new FormGroup({
       email: nestedForm.get('basicDetails.email') as FormControl,
       firstName: nestedForm.get('basicDetails.firstName') as FormControl,
@@ -1233,14 +1250,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
       phone: new FormControl(
         nestedForm.get('additionalDetails.phoneNumber')?.value || '',
         [
-          Validators.required,
-          Validators.maxLength(10),
-          Validators.minLength(10),
-          Validators.pattern(/^[0-9]*$/),
-          tenDigitsValidator
+          // Validators.required,
+          // Validators.maxLength(10),
+          // Validators.minLength(10),
+          // Validators.pattern(/^[0-9]*$/),
+          // tenDigitsValidator
         ]
       ),
-      phoneCountry: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null, [Validators.required]),
+      phoneCountry: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null, []),
       phoneISDCode: new FormControl(nestedForm.get('additionalDetails.phoneISDCode')?.value ?? null),
       industry: new FormControl(nestedForm.get('additionalDetails.industryId')?.value ?? null),
       companySize: new FormControl(nestedForm.get('additionalDetails.companySizeId')?.value ?? null),
@@ -1257,25 +1274,25 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     return this.companyProfileForm.get('companyBenefits') as unknown as FormArray<any>;
   }
 
-  onPhoneInput(event: any) {
-    const input = event.target as HTMLInputElement;
-    input.value = input.value.replace(/[^0-9]/g, '');
-    ((this.companyForm.get('phone') as unknown) as FormControl<string>)?.setValue(input.value, { emitEvent: false });
-  }
+  // onPhoneInput(event: any) {
+  //   const input = event.target as HTMLInputElement;
+  //   input.value = input.value.replace(/[^0-9]/g, '');
+  //   ((this.companyForm.get('phone') as unknown) as FormControl<string>)?.setValue(input.value, { emitEvent: false });
+  // }
 
-  isPhoneTenDigitsError(): boolean {
-    const phoneControl = this.companyForm.get('phone');
-    return !!(
-      phoneControl &&
-      phoneControl.errors &&
-      phoneControl.errors['tenDigits'] &&
-      (this.phoneInputBlurred || this.submitted)
-    );
-  }
+  // isPhoneTenDigitsError(): boolean {
+  //   const phoneControl = this.companyForm.get('phone');
+  //   return !!(
+  //     phoneControl &&
+  //     phoneControl.errors &&
+  //     phoneControl.errors['tenDigits'] &&
+  //     (this.phoneInputBlurred || this.submitted)
+  //   );
+  // }
 
-  onPhoneBlur() {
-    this.phoneInputBlurred = true;
-  }
+  // onPhoneBlur() {
+  //   this.phoneInputBlurred = true;
+  // }
 
   get selectedIndustry() {
     return this.industries.find(i => i.value === this.companyForm.get('industry')?.value) || null;
