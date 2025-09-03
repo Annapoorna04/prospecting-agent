@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Inject, Input, OnInit, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, OnDestroy, Output, PLATFORM_ID, SimpleChanges } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { AvailabilityService } from './weekly-hour.service';
@@ -7,9 +7,11 @@ import { ISetAvailability } from '../../../features/company/models/company.model
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
 import { DateTime } from 'luxon';
 import moment from 'moment';
+import 'moment-timezone';
 import { CompanyService } from '../../../features/company/services/company.service';
 import { isPlatformBrowser } from '@angular/common';
 import { NewConversionService } from './new-timeConversion.service';
+import { AvailabilityCommunicationService } from '../../services/availability-communication.service';
 @Component({
   selector: 'hb-weekly-hours',
   templateUrl: './weekly-hours.component.html',
@@ -17,7 +19,7 @@ import { NewConversionService } from './new-timeConversion.service';
   providers: [NewConversionService]
 
 })
-export class WeeklyHoursComponent implements OnInit  {
+export class WeeklyHoursComponent implements OnInit, OnDestroy  {
 
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   @Input() apiCallMade: boolean = false
@@ -37,7 +39,21 @@ export class WeeklyHoursComponent implements OnInit  {
     { name: 'Saturday', code: 'SAT' },
     { name: 'Sunday', code: 'SUN' }
   ]
-  currentTiemZone: any
+  
+  // Store API timezone data instead of browser timezone
+  private apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
+  currentTiemZone: string = 'UTC'; // Will be updated with API timezone data
+
+  // Timezone mapping for common timezone names to IANA identifiers
+  private timezoneMapping: { [key: string]: string } = {
+    'India Standard Time': 'Asia/Kolkata',
+    'Eastern Standard Time': 'America/New_York',
+    'Central Standard Time': 'America/Chicago',
+    'Mountain Standard Time': 'America/Denver',
+    'Pacific Standard Time': 'America/Los_Angeles',
+    'UTC': 'UTC',
+    'GMT': 'GMT'
+  };
   isCompanyUser = false
   currentDate: Date = new Date();
   constructor(public availabilitySrvc: AvailabilityService,
@@ -47,9 +63,10 @@ export class WeeklyHoursComponent implements OnInit  {
     public companySerice: CompanyService,
     private converisonSrvc: NewConversionService,
     @Inject(PLATFORM_ID) private platformId: Object,
+    private availabilityCommunicationService: AvailabilityCommunicationService,
 
   ) {
-    this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Remove browser timezone initialization - will be set from API
     this.currentDate = new Date();
   }
   timeArray: any
@@ -90,6 +107,36 @@ export class WeeklyHoursComponent implements OnInit  {
     Saturday: new FormControl(),
   })
 
+  // Time slot options for the grid (24-hour format)
+  timeSlotOptions = [
+    { value: '00:00-01:00', label: '00:00-01:00' },
+    { value: '01:00-02:00', label: '01:00-02:00' },
+    { value: '02:00-03:00', label: '02:00-03:00' },
+    { value: '03:00-04:00', label: '03:00-04:00' },
+    { value: '04:00-05:00', label: '04:00-05:00' },
+    { value: '05:00-06:00', label: '05:00-06:00' },
+    { value: '06:00-07:00', label: '06:00-07:00' },
+    { value: '07:00-08:00', label: '07:00-08:00' },
+    { value: '08:00-09:00', label: '08:00-09:00' },
+    { value: '09:00-10:00', label: '09:00-10:00' },
+    { value: '10:00-11:00', label: '10:00-11:00' },
+    { value: '11:00-12:00', label: '11:00-12:00' },
+    { value: '12:00-13:00', label: '12:00-13:00' },
+    { value: '13:00-14:00', label: '13:00-14:00' },
+    { value: '14:00-15:00', label: '14:00-15:00' },
+    { value: '15:00-16:00', label: '15:00-16:00' },
+    { value: '16:00-17:00', label: '16:00-17:00' },
+    { value: '17:00-18:00', label: '17:00-18:00' },
+    { value: '18:00-19:00', label: '18:00-19:00' },
+    { value: '19:00-20:00', label: '19:00-20:00' },
+    { value: '20:00-21:00', label: '20:00-21:00' },
+    { value: '21:00-22:00', label: '21:00-22:00' },
+    { value: '22:00-23:00', label: '22:00-23:00' },
+    { value: '23:00-24:00', label: '23:00-24:00' }
+  ];
+
+  selectedTimeSlots: string[] = [];
+
   fetchedDateWiseData: any
   fetchedDayWiseDate: any
 
@@ -107,11 +154,25 @@ export class WeeklyHoursComponent implements OnInit  {
       this.setDateLimits();
     }
 
+    // Fetch API timezone data first
+    this.fetchApiTimezoneData();
+
     this.weekDaysFormGroup.reset()
     this.timeArray = this.availabilitySrvc.generateTimeArray()
     this.weekDays.forEach(day => {
       this.dayVisibility[day.code] = false; // Initially set to false (collapsed)
     });
+    
+    // Initialize the weekDaysFormGroup with proper form controls
+    this.weekDaysFormGroup = new FormGroup({
+      Sunday: new FormControl(false),
+      Monday: new FormControl(false),
+      Tuesday: new FormControl(false),
+      Wednesday: new FormControl(false),
+      Thursday: new FormControl(false),
+      Friday: new FormControl(false),
+      Saturday: new FormControl(false),
+    })
 
     this.weeklyHoursFormGroup = new FormGroup({
       Sunday: new FormArray([]),
@@ -130,10 +191,84 @@ export class WeeklyHoursComponent implements OnInit  {
     } else {
       this.fetchAvailability()
     }
+    
+    // Subscribe to save availability events from calendar component
+    this.subscription = this.availabilityCommunicationService.saveAvailability$.subscribe(() => {
+      this.preparePayload();
+    });
+  }
+
+  /**
+   * Fetch API timezone data from getAvailabilityV2
+   */
+  private fetchApiTimezoneData(): void {
+    try {
+      // Get login data from localStorage
+      const logdata: any = localStorage.getItem('loginData');
+      const loginData: any = logdata ? JSON.parse(logdata) : null;
+      const userId = loginData?.userID || loginData?.user?.userID;
+      
+      if (userId) {
+        // Get the user's UTC offset and timezone name from API
+        this.availabilitySrvc.getCandidateAvailabilityV2(userId, new Date().toISOString().split('T')[0]).subscribe({
+          next: (userOffsetData: any) => {
+            // Store API timezone data for UI display
+            this.apiTimezoneData = {
+              timeZoneName: userOffsetData?.data?.timeZoneName,
+              utcOffset: userOffsetData?.data?.utcOffset
+            };
+            
+            // Update current timezone with API data
+            this.currentTiemZone = this.apiTimezoneData.timeZoneName || 'UTC';
+            
+            // Set timezone in availability service
+            this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
+            
+            console.log('Weekly Hours timezone set to:', this.currentTiemZone);
+            console.log('User UTC Offset:', this.apiTimezoneData.utcOffset);
+          },
+          error: (offsetErr: any) => {
+            console.error('Error getting user UTC offset:', offsetErr);
+            // Fallback to UTC if user offset fails
+            this.currentTiemZone = 'UTC';
+            this.apiTimezoneData = { timeZoneName: 'UTC', utcOffset: '0' };
+            // Set timezone in availability service
+            this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
+          }
+        });
+      } else {
+        // Fallback to UTC if no user ID
+        this.currentTiemZone = 'UTC';
+        this.apiTimezoneData = { timeZoneName: 'UTC', utcOffset: '0' };
+        // Set timezone in availability service
+        this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
+      }
+    } catch (error) {
+      console.error('Error fetching API timezone data:', error);
+      // Fallback to UTC
+      this.currentTiemZone = 'UTC';
+      this.apiTimezoneData = { timeZoneName: 'UTC', utcOffset: '0' };
+      // Set timezone in availability service
+      this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
+    }
+  }
+  
+  private subscription: any;
+  
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
   initialData: any
   fetchAvailability() {
     this.loadingService.showLoading()
+    
+    // Get login data from localStorage
+    const logdata: any = localStorage.getItem('loginData');
+    const loginData: any = logdata ? JSON.parse(logdata) : null;
+    const userId = loginData?.userID || loginData?.user?.userID;
+    
     if (this.isCandidate) {
       this.candidateService.getCandidateAvailability().subscribe({
         next: (data: any) => {
@@ -143,10 +278,28 @@ export class WeeklyHoursComponent implements OnInit  {
 
             this.dateWiseTime = []
 
+            // Process date-specific availability with API timezone data
             data.data.userAvailabilityDateTime.forEach((dat: any) => {
               let formObject = <any>{}
               formObject.date = dat.date
-              formObject.data = [...dat.availabilityTimeDTO]
+              
+              // Convert UTC times to user's timezone using API timezone data
+              formObject.data = dat.availabilityTimeDTO.map((timeSlot: any) => {
+                if (timeSlot.startTime && timeSlot.endTime) {
+                  const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, this.apiTimezoneData?.utcOffset || 0);
+                  const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, this.apiTimezoneData?.utcOffset || 0);
+                  
+                  return {
+                    ...timeSlot,
+                    startTime: localStartTime,
+                    endTime: localEndTime,
+                    utcStartTime: timeSlot.startTime,
+                    utcEndTime: timeSlot.endTime
+                  };
+                }
+                return timeSlot;
+              });
+              
               this.dateWiseTime.push(formObject)
             })
             this.filterDatewiseData()
@@ -154,11 +307,28 @@ export class WeeklyHoursComponent implements OnInit  {
 
             this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
 
+            // Process weekly availability with API timezone data
             data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
               if (dataaa.day != '') {
                 let index = this.weekDays.findIndex(d => d.name === dataaa.day)
                 dataaa.availabilityTimeDTO.forEach((innerData: any) => {
-                  this.addData(this.weekDays[index], innerData)
+                  if (innerData.startTime && innerData.endTime) {
+                    // Convert UTC times to user's timezone using API timezone data
+                    const localStartTime = this.convertUTCToUserTimezone(innerData.startTime, this.apiTimezoneData?.utcOffset || 0);
+                    const localEndTime = this.convertUTCToUserTimezone(innerData.endTime, this.apiTimezoneData?.utcOffset || 0);
+                    
+                    const timeSlot = {
+                      ...innerData,
+                      startTime: localStartTime,
+                      endTime: localEndTime,
+                      utcStartTime: innerData.startTime,
+                      utcEndTime: innerData.endTime
+                    };
+                    
+                    this.addData(this.weekDays[index], timeSlot)
+                  } else {
+                    this.addData(this.weekDays[index], innerData)
+                  }
                 })
               }
             })
@@ -180,11 +350,28 @@ export class WeeklyHoursComponent implements OnInit  {
             this.dateWiseTime = []
             this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
 
-
+            // Process date-specific availability with API timezone data
             data.data.userAvailabilityDateTime.forEach((dat: any) => {
               let formObject = <any>{}
               formObject.date = dat.date
-              formObject.data = [...dat.availabilityTimeDTO]
+              
+              // Convert UTC times to user's timezone using API timezone data
+              formObject.data = dat.availabilityTimeDTO.map((timeSlot: any) => {
+                if (timeSlot.startTime && timeSlot.endTime) {
+                  const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, this.apiTimezoneData?.utcOffset || 0);
+                  const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, this.apiTimezoneData?.utcOffset || 0);
+                  
+                  return {
+                    ...timeSlot,
+                    startTime: localStartTime,
+                    endTime: localEndTime,
+                    utcStartTime: timeSlot.startTime,
+                    utcEndTime: timeSlot.endTime
+                  };
+                }
+                return timeSlot;
+              });
+              
               this.dateWiseTime.push(formObject)
             })
             this.filterDatewiseData()
@@ -192,11 +379,28 @@ export class WeeklyHoursComponent implements OnInit  {
 
             this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
 
+            // Process weekly availability with API timezone data
             data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
               if (dataaa.day != '') {
                 let index = this.weekDays.findIndex(d => d.name === dataaa.day)
                 dataaa.availabilityTimeDTO.forEach((innerData: any) => {
-                  this.addData(this.weekDays[index], innerData)
+                  if (innerData.startTime && innerData.endTime) {
+                    // Convert UTC times to user's timezone using API timezone data
+                    const localStartTime = this.convertUTCToUserTimezone(innerData.startTime, this.apiTimezoneData?.utcOffset || 0);
+                    const localEndTime = this.convertUTCToUserTimezone(innerData.endTime, this.apiTimezoneData?.utcOffset || 0);
+                    
+                    const timeSlot = {
+                      ...innerData,
+                      startTime: localStartTime,
+                      endTime: localEndTime,
+                      utcStartTime: innerData.startTime,
+                      utcEndTime: innerData.endTime
+                    };
+                    
+                    this.addData(this.weekDays[index], timeSlot)
+                  } else {
+                    this.addData(this.weekDays[index], innerData)
+                  }
                 })
               }
             })
@@ -223,10 +427,29 @@ export class WeeklyHoursComponent implements OnInit  {
 
           this.dateWiseTime = []
           this.initialData = JSON.parse(JSON.stringify(data.data.userAvailabilityDateTime))
+          
+          // Process date-specific availability with API timezone data
           data.data.userAvailabilityDateTime.forEach((dat: any) => {
             let formObject = <any>{}
             formObject.date = dat.date
-            formObject.data = [...dat.availabilityTimeDTO]
+            
+            // Convert UTC times to user's timezone using API timezone data
+            formObject.data = dat.availabilityTimeDTO.map((timeSlot: any) => {
+              if (timeSlot.startTime && timeSlot.endTime) {
+                const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, this.apiTimezoneData?.utcOffset || 0);
+                const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, this.apiTimezoneData?.utcOffset || 0);
+                
+                return {
+                  ...timeSlot,
+                  startTime: localStartTime,
+                  endTime: localEndTime,
+                  utcStartTime: timeSlot.startTime,
+                  utcEndTime: timeSlot.endTime
+                };
+              }
+              return timeSlot;
+            });
+            
             this.dateWiseTime.push(formObject)
           })
           this.filterDatewiseData()
@@ -234,11 +457,28 @@ export class WeeklyHoursComponent implements OnInit  {
 
           this.fetchedDateWiseData = JSON.parse(JSON.stringify(this.dateWiseTime))
 
+          // Process weekly availability with API timezone data
           data.data.userAvailabilityDayTime.forEach((dataaa: any) => {
             if (dataaa.day != '') {
               let index = this.weekDays.findIndex(d => d.name === dataaa.day)
               dataaa.availabilityTimeDTO.forEach((innerData: any) => {
-                this.addData(this.weekDays[index], innerData)
+                if (innerData.startTime && innerData.endTime) {
+                  // Convert UTC times to user's timezone using API timezone data
+                  const localStartTime = this.convertUTCToUserTimezone(innerData.startTime, this.apiTimezoneData?.utcOffset || 0);
+                  const localEndTime = this.convertUTCToUserTimezone(innerData.endTime, this.apiTimezoneData?.utcOffset || 0);
+                  
+                  const timeSlot = {
+                    ...innerData,
+                    startTime: localStartTime,
+                    endTime: localEndTime,
+                    utcStartTime: innerData.startTime,
+                    utcEndTime: innerData.endTime
+                  };
+                  
+                  this.addData(this.weekDays[index], timeSlot)
+                } else {
+                  this.addData(this.weekDays[index], innerData)
+                }
               })
             }
           })
@@ -303,50 +543,62 @@ export class WeeklyHoursComponent implements OnInit  {
     } else {
       this.activeMenuIndex = index;
     }
-    this.daysItems.forEach((day: any) => {
-      if (!day.label == day) {
-        day.checked = false;
-      } else day.checked = true
-    })
-
-    Object.keys(this.weekDaysFormGroup.controls).forEach(insideDay => {
-      if (insideDay === day) {
-        this.weekDaysFormGroup.get(insideDay)?.setValue(true);
-        this.weekDaysFormGroup.get(insideDay)?.disable();
-      } else {
-        this.weekDaysFormGroup.get(insideDay)?.setValue(false);
-        this.weekDaysFormGroup.get(insideDay)?.enable()
-      }
-    });
+    
+    // Reset all checkboxes when opening the menu
+    this.weekDaysFormGroup.reset();
+    
+    // Disable the current day (can't copy to itself)
+    this.weekDaysFormGroup.get(day)?.disable();
   }
 
   applyChanges(selectedDay: any): void {
     this.activeMenuIndex = -1;
 
     let newClonedData = JSON.parse(JSON.stringify(this.weekDaysFormGroup.value))
-
     let dataToInsert = this.weeklyHoursFormGroup.value[selectedDay]
-    if (dataToInsert.length > 0) {
-      Object.keys(newClonedData).forEach((weekDays: any) => {
-        if (newClonedData[weekDays]) {
-
-          this.weeklyHoursFormGroup.value[weekDays].forEach((weekDay: any, ind: any) => {
-            this.getFromarrayControls(weekDays)?.removeAt(0)
-          })
-
-          let index = this.weekDays.findIndex(d => d.name === weekDays)
-          dataToInsert.forEach((innerData: any) => {
-            this.addData(this.weekDays[index], innerData)
-          })
+    
+    if (dataToInsert && dataToInsert.length > 0) {
+      // Get the selected days to copy to
+      let selectedDays = Object.keys(newClonedData).filter(day => newClonedData[day] === true);
+      
+      if (selectedDays.length === 0) {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'No days selected',
+          detail: 'Please select at least one day to copy to',
+          life: 2500
+        });
+        return;
+      }
+      
+      selectedDays.forEach((targetDay: any) => {
+        // Clear existing time slots for the target day
+        let targetFormArray = this.getFromarrayControls(targetDay);
+        if (targetFormArray) {
+          targetFormArray.clear();
         }
-      })
-
-    }
-    else {
+        
+        // Copy time slots to the target day
+        dataToInsert.forEach((timeSlot: any) => {
+          this.addData({ name: targetDay, code: targetDay.substring(0, 3).toUpperCase() }, timeSlot);
+        });
+      });
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Copy successful',
+        detail: `Time slots copied to ${selectedDays.length} day(s)`,
+        life: 2500
+      });
+      
+      // Reset the form
+      this.weekDaysFormGroup.reset();
+      
+    } else {
       this.toastService.add({
         severity: 'error',
         summary: 'Data copy error',
-        detail: 'Invalid time slots',
+        detail: 'No time slots available to copy',
         life: 2500
       });
     }
@@ -406,7 +658,28 @@ export class WeeklyHoursComponent implements OnInit  {
   selectedDate: any = new Date()
   dateWiseTime: any[] = []
   onChangeEndDate(e: any) {
-    this.selectedDate = e
+    this.selectedDate = e;
+    // Update the selectedDateCalendar array for the save button validation
+    if (e && Array.isArray(e)) {
+      this.selectedDateCalendar = [...e]; // Create a new array reference
+    } else if (e) {
+      this.selectedDateCalendar = [e];
+    }
+    
+    // Debug logging
+    console.log('Calendar selection changed:', {
+      event: e,
+      selectedDateCalendar: this.selectedDateCalendar,
+      selectedTimeSlots: this.selectedTimeSlots
+    });
+  }
+
+  onDateCalendarChange(dates: any) {
+    this.selectedDateCalendar = dates || [];
+    console.log('Date calendar model changed:', {
+      dates,
+      selectedDateCalendar: this.selectedDateCalendar
+    });
   }
 
   saveDateWiseTime() {
@@ -444,7 +717,11 @@ export class WeeklyHoursComponent implements OnInit  {
     this.selectedDateCalendar.forEach((dat: any) => {
       let formObject = <any>{}
       formObject.date = dat
-      formObject.data = this.getDateArray.value
+      // Convert selected time slots to the format expected by the existing logic
+      formObject.data = this.selectedTimeSlots.map(timeSlot => {
+        const [startTime, endTime] = timeSlot.split('-');
+        return { startTime, endTime };
+      });
       this.dateWiseTime.push(formObject)
     })
 
@@ -457,9 +734,10 @@ export class WeeklyHoursComponent implements OnInit  {
 
 
     this.dateWiseTime.forEach((e: any) => {
-      const timeZone = this.currentTiemZone
-      const inputDate = new Date(e.date.toLocaleString('en-US', { timeZone }));
-      const formattedInputDate = moment(inputDate).format("YYYY-MM-DD");
+      // Use API timezone offset instead of browser timezone
+      const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+      const inputDate = new Date(e.date.getTime() + (offsetMinutes * 60000));
+      const formattedInputDate = moment(inputDate).tz(this.getIANATimezone(this.apiTimezoneData?.timeZoneName || 'UTC')).format("YYYY-MM-DD");
       e.date = formattedInputDate
     })
 
@@ -491,17 +769,15 @@ export class WeeklyHoursComponent implements OnInit  {
 
     this.selectedDateCalendar = []
     this.selectedDate = new Date()
-    this.getDateArray.clear()
+    this.selectedTimeSlots = []
     this.showCalendar = false
   }
 
   editDatewiseData(data: any, index: any) {
-    this.getDateArray.removeAt(0)
     this.showCalendar = true
     this.selectedDateCalendar = [new Date(data.date)]
-    data.data.forEach((d: any) => {
-      this.getDateArray.push(this.createWeeklyHours(d))
-    })
+    // Convert existing time slots back to the selection format
+    this.selectedTimeSlots = data.data.map((d: any) => `${d.startTime}-${d.endTime}`);
   }
 
   removeDatewiseData(data: any, index: any, innerIndex: any) {
@@ -551,6 +827,10 @@ export class WeeklyHoursComponent implements OnInit  {
     formObject.userId = loginData?.userID;
     formObject.createdBy = loginData?.email
 
+    // Add API timezone data to payload
+    formObject.timezone = this.apiTimezoneData.timeZoneName || 'UTC';
+    formObject.utcOffset = this.apiTimezoneData.utcOffset || '0';
+
     this.dateWiseTime = this.dateWiseTime.map((e: any) => {
       let fo = { ...e }
       fo.date = this.convertToDateISOString(fo.date)
@@ -569,65 +849,87 @@ export class WeeklyHoursComponent implements OnInit  {
     let initialData: any = { userAvailabilityDateTime: initialDateData, userAvailabilityDayTime: [] }
     let finlaData: any = { userAvailabilityDateTime: newDateData, userAvailabilityDayTime: [] }
 
-    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.availabilityTimeDTO = fo.data
-      delete fo.data
-      return fo
-    })
+    // Add null checks to prevent map errors
+    if (initialData.userAvailabilityDateTime && Array.isArray(initialData.userAvailabilityDateTime)) {
+      initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.availabilityTimeDTO = fo.data
+        delete fo.data
+        return fo
+      })
+    }
 
-    Object.keys(initialDayData).forEach((val: any) => {
-      if (!val.startsWith('avail')) {
-        let innerFormObject = <any>{}
-        innerFormObject.availabilityTimeDTO = initialDayData[val]
-        innerFormObject.day = val
-        initialData.userAvailabilityDayTime.push(innerFormObject)
-      }
-    })
+    if (initialDayData && typeof initialDayData === 'object') {
+      Object.keys(initialDayData).forEach((val: any) => {
+        if (!val.startsWith('avail')) {
+          let innerFormObject = <any>{}
+          innerFormObject.availabilityTimeDTO = initialDayData[val]
+          innerFormObject.day = val
+          initialData.userAvailabilityDayTime.push(innerFormObject)
+        }
+      })
+    }
 
-    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.availabilityTimeDTO = fo.data
-      delete fo.data
-      return fo
-    })
+    if (finlaData.userAvailabilityDateTime && Array.isArray(finlaData.userAvailabilityDateTime)) {
+      finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.availabilityTimeDTO = fo.data
+        delete fo.data
+        return fo
+      })
+    }
 
-    Object.keys(newDayData).forEach((val: any) => {
-      if (!val.startsWith('avail')) {
-        let innerFormObject = <any>{}
-        innerFormObject.availabilityTimeDTO = newDayData[val]
-        innerFormObject.day = val
-        finlaData.userAvailabilityDayTime.push(innerFormObject)
-      }
-    })
+    if (newDayData && typeof newDayData === 'object') {
+      Object.keys(newDayData).forEach((val: any) => {
+        if (!val.startsWith('avail')) {
+          let innerFormObject = <any>{}
+          innerFormObject.availabilityTimeDTO = newDayData[val]
+          innerFormObject.day = val
+          finlaData.userAvailabilityDayTime.push(innerFormObject)
+        }
+      })
+    }
 
     let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(finlaData))
     let initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.availabilitySrvc.getCurrentTimezoneDateTimeset(initialData))
 
-    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
-      return !e?.isInterviewScheduled
-    })
+    if (finalUtc.userAvailabilityDateTime && Array.isArray(finalUtc.userAvailabilityDateTime)) {
+      finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+        return !e?.isInterviewScheduled
+      })
 
-    finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-    finalUtc.userAvailabilityDayTime = finalUtc.userAvailabilityDayTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
+      finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
+        return e?.availabilityTimeDTO && e?.availabilityTimeDTO.length > 0
+      })
+    }
 
-    initialUtc.userAvailabilityDateTime = initialUtc.userAvailabilityDateTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
-    initialUtc.userAvailabilityDayTime = initialUtc.userAvailabilityDayTime.filter((e: any) => {
-      return e?.availabilityTimeDTO.length > 0
-    })
+    if (finalUtc.userAvailabilityDayTime && Array.isArray(finalUtc.userAvailabilityDayTime)) {
+      finalUtc.userAvailabilityDayTime = finalUtc.userAvailabilityDayTime.filter((e: any) => {
+        return e?.availabilityTimeDTO && e?.availabilityTimeDTO.length > 0
+      })
+    }
+
+    if (initialUtc.userAvailabilityDateTime && Array.isArray(initialUtc.userAvailabilityDateTime)) {
+      initialUtc.userAvailabilityDateTime = initialUtc.userAvailabilityDateTime.filter((e: any) => {
+        return e?.availabilityTimeDTO && e?.availabilityTimeDTO.length > 0
+      })
+    }
+
+    if (initialUtc.userAvailabilityDayTime && Array.isArray(initialUtc.userAvailabilityDayTime)) {
+      initialUtc.userAvailabilityDayTime = initialUtc.userAvailabilityDayTime.filter((e: any) => {
+        return e?.availabilityTimeDTO && e?.availabilityTimeDTO.length > 0
+      })
+    }
+
     let filteredData = this.converisonSrvc.adjustAvailabilityData(initialUtc, finalUtc)
 
-    filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(e?.date)
-      return fo
-    })
+    if (filteredData.userAvailabilityDateTime && Array.isArray(filteredData.userAvailabilityDateTime)) {
+      filteredData.userAvailabilityDateTime = filteredData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.date = this.convertToDateISOString(e?.date)
+        return fo
+      })
+    }
 
     return filteredData
   }
@@ -663,6 +965,243 @@ export class WeeklyHoursComponent implements OnInit  {
     }
     let convertedTime = timeUTC.setZone('UTC').toFormat('h:mm a');
     return convertedTime;
+  }
+
+  // Convert timezone name to IANA format
+  getIANATimezone(timezoneName: string): string {
+    if (!timezoneName) return 'UTC';
+    
+    // Check if it's already an IANA identifier
+    if (timezoneName.includes('/')) {
+      return timezoneName;
+    }
+    
+    // Map common timezone names to IANA identifiers
+    return this.timezoneMapping[timezoneName] || 'UTC';
+  }
+
+  /**
+   * Convert UTC offset string to minutes
+   * @param offset - UTC offset string (e.g., "+05:30", "-05:30")
+   * @returns Offset in minutes
+   */
+  private offsetToMin(offset: string | number | null | undefined): number {
+    if (typeof offset === 'number' && isFinite(offset)) return offset;
+    if (!offset) return 0;
+    const s = String(offset).replace(/^UTC/i, '').trim();
+    const m = s.match(/^([+-])?(\d{1,2})(?::?(\d{2}))?$/);
+    if (!m) throw new Error(`Bad utcOffset: ${s}`);
+    const sign = m[1] === '-' ? -1 : 1;
+    const hh = parseInt(m[2] || '0', 10);
+    const mm = parseInt(m[3] || '0', 10);
+    return sign * (hh * 60 + mm);
+  }
+
+  /**
+   * Convert UTC time to user's timezone using API timezone offset
+   * @param utcTime - UTC time in any format
+   * @param userUtcOffset - User's UTC offset from API
+   * @returns Local time in user's timezone
+   */
+  convertUTCToUserTimezone(utcTime: string, userUtcOffset: string | number): string {
+    try {
+      // Convert UTC offset string to minutes
+      let offsetMinutes = 0;
+      if (typeof userUtcOffset === 'string') {
+        const match = userUtcOffset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+        if (match) {
+          const [_, sign, hours, minutes] = match;
+          offsetMinutes = parseInt(hours) * 60 + parseInt(minutes);
+          if (sign === '-') offsetMinutes = -offsetMinutes;
+        }
+      } else {
+        offsetMinutes = userUtcOffset;
+      }
+      
+      // Normalize time to 24-hour format first
+      const normalizedTime = this.normalizeTimeTo24Hour(utcTime);
+      const [hours, minutes] = normalizedTime.split(':').map(Number);
+      
+      // Create a UTC date object with the time
+      const utcDateTime = new Date();
+      utcDateTime.setUTCHours(hours, minutes, 0, 0);
+      
+      // Convert to user's timezone using the offset
+      const userTime = new Date(utcDateTime.getTime() + (offsetMinutes * 60000));
+      
+      // Return in 24hr format
+      return userTime.toTimeString().substring(0, 5);
+      
+    } catch (error) {
+      console.error('Error converting UTC time to user timezone:', error);
+      return utcTime || '00:00';
+    }
+  }
+
+  /**
+   * Convert local time to UTC time using API timezone offset
+   * @param localTime - Local time in any format
+   * @param date - Date for the time slot
+   * @returns UTC time in 24hr format
+   */
+  convertLocalTimeToUTC(localTime: string, date: Date): string {
+    try {
+      let hourNum: number, minuteNum: number;
+      
+      // Handle 12-hour format with AM/PM first
+      if (localTime.includes('AM') || localTime.includes('PM')) {
+        const match = localTime.match(/(\d+):(\d+) (AM|PM)/);
+        if (match) {
+          const [hours, minutes, period] = match.slice(1);
+          hourNum = parseInt(hours);
+          minuteNum = parseInt(minutes);
+          
+          // Convert to 24-hour format
+          if (period === 'PM' && hourNum < 12) {
+            hourNum += 12;
+          } else if (period === 'AM' && hourNum === 12) {
+            hourNum = 0;
+          }
+        } else {
+          console.warn('Unable to parse 12-hour time format in convertLocalTimeToUTC:', localTime);
+          return localTime || '00:00';
+        }
+      } else {
+        // Handle 24-hour format
+        if (localTime.includes(':')) {
+          const [hours, minutes] = localTime.split(':').map(Number);
+          hourNum = hours;
+          minuteNum = minutes;
+          
+          if (isNaN(hourNum) || isNaN(minuteNum) || hourNum < 0 || hourNum > 23 || minuteNum < 0 || minuteNum > 59) {
+            console.warn('Invalid 24-hour time format in convertLocalTimeToUTC:', localTime);
+            return localTime || '00:00';
+          }
+        } else {
+          console.warn('Unable to parse time format in convertLocalTimeToUTC:', localTime);
+          return localTime || '00:00';
+        }
+      }
+
+      // Create a date object with the local time
+      const localDateTime = new Date(date);
+      localDateTime.setHours(hourNum, minuteNum, 0, 0);
+      
+      // Validate the created date
+      if (isNaN(localDateTime.getTime())) {
+        console.warn('Invalid date created in convertLocalTimeToUTC:', localDateTime);
+        return localTime;
+      }
+      
+      // Convert to UTC using API timezone offset instead of browser timezone
+      const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+      const utcTime = new Date(localDateTime.getTime() - (offsetMinutes * 60000));
+      
+      // Validate UTC time
+      if (isNaN(utcTime.getTime())) {
+        console.warn('Invalid UTC time created in convertLocalTimeToUTC:', utcTime);
+        return localTime;
+      }
+      
+      // Return in 24hr format
+      return utcTime.toISOString().substring(11, 16);
+    } catch (error) {
+      console.error('Error converting local time to UTC:', error);
+      return localTime || '00:00';
+    }
+  }
+
+  /**
+   * Normalize time to 24-hour format
+   * @param time - Time string in any format
+   * @returns Normalized time in 24hr format
+   */
+  normalizeTimeTo24Hour(time: string): string {
+    if (!time) return '00:00';
+    
+    try {
+      // Handle 12-hour format with AM/PM
+      if (time.includes('AM') || time.includes('PM')) {
+        const match = time.match(/(\d+):(\d+) (AM|PM)/);
+        if (match) {
+          const [hours, minutes, period] = match.slice(1);
+          let hourNum = parseInt(hours);
+          const minuteNum = parseInt(minutes);
+          
+          // Convert to 24-hour format
+          if (period === 'PM' && hourNum < 12) {
+            hourNum += 12;
+          } else if (period === 'AM' && hourNum === 12) {
+            hourNum = 0;
+          }
+          
+          return `${hourNum.toString().padStart(2, '0')}:${minuteNum.toString().padStart(2, '0')}`;
+        }
+      }
+      
+      // Handle 24-hour format
+      if (time.includes(':')) {
+        const [hours, minutes] = time.split(':');
+        const hourNum = parseInt(hours);
+        const minuteNum = parseInt(minutes);
+        
+        if (hourNum >= 0 && hourNum <= 23 && minuteNum >= 0 && minuteNum <= 59) {
+          return `${hourNum.toString().padStart(2, '0')}:${minuteNum.toString().padStart(2, '0')}`;
+        }
+      }
+      
+      return '00:00';
+    } catch (error) {
+      console.error('Error normalizing time to 24-hour format:', error);
+      return '00:00';
+    }
+  }
+
+  /**
+   * Format time for display (ensures 24hr format)
+   * @param time - Time string
+   * @returns Formatted time in 24hr format
+   */
+  formatTimeForDisplay(time: string): string {
+    if (!time) return '';
+    
+    try {
+      // Handle 12-hour format with AM/PM first
+      if (time.includes('AM') || time.includes('PM')) {
+        const match = time.match(/(\d+):(\d+) (AM|PM)/);
+        if (match) {
+          const [hours, minutes, period] = match.slice(1);
+          let hourNum = parseInt(hours);
+          const minuteNum = parseInt(minutes);
+          
+          // Convert to 24-hour format
+          if (period === 'PM' && hourNum < 12) {
+            hourNum += 12;
+          } else if (period === 'AM' && hourNum === 12) {
+            hourNum = 0;
+          }
+          
+          return `${hourNum.toString().padStart(2, '0')}:${minuteNum.toString().padStart(2, '0')}`;
+        }
+      }
+      
+      // Handle 24-hour format
+      if (time.includes(':')) {
+        const [hours, minutes] = time.split(':');
+        const hourNum = parseInt(hours);
+        const minuteNum = parseInt(minutes);
+        
+        // Ensure 24hr format
+        if (hourNum >= 0 && hourNum <= 23 && minuteNum >= 0 && minuteNum <= 59) {
+          return `${hourNum.toString().padStart(2, '0')}:${minuteNum.toString().padStart(2, '0')}`;
+        }
+      }
+      
+      return time;
+    } catch (error) {
+      console.error('Error formatting time for display:', error);
+      return time;
+    }
   }
 
 
@@ -939,18 +1478,15 @@ export class WeeklyHoursComponent implements OnInit  {
 
 
 
-  hasUnsavedChanges(): boolean{
-    let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = logdata ? JSON.parse(logdata) : null;
-    if (this.isCandidate && loginData) {
-      loginData = loginData.user
+  hasUnsavedChanges(): boolean {
+    if (!this.weeklyHoursFormGroup) {
+      return false;
     }
-    let formObject = <any>{}
-    formObject.userAvailabilityDateTime = []
-    formObject.userAvailabilityDayTime = []
-    formObject.createdDate = new Date()
-    if (this.fromRedirection) {
-      formObject.token = this.token;
+
+    let formObject: any = {}
+    let loginData: any = localStorage.getItem('loginData')
+    if (loginData) {
+      loginData = JSON.parse(loginData)
     }
     formObject.userId = loginData?.userID;
     formObject.createdBy = loginData?.email
@@ -960,15 +1496,103 @@ export class WeeklyHoursComponent implements OnInit  {
       fo.date = this.convertToDateISOString(fo.date)
       return fo
     })
-    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
-    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime
-    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime
+    
+    // Add safety checks to prevent undefined errors
+    const safeFetchedDateWiseData = this.fetchedDateWiseData || [];
+    const safeFetchedDayWiseDate = this.fetchedDayWiseDate || {};
+    
+    let temp: any = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, safeFetchedDateWiseData, safeFetchedDayWiseDate)
+    formObject.userAvailabilityDateTime = temp?.userAvailabilityDateTime || []
+    formObject.userAvailabilityDayTime = temp?.userAvailabilityDayTime || []
     formObject.dataChangedToUtc = true
+    
     if(formObject.userAvailabilityDateTime.length > 0 || formObject.userAvailabilityDayTime.length > 0){
       return true
     } else {
       return false;
     }
+  }
+
+  // Time slot selection methods
+  isTimeSlotSelected(timeSlot: any): boolean {
+    return this.selectedTimeSlots.includes(timeSlot.value);
+  }
+
+  toggleTimeSlot(timeSlot: any): void {
+    const index = this.selectedTimeSlots.indexOf(timeSlot.value);
+    if (index > -1) {
+      this.selectedTimeSlots.splice(index, 1);
+    } else {
+      this.selectedTimeSlots.push(timeSlot.value);
+    }
+    
+    // Debug logging
+    console.log('Time slot toggled:', {
+      timeSlot: timeSlot.value,
+      selectedTimeSlots: this.selectedTimeSlots,
+      selectedDateCalendar: this.selectedDateCalendar
+    });
+  }
+
+  // Check if save button should be enabled
+  get isSaveButtonEnabled(): boolean {
+    const hasDates = this.selectedDateCalendar.length > 0;
+    const hasTimeSlots = this.selectedTimeSlots.length > 0;
+    
+    // Debug logging
+    console.log('Save button validation:', {
+      selectedDateCalendar: this.selectedDateCalendar,
+      selectedTimeSlots: this.selectedTimeSlots,
+      hasDates,
+      hasTimeSlots,
+      result: hasDates && hasTimeSlots
+    });
+    
+    return hasDates && hasTimeSlots;
+  }
+
+  // Check if there's saved availability data
+  hasSavedAvailability(): boolean {
+    // Only show year if there are actual saved time slots with data
+    if (!this.dateWiseTime || this.dateWiseTime.length === 0) {
+      console.log('No dateWiseTime data');
+      return false;
+    }
+    
+    // Check if we have any real saved data with time slots
+    const hasRealData = this.dateWiseTime.some(item => 
+      item.data && 
+      Array.isArray(item.data) && 
+      item.data.length > 0 && 
+      item.data.some((slot: any) => 
+        slot.startTime && 
+        slot.endTime && 
+        slot.startTime.trim() !== '' && 
+        slot.endTime.trim() !== ''
+      )
+    );
+    
+    console.log('hasSavedAvailability check:', {
+      dateWiseTime: this.dateWiseTime,
+      hasRealData: hasRealData
+    });
+    
+    // Only show year if we have real saved data
+    return hasRealData;
+  }
+
+  // Get current year from saved availability data
+  getCurrentYear(): number {
+    if (this.hasSavedAvailability()) {
+      // Get the first date that has actual time slots and extract the year
+      const firstValidDate = this.dateWiseTime.find(item => item.data && item.data.length > 0);
+      if (firstValidDate) {
+        const date = new Date(firstValidDate.date);
+        return date.getFullYear();
+      }
+    }
+    // Don't show year if no saved availability
+    return 0;
   }
 
 }

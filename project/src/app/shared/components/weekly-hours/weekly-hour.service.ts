@@ -8,13 +8,11 @@ import moment from 'moment';
 import { UserService } from '../../services/user.service';
 @Injectable()
 export class AvailabilityService {
-    currentTiemZone: any
+    // Remove browser timezone - will be set from API timezone data
+    currentTiemZone: string = 'UTC'
     loginData: any
     constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService, private datePipe: DatePipe) {
-        if (isPlatformBrowser(this.platformId)) {
-
-            this.currentTiemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        }
+        // Remove browser timezone initialization - will be set from API
     }
 
     weekDays = [
@@ -70,7 +68,19 @@ export class AvailabilityService {
             })
         );
     }
+    getCandidateAvailabilityV2(userId: string, date: string) {
+        this.loginData = this.userService.getLoginData();
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityv2?userID=${userId}&date=${date}`;
+        return this.http.get<any>(url);
+    }
 
+    /**
+     * Set timezone from API data
+     * @param timezoneData - Timezone data from API
+     */
+    setTimezoneFromApi(timezoneData: { timeZoneName?: string; utcOffset?: string }) {
+        this.currentTiemZone = timezoneData?.timeZoneName || 'UTC';
+    }
     convertToUtc(data: any) {
         try {
             let temp = this.convertToTargetTimeZoneInterviews(data)
@@ -458,25 +468,17 @@ export class AvailabilityService {
 
     generateTimeArray(): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
-        const ampm = ['AM', 'PM'];
 
         for (let h = 0; h < 24; h++) {
-            for (let m = 0; m < 60; m += 15) { // Increment minutes by 5
-                const hour24 = h;
-                const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-                const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
-                const minute = (m < 10) ? '0' + m : m;
-                const period = ampm[Math.floor(h / 12)];
-                times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
-            }
+            const hour24 = h;
+            const hour = (hour24 < 10) ? '0' + hour24 : hour24; // Add leading zero if hour is less than 10
+            times.push({ name: `${hour}:00`, value: `${hour24}:00` });
         }
-        // times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
 
     generateTimeSlots(startTime: string, endTime: string): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
-        const ampm = ['AM', 'PM'];
 
         // Convert start and end times to Date objects
         const start = this.convertTo24HourFormat(startTime);
@@ -487,11 +489,9 @@ export class AvailabilityService {
                 if (h === end.hours && m > end.minutes) break; // Adjust condition to include end time
 
                 const hour24 = h;
-                const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-                const hour = (hour12 < 10) ? '0' + hour12 : hour12;
+                const hour = (hour24 < 10) ? '0' + hour24 : hour24;
                 const minute = (m < 10) ? '0' + m : m;
-                const period = ampm[Math.floor(hour24 / 12)];
-                times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
+                times.push({ name: `${hour}:${minute}`, value: `${hour24}:${minute}` });
 
                 if (h === end.hours && m === end.minutes) break; // Break after adding the end time
             }
@@ -570,9 +570,31 @@ export class AvailabilityService {
             temp = { ...originalTemp, ...temp }
             console.log(temp);
         }
+        
+        // Ensure userID is properly set for authentication
+        this.loginData = this.userService.getLoginData();
+        if (payload?.dataChangedToUtc) {
+            payload.userID = Number(`${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`);
+        } else {
+            temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
+        }
+        
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-        // console.log(temp);
-        // return of({})
+        console.log('Sending payload to setAvailability:', payload?.dataChangedToUtc ? payload : temp);
+        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
+    }
+
+    setAvailabilityWithToken(payload: any) {
+        let temp: any
+        if (!payload?.dataChangedToUtc) {
+            let originalTemp = JSON.parse(JSON.stringify(payload))
+            temp = this.ChangeToUTC(payload)
+            temp = { ...originalTemp, ...temp }
+            console.log(temp);
+        }
+        
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
+        console.log('Sending payload to setuseravailability:', payload?.dataChangedToUtc ? payload : temp);
         return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
     }
 
