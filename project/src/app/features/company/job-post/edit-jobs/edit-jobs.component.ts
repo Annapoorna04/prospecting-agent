@@ -1025,6 +1025,15 @@ export class EditJobsComponent implements OnInit {
     });
     
     this.jobPostInterviewFormGroup.get('isFacialTracking')?.reset();
+    
+    // Reset coding test toggle and difficulty level for new rounds
+    this.isCodingTestEnabled = false;
+    this.showDifficultyLevel = false;
+    this.jobPostInterviewFormGroup.patchValue({
+      isCodeTest: false,
+      difficultyLevels: null
+    });
+    
     // this.ExternalInterviewer = false;
 
     let temp = this.jobInterviewRounds.filter((data: any) => {
@@ -1062,10 +1071,16 @@ export class EditJobsComponent implements OnInit {
     });
 
     if (this.isCodingTestEnabled) {
-
       difficultyControl?.setValidators([Validators.required]);
+      
+      // If we're editing and there's already a difficulty level, keep it
+      if (this.isEditing && difficultyControl?.value) {
+        // Keep the existing value
+      } else {
+        // Set default difficulty level for new coding tests
+        difficultyControl?.setValue('Medium');
+      }
     } else {
-
       difficultyControl?.setValue(null);
       difficultyControl?.clearValidators();
     }
@@ -1961,34 +1976,45 @@ export class EditJobsComponent implements OnInit {
     };
   }
   updateValidators() {
+    // Add validation for all mandatory fields
     this.jobPostFormGroup.controls.jobTitle.setValidators(Validators.required);
     this.jobPostFormGroup.controls.status.setValidators(Validators.required);
-    this.jobPostFormGroup.controls.jobDescription.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.industry.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.jobDescription.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.interviewRound.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.desiredSkills.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.requiredSkills.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.requiredExperience.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.desiredExperience.setValidators(Validators.required);
+    
+    // Fields marked with red asterisk (*) in the HTML template
     this.jobPostFormGroup.controls.jobType.setValidators(Validators.required);
-    this.jobPostFormGroup.controls.interviewRound.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.payScalePeriod.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.aboutCompany.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.desiredExperience.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.requiredExperience.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.desiredSkills.setValidators(
-      Validators.required
-    );
-    this.jobPostFormGroup.controls.requiredSkills.setValidators(
-      Validators.required
-    );
+    this.jobPostFormGroup.controls.compensation.setValidators([Validators.required, Validators.min(1)]);
+    this.jobPostFormGroup.controls.requirement.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.expiryDate.setValidators(Validators.required);
+    this.jobPostFormGroup.controls.workPlace.setValidators(Validators.required);
+    
+    // Remove validation from non-required fields
+    this.jobPostFormGroup.controls.industry.clearValidators();
+    this.jobPostFormGroup.controls.departmentID.clearValidators();
+    this.jobPostFormGroup.controls.jobBenefits.clearValidators();
+    
+    // Update validators for all affected controls
+    this.jobPostFormGroup.controls.jobTitle.updateValueAndValidity();
+    this.jobPostFormGroup.controls.status.updateValueAndValidity();
+    this.jobPostFormGroup.controls.jobDescription.updateValueAndValidity();
+    this.jobPostFormGroup.controls.interviewRound.updateValueAndValidity();
+    this.jobPostFormGroup.controls.desiredSkills.updateValueAndValidity();
+    this.jobPostFormGroup.controls.requiredSkills.updateValueAndValidity();
+    this.jobPostFormGroup.controls.requiredExperience.updateValueAndValidity();
+    this.jobPostFormGroup.controls.desiredExperience.updateValueAndValidity();
+    this.jobPostFormGroup.controls.jobType.updateValueAndValidity();
+    this.jobPostFormGroup.controls.compensation.updateValueAndValidity();
+    this.jobPostFormGroup.controls.requirement.updateValueAndValidity();
+    this.jobPostFormGroup.controls.expiryDate.updateValueAndValidity();
+    this.jobPostFormGroup.controls.workPlace.updateValueAndValidity();
+    this.jobPostFormGroup.controls.industry.updateValueAndValidity();
+    this.jobPostFormGroup.controls.departmentID.updateValueAndValidity();
+    this.jobPostFormGroup.controls.jobBenefits.updateValueAndValidity();
   }
 
   closeModal() {
@@ -2593,12 +2619,7 @@ export class EditJobsComponent implements OnInit {
       if (!this.jobPostFormGroup.value.aboutCompany?.length) {
         err += 'About Company, ';
       }
-      if (!this.jobPostFormGroup.controls.industry.value) {
-        err += 'Industry, ';
-      }
-      if (!this.jobPostFormGroup.controls.pointOfContact.value) {
-        err += 'Point of Contact, ';
-      }
+
       if (!this.jobPostFormGroup.controls.workPlace.value) {
         err += 'Work Place, ';
       }
@@ -2611,15 +2632,8 @@ export class EditJobsComponent implements OnInit {
       // if (!this.jobPostData.expiryDate) {
       //   err += 'Expiry Date, ';
       // }
-      if (!this.jobPostFormGroup.controls.departmentID.value) {
-        err += 'Department, ';
-      }
       if (!this.jobPostFormGroup.controls.jobType.value) {
         err += 'Job Type, ';
-      }
-
-      if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
-        err += 'Payscale Period, ';
       }
 
       err = err.slice(0, err.length - 2);
@@ -3609,6 +3623,15 @@ export class EditJobsComponent implements OnInit {
       
       console.log('Selected data for editing:', selectedData);
       console.log('Interview round skills:', selectedData.interviewRoundSkills);
+      
+      // Handle coding test toggle and difficulty level for virtual interviews
+      if (selectedData.interviewType === 2 && selectedData.isCodeTest) {
+        this.isCodingTestEnabled = true;
+        this.showDifficultyLevel = true;
+      } else {
+        this.isCodingTestEnabled = false;
+        this.showDifficultyLevel = false;
+      }
     }
     if (selectedData.interviewType == 1) {
       this.botInterviewRoundFromArray.clear();
@@ -3712,6 +3735,21 @@ export class EditJobsComponent implements OnInit {
     }
 
     this.populateFormForEdit(selectedFormGroup, selectedData);
+    
+    // After populating the form, ensure coding test toggle and difficulty level are properly set
+    if (selectedDataKey === 'InterviewDetail') {
+      // Set the coding test toggle state
+      if (selectedData.interviewType === 2 && selectedData.isCodeTest) {
+        this.isCodingTestEnabled = true;
+        this.showDifficultyLevel = true;
+        
+        // Ensure the form has the correct values
+        this.jobPostInterviewFormGroup.patchValue({
+          isCodeTest: true,
+          difficultyLevels: selectedData.difficultyLevels
+        });
+      }
+    }
     
     // Populate interview round skills with existing data when editing
     if (selectedDataKey === 'InterviewDetail' && selectedData.interviewRoundSkills) {
@@ -4373,9 +4411,6 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostFormGroup.value.aboutCompany?.length) {
       err += 'About Company, ';
     }
-    if (!this.jobPostFormGroup.controls.industry.value) {
-      err += 'Industry, ';
-    }
     if (!this.jobPostFormGroup.controls.pointOfContact.value) {
       err += 'Point of Contact, ';
     }
@@ -4391,9 +4426,6 @@ export class EditJobsComponent implements OnInit {
     if (!this.jobPostData.expiryDate) {
       err += 'Expiry Date, ';
     }
-    if (!this.jobPostFormGroup.controls.departmentID.value) {
-      err += 'Department, ';
-    }
     if (!this.jobPostFormGroup.controls.jobType.value) {
       err += 'Job Type, ';
     }
@@ -4402,16 +4434,8 @@ export class EditJobsComponent implements OnInit {
       err += 'Interview rounds, ';
     }
 
-    if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
-      err += 'Payscale Period, ';
-    }
-
     if (!this.jobPostFormGroup.controls.jobTitle.value) {
       err += 'Job title, ';
-    }
-
-    if (!this.jobPostFormGroup.controls.payScalePeriod.value) {
-      err += 'Payscale Period, ';
     }
     err = err.slice(0, err.length - 2);
     if (err.length) {
@@ -5112,21 +5136,45 @@ export class EditJobsComponent implements OnInit {
     this.showDifficultyLevel = false;
     this.showEvaluationCriteria = selectedTypeID !== 1;
 
-    if (this.isCodingTest) {
+    // Handle coding test toggle based on interview type and manual toggle state
+    if (this.isCodingTestEnabled && selectedTypeID === 2) {
       this.jobPostInterviewFormGroup.patchValue({
         isCodeTest: true,
-        interviewingType: selectedTypeID === 4 ? 'Technical' : this.jobPostInterviewFormGroup.get('interviewingType')?.value
+        interviewingType: 'Technical'
       });
       this.showDifficultyLevel = true;
       this.showEvaluationCriteria = false;
       difficultyControl?.setValidators([Validators.required]);
-    } else {
+      
+      // If no difficulty level is set, set a default
+      if (!difficultyControl?.value) {
+        difficultyControl?.setValue('Medium');
+      }
+    } else if (selectedTypeID === 4) {
+      // For coding test interview type, always enable coding test
+      this.isCodingTestEnabled = true;
       this.jobPostInterviewFormGroup.patchValue({
-        isCodeTest: false,
-        difficultyLevels: null
+        isCodeTest: true,
+        interviewingType: 'Technical'
       });
-      difficultyControl?.clearValidators();
-      difficultyControl?.setValue(null);
+      this.showDifficultyLevel = true;
+      this.showEvaluationCriteria = false;
+      difficultyControl?.setValidators([Validators.required]);
+      
+      // If no difficulty level is set, set a default
+      if (!difficultyControl?.value) {
+        difficultyControl?.setValue('Medium');
+      }
+    } else {
+      // For other interview types, respect the manual toggle state
+      if (!this.isCodingTestEnabled) {
+        this.jobPostInterviewFormGroup.patchValue({
+          isCodeTest: false,
+          difficultyLevels: null
+        });
+        difficultyControl?.clearValidators();
+        difficultyControl?.setValue(null);
+      }
     }
     difficultyControl?.updateValueAndValidity();
 
@@ -5154,7 +5202,19 @@ export class EditJobsComponent implements OnInit {
 
   get isCodingTest(): boolean {
     const interviewType = this.jobPostInterviewFormGroup?.get('interviewType')?.value;
-    return interviewType === 4 || (interviewType === 2 && this.isCodingTestEnabled);
+    const isCodeTestValue = this.jobPostInterviewFormGroup?.get('isCodeTest')?.value;
+    
+    // For interview type 4 (coding test), always return true
+    if (interviewType === 4) {
+      return true;
+    }
+    
+    // For interview type 2 (virtual), check both the toggle state and the form value
+    if (interviewType === 2) {
+      return this.isCodingTestEnabled || isCodeTestValue === true;
+    }
+    
+    return false;
   }
 
   get isVirtualWithCodingTest(): boolean {

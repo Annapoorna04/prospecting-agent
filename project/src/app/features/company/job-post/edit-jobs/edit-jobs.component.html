@@ -304,7 +304,7 @@
 
                     <!-- basic details modal================================================================================ -->
                     <p-dialog header="Edit job post" [(visible)]="showBasicDetailsModal"
-                        [style]="{width: 'clamp(180px, 80%, 750px)'}" [modal]="true"
+                        [style]="{width: 'clamp(180px, 80%, 900px)'}" [modal]="true"
                         [contentStyle]="{'overflow':'auto'}">
                         <div [formGroup]="jobPostFormGroup">
                             <div class="edit-job-post">Edit Job Post</div>
@@ -322,17 +322,7 @@
                                         </app-custom-dropdown>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label class="form-label">Currency<span class="required">*</span></label>
-                                        <app-custom-dropdown class="custom-dropdown" [options]="payScalePeriods"
-                                            [selectedOption]="jobPostFormGroup.controls.payScalePeriod.value"
-                                            [placeholder]="'Select'" [optionLabel]="'payscaleType'"
-                                            [optionValue]="'payscaleCode'"
-                                            (selectionChange)="jobPostFormGroup.controls.payScalePeriod.setValue($event?.payscaleCode)">
-                                        </app-custom-dropdown>
-                                    </div>
-                                </div>
+
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label class="form-label">Compensation<span class="required">*</span></label>
@@ -353,7 +343,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label class="form-label">Valid till</label>
+                                        <label class="form-label">Valid till<span class="required">*</span></label>
                                         <hb-calendar-input class="custom-dropdown"
                                             [control]="jobPostFormGroup.controls.expiryDate" view="date"
                                             [required]="true" dateFormat="dd/mm/yy" [readonlyInput]="false"
@@ -395,18 +385,6 @@
                                             [placeholder]="'Select'" [optionLabel]="'workplaceType'"
                                             [optionValue]="'workplaceCode'"
                                             (selectionChange)="jobPostFormGroup.controls.workPlace.setValue($event?.workplaceCode)">
-                                        </app-custom-dropdown>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label class="form-label">Country<span class="required">*</span></label>
-                                        <app-custom-dropdown class="custom-dropdown"
-                                            [options]="masterData.countries || []"
-                                            [selectedOption]="locationFormGroup.controls.countryID?.value"
-                                            [placeholder]="'Select'" [optionLabel]="'countryName'"
-                                            [optionValue]="'countryID'"
-                                            (selectionChange)="locationFormGroup.controls.countryID?.setValue($event?.countryID)">
                                         </app-custom-dropdown>
                                     </div>
                                 </div>
