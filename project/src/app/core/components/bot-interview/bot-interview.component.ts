@@ -1,6 +1,6 @@
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, ChangeDetectorRef, OnDestroy, NgZone } from '@angular/core';
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { loadMasterDataAction } from '../../store/master-data/master-data.actions';
+import { firstValueFrom } from 'rxjs';
 
 interface RuleUI {
   text: string;
@@ -31,10 +32,13 @@ export class BotInterviewComponent implements OnDestroy {
     stopwatch_icon: `/assets/images-v2/stopwatch.svg`,
   }
 
-  @ViewChild("videoElement") public videoElement!: ElementRef;
+    @ViewChild("videoElement") public videoElement!: ElementRef;
   @ViewChild("trackingIntegration") trackingIntegration!: any;
-  
+   
   private stream: MediaStream | null = null;
+  private cameraStream: MediaStream | null = null; // Separate stream for camera
+  private screenStream: MediaStream | null = null; // Separate stream for screen recording
+  private isScreenSharingActive: boolean = false; // Track if screen sharing is already active
   viewTermAndConditions: boolean = true;
   TandCChecked: boolean = false;
   termsContent: string = ''
@@ -85,7 +89,259 @@ export class BotInterviewComponent implements OnDestroy {
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
-     this.stopRecording();
+    // For page refresh, we need to use synchronous methods to ensure capture
+    this.synchronousRecordingCapture();
+    
+    // Stop recording and ensure cleanup
+    this.stopRecording();
+    
+    // Don't show any warning - just let the page close normally
+  }
+
+  @HostListener('window:pagehide', ['$event'])
+  onPageHide($event: any): void {
+    // Handle page hide event (when user navigates away or closes tab)
+    this.synchronousRecordingCapture();
+  }
+
+  @HostListener('window:visibilitychange', ['$event'])
+  onVisibilityChange($event: any): void {
+    // Handle when page becomes hidden (user switches tabs or minimizes)
+    if (document.hidden && this.isRecording) {
+      // Capture recording immediately when page becomes hidden
+      this.synchronousRecordingCapture();
+    }
+  }
+
+  @HostListener('window:unload', ['$event'])
+  onUnload($event: any): void {
+    // Final cleanup when page is actually unloading
+    this.synchronousRecordingCapture();
+  }
+
+  /**
+   * Force upload any remaining recording data when user closes panel or refreshes page
+   * This method runs silently in the background to capture ALL user actions
+   */
+  private async forceUploadRecordingOnUnload(): Promise<void> {
+    try {
+      // Only proceed if we're actually recording
+      if (!this.isRecording || !this.mediaRecorder) {
+        return;
+      }
+      // Stop the media recorder if it's still recording
+      if (this.mediaRecorder.state === 'recording') {
+        this.mediaRecorder.stop();
+        
+        // Wait for the onstop event to complete
+        await new Promise<void>((resolve) => {
+          const originalOnStop = this.mediaRecorder!.onstop;
+          this.mediaRecorder!.onstop = () => {
+            if (originalOnStop && this.mediaRecorder) {
+              originalOnStop.call(this.mediaRecorder, new Event('stop'));
+            }
+            resolve();
+          };
+          
+          // Set a timeout in case the onstop event doesn't fire
+          setTimeout(() => resolve(), 2000);
+        });
+      }
+
+      // Upload any remaining chunks in buffer
+      if (this.bufferChunks.length > 0) {
+        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+        this.bufferChunks = [];
+      }
+
+      // Wait for all pending uploads to complete
+      await this.waitForAllChunksUploaded();
+
+      // Complete multipart upload if we have parts
+      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+        await this.attemptMultipartCompletion();
+      }
+
+      // Also try to upload using the direct recording API as backup
+      await this.uploadRecordingBackup();
+
+
+    } catch (error) {
+      
+      // Try backup upload method silently
+      try {
+        await this.uploadRecordingBackup();
+      } catch (backupError) {
+       
+      }
+    }
+  }
+
+  /**
+   * Backup method to upload recording using direct API
+   * This runs silently to ensure ALL user actions are captured
+   */
+  private async uploadRecordingBackup(): Promise<void> {
+    try {
+      if (!this.isRecording || this.bufferChunks.length === 0) {
+        return;
+      }
+
+      // Create a blob from remaining chunks
+      const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      
+      // Create form data with additional metadata
+      const formData = new FormData();
+      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+      formData.append('interviewScheduleID', this.interviewScheduleID.toString());
+      formData.append('token', this.token);
+      formData.append('uploadType', 'emergency');
+      formData.append('captureType', 'silent');
+      formData.append('userAction', 'page_close_or_refresh');
+      formData.append('timestamp', new Date().toISOString());
+
+      // Use the direct upload API silently
+      await firstValueFrom(this.commonService.uploadRcordingToS3(formData));
+      
+    
+
+    } catch (error) {
+     
+    }
+  }
+
+  /**
+   * Synchronous recording capture for immediate execution during page refresh/close
+   * This method uses synchronous techniques to ensure recording is captured
+   */
+  private synchronousRecordingCapture(): void {
+    try {
+      if (!this.isRecording || !this.mediaRecorder) {
+        return;
+      }
+
+     
+
+      // Use sendBeacon for reliable data transmission during page unload
+      this.sendRecordingViaBeacon();
+
+      // Also try to send via synchronous XMLHttpRequest as backup
+      this.sendRecordingViaSyncXHR();
+
+      // Store recording data in sessionStorage as additional backup
+      this.storeRecordingInSessionStorage();
+
+      
+
+    } catch (error) {
+     
+    }
+  }
+
+  /**
+   * Send recording data using sendBeacon API (most reliable for page unload)
+   */
+  private sendRecordingViaBeacon(): void {
+    try {
+      if (this.bufferChunks.length === 0) {
+        return;
+      }
+
+      const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      
+      // Create form data
+      const formData = new FormData();
+      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+      formData.append('interviewScheduleID', this.interviewScheduleID.toString());
+      formData.append('token', this.token);
+      formData.append('uploadType', 'beacon');
+      formData.append('captureType', 'synchronous');
+      formData.append('userAction', 'page_refresh_or_close');
+      formData.append('timestamp', new Date().toISOString());
+
+      // Use sendBeacon for reliable transmission during page unload
+      const success = navigator.sendBeacon(
+        `${this.commonService.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`,
+        formData
+      );
+
+    } catch (error) {
+    
+    }
+  }
+
+  /**
+   * Send recording data using synchronous XMLHttpRequest as backup
+   */
+  private sendRecordingViaSyncXHR(): void {
+    try {
+      if (this.bufferChunks.length === 0) {
+        return;
+      }
+
+      const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      
+      // Create form data
+      const formData = new FormData();
+      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+      formData.append('interviewScheduleID', this.interviewScheduleID.toString());
+      formData.append('token', this.token);
+      formData.append('uploadType', 'sync_xhr');
+      formData.append('captureType', 'synchronous');
+      formData.append('userAction', 'page_refresh_or_close');
+      formData.append('timestamp', new Date().toISOString());
+
+      // Use synchronous XMLHttpRequest
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `${this.commonService.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`, false); // false = synchronous
+      xhr.send(formData);
+
+      if (xhr.status === 200) {
+       
+      } else {
+       
+      }
+
+    } catch (error) {
+     
+    }
+  }
+
+  /**
+   * Store recording data in sessionStorage as additional backup
+   */
+  private storeRecordingInSessionStorage(): void {
+    try {
+      if (this.bufferChunks.length === 0) {
+        return;
+      }
+
+      const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+      
+      // Convert blob to base64 for storage
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result as string;
+        
+        // Store in sessionStorage
+        const recordingData = {
+          data: base64Data,
+          interviewScheduleID: this.interviewScheduleID,
+          token: this.token,
+          timestamp: new Date().toISOString(),
+          uploadType: 'session_storage_backup',
+          captureType: 'synchronous'
+        };
+
+        sessionStorage.setItem('emergency_recording_backup', JSON.stringify(recordingData));
+       
+      };
+
+      reader.readAsDataURL(recordingBlob);
+
+    } catch (error) {
+    }
   }
 
   constructor(
@@ -100,6 +356,7 @@ export class BotInterviewComponent implements OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document,
     private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
   ) {
   }
 
@@ -121,6 +378,11 @@ export class BotInterviewComponent implements OnDestroy {
         }, 1000); 
       }
     })
+    
+    // Check for overlapping elements after a delay
+    setTimeout(() => {
+      this.checkForOverlappingElements();
+    }, 2000);
   }
 
   ngOnChanges() {
@@ -137,6 +399,8 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   trackByText = (_: number, r: RuleUI) => r.text;
+
+  trackByQuestionIndex = (index: number, item: any) => index;
 
   private processTermsIntoRules() {
     if (!this.facialTrackingTermsContent || this.facialTrackingTermsContent.trim() === '') {
@@ -199,6 +463,15 @@ export class BotInterviewComponent implements OnDestroy {
       });
     }
     
+    // Stop camera stream
+    if (this.cameraStream) {
+      this.cameraStream.getTracks().forEach(track => track.stop());
+      this.cameraStream = null;
+    }
+    
+    // Reset screen sharing flag
+    this.isScreenSharingActive = false;
+    
     // Reset facial tracking terms
     this.resetFacialTrackingTerms();
     
@@ -240,7 +513,10 @@ export class BotInterviewComponent implements OnDestroy {
           this.sessionId = res.data.sessionId || `session_${Date.now()}_${this.interviewScheduleID}`;
           
           if (!this.viewTermAndConditions) {
-            await this.setupDevicesid();
+            // Wait a bit more for the view to be fully ready
+            setTimeout(async () => {
+              await this.setupDevicesid();
+            }, 2000);
           }
           
          
@@ -353,38 +629,126 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   async setupDevicesid() {
-    if (navigator?.mediaDevices?.getUserMedia) {
-      try {
-        this.stream = await navigator.mediaDevices.getUserMedia({
-          video: true
-        });
-        if (this.stream) {
-          this.videoElement.nativeElement.srcObject = this.stream;
-          this.videoElement.nativeElement.play();
-          this.videoElement.nativeElement.controls = false;
-          this.videoElement.nativeElement.style.transform = 'scaleX(-1)';
-          this.isCameraOn = true;
-          
-          // Start tracking components if tracking is enabled
-          if (this.isFacialTracking) {
-            try {
-              this.startTrackingComponentsWhenReady();
-            } catch (error) {
-              // Error starting tracking components
-            }
-          }
-        } else {
-          
-          this.isCameraOn = false;
-          this.stream = null;
-        }
-      } catch (e) {
-        this.isCameraOn = false;
-        this.stream = null;
-        
-
-
+    // Wait for video element to be available
+    let attempts = 0;
+    const maxAttempts = 15; // Increased attempts
+    
+    while (attempts < maxAttempts) {
+      if (this.videoElement?.nativeElement) {
+        break;
       }
+      await new Promise(resolve => setTimeout(resolve, 500));
+      attempts++;
+    }
+
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Camera Error',
+        detail: 'Camera access is not supported in this browser.'
+      });
+      return;
+    }
+
+    if (!this.videoElement?.nativeElement) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Camera Error',
+        detail: 'Video element is not available after multiple attempts. Please refresh the page.'
+      });
+      return;
+    }
+
+    try {
+      // Request camera access with specific constraints
+      this.cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          facingMode: 'user'
+        },
+        audio: false
+      });
+
+      if (this.cameraStream && this.cameraStream.active) {
+        const videoElement = this.videoElement.nativeElement;
+        
+        // Set the stream as the video source
+        videoElement.srcObject = this.cameraStream;
+        
+        // Wait for the video to be ready with increased timeout
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error('Video element timeout - taking too long to load'));
+          }, 15000); // Increased timeout to 15 seconds
+
+          videoElement.onloadedmetadata = () => {
+            clearTimeout(timeout);
+            resolve();
+          };
+
+          videoElement.onerror = () => {
+            clearTimeout(timeout);
+            reject(new Error('Video element error'));
+          };
+        });
+
+        // Configure video element
+        videoElement.play().catch((error: any) => {
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'Camera Warning',
+            detail: 'Video playback failed, but camera is active. Please check browser permissions.'
+          });
+        });
+        
+        videoElement.controls = false;
+        videoElement.style.transform = 'scaleX(-1)';
+        videoElement.muted = true; // Mute to avoid feedback
+        
+        this.isCameraOn = true;
+        this.cdr.detectChanges();
+
+        // Start tracking components if tracking is enabled
+        if (this.isFacialTracking) {
+          try {
+            this.startTrackingComponentsWhenReady();
+          } catch (error) {
+            // Error starting tracking components
+          }
+        }
+
+      } else {
+        this.isCameraOn = false;
+        this.cameraStream = null;
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Camera Error',
+          detail: 'Failed to get camera stream. Please check camera permissions.'
+        });
+      }
+    } catch (error) {
+      this.isCameraOn = false;
+      this.cameraStream = null;
+      
+      let errorMessage = 'Failed to access camera.';
+      if (error instanceof Error) {
+        if (error.name === 'NotAllowedError') {
+          errorMessage = 'Camera access was denied. Please allow camera permissions and refresh the page.';
+        } else if (error.name === 'NotFoundError') {
+          errorMessage = 'No camera found on this device. Please connect a camera and try again.';
+        } else if (error.name === 'NotReadableError') {
+          errorMessage = 'Camera is already in use by another application. Please close other applications using the camera.';
+        } else {
+          errorMessage = `Camera error: ${error.message}`;
+        }
+      }
+
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Camera Error',
+        detail: errorMessage
+      });
     }
   }
 
@@ -597,25 +961,118 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   checkCameraStatus() {
-    if (!this.stream) {
+    if (!this.cameraStream) {
       return false;
     }
-    const videoTracks = this.stream.getVideoTracks();
-    return videoTracks.length > 0 && videoTracks[0].readyState === 'live';
+    const videoTracks = this.cameraStream.getVideoTracks();
+    const hasVideoTrack = videoTracks.length > 0 && videoTracks[0].readyState === 'live';
+    
+    // Also check if video element has content
+    if (hasVideoTrack && this.videoElement?.nativeElement) {
+      const video = this.videoElement.nativeElement;
+      const hasVideoContent = video.videoWidth > 0 && video.videoHeight > 0;
+      return hasVideoContent;
+    }
+    
+    return hasVideoTrack;
+  }
 
+  // Method to manually retry camera setup
+  async retryCameraSetup() {
+    try {
+      this.loadingService.showLoading();
+      
+      // Stop existing camera if any
+      if (this.cameraStream) {
+        this.stopCamera();
+      }
+      
+      // Wait a moment for cleanup
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Retry camera setup
+      await this.setupDevicesid();
+      
+      this.loadingService.hideLoading();
+    } catch (error) {
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Camera Error',
+        detail: 'Failed to retry camera setup.'
+      });
+    }
+  }
+
+  // Public method to manually trigger camera setup
+  async manualCameraSetup() {
+    try {
+      this.loadingService.showLoading();
+      await this.setupDevicesid();
+      this.loadingService.hideLoading();
+      
+      if (this.isCameraOn) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Camera Status',
+          detail: 'Camera setup completed successfully!'
+        });
+      } else {
+        this.toastService.add({
+          severity: 'warn',
+          summary: 'Camera Status',
+          detail: 'Camera setup completed but camera is not active. Please check permissions.'
+        });
+      }
+    } catch (error) {
+      this.loadingService.hideLoading();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Camera Error',
+        detail: 'Failed to setup camera: ' + (error as Error).message
+      });
+    }
+  }
+
+  // Debug method to check camera status
+  getCameraDebugInfo() {
+    return {
+      hasVideoElement: !!this.videoElement?.nativeElement,
+      videoElementReady: this.videoElement?.nativeElement?.readyState || 'unknown',
+      hasCameraStream: !!this.cameraStream,
+      cameraStreamActive: this.cameraStream?.active || false,
+      cameraTracks: this.cameraStream?.getTracks().map(track => ({
+        kind: track.kind,
+        readyState: track.readyState,
+        enabled: track.enabled
+      })) || [],
+      isCameraOn: this.isCameraOn,
+      videoDimensions: this.videoElement?.nativeElement ? {
+        width: this.videoElement.nativeElement.videoWidth,
+        height: this.videoElement.nativeElement.videoHeight
+      } : null,
+      browserPermissions: {
+        hasGetUserMedia: !!navigator?.mediaDevices?.getUserMedia,
+        hasMediaDevices: !!navigator?.mediaDevices
+      }
+    };
+  }
+
+  // Method to check if screen sharing is already active
+  isScreenSharingAlreadyActive(): boolean {
+    return this.isScreenSharingActive && this.screenStream !== null && this.screenStream.active;
+  }
+
+  // Method to start screen recording only if not already active
+  async startScreenRecordingIfNeeded() {
+    if (!this.isScreenSharingAlreadyActive()) {
+      await this.startRecording();
+    }
   }
 
   interviewStarted = false
 
-  startInterview() {
-    if (!this.checkCameraStatus()) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error: Bot Interview',
-        detail: 'Please enable video to continue with the interivew!'
-      });
-      return;
-    }
+    startInterview() {
     if (!this.selectedSkillId) {
       this.toastService.add({
         severity: 'error',
@@ -641,13 +1098,13 @@ export class BotInterviewComponent implements OnDestroy {
               }
               this.processTermsIntoRules();
             }, (error) => {
-            
+             
               this.facialTrackingTermsContent = '';
 
               this.processTermsIntoRules();
             });
         } else {
-         
+          
           this.processTermsIntoRules();
         }
       }
@@ -659,6 +1116,9 @@ export class BotInterviewComponent implements OnDestroy {
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
     this.submitAnswer();
+    
+    // Start screen recording functionality (camera will be set up during screen sharing)
+    this.startRecording();
     
    
     if (this.isFacialTracking && this.interviewScheduleID) {
@@ -710,8 +1170,7 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   private async proceedToInterview() {
-    await this.setupDevicesid();
-    this.startRecording()
+    this.startScreenRecordingIfNeeded()
     this.interviewStarted = true;
     
 
@@ -733,22 +1192,23 @@ export class BotInterviewComponent implements OnDestroy {
     if (this.facialTrackingTermsChecked) {
       this.showFacialTrackingTerms = false;
       
-     
       if (!this.interviewStarted) {
         this.interviewStarted = true;
         this.startCountdown();
         
-       
+        // Start screen recording functionality (camera will be set up during screen sharing)
+        this.startScreenRecordingIfNeeded();
+        
         if (this.isFacialTracking) {
           try {
             this.startProctoringSystem();
           } catch (error) {
-           
+            // Error starting proctoring system
           }
           try {
             this.startTrackingComponentsWhenReady();
           } catch (error) {
-           
+            // Error starting tracking components
           }
         }
       }
@@ -782,21 +1242,17 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   selectSkillAndStart(skillId: any) {
-    if (!this.checkCameraStatus()) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error: Bot Interview',
-        detail: 'Please enable video to continue with the interview!'
-      });
-      return;
-    }
-    
     this.selectedSkillId = skillId;
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId);
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
     
-   
+    // Check component status after skill selection
+    setTimeout(() => {
+      this.checkComponentStatus();
+    }, 500);
+    
+    // Check if user can proceed with interview
     if (!this.canProceedWithInterview()) {
       // Only show facial tracking terms if facial tracking is enabled
       if (this.isFacialTracking) {
@@ -825,6 +1281,8 @@ export class BotInterviewComponent implements OnDestroy {
     this.interviewStarted = true;
     this.startCountdown();
     
+    // Start screen recording functionality (camera will be set up during screen sharing)
+    this.startScreenRecordingIfNeeded();
     
     if (this.isFacialTracking) {
       try {
@@ -835,10 +1293,23 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
 
-  setAnswer(questionid: any, answerid: any, data: any) {
-    
-    if (!questionid && !answerid) return
+  // Handle answer click - removed debug alert
+  debugClick(questionId: any, optionId: any, data: any, event?: any) {
+    // Call the actual handler directly without debug popup
+    this.handleAnswerClick(questionId, optionId, data, event);
+  }
+
+  // Safe method to handle answer selection
+  handleAnswerClick(questionId: any, optionId: any, data: any, event?: any) {
+    // Prevent any default behavior and stop propagation
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+        
+    // Check if answer can be changed
     if(this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed){
+      
       this.toastService.add({
         severity: 'error',
         summary: 'Error: Bot Interview',
@@ -847,20 +1318,80 @@ export class BotInterviewComponent implements OnDestroy {
       return;
     }
     
+    // Call setAnswer directly without delay
+    this.setAnswer(questionId, optionId, data);
+    
+    // Force change detection to update the UI immediately
+    this.cdr.detectChanges();
+    
+    // Also run in NgZone to ensure proper updates
+    this.ngZone.run(() => {
+      this.cdr.detectChanges();
+    });
+  }
+
+  setAnswer(questionid: any, answerid: any, data: any) {
+   
+    if (!questionid && !answerid) {
+      
+      return;
+    }
+    
+    if(this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed){
+      
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error: Bot Interview',
+        detail: 'This answer cannot be changed!'
+      });
+      return;
+    }
+    
+    // Update current question ID
     this.currentQuestionID = questionid;
-    let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == questionid)
+    
+    // Find the question index using the passed questionid parameter
+    let ind: any = this.getSelectedSkillQuestion()?.questions.findIndex((e: any) => e?.questionID == questionid);
+    
+    
     const selectedSkillQuestion = this.getSelectedSkillQuestion();
     if (selectedSkillQuestion?.questions && ind >= 0 && ind < selectedSkillQuestion.questions.length) {
+      
+      
+      // Update the answer
       selectedSkillQuestion.questions[ind].answer = answerid;
       
+      // Update submission status
       if (answerid) {
         selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-answered';
       } else {
         selectedSkillQuestion.questions[ind].submissionStatus = 'submitted-null';
       }
+      
+      
+      
+      // Force change detection to update the UI
       this.cdr.detectChanges();
+      
+      // Also run in NgZone to ensure proper updates
+      this.ngZone.run(() => {
+        this.cdr.detectChanges();
+      });
+      
+      // Update the answered count
+      this.calculateSelectedSkillQuestionSubmittedAnswer();
+      
+      // Additional change detection after a short delay to ensure UI updates
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 100);
+      
+    } else {
+     
+     
+     
+     
     }
-    
   }
 
   getSelectedSkillQuestion() {
@@ -936,7 +1467,7 @@ export class BotInterviewComponent implements OnDestroy {
     
     // Stop recording after tracking session is ended
     this.stopRecording().catch(error => {
-      console.error('Error stopping recording:', error);
+    
     });
     
     this.loadingService.hideLoading();
@@ -968,6 +1499,11 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
 
 
   async startRecording() {
+    // If screen sharing is already active, don't request permissions again
+    if (this.isScreenSharingActive && this.screenStream && this.screenStream.active) {
+      return;
+    }
+
     try {
       let attempts = 0;
       const maxAttempts = 10;
@@ -1016,22 +1552,28 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
               ...destination.stream.getAudioTracks()
             ]);
 
-            this.stream = combinedStream;
+            this.screenStream = combinedStream;
 
-            this.stream.getTracks().forEach(track => {
+            this.screenStream.getTracks().forEach(track => {
               track.onended = async () => {
                 this.recordingStooppedByUser = true;
+                this.isScreenSharingActive = false; // Reset flag when sharing stops
                 alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
                 await this.stopRecording();
                 this.startRecording();
               };
             });
 
+            this.isScreenSharingActive = true; // Set flag when screen sharing is active
+            
+            // Setup camera only once when screen sharing starts
+            await this.setupDevicesid();
+            
             break;
           }
 
           [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
-          this.stream = null;
+          this.screenStream = null;
 
           if (!isEntireScreen) alert("⚠️ Please select **'Entire Screen'** (not window or tab).");
           if (!hasDisplayAudio || !hasMicAudio) alert("⚠️ Please allow both **system audio** and **microphone access**.");
@@ -1045,13 +1587,13 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         }
       }
 
-      if (!this.stream) {
+      if (!this.screenStream) {
         alert("❌ Unable to start screen sharing. Please try again.");
         return;
       }
 
       const fileName = `session-${Date.now()}.webm`;
-      const initRes = await this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID).toPromise();
+      const initRes = await firstValueFrom(this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID));
       this.uploadId = initRes.uploadId;
       this.uploadKey = initRes.key;
 
@@ -1060,7 +1602,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.pendingUploads = [];
       this.bufferChunks = [];
 
-      this.mediaRecorder = new MediaRecorder(this.stream, {
+      this.mediaRecorder = new MediaRecorder(this.screenStream, {
         mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
           ? 'video/webm;codecs=vp9'
           : 'video/webm',
@@ -1087,9 +1629,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
 
         await this.waitForAllChunksUploaded();
 
-        const completeRes = await this.commonService
-          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts)
-          .toPromise();
+        const completeRes = await firstValueFrom(this.commonService
+          .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
 
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
@@ -1109,11 +1650,12 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       });
       
       // Clean up any partial streams
-      if (this.stream) {
-        this.stream.getTracks().forEach(track => track.stop());
-        this.stream = null;
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => track.stop());
+        this.screenStream = null;
       }
       this.isRecording = false;
+      this.isScreenSharingActive = false; // Reset flag on error
     }
   }
 
@@ -1122,8 +1664,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.loadingService.showLoading();
       
       // Stop all tracks first
-      if (this.stream) {
-        this.stream.getTracks().forEach(track => {
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => {
           track.stop();
         });
       }
@@ -1183,7 +1725,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.loadingService.hideLoading();
       
       // Clean up
-      this.stream = null;
+      this.screenStream = null;
       this.mediaRecorder = null;
       this.uploadId = '';
       this.uploadKey = '';
@@ -1191,6 +1733,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.uploadedParts = [];
       this.pendingUploads = [];
       this.bufferChunks = [];
+      this.isScreenSharingActive = false; // Reset screen sharing flag
     }
   }
 
@@ -1209,9 +1752,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         return;
       }
 
-      const presignRes = await this.commonService
-        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber)
-        .toPromise();
+      const presignRes = await firstValueFrom(this.commonService
+        .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
 
       const response = await fetch(presignRes.url, {
         method: 'PUT',
@@ -1294,19 +1836,13 @@ private handleStopSharing() {
     if (!this.interviewStarted) {
       this.interviewStarted = true;
       this.startCountdown();
+      
+      // Start screen recording functionality (camera will be set up during screen sharing)
+      this.startScreenRecordingIfNeeded();
     }
   }
 
   startInterviewFromModule() {
-    if (!this.checkCameraStatus()) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error: Bot Interview',
-        detail: 'Please enable video to continue with the interview!'
-      });
-      return;
-    }
-    
     // Check if user can proceed with interview
     if (!this.canProceedWithInterview()) {
       // Only show facial tracking terms if facial tracking is enabled
@@ -1342,6 +1878,9 @@ private handleStopSharing() {
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
     this.startCountdown();
+    
+    // Start screen recording functionality (camera will be set up during screen sharing)
+    this.startScreenRecordingIfNeeded();
   }
 
   getAnsweredCount(skillData: any): number {
@@ -1419,13 +1958,90 @@ private handleStopSharing() {
     return dots;
   }
 
+  // Method to get available answer options for a question
+  getAnswerOptions(question: any): any[] {
+    const options = [];
+    
+    // Check if option A exists and has text
+    if (question.answerAText && question.answerAText.trim() !== '') {
+      options.push({
+        id: question.answerAID,
+        text: question.answerAText,
+        type: 'A'
+      });
+    }
+    
+    // Check if option B exists and has text
+    if (question.answerBText && question.answerBText.trim() !== '') {
+      options.push({
+        id: question.answerBID,
+        text: question.answerBText,
+        type: 'B'
+      });
+    }
+    
+    // Check if option C exists and has text
+    if (question.answerCText && question.answerCText.trim() !== '') {
+      options.push({
+        id: question.answerCID,
+        text: question.answerCText,
+        type: 'C'
+      });
+    }
+    
+    // Check if option D exists and has text
+    if (question.answerDText && question.answerDText.trim() !== '') {
+      options.push({
+        id: question.answerDID,
+        text: question.answerDText,
+        type: 'D'
+      });
+    }
+    
+    return options;
+  }
+
+  // Method to get current question data
+  getCurrentQuestion(): any {
+    const questions = this.getSelectedSkillQuestion()?.questions;
+    if (questions && this.currentSelectedQuestion >= 0 && this.currentSelectedQuestion < questions.length) {
+      return questions[this.currentSelectedQuestion];
+    }
+    return null;
+  }
+
   goToQuestion(questionIndex: number) {
+   
+    
     if (questionIndex >= 0 && questionIndex < this.getSelectedSkillQuestion()?.questions?.length) {
+    
+      
+      // Update the question index
       this.currentSelectedQuestion = questionIndex;
       this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[questionIndex]?.questionID;
-      this.submitAnswer();
+   
+      
+      // Force change detection multiple times to ensure UI updates
+      this.cdr.detectChanges();
+      
+      // Run change detection in NgZone to ensure proper updates
+      this.ngZone.run(() => {
+        this.cdr.detectChanges();
+      });
+      
+      // Additional change detection after a short delay
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 100);
+      
+      // Don't call submitAnswer here as it might interfere with question navigation
+      // this.submitAnswer();
       this.checkAllAnswerSubmitted();
       this.calculateSelectedSkillQuestionSubmittedAnswer();
+      
+    
+    } else {
+      
     }
   }
 
@@ -1573,10 +2189,10 @@ private handleStopSharing() {
   }
 
   stopCamera() {
-    if (this.stream) {
-      this.stream.getTracks().forEach(track => track.stop());
+    if (this.cameraStream) {
+      this.cameraStream.getTracks().forEach(track => track.stop());
       this.videoElement.nativeElement.srcObject = null;
-      this.stream = null;
+      this.cameraStream = null;
       this.isCameraOn = false;
     }
   }
@@ -1605,12 +2221,49 @@ private handleStopSharing() {
 
   // ==================== TRACKING SYSTEM EVENT HANDLERS ====================
   
-  onTrackingViolation(violation: any): void {
-    // Handle tracking violations
+  onTrackingViolation(violation: any): void {    
+    // Set warning message based on violation type
+    if (violation && violation.type) {
+      switch (violation.type) {
+        case 'face_not_visible':
+          this.warningMessage = 'Warning! Your face is not visible. Please ensure your face is clearly visible in the camera.';
+          break;
+        case 'multiple_faces':
+          this.warningMessage = 'Warning! Multiple faces detected. Please ensure only you are visible in the camera.';
+          break;
+        case 'tab_switch':
+          this.warningMessage = 'Warning! Tab switching detected. Please stay on the interview page.';
+          break;
+        case 'copy_paste':
+          this.warningMessage = 'Warning! Copy-paste activity detected. This is not allowed during the interview.';
+          break;
+        case 'keyboard_activity':
+          this.warningMessage = 'Warning! Unusual keyboard activity detected. Please avoid using external keyboards or shortcuts.';
+          break;
+        case 'audio_violation':
+          this.warningMessage = 'Warning! Audio violation detected. Please ensure only your voice is audible.';
+          break;
+        default:
+          this.warningMessage = 'Warning! Unusual activity detected. Please follow the interview guidelines.';
+      }
+    } else {
+      this.warningMessage = 'Warning! A violation has been detected. Please follow the interview guidelines.';
+    }
+    
+    // Show the warning popup
+    this.showWarningPopup = true;
+    
+   
   }
 
   onTrackingWarning(warning: string): void {
-    // Handle tracking warnings
+    
+    
+    // Set warning message
+    this.warningMessage = warning || 'Warning! Unusual activity detected. Please follow the interview guidelines.';
+    
+    // Show the warning popup
+    this.showWarningPopup = true;
   }
 
   onTrackingStatusChanged(status: any): void {
@@ -1880,9 +2533,8 @@ private handleStopSharing() {
     
     for (const format of payloadFormats) {
       try {
-        const completeRes = await this.commonService
-          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts)
-          .toPromise();
+        const completeRes = await firstValueFrom(this.commonService
+          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
         
           return true;
         
@@ -2021,9 +2673,8 @@ private handleStopSharing() {
       
       
       // This will likely fail with a 400, but we can check if the endpoint is reachable
-      const response = await this.commonService
-        .completeMultipartUpload(testPayload.uploadId, testPayload.key, testPayload.parts)
-        .toPromise();
+      const response = await firstValueFrom(this.commonService
+        .completeMultipartUpload(testPayload.uploadId, testPayload.key, testPayload.parts));
       
       
       return true;
@@ -2098,9 +2749,8 @@ private handleStopSharing() {
         
         
         // Note: This will likely fail, but we're testing the format
-        await this.commonService
-          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts)
-          .toPromise();
+        await firstValueFrom(this.commonService
+          .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
         
         
         
@@ -2138,8 +2788,42 @@ private handleStopSharing() {
     };
   }
  
-  public getComponentReference(): any {
-    return this;
+  // Method to check component initialization status
+  checkComponentStatus() {
+    
+    if (this.getSelectedSkillQuestion()?.questions) {
+      this.getSelectedSkillQuestion().questions.forEach((q: any, index: number) => {
+       
+      });
+    }
+    
+    // Check if answer options are available
+    const currentQuestion = this.getCurrentQuestion();
+    if (currentQuestion) {
+      const options = this.getAnswerOptions(currentQuestion);
+     
+    }
+    
+   
+  }
+
+  // Method to check for overlapping elements that might prevent clicks
+  checkForOverlappingElements() {
+    const answerOptions = document.querySelectorAll('.choiceTab');
+   
+    
+    answerOptions.forEach((option, index) => {
+      const rect = option.getBoundingClientRect();
+     
+      
+      // Check if there are any overlapping elements
+      const elementsAtPoint = document.elementsFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2
+      );
+      
+     
+    });
   }
 }
 
