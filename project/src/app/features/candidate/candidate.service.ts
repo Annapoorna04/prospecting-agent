@@ -792,19 +792,12 @@ export class CandidateService {
 
     generateTimeArray(): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
-        const ampm = ['AM', 'PM'];
 
         for (let h = 0; h < 24; h++) {
-            for (let m = 0; m < 60; m += 5) { // Increment minutes by 5
-                const hour24 = h;
-                const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-                const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
-                const minute = (m < 10) ? '0' + m : m;
-                const period = ampm[Math.floor(h / 12)];
-                times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
-            }
+            const hour24 = h;
+            const hour = (hour24 < 10) ? '0' + hour24 : hour24; // Add leading zero if hour is less than 10
+            times.push({ name: `${hour}:00`, value: `${hour24}:00` });
         }
-        times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
 

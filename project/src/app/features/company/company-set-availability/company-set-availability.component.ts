@@ -8,7 +8,7 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
-import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
+// Removed WeeklyHoursComponent import since we're only using calendar now
 
 @Component({
   selector: 'hb-company-set-availability',
@@ -16,7 +16,7 @@ import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/we
   styleUrl: './company-set-availability.component.scss'
 })
 export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeactivate {
-  @ViewChild(WeeklyHoursComponent, { static: false }) weeklyCompnent!: WeeklyHoursComponent;
+  // Removed WeeklyHoursComponent reference since we're only using calendar now
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -40,7 +40,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   }
   ];
   selectedTimeZone: string = '';
-  index = 0;
+  // Removed index since we only have calendar view now
   events: IGetAvailability | {} = {};
   fetchedData: any;
   isRescheduled: boolean = false;
@@ -57,10 +57,9 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
   ngOnInit(): void {
     this.isRescheduled = this.activatedRoute.snapshot.url[0].path === 'reschedule-set-availability';
-    this.index = 0;
     this.loginData = this.userService.getLoginData();
     if (typeof this.loginData === 'object') {
-      this.fetchAvailability('aa')
+      this.fetchAvailability('calendar') // Default to calendar view
     }
   }
 
@@ -69,32 +68,17 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
         this.fetchedData = data;
-        this.activatedRoute.queryParams.subscribe((params: any) => {
-          if (params?.type) {
-            this.index = 1;
-          } else {
-            this.index = 0;
-          }
+        // Calendar is now the default view, no need to check tab index
+        // Always navigate to calendar view since it's the only view now
+        this.router.navigate([], {
+          relativeTo: this.activatedRoute,
+          queryParams: {
+            type: 'calendar',
+            month: this.currentActiveMonth,
+            year: this.currentActiveYear
+          },
+          queryParamsHandling: 'merge'
         });
-        if (mode === 'calendar') {
-          this.router.navigate([], {
-            relativeTo: this.activatedRoute,
-            queryParams: {
-              type: 'calendar',
-              month: this.currentActiveMonth,
-              year: this.currentActiveYear
-            },
-            queryParamsHandling: 'merge'
-          });
-        } else {
-          if (!this.isRescheduled) {
-            this.router.navigate([], {
-              relativeTo: this.activatedRoute,
-              queryParams: {}, // Clear query params
-              queryParamsHandling: ''
-            });
-          }
-        }
         this.loaderService.hideLoading();
       },
       error: (err: any) => {
@@ -112,6 +96,11 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
     this.currentActiveYear = e.year
   }
 
+  // Removed onTabChange since we no longer have tabs
+
+  goBack() {
+    this.router.navigate(['/']);
+  }
 
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
@@ -127,9 +116,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
-        if(this.index == 0){
-          this.weeklyCompnent.ngOnInit();
-        }
+        // Calendar is now the default view, no need to refresh weekly component
         
       },
       error: (error) => {
@@ -171,9 +158,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   }
 
   canDeactivate(): boolean {
-    if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
-      return window.confirm('You have unsaved changes! Are you sure you want to leave?');
-    }
+    // Since we only have calendar now, always allow deactivation
     return true
   }
 

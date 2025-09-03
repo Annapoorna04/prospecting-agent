@@ -208,8 +208,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
-    { name: 'No Show', value: 'NowShow' },
-    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'NoShow', value: 'NowShow' },
+    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'Inprogress', value: 'Inprogress' },
+    { name: 'Applied', value: 'Applied' },
   ]
 
   selectedStatus: any
@@ -262,6 +264,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
+  
+  // Interview Status filter properties
+  interviewStatusList: any = []
+  interviewStatusListMaster: any = []
+  showExtraStatus = false
 
   images = {
     dummy: `/assets/app-images/dummy-user.png`
@@ -399,6 +406,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return temp
       })
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+      
+      // Initialize Interview Status filter list
+      this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
+      this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+        let temp = { ...interviewstatus }
+        temp.count = 0
+        temp.display = false  // Start with all statuses hidden
+        return temp
+      })
+      this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+      
       this.masterData.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
@@ -483,6 +501,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       departmentAndRole: [[]],
       industry: [[]],
       education: [null],
+      interviewStatus: [[]],
       pageOffSet: [1],
       pageSize: [10],
       jobPostID: [jobPostID],
@@ -1984,11 +2003,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           return formObject
         })
 
+        // Populate interview status list based on actual candidate data
+        this.populateInterviewStatusFromCandidates();
+
 
 
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
+        
+        // Populate interview status list based on actual candidate data
+        this.populateInterviewStatusFromCandidates();
+        
         if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail && !this.resumeUploadInProgress) {
           const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
           const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
@@ -2166,6 +2192,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
         }
       });
+    }
+
+    if (temp.startsWith('interviewStatus')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewStatusList = formObject
+          this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+        }
+      });
+      
+      // After API data is processed, ensure we also show statuses from actual candidate data
+      this.populateInterviewStatusFromCandidates();
     }
 
   }
@@ -2378,6 +2420,190 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.skillsFilterList = this.skillsFilterListMaster
     }
     this.sortCheckedSkillsToTop();
+  }
+
+  // Interview Status filter methods
+  getStatusCount() {
+    let count = 0
+    if (this.interviewStatusList.length > 0) {
+      this.interviewStatusList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewStatus
+    let ind = 0
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewStatus
+    if (e.target.checked) {
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+  }
+
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewStatusList = temp
+    }
+    else {
+      this.interviewStatusList = this.interviewStatusListMaster
+    }
+  }
+
+  toggleStatus(data: any): void {
+    let temp: any = this.filterForm.value.interviewStatus || [];
+    const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
+
+    if (index === -1) {
+      temp.push(data.name.toLowerCase());
+    } else {
+      temp.splice(index, 1);
+    }
+    this.filterForm.get('interviewStatus')?.setValue([...temp]);
+    this.onApplyFilterClick();
+  }
+
+  getStatusDisplayName(statusName: any): string {
+    switch (statusName) {
+      case 'Shortlisted':
+        return 'Shortlisted';
+      case 'NotShortlisted':
+        return 'Not Shortlisted';
+      case 'CancelledByCandidate':
+        return 'Cancelled By Candidate';
+      case 'CancelledByInterviewer':
+        return 'Cancelled By Interviewer';
+      case 'CancelledByCompany':
+        return 'Cancelled By Company';
+      case 'InterviewScheduled':
+        return 'Interview Scheduled';
+      case 'InterviewCompleted':
+        return 'Interview Completed';
+      case 'FeedbackPending':
+        return 'Feedback Pending';
+      case 'Pending':
+        return 'Pending';
+      case 'EmailSent':
+        return 'Email Sent';
+      case 'Selected':
+        return 'Selected';
+      case 'Rejected':
+        return 'Rejected';
+      case 'OnHold':
+        return 'On Hold';
+      case 'DecisionPending':
+        return 'Decision Pending';
+      case 'NoShow':
+        return 'No Show';
+      case 'Inprogress':
+        return 'In Progress';
+      case 'Applied':
+        return 'Applied';
+      default:
+        return statusName;
+    }
+  }
+
+  populateInterviewStatusFromCandidates() {
+    console.log('=== Starting populateInterviewStatusFromCandidates ===');
+    console.log('Total candidates:', this.candidateList.length);
+    console.log('All candidate statuses:', this.candidateList.map((c: any) => c.status));
+    
+    // Reset all statuses to not displayed
+    this.interviewStatusList.forEach((status: any) => {
+      status.display = false;
+      status.count = 0;
+    });
+
+    // Get all unique statuses from candidate data
+    const allCandidateStatuses = this.candidateList.map((candidate: any) => candidate.status || 'Applied');
+    const uniqueStatuses: string[] = [...new Set(allCandidateStatuses)] as string[];
+    console.log('Unique candidate statuses found:', uniqueStatuses);
+
+    // For each unique status, find and enable the corresponding filter option
+    uniqueStatuses.forEach((candidateStatus: string) => {
+      console.log('Processing status:', candidateStatus);
+      
+      // Try exact match first
+      let matchingStatus = this.interviewStatusList.find((status: any) => 
+        status.name.toLowerCase() === candidateStatus.toLowerCase()
+      );
+      
+      // If no exact match, try variations
+      if (!matchingStatus) {
+        const statusVariations: { [key: string]: string } = {
+          'Inprogress': 'Inprogress',
+          'In Progress': 'Inprogress',
+          'In-Progress': 'Inprogress',
+          'InterviewScheduled': 'InterviewScheduled',
+          'Interview Scheduled': 'InterviewScheduled',
+          'NoShow': 'NoShow',
+          'No Show': 'NoShow'
+        };
+        
+        const mappedStatus = statusVariations[candidateStatus] || candidateStatus;
+        matchingStatus = this.interviewStatusList.find((status: any) => 
+          status.name.toLowerCase() === mappedStatus.toLowerCase()
+        );
+      }
+      
+      if (matchingStatus) {
+        console.log('Found matching status:', matchingStatus.name);
+        matchingStatus.display = true;
+        matchingStatus.count = allCandidateStatuses.filter((s: string) => s.toLowerCase() === candidateStatus.toLowerCase()).length;
+      } else {
+        console.log('No matching status found for:', candidateStatus);
+      }
+    });
+
+    // Update the master list
+    this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
+    
+    // Filter the list to only include displayed statuses for the template
+    this.interviewStatusList = this.interviewStatusList.filter((status: any) => status.display);
+    
+    // Debug: Log final results
+    const displayedStatuses = this.interviewStatusList.filter((s: any) => s.display);
+    console.log('Final displayed statuses:', displayedStatuses.map((s: any) => ({ name: s.name, count: s.count })));
+    
+    // If still no statuses are displayed, show at least the common ones
+    if (this.interviewStatusList.every((status: any) => !status.display)) {
+      console.log('No statuses found, showing common ones');
+      const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'NoShow'];
+      this.interviewStatusList.forEach((status: any) => {
+        if (commonStatuses.includes(status.name)) {
+          status.display = true;
+          status.count = 0;
+        }
+      });
+    }
+    
+    console.log('=== Finished populateInterviewStatusFromCandidates ===');
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
@@ -3951,6 +4177,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   getDotPosition(i: number, total: number): number {
     if (total <= 1) return 0;
     return (i / (total - 1)) * 100;
+  }
+
+  getLabelPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    const basePosition = (i / (total - 1)) * 100;
+    if (i === 0) {
+      return Math.max(1, basePosition);
+    }
+    return basePosition;
   }
 
   getFinalLineColor(appliedListData: any): string {

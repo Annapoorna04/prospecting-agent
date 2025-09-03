@@ -63,7 +63,7 @@
             <input type="text" class="input" formControlName="companyName" placeholder="Enter your company name"
               [ngClass]="{'error': submitted && companyForm.get('companyName')?.errors}" />
           </div>
-          <div class="form-group">
+          <!-- <div class="form-group">
             <label class="form-label">Phone number<span class="required">*</span></label>
             <div class="input-group" [ngClass]="{'error-border': submitted && companyForm.get('phone')?.errors}">
               <app-country-picker [isRequired]="true" [defaultCountry]="companyForm.get('phoneCountry')?.value"
@@ -79,7 +79,7 @@
                 This field cannot be left blank.
               </small>
             </div>
-          </div>
+          </div> -->
           <div class="form-group">
             <label class="form-label">Industry</label>
             <app-custom-dropdown [options]="industries" [selectedOption]="selectedIndustry"
@@ -322,9 +322,54 @@
               </div>
             </div>
           </div>
-          <!-- Add More button (optional, can be enhanced for dynamic FormArray) -->
-          <button type="button" class="btn btn-outline-success add-more-btn">Add More <img
-              src="../../../assets/images-v2/chevron-down.svg" alt="Chevron Down" class="chevron-down-icon" /></button>
+
+          <!-- Instagram (shown when Add More is clicked) -->
+          <div class="social-media-row" *ngIf="showAdditionalSocialMedia">
+            <img src="../../../../../assets/images-v2/SocialInstagram.svg" alt="Instagram" class="social-icon" />
+            <span class="social-media-label">Instagram</span>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <input type="text" class="input" formControlName="instagramUrl" placeholder="Enter URL" />
+              <div
+                *ngIf="socialMediaFormGroup.get('instagramUrl')?.touched && socialMediaFormGroup.get('instagramUrl')?.invalid">
+                <small class="block text-danger" *ngIf="socialMediaFormGroup.get('instagramUrl')?.errors?.['required']">
+                  Please enter url.
+                </small>
+                <small class="block text-danger"
+                  *ngIf="socialMediaFormGroup.get('instagramUrl')?.errors?.['invalidInstagramUrlValidator']">
+                  {{ getSocialMediaErrorMessage('invalidInstagramUrlValidator') }}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Facebook (shown when Add More is clicked) -->
+          <div class="social-media-row" *ngIf="showAdditionalSocialMedia">
+            <img src="../../../../../assets/images-v2/SocialFacebook.svg" alt="Facebook" class="social-icon" />
+            <span class="social-media-label">Facebook</span>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <input type="text" class="input" formControlName="facebookUrl" placeholder="Enter URL" />
+              <div
+                *ngIf="socialMediaFormGroup.get('facebookUrl')?.touched && socialMediaFormGroup.get('facebookUrl')?.invalid">
+                <small class="block text-danger" *ngIf="socialMediaFormGroup.get('facebookUrl')?.errors?.['required']">
+                  Please enter url.
+                </small>
+                <small class="block text-danger"
+                  *ngIf="socialMediaFormGroup.get('facebookUrl')?.errors?.['invalidFacebookUrl']">
+                  {{ getSocialMediaErrorMessage('invalidFacebookUrl') }}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add More button -->
+          <button type="button" class="btn btn-outline-success add-more-btn" (click)="toggleAdditionalSocialMedia()">
+            {{ showAdditionalSocialMedia ? 'Show Less' : 'Add More' }} 
+            <img src="../../../assets/images-v2/chevron-down.svg" 
+                 [alt]="showAdditionalSocialMedia ? 'Chevron Up' : 'Chevron Down'" 
+                 class="chevron-down-icon" 
+                 [ngClass]="{'chevron-up-icon': showAdditionalSocialMedia}" 
+                 [style.transform]="showAdditionalSocialMedia ? 'rotate(180deg)' : 'rotate(0deg)'" />
+          </button>
         </div>
       </div>
     </form>
@@ -335,7 +380,7 @@
       <button *ngIf="currentPage > 1" type="button" class="btn btn-outline" (click)="onBack()">Back</button>
     </div>
     <div class="right-btns">
-      <button *ngIf="currentPage > 1" type="button" class="btn btn-link" (click)="skipForNow()">Skip for now</button>
+      <button *ngIf="currentPage > 1" type="button" class="btn btn-link-success" (click)="skipForNow()">Skip for now</button>
       <button type="button" class="btn btn-success" (click)="currentPage === 3 ? onSave() : onNext()">
         {{ currentPage === 3 ? 'Save' : 'Next' }}
       </button>

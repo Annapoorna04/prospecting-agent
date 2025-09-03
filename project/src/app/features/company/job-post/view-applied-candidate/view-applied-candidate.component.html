@@ -253,7 +253,7 @@
             </div>
             <div class="progress-bar-labels">
               <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                <div class="progress-label" [style.left.%]="getDotPosition(i, getRoundsArray(appliedListData).length)">
+                <div class="progress-label" [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
                   {{ round }}</div>
               </ng-container>
             </div>
@@ -380,6 +380,21 @@
         </div>
       </div>
       <div class="filter-section">
+        <label class="filter-label">Interview Status</label>
+        <div class="filter-pills">
+          <ng-container *ngFor="let data of interviewStatusList; let i = index">
+            <button type="button" class="filter-pill"
+              [ngClass]="{'selected': getCheckedStatus(data.name)}" (click)="toggleStatus(data)">
+              <ng-container *ngIf="getCheckedStatus(data.name); else statusText">
+                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                {{getStatusDisplayName(data.name)}}
+              </ng-container>
+              <ng-template #statusText>{{getStatusDisplayName(data.name)}}</ng-template>
+            </button>
+          </ng-container>
+        </div>
+      </div>
+      <div class="filter-section">
         <label class="filter-label">Experience</label>
         <div class="filter-range">
           <input type="number" formControlName="minExp" class="filter-input" placeholder="0" min="0" />
@@ -499,9 +514,11 @@
     <div class="flex flex-col gap-4">
       <textarea id="message" pInputTextarea [(ngModel)]="reasonForSpecialRound" style="height: 140px"
         (ngModelChange)="validateInput()"></textarea>
-      <div class="flex justify-end">
+      <div class="flex justify-between">
+        <button (click)="closesReasonForSpecialRoundPopup()" pButton type="button" label="Cancel"
+          class="cancel-btn mb-3"></button>
         <button (click)="addReasonForSpecialRound()" pButton type="button" label="Add Reason"
-          class="p-button-primary mb-3" [disabled]="isInvalid"></button>
+          class="p-button-primary add-reason-btn mb-3" [disabled]="isInvalid"></button>
       </div>
     </div>
   </p-dialog>
