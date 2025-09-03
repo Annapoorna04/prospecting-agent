@@ -441,8 +441,7 @@
                           <div class="setting-item" *ngIf="round.interviewType === 1">
                             <span class="setting-label">Facial expression tracking:</span>
                             <label class="switch">
-                              <input type="checkbox"
-                                [checked]="getCardDisplayValue(round, 'isFacialTracking', false)"
+                              <input type="checkbox" [checked]="getCardDisplayValue(round, 'isFacialTracking', false)"
                                 (change)="toggleSetting(round, 'isFacialTracking', $any($event.target).checked)">
                               <div class="slider round"></div>
                             </label>
