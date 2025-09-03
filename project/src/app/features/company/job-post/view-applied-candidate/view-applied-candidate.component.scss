@@ -1181,7 +1181,6 @@
 
 .custom-filter-box {
   width: 300px;
-  height: 520px;
   flex-shrink: 0;
   border-radius: 24px;
   border: 1px solid #E6E6E6;
@@ -1240,33 +1239,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  max-width: 100%;
 }
 
 .filter-pill {
   display: flex;
   width: auto;
   min-width: 48px;
-  height: 28px;
-  padding: 10px 18px;
+  max-width: 200px;
+  min-height: 28px;
+  padding: 7px 13px;
   justify-content: center;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
   border-radius: 24px;
-  border: 0.8px solid #C6C6C6;
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
-  background: #F9F9F9;
-  font-family: 'Poppins', sans-serif;
+  border: 1px solid #E6E6E6;
+  background: #FFF;
+  font-family: "Poppins", sans-serif;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  color: #C6C6C6;
   line-height: 130%;
+  color: #C6C6C6;
   cursor: pointer;
   outline: none;
   transition: all 0.2s;
-  white-space: nowrap;
-  overflow: hidden;
+  box-shadow: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
   text-overflow: ellipsis;
 }
 
@@ -1274,6 +1275,7 @@
   display: flex;
   width: auto;
   min-width: 48px;
+  max-width: 200px;
   height: 28px;
   padding: 10px 18px;
   justify-content: center;
@@ -1281,17 +1283,20 @@
   gap: 8px;
   flex-shrink: 0;
   border-radius: 24px;
-  border: 0.8px solid #004D73;
-  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  border: 1px solid #004D73;
   background: #FFF;
-  font-family: 'Poppins', sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  color: #004D73;
   line-height: 130%;
-  white-space: nowrap;
-  overflow: hidden;
+  color: #004D73;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+  box-shadow: none;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
   text-overflow: ellipsis;
 }
 
@@ -1300,6 +1305,26 @@
   height: 17px;
   flex-shrink: 0;
   margin-right: 4px;
+}
+
+.toggle-status-list {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.show-more {
+  color: #004D73;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.show-more:hover {
+  color: #003d5a;
 }
 
 .checkmark {
@@ -2566,6 +2591,64 @@
   .add-skill-btn:hover {
     background: #10b981;
     color: #fff;
+  }
+
+  ::ng-deep .cancel-btn.p-button {
+    width: 91px !important;
+    height: 35px !important;
+    flex-shrink: 0 !important;
+    border-radius: 34px !important;
+    border: 1px solid #22BD52 !important;
+    background: #FFF !important;
+    color: #22BD52 !important;
+    font-family: Poppins !important;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: normal !important;
+    transition: all 0.2s !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .cancel-btn.p-button:hover {
+    background-color: #f0f9f0 !important;
+    border-color: #22BD52 !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .add-reason-btn.p-button {
+    border-radius: 34px !important;
+    font-family: Poppins !important;
+    font-size: 14px !important;
+    font-style: normal !important;
+    font-weight: 500 !important;
+    line-height: normal !important;
+  }
+
+  ::ng-deep .add-reason-btn.p-button:not(:disabled) {
+    color: #FFF !important;
+    -webkit-text-stroke-width: 0.1px !important;
+    -webkit-text-stroke-color: #19B00C !important;
+  }
+
+  /* Override PrimeNG button styles */
+  ::ng-deep .p-dialog .cancel-btn.p-button {
+    border: 1px solid #22BD52 !important;
+    background: #FFF !important;
+    color: #22BD52 !important;
+    border-radius: 34px !important;
+    width: 91px !important;
+    height: 35px !important;
+  }
+
+  ::ng-deep .p-dialog .add-reason-btn.p-button {
+    border-radius: 34px !important;
+  }
+
+  ::ng-deep .p-dialog .add-reason-btn.p-button:not(:disabled) {
+    color: #FFF !important;
+    -webkit-text-stroke-width: 0.1px !important;
+    -webkit-text-stroke-color: #19B00C !important;
   }
 
   @media (max-width: 768px) {

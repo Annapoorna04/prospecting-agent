@@ -334,7 +334,7 @@ label {
 .p-button {
   min-width: 112px;
   font-family: "Poppins";
-  font-size: 17px;
+  font-size: 14px;
 }
 
 ul.forgot-pwd-header {
@@ -1274,7 +1274,7 @@ button {
 
 .p-button-primary,
 .p-button-danger {
-  border-radius: 5px !important;
+  border-radius: 24px;
 }
 
 .rnd-border {
@@ -1286,9 +1286,9 @@ button {
 }
 
 .cancel-btn {
-  border: 0px !important;
-  background: none !important;
-  color: #22BD52 !important;
+  border: 0px ;
+  background: none;
+  color: #22BD52;
   font-size: 17px;
 }
 
