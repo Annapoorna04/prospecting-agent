@@ -1078,6 +1078,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
+          // Clear persisted dates before navigation since interview is scheduled
+          this.clearPersistedDates();
           setTimeout(() => { this.goBack(); }, 500);
           this.loader.hideLoading();
           this.isPageLoading = false;
@@ -1092,6 +1094,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
+          // Clear persisted dates on error as well
+          this.clearPersistedDates();
           this.loader.hideLoading();
           this.isPageLoading = false;
         }
@@ -1257,8 +1261,28 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.loader.showLoading();
     this.isPageLoading = true;
 
-    this.selectedDateQuick = new Date();
-    this.selectedDateCustom = new Date();
+    // Check for persisted selected dates from sessionStorage
+    const persistedSelectedDateQuick = sessionStorage.getItem('selectedDateQuick');
+    const persistedSelectedDateCustom = sessionStorage.getItem('selectedDateCustom');
+    const persistedActiveTab = sessionStorage.getItem('activeTab');
+
+    // Use persisted dates if available, otherwise use current date
+    if (persistedSelectedDateQuick) {
+      this.selectedDateQuick = new Date(persistedSelectedDateQuick);
+    } else {
+      this.selectedDateQuick = new Date();
+    }
+
+    if (persistedSelectedDateCustom) {
+      this.selectedDateCustom = new Date(persistedSelectedDateCustom);
+    } else {
+      this.selectedDateCustom = new Date();
+    }
+
+    // Use persisted active tab if available
+    if (persistedActiveTab && (persistedActiveTab === 'quick' || persistedActiveTab === 'custom')) {
+      this.activeTab = persistedActiveTab;
+    }
 
     this.minDate = new Date();
     this.minDateQuick = new Date();
@@ -1322,6 +1346,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   ngOnDestroy(): void {
     this.unlockBodyScroll();
+    // Clear persisted dates when component is destroyed
+    this.clearPersistedDates();
+  }
+
+  private clearPersistedDates(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.removeItem('selectedDateQuick');
+      sessionStorage.removeItem('selectedDateCustom');
+      sessionStorage.removeItem('activeTab');
+    }
   }
 
   private fetchJobDetails(): void {
@@ -1466,7 +1500,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       PageOffSet: 1,
       PageSize: 100,
       start: this.getUTCDateString(currentDate),
-      end: this.getUTCDateString(currentDate),
+      end: this.getUTCEndDateString(currentDate),
       score: 0,
       name: ''
     };
@@ -2539,21 +2573,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   proceedWithSelectedInterviewers(): void {
     const participantCount = this.selectedInterviewers.length;
 
-    console.log('=== proceedWithSelectedInterviewers START ===');
-    console.log('proceedWithSelectedInterviewers - participantCount:', participantCount);
-    console.log('proceedWithSelectedInterviewers - selectedSlot:', this.selectedSlot);
-
     if (participantCount === 0) {
-      console.log('proceedWithSelectedInterviewers - no participants, returning');
       return;
     }
 
     if (this.selectedSlot) {
       this.modalType = 'interview-preview';
-      console.log('proceedWithSelectedInterviewers - setting modalType to interview-preview');
     } else {
       this.modalType = 'add-time-slot';
-      console.log('proceedWithSelectedInterviewers - setting modalType to add-time-slot');
     }
 
     this.showModal = true;
@@ -2562,22 +2589,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.closeClientInterviewerForm();
 
     if (this.modalType === 'add-time-slot') {
-      // this.updateModalCandidateCardDisplay();
-      // Update modal times when opening the modal
       this.updateModalTimes();
     } else if (this.modalType === 'interview-preview') {
-      // Update modal interviewer displays when opening the interview-preview modal
-    this.updateModalInterviewerDisplays();
-    }
-
-    this.rebuildModalTimeSlotOptionLabels();
-
-    if (this.selectedInterviewers.length > 0) {
-      this.resetNewModalInterviewerAvailabilityStatus();
       this.checkModalInterviewerAvailabilityOnOpen();
     }
     
-    console.log('=== proceedWithSelectedInterviewers END ===');
   }
 
 
@@ -2699,7 +2715,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
   onTimeSlotMainChange(selectedOption: any): void {
-    console.log('onTimeSlotMainChange - selectedOption:', selectedOption);
     this.selectedTimeSlotMainOption = selectedOption;
     this.requiredSlotMain = selectedOption.value;
     
@@ -2720,7 +2735,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
   onTimezoneMainChange(selectedOption: any): void {
-    console.log('onTimezoneMainChange - selectedOption:', selectedOption);
     this.selectedTimezoneMainOption = selectedOption;
     this.selectedTzMain = selectedOption.value;
     
@@ -2829,10 +2843,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         this.checkMainTabInterviewerAvailabilityOnDemand();
       }
     }
+
+    // Persist the active tab for page refresh
+    this.persistSelectedDates();
   }
 
   goBack(): void {
     if (!isPlatformBrowser(this.platformId)) return;
+
+    // Clear persisted dates when navigating away
+    this.clearPersistedDates();
 
     try {
       this.location.back();
@@ -2843,19 +2863,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   }
 
   onDateSelectedQuick(event: any): void {
-        console.log('onDateSelectedQuick - event:', event);
-    console.log('onDateSelectedQuick - event type:', typeof event);
-    console.log('onDateSelectedQuick - event instanceof Date:', event instanceof Date);
-    console.log('onDateSelectedQuick - selectedTimeSlotMainOption before:', this.selectedTimeSlotMainOption);
-        console.log('onDateSelectedQuick - selectedTimezoneMainOption before:', this.selectedTimezoneMainOption);
     
         // Locate this line and ensure it's present and looks like this:
     this.selectedDateQuick = event;
-        // *** ADD THIS NEW LINE IMMEDIATELY AFTER THE ABOVE ASSIGNMENT ***
-        console.log('onDateSelectedQuick - this.selectedDateQuick AFTER assignment:', this.selectedDateQuick);
     
-        // Removed: this.selectedSlotIndex = -1;
-        // Removed: this.selectedSlot = null;
     
         this.getCandidateAvailability(); // This might trigger updates, but we need final display
 
@@ -2876,14 +2887,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
         // Update main times LAST to ensure it's not overridden by other methods
         this.updateMainTimes(); // Ensure final display update after all other processing
+
+    // Persist the selected date for page refresh
+    this.persistSelectedDates();
   }
 
   onDateSelectedCustom(event: any): void {
-       console.log('onDateSelectedCustom - event:', event);
-    console.log('onDateSelectedCustom - event type:', typeof event);
-    console.log('onDateSelectedCustom - event instanceof Date:', event instanceof Date);
-    console.log('onDateSelectedCustom - selectedTimeSlotMainOption before:', this.selectedTimeSlotMainOption);
-    console.log('onDateSelectedCustom - selectedTimezoneMainOption before:', this.selectedTimezoneMainOption);
     this.selectedDateCustom = event;
 
     // Removed: this.selectedSlotIndex = -1;
@@ -2911,8 +2920,19 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
     // Update modal times LAST to ensure it's not overridden by other methods
     this.updateModalTimes(); // Ensure final display update after all other processing
+
+    // Persist the selected date for page refresh
+    this.persistSelectedDates();
   }
 
+
+  private persistSelectedDates(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      sessionStorage.setItem('selectedDateQuick', this.selectedDateQuick.toISOString());
+      sessionStorage.setItem('selectedDateCustom', this.selectedDateCustom.toISOString());
+      sessionStorage.setItem('activeTab', this.activeTab);
+    }
+  }
 
   private getCurrentActiveDate(): Date {
     if (this.activeTab === 'quick') {
@@ -3412,6 +3432,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     return `${year}-${month}-${day}T00:00:00Z`;
   }
 
+  private getUTCEndDateString(date: Date): string {
+    // Add one day to get the end date for a 24-hour duration
+    const nextDay = new Date(date);
+    nextDay.setDate(nextDay.getDate() + 1);
+    const year = nextDay.getFullYear();
+    const month = String(nextDay.getMonth() + 1).padStart(2, '0');
+    const day = String(nextDay.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}T00:00:00Z`;
+  }
+
 
   private mapUtcLabelToZone(label: string, zone: string, anchorDateUtc: string): string {
     try {
@@ -3649,36 +3679,15 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   private updateTab2ParticipantDisplays(): void {
     try {
-      console.log('=== updateTab2ParticipantDisplays START ===');
       
       // Get selected values with defaults
       let selectedTimeSlot = this.selectedTimeSlotMainOption;
       let selectedTimezone = this.selectedTimezoneMainOption;
 
-      // Use default values if none selected
-      if (!selectedTimeSlot) {
-        selectedTimeSlot = {
-          label: '16:00–17:00',
-          value: '16:00–17:00'
-        };
-      }
-
-      if (!selectedTimezone) {
-        selectedTimezone = {
-          label: 'Central Standard Time (UTC-06:00)',
-          value: 'Central Standard Time'
-        };
-      }
-
       const zoneFromDropdown = this.timezoneService.resolveToIana(selectedTimezone.value || this.selectedTzMain);
 
-      // Get the correct selected date based on active tab
       const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
-      
-      console.log('updateTab2ParticipantDisplays - selectedDate:', selectedDate);
-      console.log('updateTab2ParticipantDisplays - activeTab:', this.activeTab);
-      
-      // Construct local date string from date components to prevent UTC shifting
+
       let localDate: string;
       if (selectedDate instanceof Date) {
         const year = selectedDate.getFullYear();
@@ -3688,10 +3697,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       } else {
         localDate = selectedDate;
       }
-      
-      console.log('updateTab2ParticipantDisplays - localDate:', localDate);
-
-
       const currentLabel = (selectedTimeSlot?.label || selectedTimeSlot?.value || this.requiredSlotMain || '').toString();
       const sep = currentLabel.includes('–') ? '–' : (currentLabel.includes('-') ? '-' : '–');
       const parts = currentLabel.split(sep).map((p: string) => p.trim());
@@ -3713,15 +3718,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
       if (this.selectedInterviewers && this.selectedInterviewers.length > 0) {
-        console.log('updateTab2ParticipantDisplays - processing selectedInterviewers, count:', this.selectedInterviewers.length);
         this.selectedInterviewers = this.selectedInterviewers.map((iv: any, index: number) => {
           const zone = this.resolveInterviewerIanaZone(iv);
           const s = this.timezoneService.convertUtcIsoToZoneParts(utcRange.startUtcIso, zone, 'HH:mm', 'dd MMM yyyy');
           const e = this.timezoneService.convertUtcIsoToZoneParts(utcRange.endUtcIso, zone, 'HH:mm', 'dd MMM yyyy');
-          const zoneFull = `${zone} (${s.abbr})`;
-          
-          console.log(`updateTab2ParticipantDisplays - interviewer ${index} (${iv.name}) - tabDisplaySlot: ${s.time}–${e.time}, tabDisplayDate: ${s.date}`);
-          
+          const zoneFull = `${zone} (${s.abbr})`;         
+         
           return { ...iv, tabDisplaySlot: `${s.time}–${e.time}`, tabDisplayZone: s.abbr, tabDisplayZoneFull: zoneFull, tabDisplayDate: s.date, zoneLabel: zoneFull };
         });
       }
@@ -3737,9 +3739,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           return { ...ci, tabDisplaySlot: `${s.time}–${e.time}`, tabDisplayZone: s.abbr, tabDisplayZoneFull: zoneFull, tabDisplayDate: s.date, zoneLabel: zoneFull };
         });
       }
-
-
-      console.log('=== updateTab2ParticipantDisplays END ===');
       this.cdr.detectChanges();
     } catch { 
       this.cdr.detectChanges();
@@ -3756,57 +3755,18 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
       let selectedTimeSlot = this.selectedTimeSlotMainOption;
       let selectedTimezone = this.selectedTimezoneMainOption;
-
-      // Debug logging
-      console.log('=== updateMainTimes START ===');
-      console.log('updateMainTimes - selectedDate:', selectedDate);
-      console.log('updateMainTimes - selectedDate type:', typeof selectedDate);
-      console.log('updateMainTimes - selectedDate instanceof Date:', selectedDate instanceof Date);
-      console.log('updateMainTimes - selectedDate.toISOString():', selectedDate?.toISOString());
-      console.log('updateMainTimes - selectedDate.toDateString():', selectedDate?.toDateString());
-      console.log('updateMainTimes - activeTab:', this.activeTab);
-      console.log('updateMainTimes - selectedTimeSlot:', selectedTimeSlot);
-      console.log('updateMainTimes - selectedTimezone:', selectedTimezone);
-      console.log('updateMainTimes - this.selectedDateQuick:', this.selectedDateQuick);
-      console.log('updateMainTimes - this.selectedDateCustom:', this.selectedDateCustom);
-
-      // If no date is selected, return early
       if (!selectedDate) {
-        console.log('updateMainTimes - no date selected, returning early');
-        console.log('=== updateMainTimes END (no date) ===');
         return;
-      }
-
-      // Use default time slot if none selected (16:00-17:00 as per user's example)
-      if (!selectedTimeSlot) {
-        selectedTimeSlot = {
-          label: '16:00–17:00',
-          value: '16:00–17:00'
-        };
-        console.log('updateMainTimes - using default time slot:', selectedTimeSlot);
-      }
-
-      // Use default timezone if none selected (Central Standard Time as per user's example)
-      if (!selectedTimezone) {
-        selectedTimezone = {
-          label: 'Central Standard Time (UTC-06:00)',
-          value: 'Central Standard Time'
-        };
-        console.log('updateMainTimes - using default timezone:', selectedTimezone);
       }
 
       // Parse time slot (e.g., "09:00–10:00")
       const timeSlotLabel = selectedTimeSlot.label || selectedTimeSlot.value || '';
       const timeParts = timeSlotLabel.split(/[–-]/).map((p: string) => p.trim());
       if (timeParts.length !== 2) {
-        console.log('updateMainTimes - invalid time slot format:', timeSlotLabel);
-        console.log('=== updateMainTimes END (invalid time slot) ===');
         return;
       }
 
       const [startTime, endTime] = timeParts;
-      console.log('updateMainTimes - selectedDate.toISOString():', selectedDate.toISOString());
-      console.log('updateMainTimes - selectedDate.toISOString().split(\'T\')[0]:', selectedDate.toISOString().split('T')[0]);
       
       // Create date string in the selected timezone instead of converting to UTC
       // Removed: const year = selectedDate.getFullYear();
@@ -3829,7 +3789,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
       // Resolve timezone to IANA format
       const ianaTimezone = this.timezoneService.resolveToIana(selectedTimezone.value);
-      console.log('updateMainTimes - ianaTimezone:', ianaTimezone);
 
       // Create Luxon DateTime object in the selected timezone
       const localDateTime = DateTime.fromJSDate(selectedDate).setZone(ianaTimezone, { keepLocalTime: true });
@@ -3838,7 +3797,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const month = String(localDateTime.month).padStart(2, '0');
       const day = String(localDateTime.day).padStart(2, '0');
       const dateString = `${year}-${month}-${day}`;
-      console.log('updateMainTimes - dateString (local from Luxon):', dateString);
 
       // Handle midnight crossing (e.g., "23:00-00:00")
       let endDateString = dateString;
@@ -3850,69 +3808,23 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         const nextDayStr = String(nextDayLuxon.day).padStart(2, '0');
         endDateString = `${nextYear}-${nextMonth}-${nextDayStr}`;
       }
-
-      // Debug logs before UTC conversion
-
-      console.log('updateMainTimes - startTime:', startTime, 'endTime:', endTime);
-      console.log('updateMainTimes - selectedTimezone.value:', selectedTimezone.value);
-      console.log('updateMainTimes - ianaTimezone:', ianaTimezone);
-
-      // Convert to UTC using the resolved IANA timezone
       const utcStart = this.timezoneService.toUtcIso(dateString, startTime, ianaTimezone);
       const utcEnd = this.timezoneService.toUtcIso(endDateString, endTime, ianaTimezone);
 
-      console.log('updateMainTimes - utcStart:', utcStart, 'utcEnd:', utcEnd);
-      console.log('=== updateMainTimes END ===');
-
-      // Update candidate time display
-      console.log('DEBUG: Calling updateCandidateMainTime with utcStart:', utcStart, 'utcEnd:', utcEnd);
       this.updateCandidateMainTime(utcStart, utcEnd);
-
-      // Removed: this.updateInterviewerMainTimes(utcStart, utcEnd); // Let updateTab2ParticipantDisplays() handle interviewer times
-
     } catch (error) {
-      console.error('Error updating main times:', error);
     }
   }
-
-  /**
-   * Updates modal times for both candidate and interviewers when dropdowns change
-   */
   private updateModalTimes(): void {
     try {
       if (!this.showModal || this.modalType !== 'add-time-slot') {
         return;
       }
-
-      console.log('=== updateModalTimes START ===');
-      console.log('updateModalTimes - activeTab:', this.activeTab);
-      console.log('updateModalTimes - selectedDateQuick:', this.selectedDateQuick);
-      console.log('updateModalTimes - selectedDateCustom:', this.selectedDateCustom);
-
-      // Get selected values - use the actual selected date from UI, not just custom tab
       const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
       let selectedTimeSlot = this.selectedTimeSlotSecondaryOption;
       let selectedTimezone = this.selectedTimezoneSecondaryOption;
-
-      // If no date is selected, return early
       if (!selectedDate) {
         return;
-      }
-
-      // Use default time slot if none selected (16:00-17:00 as per user's example)
-      if (!selectedTimeSlot) {
-        selectedTimeSlot = {
-          label: '16:00–17:00',
-          value: '16:00–17:00'
-        };
-      }
-
-      // Use default timezone if none selected (Central Standard Time as per user's example)
-      if (!selectedTimezone) {
-        selectedTimezone = {
-          label: 'Central Standard Time (UTC-06:00)',
-          value: 'Central Standard Time'
-        };
       }
 
       // Parse time slot (e.g., "09:00–10:00")
@@ -3949,9 +3861,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const utcStart = this.timezoneService.toUtcIso(dateString, startTime, ianaTimezone);
       const utcEnd = this.timezoneService.toUtcIso(endDateString, endTime, ianaTimezone);
 
-      console.log('updateModalTimes - selectedDate:', selectedDate);
-      console.log('updateModalTimes - utcStart:', utcStart);
-      console.log('updateModalTimes - utcEnd:', utcEnd);
 
       // Update candidate time display
       this.updateCandidateModalTime(utcStart, utcEnd);
@@ -3959,10 +3868,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       // Update interviewer times
       this.updateInterviewerModalTimes(utcStart, utcEnd);
 
-      console.log('=== updateModalTimes END ===');
 
     } catch (error) {
-      console.error('Error updating modal times:', error);
     }
   }
 
@@ -3970,17 +3877,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
    * Updates candidate time display in main interface
    */
   private updateCandidateMainTime(utcStart: string, utcEnd: string): void {
-    try {
-      console.log('=== updateCandidateMainTime START ===');
-      console.log('updateCandidateMainTime - utcStart:', utcStart, 'utcEnd:', utcEnd);
-      console.log('updateCandidateMainTime - this.candidate.countryID:', this.candidate.countryID);
-      
+    try {      
       // Get candidate timezone
       const candidateTimezone = this.timezoneService.resolveToIana(
         this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0)
-      );
-      
-      console.log('updateCandidateMainTime - candidateTimezone:', candidateTimezone);
+      );    
 
       // Convert UTC times to candidate timezone using proper UTC conversion
       const candidateStartParts = this.timezoneService.convertUtcIsoToZoneParts(
@@ -3997,20 +3898,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         'dd MMM yyyy'
       );
 
-      console.log('updateCandidateMainTime - candidateStartParts:', candidateStartParts);
-      console.log('updateCandidateMainTime - candidateEndParts:', candidateEndParts);
 
       const timezoneAbbr = this.timezoneService.getTimezoneAbbreviation(candidateTimezone);
-      console.log('updateCandidateMainTime - timezoneAbbr:', timezoneAbbr);
 
       // Format candidate time display with consistent date format
       this.candidate.time = `${candidateStartParts.time}–${candidateEndParts.time} | ${candidateStartParts.date}`;
       
-      console.log('updateCandidateMainTime - final candidate.time:', this.candidate.time);
-      console.log('=== updateCandidateMainTime END ===');
 
     } catch (error) {
-      console.error('Error updating candidate main time:', error);
       this.candidate.time = '';
     }
   }
@@ -4046,7 +3941,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.candidate.time = `${candidateStartParts.time}–${candidateEndParts.time} | ${candidateStartParts.date}`;
 
     } catch (error) {
-      console.error('Error updating candidate modal time:', error);
       this.candidate.time = '';
     }
   }
@@ -4085,14 +3979,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           interviewer.tabDisplayDate = interviewerStartParts.date;
 
         } catch (error) {
-          console.error(`Error updating interviewer ${interviewer.name} main time:`, error);
           interviewer.tabDisplaySlot = '';
           interviewer.tabDisplayDate = '';
         }
       });
 
     } catch (error) {
-      console.error('Error updating interviewer main times:', error);
     }
   }
 
@@ -4101,22 +3993,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
    */
   private updateInterviewerModalTimes(utcStart: string, utcEnd: string): void {
     try {
-      console.log('=== updateInterviewerModalTimes START ===');
-      console.log('updateInterviewerModalTimes - utcStart:', utcStart, 'utcEnd:', utcEnd);
-      console.log('updateInterviewerModalTimes - selectedInterviewers.length:', this.selectedInterviewers?.length);
       
       if (!this.selectedInterviewers || this.selectedInterviewers.length === 0) {
-        console.log('updateInterviewerModalTimes - no selected interviewers, returning');
         return;
       }
 
       this.selectedInterviewers.forEach((interviewer, index) => {
         try {
-          console.log(`updateInterviewerModalTimes - processing interviewer ${index}:`, interviewer.name);
           
           // Get interviewer timezone
           const interviewerTimezone = this.getInterviewerIanaTimezone(interviewer);
-          console.log(`updateInterviewerModalTimes - interviewer ${index} timezone:`, interviewerTimezone);
 
           // Convert UTC times to interviewer timezone using proper UTC conversion
           const interviewerStartParts = this.timezoneService.convertUtcIsoToZoneParts(
@@ -4133,26 +4019,19 @@ export class ScheduleInterViewTZV02Component implements OnInit {
             'dd MMM yyyy'
           );
 
-          console.log(`updateInterviewerModalTimes - interviewer ${index} startParts:`, interviewerStartParts);
-          console.log(`updateInterviewerModalTimes - interviewer ${index} endParts:`, interviewerEndParts);
 
           // Update interviewer modal display properties with consistent format
           interviewer.modalDisplaySlot = `${interviewerStartParts.time}–${interviewerEndParts.time}`;
           interviewer.modalDisplayDate = interviewerStartParts.date;
           
-          console.log(`updateInterviewerModalTimes - interviewer ${index} final modalDisplaySlot:`, interviewer.modalDisplaySlot);
-          console.log(`updateInterviewerModalTimes - interviewer ${index} final modalDisplayDate:`, interviewer.modalDisplayDate);
 
         } catch (error) {
-          console.error(`Error updating interviewer ${interviewer.name} modal time:`, error);
           interviewer.modalDisplaySlot = '';
           interviewer.modalDisplayDate = '';
         }
       });
 
-      console.log('=== updateInterviewerModalTimes END ===');
     } catch (error) {
-      console.error('Error updating interviewer modal times:', error);
     }
   }
 
@@ -4169,29 +4048,18 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }
   }
 
-  /**
-   * Gets IANA timezone for interviewer using Windows to IANA mapping
-   */
   private getInterviewerIanaTimezone(interviewer: any): string {
     try {
-      console.log('getInterviewerIanaTimezone - interviewer:', interviewer.name);
-      console.log('getInterviewerIanaTimezone - timeZoneName:', interviewer.timeZoneName);
-      console.log('getInterviewerIanaTimezone - countryID:', interviewer.userProfiles?.user?.countryID);
       
-      // If interviewer has timeZoneName (Windows timezone), convert to IANA
       if (interviewer.timeZoneName) {
         const ianaTimezone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
-        console.log('getInterviewerIanaTimezone - resolved from timeZoneName:', ianaTimezone);
         return ianaTimezone;
       }
 
-      // Fallback to existing method
       const countryTimezone = this.timezoneService.getTimezoneByCountryId(interviewer.userProfiles?.user?.countryID || 0);
       const ianaTimezone = this.timezoneService.resolveToIana(countryTimezone);
-      console.log('getInterviewerIanaTimezone - resolved from countryID:', ianaTimezone);
       return ianaTimezone;
     } catch (error) {
-      console.error('Error getting interviewer IANA timezone:', error);
       return 'UTC';
     }
   }
@@ -4205,16 +4073,13 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       let startLocal = '';
       let endLocal = '';
 
-      if (this.modalType === 'interview-preview') {
-
-        console.log('=== updateModalInterviewerDisplays - interview-preview START ===');
-        
-        // Use candidate slot selection for interview-preview modal
-        console.log('updateModalInterviewerDisplays - interview-preview - selectedSlot:', this.selectedSlot);
-        console.log('updateModalInterviewerDisplays - interview-preview - selectedCandidateAvailability:', this.selectedCandidateAvailability);
+      if (this.modalType === 'interview-preview') {        
         
         if (!this.selectedSlot) {
-          console.log('updateModalInterviewerDisplays - interview-preview - no selectedSlot, returning');
+          return;
+        }
+        
+        if (!this.selectedSlot) {
           return;
         }
 
@@ -4222,11 +4087,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           this.timezoneService.getTimezoneByCountryId(this.candidate.countryID || 0)
         );
         sourceZoneRaw = candidateZone;
-        
-        // Use the same date source as the main interface for consistency
         const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
-        
-        // Construct local date string from date components to prevent UTC shifting
         let localDate: string;
         if (selectedDate instanceof Date) {
           const year = selectedDate.getFullYear();
@@ -4243,15 +4104,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         const sep = slotLabel.includes('–') ? '–' : (slotLabel.includes('-') ? '-' : '–');
         const parts = slotLabel.split(sep).map((p: string) => p.trim());
         if (parts.length !== 2) {
-          console.log('updateModalInterviewerDisplays - interview-preview - invalid slot format:', slotLabel);
           return;
         }
         startLocal = parts[0];
         endLocal = parts[1];
         
-        console.log('updateModalInterviewerDisplays - interview-preview - selectedDate:', selectedDate);
-        console.log('updateModalInterviewerDisplays - interview-preview - localDate:', localDate);
-        console.log('updateModalInterviewerDisplays - interview-preview - startLocal:', startLocal, 'endLocal:', endLocal);
       } else {
 
         const zoneFromDropdown = this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary || this.getSelectedDisplayTimezone();
@@ -4281,7 +4138,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
       if (this.modalType === 'interview-preview') {
-        console.log('updateModalInterviewerDisplays - interview-preview - utcRange:', utcRange);
       }
 
       this.selectedInterviewers = this.selectedInterviewers.map((iv: any, index: number) => {
@@ -4292,7 +4148,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         const zoneFull = `${interviewerZone} (${ivAbbr})`;
 
         if (this.modalType === 'interview-preview') {
-          console.log(`updateModalInterviewerDisplays - interview-preview - interviewer ${index} (${iv.name}) - modalDisplaySlot: ${ivStartParts.time}–${ivEndParts.time}, modalDisplayDate: ${ivStartParts.date}`);
         }
 
         return {
@@ -4320,7 +4175,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
 
       if (this.modalType === 'interview-preview') {
-        console.log('=== updateModalInterviewerDisplays - interview-preview END ===');
       }
 
       this.cdr.detectChanges();
