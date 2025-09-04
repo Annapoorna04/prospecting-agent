@@ -345,6 +345,12 @@ export class UserService {
         url += 'superAdminLogin';
         payload.userType = loginType;
         break;
+      case 'virtualInterviewAdmin':
+        url += 'interivewlogin';
+        break;
+      case 'virtualInterview':
+        url += 'interivewlogin';
+        break;
     }
 
     // const headers = new HttpHeaders({
@@ -586,5 +592,20 @@ export class UserService {
       userType: userType
     };
     return this.http.post<any>(url, body);
+  }
+
+  userHasPassword(email: string): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/userhaspassword?email=${encodeURIComponent(email)}`;
+    return this.http.get<any>(url);
+  }
+
+  resetPasswordWithToken(payload: { email: string; token: string; newPassword: string; confirmPassword: string }): Observable<any> {
+    const url = `${this.aggBaseUrl}/Account/resetpassword`;
+    return this.http.post<any>(url, {
+      email: payload.email,
+      token: payload.token,
+      password: payload.newPassword,
+      confirmPassword: payload.confirmPassword
+    });
   }
 }

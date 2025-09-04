@@ -1,0 +1,237 @@
+.virtual-interview-login-container {
+  display: flex;
+  min-height: 100vh;
+  background: #fff;
+  padding: 14px 30px !important;
+}
+
+.left-section {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.left-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="waves" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M0,50 Q25,25 50,50 T100,50 V100 H0 Z" fill="rgba(255,255,255,0.1)"/><path d="M0,60 Q25,35 50,60 T100,60 V100 H0 Z" fill="rgba(255,255,255,0.05)"/></pattern></defs><rect width="100" height="100" fill="url(%23waves)"/></svg>');
+  opacity: 0.3;
+}
+
+.right-section {
+  flex: 1;
+  background: var(--Base-White, #FFF);
+  display: flex;
+  align-items: center;
+  justify-content: left;
+}
+
+.login-form-container {
+  width: 100%;
+  padding-left: 14px !important;
+}
+
+.interview-login-title {
+  color: var(--Gray-900, #101828);
+  font-family: "Neue Montreal", sans-serif;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.92px;
+  margin: 0 0 5px 0;
+}
+
+.login-description {
+  color: #000;
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 16px 0;
+}
+
+.form-group {
+  margin-bottom: 24px;
+}
+
+.email-label,
+.password-label {
+  color: var(--Gray-700, #344054);
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.required-asterisk {
+  color: #FF0004;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.email-input,
+.password-input {
+  flex: 1;
+  height: 34px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--Gray-300, #D0D5DD);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  font-family: Poppins, sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--Gray-900, #101828);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.email-input::placeholder,
+.password-input::placeholder {
+  color: var(--Gray-500, #667085);
+  font-family: Poppins, sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.email-input:focus,
+.password-input:focus {
+  border-color: #22BD52;
+  box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--Gray-500, #667085);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggle-password-btn:hover {
+  color: var(--Gray-700, #344054);
+}
+
+.proceed-btn {
+  width: 100%;
+  padding: 0.5rem !important;
+  border-radius: 24px !important;
+  border: 1px solid #22BD52 !important;
+  background: #22BD52 !important;
+  box-shadow: 0px 1px 2px 0px rgba(16, 24, 40, 0.05);
+  color: var(--Base-White, #FFF);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  font-family: Inter, sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 34px;
+}
+
+.proceed-btn:hover:not(:disabled) {
+  background-color: darken(#22BD52, 5%) !important;
+  border-color: darken(#22BD52, 5%) !important;
+}
+
+.proceed-btn:disabled {
+  background-color: #75e294 !important;
+  color: var(--Base-White, #FFF);
+  opacity: 1 !important;
+  cursor: no-drop;
+  border-color: #75e294 !important;
+  box-shadow: none !important;
+}
+
+.error-message {
+  color: #FF0004;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  margin-top: 0px;
+  padding: 12px 16px;
+  background: rgba(255, 0, 4, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 0, 4, 0.1);
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .virtual-interview-login-container {
+    flex-direction: column;
+  }
+  
+  .left-section {
+    min-height: 200px;
+    flex: none;
+  }
+  
+  .right-section {
+    flex: 1;
+    padding: 20px;
+  }
+  
+  .login-form-container {
+    padding: 20px;
+  }
+  
+  .interview-login-title {
+    font-size: 24px;
+    line-height: 24px;
+    letter-spacing: -0.64px;
+  }
+  
+  .login-description {
+    font-size: 12px;
+    line-height: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .right-section {
+    padding: 14px;
+  }
+  
+  .login-form-container {
+    padding: 14px;
+  }
+  
+  .interview-login-title {
+    font-size: 24px;
+    line-height: 24px;
+    letter-spacing: -0.48px;
+  }
+}

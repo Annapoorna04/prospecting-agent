@@ -84,7 +84,7 @@
                               </div>
                               <div class="contact-item" *ngIf="fetchedData?.timezone">
                                  <span class="material-symbols-outlined contact-icon">schedule</span>
-                                 <span>{{fetchedData?.timezone}}</span>
+                                 <span>{{ getFormattedTimezone(fetchedData?.timezone) }}</span>
                               </div>
                            </div>
                            <button *ngIf="!previewMode" class="verify-id-button" type="button"

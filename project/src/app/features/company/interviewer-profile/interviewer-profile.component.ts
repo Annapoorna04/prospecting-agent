@@ -955,6 +955,11 @@ export class InterviewerProfileComponent implements OnInit {
     return null;
   }
 
+  // Helper method to format timezone display using centralized TimezoneService
+  getFormattedTimezone(timezoneOffset: string | undefined | null): string {
+    return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
+
   // Getter for search parameter form control
   get searchParameterControl(): FormControl {
     return this.filterForm.get('searchParameter') as FormControl;

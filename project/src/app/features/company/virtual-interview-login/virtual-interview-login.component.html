@@ -1,0 +1,126 @@
+
+
+<div class="virtual-interview-login-container">
+  <!-- Left Section -->
+  <div class="left-section">
+    <app-auth-left-section [pageType]="'virtualInterview'"></app-auth-left-section>
+  </div>
+
+  <!-- Right Section (Login Form) -->
+  <div class="right-section">
+    <div class="login-form-container">
+      <h1 class="interview-login-title">Interview Login</h1>
+      <p class="login-description">Enter your credential to access your scheduled interview</p>
+      
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="form-group" *ngIf="hasPassword === null">
+          <label class="email-label">
+            Email<span class="required-asterisk">*</span>
+          </label>
+          <div class="input-container">
+            <input 
+              type="email" 
+              formControlName="email" 
+              placeholder="Enter your email" 
+              class="email-input"
+              [readonly]="hasPassword !== null || notRegistered" 
+            />
+          </div>
+        </div>
+
+        <div *ngIf="notRegistered" class="error-message">
+          Your Account is not registered in Hiperbrains. Please Register/SignUp !
+        </div>
+
+        <div *ngIf="hasPassword === true" class="form-group">
+          <label class="password-label">
+            Password<span class="required-asterisk">*</span>
+          </label>
+          <div class="input-container">
+            <input 
+              [type]="hidePassword ? 'password' : 'text'" 
+              formControlName="password" 
+              placeholder="Enter your password" 
+              class="password-input"
+            />
+            <button 
+              type="button" 
+              class="toggle-password-btn" 
+              (click)="togglePasswordVisibility()"
+            >
+              <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="hasPassword === false">
+          <div class="form-group">
+            <label class="password-label">
+              Set New Password<span class="required-asterisk">*</span>
+            </label>
+            <div class="input-container">
+              <input 
+                [type]="hidePassword ? 'password' : 'text'" 
+                formControlName="newPassword" 
+                placeholder="Set new password" 
+                class="password-input"
+              />
+              <button 
+                type="button" 
+                class="toggle-password-btn" 
+                (click)="togglePasswordVisibility()"
+              >
+                <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="password-label">
+              Confirm Password<span class="required-asterisk">*</span>
+            </label>
+            <div class="input-container">
+              <input 
+                [type]="hidePassword ? 'password' : 'text'" 
+                formControlName="confirmPassword" 
+                placeholder="Confirm new password" 
+                class="password-input"
+              />
+            </div>
+            <div 
+              *ngIf="loginForm.errors?.['passwordsMismatch'] && loginForm.get('confirmPassword')?.touched" 
+              class="error-message"
+            >
+              Passwords do not match.
+            </div>
+          </div>
+        </div>
+
+        <button
+          class="proceed-btn"
+          type="button"
+          *ngIf="hasPassword === null && !notRegistered"
+          [disabled]="!loginForm.get('email')?.value"
+          (click)="onNextClicked()"
+        >
+          Proceed
+        </button>
+        <button
+          class="proceed-btn"
+          type="submit"
+          *ngIf="hasPassword === true && !notRegistered"
+          [disabled]="loginForm.invalid"
+        >
+          Get Started
+        </button>
+        <button
+          class="proceed-btn"
+          type="submit"
+          *ngIf="hasPassword === false && !notRegistered"
+          [disabled]="loginForm.invalid"
+        >
+          Get started
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

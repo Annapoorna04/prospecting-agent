@@ -428,6 +428,11 @@ export class CandidateProfileViewComponent implements OnInit {
       }
     });
   }
+  // Helper method to format timezone display using centralized TimezoneService
+  getFormattedTimezone(timezoneOffset: string | undefined | null): string {
+    return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
+
   @HostListener('window:resize', ['$event'])
   onResize(event: any) {
     this.isScreenSizeGreaterThan500 = event.target.innerWidth > 500;

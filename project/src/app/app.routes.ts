@@ -25,6 +25,7 @@ import { ViewRecordingComponent } from './features/company/view-recording/view-r
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
 import { ViewAllNotificationsComponent } from './shared/components/view-all-notifications/view-all-notifications.component';
+import { VirtualInterviewLoginComponent } from './features/company/virtual-interview-login/virtual-interview-login.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -130,6 +131,9 @@ export const routes: Routes = [
   },
   {
     path: 'view-all-notifications', component: ViewAllNotificationsComponent,
+  },
+  {
+    path: 'virtual-interview-login/:interviewId', component: VirtualInterviewLoginComponent,
   },
   {
     path: '404', component: A404PageComponent

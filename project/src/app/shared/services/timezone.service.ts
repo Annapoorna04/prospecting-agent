@@ -667,6 +667,92 @@ export class TimezoneService {
   }
 
   /**
+   * Format timezone offset for display in components (e.g., "IST (UTC+05:30)")
+   * This method replaces the getFormattedTimezone method in individual components
+   */
+  formatTimezoneForDisplay(timezoneOffset: string | undefined | null): string {
+    if (!timezoneOffset || timezoneOffset === 'undefined' || timezoneOffset === 'null') return 'N/A';
+    
+    // Extract the offset part (e.g., "+5:30" from "+5:30 GMT")
+    const offsetMatch = timezoneOffset.match(/^([+-]\d{1,2}:\d{2})\s*GMT$/);
+    if (!offsetMatch) return timezoneOffset;
+    
+    const offset = offsetMatch[1];
+    
+    // Map timezone offset to short form using switch statement to avoid duplicate keys
+    let timezoneName = 'Local';
+    
+    switch (offset) {
+      // Asia & Pacific
+      case '+5:30': timezoneName = 'IST'; break;      // India Standard Time
+      case '+5:45': timezoneName = 'NPT'; break;      // Nepal Standard Time
+      case '+6:00': timezoneName = 'BST'; break;      // Bangladesh Standard Time
+      case '+6:30': timezoneName = 'MMT'; break;      // Myanmar Standard Time
+      case '+7:00': timezoneName = 'ICT'; break;      // Indochina Time
+      case '+8:00': timezoneName = 'CST'; break;      // China Standard Time
+      case '+9:00': timezoneName = 'JST'; break;      // Japan Standard Time
+      case '+10:00': timezoneName = 'AEST'; break;    // Australian Eastern Standard Time
+      case '+11:00': timezoneName = 'AEDT'; break;    // Australian Eastern Daylight Time
+      case '+12:00': timezoneName = 'NZST'; break;    // New Zealand Standard Time
+      case '+13:00': timezoneName = 'NZDT'; break;    // New Zealand Daylight Time
+      
+      // Europe & Africa
+      case '+0:00': timezoneName = 'GMT'; break;       // Greenwich Mean Time
+      case '+1:00': timezoneName = 'CET'; break;      // Central European Time
+      case '+2:00': timezoneName = 'EET'; break;      // Eastern European Time
+      case '+3:00': timezoneName = 'MSK'; break;      // Moscow Standard Time
+      case '+4:00': timezoneName = 'GST'; break;      // Gulf Standard Time
+      case '+5:00': timezoneName = 'PKT'; break;      // Pakistan Standard Time
+      
+      // North America - US Timezones
+      case '-5:00': timezoneName = 'EST'; break;       // Eastern Standard Time
+      case '-6:00': timezoneName = 'CST'; break;      // Central Standard Time
+      case '-7:00': timezoneName = 'MST'; break;      // Mountain Standard Time
+      case '-8:00': timezoneName = 'PST'; break;      // Pacific Standard Time
+      case '-9:00': timezoneName = 'AKST'; break;     // Alaska Standard Time
+      case '-10:00': timezoneName = 'HST'; break;     // Hawaii Standard Time
+      case '-4:00': timezoneName = 'EDT'; break;      // Eastern Daylight Time
+      case '-6:00': timezoneName = 'MDT'; break;      // Mountain Daylight Time
+      case '-7:00': timezoneName = 'PDT'; break;     // Pacific Daylight Time
+      case '-8:00': timezoneName = 'AKDT'; break;     // Alaska Daylight Time
+      
+      // North America - Canadian Timezones
+      case '-3:30': timezoneName = 'NST'; break;      // Newfoundland Standard Time
+      case '-2:30': timezoneName = 'NDT'; break;      // Newfoundland Daylight Time
+      case '-3:00': timezoneName = 'ADT'; break;      // Atlantic Daylight Time
+      
+      // South America
+      case '-2:00': timezoneName = 'BRST'; break;     // Brazil Summer Time
+      case '-4:00': timezoneName = 'CLT'; break;      // Chile Standard Time
+      case '-5:00': timezoneName = 'COT'; break;      // Colombia Time
+      
+      // Middle East
+      case '+4:30': timezoneName = 'AFT'; break;      // Afghanistan Time
+      case '+5:00': timezoneName = 'UZT'; break;      // Uzbekistan Time
+      
+      default: timezoneName = 'Local'; break;
+    }
+    
+    return `${timezoneName} (UTC${offset})`;
+  }
+
+  /**
+   * Get timezone options for dropdown components
+   * Returns array of objects with label, value, and data properties
+   */
+  getTimezoneOptions(): any[] {
+    const popularTimezones = this.getPopularTimezones();
+    return popularTimezones.map(tz => ({
+      label: `${tz.country} (${tz.abbreviation} ${this.formatOffset(tz.offset)})`,
+      value: tz.name,
+      data: {
+        timeZoneName: tz.country,
+        utcOffset: this.formatOffset(tz.offset)
+      }
+    }));
+  }
+
+  /**
    * Get timezone offset in format "+5:30 GMT" by country ID
    */
   getTimezoneOffsetByCountryId(countryId: number): string {

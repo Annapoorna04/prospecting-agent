@@ -96,16 +96,12 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    console.log('AppliedCandidateDetailsComponent ngOnInit - interviewId input:', this.interviewId);
-    console.log('AppliedCandidateDetailsComponent ngOnInit - candidateID input:', this.candidateID);
-    console.log('AppliedCandidateDetailsComponent ngOnInit - jobCode input:', this.jobCode);
     
     // Get candidateID from route params (the :id parameter is the candidateID, not interviewId)
     if (!this.candidateID) {
       this.route.paramMap.subscribe((params: any) => {
         if (params.params) {
           this.candidateID = params.params.id;
-          console.log('AppliedCandidateDetailsComponent - candidateID from route params:', this.candidateID);
           this.checkAndLoadData();
         }
       });
@@ -116,14 +112,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       this.route.queryParams.subscribe((params: any) => {
         if (params.jobPosCode) {
           this.jobCode = params.jobPosCode;
-          console.log('AppliedCandidateDetailsComponent - jobCode from jobPosCode query params:', this.jobCode);
           this.checkAndLoadData();
         } else if (params.jobCode) {
           this.jobCode = params.jobCode;
-          console.log('AppliedCandidateDetailsComponent - jobCode from jobCode query params:', this.jobCode);
           this.checkAndLoadData();
         } else {
-          console.log('No jobPosCode or jobCode found in query params');
         }
       });
     }
@@ -137,7 +130,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   // Helper method to check if both parameters are available and load data
   checkAndLoadData(): void {
     if (this.candidateID && this.jobCode) {
-      console.log('Both candidateID and jobCode are available, loading data...');
       this.loadCandidateData();
     }
   }
@@ -148,10 +140,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   loadCandidateData(): void {
-    console.log('loadCandidateData called - candidateData:', this.candidateData);
-    console.log('loadCandidateData called - candidateID:', this.candidateID);
-    console.log('loadCandidateData called - interviewId:', this.interviewId);
-    console.log('loadCandidateData called - jobCode:', this.jobCode);
     
     // Initialize appliedListData with at least Applied status if not already set
     if (!this.appliedListData) {
@@ -175,14 +163,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
     // If we have both candidateID and jobCode, get candidate data first, then interview details
     if (this.candidateID && this.jobCode) {
-      console.log('Getting candidate data first, then interview details');
       this.getCandidateDataFirst();
     } else if (this.candidateData) {
-      console.log('Using candidateData to get interview details');
       this.transformCandidateData(this.candidateData);
       this.getInterviewDataFromCandidate();
     } else if (this.candidateID) {
-      console.log('Getting candidate data by ID:', this.candidateID);
       this.loadingService.showLoading();
       this.candidateService.getCandidateDataById(this.candidateID).subscribe({
         next: (data: any) => {
@@ -193,19 +178,15 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             if (this.jobCode) {
               this.getInterviewDataFromCandidate();
             } else {
-              console.log('No jobCode available, showing only candidate data without interview details');
               // Show Applied status without interview details
               this.interviewRounds = [];
               this.totalRounds = 0;
               this.currentRound = 0;
             }
-          } else {
-            console.error('Failed to get candidate data:', data.message);
-          }
+          } 
         },
         error: (error: any) => {
           this.loadingService.hideLoading();
-          console.error('Error getting candidate data:', error);
         }
       });
     }
@@ -213,25 +194,21 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Method to get candidate data first, then interview details
   getCandidateDataFirst(): void {
-    console.log('Getting candidate data first for candidateID:', this.candidateID);
     this.loadingService.showLoading();
     this.candidateService.getCandidateDataById(this.candidateID).subscribe({
       next: (data: any) => {
         this.loadingService.hideLoading();
         if (data.success) {
-          console.log('Candidate data received:', data.data);
           this.transformCandidateData(data.data);
           // Now get interview details
           this.getInterviewDetailsByJobAndCandidate();
         } else {
-          console.error('Failed to get candidate data:', data.message);
           // Still try to get interview details even if candidate data fails
           this.getInterviewDetailsByJobAndCandidate();
         }
       },
       error: (error: any) => {
         this.loadingService.hideLoading();
-        console.error('Error getting candidate data:', error);
         // Still try to get interview details even if candidate data fails
         this.getInterviewDetailsByJobAndCandidate();
       }
@@ -240,7 +217,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Method to get applied date using CandidateService
   getAppliedDateFromCandidateService(): void {
-    console.log('Getting applied date using CandidateService for candidateID:', this.candidateID);
     
     const payload = {
       userId: this.candidateID,
@@ -252,7 +228,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     
     this.candidateService.getAppliedJobs(payload).subscribe({
       next: (response: any) => {
-        console.log('Applied jobs response from CandidateService:', response);
         
         if (response.success && response.data && response.data.searchJobDataList) {
           // Find the job that matches our jobCode
@@ -261,14 +236,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           );
           
           if (matchingJob && matchingJob.appliedDate) {
-            console.log('Found matching job with applied date from CandidateService:', matchingJob);
             this.realAppliedDate = matchingJob.appliedDate;
             this.updateAppliedDate();
-          } else {
-            console.log('No matching job found or no applied date available from CandidateService');
           }
-        } else {
-          console.log('No applied jobs found for candidateID:', this.candidateID);
         }
       },
       error: (error: any) => {
@@ -290,7 +260,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           const formattedAppliedDate = `${day} ${month}, ${year}`;
           
           this.appliedListData.appliedDate = formattedAppliedDate;
-          console.log('Updated applied date to:', formattedAppliedDate);
         }
       } catch (error) {
         console.error('Error updating applied date:', error);
@@ -299,7 +268,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   transformCandidateData(data: any): void {
-    console.log('transformCandidateData called with data:', data);
     
     this.user = data.user;
     this.userDetails = data.userDetails;
@@ -359,10 +327,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       interviewScheduleID: data.interviewScheduleID || null // Add interviewScheduleID if available
     };
     
-    console.log('Transformed appliedListData:', this.appliedListData);
-    console.log('interviewScheduleID in appliedListData:', this.appliedListData.interviewScheduleID);
-    console.log('Real applied date used:', formattedAppliedDate);
-    
     this.interviewRounds = [];
     this.totalRounds = 0;
     this.currentRound = 0;
@@ -409,14 +373,12 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
     getInterviewDetailsDirectly(): void {
-    console.log('getInterviewDetailsDirectly called with interviewId:', this.interviewId);
     
     if (this.interviewId) {
       this.loadingService.showLoading();
       // Use the same service method as view-interview component
       this.companyService.getInterviewDetails(this.interviewId).subscribe({
         next: (data: any) => {
-          console.log('Interview details response:', data);
           if (data.success) {
             this.loadingService.hideLoading();
             
@@ -426,12 +388,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             
             // Sort interview round details by interview date (ascending order)
             const interviewRoundDetails = data.data?.interviewRoundDetails || [];
-            console.log('Original interview round details before sorting:', interviewRoundDetails.map((r: any) => ({
-              round: r.round,
-              specialRound: r.specialRound,
-              isSpecialRound: r.isSpecialRound,
-              date: r.interviewDetails?.inteviewDate
-            })));
+            
             
             interviewRoundDetails.sort((a: any, b: any) => {
               // Get interview dates for comparison
@@ -441,29 +398,20 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               // If both have dates, sort by date
               if (dateA && dateB) {
                 const result = dateA.getTime() - dateB.getTime();
-                console.log(`API Sorting: ${a.isSpecialRound ? 'Special Round ' + a.specialRound : 'Round ' + a.round} (${dateA}) vs ${b.isSpecialRound ? 'Special Round ' + b.specialRound : 'Round ' + b.round} (${dateB}) = ${result}`);
                 return result;
               }
               // If only one has a date, put the one with date first
               if (dateA && !dateB) {
-                console.log(`API Sorting: ${a.isSpecialRound ? 'Special Round ' + a.specialRound : 'Round ' + a.round} (has date) vs ${b.isSpecialRound ? 'Special Round ' + b.specialRound : 'Round ' + b.round} (no date) = -1`);
                 return -1;
               }
               if (!dateA && dateB) {
-                console.log(`API Sorting: ${a.isSpecialRound ? 'Special Round ' + a.specialRound : 'Round ' + a.round} (no date) vs ${b.isSpecialRound ? 'Special Round ' + b.specialRound : 'Round ' + b.round} (no date) = 1`);
                 return 1;
               }
               // If neither has a date, maintain original order
-              console.log(`API Sorting: ${a.isSpecialRound ? 'Special Round ' + a.specialRound : 'Round ' + a.round} (no date) vs ${b.isSpecialRound ? 'Special Round ' + b.specialRound : 'Round ' + b.round} (no date) = 0`);
               return 0;
             });
             
-            console.log('Interview round details after API sorting:', interviewRoundDetails.map((r: any) => ({
-              round: r.round,
-              specialRound: r.specialRound,
-              isSpecialRound: r.isSpecialRound,
-              date: r.interviewDetails?.inteviewDate
-            })));
+            
             
             // Find the selected step (current interview round) - same logic as view-interview
             this.selectedStep = interviewRoundDetails.findIndex((interview: any) => 
@@ -474,28 +422,24 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             // Get the current interview round details
             this.interviewRoundDetails = interviewRoundDetails[this.selectedStep];
             
-            // Process time conversions like view-interview component
+            // Process time conversions - use times directly from API since they're already in local timezone
             if (this.interviewRoundDetails?.interviewDetails) {
-              let utcTime = this.availabilityService.convertToUtc({ 
-                date: this.interviewRoundDetails.interviewDetails.inteviewDate, 
-                time: this.interviewRoundDetails.interviewDetails.startTime 
-              });
-              this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
-              this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
-              this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ 
-                date: this.interviewRoundDetails.interviewDetails.inteviewDate, 
-                time: this.interviewRoundDetails.interviewDetails.endTime 
-              }).time;
+              // Convert the date to local timezone for display
+              const date = new Date(this.interviewRoundDetails.interviewDetails.inteviewDate);
+              this.interviewRoundDetails.interviewDetails.localDate = date;
+              
+              // Use start and end times directly from API (they're already in local timezone)
+              this.interviewRoundDetails.interviewDetails.localTime = this.interviewRoundDetails.interviewDetails.startTime;
+              this.interviewRoundDetails.interviewDetails.localEndTime = this.interviewRoundDetails.interviewDetails.endTime;
 
               // Process manual shortlist details if available
               if (this.interviewRoundDetails.manualShortListDetail?.shortListedDate) {
-                let utcTime = this.availabilityService.convertToUTCTime(this.interviewRoundDetails.manualShortListDetail.shortListedDate);
-                let manualPushutcTime = this.availabilityService.convertToUtc({ 
-                  date: this.interviewRoundDetails.manualShortListDetail.shortListedDate, 
-                  time: utcTime 
+                const shortlistDate = new Date(this.interviewRoundDetails.manualShortListDetail.shortListedDate);
+                this.interviewRoundDetails.manualShortListDetail.localDate = shortlistDate;
+                this.interviewRoundDetails.manualShortListDetail.localTime = shortlistDate.toLocaleTimeString('en-US', { 
+                  hour: '2-digit', 
+                  minute: '2-digit' 
                 });
-                this.interviewRoundDetails.manualShortListDetail.localDate = manualPushutcTime.date;
-                this.interviewRoundDetails.manualShortListDetail.localTime = manualPushutcTime.time;
               }
             }
             
@@ -544,7 +488,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         }
       });
     } else {
-      console.log('No interviewId available, trying alternative method...');
       // If no interview ID, try to get interview data from candidate data
       this.getInterviewDataFromCandidate();
     }
@@ -552,13 +495,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Alternative method to get interview data from candidate data
   getInterviewDataFromCandidate(): void {
-    console.log('getInterviewDataFromCandidate called');
     if (this.appliedListData && this.appliedListData.interviewScheduleID) {
-      console.log('Using interviewScheduleID from appliedListData:', this.appliedListData.interviewScheduleID);
       this.interviewId = this.appliedListData.interviewScheduleID;
       this.getInterviewDetailsDirectly();
     } else {
-      console.log('No interviewScheduleID found in candidate data');
       // Don't clear interview rounds - keep the Applied status visible
       // Only clear if we had interview rounds before
       if (this.interviewRounds.length > 0) {
@@ -571,7 +511,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Method to get interview details by job and candidate
   getInterviewDetailsByJobAndCandidate(): void {
-    console.log('Getting interview details for jobCode:', this.jobCode, 'and candidateID:', this.candidateID);
     
     this.loadingService.showLoading();
     
@@ -589,12 +528,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       companyID: this.companyID,
       jobPostedByEmail: ''
     };
-    
-    console.log('Filter params for job posts:', filterParams);
-    
+        
     this.jobPostService.getjobsdashboard(filterParams).subscribe({
       next: (response: any) => {
-        console.log('Job posts response:', response);
         
         if (response.success && response.data && response.data.companySearchJobDatas) {
           const jobPosts = response.data.companySearchJobDatas;
@@ -605,8 +541,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           );
           
           if (matchingJobPost) {
-            console.log('Found matching job post:', matchingJobPost);
-            console.log('Job Post ID:', matchingJobPost.jobPostID);
             
             // Now use the jobPostID and candidateID to get applied candidates
             const appliedCandidatePayload = {
@@ -617,12 +551,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               sortBy: 'AppliedDate_Dsc'
             };
             
-            console.log('Applied candidate payload:', appliedCandidatePayload);
             
             this.postJobService.getAppliedJobSeeker(appliedCandidatePayload).subscribe({
               next: (appliedData: any) => {
                 this.loadingService.hideLoading();
-                console.log('Applied candidates response:', appliedData);
                 
                 if (appliedData.success && appliedData.data && appliedData.data.appliedCandidates && appliedData.data.appliedCandidates.length > 0) {
                   // Find the specific candidate in the applied list
@@ -631,26 +563,20 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
                   );
                   
                   if (matchingCandidate && matchingCandidate.interviewScheduleID) {
-                    console.log('Found matching candidate with interview:', matchingCandidate);
-                    console.log('Interview Schedule ID:', matchingCandidate.interviewScheduleID);
                     
                     // Store the real applied date if available
                     if (matchingCandidate.appliedDate) {
                       this.realAppliedDate = matchingCandidate.appliedDate;
-                      console.log('Real applied date found:', this.realAppliedDate);
                       this.updateAppliedDate(); // Call the new method
                     }
                     
                     // Use the correct interviewScheduleID to get interview details using the same API as view-interview.component
                     this.interviewId = matchingCandidate.interviewScheduleID;
                     this.getInterviewDetailsDirectly();
-                  } else {
-                    console.log('No interview schedule found for candidate:', this.candidateID);
-                    
+                  } else {                    
                     // Store the real applied date if available (even without interview)
                     if (matchingCandidate && matchingCandidate.appliedDate) {
                       this.realAppliedDate = matchingCandidate.appliedDate;
-                      console.log('Real applied date found:', this.realAppliedDate);
                       this.updateAppliedDate(); // Call the new method
                     }
                     
@@ -658,7 +584,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
                     this.getInterviewDetailsUsingInterviewsAPI(matchingJobPost.jobPostID);
                   }
                 } else {
-                  console.log('No applied candidates found for jobPostID:', matchingJobPost.jobPostID);
                   // Try to get applied date from CandidateService as fallback
                   this.getAppliedDateFromCandidateService();
                   // Try alternative approach using getinterviewsforcompany
@@ -674,7 +599,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             });
           } else {
             this.loadingService.hideLoading();
-            console.log('No matching job post found for jobCode:', this.jobCode);
             // Show Applied status without interview details
             this.interviewRounds = [];
             this.totalRounds = 0;
@@ -682,7 +606,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           }
         } else {
           this.loadingService.hideLoading();
-          console.log('No job posts found for companyID:', this.companyID);
           // Show Applied status without interview details
           this.interviewRounds = [];
           this.totalRounds = 0;
@@ -691,7 +614,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       },
       error: (error: any) => {
         this.loadingService.hideLoading();
-        console.error('Error getting job posts:', error);
         // Show Applied status without interview details
         this.interviewRounds = [];
         this.totalRounds = 0;
@@ -702,7 +624,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Alternative method to get interview details using getinterviewsforcompany API
   getInterviewDetailsUsingInterviewsAPI(jobPostID: number): void {
-    console.log('Trying alternative approach using getinterviewsforcompany for jobPostID:', jobPostID);
     
     this.loadingService.showLoading();
     
@@ -729,12 +650,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       candidateId: Number(this.candidateID)
     };
     
-    console.log('Interview filter payload:', interviewFilterPayload);
     
     this.postJobService.getinterviewsforcompany(interviewFilterPayload).subscribe({
       next: (interviewData: any) => {
         this.loadingService.hideLoading();
-        console.log('Interviews response:', interviewData);
         
         if (interviewData.success && interviewData.data && interviewData.data.interviewSearchData) {
           const interviews = interviewData.data.interviewSearchData;
@@ -746,13 +665,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           );
           
           if (matchingInterview && matchingInterview.interviewScheduleID) {
-            console.log('Found matching interview:', matchingInterview);
-            console.log('Interview Schedule ID:', matchingInterview.interviewScheduleID);
             
             // Store the real applied date if available
             if (matchingInterview.appliedDate) {
               this.realAppliedDate = matchingInterview.appliedDate;
-              console.log('Real applied date found from interviews API:', this.realAppliedDate);
               this.updateAppliedDate(); // Call the new method
             } else {
               // Try to get applied date from CandidateService as fallback
@@ -763,7 +679,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             this.interviewId = matchingInterview.interviewScheduleID;
             this.getInterviewDetailsDirectly();
           } else {
-            console.log('No matching interview found for candidateID:', this.candidateID, 'and jobPostID:', jobPostID);
             // Try to get applied date from CandidateService as fallback
             this.getAppliedDateFromCandidateService();
             // Show Applied status without interview details
@@ -772,7 +687,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             this.currentRound = 0;
           }
         } else {
-          console.log('No interviews found for jobPostID:', jobPostID);
           // Show Applied status without interview details
           this.interviewRounds = [];
           this.totalRounds = 0;
@@ -781,7 +695,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       },
       error: (error: any) => {
         this.loadingService.hideLoading();
-        console.error('Error getting interviews:', error);
         // Show Applied status without interview details
         this.interviewRounds = [];
         this.totalRounds = 0;
@@ -796,12 +709,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   transformInterviewData(): void {
     if (this.interviewData && this.interviewData.interviewRoundDetails) {
-      console.log('Original interview round details:', this.interviewData.interviewRoundDetails);
       
       // Process all round details (including No Show rounds)
       const roundDetails = this.interviewData.interviewRoundDetails;
       
-      console.log('Processing all round details (including No Show):', roundDetails);
       
       // Process each round detail directly like view-interview component
       this.interviewRounds = roundDetails.map((roundDetail: any, index: number) => {
@@ -813,47 +724,47 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         // Extract interview details from the round
         const interviewDetails = roundDetail.interviewDetails || {};
         
-        // Process time conversions like view-interview component
+        // Use times directly from API since they're already in the correct timezone
         let localDate = null;
         let localTime = null;
         let localEndTime = null;
         
-        if (interviewDetails.inteviewDate && interviewDetails.startTime) {
-          let utcTime = this.availabilityService.convertToUtc({ 
-            date: interviewDetails.inteviewDate, 
-            time: interviewDetails.startTime 
-          });
-          localDate = utcTime.date;
-          localTime = utcTime.time;
+        if (interviewDetails.inteviewDate) {
+          // Convert the date to local timezone for display
+          const date = new Date(interviewDetails.inteviewDate);
+          localDate = date; // Store the full date object for formatting
         }
         
-        if (interviewDetails.inteviewDate && interviewDetails.endTime) {
-          localEndTime = this.availabilityService.convertToUtc({ 
-            date: interviewDetails.inteviewDate, 
-            time: interviewDetails.endTime 
-          }).time;
+        // Use start and end times directly from API (they're already in local timezone)
+        localTime = interviewDetails.startTime || 'TBD';
+        localEndTime = interviewDetails.endTime || 'TBD';
+        
+        // Process manual shortlist details if available
+        let manualShortlistDate = null;
+        if (roundDetail.manualShortListDetail?.shortListedDate) {
+          manualShortlistDate = new Date(roundDetail.manualShortListDetail.shortListedDate);
         }
         
         const roundData = {
           round: isSpecialRound ? `Special Round ${specialRound}` : `Round ${round}`,
-          date: localDate ? new Date(localDate).toLocaleDateString('en-US', { 
+          date: localDate ? localDate.toLocaleDateString('en-US', { 
             day: '2-digit', 
             month: 'long', 
             year: 'numeric' 
           }) : 'TBD',
           // Store the actual date for sorting purposes
-          actualDate: localDate ? new Date(localDate) : null,
+          actualDate: localDate ? localDate : null,
           status: interviewDetails.status || 'Pending',
           interviewType: interviewDetails.interviewTypeID || interviewDetails.interviewType || 'Virtual',
           startTime: localTime || 'TBD',
           endTime: localEndTime || 'TBD',
           result: roundDetail.manualShortListDetail?.shortListedDate ? 'Manually pushed to next round' : 'Pending',
           shortlistedByName: roundDetail.manualShortListDetail?.shortListedByName || 'N/A',
-          shortlistDateTime: roundDetail.manualShortListDetail?.localDate ? new Date(roundDetail.manualShortListDetail.localDate).toLocaleDateString('en-US', { 
+          shortlistDateTime: manualShortlistDate ? manualShortlistDate.toLocaleDateString('en-US', { 
             day: '2-digit', 
             month: 'long', 
             year: 'numeric' 
-          }) + ', ' + new Date(roundDetail.manualShortListDetail.localDate).toLocaleTimeString('en-US', { 
+          }) + ', ' + manualShortlistDate.toLocaleTimeString('en-US', { 
             hour: '2-digit', 
             minute: '2-digit' 
           }) : 'N/A',
@@ -867,9 +778,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           needsScheduling: !interviewDetails.interviewScheduleID
         };
         
-        console.log(`Processing round ${roundData.round}:`, roundData);
-        console.log(`Interview Schedule ID for ${roundData.round}:`, roundData.interviewScheduleID);
-        console.log(`Has Video for ${roundData.round}:`, roundData.hasVideo);
         
         return roundData;
       });
@@ -879,27 +787,17 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         // If both have actual dates, sort by date
         if (a.actualDate && b.actualDate) {
           const result = a.actualDate.getTime() - b.actualDate.getTime();
-          console.log(`Sorting: ${a.round} (${a.actualDate}) vs ${b.round} (${b.actualDate}) = ${result}`);
           return result;
         }
         // If only one has a date, put the one with date first
         if (a.actualDate && !b.actualDate) {
-          console.log(`Sorting: ${a.round} (has date) vs ${b.round} (no date) = -1`);
           return -1;
         }
         if (!a.actualDate && b.actualDate) {
-          console.log(`Sorting: ${a.round} (no date) vs ${b.round} (has date) = 1`);
           return 1;
         }
         // If neither has a date, maintain original order
-        console.log(`Sorting: ${a.round} (no date) vs ${b.round} (no date) = 0`);
         return 0;
-      });
-      
-      console.log('Sorted rounds by interview date:', this.interviewRounds);
-      console.log('Round order after sorting:');
-      this.interviewRounds.forEach((round, index) => {
-        console.log(`${index + 1}. ${round.round} - ${round.date} (${round.actualDate})`);
       });
       
       this.totalRounds = this.interviewRounds.length;
@@ -949,16 +847,12 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   viewInterviewerFeedback(round: any): void {
-    console.log('View interviewer feedback for', round);
   }
 
   viewJobseekerFeedback(round: any): void {
-    console.log('View jobseeker feedback for', round);
   }
 
   viewVideo(round: any): void {
-    console.log('View video for', round);
-    console.log('Interview Schedule ID:', round.interviewScheduleID);
     if (round.interviewScheduleID) {
       // Clear any previous video links before fetching new ones
       this.videoLinks = [];
@@ -991,25 +885,21 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   getVideoLinks(interviewScheduleID: number): void {
-    console.log('Fetching video links for interviewScheduleID:', interviewScheduleID);
     this.loadingService.showLoading();
     
     // Get video links for the specific interview
     this.companyService.getinterviewrecordingslink(interviewScheduleID).subscribe({
       next: (response: any) => {
         this.loadingService.hideLoading();
-        console.log('Video links response:', response);
         
         if (response.success && response.data) {
           try {
             const decryptedLinks: string[] = this.decrypt(response.data);
-            console.log('Decrypted video links:', decryptedLinks);
             
             if (Array.isArray(decryptedLinks) && decryptedLinks.length > 0) {
               this.videoLinks = decryptedLinks;
               this.selectedVideoOption = 0;
               this.videoLink.set(decryptedLinks[0]);
-              console.log('Video links set successfully:', this.videoLinks);
               
               // Track that this round has videos
               this.roundsWithVideos.add(interviewScheduleID);
@@ -1021,15 +911,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               setTimeout(() => {
                 const el = this.interviewVideo?.nativeElement;
                 if (el && this.videoLink()) {
-                  console.log('Loading video with URL:', this.videoLink());
                   el.load();
                   // Optional: auto-play
-                  el.play().catch((error) => {
-                    console.log('Autoplay blocked or failed:', error);
+                  el.play().catch((error: any) => {
                     // Don't show error for autoplay blocking - this is normal
                   });
-                } else {
-                  console.log('Video element not ready or no video link available');
                 }
               }, 100); // Increased delay to ensure DOM is fully rendered
             } else {
@@ -1289,8 +1175,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     const totalRounds = this.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
     
-    console.log('getDotClass - i:', i, 'current:', current, 'totalRounds:', totalRounds, 'round:', round);
-    
     // Note: i is the index within interviewRounds array (0 = first interview round, 1 = second, etc.)
     // Applied is handled separately in the HTML template
     
@@ -1449,8 +1333,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     const totalRounds = this.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
     
-    console.log('getBlueLineStopPosition - currentRound:', currentRound, 'totalRounds:', totalRounds);
-    
     // If candidate is still in applied status, show minimal blue line
     if (currentRound === 0 && status === 'applied') {
       return '36px'; // Blue line stops just after Applied dot
@@ -1471,9 +1353,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     // Since we have 2 rounds (Round 1 and Special Round 1), totalRounds = 2
     // We want the line to go through both rounds, so we need to account for the full height
     const lastRoundDotPosition = baseHeight + (totalRounds * entryHeight);
-    
-    console.log('getBlueLineStopPosition - calculated position:', lastRoundDotPosition, 'px');
-    console.log('getBlueLineStopPosition - baseHeight:', baseHeight, 'entryHeight:', entryHeight, 'totalRounds:', totalRounds);
     
     return `${lastRoundDotPosition}px`;
   }
@@ -1534,7 +1413,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Helper function to format experience like view-jobs component
+  // Helper method to format timezone display using centralized TimezoneService
+  getFormattedTimezone(timezoneOffset: string | undefined | null): string {
+    return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
   applyMonthsToYearAndMonths(months: any): string {
     const years = Math.floor(months / 12);
     const remainingMonths = months % 12;
@@ -1571,18 +1453,14 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Method to automatically check video availability for all rounds
   async checkVideoAvailabilityForAllRounds(): Promise<void> {
-    console.log('Checking video availability for all rounds...');
     
     if (!this.interviewRounds || this.interviewRounds.length === 0) {
-      console.log('No interview rounds to check');
       return;
     }
 
     const roundsToCheck = this.interviewRounds.filter(round => 
       round?.interviewScheduleID
     );
-
-    console.log(`Found ${roundsToCheck.length} rounds with interview schedule IDs to check`);
 
     // Check each round's video availability
     for (const round of roundsToCheck) {
@@ -1595,7 +1473,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   // Method to check video availability for a specific round
   async checkVideoAvailabilityForRound(interviewScheduleID: number): Promise<void> {
-    console.log(`Checking video availability for interview schedule ID: ${interviewScheduleID}`);
     
     try {
       const response = await firstValueFrom(this.companyService.getinterviewrecordingslink(interviewScheduleID));
@@ -1605,22 +1482,17 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           const decryptedLinks: string[] = this.decrypt(response.data);
           
           if (Array.isArray(decryptedLinks) && decryptedLinks.length > 0) {
-            console.log(`Round ${interviewScheduleID} has ${decryptedLinks.length} video(s)`);
             this.roundsWithVideos.add(interviewScheduleID);
           } else {
-            console.log(`Round ${interviewScheduleID} has no videos`);
             this.roundsWithoutVideos.add(interviewScheduleID);
           }
         } catch (e) {
-          console.log(`Round ${interviewScheduleID} - decryption failed`);
           this.roundsWithoutVideos.add(interviewScheduleID);
         }
       } else {
-        console.log(`Round ${interviewScheduleID} - no video data received`);
         this.roundsWithoutVideos.add(interviewScheduleID);
       }
     } catch (error) {
-      console.log(`Round ${interviewScheduleID} - API error`);
       this.roundsWithoutVideos.add(interviewScheduleID);
     }
   }
