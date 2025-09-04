@@ -191,7 +191,6 @@ export class TimezoneService {
       const toMoment = fromMoment.clone().tz(toTimezone);
       return toMoment.format('HH:mm');
     } catch (error) {
-      console.error('Error converting time:', error);
       return time;
     }
   }
@@ -204,7 +203,6 @@ export class TimezoneService {
       const tzMoment = moment().tz(timezone);
       return tzMoment.utcOffset() / 60;
     } catch (error) {
-      console.error('Error getting timezone offset:', error);
       return 0;
     }
   }
@@ -217,7 +215,6 @@ export class TimezoneService {
       const tzMoment = moment().tz(timezone);
       return tzMoment.format('z');
     } catch (error) {
-      console.error('Error getting timezone abbreviation:', error);
       return 'UTC';
     }
   }
@@ -281,11 +278,18 @@ export class TimezoneService {
    */
   resolveToIana(timeZoneName: string | undefined | null): string {
     const fallback = 'UTC';
-    if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') return fallback;
+    
+    if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') {
+      return fallback;
+    }
+    
     const trimmed = this.sanitizeZoneName(timeZoneName);
+    
     try {
       // If Luxon accepts it directly, it's already IANA
-      if (DateTime.local().setZone(trimmed).isValid) return trimmed;
+      if (DateTime.local().setZone(trimmed).isValid) {
+        return trimmed;
+      }
     } catch { /* ignore */ }
 
     // Common Windows → IANA mappings (extend as needed)
@@ -300,6 +304,8 @@ export class TimezoneService {
       'Pacific Daylight Time': 'America/Los_Angeles',
       'Eastern Standard Time': 'America/New_York',
       'Eastern Daylight Time': 'America/New_York',
+      'Central Standard Time': 'America/Chicago',
+      'Central Daylight Time': 'America/Chicago',
       'Central European Standard Time': 'Europe/Berlin',
       'W. Europe Standard Time': 'Europe/Berlin',
       'GMT Standard Time': 'Europe/London',
@@ -316,7 +322,11 @@ export class TimezoneService {
     };
 
     const mapped = windowsToIana[trimmed];
-    if (mapped) return mapped;
+    
+    if (mapped) {
+      return mapped;
+    }
+    
     return fallback;
   }
 
@@ -483,8 +493,12 @@ export class TimezoneService {
    */
   toUtcIso(dateISO: string, localTime: string, zone: string): string {
     try {
+      
       const datePart = DateTime.fromISO(dateISO, { zone });
-      if (!datePart.isValid) return dateISO;
+      if (!datePart.isValid) {
+        return dateISO;
+      }
+      
       const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
       let parsed: DateTime | null = null;
       for (const fmt of timeFormats) {
@@ -495,10 +509,14 @@ export class TimezoneService {
         const tIso = DateTime.fromISO(localTime, { zone });
         if (tIso.isValid) parsed = tIso;
       }
-      if (!parsed) return dateISO;
+      if (!parsed) {
+        return dateISO;
+      }
+      
       const local = datePart.set({ hour: parsed.hour, minute: parsed.minute, second: parsed.second, millisecond: 0 });
-      return local.toUTC().toISO();
-    } catch {
+      const result = local.toUTC().toISO();
+      return result;
+    } catch (error) {
       return dateISO;
     }
   }
@@ -565,10 +583,15 @@ export class TimezoneService {
     timeFormat: string = 'HH:mm',
     dateFormat: string = 'dd MMM yyyy'
   ): { time: string; date: string; abbr: string } {
+    
     const zone = this.resolveToIana(targetZone);
+    
     const dt = DateTime.fromISO(utcIso, { zone: 'UTC' }).setZone(zone);
+    
     const abbr = this.getTimezoneAbbreviation(zone);
-    return { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
+    const result = { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
+    
+    return result;
   }
 
   /**
@@ -658,11 +681,9 @@ export class TimezoneService {
     
     const timezone = countryTimezoneMap[countryId];
     if (timezone) {
-      console.log(`Country ID ${countryId} mapped to timezone: ${timezone}`);
       return timezone;
     }
     
-    console.warn(`No timezone mapping found for country ID: ${countryId}, using UTC`);
     return 'UTC';
   }
 
@@ -757,7 +778,6 @@ export class TimezoneService {
    */
   getTimezoneOffsetByCountryId(countryId: number): string {
     const timezoneName = this.getTimezoneByCountryId(countryId);
-    console.log(`Getting timezone offset for country ID ${countryId}, timezone name: ${timezoneName}`);
     
     // Hardcoded mapping for accurate timezone offsets (including DST)
     const timezoneOffsetMap: { [key: string]: string } = {
@@ -878,11 +898,9 @@ export class TimezoneService {
     
     const offset = timezoneOffsetMap[timezoneName];
     if (offset) {
-      console.log(`Found timezone offset: ${offset}`);
       return offset;
     }
     
-    console.warn(`No timezone offset mapping found for: ${timezoneName}, using UTC`);
     return 'UTC';
   }
 
@@ -903,8 +921,7 @@ export class TimezoneService {
       
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
-      console.error(`Error calculating offset for ${timezone}:`, error);
-      return 'UTC';
+     return 'UTC';
     }
   }
 
@@ -925,7 +942,6 @@ export class TimezoneService {
       
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
-      console.error(`Error calculating offset for ${timezone}:`, error);
       return 'UTC';
     }
   }
@@ -947,7 +963,6 @@ export class TimezoneService {
       
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
-      console.error(`Error calculating offset for ${timezone}:`, error);
       return 'UTC';
     }
   }
@@ -969,7 +984,6 @@ export class TimezoneService {
       
       return `${sign}${Math.round(absHours)}:00 GMT`;
     } catch (error) {
-      console.error(`Error calculating offset for ${timezone}:`, error);
       return 'UTC';
     }
   }

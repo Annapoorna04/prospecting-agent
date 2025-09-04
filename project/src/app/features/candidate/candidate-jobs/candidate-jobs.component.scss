@@ -184,3 +184,94 @@
  :host ::ng-deep .p-paginator{
    background: transparent;
  }
+
+// Filter card styling
+.filter-card {
+   background: white;
+   border-radius: 12px;
+   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+   padding: 20px;
+   transition: box-shadow 0.3s ease;
+   border: 1px solid #e0e0e0;
+   margin-bottom: 8px;
+
+   &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   }
+}
+
+.filter-item {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   padding: 12px 0;
+   border-bottom: 1px solid #f0f0f0;
+   transition: background-color 0.2s ease;
+
+   &:last-child {
+      border-bottom: none;
+   }
+
+   &:hover {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      margin: 0 -8px;
+      padding: 12px 8px;
+   }
+}
+
+.filter-icon {
+   width: 40px;
+   height: 40px;
+   border-radius: 50%;
+   background: #f5f5f5;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   flex-shrink: 0;
+
+   .material-symbols-outlined {
+      font-size: 20px;
+      color: #666;
+   }
+}
+
+.filter-content {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   flex: 1;
+}
+
+.filter-label {
+   font-weight: 500;
+   font-size: 14px;
+   color: #333;
+}
+
+.filter-count {
+   font-weight: 600;
+   font-size: 16px;
+   @extend .green;
+}
+
+// Update existing tile styles to use card styling
+.tile {
+   background: white;
+   border-radius: 12px;
+   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+   padding: 20px;
+   transition: box-shadow 0.3s ease;
+   border: 1px solid #e0e0e0;
+   margin-bottom: 16px;
+
+   &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   }
+}
+
+.sort-button .p-component {
+   background: black !important;
+   border-radius: 100px;
+   height: 30px;
+}

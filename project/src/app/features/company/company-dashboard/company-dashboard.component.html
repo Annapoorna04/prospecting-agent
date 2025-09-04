@@ -48,9 +48,9 @@
                     <div class="filters-row d-flex justify-content-start align-items-end flex-wrap gap-3 mb-3">
                         <!-- Search Dropdown -->
                         <div class="search-filter-container">
-                            <label class="filter-label">Search Users</label>
+                            <label class="filter-label">View as</label>
                             <p-dropdown [options]="searchUsers" [(ngModel)]="selectedUser" optionLabel="displayName"
-                                placeholder="Search by name or email" [filter]="true" filterBy="displayName,email"
+                                placeholder="Select team member" [filter]="true" filterBy="displayName,email"
                                 [showClear]="true" (onFilter)="onSearchUsers($event)" (onShow)="onDropdownShow()" (onChange)="onUserSelected($event.value)"
                                 [loading]="isSearchLoading" styleClass="search-dropdown" appendTo="body" [virtualScroll]="true" [virtualScrollItemSize]="46"
                                 [autoZIndex]="true">
@@ -72,9 +72,9 @@
 
                         <!-- Date Range Selector -->
                         <div class="date-filter-container">
-                            <label class="filter-label">Select Date Range</label>
+                            <label class="filter-label">View by duration</label>
                             <p-calendar [(ngModel)]="dateRange" selectionMode="range" [readonlyInput]="false"
-                                dateFormat="dd/mm/yy" placeholder="Select date range" [showIcon]="true"
+                                dateFormat="dd/mm/yy" placeholder="This month" [showIcon]="true"
                                 iconDisplay="input" styleClass="date-range-picker" appendTo="body" [numberOfMonths]="2"
                                 [showButtonBar]="true" (onSelect)="onDateRangeChange($event)">
                             </p-calendar>
