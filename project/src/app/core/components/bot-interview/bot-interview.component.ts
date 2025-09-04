@@ -555,18 +555,10 @@ export class BotInterviewComponent implements OnDestroy {
   fetchQuestionSet(apiresponse: any) {
     this.apiresponse = apiresponse
     if (isPlatformBrowser(this.platformId)) {
-
-      let data: any = localStorage.getItem('hiperbrains-state');
-      if (data) {
-        data = JSON.parse(data)
-      }
-
-
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
       this.questionset = this.questionset?.map((dat: any) => {
-        const val = data?.core?.masterData?.skills?.find((e: any) => e.skillID == dat?.skillID)
-        dat.label = val?.skillName
+        dat.label = dat?.skillName || `Skill ${dat?.skillID}`
         
         if (dat.questions && dat.questions.length > 0) {
           dat.questions = dat.questions.map((question: any) => ({
