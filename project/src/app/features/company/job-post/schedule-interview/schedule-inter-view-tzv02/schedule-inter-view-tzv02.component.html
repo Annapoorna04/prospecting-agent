@@ -57,9 +57,7 @@
               <ng-container *ngIf="!candidate.stateID && !candidate.countryID">
                 Location not specified
               </ng-container>
-              <ng-container *ngIf="candidate.timezone && (candidate.stateID || candidate.countryID)">
-                ; {{ candidate.timezone.split(' ')[0] }} ({{ candidate.timezone.split(' ')[0] === 'IST' ? 'India
-                Standard Time' : candidate.timezone }})
+              <ng-container *ngIf="candidate.timezone && (candidate.stateID || candidate.countryID)">; {{ candidate.timezone.split(' ')[0] }} ({{ candidate.timezone.split(' ')[0] === 'IST' ? 'IndiaStandard Time' : candidate.timezone }})
               </ng-container>
             </span>
           </div>
@@ -156,7 +154,7 @@
                     (ngModelChange)="onSearchTextChange()" (blur)="onSearchInputBlur()">
 
                   <!-- Search Dropdown -->
-                  <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching)">
+                  <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching || noInterviewersFound)">
                     <div class="search-results">
                       <!-- Loading State -->
                       <div *ngIf="isSearching" class="search-loading">
@@ -164,8 +162,13 @@
                         Searching...
                       </div>
 
-                      <!-- No Results -->
-                      <div *ngIf="!isSearching && searchResults.length === 0 && searchText.trim()" class="no-results">
+                      <!-- No Interviewers Found from Backend -->
+                      <div *ngIf="!isSearching && noInterviewersFound && searchText.trim()" class="no-results">
+                        No interviewers found. Search with email or name.
+                      </div>
+
+                      <!-- No Results (General) -->
+                      <div *ngIf="!isSearching && !noInterviewersFound && searchResults.length === 0 && searchText.trim()" class="no-results">
                         No interviewers found for "{{ searchText }}"
                       </div>
 
@@ -222,7 +225,9 @@
           <!-- Interviewer List - Two Column Grid Layout -->
           <div class="interviewer-grid"
             *ngIf="!isLoadingInterviewers && !interviewerLoadError && currentInterviewers.length > 0">
-            <div class="iv-card" *ngFor="let iv of currentInterviewers; trackBy: trackByInterviewer">
+            <div class="iv-card" 
+                 *ngFor="let iv of currentInterviewers; trackBy: trackByInterviewer"
+                 [class.highlighted]="highlightedInterviewerEmail === iv.email">
               <div class="iv-left">
                 <div class="profile-picture" *ngIf="!iv.avatar">
                   <div class="initials-circle" [style.background]="getInitialsColor(iv)">
@@ -235,31 +240,35 @@
                     <span class="name">{{iv.name || 'Unknown Name'}}</span>
                     <span class="badge" *ngIf="iv.badge">{{iv.badge || 'No Badge'}}</span>
                   </div>
+                  <div class="email-row" *ngIf="iv.email">
+                    <span class="email">{{iv.email}}</span>
+                  </div>
                   <div class="sub">
-                    <!-- For newly added interviewers from search, show simplified info -->
-                    <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerInfo">
-                      <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
-                      <span class="gap"></span>
-                      <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
-                      <span class="gap"></span>
-                      <img src="assets/images-v2/mail-01.svg" alt=""> {{iv.email || 'No email'}}
-                    </ng-container>
-                    <!-- For existing interviewers, show location and availability -->
-                    <ng-template #existingInterviewerInfo>
-                      <img src="assets/images-v2/locate-icon.svg" alt="">
-                      <span class="location-info">
-                        <ng-container *ngIf="iv.tabDisplayZoneFull || iv.zoneLabel; else apiZoneQuick">{{
-                          iv.tabDisplayZoneFull || iv.zoneLabel }}</ng-container>
+                    <img src="assets/images-v2/locate-icon.svg" alt="">
+                    <span class="location-info">
+                      <!-- For newly added interviewers from search, show their location/zone info -->
+                      <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerLocation">
+                        <ng-container *ngIf="(iv.zoneLabel && iv.zoneLabel !== 'UTC') || (iv.timeZoneName && iv.timeZoneName !== 'UTC') || (iv.timezone && iv.timezone !== 'UTC'); else noLocationInfo">
+                          {{ (iv.zoneLabel && iv.zoneLabel !== 'UTC' ? iv.zoneLabel : '') || (iv.timeZoneName && iv.timeZoneName !== 'UTC' ? iv.timeZoneName : '') || (iv.timezone && iv.timezone !== 'UTC' ? iv.timezone : '') }}
+                        </ng-container>
+                        <ng-template #noLocationInfo>
+                          Location not specified
+                        </ng-template>
+                      </ng-container>
+                      <!-- For existing interviewers, show their zone/location info -->
+                      <ng-template #existingInterviewerLocation>
+                        <ng-container *ngIf="iv.zoneLabel || iv.tabDisplayZoneFull; else apiZoneQuick">{{
+                          iv.zoneLabel || iv.tabDisplayZoneFull }}</ng-container>
                         <ng-template #apiZoneQuick>
                           <ng-container *ngIf="iv.timeZoneName && iv.utcOffset">; {{ iv.timeZoneName.split(' ')[0] }}
                             ({{ iv.utcOffset }})</ng-container>
                         </ng-template>
-                      </span>
-                      <span class="gap"></span>
-                      <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
-                      <span class="gap"></span>
-                      <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
-                    </ng-template>
+                      </ng-template>
+                    </span>
+                    <span class="gap"></span>
+                    <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                    <span class="gap"></span>
+                    <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
                   </div>
                 </div>
               </div>
@@ -278,15 +287,15 @@
                 No matching time slot found, but you can still add this interviewer and they'll be notified
               </div>
 
-              <!-- Hide availability slots for newly added interviewers from search -->
-              <div class="slots" *ngIf="!iv.isNewlyAddedFromSearch">
+              <!-- Availability slots for all interviewers -->
+              <div class="slots">
                 <div class="slots-title" [class.matching-slots]="getInterviewerSlotsTitle(iv) === 'Matching Slots'">
                   {{ getInterviewerSlotsTitle(iv) }}
                 </div>
                 <div class="slot-row">
                   <span class="pill" *ngFor="let s of (iv.matchingSlots?.length ? iv.matchingSlots : iv.availableSlots)"
-                    [class.matching]="isSlotMatching(iv, s)"
-                    [class.dimmed]="!isSlotMatching(iv, s) || (isInterviewerSelected(iv) && !hasMatchingSlots(iv))"
+                    [class.matching]="getInterviewerSlotsTitle(iv) === 'Matching Slots' && isSlotMatching(iv, s)"
+                    [class.dimmed]="isInterviewerSelected(iv) && !hasMatchingSlots(iv)"
                     [class.selected]="isInterviewerSlotSelected(iv, s)" [class.past]="s.isPast">
                     <!-- (click)="selectInterviewerAvailability(iv, {date: selectedDateQuick.toISOString().split('T')[0]}, s)"> -->
                     {{s.label}}
@@ -670,7 +679,9 @@
           </div>
 
           <div class="interviewer-list-modal">
-            <div class="interviewer-card-modal" *ngFor="let iv of selectedInterviewers">
+            <div class="interviewer-card-modal" 
+                 *ngFor="let iv of selectedInterviewers"
+                 [class.highlighted]="highlightedInterviewerEmail === iv.email">
               <div class="profile-picture" *ngIf="!iv.avatar">
                 <div class="initials-circle" [style.background]="getInitialsColor(iv)">
                   {{ getInitials(iv.name || 'Unknown') }}
@@ -760,7 +771,9 @@
               <h4>Client Interviewer</h4>
             </div>
             <div class="interviewer-list-modal">
-              <div class="interviewer-card-modal client" *ngFor="let ci of modalClientInterviewers">
+              <div class="interviewer-card-modal client" 
+                   *ngFor="let ci of modalClientInterviewers"
+                   [class.highlighted]="highlightedInterviewerEmail === ci.email">
                 <img [src]="ci.avatar" alt="Client Interviewer" class="avatar sm">
                 <div class="iv-info">
                   <div class="iv-header">
@@ -893,3 +906,42 @@
     </div>
   </div>
 </div>
+
+<!-- Low Balance Alert Dialog -->
+<p-dialog header="Low Balance Alert" [(visible)]="lowBalanceAlertVisible" [modal]="true" [closable]="false"
+    [dismissableMask]="false" [style]="{ width: '400px' }">
+
+    <div class="low-balance-content">
+        <p class="message-text">
+            Your account balance is running low.<br />
+            To continue using our services without interruption, please top up your account.
+        </p>
+
+        <div class="button-group">
+            <button pButton type="button" label="Pay Now" (click)="onPayNow()" class="pay-now-btn"></button>
+            <button pButton type="button" label="Later" (click)="lowBalanceAlertVisible = false"
+                class="later-btn"></button>
+        </div>
+    </div>
+</p-dialog>
+
+<!-- Remind Admin Dialog -->
+<p-dialog [(visible)]="remindAdminPopupVisible" [modal]="true" [closable]="false" [dismissableMask]="false"
+    [style]="{ width: '450px' }">
+    <ng-template pTemplate="header">
+        <div class="dialog-header">
+            <span>Low Balance Alert</span>
+            <button type="button" class="close-button" (click)="remindAdminPopupVisible = false">×</button>
+        </div>
+    </ng-template>
+    <div class="low-balance-content">
+        <p class="message-text">
+            Your account balance is running low.<br />
+            To continue using our services without interruption, please top up your account.
+        </p>
+        <div style="text-align: right;">
+            <button pButton type="button" label="Remind Admin" (click)="onRemindCompanyAdmin()"
+                class="custom-remind-btn"></button>
+        </div>
+    </div>
+</p-dialog>

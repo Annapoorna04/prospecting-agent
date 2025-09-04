@@ -281,11 +281,22 @@ export class TimezoneService {
    */
   resolveToIana(timeZoneName: string | undefined | null): string {
     const fallback = 'UTC';
-    if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') return fallback;
+    console.log('resolveToIana - input timeZoneName:', timeZoneName);
+    
+    if (!timeZoneName || typeof timeZoneName !== 'string' || timeZoneName.trim() === '') {
+      console.log('resolveToIana - returning fallback due to invalid input');
+      return fallback;
+    }
+    
     const trimmed = this.sanitizeZoneName(timeZoneName);
+    console.log('resolveToIana - trimmed:', trimmed);
+    
     try {
       // If Luxon accepts it directly, it's already IANA
-      if (DateTime.local().setZone(trimmed).isValid) return trimmed;
+      if (DateTime.local().setZone(trimmed).isValid) {
+        console.log('resolveToIana - Luxon accepts directly, returning:', trimmed);
+        return trimmed;
+      }
     } catch { /* ignore */ }
 
     // Common Windows → IANA mappings (extend as needed)
@@ -300,6 +311,8 @@ export class TimezoneService {
       'Pacific Daylight Time': 'America/Los_Angeles',
       'Eastern Standard Time': 'America/New_York',
       'Eastern Daylight Time': 'America/New_York',
+      'Central Standard Time': 'America/Chicago',
+      'Central Daylight Time': 'America/Chicago',
       'Central European Standard Time': 'Europe/Berlin',
       'W. Europe Standard Time': 'Europe/Berlin',
       'GMT Standard Time': 'Europe/London',
@@ -316,7 +329,14 @@ export class TimezoneService {
     };
 
     const mapped = windowsToIana[trimmed];
-    if (mapped) return mapped;
+    console.log('resolveToIana - mapped result:', mapped);
+    
+    if (mapped) {
+      console.log('resolveToIana - returning mapped:', mapped);
+      return mapped;
+    }
+    
+    console.log('resolveToIana - no mapping found, returning fallback:', fallback);
     return fallback;
   }
 
@@ -483,8 +503,14 @@ export class TimezoneService {
    */
   toUtcIso(dateISO: string, localTime: string, zone: string): string {
     try {
+      console.log('toUtcIso - input dateISO:', dateISO, 'localTime:', localTime, 'zone:', zone);
+      
       const datePart = DateTime.fromISO(dateISO, { zone });
-      if (!datePart.isValid) return dateISO;
+      if (!datePart.isValid) {
+        console.log('toUtcIso - invalid datePart, returning dateISO');
+        return dateISO;
+      }
+      
       const timeFormats = ['HH:mm:ss', 'HH:mm', 'h:mm a', 'h:mm:ss a'];
       let parsed: DateTime | null = null;
       for (const fmt of timeFormats) {
@@ -495,10 +521,17 @@ export class TimezoneService {
         const tIso = DateTime.fromISO(localTime, { zone });
         if (tIso.isValid) parsed = tIso;
       }
-      if (!parsed) return dateISO;
+      if (!parsed) {
+        console.log('toUtcIso - could not parse time, returning dateISO');
+        return dateISO;
+      }
+      
       const local = datePart.set({ hour: parsed.hour, minute: parsed.minute, second: parsed.second, millisecond: 0 });
-      return local.toUTC().toISO();
-    } catch {
+      const result = local.toUTC().toISO();
+      console.log('toUtcIso - result:', result);
+      return result;
+    } catch (error) {
+      console.log('toUtcIso - error:', error, 'returning dateISO');
       return dateISO;
     }
   }
@@ -565,10 +598,19 @@ export class TimezoneService {
     timeFormat: string = 'HH:mm',
     dateFormat: string = 'dd MMM yyyy'
   ): { time: string; date: string; abbr: string } {
+    console.log('convertUtcIsoToZoneParts - input utcIso:', utcIso, 'targetZone:', targetZone);
+    
     const zone = this.resolveToIana(targetZone);
+    console.log('convertUtcIsoToZoneParts - resolved zone:', zone);
+    
     const dt = DateTime.fromISO(utcIso, { zone: 'UTC' }).setZone(zone);
+    console.log('convertUtcIsoToZoneParts - dt:', dt.toISO());
+    
     const abbr = this.getTimezoneAbbreviation(zone);
-    return { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
+    const result = { time: dt.toFormat(timeFormat), date: dt.toFormat(dateFormat), abbr };
+    console.log('convertUtcIsoToZoneParts - result:', result);
+    
+    return result;
   }
 
   /**
