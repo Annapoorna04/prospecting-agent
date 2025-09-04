@@ -40,147 +40,142 @@
                </div>
             </div>
          </div>
-         <div class="row">
-            <div class="col-12 col-md-4 col-lg-3 mt-2">
-               <div *ngIf="!clientPage" class="tile bold">
-                  <div style="cursor: pointer;" (click)="filterAppliedJobs()" class="d-flex justify-content-between">
-                     <div class="mb-3 d-flex">
-                        <span class="material-symbols-outlined me-2">
-                           business_center
-                        </span>
-                        <span>Applied Jobs</span>
-                     </div>
-                     <span class="green">
-                        {{searchJobResponse.data.totalApplied}}
-                     </span>
-                  </div>
-                  <div style="cursor: pointer;" (click)="filterSavedJobs()" [routerLink]="'/jobseeker/saved-jobs'"
-                     class="d-flex justify-content-between">
-                     <div class="d-flex">
-                        <span class="material-symbols-outlined me-2">
-                           favorite
-                        </span>
-                        <span>Saved Jobs</span>
-                     </div>
-                     <span class="green">
-                        {{searchJobResponse.data.totalSaved}}
-                     </span>
-                  </div>
-               </div>
+                   <div class="row">
+             <div class="col-12 col-md-8 col-lg-9 d-flex flex-column">
+                <hb-applied-jobs (totalSavedEmitter)="increaseSavedJobCount($event)"
+                   (totalAppliedEmitter)="increaseAppliedJobCount($event)" (pageNumber)="newPage($event)"
+                   [appliedJob]="searchJobResponse" [order]="toggleNewest.default"
+                   [clientPage]="clientPage" [companyPage]="companyPage" ></hb-applied-jobs>
+             </div>
+             <div class="col-12 col-md-4 col-lg-3 mt-2">
+                <div *ngIf="!clientPage" class="filter-card">
+                   <div class="filter-item" style="cursor: pointer;" (click)="filterAppliedJobs()">
+                      <div class="filter-icon">
+                         <span class="material-symbols-outlined">business_center</span>
+                      </div>
+                      <div class="filter-content">
+                         <span class="filter-label">Applied Jobs</span>
+                         <span class="filter-count">{{searchJobResponse.data.totalApplied}}</span>
+                      </div>
+                   </div>
+                   <div class="filter-item" style="cursor: pointer;" (click)="filterSavedJobs()" [routerLink]="'/jobseeker/saved-jobs'">
+                      <div class="filter-icon">
+                         <span class="material-symbols-outlined">favorite</span>
+                      </div>
+                      <div class="filter-content">
+                         <span class="filter-label">Saved Jobs</span>
+                         <span class="filter-count">{{searchJobResponse.data.totalSaved}}</span>
+                      </div>
+                   </div>
+                </div>
 
-               <div class="mt-3 tile d-flex flex-column left-panel sticky-filter">
-                  <div class="salary-range">
-                     <div class="mb-3 bold d-flex justify-content-between">
-                        <span>Salary Range</span>
-                        <span>${{(displayMinSalary/1000) | number }}K - ${{displayMaxSalary/1000 | number}}K</span>
-                     </div>
-                     <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
-                  </div>
-                  <!-- <div class="experience">
-                     <div class="mt-5 mb-3 bold d-flex justify-content-between">
-                        <span>Experience</span>
-                        <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
-                           Yrs</span>
-                     </div>
-                     <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
-                        [range]="true"></p-slider>
-                  </div> -->
-                  <div class="mt-4 work-place">
-                     <span class="bold">Workplace</span>
-                     <div class="mt-2 form-check">
-                        <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck1" [checked]="getCheckedStatus('defaultCheck1')">
-                        <label class="mt-1 form-check-label" for="defaultCheck1">
-                           Onsite
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck2" [checked]="getCheckedStatus('defaultCheck2')">
-                        <label class="form-check-label" for="defaultCheck2">
-                           Remote
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck3" [checked]="getCheckedStatus('defaultCheck3')">
-                        <label class="form-check-label" for="defaultCheck3">
-                           Hybrid
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="workPlaceChanged(4,$event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck4" [checked]="getCheckedStatus('defaultCheck4')">
-                        <label class="form-check-label" for="defaultCheck4">
-                           Others
-                        </label>
-                     </div>
-                  </div>
-                  <div class="mt-4 job-type">
-                     <span class="bold">Job Type</span>
-                     <div class="mt-2 form-check">
-                        <input (change)="jobTypeChanged(1, $event)" class="form-check-input" type="checkbox" value=""
-                           id="defaultCheck5" [checked]="getCheckedStatus('defaultCheck5')">
-                        <label class="form-check-label" for="defaultCheck5">
-                           Full Time
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(2, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck6" [checked]="getCheckedStatus('defaultCheck6')">
-                        <label class="form-check-label" for="defaultCheck6">
-                           Contractor
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(3, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck7" [checked]="getCheckedStatus('defaultCheck7')">
-                        <label class="form-check-label" for="defaultCheck7">
-                           Contract to Hire
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(4, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck8" [checked]="getCheckedStatus('defaultCheck8')">
-                        <label class="form-check-label" for="defaultCheck8">
-                           Freelancing
-                        </label>
-                     </div>
-                     <div class="form-check">
-                        <input (change)="jobTypeChanged(5, $event)" class="form-check-input" type="checkbox"
-                           id="defaultCheck9" [checked]="getCheckedStatus('defaultCheck9')">
-                        <label class="form-check-label" for="defaultCheck9">
-                           Others
-                        </label>
-                     </div>
-                  </div>
-                  <div class="mt-4 mb-5 job-location">
-                     <span class="mb-2 bold">Job Location</span>
-                     <p-dropdown [options]="countries" [(ngModel)]="selectedCountry" placeholder="Select a country"
-                        optionLabel="countryName" optionValue="countryID" [showClear]="true"></p-dropdown>
-                  </div>
+                <div class="filter-card mt-3">
+                   <div class="salary-range">
+                      <div class="mb-3 bold d-flex justify-content-between">
+                         <span>Salary Range</span>
+                         <span>${{(displayMinSalary/1000) | number }}K - ${{displayMaxSalary/1000 | number}}K</span>
+                      </div>
+                      <p-slider (onChange)="configureSalaryRange()" [(ngModel)]="salaryRange" [range]="true"></p-slider>
+                   </div>
+                   <!-- <div class="experience">
+                      <div class="mt-5 mb-3 bold d-flex justify-content-between">
+                         <span>Experience</span>
+                         <span>{{displayMinExperience || 0}} Yrs - {{displayMaxExperience || 15}}
+                            Yrs</span>
+                      </div>
+                      <p-slider (onChange)="configureExperienceRange()" [(ngModel)]="experienceRange"
+                         [range]="true"></p-slider>
+                   </div> -->
+                   <div class="mt-4 work-place">
+                      <span class="bold">Workplace</span>
+                      <div class="mt-2 form-check">
+                         <input (change)="workPlaceChanged(1,$event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck1" [checked]="getCheckedStatus('defaultCheck1')">
+                         <label class="mt-1 form-check-label" for="defaultCheck1">
+                            Onsite
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="workPlaceChanged(2, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck2" [checked]="getCheckedStatus('defaultCheck2')">
+                         <label class="form-check-label" for="defaultCheck2">
+                            Remote
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="workPlaceChanged(3, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck3" [checked]="getCheckedStatus('defaultCheck3')">
+                         <label class="form-check-label" for="defaultCheck3">
+                            Hybrid
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="workPlaceChanged(4,$event)" class="form-check-input" type="checkbox" value=""
+                            id="defaultCheck4" [checked]="getCheckedStatus('defaultCheck4')">
+                         <label class="form-check-label" for="defaultCheck4">
+                            Others
+                         </label>
+                      </div>
+                   </div>
+                   <div class="mt-4 job-type">
+                      <span class="bold">Job Type</span>
+                      <div class="mt-2 form-check">
+                         <input (change)="jobTypeChanged(1, $event)" class="form-check-input" type="checkbox" value=""
+                            id="defaultCheck5" [checked]="getCheckedStatus('defaultCheck5')">
+                         <label class="form-check-label" for="defaultCheck5">
+                            Full Time
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="jobTypeChanged(2, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck6" [checked]="getCheckedStatus('defaultCheck6')">
+                         <label class="form-check-label" for="defaultCheck6">
+                            Contractor
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="jobTypeChanged(3, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck7" [checked]="getCheckedStatus('defaultCheck7')">
+                         <label class="form-check-label" for="defaultCheck7">
+                            Contract to Hire
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="jobTypeChanged(4, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck8" [checked]="getCheckedStatus('defaultCheck8')">
+                         <label class="form-check-label" for="defaultCheck8">
+                            Freelancing
+                         </label>
+                      </div>
+                      <div class="form-check">
+                         <input (change)="jobTypeChanged(5, $event)" class="form-check-input" type="checkbox"
+                            id="defaultCheck9" [checked]="getCheckedStatus('defaultCheck9')">
+                         <label class="form-check-label" for="defaultCheck9">
+                            Others
+                         </label>
+                      </div>
+                   </div>
+                   <div class="mt-4 mb-5 job-location">
+                      <span class="mb-2 bold">Job Location</span>
+                      <p-dropdown [options]="countries" [(ngModel)]="selectedCountry" placeholder="Select a country"
+                         optionLabel="countryName" optionValue="countryID" [showClear]="true"></p-dropdown>
+                   </div>
 
-                  <div class="mt-auto apply-clear-filter">
-                     <button (click)="onSearch(true)" pButton pRipple type="button"
-                     class="p-element p-button-primary  p-button p-component apply-filter-btn" style="width: 100%;">
-                        <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
-                        <span>Apply Filter</span>
-                     </button>
-                     <button (click)="clearFilter()" pButton pRipple type="button" style="width: 100%;"
-                        class="p-button-outlined p-button-success">
-                        <span class="material-symbols-outlined"> filter_alt_off </span>
-                        <span class="ms-1">Clear Filter</span>
-                     </button>
-                  </div>
-               </div>
-            </div>
-            <div class="col-12 col-md-8 col-lg-9 d-flex flex-column">
-               <hb-applied-jobs (totalSavedEmitter)="increaseSavedJobCount($event)"
-                  (totalAppliedEmitter)="increaseAppliedJobCount($event)" (pageNumber)="newPage($event)"
-                  [appliedJob]="searchJobResponse" [order]="toggleNewest.default"
-                  [clientPage]="clientPage" [companyPage]="companyPage" ></hb-applied-jobs>
-            </div>
-         </div>
+                   <div class="mt-auto apply-clear-filter">
+                      <button (click)="onSearch(true)" pButton pRipple type="button"
+                      class="p-element p-button-primary  p-button p-component apply-filter-btn" style="width: 100%;">
+                         <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
+                         <span>Apply Filter</span>
+                      </button>
+                      <button (click)="clearFilter()" pButton pRipple type="button" style="width: 100%;"
+                         class="p-button-outlined p-button-success">
+                         <span class="material-symbols-outlined"> filter_alt_off </span>
+                         <span class="ms-1">Clear Filter</span>
+                      </button>
+                   </div>
+                </div>
+             </div>
+          </div>
       </div>
    </div>
 </div>

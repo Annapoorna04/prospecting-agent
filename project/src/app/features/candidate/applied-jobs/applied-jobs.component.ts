@@ -112,7 +112,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             email: this.candidateService.getUserEmail(),
             city: this.candidateService.getUserCity(),
             country: this.candidateService.getCountryID(),
-            mobile: this.candidateService.getUserMobile().split('-')
+            mobile: this.candidateService.getUserMobile()
         }
         this.setupApplyForm();
 
@@ -153,6 +153,83 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             default:
                 return '#000'; // Default
         }
+    }
+
+    getStatusClass(searchJobData: any): string {
+        if (searchJobData.isApplied) {
+            return 'applied';
+        }
+        
+        switch (searchJobData?.status) {
+            case 'REJECTED':
+            case 'CLOSED':
+            case 'CANCELLED':
+                return 'rejected';
+            case 'COMPLETED':
+            case 'FINISHED':
+                return 'completed';
+            case 'PENDING':
+            case 'ONHOLD':
+                return 'pending';
+            default:
+                return 'applied';
+        }
+    }
+
+    getStatusText(searchJobData: any): string {
+        if (searchJobData.isApplied) {
+            return 'Applied';
+        }
+        
+        switch (searchJobData?.status) {
+            case 'REJECTED':
+                return 'Rejected';
+            case 'CLOSED':
+                return 'Closed';
+            case 'CANCELLED':
+                return 'Cancelled';
+            case 'COMPLETED':
+            case 'FINISHED':
+                return 'Completed';
+            case 'PENDING':
+                return 'Pending';
+            case 'ONHOLD':
+                return 'On Hold';
+            default:
+                return 'Applied';
+        }
+    }
+
+    getMobileNumber(): string {
+        if (!this.candidateInfo?.mobile) {
+            return 'N/A';
+        }
+        
+        // If it's an array, combine country code and mobile number
+        if (Array.isArray(this.candidateInfo.mobile)) {
+            const countryCode = this.candidateInfo.mobile[0] || '';
+            const mobileNumber = this.candidateInfo.mobile[1] || '';
+            return countryCode && mobileNumber ? `${countryCode}-${mobileNumber}` : (countryCode || mobileNumber || 'N/A');
+        }
+        
+        // If it's a string, check if it contains a hyphen (country code format)
+        if (typeof this.candidateInfo.mobile === 'string') {
+            if (this.candidateInfo.mobile.includes('-')) {
+                // Already in correct format like "+91-6382381384"
+                return this.candidateInfo.mobile;
+            } else {
+                // Just the number without country code, try to get country code from user data
+                const userMobile = this.candidateService.getUserMobile();
+                if (userMobile && userMobile.includes('-')) {
+                    const parts = userMobile.split('-');
+                    const countryCode = parts[0];
+                    return `${countryCode}-${this.candidateInfo.mobile}`;
+                }
+                return this.candidateInfo.mobile;
+            }
+        }
+        
+        return 'N/A';
     }
 
     radioClicked(e: any) {
