@@ -775,7 +775,8 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.candidateUserID = this.selectedCandidateDetails.userID;
     formObject.interviewerUserID = this.selectedInteviewer;
     formObject.timeZoneID = 1;
-    formObject.status = "InterviewScheduled";
+    // Set status based on whether it's a special round or not
+    formObject.status = this.isSpecialRound ? "SpecialInterviewScheduled" : "InterviewScheduled";
     formObject.InteviewDate = new Date(this.selectedCandidateInterviewDate);
 
     this.candidateService.getValue(this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType, 'interviewTypeID').subscribe((e: any) => {

@@ -569,7 +569,6 @@ export class CommonService {
       `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
     );
   }
-
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

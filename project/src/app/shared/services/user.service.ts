@@ -594,7 +594,6 @@ export class UserService {
     return this.http.post<any>(url, body);
   }
 
-
   userHasPassword(email: string): Observable<any> {
     const url = `${this.aggBaseUrl}/Account/userhaspassword?email=${encodeURIComponent(email)}`;
     return this.http.get<any>(url);

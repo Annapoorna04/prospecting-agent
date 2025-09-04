@@ -257,8 +257,8 @@
                                                     class="pi pi-user-edit"></i>View/Edit
                                                 Profile</a>
                                         </ng-template>
-                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
-                                            routerLink="/changepassword"><i class="pi pi-key"></i>Change Password</a>
+                                        <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="openChangePassword(); op1.toggle($event)">
+                                            <i class="pi pi-key"></i>Change Password</a>
                                         <a *ngIf="Temppage !== '/change-password/temp-password'" (click)="op1.toggle($event)"
                                             routerLink="/multifactor-authentication">
                                             <i class="pi pi-lock"></i>
@@ -356,39 +356,71 @@
 </p-dialog>
 
 @if(contactUsPopup){
-    <p-dialog [(visible)]="contactUsPopup"  header="Contact Us" [breakpoints]="{ '960px': '75vw' }" [style]="{ width: '55vw' }" [draggable]="false" [resizable]="false" (visibleChange)="closeContactUsPopup()" [modal]="true">
-        <div [formGroup]="contactForm">
-            <div class="row">
-                <div class="col-md-3">
-                    <label for="category" class="block">Category<Span class="mandatory">*</Span></label>
+    <div class="contact-modal-overlay">
+        <div class="contact-modal">
+            <div class="contact-modal-content">
+                <!-- Header Icon -->
+                <div class="contact-icon">
+                    <img src="assets/images-v2/Contact_Us.svg" alt="Contact Us Icon" />
                 </div>
-                <div class="col-md-6"><p-dropdown [options]="categoryList" id="category"
-                    optionLabel="name" placeholder="Select category" formControlName="EnquiryCategoryID"
-                    optionValue="id" [showClear]="true"></p-dropdown></div>
-            </div>
-            <div class="row mt-4">
-                <div class="col-md-3">
-                    <label for="message" class="block">Message<Span class="mandatory">*</Span></label>
-                </div>
-                <div class="col-md-6">
-                    <textarea rows="4" cols="30" pInputTextarea id="message" style="height: 140px"
+                
+                <!-- Title -->
+                <h2 class="contact-title">Contact us</h2>
+                
+                <!-- Description -->
+                <p class="contact-description">Need help? Our team is here to resolve your issues quickly — just drop us a message.</p>
+                
+                <!-- Form -->
+                <form [formGroup]="contactForm" class="contact-form" (ngSubmit)="contactUsSubmit()">
+                    <!-- Category Field -->
+                    <div class="form-field">
+                        <label for="category" class="field-label">Category<span class="required">*</span></label>
+                        <p-dropdown 
+                            [options]="categoryList" 
+                            id="category"
+                            optionLabel="name" 
+                            placeholder="Choose Category" 
+                            formControlName="EnquiryCategoryID"
+                            optionValue="id" 
+                            [showClear]="true"
+                            class="form-dropdown">
+                        </p-dropdown>
+                        <small class="error-message" *ngIf="contactForm.get('EnquiryCategoryID')?.errors?.['required'] && contactForm.get('EnquiryCategoryID')?.touched">
+                            Please select a category.
+                        </small>
+                    </div>
+                    
+                    <!-- Description Field -->
+                    <div class="form-field">
+                        <label for="message" class="field-label">Description<span class="required">*</span></label>
+                        <textarea 
+                            id="message"
+                            formControlName="enquiryMessage"
+                            class="form-textarea"
+                            placeholder="Enter description"
                             [ngClass]="{'ng-invalid ng-dirty': contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched}"
-                            placeholder="" formControlName="enquiryMessage"></textarea>
-                        <span class="p-error block"
-                            *ngIf="contactForm.get('enquiryMessage')?.invalid && contactForm.get('enquiryMessage')?.touched">
-                            <small *ngIf="contactForm.get('enquiryMessage')?.errors?.['required']">Please enter the
-                                message</small>
-                            <small class="block text-danger"
-                                *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">Enquiry message should
-                                be upto 2000 characters.
-                            </small>
-                        </span>
-                </div>
+                            required></textarea>
+                        <small class="error-message" *ngIf="contactForm.get('enquiryMessage')?.errors?.['required'] && contactForm.get('enquiryMessage')?.touched">
+                            Please enter a description.
+                        </small>
+                        <small class="error-message" *ngIf="contactForm.get('enquiryMessage')?.errors?.['maxlength']">
+                            Description should be up to 2000 characters.
+                        </small>
+                    </div>
+                    
+                    <!-- Buttons -->
+                    <div class="button-container">
+                        <button type="button" class="cancel-button" (click)="closeContactUsPopup()">Cancel</button>
+                        <button type="submit" class="send-button" [disabled]="!this.contactForm.valid">Send</button>
+                    </div>
+                </form>
             </div>
         </div>
-        <div class="col-md-12 text-center mt-3">
-            <button pButton type="submit" label="Send" class="p-button-primary" icon="pi pi-send" [disabled]="!this.contactForm.valid"
-                iconPos="right" (click)="contactUsSubmit()"></button>
-        </div>
-    </p-dialog>
+    </div>
 }
+
+<!-- Change Password Modal -->
+<hb-change-password 
+    [isVisible]="showChangePasswordModal"
+    (modalClosed)="onChangePasswordModalClosed()">
+</hb-change-password>

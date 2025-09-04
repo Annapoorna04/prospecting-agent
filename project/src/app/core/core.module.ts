@@ -8,7 +8,7 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
 import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
-import { ChangePasswordComponent } from './components/change-password/change-password.component';
+
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
@@ -38,7 +38,7 @@ import { EyetrackingComponent } from './components/bot-interview/eyetracking/eye
     VerifiedComponent,
     PendingComponent,
     ExpiredComponent,
-    ChangePasswordComponent,
+
     PermissionDeniedComponent,
     ConfirmEmailComponent,
     ResetPasswordComponent,

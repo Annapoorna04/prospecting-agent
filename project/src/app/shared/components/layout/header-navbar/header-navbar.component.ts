@@ -78,6 +78,7 @@ export class HeaderNavbarComponent implements OnInit {
   profileImage: any;
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
   contactUsPopup: boolean = false;
+  showChangePasswordModal: boolean = false;
   loggedInUser: any;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
@@ -706,5 +707,13 @@ export class HeaderNavbarComponent implements OnInit {
 
   onLogoClick() {
     this.router.navigateByUrl('/home');
+  }
+
+  openChangePassword() {
+    this.showChangePasswordModal = true;
+  }
+
+  onChangePasswordModalClosed() {
+    this.showChangePasswordModal = false;
   }
 }

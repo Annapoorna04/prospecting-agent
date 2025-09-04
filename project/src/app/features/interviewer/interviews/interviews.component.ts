@@ -138,6 +138,8 @@ export class InterviewsInterviewerComponent implements OnInit {
         return 'Cancelled By Company';
       case 'InterviewScheduled':
         return 'Interview Scheduled';
+      case 'SpecialInterviewScheduled':
+        return 'Special Interview Scheduled';
       case 'InterviewCompleted':
         return 'Interview Completed';
       case 'FeedbackPending':

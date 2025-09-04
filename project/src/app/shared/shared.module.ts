@@ -87,6 +87,7 @@ import { CustomDropdownComponent } from '../shared/custom-dropdown/custom-dropdo
 import { FileSizePipe } from './pipes/file-size.pipe';
 import { CustomPaginationComponent } from '../shared/components/custom-pagination/custom-pagination.component';
 import { ViewAllNotificationsComponent } from './components/view-all-notifications/view-all-notifications.component';
+import { ChangePasswordComponent } from '../core/components/change-password/change-password.component';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -156,7 +157,8 @@ import { ViewAllNotificationsComponent } from './components/view-all-notificatio
     CustomDropdownComponent,
     FileSizePipe,
     CustomPaginationComponent,
-    ViewAllNotificationsComponent
+    ViewAllNotificationsComponent,
+    ChangePasswordComponent
   ],
   imports: [
     FullCalendarModule,
@@ -263,7 +265,8 @@ import { ViewAllNotificationsComponent } from './components/view-all-notificatio
     CustomDropdownComponent,
     FileSizePipe,
     CustomPaginationComponent,
-    ViewAllNotificationsComponent
+    ViewAllNotificationsComponent,
+    ChangePasswordComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
 })

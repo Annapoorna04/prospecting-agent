@@ -449,7 +449,7 @@ export class AppComponent implements OnInit {
     { route: '/company/reschedule-slot-selection' },
     // , featureId: 2
     { route: '/company/jobs' },
-    { route: '/changepassword' },
+
   ];
 
   async requestNotificationPermission() {

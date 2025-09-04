@@ -807,7 +807,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     formObject.candidateUserID = this.selectedCandidateDetails.userID;
     formObject.interviewerUserID = this.selectedInteviewer;
     formObject.timeZoneID = 1;
-    formObject.status = "InterviewScheduled";
+    // Set status based on whether it's a special round or not
+    formObject.status = this.isFromSpecialRound ? "SpecialInterviewScheduled" : "InterviewScheduled";
     const interviewDateStr = (this.selectedCandidateInterviewDate || this.getCurrentActiveDate().toISOString().split('T')[0]);
     formObject.InteviewDate = `${interviewDateStr}T00:00:00.000Z`;
 

@@ -201,6 +201,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
     { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
     { name: 'FeedbackPending', value: 'FeedbackPending' },
     { name: 'Pending', value: 'Pending' },
@@ -2502,6 +2503,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return 'Cancelled By Company';
       case 'InterviewScheduled':
         return 'Interview Scheduled';
+      case 'SpecialInterviewScheduled':
+        return 'Special Interview Scheduled';
       case 'InterviewCompleted':
         return 'Interview Completed';
       case 'FeedbackPending':
@@ -2562,6 +2565,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           'In-Progress': 'Inprogress',
           'InterviewScheduled': 'InterviewScheduled',
           'Interview Scheduled': 'InterviewScheduled',
+          'SpecialInterviewScheduled': 'Special Interview Scheduled',
+          'Special Interview Scheduled': 'Special Interview Scheduled',
           'NoShow': 'NoShow',
           'No Show': 'NoShow'
         };
@@ -2594,7 +2599,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     // If still no statuses are displayed, show at least the common ones
     if (this.interviewStatusList.every((status: any) => !status.display)) {
       console.log('No statuses found, showing common ones');
-      const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'NoShow'];
+      const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'Special Interview Scheduled', 'NoShow'];
       this.interviewStatusList.forEach((status: any) => {
         if (commonStatuses.includes(status.name)) {
           status.display = true;

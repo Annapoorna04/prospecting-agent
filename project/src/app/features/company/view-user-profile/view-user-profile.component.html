@@ -87,7 +87,7 @@
                                  <span>{{ getFormattedTimezone(fetchedData?.timezone) }}</span>
                               </div>
                            </div>
-                           <button *ngIf="!previewMode" class="verify-id-button" type="button"
+                           <button *ngIf="!previewMode && !isCompanyUser()" class="verify-id-button" type="button"
                               (click)="verifyProfile()">
                               Verify your ID
                            </button>

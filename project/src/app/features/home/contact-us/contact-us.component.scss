@@ -42,10 +42,12 @@ mat-form-field {
         display: block;
     }
 }
+
 .p-inputtext,textarea {
     border: 1px solid rgb(189 189 189) !important;
     font-family: 'Inter', sans-serif;
 }
+
 .p-inputtext:enabled:focus, textarea:focus{
     box-shadow: 0 0 4px rgb(167 246 170) !important;
     border: 1px solid var(--blue) !important;

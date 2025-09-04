@@ -1676,6 +1676,13 @@ export class ViewUserProfileComponent implements AfterViewInit {
     }
   }
 
+  // Check if current user is a Company User or Company Admin
+  isCompanyUser(): boolean {
+    return this.loginData?.userType?.includes('COMPANY_USER') || 
+           this.loginData?.userType?.includes('COMPANY_ADMIN') || 
+           false;
+  }
+
   // Verify profile method (placeholder)
   verifyProfile(): void {
     // Implement profile verification logic here

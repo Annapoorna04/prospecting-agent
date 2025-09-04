@@ -873,3 +873,311 @@ tr:last-child {
   }
 }
 
+// Contact Modal Styles
+.contact-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.contact-modal {
+  width: 622px;
+  height: 401px;
+  flex-shrink: 0;
+  border-radius: 24px;
+  border: 1px solid var(--Gray-Primary, #C6C6C6);
+  background: #FFF;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.contact-modal-content {
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+// Contact Icon
+.contact-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 8px;
+  
+  img {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+// Contact Title
+.contact-title {
+  width: 362px;
+  height: 29px;
+  flex-shrink: 0;
+  color: #222;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%; /* 26px */
+  margin: 0;
+}
+
+// Contact Description
+.contact-description {
+  color: var(--Text-Subtext, #797979);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%; /* 15.6px */
+  text-align: center;
+  margin: 0 0 13px;
+}
+
+// Form
+.contact-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Form Field
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+// Field Label
+.field-label {
+  color: var(--Gray-700, #344054);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px; /* 166.667% */
+  margin: 0;
+  
+  .required {
+    color: #FF0000;
+  }
+}
+
+// Input Container
+.input-container {
+  display: flex;
+  height: 40px;
+  padding: 8px 12px 8px 14px;
+  align-items: center;
+  gap: 8px;
+  flex: 1 0 0;
+  border: 1px solid #D0D5DD;
+  border-radius: 8px;
+  background: #FFF;
+  
+  &:focus-within {
+    border-color: #22BD52;
+    box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+  }
+}
+
+// Form Input
+.form-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: Poppins;
+  font-size: 14px;
+  color: #101828;
+  
+  &::placeholder {
+    color: #667085;
+  }
+  
+  &:focus {
+    outline: none;
+  }
+}
+
+// Form Dropdown
+.form-dropdown {
+  width: 100%;
+  
+  ::ng-deep .p-dropdown {
+    width: 100% !important;
+    height: 40px;
+    border: 1px solid #D0D5DD;
+    border-radius: 8px;
+    background: #FFF;
+    font-family: Poppins;
+    font-size: 14px;
+    color: #101828;
+    
+    &:focus {
+      outline: none;
+      border-color: #22BD52;
+      box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+    }
+    
+    &.ng-invalid.ng-dirty {
+      border-color: #F04438;
+      
+      &:focus {
+        border-color: #F04438;
+        box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.1);
+      }
+    }
+    
+    .p-dropdown-label {
+      padding: 8px 12px 8px 14px;
+      color: #101828;
+      
+      &.p-placeholder {
+        color: #667085;
+      }
+    }
+    
+    .p-dropdown-trigger {
+      width: 40px;
+      color: #667085;
+    }
+  }
+}
+
+// Form Textarea
+.form-textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid #D0D5DD;
+  border-radius: 8px;
+  padding: 8px 12px 8px 14px;
+  font-family: Poppins;
+  font-size: 14px;
+  color: #101828;
+  resize: vertical;
+  background: #FFF;
+  display: block;
+  
+  &::placeholder {
+    color: #667085;
+  }
+  
+  &:focus {
+    outline: none;
+    border-color: #22BD52;
+    box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+  }
+  
+  &.ng-invalid.ng-dirty {
+    border-color: #F04438;
+    
+    &:focus {
+      border-color: #F04438;
+      box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.1);
+    }
+  }
+}
+
+// Error Message
+.error-message {
+  color: #F04438;
+  font-family: Poppins;
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+}
+
+// Button Container
+.button-container {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+// Cancel Button
+.cancel-button {
+  width: 91px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: #FFF;
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: #F0FDF4;
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Send Button
+.send-button {
+  width: 105px;
+  height: 35px;
+  flex-shrink: 0;
+  border-radius: 34px;
+  border: 1px solid #19B00C;
+  background: #19B00C;
+  color: #FFF;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  -webkit-text-stroke-width: 0.1px;
+  -webkit-text-stroke-color: #19B00C;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: #16A009;
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+  
+  &:disabled {
+    background: #D0D5DD;
+    border-color: #D0D5DD;
+    color: #667085;
+    cursor: not-allowed;
+  }
+}
+
+// Invalid state for inputs
+.ng-invalid.ng-dirty {
+  border-color: #F04438 !important;
+  
+  &:focus {
+    border-color: #F04438 !important;
+    box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.1) !important;
+  }
+}
+

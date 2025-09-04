@@ -7,7 +7,7 @@ import { VerifiedComponent } from './core/components/verified/verified.component
 import { PendingComponent } from './core/components/pending/pending.component';
 import { ExpiredComponent } from './core/components/expired/expired.component';
 import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
-import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
+
 import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
@@ -84,9 +84,7 @@ export const routes: Routes = [
   {
     path: 'confirmemail', component: ConfirmEmailComponent,
   },
-  {
-    path: 'changepassword', component: ChangePasswordComponent,
-  },
+
   {
     path: 'resetpassword', component: ResetPasswordComponent,
   },

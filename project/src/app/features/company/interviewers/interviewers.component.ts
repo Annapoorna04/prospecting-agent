@@ -1,4 +1,4 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild, OnDestroy } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../job-post/post-job.service';
@@ -11,14 +11,14 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from "@angular/common";
-import { Subscription } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'hb-interviewers',
   templateUrl: './interviewers.component.html',
   styleUrl: './interviewers.component.scss',
 })
-export class InterviewersComponent implements OnInit {
+export class InterviewersComponent implements OnInit, OnDestroy {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
@@ -130,6 +130,7 @@ export class InterviewersComponent implements OnInit {
   experienceRange: any
   currentPage: number = 1;
   public routerSubscription: Subscription | undefined;
+  private searchSubscription: Subscription | undefined;
   showExtraType: boolean = false; // For showing more/less interviewer types
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
@@ -221,6 +222,17 @@ export class InterviewersComponent implements OnInit {
         this.handleNavigation(event.url);
       }
     });
+
+    // Setup inline search functionality
+    this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged()
+      )
+      .subscribe((searchValue: string) => {
+        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+        this.fetchAllInterviewers();
+      });
   }
 
   buildForm() {
@@ -571,6 +583,15 @@ export class InterviewersComponent implements OnInit {
 
     if (!isAllowed) {
       localStorage.removeItem('interviewers-filter');
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
     }
   }
 
