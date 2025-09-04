@@ -13,6 +13,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 
+
 @Component({
   selector: 'hb-virtual-interview-login',
   standalone: true,
@@ -320,3 +321,4 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
   });
 }
 }
+

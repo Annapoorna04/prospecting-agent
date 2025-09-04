@@ -411,7 +411,7 @@ export class CreditPointComponent implements OnInit, OnDestroy {
     }
 
     this.loadingService.showLoading();
-    this.companyService.exportBillingReportExcel(dateToSend).subscribe(
+    this.companyService.exportBillingReportExcel(dateToSend,this.loginData?.companyCode).subscribe(
         (data: any) => {
             if (data) {
                 saveAs(data, 'Company_Billing_Report.xlsx');

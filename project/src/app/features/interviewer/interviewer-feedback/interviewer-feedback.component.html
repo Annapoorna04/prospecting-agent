@@ -48,6 +48,11 @@
                                     (onChange)="onboard($event)"></p-checkbox>
                                 <label class="good-fit-check" for="onb">Onboard</label>
                             </div>
+                            <div class="check">
+                                <p-checkbox class="me-2 " inputId="ns" value="No Show" formControlName="overallopinion"
+                                    (onChange)="noShow($event)"></p-checkbox>
+                                <label class="good-fit-check" for="ns">No Show</label>
+                           </div>
                             }@else {
                             <div class="check"> 
                                 <p-checkbox class="me-2 " inputId="ag" value="Agree"
@@ -76,7 +81,11 @@
                                     formControlName="overallopinion" (onChange)="disagree($event)"></p-checkbox>
                                 <label class="good-fit-check" for="dis">Disagree</label>
                             </div>
-
+                     <div class="check">
+                     <p-checkbox class="me-2 " inputId="ns" value="No Show" formControlName="overallopinion"
+                        (onChange)="noShow($event)"></p-checkbox>
+                     <label  class="good-fit-check" for="ns">No Show</label>
+                  </div>
                         }
                         </div>
                         

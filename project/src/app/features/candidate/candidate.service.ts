@@ -58,7 +58,11 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Candidate/getprofile?userID=${this.loginData?.user?.userID}`;
         return this.http.get<CandidatePayload>(url);
     }
-
+    retrieveIDVerificationStatus(payload: { userID: number }) {
+        return this.http.post(`${environment.aggBaseUrl}/Payment/RetrieveIDVerificationStatus`, null, {
+            params: { userID: payload.userID }
+        });
+    }
     getInterviewerData(companyID: number | null = null): Observable<CandidatePayload> {
         this.loginData = this.userService.getLoginData()
 

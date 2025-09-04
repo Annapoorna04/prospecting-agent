@@ -561,13 +561,6 @@ export class BotInterviewComponent implements OnDestroy {
         data = JSON.parse(data)
       }
 
-      if (!data?.core?.masterData) {
-        this.loadingService.showLoading()
-        this.commonService.getMasterData().subscribe(masterData => {
-          this.loadingService.hideLoading()
-          this.store.dispatch(loadMasterDataAction({ masterData }));
-        })
-      }
 
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
@@ -1516,7 +1509,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
             video: {
               displaySurface: 'monitor',
               logicalSurface: true,
-              cursor: 'always'
+              cursor: 'always',
+              frameRate: { ideal: 30, max: 30 }
             },
             audio: true
           };
@@ -1608,14 +1602,19 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
           : 'video/webm',
       });
 
+
       this.mediaRecorder.ondataavailable = async (event) => {
         if (event.data && event.data.size > 0) {
-          this.bufferChunks.push(event.data);
+          // Clone the data to prevent it from being garbage collected
+          const clonedData = new Blob([event.data], { type: 'video/webm' });
+          this.bufferChunks.push(clonedData);
 
+          // Use a larger minimum chunk size (10MB)
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          if (bufferedBlob.size >= this.MIN_CHUNK_SIZE) {
+          if (bufferedBlob.size >= 5 * 1024 * 1024) { // 5MB
             await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
-            this.bufferChunks = [];
+            // Keep last 1MB in buffer to ensure smooth transitions
+            this.bufferChunks = this.bufferChunks.slice(-1);
           }
         }
       };
@@ -1736,7 +1735,6 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.isScreenSharingActive = false; // Reset screen sharing flag
     }
   }
-
   private async waitForAllChunksUploaded() {
     try {
       await Promise.all(this.pendingUploads);
@@ -1781,6 +1779,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       throw error;
     }
   }
+
 
 private handleStopSharing() {
   this.recordingStooppedByUser = true;

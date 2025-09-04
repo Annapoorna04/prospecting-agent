@@ -1,0 +1,7 @@
+
+> hiperbrains-ui@0.0.0 build-qa
+> ng build --configuration=qa --output-hashing=all
+
+Prerendered 0 static routes.
+Application bundle generation failed. [51.062 seconds]
+

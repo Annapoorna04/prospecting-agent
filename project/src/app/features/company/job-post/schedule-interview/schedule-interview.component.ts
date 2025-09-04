@@ -1759,41 +1759,46 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
       });
     }
     else if (this.addSlotType === 'interviewer') {
-      let initialData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
-      let finalData = JSON.parse(JSON.stringify(this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability));
-      
-      // `inititalSlotpopupSelectedDate` is assumed to be a local date (e.g., 2025-06-25T00:00:00.000 in local time)
+      const interviewerData = this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex];
+      const IST_OFFSET_MINUTES = -330;
+      const userTimezoneOffset = new Date().getTimezoneOffset(); 
+    
+      const initialData = JSON.parse(JSON.stringify(interviewerData.selectedInterviewerAvailability));
+      const finalData = JSON.parse(JSON.stringify(interviewerData.selectedInterviewerAvailability));
+    
+      let adjustedDate = new Date(this.inititalSlotpopupSelectedDate);
+      if (userTimezoneOffset !== IST_OFFSET_MINUTES) {
+        adjustedDate.setDate(adjustedDate.getDate() - 1);
+      }
+    
       const localMidnightDate = new Date(
-        this.inititalSlotpopupSelectedDate.getFullYear(),
-        this.inititalSlotpopupSelectedDate.getMonth(),
-        this.inititalSlotpopupSelectedDate.getDate()
+        adjustedDate.getFullYear(),
+        adjustedDate.getMonth(),
+        adjustedDate.getDate()
       );
-      
-      // Convert to ISO string in UTC format
+    
       const selectedDate = this.convertToDateISOString(localMidnightDate);
-      
-     // let selectedDate = this.convertToDateISOString(this.inititalSlotpopupSelectedDate);
+    
       let count = 0;
-
       finalData.userAvailabilityDateTime.forEach((entry: any) => {
         if (this.convertToDateISOString(entry.date) === selectedDate) {
           count++;
           entry.availabilityTimeDTO = [...this.getDateArray.value];
         }
       });
-
+    
       if (count === 0) {
         finalData.userAvailabilityDateTime.push({
           date: selectedDate,
           availabilityTimeDTO: [...this.getDateArray.value]
         });
       }
-
-      this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerAvailability = finalData;
-
+    
+      interviewerData.selectedInterviewerAvailability = finalData;
+    
       this.newInterviewAndAvailabilityModel.forEach((model: any, index: number) => {
-        let availability = model.selectedInterviewerAvailability;
-
+        const availability = model.selectedInterviewerAvailability;
+    
         if (availability?.userAvailabilityDateTime) {
           availability.userAvailabilityDateTime.forEach((entry: any) => {
             if (entry.availabilityTimeDTO) {
@@ -1809,22 +1814,29 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
               entry.availabilityTimeDTO = entry.availabilityTimeDTO.filter((slot: any) => !slot.isInterviewScheduled);
             }
           });
-
-          availability.userAvailabilityDateTime = availability.userAvailabilityDateTime.filter((entry: any) => entry.availabilityTimeDTO?.length > 0);
+    
+          // Filter empty entries
+          availability.userAvailabilityDateTime = availability.userAvailabilityDateTime.filter(
+            (entry: any) => entry.availabilityTimeDTO?.length > 0
+          );
         }
-
+    
+        // Clean up DayTime availability
         if (availability?.userAvailabilityDayTime) {
-          availability.userAvailabilityDayTime = availability.userAvailabilityDayTime.filter((entry: any) => entry.availabilityTimeDTO?.length > 0);
+          availability.userAvailabilityDayTime = availability.userAvailabilityDayTime.filter(
+            (entry: any) => entry.availabilityTimeDTO?.length > 0
+          );
         }
-
+    
+        // Set flag for special user ID
         if (model.selectedInterviewerDetails.userID === -1001) {
           this.isSlotSelectedForNewInterviewer = true;
         }
-
+    
+        // Filter and label menu options
         model.filteredInterviewerAvailability = this.filteroutAvalibility(JSON.parse(JSON.stringify(availability)));
-
         const isEmpty = model.filteredInterviewerAvailability.length === 0;
-
+    
         model.interviewerMenuItems = [
           {
             label: isEmpty ? 'Add slots' : 'Update slots',
@@ -1850,26 +1862,28 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
             },
           },
         ];
-
+    
+        // Optional merge step
         if (!isEmpty) {
           model.filteredInterviewerAvailability = this.mergeAvailabilityTimes(model.filteredInterviewerAvailability);
         }
       });
-
+    
       localStorage.setItem('specialRound-newInterviewer', JSON.stringify(this.newInterviewAndAvailabilityModel));
 
       const finalResult = this.finalPayload(finalData, initialData);
       const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
-
+    
       const formObject = {
         userAvailabilityDateTime: finalResult.userAvailabilityDateTime,
         userAvailabilityDayTime: [],
         createdDate: new Date(),
-        userId: this.newInterviewAndAvailabilityModel[this.selectedInterviewerIndex].selectedInterviewerDetails.userID,
+        userId: interviewerData.selectedInterviewerDetails.userID,
         createdBy: loginData?.email,
         dataChangedToUtc: true
       };
-
+    
+      // Submit form
       this.availabilityService.setAvailability(formObject).subscribe({
         next: () => {
           this.fetchInterviewerAvailability();
@@ -1887,8 +1901,8 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
           this.loader.hideLoading();
         }
       });
-
     }
+    
     this.closeSlotPopup()
   }
   fetchInterviewerAvailability() {

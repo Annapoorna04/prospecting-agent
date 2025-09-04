@@ -594,13 +594,15 @@ export class UserService {
     return this.http.post<any>(url, body);
   }
 
+
   userHasPassword(email: string): Observable<any> {
     const url = `${this.aggBaseUrl}/Account/userhaspassword?email=${encodeURIComponent(email)}`;
     return this.http.get<any>(url);
   }
-
+  
   resetPasswordWithToken(payload: { email: string; token: string; newPassword: string; confirmPassword: string }): Observable<any> {
     const url = `${this.aggBaseUrl}/Account/resetpassword`;
+
     return this.http.post<any>(url, {
       email: payload.email,
       token: payload.token,
