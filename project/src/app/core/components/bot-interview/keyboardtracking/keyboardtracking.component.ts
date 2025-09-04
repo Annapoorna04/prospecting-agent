@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { BotViolationTrackingService, KeyboardTrackingViolation } from '../../../../shared/services/bot-violationtracking.service';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 
 export interface KeyboardViolationEvent {
   type: 'DEVELOPER_TOOLS' | 'SCREENSHOT_ATTEMPT' | 'TAB_SWITCHING' | 'COPYING_ATTEMPT' | 'SAVE_ATTEMPT' | 'PRINT_ATTEMPT' | 'PASTE_ATTEMPT' | 'FORBIDDEN_KEY';
@@ -12,7 +13,25 @@ export interface KeyboardViolationEvent {
 @Component({
   selector: 'hb-keyboardtracking',
   templateUrl: './keyboardtracking.component.html',
-  styleUrls: ['./keyboardtracking.component.scss']
+  styleUrls: ['./keyboardtracking.component.scss'],
+  animations: [
+    trigger('warningAnimation', [
+      state('void', style({
+        opacity: 0,
+        transform: 'translate(-50%, -50%) scale(0.8)'
+      })),
+      state('*', style({
+        opacity: 1,
+        transform: 'translate(-50%, -50%) scale(1)'
+      })),
+      transition('void => *', [
+        animate('300ms ease-out')
+      ]),
+      transition('* => void', [
+        animate('200ms ease-in')
+      ])
+    ])
+  ]
 })
 export class KeyboardtrackingComponent implements OnInit, OnDestroy {
   @Input() userID: string = '';
@@ -152,7 +171,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     const violationType: KeyboardViolationEvent['type'] = 'FORBIDDEN_KEY';
     const keyCombination = 'Right Click';
     
-    this.handleViolation(violationType, keyCombination, true, null as any);
+    this.handleViolation(violationType, keyCombination, true, null);
   }
 
   @HostListener('window:click', ['$event'])
@@ -163,7 +182,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
       const violationType: KeyboardViolationEvent['type'] = 'FORBIDDEN_KEY';
       const keyCombination = 'Left Click (Forbidden Target)';
       
-      this.handleViolation(violationType, keyCombination, false, null as any);
+      this.handleViolation(violationType, keyCombination, false, null);
     }
   }
 
@@ -284,7 +303,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     violationType: KeyboardViolationEvent['type'], 
     keyCombination: string, 
     shouldPrevent: boolean, 
-    event: KeyboardEvent
+    event: KeyboardEvent | null
   ): void {
     const now = Date.now();
     const violationKey = `${violationType}_${keyCombination}`;
@@ -296,7 +315,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
       }
     }
     
-    if (shouldPrevent) {
+    if (shouldPrevent && event) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -634,7 +653,7 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
       prevented: true
     };
     
-    this.handleViolation(type, violation.keyCombination, true, {} as KeyboardEvent);
+    this.handleViolation(type, violation.keyCombination, true, null);
   }
 
   private getSimulatedKeyCombination(type: KeyboardViolationEvent['type']): string {

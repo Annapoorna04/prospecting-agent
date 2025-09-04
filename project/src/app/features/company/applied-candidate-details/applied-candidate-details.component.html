@@ -43,10 +43,10 @@
               {{ appliedListData?.number }}
             </div>
           </div>
-          <div class="candidate-timezone-row" *ngIf="appliedListData?.timezone">
+          <div class="candidate-timezone-row" *ngIf="appliedListData?.timezone && appliedListData.timezone !== 'N/A'">
             <div class="candidate-timezone">
               <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
-              {{ appliedListData?.timezone }}
+              {{ getFormattedTimezone(appliedListData.timezone) }}
             </div>
             <button class="view-full-profile-btn" (click)="viewFullProfile()">
               View full profile

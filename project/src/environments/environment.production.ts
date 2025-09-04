@@ -19,6 +19,7 @@ export const environment = {
     clientId: '863zezt5c7zyon',
     scope: 'r_basicprofile openid profile email'
   },
+  videocallingBaseUrl: 'https://videocalling.hiperbrains.com',
   showOldHiperBrainsToggle: false,
   oldHiperBrainsUrl: 'https://portal.hiperbrains.com'
 };

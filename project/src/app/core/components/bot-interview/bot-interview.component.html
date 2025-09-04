@@ -68,63 +68,35 @@
                <div *ngIf="selectedSkillId && getSelectedSkillQuestion()">
                  
                   
-                  <div class="question-container">
-                     <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index">
-                        <ng-container *ngIf="currentSelectedQuestion == i">
-                           <label for="qns" class="question-text">{{i+1}}. {{data?.questionText}}</label>
-                           <div class="answer-options">
-                              <div
-                                 [ngStyle]="data?.answer === data?.answerAID ? {
-                                   'border-radius': '12px',
-                                   'border': '1px solid #E9E9E9',
-                                   'background': '#EBF9FF',
-                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
-                                 } : {}"
-                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                                 (click)="setAnswer(data.questionID,data?.answerAID, data)">
-                                 <span class="name">{{data.answerAText}}</span>
-                                 <img *ngIf="data?.answer === data?.answerAID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
-                              </div>
-                              <div
-                                 [ngStyle]="data?.answer === data?.answerBID ? {
-                                   'border-radius': '12px',
-                                   'border': '1px solid #E9E9E9',
-                                   'background': '#EBF9FF',
-                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
-                                 } : {}"
-                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                                 (click)="setAnswer(data.questionID,data?.answerBID, data)">
-                                 <span class="name">{{data.answerBText}}</span>
-                                 <img *ngIf="data?.answer === data?.answerBID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
-                              </div>
-                              <div
-                                 [ngStyle]="data?.answer === data?.answerCID ? {
-                                   'border-radius': '12px',
-                                   'border': '1px solid #E9E9E9',
-                                   'background': '#EBF9FF',
-                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
-                                 } : {}"
-                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                                 (click)="setAnswer(data.questionID,data?.answerCID, data)">
-                                 <span class="name">{{data.answerCText}}</span>
-                                 <img *ngIf="data?.answer === data?.answerCID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
-                              </div>
-                              <div
-                                 [ngStyle]="data?.answer === data?.answerDID ? {
-                                   'border-radius': '12px',
-                                   'border': '1px solid #E9E9E9',
-                                   'background': '#EBF9FF',
-                                   'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
-                                 } : {}"
-                                 class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
-                                 (click)="setAnswer(data.questionID,data?.answerDID, data)">
-                                 <span class="name">{{data.answerDText}}</span>
-                                 <img *ngIf="data?.answer === data?.answerDID" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
-                              </div>
+                                                                               <div class="question-container">
+                         
+                         <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index; trackBy: trackByQuestionIndex">
+                           <div *ngIf="currentSelectedQuestion == i" 
+                                [attr.data-question-index]="i"
+                                style="display: block;">
+                              <label for="qns" class="question-text">{{i+1}}. {{data?.questionText}}</label>
+                                                             <div class="answer-options">
+                                                                     <div
+                                      *ngFor="let option of getAnswerOptions(data); let optionIndex = index"
+                                      [ngStyle]="data?.answer === option.id ? {
+                                        'border-radius': '12px',
+                                        'border': '1px solid #E9E9E9',
+                                        'background': '#EBF9FF',
+                                        'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
+                                      } : {}"
+                                      class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
+                                      (click)="debugClick(data.questionID, option.id, data, $event)"
+                                      (mousedown)="debugClick(data.questionID, option.id, data, $event)"
+                                      style="cursor: pointer; user-select: none; pointer-events: auto;"
+                                      [attr.data-option-id]="option.id"
+                                      [attr.data-question-id]="data.questionID">
+                                      <span class="name">{{option.text}}</span>
+                                      <img *ngIf="data?.answer === option.id" src="assets/images-v2/check.svg" alt="Selected" class="check-icon">
+                                   </div>
+                               </div>
                            </div>
                         </ng-container>
-                     </ng-container>
-                  </div>
+                     </div>
 
                   <!-- Pagination -->
                   <div class="pagination-container">
@@ -170,12 +142,14 @@
                            </div>
                         </div>
                         
-                        <div class="pagination-dots">
-                           <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index">
+                                                 <div class="pagination-dots">
+                            
+                            <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index; trackBy: trackByQuestionIndex">
                               <div *ngIf="dot.type === 'number'" 
                                    class="pagination-dot" 
                                    [ngClass]="getPaginationDotClass(dot.index)"
-                                   (click)="goToQuestion(dot.index)">
+                                   (click)="goToQuestion(dot.index)"
+                                   style="cursor: pointer;">
                                  {{dot.value}}
                               </div>
                               <div *ngIf="dot.type === 'ellipsis'" 
@@ -198,20 +172,21 @@
                </div>
 
                <!-- Tracking System Integration -->
-               <div *ngIf="selectedSkillId" class="tracking-section">
-                  <hb-tracking-integration
-                     #trackingIntegration
-                     [userID]="userService.loggedInUser?.userID?.toString() || ''"
-                     [candidateId]="candidateId"
-                     [interviewScheduleID]="interviewScheduleID?.toString() || ''"
-                     [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
-                     [isFacialTracking]="isFacialTracking"
-                     [examDurationMinutes]="totalMinutes"
-                     (violationDetected)="onTrackingViolation($event)"
-                     (warningTriggered)="onTrackingWarning($event)"
-                     (trackingStatusChanged)="onTrackingStatusChanged($event)">
-                  </hb-tracking-integration>
-               </div>
+                               <div *ngIf="selectedSkillId" class="tracking-section">
+                   <hb-tracking-integration
+                      #trackingIntegration
+                      [userID]="userService.loggedInUser?.userID?.toString() || ''"
+                      [candidateId]="candidateId"
+                      [interviewScheduleID]="interviewScheduleID?.toString() || ''"
+                      [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
+                      [isFacialTracking]="isFacialTracking"
+                      [examDurationMinutes]="totalMinutes"
+                      (violationDetected)="onTrackingViolation($event)"
+                      (warningTriggered)="onTrackingWarning($event)"
+                      (trackingStatusChanged)="onTrackingStatusChanged($event)"
+                      style="display: none;">
+                   </hb-tracking-integration>
+                </div>
             </div>
 
          </div>

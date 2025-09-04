@@ -39,7 +39,7 @@
               </p>
               <p class="user-info" id="user-timezone-display" *ngIf="user.timezone">
                 <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
-                {{ user.timezone }}
+                {{ getFormattedTimezone(user.timezone) }}
               </p>
               
               <!-- ID Verification Status -->

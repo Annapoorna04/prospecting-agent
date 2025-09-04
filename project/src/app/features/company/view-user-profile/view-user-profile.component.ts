@@ -2401,6 +2401,11 @@ export class ViewUserProfileComponent implements AfterViewInit {
     this.filterForm.patchValue({ [field]: value });
   }
 
+  // Helper method to format timezone display using centralized TimezoneService
+  getFormattedTimezone(timezoneOffset: string | undefined | null): string {
+    return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
+  }
+
   goToPage(page: number): void {
     this.currentPage = page;
     this.filterForm.patchValue({ pageOffSet: page });

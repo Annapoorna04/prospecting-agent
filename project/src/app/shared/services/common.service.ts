@@ -565,10 +565,11 @@ export class CommonService {
     return this.http.get(`${environment.aggBaseUrl}/common/checkTNCVerification?types=${types}`)
   }
   getInterviewLinkToken(email: string, interviewId: string): Observable<any> {
-  return this.http.get<any>(
-    `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
-  );
-}
+    return this.http.get<any>(
+      `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
+    );
+  }
+
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

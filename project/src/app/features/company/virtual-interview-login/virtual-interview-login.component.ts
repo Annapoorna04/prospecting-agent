@@ -11,11 +11,13 @@ import { CommonModule } from '@angular/common';
 import { co } from '@fullcalendar/core/internal-common';
 import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
+import { SharedModule } from '../../../shared/shared.module';
+
 
 @Component({
   selector: 'hb-virtual-interview-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, SharedModule],
   templateUrl: './virtual-interview-login.component.html',
   styleUrl: './virtual-interview-login.component.scss'
 })
@@ -319,3 +321,4 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
   });
 }
 }
+
