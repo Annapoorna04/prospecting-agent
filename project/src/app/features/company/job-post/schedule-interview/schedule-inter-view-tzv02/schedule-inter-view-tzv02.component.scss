@@ -687,7 +687,7 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 20px;
+    padding: 12px;
     color: #9C080A;
     font-size: 11px;
     text-align: center;
@@ -2979,4 +2979,9 @@
   &:hover {
     background: #1BA80F;
   }
+}
+.notslot-add-icon{
+  padding: 0px 2px 0px 6px;
+  position: relative;
+  bottom: -4px;
 }

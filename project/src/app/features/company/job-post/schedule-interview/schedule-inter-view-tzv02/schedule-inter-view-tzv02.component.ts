@@ -2596,7 +2596,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.updateModalTimes();
     } else if (this.modalType === 'interview-preview') {
       this.updateModalInterviewerDisplays();
-
       this.checkModalInterviewerAvailabilityOnOpen();
     }
     
@@ -3641,7 +3640,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       // Fallback: if no timeZoneName, use country-based timezone
       const timezone = this.timezoneService.getTimezoneByCountryId(countryID);
       const abbreviation = this.timezoneService.getTimezoneAbbreviation(timezone);
-
       return `${abbreviation} (${abbreviation} Time)`;
     } catch (error) {
       return '';
@@ -3676,6 +3674,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.candidateSlots = [];
     }
   }
+
+
+
+
+
 
 
   private updateTab2ParticipantDisplays(): void {
@@ -3759,7 +3762,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (!selectedDate) {
         return;
       }
-
 
       // Parse time slot (e.g., "09:00–10:00")
       const timeSlotLabel = selectedTimeSlot.label || selectedTimeSlot.value || '';
@@ -4048,7 +4050,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     } catch (error) {
       return false;
     }
-
   }
   private getInterviewerIanaTimezone(interviewer: any): string {
     try {
