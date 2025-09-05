@@ -31,7 +31,7 @@
                 {{ getInitials(candidate.name || 'Unknown') }}
               </div>
             </div>
-            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" [alt]="candidate.name" />
+            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl"/>
           </div>
           <div class="text-block">
             <div class="name">{{ candidate.name || 'Unknown Name' }}</div>
@@ -42,7 +42,7 @@
         <!-- Center: Location -->
         <div class="center-section">
           <div class="location-line">
-            <img src="assets/images-v2/locate-icon.svg" alt="">
+            <img src="assets/images-v2/locate-icon.svg">
             <span class="location-text">
               <ng-container *ngIf="candidate.stateID && candidate.countryID">
                 {{ candidate.stateID | idToNamePipe:'stateID' | async }}, {{ candidate.countryID |
@@ -57,7 +57,7 @@
               <ng-container *ngIf="!candidate.stateID && !candidate.countryID">
                 Location not specified
               </ng-container>
-              <ng-container *ngIf="candidate.timezone && (candidate.stateID || candidate.countryID)">; {{ candidate.timezone.split(' ')[0] }} ({{ candidate.timezone.split(' ')[0] === 'IST' ? 'IndiaStandard Time' : candidate.timezone }})
+              <ng-container *ngIf="candidate.timezone && (candidate.stateID || candidate.countryID)">; {{ candidate.timezone }}
               </ng-container>
             </span>
           </div>
@@ -65,7 +65,7 @@
 
         <!-- Right: Badge -->
         <div class="right-section">
-          <img src="assets/images-v2/round-icon.svg" class="badge-img">
+          <img src="assets/images-v2/round-icon.svg" class="badge-img"/>
           <div class="candidate-badge">{{ candidate.badge }}</div>
         </div>
       </div>
@@ -135,7 +135,7 @@
                 </div> -->
             </div>
 
-            <div class="filters">
+            <div class="filters" *ngIf="!isLoadingInterviewers && !interviewerLoadError && hasAnyInterviewers">
               <div class="filter-dropdowns">
                 <app-custom-dropdown [options]="interviewerTypeOptions" [selectedOption]="selectedInterviewerTypeOption"
                   (selectionChange)="onInterviewerTypeChange($event)" placeholder="All Interviewers"
@@ -174,7 +174,8 @@
 
                       <!-- Search Results -->
                       <div *ngFor="let interviewer of searchResults" class="search-result-item"
-                        (click)="onSearchResultSelect(interviewer)">
+                        (click)="onSearchResultSelect(interviewer)"
+                        (mousedown)="$event.preventDefault()">
                         <div class="result-email">
                           <span class="email-text">{{ interviewer.name }}</span>
                           <span class="email-subtext">{{ interviewer.email }}</span>
@@ -209,13 +210,72 @@
           </div>
 
           <!-- Empty State -->
-          <div class="empty-state"
-            *ngIf="!isLoadingInterviewers && !interviewerLoadError && currentInterviewers.length === 0">
-            <!-- <p>No interviewers available for the selected criteria.</p> -->
-            <p>No interviewers available.</p>
+          <div class="empty-state-container"
+            *ngIf="!isLoadingInterviewers && !interviewerLoadError && !hasAnyInterviewers">
+            <div class="empty-state-message">
+              <p class="empty-title">Oops, no interviewers here yet. Go ahead, add interviewers!</p>
+            </div>
+            
+            <div class="empty-state-search-card">
+              <div class="search-icon-container">
+                <img src="assets/images-v2/nointerview-searchicon.svg">
+              </div>
+              <h3 class="search-card-title">Search and Add Interviewers</h3>
+              <div class="search-input-container">
+                <span class="material-symbols-outlined search-input-icon">search</span>
+                <input type="text" 
+                       placeholder="Search by name or email" 
+                       [(ngModel)]="searchText" 
+                       (ngModelChange)="onSearchTextChange()" 
+                       (blur)="onSearchInputBlur()"
+                       class="search-input-field">
+                
+                <!-- Search Dropdown -->
+                <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching || noInterviewersFound)">
+                  <div class="search-results">
+                    <!-- Loading State -->
+                    <div *ngIf="isSearching" class="search-loading">
+                      <span class="material-symbols-outlined rotating">refresh</span>
+                      Searching...
+                    </div>
+
+                    <!-- No Interviewers Found from Backend -->
+                    <div *ngIf="!isSearching && noInterviewersFound && searchText.trim()" class="no-results">
+                      No interviewers found. Search with email or name.
+                    </div>
+
+                    <!-- No Results (General) -->
+                    <div *ngIf="!isSearching && !noInterviewersFound && searchResults.length === 0 && searchText.trim()" class="no-results">
+                      No interviewers found for "{{ searchText }}"
+                    </div>
+
+                    <!-- Search Results -->
+                    <div *ngFor="let interviewer of searchResults" class="search-result-item"
+                      (click)="onSearchResultSelect(interviewer)"
+                      (mousedown)="$event.preventDefault()">
+                      <div class="result-email">
+                        <span class="email-text">{{ interviewer.name }}</span>
+                        <span class="email-subtext">{{ interviewer.email }}</span>
+                      </div>
+                      <div class="result-action">
+                        <span class="material-symbols-outlined add-icon">add</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-
-
+          <div class="no-results-from-filtering" 
+               *ngIf="!isLoadingInterviewers && !interviewerLoadError && hasAnyInterviewers && currentInterviewers.length === 0">
+            <div class="no-results-message">
+              <p class="no-results-title">No interviewers match your current filters.</p>
+              <p class="no-results-subtitle">
+                Adjust your filter criteria or use the search bar above to find more interviewers.
+                <span class="material-symbols-outlined arrow-pointing">arrow_forward</span>
+              </p>
+            </div>
+          </div>
 
           <!-- No Matching Slots Message for All Interviewers 
             <div class="no-matching-slots-message-all" *ngIf="selectedSlot && hasAnyInterviewersWithoutMatchingSlots()">
@@ -234,7 +294,7 @@
                     {{ getInitials(iv.name || 'Unknown') }}
                   </div>
                 </div>
-                <img *ngIf="iv.avatar" [src]="iv.avatar" alt="" class="avatar sm">
+                <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm">
                 <div class="meta">
                   <div class="name-row">
                     <span class="name">{{iv.name || 'Unknown Name'}}</span>
@@ -244,7 +304,7 @@
                     <span class="email">{{iv.email}}</span>
                   </div>
                   <div class="sub">
-                    <img src="assets/images-v2/locate-icon.svg" alt="">
+                    <img src="assets/images-v2/locate-icon.svg">
                     <span class="location-info">
                       <!-- For newly added interviewers from search, show their location/zone info -->
                       <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerLocation">
@@ -266,9 +326,9 @@
                       </ng-template>
                     </span>
                     <span class="gap"></span>
-                    <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                    <img src="assets/images-v2/pay-icon.svg"> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
                     <span class="gap"></span>
-                    <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                    <img src="assets/images-v2/Star-icon.svg"> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
                   </div>
                 </div>
               </div>
@@ -276,8 +336,8 @@
               <div class="iv-right">
                 <button class="select-btn" [class.selected]="isInterviewerSelected(iv)"
                   (click)="toggleInterviewerSelection(iv)">
-                  <span *ngIf="!isInterviewerSelected(iv)"><img src="assets/images-v2/add-icon.svg" alt=""></span>
-                  <span *ngIf="isInterviewerSelected(iv)"><img src="assets/images-v2/selected-icon.svg" alt=""></span>
+                  <span *ngIf="!isInterviewerSelected(iv)"><img src="assets/images-v2/add-icon.svg"></span>
+                  <span *ngIf="isInterviewerSelected(iv)"><img src="assets/images-v2/selected-icon.svg"></span>
                 </button>
               </div>
 
@@ -348,7 +408,7 @@
                 {{ getInitials(candidate.name || 'Unknown') }}
               </div>
             </div>
-            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" alt="Candidate" class="avatar sm">
+            <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" class="avatar sm">
             <div class="cmeta">
               <div class="cl1">Candidate</div>
               <div class="cl2">{{candidate.name || 'Unknown Name'}}</div>
@@ -365,7 +425,7 @@
                 </ng-template>
               </div>
               <div class="cl3">
-                <img src="assets/images-v2/locate-icon.svg" alt="">
+                <img src="assets/images-v2/locate-icon.svg">
                 <span class="location-info">
                   <ng-container *ngIf="candidate.stateID && candidate.countryID && candidate.timezone">
                     {{ candidate.stateID | idToNamePipe:'stateID' | async }}/{{ candidate.countryID |
@@ -406,7 +466,7 @@
                     {{ getInitials(interviewer.name || 'Unknown') }}
                   </div>
                   </div>
-                    <img *ngIf="interviewer.avatar" [src]="interviewer.avatar" class="avatar xs" alt="">
+                    <img *ngIf="interviewer.avatar" [src]="interviewer.avatar" class="avatar xs">
                     <div class="result-info">
                       <div class="result-name">{{interviewer.name || 'Unknown Name'}}</div>
                       <div class="result-details">
@@ -432,7 +492,7 @@
                     {{ getInitials(iv.name || 'Unknown') }}
                   </div>
                 </div>
-                <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm" alt="">
+                <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm">
                 <div class="pcol">
                   <div class="prow" style="display: flex; align-items: center; justify-content: space-between;">
                     <div><span class="pname">{{iv.name || 'Unknown Name'}} <span class="pbadge"
@@ -459,9 +519,9 @@
                         }}</ng-container>
                     </span>
                     <span class="gap"></span>
-                    <img src="assets/images-v2/pay-icon.svg" alt=""> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
+                    <img src="assets/images-v2/pay-icon.svg"> {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
                     <span class="gap"></span>
-                    <img src="assets/images-v2/Star-icon.svg" alt=""> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
+                    <img src="assets/images-v2/Star-icon.svg"> Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
 
 
                   </div>
@@ -479,7 +539,7 @@
                     {{ getInitials(ci.name || 'Unknown') }}
                   </div>
                 </div>
-                <img *ngIf="ci.avatar" [src]="ci.avatar" class="avatar sm" alt="">
+                <img *ngIf="ci.avatar" [src]="ci.avatar" class="avatar sm">
                 <div class="pcol">
                   <div class="prow">
                     <div><span class="pname">{{ci.name || 'Unknown Name'}} <span class="pbadge">Client Interviewer</span></span></div>
@@ -624,7 +684,7 @@
               {{ getInitials(candidate.name || 'Unknown') }}
             </div>
           </div>
-          <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" alt="Candidate" class="avatar sm">
+          <img *ngIf="candidate.avatarUrl" [src]="candidate.avatarUrl" class="avatar sm">
           <div class="cmeta">
             <div class="cl1">Candidate</div>
             <div class="cl2">{{candidate.name || 'Unknown Name'}}</div>
@@ -687,7 +747,7 @@
                   {{ getInitials(iv.name || 'Unknown') }}
                 </div>
               </div>
-              <img *ngIf="iv.avatar" [src]="iv.avatar" alt="Interviewer" class="avatar sm">
+              <img *ngIf="iv.avatar" [src]="iv.avatar" class="avatar sm">
               <div class="iv-info">
                 <div class="iv-header">
                   <div class="iv-name">{{iv.name || 'Unknown Name'}}</div>
@@ -705,13 +765,13 @@
                         *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else ivNoSel">
                         <ng-container *ngIf="iv.availabilityChecked; else checkingAvailability">
                           <span class="iv-slot" *ngIf="iv.isAvailable && iv.modalDisplaySlot && iv.modalDisplayDate">
-                            <img class="notbusy-icon mb-2" src="assets/images-v2/notbusy-Icon.svg" alt="">
+                            <img class="notbusy-icon mb-2" src="assets/images-v2/notbusy-Icon.svg">
                             {{iv.modalDisplaySlot}} | {{iv.modalDisplayDate}}
                             <!-- <ng-container *ngIf="iv.modalDisplayZone">| {{iv.modalDisplayZone}}</ng-container>
                             <ng-container *ngIf="iv.modalDisplayZoneFull">| {{iv.modalDisplayZoneFull}}</ng-container> -->
                           </span>
                           <span class="no-slot busy" *ngIf="!iv.isAvailable"> <img class="busy-icon mb-2"
-                              src="assets/images-v2/busy-Icon.svg" alt=""> Busy</span>
+                              src="assets/images-v2/busy-Icon.svg" > Busy</span>
                         </ng-container>
                         <ng-template #checkingAvailability>
                           <span class="no-slot">Checking availability...</span>
@@ -726,15 +786,15 @@
                 </div>
                 <div class="iv-details">
                   <span class="score">
-                    <img src="assets/images-v2/Star-icon.svg" alt="">
+                    <img src="assets/images-v2/Star-icon.svg">
                     Score: {{iv.score !== undefined && iv.score !== null ? iv.score : 'N/A'}}
                   </span>
                   <span class="rate">
-                    <img src="assets/images-v2/pay-icon.svg" alt="">
+                    <img src="assets/images-v2/pay-icon.svg">
                     {{iv.rate !== undefined && iv.rate !== null ? iv.rate : 'N/A'}}
                   </span>
                   <span class="timezone">
-                    <img src="assets/images-v2/locate-icon.svg" alt="">
+                    <img src="assets/images-v2/locate-icon.svg">
                     <span class="location-info">
                       <!-- <ng-container *ngIf="iv.userProfiles?.userDetails?.stateID && iv.userProfiles?.user?.countryID">
                          {{ iv.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}, {{ iv.userProfiles.user.countryID | idToNamePipe:'countryID' | async }}
@@ -774,7 +834,7 @@
               <div class="interviewer-card-modal client" 
                    *ngFor="let ci of modalClientInterviewers"
                    [class.highlighted]="highlightedInterviewerEmail === ci.email">
-                <img [src]="ci.avatar" alt="Client Interviewer" class="avatar sm">
+                <img [src]="ci.avatar" class="avatar sm">
                 <div class="iv-info">
                   <div class="iv-header">
                     <div class="iv-name">{{ci.name}}</div>
@@ -805,11 +865,11 @@
                   </div>
                   <div class="iv-details">
                     <span class="email">
-                      <img src="assets/images-v2/email-icon.svg" alt="">
+                      <img src="assets/images-v2/email-icon.svg">
                       {{ci.email}}
                     </span>
                     <span class="timezone">
-                      <img src="assets/images-v2/locate-icon.svg" alt="">
+                      <img src="assets/images-v2/locate-icon.svg">
                       <span class="location-info">
                         <ng-container *ngIf="ci.userProfiles?.userDetails?.stateID && ci.userProfiles?.user?.countryID">
                           {{ ci.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}, {{

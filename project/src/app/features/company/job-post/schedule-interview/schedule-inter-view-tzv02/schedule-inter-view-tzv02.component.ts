@@ -220,7 +220,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     tz: '',
     countryID: null as number | null,
     stateID: null as number | null,
-    timezone: ''
+    timezone: '',
+    timeZoneName: '',
+    utcOffset: ''
   };
 
   candidateSlots: Slot[] = [];
@@ -475,6 +477,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   isLoadingInterviewers = false;
   interviewerLoadError = false;
   highlightedInterviewerEmail: string | null = null;
+  get hasAnyInterviewers(): boolean {
+    return this.allInterviewers.length > 0;
+  }
 
   // Loading state management
   private loadingStates = {
@@ -1425,11 +1430,18 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
         if (timeZones && timeZones.length > 0) {
           this.timezones = timeZones;
-          this.timezoneOptions = timeZones.map((tz: any) => ({
-            label: `${tz.timeZoneName} (UTC${tz.utcOffset})`,
-            value: tz.timeZoneName,
-            data: tz
-          }));
+          this.timezoneOptions = timeZones.map((tz: any) => {
+            let abbreviation = '';
+            if (tz.timeZoneName && tz.timeZoneName.includes(' ')) {
+              abbreviation = tz.timeZoneName.split(' ').map((word: string) => word.charAt(0)).join('').toUpperCase();
+            }            
+            return {
+              label: `${tz.timeZoneName}-${abbreviation} (UTC${tz.utcOffset})`,
+              value: tz.timeZoneName,
+              data: tz,
+              abbreviation: abbreviation
+            };
+          });
 
           this.selectedTz = '' as any;
           this.selectedTzMain = '' as any;
@@ -1454,7 +1466,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.userID = params['userID'] || null;
       this.jobPostID = params['jobId'] ? Number(params['jobId']) : null;
       this.jobPostCode = params['jobPostCode'] || null;
-      this.currentRound = params['currentRound'] ? Number(params['currentRound']) : 1;
+      this.currentRound = params['currentRound'] !== undefined && params['currentRound'] !== null ? 
+        (Number(params['currentRound']) === 0 ? 1 : Number(params['currentRound'])) : 1;
       this.totalRounds = params['totalRounds'] ? Number(params['totalRounds']) : 1;
 
       if (this.userID) {
@@ -2071,14 +2084,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   }
   private refreshCurrentInterviewers(): void {
     const filteredInterviewers = this.getFilteredAndSortedInterviewers();
-    const newlyAddedInterviewers = this.allInterviewers.filter(iv => iv.isNewlyAddedFromSearch);
-    const combinedInterviewers = [...newlyAddedInterviewers];
-    filteredInterviewers.forEach(iv => {
-      if (!iv.isNewlyAddedFromSearch) {
-        combinedInterviewers.push(iv);
-      }
-    });
-    this.currentInterviewers = combinedInterviewers;
+    this.currentInterviewers = filteredInterviewers;
   }
   onSearchTextChange(): void {
     if (this.searchText && this.searchText.trim().length > 0) {
@@ -2087,8 +2093,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.showSearchDropdown = false;
       this.searchResults = [];
       this.noInterviewersFound = false;
-      // Don't call getInterviewerData() when clearing search to avoid visible refresh
-      // The base interviewer data is already loaded and newly added cards are preserved
     }
   }
   private searchInterviewersByAPI(searchText: string): void {
@@ -2102,7 +2106,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       next: (response: any) => {
         this.isSearching = false;
         if (response && response.data) {
-          // Check if the response indicates no interviewers found
           if (response.data.length === 0 && response.message === "No interviewers found") {
             this.noInterviewersFound = true;
             this.searchResults = [];
@@ -2592,6 +2595,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     if (this.modalType === 'add-time-slot') {
       this.updateModalTimes();
     } else if (this.modalType === 'interview-preview') {
+      this.updateModalInterviewerDisplays();
       this.checkModalInterviewerAvailabilityOnOpen();
     }
     
@@ -2983,6 +2987,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       const user = data.userProfiles.user;
       this.candidate.name = `${user.firstName} ${user.lastname}`.trim();
       this.candidate.countryID = user.countryID;
+      
+      // Set timezone data from API response
+      this.candidate.timeZoneName = data.timeZoneName || '';
+      this.candidate.utcOffset = data.utcOffset || '';
       this.candidate.timezone = this.getTimezoneDisplay(user.countryID);
 
       this.candidate.avatarUrl = user.profilePhoto || '';
@@ -3622,21 +3630,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   private getTimezoneDisplay(countryID: number): string {
     try {
-
-      const timezone = this.timezoneService.getTimezoneByCountryId(countryID);
-
-      const abbreviation = this.timezoneService.getTimezoneAbbreviation(timezone);
-
-      if (abbreviation === 'IST') {
-        return 'IST (+05:30)';
-      } else if (abbreviation === 'GMT') {
-        return 'GMT (+00:00)';
-      } else if (abbreviation === 'EST') {
-        return 'EST (-05:00)';
-      } else if (abbreviation === 'PST') {
-        return 'PST (-08:00)';
+      // Use timeZoneName from backend (e.g., "India Standard Time") to create abbreviation
+      if (this.candidate.timeZoneName && this.candidate.timeZoneName.includes(' ')) {
+        const words = this.candidate.timeZoneName.split(' ');
+        const abbreviation = words.map((word: string) => word.charAt(0)).join('').toUpperCase();
+        return `${abbreviation} (${this.candidate.timeZoneName})`;
       }
 
+      // Fallback: if no timeZoneName, use country-based timezone
+      const timezone = this.timezoneService.getTimezoneByCountryId(countryID);
+      const abbreviation = this.timezoneService.getTimezoneAbbreviation(timezone);
       return `${abbreviation} (${abbreviation} Time)`;
     } catch (error) {
       return '';
