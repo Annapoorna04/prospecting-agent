@@ -305,6 +305,7 @@
                   </div>
                   <div class="sub">
                     <img src="assets/images-v2/locate-icon.svg">
+
                     <span class="location-info">
                       <!-- For newly added interviewers from search, show their location/zone info -->
                       <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerLocation">
@@ -835,6 +836,7 @@
                    *ngFor="let ci of modalClientInterviewers"
                    [class.highlighted]="highlightedInterviewerEmail === ci.email">
                 <img [src]="ci.avatar" class="avatar sm">
+
                 <div class="iv-info">
                   <div class="iv-header">
                     <div class="iv-name">{{ci.name}}</div>
