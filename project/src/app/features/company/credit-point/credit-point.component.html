@@ -55,7 +55,7 @@
                     <!-- Secondary Action Buttons - Positioned to the right of the card -->
                     @if(companyService.getRoleManagementPrivilege(6,'Update')){
                     <div class="secondary-actions-standalone">
-                        <div class="action-link" (click)="changeSubscription()">
+                        <div class="action-link disabled" (click)="changeSubscription()">
                             <span class="change-subscription-text">Change Subscription</span>
                             <img src="assets/images-v2/Icon_right.svg" alt="arrow" class="action-arrow">
                         </div>

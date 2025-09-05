@@ -1211,14 +1211,21 @@
     [(visible)]="interviewerRateModelDisplay" [modal]="true" [style]="{ width: '45vw'}"
     (visibleChange)="updateRate(jobPostInterviewFormGroup)">
     <form [formGroup]="jobPostInterviewFormGroup">
-        <ng-container errorMessages>
-            <small class="block text-danger" *ngIf="interviewerRateResp?.data === 0">
-                No interviewers available. Please update the max accepted rate.
-            </small>
-            <small class="block text-danger" *ngIf="interviewerRateResp?.data > 0 && interviewerRateResp?.data < 3">
-                Very few interviewers available within selected max rate. Please update the max accepted rate.
-            </small>
-        </ng-container>
+        <div class="error-message-container">
+            <div class="d-flex justify-content-between align-items-center">
+                <ng-container errorMessages>
+                    <small class="block text-danger" *ngIf="interviewerRateResp?.data === 0">
+                        No interviewers available. Please update the max accepted rate.
+                    </small>
+                    <small class="block text-danger" *ngIf="interviewerRateResp?.data > 0 && interviewerRateResp?.data < 3">
+                        Very few interviewers available within selected max rate. Please update the max accepted rate.
+                    </small>
+                </ng-container>
+                <button type="button" class="close-btn" (click)="interviewerRateModelDisplay = false" aria-label="Close">
+                    <img src="../../../assets/images-v2/x-image.svg" alt="Close" />
+                </button>
+            </div>
+        </div>
         <div *ngIf="interviewerRateResp?.data >= 3">
             Total {{ interviewerRateResp?.data }} interviewers available.
         </div>

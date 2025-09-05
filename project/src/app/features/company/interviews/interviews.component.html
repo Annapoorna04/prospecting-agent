@@ -61,7 +61,7 @@
                            </div>
 
                            <div *ngIf="interviewData?.status"
-                              [ngStyle]="{'background-color': getStatusColors(interviewData?.status).background,'color': getStatusColors(interviewData?.status).text,'border-radius': '12px','padding': '4px 10px','font-size': '11px','min-width': '80px','text-align': 'center'}">
+                              [ngStyle]="{'background-color': getStatusColors(interviewData?.status).background,'color': getStatusColors(interviewData?.status).text,'border-radius': '12px','padding': '1px 12px','font-size': '11px','min-width': '80px','text-align': 'center'}">
                               {{ getStatusDisplayName(interviewData?.status) }}
                            </div>
 

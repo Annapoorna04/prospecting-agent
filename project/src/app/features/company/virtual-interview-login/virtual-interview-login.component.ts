@@ -12,6 +12,7 @@ import { co } from '@fullcalendar/core/internal-common';
 import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
+import { Messaging, getToken } from '@angular/fire/messaging';
 
 @Component({
   selector: 'hb-virtual-interview-login',
@@ -41,7 +42,8 @@ export class VirtualInterviewLoginComponent implements OnInit {
     private route: ActivatedRoute,
     private loadingSpinner: LoadingSpinnerService,
     private toastService: MessageService,
-    @Inject(PLATFORM_ID) private platformId: Object 
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private msg: Messaging
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -242,9 +244,18 @@ ngOnInit() {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
-      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
-      console.log(fCMToken);
-      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken:' ', keyGuid: this.guid ,interviewId: this.interviewId};
+      
+      // Check if FCM token exists, if not generate it
+      let fCMToken = sessionStorage.getItem('FCM_TOKEN');
+      if (!fCMToken) {
+        try {
+          fCMToken = await this.generateFCMToken();
+        } catch (error) {
+          fCMToken = '';
+        }
+      }
+      
+      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken: fCMToken || '', keyGuid: this.guid ,interviewId: this.interviewId};
       this.userService.login(loginPayload, 'virtualInterview').subscribe({
         next: (response) => {
           this.isLoading = false;
@@ -295,6 +306,34 @@ ngOnInit() {
         reject(err);
       }
     });
+  });
+}
+
+private async generateFCMToken(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!isPlatformBrowser(this.platformId)) {
+      resolve('');
+      return;
+    }
+
+    navigator.serviceWorker
+      .register('/firebase-messaging-sw.js', {
+        type: 'module',
+      })
+      .then((serviceWorkerRegistration) => {
+        getToken(this.msg, {
+          vapidKey: `BEYW7E1o2n280iNK_gmrPjasT9bSKYE-ucDRtMrP167UvBgyz7m-gcCDyYHAyKPAu_q_G0ZFPKC2O1uFuiXF6h0`,
+          serviceWorkerRegistration: serviceWorkerRegistration,
+        }).then((token: any) => {
+          sessionStorage.setItem('FCM_TOKEN', token);
+          resolve(token);
+        }).catch((error) => {
+          reject(error);
+        });
+      })
+      .catch((error) => {
+        reject(error);
+      });
   });
 }
 fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
