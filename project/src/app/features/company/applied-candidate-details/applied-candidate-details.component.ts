@@ -59,7 +59,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   customPlaybackRate: number = 1;
   showVideoSelection: boolean = false; // Add this property
   isVideoPaused: boolean = true; // Add this property to track video pause state
-
+  botResultPopup: boolean = false;
+  botResultData: any = {};
   user!: UserData;
   userDetails!: UserDetails;
   userSkills!: UserSkill[];
@@ -86,6 +87,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     private jobPostService: JobPostService,
     private postJobService: PostJobService,
     private loadingService: LoadingSpinnerService,
+
     private toastService: MessageService,
     private availabilityService: AvailabilityService,
     private http: HttpClient,
@@ -509,6 +511,23 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  viewInterviewScore() {
+    this.loadingService.showLoading()
+    this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading()
+        this.botResultPopup = true;
+        this.botResultData = res.data
+      }, error: (err: Error) => {
+        this.loadingService.hideLoading()
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    })
+  }
   // Method to get interview details by job and candidate
   getInterviewDetailsByJobAndCandidate(): void {
     

@@ -310,6 +310,9 @@
                       <button class="feedback-btn" *ngIf="!isBotInterview(round)" (click)="viewJobseekerFeedback(round)">
                         View jobseeker feedback
                       </button>
+                      <button class="feedback-btn" *ngIf="isBotInterview(round)" (click)="viewInterviewScore()">
+                        View detailed analysis
+                      </button>
                     </div>
                   </div>
 

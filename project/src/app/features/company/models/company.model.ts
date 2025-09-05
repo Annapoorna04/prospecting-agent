@@ -236,6 +236,8 @@ export interface InterviewSchedule {
   showJoinNow?: boolean;
   showReminder?: boolean;
   reminderText?: string;
+  botScheduledTime?: string;
+  botRemainingTime?: string;
 }
 
 export interface CandidateDetails {

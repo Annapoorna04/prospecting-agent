@@ -1308,7 +1308,7 @@ export class InterviewsComponent implements OnInit {
     }
     return 0;
   }
-getHoursAndMinutes(timeSpan: string): { hours: number, minutes: number, totalMinutes: number } {
+getHoursAndMinutes(timeSpan: string | undefined): { hours: number, minutes: number, totalMinutes: number } {
   if (!timeSpan) return { hours: 0, minutes: 0, totalMinutes: 0 };
 
   // Format: "d.hh:mm:ss.ffffff" or "hh:mm:ss"
@@ -1416,4 +1416,5 @@ getHoursAndMinutes(timeSpan: string): { hours: number, minutes: number, totalMin
 
     return interviewDate < currentDate;
   }
+
 }
