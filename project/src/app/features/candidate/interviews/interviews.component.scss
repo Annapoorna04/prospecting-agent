@@ -796,3 +796,588 @@ h3{
 th {
   color: var(--gray);
 }
+
+// Interview List Container
+.interview-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+// Modern Interview Card Styles
+.interview-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e8e8e8;
+  margin-bottom: 16px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+  }
+}
+
+.interview-card-content {
+  padding: 20px;
+}
+
+.interview-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.interview-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.info-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: #666;
+  min-width: 100px;
+}
+
+.info-value {
+  font-weight: 600;
+  color: #333;
+  
+  &.clickable {
+    color: #22BD52;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    
+    &:hover {
+      color: #1a9a42;
+      text-decoration: underline;
+    }
+  }
+}
+
+.interview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.detail-label {
+  font-weight: 400;
+  color: #666;
+  min-width: 120px;
+}
+
+.detail-value {
+  font-weight: 500;
+  color: #22BD52;
+  
+  &.clickable {
+    cursor: pointer;
+    transition: color 0.2s ease;
+    
+    &:hover {
+      color: #1a9a42;
+      text-decoration: underline;
+    }
+  }
+}
+
+.status-badge {
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: rgba(34, 189, 82, 0.1);
+  font-size: 13px;
+}
+
+.interview-card-actions {
+  display: flex;
+  align-items: center;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #22BD52;
+  
+  &:hover:not(.disabled) {
+    background-color: #e8f5e8;
+    transform: scale(1.05);
+  }
+  
+  &.disabled {
+    color: #d8dfe7;
+    cursor: not-allowed;
+    background-color: #f5f5f5;
+  }
+  
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+}
+
+.interview-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+  gap: 16px;
+}
+
+.interview-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  
+  &.interview-type {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.meta-label {
+  color: #7B7EB4;
+  font-weight: 400;
+}
+
+.meta-value {
+  color: #7B7EB4;
+  font-weight: 500;
+}
+
+.meta-separator {
+  color: #d0d0d0;
+  font-weight: 300;
+}
+
+.interview-type-icon {
+  display: flex;
+  align-items: center;
+  
+  .material-symbols-outlined {
+    color: #22BD52;
+    font-size: 16px;
+  }
+}
+
+.feedback-section {
+  display: flex;
+  align-items: center;
+}
+
+.feedback-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #22BD52;
+  background-color: transparent;
+  color: #22BD52;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #22BD52;
+    color: white;
+  }
+  
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+// Responsive Design
+@media screen and (max-width: 768px) {
+  .interview-card-content {
+    padding: 16px;
+  }
+  
+  .interview-card-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .interview-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .interview-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .meta-separator {
+    display: none;
+  }
+  
+  .action-buttons {
+    align-self: flex-end;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .interview-card-content {
+    padding: 12px;
+  }
+  
+  .info-label,
+  .detail-label {
+    min-width: 80px;
+  }
+  
+  .action-buttons {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  
+  .action-icon {
+    width: 28px;
+    height: 28px;
+    
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+}
+
+// Modern Filter Card Styles
+.filter-card {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e8e8e8;
+  overflow: hidden;
+}
+
+.filter-header {
+  padding: 20px 20px 0 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.filter-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  
+  .filter-icon {
+    color: #22BD52;
+    font-size: 20px;
+  }
+  
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+  }
+}
+
+.filter-content {
+  padding: 20px;
+}
+
+.filter-section {
+  margin-bottom: 24px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.filter-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  
+  .section-icon {
+    color: #22BD52;
+    font-size: 18px;
+  }
+  
+  h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+  }
+}
+
+.filter-section-content {
+  padding-left: 26px;
+}
+
+.search-input-container {
+  position: relative;
+  margin-bottom: 12px;
+  
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 16px;
+    z-index: 1;
+  }
+  
+  .search-input {
+    width: 100%;
+    padding: 10px 12px 10px 40px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s ease;
+    
+    &:focus {
+      outline: none;
+      border-color: #22BD52;
+      box-shadow: 0 0 0 2px rgba(34, 189, 82, 0.1);
+    }
+  }
+}
+
+.filter-dropdown {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.date-range-section {
+  margin-top: 12px;
+}
+
+.date-range-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #22BD52;
+  margin-bottom: 8px;
+}
+
+.date-inputs {
+  display: flex;
+  gap: 8px;
+  
+  .date-input {
+    flex: 1;
+  }
+}
+
+.checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-right: 12px;
+  cursor: pointer;
+  accent-color: #22BD52;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+  font-size: 14px;
+  
+  .checkbox-text {
+    color: #333;
+    font-weight: 400;
+  }
+  
+  .checkbox-count {
+    color: #666;
+    font-size: 12px;
+    background-color: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+  }
+}
+
+.show-more-section {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.show-more-link {
+  font-size: 12px;
+  color: #22BD52;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    color: #1a9a42;
+    text-decoration: underline;
+  }
+}
+
+.filter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.apply-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: #22BD52;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  
+  &:hover {
+    background-color: #1a9a42;
+  }
+  
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.clear-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: transparent;
+  color: #22BD52;
+  border: 1px solid #22BD52;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: #22BD52;
+    color: white;
+  }
+  
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+// Responsive Design for Filter
+@media screen and (max-width: 768px) {
+  .filter-content {
+    padding: 16px;
+  }
+  
+  .filter-header {
+    padding: 16px 16px 0 16px;
+  }
+  
+  .date-inputs {
+    flex-direction: column;
+  }
+  
+  .filter-actions {
+    flex-direction: row;
+    
+    .apply-filter-btn,
+    .clear-filter-btn {
+      flex: 1;
+    }
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .filter-content {
+    padding: 12px;
+  }
+  
+  .filter-header {
+    padding: 12px 12px 0 12px;
+  }
+  
+  .filter-section-content {
+    padding-left: 20px;
+  }
+}
