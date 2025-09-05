@@ -115,7 +115,7 @@
               {{s.label}}
             </button>
             <div class="no-slots-message" *ngIf="candidateSlots.length === 0">
-              No time slots available for {{ selectedDateQuick | date:'EEEE' }}.
+              No candidate availability today! Add interviewers from the list of available interviewers <img class="notslot-add-icon" src="assets/images-v2/notslot-addicon.svg"> and pick a time slot in the next step.
             </div>
           </div>
         </div>
@@ -305,7 +305,6 @@
                   </div>
                   <div class="sub">
                     <img src="assets/images-v2/locate-icon.svg">
-
                     <span class="location-info">
                       <!-- For newly added interviewers from search, show their location/zone info -->
                       <ng-container *ngIf="iv.isNewlyAddedFromSearch; else existingInterviewerLocation">
@@ -836,7 +835,6 @@
                    *ngFor="let ci of modalClientInterviewers"
                    [class.highlighted]="highlightedInterviewerEmail === ci.email">
                 <img [src]="ci.avatar" class="avatar sm">
-
                 <div class="iv-info">
                   <div class="iv-header">
                     <div class="iv-name">{{ci.name}}</div>

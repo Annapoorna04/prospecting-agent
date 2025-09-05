@@ -2596,7 +2596,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.updateModalTimes();
     } else if (this.modalType === 'interview-preview') {
       this.updateModalInterviewerDisplays();
-
       this.checkModalInterviewerAvailabilityOnOpen();
     }
     
@@ -3641,7 +3640,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       // Fallback: if no timeZoneName, use country-based timezone
       const timezone = this.timezoneService.getTimezoneByCountryId(countryID);
       const abbreviation = this.timezoneService.getTimezoneAbbreviation(timezone);
-
       return `${abbreviation} (${abbreviation} Time)`;
     } catch (error) {
       return '';
@@ -3676,6 +3674,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.candidateSlots = [];
     }
   }
+
+
+
+
+
 
 
   private updateTab2ParticipantDisplays(): void {
@@ -3759,7 +3762,6 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (!selectedDate) {
         return;
       }
-
 
       // Parse time slot (e.g., "09:00–10:00")
       const timeSlotLabel = selectedTimeSlot.label || selectedTimeSlot.value || '';
@@ -4048,55 +4050,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     } catch (error) {
       return false;
     }
-
   }
-  private updateModalTimes(): void {
-    try {
-      if (!this.showModal || this.modalType !== 'add-time-slot') {
-        return;
-      }
-      const selectedDate = this.activeTab === 'quick' ? this.selectedDateQuick : this.selectedDateCustom;
-      let selectedTimeSlot = this.selectedTimeSlotSecondaryOption;
-      let selectedTimezone = this.selectedTimezoneSecondaryOption;
-      if (!selectedDate) {
-        return;
-      }
-
-      // Parse time slot (e.g., "09:00–10:00")
-      const timeSlotLabel = selectedTimeSlot.label || selectedTimeSlot.value || '';
-      const timeParts = timeSlotLabel.split(/[–-]/).map((p: string) => p.trim());
-      if (timeParts.length !== 2) {
-        return;
-      }
-
-      const [startTime, endTime] = timeParts;
-      
-      // Create date string in the selected timezone instead of converting to UTC
-      const year = selectedDate.getFullYear();
-      const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
-      const day = String(selectedDate.getDate()).padStart(2, '0');
-      const dateString = `${year}-${month}-${day}`;
-
-      // Handle midnight crossing (e.g., "23:00-00:00")
-      let endDateString = dateString;
-      if (this.isTimeCrossingMidnight(startTime, endTime)) {
-        // If end time is earlier than start time, it crosses midnight
-        const nextDay = new Date(selectedDate);
-        nextDay.setDate(nextDay.getDate() + 1);
-        const nextYear = nextDay.getFullYear();
-        const nextMonth = String(nextDay.getMonth() + 1).padStart(2, '0');
-        const nextDayStr = String(nextDay.getDate()).padStart(2, '0');
-        endDateString = `${nextYear}-${nextMonth}-${nextDayStr}`;
-      }
-
-      // Resolve timezone to IANA format
-      const ianaTimezone = this.timezoneService.resolveToIana(selectedTimezone.value);
-
-      // Convert to UTC using the resolved IANA timezone
-      const utcStart = this.timezoneService.toUtcIso(dateString, startTime, ianaTimezone);
-      const utcEnd = this.timezoneService.toUtcIso(endDateString, endTime, ianaTimezone);
-
-
 
   private getInterviewerIanaTimezone(interviewer: any): string {
     try {
