@@ -570,7 +570,7 @@ export class CommonService {
     );
   }
 
-
+}
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>
 export type resetPasswordResponse = Prettier<DataResponseType<IResetPasswordForm>>
 export type changePasswordResponse = Prettier<DataResponseType<IChangePasswordForm>>
