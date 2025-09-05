@@ -610,6 +610,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   closeContactUsPopup(){
     this.contactForm.reset();
+    this.contactUsPopup = false;
   }
 
   public setUserImage(update?: boolean){
