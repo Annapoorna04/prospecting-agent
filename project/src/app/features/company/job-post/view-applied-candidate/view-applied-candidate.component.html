@@ -355,15 +355,40 @@
       </div>
       <div class="filter-section">
         <label class="filter-label">Location</label>
+        <input type="text" class="filter-input" placeholder="Type here"
+          (input)="searchLocation($event)" [(ngModel)]="locationTemp"
+          [ngModelOptions]="{standalone: true}" />
         <div class="filter-pills">
-          <button *ngFor="let loc of locationFilterList" type="button" class="filter-pill"
-            [ngClass]="{'selected': getCheckedLocation(loc.cityID)}" (click)="toggleLocation(loc.cityID)">
-            <ng-container *ngIf="getCheckedLocation(loc.cityID); else locText">
-              <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-              {{loc.cityName}}
+          <!-- Show search results if searching, otherwise show selected + default locations -->
+          <ng-container *ngIf="locationTemp && locationTemp.length > 0; else selectedLocations">
+            <button *ngFor="let loc of locationFilterList" type="button" class="filter-pill"
+              [ngClass]="{'selected': getCheckedLocation(loc.cityID)}" (click)="toggleLocation(loc.cityID)">
+              <ng-container *ngIf="getCheckedLocation(loc.cityID)">
+                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+              </ng-container>
+              <span class="pill-text">{{loc.cityName}}</span>
+            </button>
+          </ng-container>
+          <ng-template #selectedLocations>
+            <!-- Show selected locations first -->
+            <ng-container *ngFor="let loc of locationFilterListMaster">
+              <button *ngIf="getCheckedLocation(loc.cityID)" type="button"
+                class="filter-pill selected" (click)="toggleLocation(loc.cityID)">
+                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
+                <span class="pill-text">{{loc.cityName}}</span>
+              </button>
             </ng-container>
-            <ng-template #locText>{{loc.cityName}}</ng-template>
-          </button>
+            
+            <!-- Show first 3 unselected locations if less than 3 locations are selected -->
+            <ng-container *ngIf="getSelectedLocationCount() < 3">
+              <ng-container *ngFor="let loc of getDefaultLocations(); let i = index">
+                <button *ngIf="i < (3 - getSelectedLocationCount()) && !getCheckedLocation(loc.cityID)" 
+                  type="button" class="filter-pill" (click)="toggleLocation(loc.cityID)">
+                  <span class="pill-text">{{loc.cityName}}</span>
+                </button>
+              </ng-container>
+            </ng-container>
+          </ng-template>
         </div>
       </div>
       <div class="filter-section">

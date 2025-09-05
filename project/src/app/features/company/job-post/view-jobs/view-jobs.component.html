@@ -15,7 +15,7 @@
           <p-tabPanel header="Overview">
             <ng-container *ngIf="checkRole()">
               <!-- Job Summary Section -->
-              <div class="job-summary-box">
+              <div class="job-summary-box" *ngIf="checkJobSummaryPermissions()">
                 <div class="job-summary-heading">Job Summary</div>
                 <div class="job-summary-content">
                   <div class="job-summary-rectangles">

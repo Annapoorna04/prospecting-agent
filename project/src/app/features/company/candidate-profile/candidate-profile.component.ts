@@ -13,6 +13,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { CompanyService } from '../services/company.service';
 
 
 @Component({
@@ -126,7 +127,8 @@ export class CandidateProfileViewComponent implements OnInit {
     private commonService: CommonService,
     private postJobService: PostJobService,
     private availabilityService: AvailabilityService,
-    private timezoneService: TimezoneService, // Add timezone service
+    private timezoneService: TimezoneService,
+    private companyService: CompanyService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.initializeFilterForm();
@@ -189,6 +191,34 @@ export class CandidateProfileViewComponent implements OnInit {
       }
       this.loadInterviews();
     }
+  }
+
+  checkAllInterviewsPermissions(): boolean {
+    const loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    
+    // Company Admin always has access
+    if (loginData?.userType && loginData?.userType[0] == 'COMPANY_ADMIN') {
+      return true;
+    }
+  
+    // Check if user has Job Close or Job Update privileges (job post create/edit roles)
+    if (loginData?.userType && loginData?.userType[0] == 'COMPANY_USER') {
+      const jobClosePrivilege = this.companyService.getRoleManagementPrivilege(2, 'Job Close');
+      const jobUpdatePrivilege = this.companyService.getRoleManagementPrivilege(2, 'Job Update');
+      
+      return jobClosePrivilege || jobUpdatePrivilege;
+    }
+  
+    return false;
+  }
+
+  showUnauthorizedMessage(): void {
+    this.toastService.add({
+      severity: 'warn',
+      summary: 'Access Denied',
+      detail: 'You do not have permission to view All Interviews tab. Contact your administrator for access.',
+      life: 5000
+    });
   }
 
   // Interview related methods

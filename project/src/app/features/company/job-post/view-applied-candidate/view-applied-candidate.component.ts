@@ -86,7 +86,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   filter = true;
   countryID: any
   countryName: string = '';
-
+  locationTemp: any = ''
   todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
@@ -1910,6 +1910,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       localStorage.removeItem("job-seekers-applied-filter");
     }
     this.candidateName = '';
+    this.locationTemp = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
@@ -2235,6 +2236,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     return false
   }
 
+  getSelectedLocationCount(): number {
+    let temp = this.filterForm.value.location
+    return temp ? temp.length : 0
+  }
+  
+  getDefaultLocations(): any[] {
+    return this.locationFilterListMaster.slice(0, 3)
+  }
+
   locationClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.location
     if (e.target.checked) {
@@ -2250,21 +2260,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   searchLocation(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
-    if (temp.length == 0) {
-      temp = JSON.parse(JSON.stringify(this.locationFilterList))
-    }
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
-      temp = temp.map((item: any) => {
-        let formObject = { ...item }
-        formObject.display = true
-        return formObject
-      })
-      this.locationFilterList = temp
-    }
-    else {
-      this.locationFilterList = this.locationFilterListMaster
+    const searchValue = e?.target?.value?.toLowerCase() || '';
+    if (searchValue.length >= 1) {
+      const filtered = this.locationFilterListMaster.filter((item: any) =>
+        item.cityName.toLowerCase().includes(searchValue)
+      );
+      this.locationFilterList = filtered.map((item: any) => ({
+        ...item,
+        display: true
+      }));
+    } else {
+      this.locationFilterList = [];
     }
   }
 

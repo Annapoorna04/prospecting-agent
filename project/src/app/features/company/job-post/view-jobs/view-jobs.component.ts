@@ -742,6 +742,25 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     } else return false;
   }
 
+  checkJobSummaryPermissions(): boolean {
+    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+      return true;
+    }
+
+    if (this.checkPOC()) {
+      return true;
+    }
+
+    if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_USER') {
+      const jobClosePrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Job Close');
+      const jobUpdatePrivilege = this.companySerice.getRoleManagementPrivilege(2, 'Job Update');
+      
+      return jobClosePrivilege || jobUpdatePrivilege;
+    }
+
+    return false;
+  }
+
   ngOnDestroy() {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-seekers-applied-filter");
