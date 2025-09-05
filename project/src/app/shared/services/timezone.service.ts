@@ -723,6 +723,7 @@ export class TimezoneService {
       case '+2:00': timezoneName = 'EET'; break;      // Eastern European Time
       case '+3:00': timezoneName = 'MSK'; break;      // Moscow Standard Time
       case '+4:00': timezoneName = 'GST'; break;      // Gulf Standard Time
+      case '+4:30': timezoneName = 'AFT'; break;      // Afghanistan Time
       case '+5:00': timezoneName = 'PKT'; break;      // Pakistan Standard Time
       
       // North America - US Timezones
@@ -733,9 +734,6 @@ export class TimezoneService {
       case '-9:00': timezoneName = 'AKST'; break;     // Alaska Standard Time
       case '-10:00': timezoneName = 'HST'; break;     // Hawaii Standard Time
       case '-4:00': timezoneName = 'EDT'; break;      // Eastern Daylight Time
-      case '-6:00': timezoneName = 'MDT'; break;      // Mountain Daylight Time
-      case '-7:00': timezoneName = 'PDT'; break;     // Pacific Daylight Time
-      case '-8:00': timezoneName = 'AKDT'; break;     // Alaska Daylight Time
       
       // North America - Canadian Timezones
       case '-3:30': timezoneName = 'NST'; break;      // Newfoundland Standard Time
@@ -744,12 +742,6 @@ export class TimezoneService {
       
       // South America
       case '-2:00': timezoneName = 'BRST'; break;     // Brazil Summer Time
-      case '-4:00': timezoneName = 'CLT'; break;      // Chile Standard Time
-      case '-5:00': timezoneName = 'COT'; break;      // Colombia Time
-      
-      // Middle East
-      case '+4:30': timezoneName = 'AFT'; break;      // Afghanistan Time
-      case '+5:00': timezoneName = 'UZT'; break;      // Uzbekistan Time
       
       default: timezoneName = 'Local'; break;
     }

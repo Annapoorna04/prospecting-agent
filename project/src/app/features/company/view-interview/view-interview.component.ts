@@ -973,16 +973,26 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getRoundStartTime(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    if (roundData?.interviewDetails?.startTime) {
-      return roundData.interviewDetails.startTime;
+    if (roundData?.interviewDetails?.startTime && roundData?.interviewDetails?.inteviewDate) {
+      const localDateTime = this.convertToLocalDateTime(
+        roundData.interviewDetails.inteviewDate,
+        roundData.interviewDetails.startTime,
+        roundData.interviewDetails.endTime || roundData.interviewDetails.startTime
+      );
+      return localDateTime.localStartTimeStr;
     }
     return null;
   }
 
   getRoundEndTime(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    if (roundData?.interviewDetails?.endTime) {
-      return roundData.interviewDetails.endTime;
+    if (roundData?.interviewDetails?.endTime && roundData?.interviewDetails?.inteviewDate) {
+      const localDateTime = this.convertToLocalDateTime(
+        roundData.interviewDetails.inteviewDate,
+        roundData.interviewDetails.startTime || roundData.interviewDetails.endTime,
+        roundData.interviewDetails.endTime
+      );
+      return localDateTime.localEndTimeStr;
     }
     return null;
   }
@@ -1569,5 +1579,68 @@ export class ViewInterviewComponent implements AfterViewInit {
       return this.timezoneService.formatTimezoneForDisplay(timezoneOffset);
     }
     return undefined;
+  }
+
+  // Method to convert interview times to local timezone (matching interviews component)
+  convertToLocalDateTime(dateStr: string, startTimeStr: string, endTimeStr: string) {
+    const dateUtc = new Date(dateStr);
+
+    const parseTime = (timeStr: string) => {
+      // Check if time is already in 24-hour format (no AM/PM)
+      const is24Hour = !timeStr?.match(/(AM|PM)/i);
+      
+      if (is24Hour) {
+        // Already in 24-hour format, just parse hours and minutes
+        const match = timeStr?.match(/(\d+):(\d+)/);
+        if (match) {
+          return {
+            hour: parseInt(match[1], 10),
+            minute: parseInt(match[2], 10)
+          };
+        }
+      } else {
+        // Convert from 12-hour to 24-hour format
+        const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
+        if (match) {
+          let hour = parseInt(match[1], 10);
+          const minute = parseInt(match[2], 10);
+          const period = match[3];
+          
+          if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
+          if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
+          
+          return { hour, minute };
+        }
+      }
+      
+      return { hour: 0, minute: 0 };
+    };
+
+    const start = parseTime(startTimeStr);
+    const end = parseTime(endTimeStr);
+
+    const utcStart = new Date(dateUtc);
+    const utcEnd = new Date(dateUtc);
+    utcStart.setUTCHours(start.hour, start.minute, 0, 0);
+    utcEnd.setUTCHours(end.hour, end.minute, 0, 0);
+
+    const localStart = new Date(utcStart.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+    const localEnd = new Date(utcEnd.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+
+    const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    // Always display in 24-hour format
+    const localStartTimeStr = localStart.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    });
+    const localEndTimeStr = localEnd.toLocaleTimeString('en-US', { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    });
+
+    return { localDateStr, localStartTimeStr, localEndTimeStr };
   }
 }

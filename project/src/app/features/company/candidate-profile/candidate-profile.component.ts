@@ -267,10 +267,6 @@ export class CandidateProfileViewComponent implements OnInit {
     // Clean the form data before sending to API
     const cleanedPayload = this.cleanFormDataForAPI(this.filterForm.value);
     
-    // Debug: Log what's being sent to the API
-    console.log('Original API Payload:', this.filterForm.value);
-    console.log('Cleaned API Payload:', cleanedPayload);
-    console.log('interviewSearch value:', this.filterForm.get('interviewSearch')?.value);
 
     this.postJobService.getinterviewsforcompany(cleanedPayload).subscribe({
       next: (data: any) => {
@@ -279,7 +275,6 @@ export class CandidateProfileViewComponent implements OnInit {
         // Apply special round filtering on frontend if needed
         if (this.filterForm.get('IsSpecialRound')?.value === true) {
           this.interviewList = allInterviews.filter((interview: any) => interview.isSpecialRound === true);
-          console.log('Filtering for special rounds. Total interviews:', allInterviews.length, 'Special rounds:', this.interviewList.length);
         } else {
           this.interviewList = allInterviews;
         }
@@ -623,7 +618,6 @@ export class CandidateProfileViewComponent implements OnInit {
   onStatusChange(sel: any): void {
     const v = this.extractValue(sel);
     const interviewStatus = v === 'all' ? [] : [v];
-    console.log('Status change - selected value:', v, 'interviewStatus:', interviewStatus);
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
@@ -657,7 +651,6 @@ export class CandidateProfileViewComponent implements OnInit {
       IsSpecialRound = false;
     }
     
-    console.log('Round change - selected value:', v, 'interviewRound:', interviewRound, 'IsSpecialRound:', IsSpecialRound);
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
@@ -676,7 +669,6 @@ export class CandidateProfileViewComponent implements OnInit {
   onInterviewTypeChange(sel: any): void {
     const v = this.extractValue(sel);
     const interviewType = v === 'all' ? [] : [v];
-    console.log('Interview type change - selected value:', v, 'interviewType:', interviewType);
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
@@ -785,22 +777,20 @@ export class CandidateProfileViewComponent implements OnInit {
   getRoundDisplayName(currentRound: number | null | undefined, isSpecialRound?: boolean): string {
     if (currentRound === null || currentRound === undefined) return 'N/A';
     
-    // Log for debugging
-    console.log(`Getting round display name for currentRound: ${currentRound}, isSpecialRound: ${isSpecialRound}`);
     
     // If it's a special round, show "Special Round"
     if (isSpecialRound) {
-      console.log(`Special round detected, returning 'Special Round'`);
+      
       return 'Special Round';
     }
     
     // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
     if (currentRound === 0) {
-      console.log(`Round 0 detected, returning 'Applied'`);
+      
       return 'Applied';
     }
     
-    console.log(`Returning round number: ${currentRound}`);
+    
     return currentRound.toString();
   }
 
@@ -808,16 +798,13 @@ export class CandidateProfileViewComponent implements OnInit {
 
   // Helper methods for resilient filtering and sorting
   private extractValue(sel: any) {
-    console.log('extractValue input:', sel);
     
     // Handle PrimeNG dropdown event format
     if (sel && typeof sel === 'object') {
       // PrimeNG dropdown sends the selected option object directly
       if (sel.value !== undefined) {
-        console.log('Extracted value from sel.value:', sel.value);
         // If sel.value is an object with a value property, extract the actual value
         if (sel.value && typeof sel.value === 'object' && sel.value.value !== undefined) {
-          console.log('Extracting primitive value from object:', sel.value.value);
           return sel.value.value;
         }
         // Otherwise return the value as is
@@ -825,17 +812,14 @@ export class CandidateProfileViewComponent implements OnInit {
       }
       // If it's the event object with value property
       if (sel.target && sel.target.value !== undefined) {
-        console.log('Extracted value from sel.target.value:', sel.target.value);
         return sel.target.value;
       }
       // If it's the selected option object itself
       if (sel.label && sel.value !== undefined) {
-        console.log('Extracted value from sel.label object:', sel.value);
         return sel.value;
       }
     }
     // Fallback for other formats
-    console.log('Fallback value:', sel);
     return sel;
   }
 
@@ -845,14 +829,12 @@ export class CandidateProfileViewComponent implements OnInit {
     
     // Preserve the current interviewSearch value before applying new filters
     const currentInterviewSearch = this.filterForm.get('interviewSearch')?.value;
-    console.log('setFilterAndReload - preserving interviewSearch:', currentInterviewSearch);
     
     this.filterForm.patchValue({ pageOffSet: 1, ...patch });
     
     // Ensure interviewSearch is preserved after filter changes
     if (currentInterviewSearch) {
       this.filterForm.patchValue({ interviewSearch: currentInterviewSearch });
-      console.log('Restored interviewSearch to:', currentInterviewSearch);
     }
 
     // Ensure form is in valid state before proceeding
@@ -871,7 +853,6 @@ export class CandidateProfileViewComponent implements OnInit {
     const currentInterviewSearch = this.filterForm.get('interviewSearch')?.value;
     if (currentInterviewSearch === null || currentInterviewSearch === undefined) {
       const fallbackValue = this.filterForm.get('searchParameter')?.value || '';
-      console.log('Fixing undefined interviewSearch, setting to:', fallbackValue);
       this.filterForm.patchValue({ 
         interviewSearch: fallbackValue
       });
@@ -883,7 +864,6 @@ export class CandidateProfileViewComponent implements OnInit {
     const cleaned = { ...formData };
     
     // Log the original form data for debugging
-    console.log('Original form data before cleaning:', JSON.stringify(formData, null, 2));
     
     // Ensure arrays are properly formatted and don't contain malformed data
     if (cleaned.interviewStatus && Array.isArray(cleaned.interviewStatus)) {
@@ -923,9 +903,6 @@ export class CandidateProfileViewComponent implements OnInit {
     if (typeof cleaned.sortBy === 'object' && cleaned.sortBy !== null) {
       cleaned.sortBy = cleaned.sortBy.value !== undefined ? cleaned.sortBy.value : false;
     }
-    
-    // Log the cleaned data for debugging
-    console.log('Cleaned form data:', JSON.stringify(cleaned, null, 2));
     
     // Additional validation - check for any remaining malformed data
     this.validateCleanedData(cleaned);
@@ -968,7 +945,6 @@ export class CandidateProfileViewComponent implements OnInit {
   }
 
   private validateCleanedData(cleanedData: any): void {
-    console.log('Validating cleaned data...');
     
     // Check for any remaining malformed data
     const issues: string[] = [];
@@ -1003,15 +979,12 @@ export class CandidateProfileViewComponent implements OnInit {
     if (issues.length > 0) {
       console.error('Data validation issues found:', issues);
       console.error('This may cause API parsing errors');
-    } else {
-      console.log('Data validation passed - no issues found');
     }
   }
 
   private extractPrimitiveValue(item: any): any {
     // If the item is an object with a value property, extract the value
     if (item && typeof item === 'object' && item.value !== undefined) {
-      console.log('Extracting primitive value from object:', item, '->', item.value);
       return item.value;
     }
     

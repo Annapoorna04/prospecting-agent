@@ -166,16 +166,16 @@
         </div>
 
         <!-- Interview Rounds - Only show if available -->
-        <div *ngFor="let round of interviewRounds; let i = index" class="timeline-entry">
-            <div class="timeline-dot" [ngClass]="getDotClass(round.round || 'Round ' + (i + 1), i, appliedListData)">
+        <div *ngFor="let round of items; let i = index" class="timeline-entry">
+            <div class="timeline-dot" [ngClass]="getDotClass(round.label, i, appliedListData)">
               <div class="dot-content">{{ i + 1 }}</div>
             </div>
             <div class="timeline-content">
               <div class="timeline-header">
-                <div class="timeline-label">{{ round.round || 'Round ' + (i + 1) }}</div>
-                <div class="timeline-date" *ngIf="round.date">{{ round.date }}</div>
-                <div class="round-status" *ngIf="round.status" [ngClass]="getStatusClass(round.status)">
-                  {{ round.status }}
+                <div class="timeline-label">{{ round.label }}</div>
+                <div class="timeline-date" *ngIf="getRoundDate(i)">{{ getRoundDate(i) }}</div>
+                <div class="round-status" *ngIf="getRoundStatus(i)" [ngClass]="getStatusClass(getRoundStatus(i) || '')">
+                  {{ getRoundStatus(i) }}
                 </div>
               </div>
 
@@ -191,21 +191,16 @@
                       <div class="interview-details-col">
                         <div class="interview-details-label">Interview type</div>
                         <div class="interview-details-value">
-                          <ng-container *ngIf="(round.interviewType | idToNamePipe : 'interviewTypeID' | async) as interviewTypeName; else fallback">
-                            {{ interviewTypeName }}
-                          </ng-container>
-                          <ng-template #fallback>
-                            {{ round.interviewType || 'N/A' }}
-                          </ng-template>
+                          {{ getRoundInterviewType(i) || 'N/A' }}
                         </div>
                       </div>
                       <div class="interview-details-col">
                         <div class="interview-details-label">Start time</div>
-                        <div class="interview-details-value">{{ round.startTime || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getRoundStartTime(i) || 'N/A' }}</div>
                       </div>
                       <div class="interview-details-col">
                         <div class="interview-details-label">End time</div>
-                        <div class="interview-details-value">{{ round.endTime || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getRoundEndTime(i) || 'N/A' }}</div>
                       </div>
                     </div>
 
@@ -213,25 +208,26 @@
                     <div class="interview-details-row">
                       <div class="interview-details-col">
                         <div class="interview-details-label">Reason</div>
-                        <div class="interview-details-value">{{ round.result || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getRoundShortlistReason(i) || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col" *ngIf="!isBotInterview(round)">
+                      <div class="interview-details-col" *ngIf="!isBotInterview(i)">
                         <div class="interview-details-label">Interviewer name</div>
                         <div class="interview-details-value">
-                          <ng-container *ngIf="round.interviewerDetails?.length > 0; else noInterviewer">
-                            <span *ngFor="let interviewer of round.interviewerDetails; let i = index" 
-                                  class="interviewer-name-link"
-                                  (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
-                              {{ interviewer.name || 'N/A' | customtitlecase }}
-                              <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
-                            </span><span *ngIf="i < round.interviewerDetails.length - 1">, </span>
+                          <ng-container *ngIf="getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0; else noInterviewer">
+                            <ng-container *ngFor="let interviewer of getRoundInterviewerDetails(i); let idx = index">
+                              <span class="interviewer-name-link"
+                                    (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                                {{ interviewer.name || 'N/A' | customtitlecase }}
+                                <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
+                              </span><span *ngIf="idx < (getRoundInterviewerDetails(i)?.length || 0) - 1">, </span>
+                            </ng-container>
                           </ng-container>
                           <ng-template #noInterviewer>
                             N/A
                           </ng-template>
                         </div>
                       </div>
-                      <div class="interview-details-col" *ngIf="isBotInterview(round)">
+                      <div class="interview-details-col" *ngIf="isBotInterview(i)">
                         <div class="interview-details-label"></div>
                         <div class="interview-details-value"></div>
                       </div>
@@ -332,7 +328,7 @@
         </div>
 
         <!-- Show message when no interview rounds are scheduled -->
-        <div *ngIf="!interviewRounds || interviewRounds.length === 0" class="no-interviews-container">
+        <div *ngIf="!items || items.length === 0" class="no-interviews-container">
           <div class="no-interviews-message">
             <p>No interview rounds scheduled yet.</p>
           </div>
