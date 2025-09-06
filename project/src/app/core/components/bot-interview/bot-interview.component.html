@@ -52,7 +52,7 @@
                              [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
                              (click)="selectSkillAndStart(skillData.skillID)">
                            <div class="module-content d-flex justify-content-between align-items-center">
-                              <div class="skill-name">{{skillData.label || (skillData.skillID | idToNamePipe:'skillID' | async) || 'Skill ' + skillData.skillID}}</div>
+                              <div class="skill-name">{{skillData.skillName}}</div>
                               <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}}</div>
                            </div>
                            <div class="arrow-icon">
