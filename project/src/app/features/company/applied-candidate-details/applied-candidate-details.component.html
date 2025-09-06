@@ -210,23 +210,8 @@
                         <div class="interview-details-label">Reason</div>
                         <div class="interview-details-value">{{ getRoundShortlistReason(i) || 'N/A' }}</div>
                       </div>
-                      <div class="interview-details-col" *ngIf="!isBotInterview(i)">
-                        <div class="interview-details-label">Interviewer name</div>
-                        <div class="interview-details-value">
-                          <ng-container *ngIf="getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0; else noInterviewer">
-                            <ng-container *ngFor="let interviewer of getRoundInterviewerDetails(i); let idx = index">
-                              <span class="interviewer-name-link"
-                                    (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
-                                {{ interviewer.name || 'N/A' | customtitlecase }}
-                                <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
-                              </span><span *ngIf="idx < (getRoundInterviewerDetails(i)?.length || 0) - 1">, </span>
-                            </ng-container>
-                          </ng-container>
-                          <ng-template #noInterviewer>
-                            N/A
-                          </ng-template>
-                        </div>
-                      </div>
+                    </div>
+
                       <div class="interview-details-col" *ngIf="isBotInterview(i)">
                         <div class="interview-details-label"></div>
                         <div class="interview-details-value"></div>
@@ -235,7 +220,6 @@
                         <div class="interview-details-label">Interview ID</div>
                         <div class="interview-details-value">{{ round.interviewScheduleID || 'N/A' }}</div>
                       </div> -->
-                    </div>
 
                     <!-- Row 3: Shortlisted by, Shortlist date & time, [Empty for balance] -->
                     <div class="interview-details-row">
@@ -271,6 +255,40 @@
                         </div>
                       </div>
                     </div>
+
+                     <!-- Interviewer Details Row -->
+                     <div class="interview-details-row" *ngIf="!isBotInterview(i) && getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0">
+                       <div class="interview-details-col">
+                         <div class="interview-details-label">Interviewer name</div>
+                         <div class="interview-details-value">
+                           <ng-container *ngFor="let interviewer of getRoundInterviewerDetails(i); let j = index">
+                             <div class="interviewer-item">
+                               <span class="interviewer-name-link"
+                                 (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
+                                 {{ interviewer.name || 'N/A' | customtitlecase }}
+                                 <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
+                               </span>
+                             </div>
+                           </ng-container>
+                         </div>
+                       </div>
+                       <div class="interview-details-col">
+                         <div class="interview-details-label">Rate</div>
+                         <div class="interview-details-value">
+                           <ng-container *ngFor="let interviewer of getRoundInterviewerDetails(i); let j = index">
+                             <div class="interviewer-item">{{ interviewer.rate || 'N/A' }}</div>
+                           </ng-container>
+                         </div>
+                       </div>
+                       <div class="interview-details-col">
+                         <div class="interview-details-label">Email</div>
+                         <div class="interview-details-value">
+                           <ng-container *ngFor="let interviewer of getRoundInterviewerDetails(i); let j = index">
+                             <div class="interviewer-item">{{ interviewer.email || 'N/A' }}</div>
+                           </ng-container>
+                         </div>
+                       </div>
+                     </div>
 
                     <!-- Empty row for Bot interviews to maintain spacing -->
                     <div class="interview-details-row" *ngIf="isBotInterview(round)">

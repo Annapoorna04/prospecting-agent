@@ -328,7 +328,7 @@
       &::before {
         content: '';
         position: absolute;
-        left: 3px; // Align with center of 6px dot
+        left: 2px; // Align with center of 6px dot
         top: 12px; // Start after first dot
         width: 2px;
         height: var(--blue-line-height, 0px);
@@ -340,7 +340,7 @@
       &::after {
         content: '';
         position: absolute;
-        left: 3px; // Align with center of 6px dot
+        left: 2px; // Align with center of 6px dot
         top: var(--blue-line-height, 12px);
         width: 2px;
         height: calc(100% - var(--blue-line-height, 12px) - 12px);
@@ -1486,6 +1486,26 @@
     
     &:hover {
       color: var(--Text-Subtext, #797979);
+    }
+  }
+}
+
+// Interviewer Item Styles
+.interviewer-item {
+  margin-bottom: 4px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  .interviewer-name-link {
+    color: var(--Elements-Blue, #004D73);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    
+    &:hover {
+      text-decoration: underline;
     }
   }
 }

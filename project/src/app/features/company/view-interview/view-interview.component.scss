@@ -2526,3 +2526,23 @@
     }
   }
 }
+
+// Interviewer Item Styles
+.interviewer-item {
+  margin-bottom: 4px;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+  
+  .interviewer-name-link {
+    color: var(--Elements-Blue, #004D73);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 500;
+    
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
