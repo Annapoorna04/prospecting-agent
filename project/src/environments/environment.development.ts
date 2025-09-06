@@ -20,7 +20,7 @@ export const environment = {
     scope: 'r_basicprofile openid profile email'
   },
   videocallingBaseUrl: 'https://videocallingdev.hiperbrains.com',
-  showOldHiperBrainsToggle: true,
+  showOldHiperBrainsToggle: false,
   oldHiperBrainsUrl: 'https://dev.hiperbrains.com'
 };
 
