@@ -208,7 +208,7 @@
                     <div class="interview-details-row">
                       <div class="interview-details-col">
                         <div class="interview-details-label">Reason</div>
-                        <div class="interview-details-value">{{ getRoundShortlistReason(i) || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getRoundResult(i) || 'N/A' }}</div>
                       </div>
                     </div>
 
@@ -237,21 +237,11 @@
                     </div>
 
                     <!-- Row 5: Shortlist Reason (if available) -->
-                    <div class="interview-details-row shortlist-row" *ngIf="round.shortlistReason && round.shortlistReason !== 'N/A' && round.shortlistReason.trim() !== ''">
+                    <div class="interview-details-row shortlist-row" *ngIf="getRoundShortlistReason(i)">
                       <div class="interview-details-col full-width">
                         <div class="interview-details-label">Shortlist Reason</div>
                         <div class="interview-details-value">
-                          {{ round.shortlistReason }}
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Row 5: Shortlist Reason (if available) -->
-                    <div class="interview-details-row shortlist-row" *ngIf="round.shortlistReason && round.shortlistReason !== 'N/A' && round.shortlistReason.trim() !== ''">
-                      <div class="interview-details-col full-width">
-                        <div class="interview-details-label">Shortlist Reason</div>
-                        <div class="interview-details-value">
-                          {{ round.shortlistReason }}
+                          {{ getRoundShortlistReason(i) }}
                         </div>
                       </div>
                     </div>
@@ -291,7 +281,7 @@
                      </div>
 
                     <!-- Empty row for Bot interviews to maintain spacing -->
-                    <div class="interview-details-row" *ngIf="isBotInterview(round)">
+                    <div class="interview-details-row" *ngIf="isBotInterview(i)">
                       <div class="interview-details-col">
                         <div class="interview-details-label"></div>
                         <div class="interview-details-value"></div>
@@ -309,7 +299,7 @@
 
                   <!-- Right Side: Video & Feedback Buttons -->
                   <div class="video-feedback-section">
-                    <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(round)" (click)="viewVideo(round)">
+                    <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i)" (click)="viewVideo(i)">
                       <img src="assets/images-v2/Rectangle 34624251.svg" alt="Video Thumbnail" class="video-preview">
                       <div class="video-overlay">
                         <img src="assets/images-v2/Polygon 2.svg" alt="Play" class="play-icon">
@@ -318,15 +308,15 @@
                     </div>
 
                     <div class="feedback-buttons-container">
-                      <button class="feedback-btn" *ngIf="!isBotInterview(round)" (click)="viewInterviewerFeedback(round)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(round)">
                         View interviewer feedback
                       </button>
-                      <button class="feedback-btn" *ngIf="!isBotInterview(round)" (click)="viewJobseekerFeedback(round)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(round)">
                         View jobseeker feedback
                       </button>
-                      <button class="feedback-btn" *ngIf="isBotInterview(round)" (click)="viewInterviewScore()">
+                      <!-- <button class="feedback-btn" *ngIf="isBotInterview(i)" (click)="viewInterviewScore()">
                         View detailed analysis
-                      </button>
+                      </button> -->
                     </div>
                   </div>
 
@@ -473,3 +463,208 @@
     </div>
   </div></div>
 } 
+
+<!-- Bot Interview Result Dialog -->
+@if(botResultPopup){
+<div class="bot-result-overlay" (click)="botResultPopup = false">
+  <div class="bot-result-container"
+    [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}"
+    (click)="$event.stopPropagation()">
+    <div class="bot-result-header">
+      <h2 class="bot-result-title">Ebot result analysis</h2>
+      <button class="close-btn" (click)="botResultPopup = false">
+        <img src="assets/images-v2/Close.svg" alt="Close" />
+      </button>
+    </div>
+
+    <div class="two-column-layout"
+      [ngClass]="{'single-column': !botResultData?.botViolationTracking || botResultData?.botViolationTracking.length === 0 || !botResultData?.botViolationResult}">
+      <div class="left-column">
+        <div class="overall-summary">
+          <div class="summary-card result-card"
+            [ngClass]="botResultData?.overallStatus === 'Passed' ? 'passed' : 'failed'">
+            <div class="card-content">
+              <div class="result-header">
+                <div class="card-label">Overall Final Result</div>
+                <div class="card-value">{{ botResultData?.overallStatus || 'N/A' }}</div>
+              </div>
+              <div class="card-description">Final results are calculated using both question performance and any
+                detected facial violations.</div>
+            </div>
+
+            <div class="robot-icon" *ngIf="botResultData?.overallStatus === 'Failed'">
+              <img src="assets/images-v2/FailedRobot.svg" alt="Failed" />
+            </div>
+
+            <div class="celebration-image" *ngIf="botResultData?.overallStatus === 'Passed'">
+              <img src="assets/images-v2/trophy.svg" alt="Celebration" />
+            </div>
+          </div>
+        </div>
+
+
+        <div class="mcq-results-card">
+          <div class="mcq-header">
+            <div class="mcq-title">
+              <div class="mcq-icon">
+                <img src="assets/images-v2/MCQ.svg" alt="MCQ" />
+              </div>
+              <h2 class="mcq-heading">Test Score</h2>
+              <div class="mcq-status-badge" [ngClass]="botResultData?.isPassed ? 'passed' : 'failed'">
+                {{ botResultData?.isPassed ? 'Passed' : 'Failed' }}
+              </div>
+            </div>
+            <div class="mcq-score">
+              <span class="score-label">Score Achieved :</span>
+              <span class="score-percentage">{{ (botResultData?.percentage || 0) | number:'1.0-1' }}%</span>
+            </div>
+          </div>
+
+
+          <div class="test-stats">
+            <div class="stats-card total-questions-card">
+              <div class="stat-item">
+                <div class="stat-label">Total Questions</div>
+                <div class="stat-value">{{ botResultData?.totalScore || 0 }}</div>
+              </div>
+            </div>
+            <div class="stats-card questions-attempted-card">
+              <div class="stat-item">
+                <div class="stat-label">Questions Attempted</div>
+                <div class="stat-value">{{ botResultData?.questionAttempted || 0 }}</div>
+              </div>
+            </div>
+            <div class="stats-card correct-answers-card">
+              <div class="stat-item">
+                <div class="stat-label">Correct Answers</div>
+                <div class="stat-value">{{ botResultData?.score || 0 }}</div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="score-per-skill">
+            <h3 class="section-title">Score per skill</h3>
+            <div class="skill-scores">
+              <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
+                <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
+                <div class="skill-score">
+                  <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{ skill.score
+                    }}</span>
+                  <span class="score-separator">/</span>
+                  <span class="score-total">{{ skill.totalScore }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      @if(botResultData?.botViolationTracking && botResultData?.botViolationTracking.length > 0 &&
+      botResultData?.botViolationResult){
+      <div class="violation-sections-container">
+
+        <div class="main-tracking-card">
+          <div class="main-tracking-header">
+            <div class="tracking-title">
+              <div class="tracking-icon">
+                <img src="assets/images-v2/FacialTracking.svg" alt="Facial Tracking" />
+              </div>
+              <h2 class="main-section-title">Facial expression tracking</h2>
+            </div>
+            <div class="overall-status"
+              [ngClass]="botResultData?.botViolationResult === 'Failed' ? 'failed' : 'passed'">
+              {{ botResultData?.botViolationResult || 'N/A' }}
+            </div>
+          </div>
+
+          @if(hasViolations() && getFacialViolations().length > 0){
+          <div class="facial-tracking">
+            <div class="violation-card">
+              <h3 class="section-title" style="font-size: 14px !important;">Eye tracking violations</h3>
+              <div class="violation-items">
+                <div *ngFor="let violation of getFacialViolations()" class="violation-item">
+                  <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                  <div class="violation-progress">
+                    <div class="progress-bar">
+                      <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                        [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                      </div>
+                    </div>
+                    <div class="violation-score">
+                      <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                        violation.value }}</span>
+                      <span class="violation-separator">/</span>
+                      <span class="violation-threshold">{{ violation.threshold }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+
+          <div class="voice-keyboard-container">
+
+            @if(hasViolations() && getKeyboardViolations().length > 0){
+            <div class="keyboard-violations">
+              <div class="violation-card">
+                <h3 class="section-title" style="font-size: 14px !important;">Keyboard activity violations</h3>
+                <div class="violation-items">
+                  <div *ngFor="let violation of getKeyboardViolations()" class="violation-item">
+                    <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                    <div class="violation-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                          [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        </div>
+                      </div>
+                      <div class="violation-score">
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                          violation.value }}</span>
+                        <span class="violation-separator">/</span>
+                        <span class="violation-threshold">{{ violation.threshold }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            }
+
+
+            @if(hasViolations() && getVoiceViolations().length > 0){
+            <div class="voice-tracking">
+              <div class="violation-card">
+                <h3 class="section-title" style="font-size: 14px !important;">Voice tracking violations</h3>
+                <div class="violation-items">
+                  <div *ngFor="let violation of getVoiceViolations()" class="violation-item">
+                    <div class="violation-label">{{ getViolationLabel(violation.violation) }}</div>
+                    <div class="violation-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" [ngClass]="getProgressBarClass(violation.value, violation.threshold)"
+                          [style.width.%]="getViolationProgressPercentage(violation.value, violation.threshold)">
+                        </div>
+                      </div>
+                      <div class="violation-score">
+                        <span class="violation-value" [ngClass]="getScoreClass(violation.value, violation.threshold)">{{
+                          violation.value }}</span>
+                        <span class="violation-separator">/</span>
+                        <span class="violation-threshold">{{ violation.threshold }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+}

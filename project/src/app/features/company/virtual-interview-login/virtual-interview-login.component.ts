@@ -34,6 +34,7 @@ export class VirtualInterviewLoginComponent implements OnInit {
   setPasswordToken: string | null = null;
   notRegistered: boolean = false;
   loginData: any;
+  isInitialLoading: boolean = true; // New property for initial loading state
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
@@ -54,9 +55,14 @@ export class VirtualInterviewLoginComponent implements OnInit {
 ngOnInit() {
   this.route.paramMap.subscribe(params => {
     this.interviewId = params.get('interviewId');
-     this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    
     if (this.loginData?.email && this.interviewId && this.loginData?.token) {
-        this.fetchInterviewToken(this.loginData.email, this.interviewId);
+      // User is already logged in, fetch interview token
+      this.fetchInterviewToken(this.loginData.email, this.interviewId);
+    } else {
+      // User needs to login, show login form after initial loading
+      this.isInitialLoading = false;
     }
   });
   this.fetchPublicKey();
@@ -339,6 +345,7 @@ private async generateFCMToken(): Promise<string> {
 fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
+      this.isInitialLoading = false; // Hide loading state
       if (response && response.statusCode === 200 && response.data) {
         window.open(
           `${environment.videocallingBaseUrl}/?token=${response.data}`,
@@ -346,9 +353,13 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
         );
       } else if (retryCount > 0) {
         this.fetchInterviewToken(email, interviewId, retryCount - 1);
+      } else {
+        // If all retries failed, show login form
+        this.isInitialLoading = false;
       }
     },
     error: () => {
+      this.isInitialLoading = false; // Hide loading state
       this.toastService.add({
         severity: 'error',
         summary: 'Error',

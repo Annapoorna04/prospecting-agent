@@ -1037,8 +1037,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   viewJobseekerFeedback(round: any): void {
   }
 
-  viewVideo(round: any): void {
-    if (round.interviewScheduleID) {
+  viewVideo(roundIndex: number): void {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    
+    if (roundData?.interviewDetails?.interviewScheduleID) {
       // Clear any previous video links before fetching new ones
       this.videoLinks = [];
       this.videoLink.set('');
@@ -1046,7 +1048,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       this.currentVideoTime = 0;
       this.showVideoSelection = false;
       
-      this.getVideoLinks(round.interviewScheduleID);
+      this.getVideoLinks(roundData.interviewDetails.interviewScheduleID);
       // Don't open popup immediately - wait for video links to be fetched
     } else {
       this.toastService.add({
@@ -1643,33 +1645,37 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
 
   hasActualVideo(round: any): boolean {
+    // Get the round data from allInterviewRoundDetails using the round index
+    const roundIndex = this.items.findIndex(item => item === round);
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
     // Check if this round has been verified to have videos
-    return round?.interviewScheduleID && this.roundsWithVideos.has(round.interviewScheduleID);
+    return roundData?.interviewDetails?.interviewScheduleID && 
+           this.roundsWithVideos.has(roundData.interviewDetails.interviewScheduleID);
   }
 
-  shouldShowVideoThumbnail(round: any): boolean {
+  shouldShowVideoThumbnail(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
     // Show video thumbnail if:
     // 1. Round has interview schedule ID
-    // 2. Round hasn't been checked yet OR round has been verified to have videos
-    // 3. Round hasn't been verified to NOT have videos
-    return round?.interviewScheduleID && 
-           !this.roundsWithoutVideos.has(round.interviewScheduleID);
+    // 2. Round hasn't been verified to NOT have videos
+    return roundData?.interviewDetails?.interviewScheduleID && 
+           !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID);
   }
 
   // Method to automatically check video availability for all rounds
   async checkVideoAvailabilityForAllRounds(): Promise<void> {
     
-    if (!this.interviewRounds || this.interviewRounds.length === 0) {
+    if (!this.allInterviewRoundDetails || this.allInterviewRoundDetails.length === 0) {
       return;
     }
 
-    const roundsToCheck = this.interviewRounds.filter(round => 
-      round?.interviewScheduleID
+    const roundsToCheck = this.allInterviewRoundDetails.filter(round => 
+      round?.interviewDetails?.interviewScheduleID
     );
 
     // Check each round's video availability
     for (const round of roundsToCheck) {
-      const interviewScheduleID = round.interviewScheduleID;
+      const interviewScheduleID = round.interviewDetails.interviewScheduleID;
       if (interviewScheduleID) {
         await this.checkVideoAvailabilityForRound(interviewScheduleID);
       }
@@ -1828,6 +1834,14 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     return null;
   }
 
+  getRoundResult(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.manualShortListDetail?.shortListedByName) {
+      return `Manually pushed to next round`;
+    }
+    return null;
+  }
+
   // Method to check if an interview round is a Bot interview
   isBotInterview(roundIndex: number): boolean {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
@@ -1898,5 +1912,76 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     });
 
     return { localDateStr, localStartTimeStr, localEndTimeStr };
+  }
+
+  // Bot result analysis methods (same as view-interview component)
+  hasViolations(): boolean {
+    return !!(this.botResultData?.botViolationTracking && 
+              this.botResultData.botViolationTracking.length > 0);
+  }
+
+  getSkillScoreClass(score: number, totalScore: number): string {
+    const percentage = (score / totalScore) * 100;
+    if (percentage < 50) return 'low-score';
+    return '';
+  }
+
+  getFacialViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
+    );
+  }
+
+  getKeyboardViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
+    );
+  }
+
+  getVoiceViolations(): any[] {
+    if (!this.botResultData?.botViolationTracking) return [];
+    return this.botResultData.botViolationTracking.filter((violation: any) => 
+      ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
+    );
+  }
+
+  getViolationLabel(violation: string): string {
+    const labels: { [key: string]: string } = {
+      'NoFace': 'No face detected',
+      'MultipleFaces': 'Multi-face violations',
+      'LookingUp': 'Looked up',
+      'LookingDown': 'Looked down',
+      'LookingLeft': 'Looked left',
+      'LookingRight': 'Looked right',
+      'VoiceDetected': 'Voice detected',
+      'MultipleVoiceDetected': 'Multiple voice detected',
+      'CopyingAttempt': 'Copying attempt',
+      'ScreenshotAttempt': 'Screenshot attempt',
+      'TabSwitching': 'Tab switch detected',
+      'ForbiddenKey': 'Forbidden key detected'
+    };
+    return labels[violation] || violation;
+  }
+
+  getProgressBarClass(value: number, threshold: number): string {
+    const percentage = (value / threshold) * 100;
+    if (percentage === 0) return 'progress-green';
+    if (percentage <= 30) return 'progress-yellow';
+    if (percentage <= 70) return 'progress-orange';
+    return 'progress-red';
+  }
+
+  getViolationProgressPercentage(value: number, threshold: number): number {
+    const percentage = (value / threshold) * 100;
+    return Math.min(percentage, 100);
+  }
+
+  getScoreClass(value: number, threshold: number): string {
+    if (value === 0) return 'score-green';
+    if (value <= threshold * 0.5) return 'score-yellow';
+    if (value <= threshold * 0.8) return 'score-orange';
+    return 'score-red';
   }
 }

@@ -105,7 +105,7 @@
                            </button>
 
                            <button
-                              *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.interviewerFeedbackID === 0"
+                              *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.interviewerFeedbackID === 0 && interviewData?.interviewType !== 1"
                               (click)="onAddFeedback(interviewData)"
                               style="border-radius: 24px; background: #22BD52; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; height: 28px; padding: 10px 18px; justify-content: center; align-items: center; gap: 8px; flex-shrink: 0; color: white; font-size: 12px; border: none;">
 

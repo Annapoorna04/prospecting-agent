@@ -8,7 +8,14 @@
 
   <!-- Right Section (Login Form) -->
   <div class="right-section">
-    <div class="login-form-container">
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isInitialLoading">
+      <div class="loading-spinner"></div>
+      <p class="loading-text">Loading your interview...</p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="login-form-container" *ngIf="!isInitialLoading">
       <h1 class="interview-login-title">Interview Login</h1>
       <p class="login-description">Enter your credential to access your scheduled interview</p>
       
