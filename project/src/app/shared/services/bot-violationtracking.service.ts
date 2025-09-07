@@ -62,7 +62,7 @@ export interface AuditHistoryResponse {
 // ==================== INDIVIDUAL VIOLATION TYPES ====================
 
 export interface EyeTrackingViolation {
-  violationType: 'NO_FACE' | 'MULTIPLE_FACES' | 'LOOKING_AWAY';
+  violationType: 'NO_FACE' | 'MULTIPLE_FACES' | 'LOOKING_AWAY' | 'LOOKING_UP' | 'LOOKING_DOWN' | 'LOOKING_LEFT' | 'LOOKING_RIGHT';
   timestamp: Date;
   severity: 'low' | 'medium' | 'high' | 'critical';
   confidenceScore: number;
