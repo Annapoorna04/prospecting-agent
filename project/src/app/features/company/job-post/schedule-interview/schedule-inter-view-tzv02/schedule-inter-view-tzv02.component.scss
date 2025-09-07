@@ -1,3 +1,4 @@
+
 :host ::ng-deep .p-toast {
   z-index: 100000 !important;
 }
@@ -2894,7 +2895,7 @@
 // Low Balance Alert Styles
 .low-balance-content {
   text-align: center;
-  padding: 20px;
+  // padding: 20px;
 
   .message-text {
     font-size: 16px;

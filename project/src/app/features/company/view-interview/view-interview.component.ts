@@ -500,12 +500,14 @@ export class ViewInterviewComponent implements AfterViewInit {
   viewInterviewFeedback(feedbacks: any, jobseekerName: string | undefined, date: any, userId: number, interviewerName: string) {
     let feedback = feedbacks.find((f: any) => f.interviewerID === userId)
     let feedbackData = { ...feedback, jobseekerName: jobseekerName, date: date, interviewerName: interviewerName }
-    this.router.navigateByUrl(`company/view-interview/interviewer-feedback/${this.interviewId}`, { state: feedbackData })
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData))
+    this.router.navigateByUrl(`company/view-edit-feedback/${this.interviewId}?mode=view&userType=interviewer`)
   }
 
   viewCandidateFeedback(interviewFeedback: any, jobseekerName: string | undefined, date: any) {
     let feedbackData = { ...interviewFeedback, jobseekerName: jobseekerName, date: date }
-    this.router.navigateByUrl(`company/view-interview/candidate-feedback/${this.interviewId}`, { state: feedbackData })
+    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData))
+    this.router.navigateByUrl(`company/view-edit-feedback/${this.interviewId}?mode=view&userType=candidate`)
   }
 
   featureType(): string {
@@ -1494,11 +1496,33 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   viewInterviewerFeedback(roundIndex: number): void {
-
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.interviewDetails?.interviewScheduleID) {
+      const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+      this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=interviewer`);
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No interview schedule ID found for this round',
+        life: 3000
+      });
+    }
   }
 
   viewJobseekerFeedback(roundIndex: number): void {
-  
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.interviewDetails?.interviewScheduleID) {
+      const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+      this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=candidate`);
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No interview schedule ID found for this round',
+        life: 3000
+      });
+    }
   }
 
 

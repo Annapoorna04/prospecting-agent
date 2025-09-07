@@ -3787,6 +3787,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
     this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
+    this.manualScheduleData.currentRound = data.currentRound;
+
     if (mode === 'Push to next round') {
       if (['rejected', 'notshortlisted'].includes(data.status.toLowerCase())) {
         if (data.currentRound === data.totalRounds) {
@@ -3826,7 +3828,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           });
         } else {
           this.showReasonForSpecialRoundPopup = true
-          this.manualScheduleData.currentRound = data.currentRound;
           this.manualScheduleData.totalRounds = data.totalRounds;
         }
       }

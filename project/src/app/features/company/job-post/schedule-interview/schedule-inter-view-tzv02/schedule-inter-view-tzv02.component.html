@@ -834,7 +834,12 @@
               <div class="interviewer-card-modal client" 
                    *ngFor="let ci of modalClientInterviewers"
                    [class.highlighted]="highlightedInterviewerEmail === ci.email">
-                <img [src]="ci.avatar" class="avatar sm">
+                <!-- <img *ngIf="ci.avatar" [src]="ci.avatar" class="avatar sm"> -->
+                <div class="profile-picture" *ngIf="!ci.avatar">
+                  <div class="initials-circle" [style.background]="getInitialsColor(ci)">
+                    {{ getInitials(ci.name || 'Unknown') }}
+                  </div>
+                </div>
                 <div class="iv-info">
                   <div class="iv-header">
                     <div class="iv-name">{{ci.name}}</div>
@@ -865,7 +870,6 @@
                   </div>
                   <div class="iv-details">
                     <span class="email">
-                      <img src="assets/images-v2/email-icon.svg">
                       {{ci.email}}
                     </span>
                     <span class="timezone">
@@ -883,14 +887,14 @@
                           *ngIf="ci.userProfiles?.userDetails?.stateID && !ci.userProfiles?.user?.countryID">
                           {{ ci.userProfiles.userDetails.stateID | idToNamePipe:'stateID' | async }}
                         </ng-container>
-                        <ng-container *ngIf="ci.modalDisplayZoneFull || ci.tabDisplayZoneFull; else apiClientZone">
+                        <ng-container *ngIf="ci.modalDisplayZoneFull || ci.tabDisplayZoneFull">
                           {{ ci.modalDisplayZoneFull || ci.tabDisplayZoneFull }}
                         </ng-container>
-                        <ng-template #apiClientZone>
+                        <!-- <ng-template #apiClientZone>
                           <ng-container *ngIf="ci.timeZoneName && ci.utcOffset">; {{ ci.timeZoneName.split(' ')[0] }}
                             ({{ ci.utcOffset }})</ng-container>
                           <ng-container *ngIf="!ci.timeZoneName && ci.timezone">; {{ ci.timezone }}</ng-container>
-                        </ng-template>
+                        </ng-template> -->
                       </span>
                     </span>
                   </div>

@@ -558,31 +558,36 @@ export class BotInterviewComponent implements OnDestroy {
       this.loadingService.showLoading()
       this.questionset = this.apiresponse?.data?.skillGroups.filter((x: any) => x?.questions?.length)
       this.questionset = this.questionset?.map((dat: any) => {
-        dat.label = dat?.skillName || `Skill ${dat?.skillID}`
-        
+        if (dat?.skillName && dat.skillName.trim() !== '') {
+          dat.label = dat.skillName.trim();
+        } else if (dat?.skillID && dat.skillID !== null && dat.skillID !== undefined) {
+          dat.label = `Skill ${dat.skillID}`;
+        } else {
+          dat.label = 'Unknown Skill';
+        }
         if (dat.questions && dat.questions.length > 0) {
           dat.questions = dat.questions.map((question: any) => ({
             ...question,
             submissionStatus: 'not-submitted'
           }));
         }
-        
-        return dat
-      })
-      
+ 
+        return dat;
+      });
+     
       const lastSkill = this.questionset[this.questionset.length - 1];
       const questions = lastSkill.questions;
       this.lastQuestion = questions[questions.length - 1];
-      
+     
       if (this.apiresponse?.data?.userName) {
         this.userName = this.apiresponse.data.userName;
       } else if (this.apiresponse?.data?.candidateName) {
         this.userName = this.apiresponse.data.candidateName;
       }
-      
+     
       this.loadingService.hideLoading()
     }
-
+ 
   }
 
   leftOutQuestionSkillsetIndex: any

@@ -194,8 +194,9 @@ export class PendingActionComponent implements OnInit {
 
   onAddFeedback(data: any) {
     localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(data))
-    this.router.navigateByUrl(`company/interviewer-feedback/${data.interviewScheduleID}`)
+    this.router.navigateByUrl(`company/view-edit-feedback/${data.interviewScheduleID}?mode=edit&userType=interviewer`)
   }
+
 
   onViewAll() {
     // Navigate to interviews page without any specific filters

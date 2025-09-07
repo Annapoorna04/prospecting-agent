@@ -13,6 +13,7 @@ import { InterviewsTabComponent } from './interviews-tab/interviews-tab.componen
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { ViewEditFeedbackComponent } from './interviewer-feedback/view-edit-feedback/view-edit-feedback.component';
 
 @NgModule({
   declarations: [
@@ -23,7 +24,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     InterviewerViewFeedComponent,
     InterviewerProfileComponent,
     FinanceComponent,
-    InterviewsTabComponent
+    InterviewsTabComponent,
+    ViewEditFeedbackComponent
   ],
   imports: [
     CommonModule,
@@ -35,5 +37,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
     FullCalendarModule
   ],
   providers: [],
+  exports: [
+    ViewEditFeedbackComponent
+  ]
 })
 export class InterviewerModule { }

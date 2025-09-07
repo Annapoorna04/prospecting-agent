@@ -19,7 +19,7 @@
             <div class="tile mt-2">
                <div class="row col-md-12 mt-2">
                   <div class="col-md-5 label">Date</div>
-                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date | date:'mediumDate' || 'N/A'}}</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date ? (this.feedbackDetails.date | date:'mediumDate') : 'N/A'}}</div>
                </div>
                <div class="row col-md-12 mt-3">
                   <div class="col-md-5 label">Jobseeker Name</div>
@@ -60,6 +60,7 @@
                   <div class="col-lg-6 col-md-4 col-sm-6 label-text">
                      <p-rating [readonly]="true" [cancel]="false" [(ngModel)]="this.feedbackDetails.presentation"/>
                   </div>
+
                </div>
             </div>
 
@@ -74,7 +75,7 @@
             <div class="tile mt-2">
                <div class="row col-md-12 mt-2">
                   <div class="col-md-5 label">Date</div>
-                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date | date:'mediumDate' || 'N/A' }}</div>
+                  <div class="col-md-6 label-text">: {{this.feedbackDetails?.date ? (this.feedbackDetails.date | date:'mediumDate') : 'N/A' }}</div>
                </div>
                <div class="row col-md-12 mt-3">
                   <div class="col-md-5 label">Jobseeker Name</div>
@@ -88,6 +89,7 @@
                <div class="label-text mt-3">
                   {{this.feedbackDetails?.question}}
                </div>
+
             </div>
 
             <div class="tile mt-2">
@@ -96,6 +98,7 @@
                <div class="label-text mt-3">
                   {{this.feedbackDetails?.feedback}}
                </div>
+
             </div>
 
             <div class="tile mt-2">

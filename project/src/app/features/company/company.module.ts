@@ -68,6 +68,7 @@ import { PerformanceStatisticsComponent } from './company-dashboard/dashboard-pa
 import { MessageService } from 'primeng/api';
 import { PendingActionComponent } from './company-dashboard/dashboard-pages/pending-action/pending-action.component';
 import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/interviews-upcoming-interviews/interviews-upcoming-interviews.component';
+import { InterviewerModule } from '../interviewer/interviewer.module';
 
 
 @NgModule({
@@ -134,7 +135,7 @@ import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashb
     PendingActionComponent,
     InterviewsUpcomingInterviewsComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule, InterviewerModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
