@@ -1,22 +1,9 @@
-import {
-  debounceTime,
-  lastValueFrom,
-  Subscription,
-  switchMap,
-  take,
-} from 'rxjs';
+import { debounceTime, lastValueFrom, Subscription, switchMap, take } from 'rxjs';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, map, takeWhile } from 'rxjs';
 import { IAppState } from '../../../core/store/core.state';
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  PLATFORM_ID,
-  Inject,
-  ViewChild,
-} from '@angular/core';
+import { Component, OnInit, OnDestroy, PLATFORM_ID, Inject, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { CompanyService } from '../services/company.service';
 import { ICompanyBenefit } from '../job-post/models/job-post.model';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -27,25 +14,12 @@ import { ILocation } from '../../../shared/models/shared.models';
 import { updateUserData } from '../../../core/store/core.actions';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
-import {
-  ICity,
-  ICountry,
-  IMasterData,
-  IState,
-} from '../../../shared/models/master-data.model';
+import { ICity, ICountry, IMasterData, IState } from '../../../shared/models/master-data.model';
 import { IEditCompanyFormGroup } from '../models/company.model';
-import {
-  IMasterDataState,
-  getDefaultMasterData,
-} from '../../../core/store/master-data/master-data.state';
+import { IMasterDataState, getDefaultMasterData } from '../../../core/store/master-data/master-data.state';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from '@angular/common';
-import {
-  Event,
-  NavigationExtras,
-  NavigationStart,
-  Router,
-} from '@angular/router';
+import { Event, NavigationExtras, NavigationStart, Router } from '@angular/router';
 import { HeaderNavbarComponent } from '../../../shared/components/layout/header-navbar/header-navbar.component';
 
 @Component({
@@ -55,6 +29,7 @@ import { HeaderNavbarComponent } from '../../../shared/components/layout/header-
 })
 export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   @ViewChild(HeaderNavbarComponent, { static: false }) headerCompnent!: HeaderNavbarComponent;
+  Math = Math;
   isVerified = '';
   selectedCountry: any;
   isCanada: boolean = false;
@@ -144,7 +119,8 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private CommonService: CommonService
+    private CommonService: CommonService,
+    private cdr: ChangeDetectorRef
   ) {
     if (isPlatformBrowser(this.platformId)) {
       let data = localStorage.getItem('loginData');
@@ -157,14 +133,19 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.obs = this.locationFormGroup?.controls['streetAddress']?.valueChanges
-      .pipe(debounceTime(500))
+      .pipe(debounceTime(300))
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false;
           return;
         }
-        let temp = data;
-        this.serachLocations(temp);
+        if (data && data.trim().length > 0) {
+          let temp = data;
+          this.serachLocations(temp);
+        } else {
+          this.showSuggestionDropdown = false;
+          this.locationSuggestionList = [];
+        }
       });
 
     this.loadingService.showLoading();
@@ -189,11 +170,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.companyBenefits = [...response.data.companyBenefits];
           this.updateLocation();
           this.currentCompany.companyLogoUrl = this.companyLogoUrl;
-          if(response?.data?.companyLogo){
+          if (response?.data?.companyLogo) {
             let userData = JSON.parse(localStorage.getItem('loginData') || '{}');
             userData.companyLogoPath = response?.data?.companyLogo;
             localStorage.setItem('loginData', JSON.stringify(userData));
-            this.headerCompnent.setUserImage();
+            if (this.headerCompnent) {
+              this.headerCompnent.setUserImage();
+            }
             this.CommonService.getFiles(response?.data?.companyLogo).subscribe({
               next: (res: Blob) => {
                 const url = URL.createObjectURL(res);
@@ -205,7 +188,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
                 this.validImage = true;
                 img.onerror = () => {
                   this.validImage = false;
-                  URL.revokeObjectURL(url); 
+                  URL.revokeObjectURL(url);
                 };
               }, error: (err: Error) => {
                 this.validImage = false;
@@ -233,17 +216,30 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           });
 
           this.loginData.mobile = this.currentCompany.phone;
-          if (!!this.loginData?.mobile) {
-            const codenmobile = this.currentCompany?.phone?.split('-');
-            const mblno = codenmobile[1];
-            const isdcode = this.currentCompany?.phone?.startsWith('+')
-              ? codenmobile[0].slice(1)
-              : codenmobile[0];
-            this.selectedCountry = isdcode;
-            this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
-              phoneNumber: mblno,
-              phoneISDCode: isdcode,
-            });
+          if (!!this.currentCompany?.phone) {
+            let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+            if (match) {
+              const currentCountryIsd = match[1];
+              const remainingNumbers = match[2];
+              this.selectedCountry = currentCountryIsd;
+
+              let country = this.masterData?.countries?.find((c: any) => c.isdCode?.toString() === currentCountryIsd);
+
+              if (currentCountryIsd === '1' && country) {
+                if (this.isCanada) {
+                  country = this.masterData?.countries?.find((c: any) => c.countryName === 'Canada');
+                } else {
+                  country = this.masterData?.countries?.find((c: any) => c.countryName === 'United States of America');
+                }
+              }
+
+              this.selectedCountryName = this.mapCountryName(country?.countryName || '') || '';
+
+              this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
+                phoneNumber: remainingNumbers,
+                phoneISDCode: currentCountryIsd,
+              });
+            }
           }
         }
       },
@@ -272,7 +268,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
             'Unsaved changes detected! Please save changes before proceeding.'
           );
           const extras: NavigationExtras = {
-            skipLocationChange: true, // Prevents the URL from updating
+            skipLocationChange: true,
           };
           this.router.navigate([], extras);
         }
@@ -296,17 +292,42 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   toggleBasicDetailsModal() {
     this.basicDetailsModalDisplay = !this.basicDetailsModalDisplay;
-    if (!!this.loginData?.mobile) {
-      const codenmobile = this.loginData?.mobile?.split('-');
-      const mblno = codenmobile[1];
-      const isdcode = this.loginData?.mobile?.startsWith('+')
-        ? codenmobile[0].slice(1)
-        : codenmobile[0];
-      this.selectedCountry = isdcode;
-      this.editCompanyProfileForm?.controls?.basicDetails.patchValue({
-        phoneNumber: mblno,
-        phoneISDCode: isdcode,
-      });
+
+    if (this.editCompanyProfileForm && this.currentCompany) {
+      const formData = {
+        aboutCompany: this.currentCompany.aboutCompany || '',
+        industryId: this.currentCompany.industryID || 0,
+        companySizeId: this.currentCompany.companySizeID || 0,
+        revenueId: this.currentCompany.companyRevenueID || 0,
+      };
+
+      this.editCompanyProfileForm.controls.basicDetails.patchValue(formData);
+
+      if (!!this.currentCompany?.phone) {
+        let match = this.currentCompany.phone.match(/\+(\d+)-(\d+)/);
+        if (match) {
+          const currentCountryIsd = match[1];
+          const remainingNumbers = match[2];
+          this.selectedCountry = currentCountryIsd;
+
+          let country = this.masterData?.countries?.find((c: any) => c.isdCode?.toString() === currentCountryIsd);
+
+          if (currentCountryIsd === '1' && country) {
+            if (this.isCanada) {
+              country = this.masterData?.countries?.find((c: any) => c.countryName === 'Canada');
+            } else {
+              country = this.masterData?.countries?.find((c: any) => c.countryName === 'United States of America');
+            }
+          }
+
+          this.selectedCountryName = this.mapCountryName(country?.countryName || '') || '';
+
+          this.editCompanyProfileForm.controls.basicDetails.patchValue({
+            phoneNumber: remainingNumbers,
+            phoneISDCode: currentCountryIsd,
+          });
+        }
+      }
     }
   }
 
@@ -331,7 +352,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     }
   }
 
-  clearPostalCode(){
+  clearPostalCode() {
     this.locationFormGroup.controls.zipCode.setValue('')
     this.locationFormGroup.controls.cityID.setValue(null)
     this.cities = []
@@ -571,7 +592,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       clonedCompanyDetails?.industryID === currentCompany?.industryID &&
       clonedCompanyDetails?.companySizeID === currentCompany?.companySizeID &&
       clonedCompanyDetails?.companyRevenueID ===
-        currentCompany?.companyRevenueID &&
+      currentCompany?.companyRevenueID &&
       clonedCompanyDetails?.aboutCompany === currentCompany?.aboutCompany &&
       clonedCompanyDetails?.phone === currentCompany?.phone
     ) {
@@ -711,6 +732,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.message = 'Do you really want to delete this location?';
     this.locationToDelete = location;
     this.locationDeleteID = index;
+    this.activeTab = 2;
   }
 
   onDelete() {
@@ -760,7 +782,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   }
 
   updateBasicDetails() {
-    // uncomment
     if (this.isVerified == 'notverified') {
       this.toastService.add({
         severity: 'error',
@@ -770,16 +791,27 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       });
       return;
     }
-    //console.log("update details", this.editCompanyProfileForm?.controls?.basicDetails)
-    this.currentCompany.aboutCompany =
-      this.editCompanyProfileForm?.controls?.basicDetails.value.aboutCompany;
-    this.currentCompany.industryID =
-      this.editCompanyProfileForm?.controls?.basicDetails.value.industryId;
-    this.currentCompany.companySizeID =
-      this.editCompanyProfileForm?.controls?.basicDetails.value.companySizeId;
-    this.currentCompany.companyRevenueID =
-      this.editCompanyProfileForm?.controls?.basicDetails.value.revenueId;
+
+    const formValues = this.editCompanyProfileForm?.controls?.basicDetails.value;
+
+    this.currentCompany.aboutCompany = formValues.aboutCompany;
+
+    this.currentCompany.industryID = formValues.industryId && typeof formValues.industryId === 'object'
+      ? (formValues.industryId as any).industryID
+      : formValues.industryId;
+
+    this.currentCompany.companySizeID = formValues.companySizeId && typeof formValues.companySizeId === 'object'
+      ? (formValues.companySizeId as any).companySizeID
+      : formValues.companySizeId;
+
+    this.currentCompany.companyRevenueID = formValues.revenueId && typeof formValues.revenueId === 'object'
+      ? (formValues.revenueId as any).companyRevenueID
+      : formValues.revenueId;
+
     this.currentCompany.phone = this.phone;
+
+    this.cdr.detectChanges();
+
     this.toggleBasicDetailsModal();
     this.toastService.add({
       summary: 'Basic Details',
@@ -795,7 +827,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   //     companyLogo: this.companyLogoUrl.split(',')[1],
   //     companyLogoFileType:  this.companyLogoUrl.split('/')[1],
   //   }
-  //   //console.log(this.companyLogo);
   //   this.toggleAdditionalDetailsModal();
   //   this.toastService.add({
   //     summary: 'Upload Logo',
@@ -805,7 +836,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   // }
 
   handleFileUpload(event: any) {
-    //console.log('Test File Upload Event:', event);
     const mime = event.target?.files[0]?.type;
     const imageSize = event.target?.files[0]?.size;
     if (imageSize > 2 * 1024 * 1024) {
@@ -816,7 +846,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       });
     } else {
       let reader = new FileReader();
-      reader.readAsDataURL(event.target.files[0]); // read file as data url
+      reader.readAsDataURL(event.target.files[0]);
       reader.onload = (e) => {
         this.companyLogoUrl = e.target?.result as string;
         this.companyLogo = {
@@ -824,7 +854,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           companyLogoFileType: mime.split('/')[1],
         };
         this.imageEdited = true;
-        //console.log("company logo",this.companyLogo)
         this.toastService.add({
           summary: 'Upload Logo',
           severity: 'success',
@@ -838,15 +867,13 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   createProfileDisplayUrl(file: any) {
     let reader = new FileReader();
-    reader.readAsDataURL(file); // read file as data url
+    reader.readAsDataURL(file);
     reader.onload = (event) => {
-      // called once readAsDataURL is completed
       this.companyLogoUrl = event.target?.result;
     };
   }
 
   handleFileSelect(event: any) {
-    //console.log('Test File Select Event:', event);
   }
 
   openUpdateBenefitsModal(
@@ -882,6 +909,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     this.benefitToDelete = benefit;
     this.benefitDeleteID = index;
     this.message = 'Do you really want to delete this benefit?';
+    this.activeTab = 1;
   }
 
   replaceUnderScore(value: any) {
@@ -905,7 +933,6 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         switchMap((data) => {
           const user = {
             ...data,
-            // mobile: this.editCompanyProfileForm.controls.basicDetails.controls.mobileNumber.value,
             phone:
               this.editCompanyProfileForm.controls.basicDetails.controls
                 .phoneNumber.value,
@@ -928,9 +955,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       this.editCompanyProfileForm?.controls?.basicDetails?.get(
         'phoneNumber'
       )?.value;
-      if(!e.validNumber ){
-        this.isVerified = '';
-      }
+    if (!e.validNumber) {
+      this.isVerified = '';
+    }
     this.editCompanyProfileForm.controls.basicDetails
       .get('phoneNumber')
       ?.setValue(e.number);
@@ -938,23 +965,26 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       .get('phoneISDCode')
       ?.setValue(e.countryCode.substring(1));
     this.selectedCountry = e.countryCode.substring(1);
-    this.currentCompany['phone'] = this.loginData.mobile;
+    this.currentCompany['phone'] = e.countryCode + '-' + e.number;
     this.phone = e.countryCode + '-' + e.number;
     this.isPhoneValid = e.validNumber;
-    if(e.countryCode == '+91'){
+    if (e.countryCode == '+91') {
       this.isVerified = ''
       this.isCanada = false;
-    }else if(this.selectedCountryName !== "United States"){
-      this.isCanada = true;
-    }else{
+    } else if (e.countryCode == '+1') {
+      if (this.selectedCountryName === "Canada") {
+        this.isCanada = true;
+      } else {
+        this.isCanada = false;
+      }
+    } else {
       this.isCanada = false;
     }
-    // this.isPhoneValid = e.validNumber
-    // //console.log(this.companyProfileForm)
   }
 
   validateBasicDetails(): boolean {
     let fgBasicDetails = this.editCompanyProfileForm?.controls?.basicDetails;
+
     if (
       fgBasicDetails.controls.aboutCompany.value == '' ||
       fgBasicDetails.controls.industryId.value == 0 ||
@@ -962,7 +992,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
       fgBasicDetails.controls.revenueId.value == 0
     ) {
       return true;
-    } else return false;
+    } else {
+      return false;
+    }
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
@@ -982,7 +1014,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
-    //console.log("currentSelectedLocation", data);
+    this.showSuggestionDropdown = false;
     this.locationFormGroup
       .get('countryID')
       ?.setValue(this.loginData?.countryID);
@@ -996,86 +1028,82 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
           this.currentSelectedLocation.place_id
         )
       );
-    this.showSuggestionDropdown = false;
-    this.currentSelectedLocation = result?.result;
-    this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
-    //console.log("place details data ", result);
+      this.showSuggestionDropdown = false;
+      this.currentSelectedLocation = result?.result;
+      this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
 
-    let temp = result?.result;
+      let temp = result?.result;
 
-    console.log('selected place details', temp);
+      let countryListTemp: any = this.masterData?.countries;
+      let selectedCountry: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('country')) {
+          selectedCountry = countryListTemp.filter((daat: any) => {
+            return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCountry.length > 0) {
+            this.locationFormGroup
+              .get('countryID')
+              ?.setValue(selectedCountry[0]?.countryID);
+            this.setStates(selectedCountry[0]?.countryID);
+          }
+        }
+      });
 
-    let countryListTemp: any = this.masterData?.countries;
-    let selectedCountry: any;
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('country')) {
-        selectedCountry = countryListTemp.filter((daat: any) => {
-          return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCountry.length > 0) {
-          this.locationFormGroup
-            .get('countryID')
-            ?.setValue(selectedCountry[0]?.countryID);
-          this.setStates(selectedCountry[0]?.countryID);
+      let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
+        return dat?.countryID == selectedCountry[0]?.countryID;
+      });
+
+      let selectedState: any;
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('administrative_area_level_1')) {
+          selectedState = stateListTemp.filter((daat: any) => {
+            return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+
+          if (selectedState.length > 0) {
+            this.locationFormGroup
+              .get('stateID')
+              ?.setValue(selectedState[0].stateID);
+            this.setCities(selectedState[0].stateID);
+          }
+        }
+      });
+
+      let cityList: any = this.masterData?.cities?.filter((dat: any) => {
+        return dat?.stateID == selectedState[0]?.stateID;
+      });
+
+      let selectedCity: any;
+      for (const e of temp.address_components) {
+        if (
+          e?.types &&
+          (e?.types?.includes('administrative_area_level_2') ||
+            e?.types?.includes('administrative_area_level_3') ||
+            e?.types?.includes('locality'))
+        ) {
+          selectedCity = cityList.filter((data: any) => {
+            return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
+          });
+          if (selectedCity.length > 0) {
+            this.locationFormGroup
+              .get('cityID')
+              ?.setValue(selectedCity[0].cityID);
+            break;
+          }
         }
       }
-    });
 
-    let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
-      return dat?.countryID == selectedCountry[0]?.countryID;
-    });
-
-    let selectedState: any;
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('administrative_area_level_1')) {
-        selectedState = stateListTemp.filter((daat: any) => {
-          return daat.stateName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        console.log('selectd selectedState', selectedState);
-
-        if (selectedState.length > 0) {
-          this.locationFormGroup
-            .get('stateID')
-            ?.setValue(selectedState[0].stateID);
-          this.setCities(selectedState[0].stateID);
+      temp.address_components.forEach((e: any) => {
+        if (e?.types && e?.types?.includes('postal_code')) {
+          this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
         }
-      }
-    });
-
-    let cityList: any = this.masterData?.cities?.filter((dat: any) => {
-      return dat?.stateID == selectedState[0]?.stateID;
-    });
-
-    let selectedCity: any;
-    for (const e of temp.address_components) {
-      if (
-        e?.types &&
-        (e?.types?.includes('administrative_area_level_2') ||
-          e?.types?.includes('administrative_area_level_3') ||
-          e?.types?.includes('locality'))
-      ) {
-        selectedCity = cityList.filter((data: any) => {
-          return data.cityName.toLowerCase() == e?.long_name.toLowerCase();
-        });
-        if (selectedCity.length > 0) {
-          this.locationFormGroup
-            .get('cityID')
-            ?.setValue(selectedCity[0].cityID);
-          break; // Exit the loop once the condition is met
-        }
-      }
+      });
     }
-
-    temp.address_components.forEach((e: any) => {
-      if (e?.types && e?.types?.includes('postal_code')) {
-        this.locationFormGroup.get('zipCode')?.setValue(e?.long_name);
-      }
-    });
-  }
-  catch {}
-  finally {
-    this.loadingService.hideLoading();
-  }
+    catch { }
+    finally {
+      this.loadingService.hideLoading();
+    }
   }
 
   async serachLocations(data: any) {
@@ -1095,9 +1123,16 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   showSuggestionDropdown = false;
 
   hideDropdown() {
-    setTimeout(() => {
-      this.showSuggestionDropdown = false;
-    }, 200);
+    this.showSuggestionDropdown = false;
+  }
+
+  onInputFocus() {
+    const streetAddressControl = this.locationFormGroup.get('streetAddress');
+    if (streetAddressControl?.value &&
+      typeof streetAddressControl.value === 'string' &&
+      streetAddressControl.value.trim().length > 0) {
+      this.showSuggestionDropdown = true;
+    }
   }
 
   async validateLocal(data: any) {
@@ -1110,5 +1145,46 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
 
   onMobileVerified(status: boolean) {
     this.isVerified = status ? 'verified' : 'notverified';
+  }
+
+  private mapCountryName(masterDataCountryName: string): string {
+    if (!masterDataCountryName) return '';
+    const countryNameMap: { [key: string]: string } = {
+      'United States of America': 'United States',
+      'India': 'India',
+      'Canada': 'Canada',
+    };
+
+    return countryNameMap[masterDataCountryName] || masterDataCountryName;
+  }
+
+  scrollToSection(sectionId: string) {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  getProfileCompletionPercentage(): number {
+    let completedFields = 0;
+    let totalFields = 0;
+
+    if (this.currentCompany) {
+      totalFields += 6;
+      if (this.currentCompany.industryID) completedFields++;
+      if (this.currentCompany.companySizeID) completedFields++;
+      if (this.currentCompany.companyWebsiteUrl) completedFields++;
+      if (this.currentCompany.companyRevenueID) completedFields++;
+      if (this.currentCompany.aboutCompany) completedFields++;
+      if (this.currentCompany.phone) completedFields++;
+    }
+
+    totalFields += 1;
+    if (this.companyBenefits && this.companyBenefits.length > 0) completedFields++;
+
+    totalFields += 1;
+    if (this.locations && this.locations.length > 0) completedFields++;
+
+    return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
   }
 }

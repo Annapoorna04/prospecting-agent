@@ -1,0 +1,37 @@
+<div class="candidate-pipeline-container">
+    <div class="job-postings-header">
+        <span>Candidate Pipeline</span>
+        <span class="total-count" *ngIf="pipelineStages.length > 0">
+            Total: {{ formatNumber(getTotalCount()) }}
+        </span>
+    </div>
+    
+    <div *ngIf="isLoading" class="loading-state">
+        <div class="loading-text">Loading pipeline data...</div>
+    </div>
+    
+    <div *ngIf="hasError" class="error-state">
+        <div class="error-text">{{ errorMessage }}</div>
+        <button class="retry-btn" (click)="retryLoad()">Retry</button>
+    </div>
+    
+    <div *ngIf="!isLoading && !hasError && pipelineStages.length > 0">
+        <div 
+            class="pipeline-bar" 
+            *ngFor="let stage of pipelineStages; let i = index"
+            [style.width]="getBarWidth(stage, i)"
+            [style.--bar-index]="i"
+            [title]="stage.label + ': ' + formatNumber(stage.value) + ' (' + getStagePercentage(stage) + ')'"
+        >
+            <span class="pipeline-label" 
+                  [title]="stage.label"
+                  style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ stage.label }}
+            </span>
+            <span class="pipeline-value">{{ formatNumber(stage.value) }}</span>
+        </div>
+    </div>
+    <div *ngIf="!isLoading && !hasError && pipelineStages.length === 0" class="empty-state">
+        <div class="empty-text">No pipeline data available</div>
+    </div>
+</div>

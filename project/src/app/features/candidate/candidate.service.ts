@@ -792,19 +792,12 @@ export class CandidateService {
 
     generateTimeArray(): { name: string, value: string }[] {
         const times: { name: string, value: string }[] = [];
-        const ampm = ['AM', 'PM'];
 
         for (let h = 0; h < 24; h++) {
-            for (let m = 0; m < 60; m += 5) { // Increment minutes by 5
-                const hour24 = h;
-                const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-                const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
-                const minute = (m < 10) ? '0' + m : m;
-                const period = ampm[Math.floor(h / 12)];
-                times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
-            }
+            const hour24 = h;
+            const hour = (hour24 < 10) ? '0' + hour24 : hour24; // Add leading zero if hour is less than 10
+            times.push({ name: `${hour}:00`, value: `${hour24}:00` });
         }
-        times.push({ name: `11:59 PM`, value: `23:59` });
         return times;
     }
 
@@ -1097,9 +1090,66 @@ export class CandidateService {
         return this.http.get<any>(url);
     }
 
+    getCandidateAvailabilityV2(userId: string, date: string) {
+        this.loginData = this.userService.getLoginData();
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityv2?userID=${userId}&date=${date}`;
+        return this.http.get<any>(url);
+    }
+
+    getInterviewerAndAvailabilityV2(payload: any) {
+        this.loginData = this.userService.getLoginData();
+        const url = `${environment.aggBaseUrl}/ScheduleInterview/GetUserAvailabilityFilterv2`;
+
+        let params = new HttpParams()
+            .set('start', payload.start)
+            .set('end', payload.end)
+            .set('JobPostID', (payload.JobPostID))
+            .set('Round', (payload.Round))
+            .set('CompanyID', (payload.CompanyID))
+            .set('PageOffSet', (payload.PageOffSet))
+            .set('PageSize', (payload.PageSize))
+            .set('score', (payload.score ? payload.score : 0))
+            .set('name', payload.name)
+
+        return this.http.get(url, { params }).pipe(
+            mergeMap(async (response: any) => {
+                let resolvedData = response.data.availableUsers
+                let UpdatedData: any = []
+                resolvedData.forEach((rdata: any, index: any) => {
+                    let userProfile = rdata.userProfiles
+                    let result: any = this.remove12Data({ data: rdata })
+                    let data12 = result.data12
+                    result = this.getCurrentTimezoneDateTime(result)
+                    let finalResult = { data: result }
+                    let daataaa = this.mergeSameDateData(finalResult)
+                    UpdatedData.push({
+                        userAvailabilityDateTime: daataaa.userAvailabilityDateTime,
+                        userAvailabilityDayTime: daataaa.userAvailabilityDayTime,
+                        userProfiles: userProfile,
+                        data12: data12,
+                        score: rdata.score,
+                        hourlyRate: rdata.hourlyRate,
+                        isExternalInterviewer: rdata.isExternalInterviewer,  
+                    })
+                })
+                return { data: UpdatedData, totalCount: response.data.totalCount, totalPage: response.data.totalPage };
+            })
+        );
+    }
+
     postCandidateInvitation(payload: any): Observable<CandidateInvitationResponse> {
         const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume`;
         return this.http.post<CandidateInvitationResponse>(url, payload);
+    }
+
+    postCandidateInvitation2(payload: any): Observable<CandidateInvitationResponse> {
+        const url = `${environment.aggBaseUrl}/Company/candidateinvitationbyuploadresume2`;
+        return this.http.post<CandidateInvitationResponse>(url, payload);
+    }
+
+    checkUserExistsByEmail(email: string): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Company/checkUserExistsByEmail?email=${email}`;
+        return this.http.get<any>(url);
     }
       
 }

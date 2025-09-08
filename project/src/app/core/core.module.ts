@@ -8,7 +8,7 @@ import { ForgotPasswordComponent } from './components/forgot-password/forgot-pas
 import { VerifiedComponent } from './components/verified/verified.component';
 import { PendingComponent } from './components/pending/pending.component';
 import { ExpiredComponent } from './components/expired/expired.component';
-import { ChangePasswordComponent } from './components/change-password/change-password.component';
+
 import { PermissionDeniedComponent } from './components/permission-denied/permission-denied.component';
 import { ConfirmEmailComponent } from './components/confirm-email/confirm-email.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
@@ -22,6 +22,11 @@ import { SetPassword } from './components/setPassword/set-password.component';
 import { BotInterviewComponent } from './components/bot-interview/bot-interview.component';
 import { ScreenRecorderService } from '../shared/services/screen-recording.service';
 import { ViewRecordingComponent } from '../features/company/view-recording/view-recording.component';
+import { ProctoringIntegrationComponent } from './components/bot-interview/tracking-integration/tracking-integration.component';
+import { KeyboardtrackingComponent } from './components/bot-interview/keyboardtracking/keyboardtracking.component';
+import { VoicetrackingComponent } from './components/bot-interview/voicetracking/voicetracking.component';
+import { EyetrackingComponent } from './components/bot-interview/eyetracking/eyetracking.component';
+
 
 
 
@@ -33,7 +38,7 @@ import { ViewRecordingComponent } from '../features/company/view-recording/view-
     VerifiedComponent,
     PendingComponent,
     ExpiredComponent,
-    ChangePasswordComponent,
+
     PermissionDeniedComponent,
     ConfirmEmailComponent,
     ResetPasswordComponent,
@@ -43,6 +48,10 @@ import { ViewRecordingComponent } from '../features/company/view-recording/view-
     SlotSelectionComponent,
     SetPassword,
     BotInterviewComponent,
+    ProctoringIntegrationComponent,
+    EyetrackingComponent,
+    VoicetrackingComponent,
+    KeyboardtrackingComponent,
     ViewRecordingComponent
   ],
   imports: [

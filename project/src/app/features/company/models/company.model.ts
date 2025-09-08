@@ -189,7 +189,7 @@ export interface IAddUserAvailabilityDateTime {
   weeklyReset: boolean;
 }
 
-export interface ISetAvailability {  
+export interface ISetAvailability {
   userID: number;
   userAvailabilityDayTime: Array<IAddUserAvailabilityDayTime>;
   userAvailabilityDateTime: Array<IAddUserAvailabilityDateTime>;
@@ -222,8 +222,8 @@ export interface InterviewSchedule {
   candidateFeedbackID: number;
   interviewerID: number;
   candidateID: number;
-  localTime:any,
-  localDate:any,
+  localTime: any,
+  localDate: any,
   resheduleCount: number;
   isSpecialRound: boolean;
   joinLink?: string;
@@ -232,9 +232,12 @@ export interface InterviewSchedule {
     name: string;
     userType: string;
   }[];
-   interviewScheduledBY : number;
-   botRemainingTime :any;
-   botScheduledTime: any;
+  interviewScheduledBY: number;
+  showJoinNow?: boolean;
+  showReminder?: boolean;
+  reminderText?: string;
+  botScheduledTime?: string;
+  botRemainingTime?: string;
 }
 
 export interface CandidateDetails {
@@ -243,8 +246,14 @@ export interface CandidateDetails {
   name: string;
   experience: number,
   cityID: number,
+  stateID?: number,
+  countryID?: number,
+  timezone?: string, // Add timezone field
   source: string,
-  email: string
+  email: string,
+  profilePhoto?: string;
+  phone?: string;
+  appliedDate?: string;
 }
 
 export interface JobDetails {
@@ -261,9 +270,41 @@ export interface JobDetails {
   pocEmail: string,
   jobCode: string,
   createdBYName: string,
+  jobPostSkills?: Array<{
+    skillID: number;
+    skillName: string;
+    yearsOfExperience: number | null;
+    isRequired: boolean;
+  }>;
 }
 
 export interface CompanyFeatures {
   featureID: number,
   featureName: string
+}
+export interface ITopRecruiterItem {
+  name: string;
+  interviewCount: number;
+  recruiterID: number;
+  avatarUrl?: string;
+}
+
+export interface ITopRecruiterResponse {
+  success: boolean;
+  statusCode: number;
+  data: ITopRecruiterItem[];
+  message: string;
+}
+
+export interface IClientConfiguration {
+  configId: number;
+  clientId: number;
+  paramType: string;
+  paramDesc: string;
+  paramValue: string;
+  isActive: number;
+  createdBy: string;
+  modifiedBy: string;
+  createdDate: string;
+  modifiedDate: string;
 }

@@ -57,6 +57,7 @@ export class HeaderNavbarComponent implements OnInit {
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   isAllNotificationsSelected: boolean = false;
+  activeTab: string = 'jobs';
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
@@ -77,6 +78,7 @@ export class HeaderNavbarComponent implements OnInit {
   profileImage: any;
   toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
   contactUsPopup: boolean = false;
+  showChangePasswordModal: boolean = false;
   loggedInUser: any;
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
@@ -143,21 +145,21 @@ export class HeaderNavbarComponent implements OnInit {
 
    RoleBasedMenu: any = {
     COMPANY: [
-      { name: 'HOME', route: '/company/dashboard' },
+      { name: 'Home', route: '/company/dashboard' },
       // , featureId: 2 
-      { name: 'JOBS', route: '/company/jobs' },
-      { name: 'INTERVIEWS', route: '/company/interviews' },
-      { name: 'INTERVIEWERS', route: '/company/interviewers', featureId: 8 },
-      { name: 'JOB SEEKERS', route: '/company/job-seeker', featureId: 4 },
-      { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
-      { name: 'USERS', route: '/company/users', featureId: 3 },
-      { name: 'SET AVAILABILITY', route: '/company/set-availability' },
-      { name: 'BULK UPLOADS', route: '/company/bulk-upload' } 
+      { name: 'Jobs', route: '/company/jobs' },
+      { name: 'Interviews', route: '/company/interviews' },      
+      { name: 'Jobseekers', route: '/company/job-seeker', featureId: 4 },
+      { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
+      { name: 'Company', route: '/company/company-management'},
+      // { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
+      // { name: 'USERS', route: '/company/users', featureId: 3 },
+      // { name: 'SET AVAILABILITY', route: '/company/set-availability' },
+      { name: 'Bulk Upload', route: '/company/bulk-upload' } 
     ],
 
     CANDIDATE: [
       { name: 'HOME', route: '/jobseeker/candidate-dashboard' },
-      // { name: 'My Jobs', route: '' },
       { name: 'INTERVIEWS', route: '/jobseeker/interviews' },
       { name: 'SET AVAILABILITY', route: '/jobseeker/set-availability' },
       { name: 'JOB SEARCH', route: '/jobseeker/candidate-jobs' },
@@ -186,6 +188,8 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() feature: string = '';
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
+  @Input() notifications: any[] = [];
+  @Input() notificationData: { [key: string]: any[] } = {};
   private firestore: Firestore = inject(Firestore);
   rolePrivilageList: any
 
@@ -247,7 +251,6 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
-  notificationData: { [key: string]: any[] } = {}
   allNotification: any[] = [];
 
   getNotifications() {
@@ -259,51 +262,59 @@ export class HeaderNavbarComponent implements OnInit {
     const userProfileCollection = collection(this.firestore, 'notifications');
     let loginData: any = this.userService.getLoginData()
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
-    onSnapshot(userProfileCollection, (snapshot: { docChanges: () => any[]; }) => {
-      snapshot.docChanges().forEach((change) => {
-        if (change.doc.data().UserId == loggedInUserID) {
-          let data = change.doc.data();
-          data.id = change.doc.id;
-          this.allNotification.push(data)
+    
+    onSnapshot(userProfileCollection, (snapshot: any) => {
+      // Clear existing notifications first
+      this.allNotification = [];
+      
+      snapshot.docs.forEach((doc: any) => {
+        const data = doc.data();
+        if (data.UserId == loggedInUserID) {
+          data.id = doc.id;
+          this.allNotification.push(data);
         }
       });
 
-      this.groupNotifitaions();
+      // Sort notifications by time (newest first)
+      this.allNotification.sort((a, b) => {
+        const timeA = a.NotificationTime?.seconds || 0;
+        const timeB = b.NotificationTime?.seconds || 0;
+        return timeB - timeA;
+      });
+
     });
 
     onMessage(this.msg, (payload: any) => {
     });
-
-
   }
 
-  groupNotifitaions() {
-    this.notificationData = this.allNotification.reduce((acc, item) => {
-      if (!acc[item.CategoryId]) {
-        acc[item.CategoryId] = [];
-      }
-      acc[item.CategoryId].push(item);
-      return acc;
-    }, {} as any);
+  // groupNotifitaions() {
+  //   this.notificationData = this.allNotification.reduce((acc, item) => {
+  //     if (!acc[item.CategoryId]) {
+  //       acc[item.CategoryId] = [];
+  //     }
+  //     acc[item.CategoryId].push(item);
+  //     return acc;
+  //   }, {} as any);
 
-    const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
-      if (a.IsSeen === b.IsSeen) {
-        if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
-          return (
-            b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
-          );
-        }
-        return b.NotificationTime.seconds - a.NotificationTime.seconds;
-      }
-      return a.IsSeen - b.IsSeen;
-    };
+  //   const sortByIsSeenAndTime = (a: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }, b: { IsSeen: number; NotificationTime: { seconds: number; nanoseconds: number; }; }) => {
+  //     if (a.IsSeen === b.IsSeen) {
+  //       if (a.NotificationTime.seconds === b.NotificationTime.seconds) {
+  //         return (
+  //           b.NotificationTime.nanoseconds - a.NotificationTime.nanoseconds
+  //         );
+  //       }
+  //       return b.NotificationTime.seconds - a.NotificationTime.seconds;
+  //     }
+  //     return a.IsSeen - b.IsSeen;
+  //   };
 
-    for (let key in this.notificationData) {
-      if (this.notificationData.hasOwnProperty(key)) {
-        this.notificationData[key].sort(sortByIsSeenAndTime);
-      }
-    }
-  }
+  //   for (let key in this.notificationData) {
+  //     if (this.notificationData.hasOwnProperty(key)) {
+  //       this.notificationData[key].sort(sortByIsSeenAndTime);
+  //     }
+  //   }
+  // }
 
   getRoleBasedList(role: string) {
     switch (role) {
@@ -407,8 +418,33 @@ export class HeaderNavbarComponent implements OnInit {
     }
   }
 
+  formatNotificationDateTime(timestamp: { seconds: number, nanoseconds: number }) {
+    if (!timestamp || !timestamp.seconds) {
+      return '';
+    }
+
+    const notificationTime = new Date(timestamp.seconds * 1000);
+    
+    // Format date: "23 July,2025" (no space before year)
+    const day = notificationTime.getDate();
+    const month = notificationTime.toLocaleDateString('en-US', { month: 'long' });
+    const year = notificationTime.getFullYear();
+    const formattedDate = `${day} ${month},${year}`;
+    
+    // Format time: "22:00"
+    const timeOptions: Intl.DateTimeFormatOptions = { 
+      hour: '2-digit', 
+      minute: '2-digit',
+      hour12: false 
+    };
+    const formattedTime = notificationTime.toLocaleTimeString('en-US', timeOptions);
+    
+    // Combine: "23 July,2025 | 22:00"
+    return `${formattedDate} | ${formattedTime}`;
+  }
+
   toggleMoreNotifications(catID: number) {
-    if (catID == 1) {
+    if (catID == 1) {   
       this.cat1 = !this.cat1;
       this.cat2 = this.cat3 = this.cat4 = false;
     } else if (catID == 2) {
@@ -427,7 +463,6 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    console.log("notificationData.CategoryId::"+notificationData);
     if(notificationData?.RedirectID > 0){
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
@@ -470,9 +505,8 @@ export class HeaderNavbarComponent implements OnInit {
       this.allNotification = this.allNotification.filter(data => data.id != id)
       const notificationDoc = doc(this.firestore, 'notifications', id);
       await updateDoc(notificationDoc, { IsSeen: isSeen ? true : false });
-      this.groupNotifitaions();
+      // this.groupNotifitaions();
     } catch (error) {
-      console.error('Error updating notification:', error);
     }
   };
 
@@ -506,8 +540,30 @@ export class HeaderNavbarComponent implements OnInit {
     if (category == 0) {
       return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
     } else {
+      const count = this.allNotification.filter(notification => notification.CategoryId == category)?.length;
+      return count;
+    }
+  }
+
+  getUnreadNotificationCount(category: number) {
+    if (category == 0) {
+      return this.allNotification.filter(notification => !notification?.IsSeen)?.length;
+    } else {
       return this.allNotification.filter(notification => !notification?.IsSeen && notification.CategoryId == category)?.length;
     }
+  }
+
+  setActiveTab(tab: string) {
+    this.activeTab = tab;
+  }
+
+  getNotificationsByCategory(categoryId: number): any[] {
+    return this.allNotification.filter(notification => notification.CategoryId === categoryId);
+  }
+
+  onViewAllNotifications() {
+    this.openNotification = false;
+    this.router.navigate(['/view-all-notifications']);
   }
 
   onContactUsClick() {
@@ -554,6 +610,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   closeContactUsPopup(){
     this.contactForm.reset();
+    this.contactUsPopup = false;
   }
 
   public setUserImage(update?: boolean){
@@ -576,7 +633,6 @@ export class HeaderNavbarComponent implements OnInit {
             },
             error: (err) => {
               this.profileImage = "assets/images/dummy-user.png";
-              console.error('Error loading image', err);
             }
           });
         } else {
@@ -599,7 +655,6 @@ export class HeaderNavbarComponent implements OnInit {
             },
             error: (err) => {
               this.profileImage = "assets/images/dummy-user.png";
-              console.error('Error loading image', err);
             }
           });
         } else {
@@ -623,7 +678,6 @@ export class HeaderNavbarComponent implements OnInit {
           },
           error: (err) => {
             this.profileImage = "assets/images/dummy-user.png";
-            console.error('Error loading image', err);
           }
         });
       }  else {
@@ -649,8 +703,18 @@ export class HeaderNavbarComponent implements OnInit {
     if (startIndex !== -1 && endIndex !== -1) {
       candicateEmail = candidateNameWithEmail.substring(startIndex + 1, endIndex).trim();
     }
-    // console.log("Candidate email:", candicateEmail);
-    // console.log("Job Code:", jobCode);
     this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1&jobPosCode=${jobCode}&searchParameter=${candicateEmail}`)
+  }
+
+  onLogoClick() {
+    this.router.navigateByUrl('/home');
+  }
+
+  openChangePassword() {
+    this.showChangePasswordModal = true;
+  }
+
+  onChangePasswordModalClosed() {
+    this.showChangePasswordModal = false;
   }
 }

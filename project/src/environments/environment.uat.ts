@@ -20,6 +20,6 @@ export const environment = {
     clientId: '863zezt5c7zyon',
     scope: 'r_basicprofile openid profile email'
   },
-  showHiperBrainsToggle: false,
-  hiperBrainsUrl: 'https://hbqa.hiperbrains.com'
+  showOldHiperBrainsToggle: false,
+  oldHiperBrainsUrl: 'https://qa.hiperbrains.com'
 };

@@ -1,0 +1,15 @@
+<nav class="custom-pagination">
+  <ul>
+    <li [class.disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
+      <img src="assets/images-v2/page-arrow-left.svg" alt="Previous" class="arrow-icon" />
+      <span>Previous</span>
+    </li>
+    <li *ngFor="let page of pages" [class.active]="page === currentPage" [class.ellipsis]="page === '...'" (click)="goToPage(page)">
+      <span>{{ page }}</span>
+    </li>
+    <li [class.disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
+      <span>Next</span>
+      <img src="assets/images-v2/page-arrow-right.svg" alt="Next" class="arrow-icon" />
+    </li>
+  </ul>
+</nav> 

@@ -4,7 +4,7 @@
 }
 
 .ng-select.ng-select-single .ng-select-container {
-    height: 44px !important;
+    height: 30px !important;
 }
 
 .formValid {
@@ -12,7 +12,7 @@
 }
 
 .formInValid {
-    border: 1px solid red !important;
+    border: 1px solid #ff4d4f !important;
 }
 
 .word-inside-input {
@@ -20,7 +20,7 @@
     right: 10px;
     top: 50%;
     transform: translatey(-50%);
-    color: #1BA80F;
+    color: #22BD52;
     font-size: 12px;
     text-decoration: underline;
     cursor: pointer;
@@ -31,13 +31,11 @@
     right: 10px;
     top: 50%;
     transform: translatey(-50%);
-    color: #1BA80F;
+    color: #22BD52;
     font-size: 12px;
 }
 
 .phone-section {
-    // width: 55%;
-    // flex: 2;
     width: 100%;
     position: relative;
 }
@@ -50,22 +48,14 @@
     position: relative;
     display: flex;
     flex-direction: row;
-    gap: 4px;
 }
 
 @media screen and (max-width: 547px) {
     .phone-main-section {
+        gap: 0px !important;
         flex-direction: row !important;
-        gap: 10px !important;
     }
 
-    // ::ng-deep .phone-main-section app-country-picker ng-select {
-    //     width: 95% !important;
-    // }
-
-    // ::ng-deep .p-inputtext {
-    //     width: max-content !important;
-    // }
     .country {
         width: 100%
     }
@@ -79,4 +69,39 @@
     .phone-main-section {
         flex-wrap: wrap;
     }
+}
+
+.ng-select .ng-select-container .ng-value-container .ng-input>input {
+    box-sizing: content-box;
+    background: none transparent;
+    border: 0 none;
+    box-shadow: none;
+    outline: none;
+    padding: 4px;
+    cursor: default;
+    width: 100%;
+}
+
+input:focus, input:active {
+  outline: none !important;
+  border-color: #ccc !important;
+  box-shadow: none !important;
+}
+
+.ng-select .ng-select-container .ng-value-container .ng-placeholder {
+    color: #999;
+    padding: 0 10px !important;
+}
+
+.phoneNumberInput {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+//   background: rgb(215 215 215 / 50%) !important;
+  background: none !important;
+}
+
+// Add error styling for phone-main-section when validation fails
+.phone-main-section.error {
+  border: 1.5px solid #F04438 !important;
+  border-radius: 8px;
 }

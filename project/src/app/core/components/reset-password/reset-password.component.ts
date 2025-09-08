@@ -12,8 +12,8 @@ import { RegisterValidators } from '../../../shared/validators/register-validato
   styleUrl: './reset-password.component.scss',
 })
 export class ResetPasswordComponent {
-  showPassword: boolean = true;
-  showConfirmPassword: boolean = true;
+  showPassword: boolean = false;
+  showConfirmPassword: boolean = false;
   token: string = '';
   email: string = '';
   images = {
@@ -160,11 +160,11 @@ export class ResetPasswordComponent {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
-    if(this.userType == 'CANDIDATE'){
+    if (this.userType == 'CANDIDATE') {
       this.rotuer.navigateByUrl(`/login/candidate`);
-    } else if(this.userType == 'EXTERNAL_INTERVIEWER'){
+    } else if (this.userType == 'EXTERNAL_INTERVIEWER') {
       this.rotuer.navigateByUrl(`/login/interviewer`);
-    } else  if(this.userType == 'SUPER_ADMIN'){
+    } else if (this.userType == 'SUPER_ADMIN') {
       this.rotuer.navigateByUrl(`/login/superAdmin`);
     }
   }

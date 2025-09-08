@@ -11,11 +11,13 @@ import { CommonModule } from '@angular/common';
 import { co } from '@fullcalendar/core/internal-common';
 import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
+import { SharedModule } from '../../../shared/shared.module';
+import { Messaging, getToken } from '@angular/fire/messaging';
 
 @Component({
   selector: 'hb-virtual-interview-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, SharedModule],
   templateUrl: './virtual-interview-login.component.html',
   styleUrl: './virtual-interview-login.component.scss'
 })
@@ -32,6 +34,7 @@ export class VirtualInterviewLoginComponent implements OnInit {
   setPasswordToken: string | null = null;
   notRegistered: boolean = false;
   loginData: any;
+  isInitialLoading: boolean = true; // New property for initial loading state
   constructor(
     private fb: FormBuilder,
     private userService: UserService,
@@ -40,7 +43,8 @@ export class VirtualInterviewLoginComponent implements OnInit {
     private route: ActivatedRoute,
     private loadingSpinner: LoadingSpinnerService,
     private toastService: MessageService,
-    @Inject(PLATFORM_ID) private platformId: Object 
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private msg: Messaging
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -51,9 +55,14 @@ export class VirtualInterviewLoginComponent implements OnInit {
 ngOnInit() {
   this.route.paramMap.subscribe(params => {
     this.interviewId = params.get('interviewId');
-     this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    this.loginData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    
     if (this.loginData?.email && this.interviewId && this.loginData?.token) {
-        this.fetchInterviewToken(this.loginData.email, this.interviewId);
+      // User is already logged in, fetch interview token
+      this.fetchInterviewToken(this.loginData.email, this.interviewId);
+    } else {
+      // User needs to login, show login form after initial loading
+      this.isInitialLoading = false;
     }
   });
   this.fetchPublicKey();
@@ -241,9 +250,18 @@ ngOnInit() {
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
-      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
-      console.log(fCMToken);
-      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken:' ', keyGuid: this.guid ,interviewId: this.interviewId};
+      
+      // Check if FCM token exists, if not generate it
+      let fCMToken = sessionStorage.getItem('FCM_TOKEN');
+      if (!fCMToken) {
+        try {
+          fCMToken = await this.generateFCMToken();
+        } catch (error) {
+          fCMToken = '';
+        }
+      }
+      
+      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken: fCMToken || '', keyGuid: this.guid ,interviewId: this.interviewId};
       this.userService.login(loginPayload, 'virtualInterview').subscribe({
         next: (response) => {
           this.isLoading = false;
@@ -296,9 +314,38 @@ ngOnInit() {
     });
   });
 }
+
+private async generateFCMToken(): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!isPlatformBrowser(this.platformId)) {
+      resolve('');
+      return;
+    }
+
+    navigator.serviceWorker
+      .register('/firebase-messaging-sw.js', {
+        type: 'module',
+      })
+      .then((serviceWorkerRegistration) => {
+        getToken(this.msg, {
+          vapidKey: `BEYW7E1o2n280iNK_gmrPjasT9bSKYE-ucDRtMrP167UvBgyz7m-gcCDyYHAyKPAu_q_G0ZFPKC2O1uFuiXF6h0`,
+          serviceWorkerRegistration: serviceWorkerRegistration,
+        }).then((token: any) => {
+          sessionStorage.setItem('FCM_TOKEN', token);
+          resolve(token);
+        }).catch((error) => {
+          reject(error);
+        });
+      })
+      .catch((error) => {
+        reject(error);
+      });
+  });
+}
 fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {
+      this.isInitialLoading = false; // Hide loading state
       if (response && response.statusCode === 200 && response.data) {
         window.open(
           `${environment.videocallingBaseUrl}/?token=${response.data}`,
@@ -306,9 +353,13 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
         );
       } else if (retryCount > 0) {
         this.fetchInterviewToken(email, interviewId, retryCount - 1);
+      } else {
+        // If all retries failed, show login form
+        this.isInitialLoading = false;
       }
     },
     error: () => {
+      this.isInitialLoading = false; // Hide loading state
       this.toastService.add({
         severity: 'error',
         summary: 'Error',
@@ -319,3 +370,4 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
   });
 }
 }
+

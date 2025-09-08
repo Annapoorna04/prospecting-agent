@@ -7,7 +7,7 @@ import { VerifiedComponent } from './core/components/verified/verified.component
 import { PendingComponent } from './core/components/pending/pending.component';
 import { ExpiredComponent } from './core/components/expired/expired.component';
 import { ConfirmEmailComponent } from './core/components/confirm-email/confirm-email.component';
-import { ChangePasswordComponent } from './core/components/change-password/change-password.component';
+
 import { ResetPasswordComponent } from './core/components/reset-password/reset-password.component';
 import { ChangeTempPasswordComponent } from './core/components/change-temp-password/change-temp-password.component';
 import { HomeGuard } from './core/guards/home.guard';
@@ -24,7 +24,9 @@ import { InterviewerFeedbackComponent } from './features/interviewer/interviewer
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
+import { ViewAllNotificationsComponent } from './shared/components/view-all-notifications/view-all-notifications.component';
 import { VirtualInterviewLoginComponent } from './features/company/virtual-interview-login/virtual-interview-login.component';
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   { path: 'home', loadChildren: () => import('./features/home/home.module').then(m => m.HomeModule) },
@@ -43,9 +45,6 @@ export const routes: Routes = [
   {
     path: 'superAdmin', canActivate: [HomeGuard], loadChildren: () => import('./features/superadmin/superadmin.module').then(m => m.SuperAdminModule),
   },
-  // {
-  //   path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
-  // },
   {
     path: 'stripe', loadChildren: () => import('./features/company/stripe-test/stripe.module').then(m => m.StripeModule),
   },
@@ -85,9 +84,7 @@ export const routes: Routes = [
   {
     path: 'confirmemail', component: ConfirmEmailComponent,
   },
-  {
-    path: 'changepassword', component: ChangePasswordComponent,
-  },
+
   {
     path: 'resetpassword', component: ResetPasswordComponent,
   },
@@ -131,8 +128,11 @@ export const routes: Routes = [
     path: 'bot-interview', component: BotInterviewComponent,
   },
   {
-     path: 'virtual-interview-login/:interviewId', component: VirtualInterviewLoginComponent,
-   },
+    path: 'view-all-notifications', component: ViewAllNotificationsComponent,
+  },
+  {
+    path: 'virtual-interview-login/:interviewId', component: VirtualInterviewLoginComponent,
+  },
   {
     path: '404', component: A404PageComponent
   },

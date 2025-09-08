@@ -21,7 +21,7 @@ export class AuthenticateComponent implements AfterViewInit {
   currentUser$: Observable<ICurrentUser | null>;
   tabIndex: number = 0;
   page?: string;
-  pageType?: string;
+  pageType: string = '';
   pageTypes = pageTypeConstants;
   currentSession: string | null = null;
   private script!: HTMLScriptElement;
@@ -92,5 +92,13 @@ export class AuthenticateComponent implements AfterViewInit {
     if (this.script && this.script.parentNode) {
       this.renderer2.removeChild(this.script.parentNode, this.script);
     }
+  }
+
+  switchToLogin() {
+    this.router.navigate(['login', this.pageType]);
+  }
+
+  switchToSignup() {
+    this.router.navigate(['signup', this.pageType]);
   }
 }

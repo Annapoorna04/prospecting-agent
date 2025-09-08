@@ -35,6 +35,7 @@ export class ChoosePlanComponent implements OnInit {
   subscriptionId: any
   subscriptionPlan: any  
   providedServices: any
+  hoveredCard: number | null = null;
 
   constructor(private router: Router, private renderer: Renderer2,
     private paymentService: PaymentService,
@@ -233,7 +234,7 @@ export class ChoosePlanComponent implements OnInit {
     if (subscriptionID == 8) {
       return '#052cca';
     } else if (subscriptionID == 9) {
-      return '#1ba80f'
+      return '#22BD52'
     } else if (subscriptionID == 10) {
       return '#ca9905';
     } else if (subscriptionID == 11) {

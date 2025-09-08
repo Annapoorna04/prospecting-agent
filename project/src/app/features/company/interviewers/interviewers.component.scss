@@ -68,21 +68,21 @@
 }
 
 .material-symbols-outlined {
-    // color: #1BA80F;
+    // color: #22BD52;
 }
 
 .phone-display-button {
     padding: 2px 10px;
     color: white !important;
     border-radius: 99px;
-    background-color: #1BA80F;
+    background-color: #22BD52;
 }
 
 .phone-display-button-outline {
     width: fit-content;
     padding: 2px 10px;
-    color: #1BA80F !important;
-    border: 1px solid #1BA80F;
+    color: #22BD52 !important;
+    border: 1px solid #22BD52;
     border-radius: 99px;
 }
 
@@ -102,7 +102,7 @@
     padding-bottom: 2%;
 
     a {
-        color: #1ba80f;
+        color: #22BD52;
     }
 }
 
@@ -113,16 +113,17 @@
   }
 }
 
-.pagination-button {
-    padding: 10px;
-    width: 40px; 
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
+// Remove old pagination styles since we're using custom pagination
+// .pagination-button {
+//   padding: 10px;
+//   width: 40px; 
+//   height: 40px;
+//   border-radius: 50%;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   cursor: pointer;
+// }
 
 ::ng-deep .p-panel {
     box-shadow: none;
@@ -164,6 +165,326 @@
     }
   }
 
-  :host ::ng-deep .p-paginator{
-    background: transparent;
+// Remove old paginator styles since we're using custom pagination
+// :host ::ng-deep .p-paginator{
+//   background: transparent;
+// }
+
+// New styles for the updated interviewer card design - matching interviews component
+.tab-tile {
+  position: relative;
+}
+
+.tile1 {
+  background: white;
+  box-shadow: 0px 2px 8px 2px rgba(0, 0, 0, 0.08);
+  padding: 19px 20px;
+  border-radius: 24px;
+}
+
+.profile-picture {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.initials-circle {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  color: #2B2B2B;
+  border-radius: 50%;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.hourly-rate-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px;
+  border-radius: 24px;
+  border: 0.8px solid var(--Blue-200, #A2D3EB);
+  background-color: white;
+  min-width: 80px;
+  text-align: center;
+}
+
+.dollar-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.hourly-rate-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+// Custom dropdown styling from interviews component
+::ng-deep .custom-dropdown {
+  border-radius: 24px !important;
+}
+
+// Custom styling for the sort dropdown with 24px border-radius
+::ng-deep .figma-sort-dropdown .custom-dropdown {
+  .p-dropdown {
+    border-radius: 24px !important;
   }
+  
+  .p-dropdown-trigger {
+    border-radius: 24px !important;
+  }
+  
+  .p-dropdown-panel {
+    border-radius: 12px !important;
+  }
+}
+
+// Datepicker positioning for interviewers component only
+::ng-deep .p-datepicker:not(.p-datepicker-inline) {
+  top: -135.333px !important;
+}
+
+// Filter styling from interviews component
+.sort-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  .sort-label {
+    font-size: 12px;
+    font-weight: 400;
+    color: #5f6368;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .figma-sort-dropdown {
+    position: relative;
+
+    .figma-select {
+      padding: 6px 16px;
+      padding-right: 36px;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      background-color: white;
+      font-size: 12px;
+      font-weight: 400;
+      color: #202124;
+      font-family: 'Poppins', sans-serif;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      cursor: pointer;
+
+      background-image: url("data:image/svg+xml;utf8,<svg fill='%23202124' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+    }
+
+    .figma-select:focus {
+      outline: none;
+      border-color: #eeeff1;
+      box-shadow: 0 0 0 1px #ededee;
+    }
+
+    .figma-select option {
+      background-color: white;
+      color: #202124;
+    }
+
+    .figma-select option:checked,
+    .figma-select option:hover {
+      background-color: transparent !important;
+      color: #202124;
+    }
+  }
+}
+
+.label-text {
+  font-size: 12px;
+  color: #444;
+  font-family: Poppins;
+}
+
+.clear-all-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  margin-top: -15px;
+
+  span {
+    color: #00cc00;
+    font-weight: 400;
+    font-size: 12px;
+  }
+
+  &:hover span {
+    color: #009900;
+  }
+}
+
+.filter-form {
+  font-family: Poppins;
+  font-size: 14px;
+}
+
+.filter-panel {
+  ::ng-deep .p-panel-toggler {
+    width: inherit;
+    height: inherit;
+  }
+
+  ::ng-deep .p-panel-header {
+    margin-bottom: 6px;
+  }
+}
+
+.page-content .sticky-filter {
+  position: sticky;
+  top: -400px;
+  z-index: 1001;
+}
+
+@media screen and (max-width: 765px) {
+  .page-content .sticky-filter {
+    position: unset;
+  }
+
+  .page-content {
+    overflow: auto !important;
+  }
+}
+
+// Date section styling from interviews component
+.date-posted-section {
+  .section-label {
+    color: #444;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .form-check-input {
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+  }
+
+  .form-check-label {
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    color: #101828;
+  }
+
+  .p-dropdown,
+  .p-calendar {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .p-dropdown .p-dropdown-label {
+    padding: 0.5rem 1rem;
+  }
+
+  .end-date {
+    margin-left: 0 !important;
+  }
+
+  @media (min-width: 576px) {
+    .p-calendar {
+      max-width: 180px;
+    }
+  }
+}
+
+// Status option styling from interviews component
+.status-option {
+  font-size: 12px;
+  font-family: Poppins;
+  font-weight: 400;
+  padding: 6px 14px 6px 14px;
+  border-radius: 999px;
+  background-color: #f9f9f9;
+  border: 1px solid #d0d5dd;
+  color: #797979;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  min-height: 36px;
+}
+
+.status-option.active {
+  background-color: #e6f0ff;
+  border-color: #004d73;
+  color: #004d73;
+  font-weight: 500;
+  position: relative;
+  padding-left: 26px;
+}
+
+.status-option.active::before {
+  content: "✓";
+  position: absolute;
+  left: 14px;
+  font-size: 14px;
+  color: #004d73;
+}
+
+.interview-status-container {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+.section-title {
+  font-family: Poppins;
+  font-size: 12px;
+  font-weight: 500;
+  color: #797979;
+  margin-bottom: 6px;
+}
+
+.status-pill-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toggle-status-list .show-more {
+  font-size: 12px;
+  color: #004D73;
+  cursor: pointer;
+}
+
+// p-slider background color styling
+::ng-deep p-slider {
+  .p-slider-range {
+    background-color: #004D73 !important;
+  }
+  
+  .p-slider-track {
+    background-color: #004D73 !important;
+  }
+}

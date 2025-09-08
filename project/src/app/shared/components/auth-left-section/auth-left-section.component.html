@@ -1,0 +1,27 @@
+<div class="left-side">
+    <div class="logo-section">
+        <img src="assets/images-v2/Vector.svg" alt="HiperBrains Logo" class="logo">
+    </div>
+    <div class="content-section" [ngSwitch]="pageType">
+        <div *ngSwitchCase="'company'">
+            <h1>For Recruiters Who Want to Hire Faster and Smarter</h1>
+            <p>Post a job, get AI-matched candidates, and choose from a pool of verified interviewers. Hiperbrains takes the stress out so you can focus on building teams that drive business growth.</p>
+        </div>
+        <div *ngSwitchCase="'candidate'">
+            <h1>For Jobseekers Ready for Their Next Big Move</h1>
+            <p>Create a strong profile once and let Hiperbrain’s intelligent system do the rest—bringing you interviews that actually convert.</p>
+        </div>
+        <div *ngSwitchCase="'interviewer'">
+            <h1>For Interviewers Who Want to Get Paid for Expertise</h1>
+            <p>Join Hiperbrain’s network of freelance interviewers and help companies make better hiring decisions. and get compensated meaningfully for it</p>
+        </div>
+        <div *ngSwitchCase="'virtualInterview'">
+            <h1>Welcome! wishing you good luck for you interview</h1>
+            <p>We look forward to connecting you with your interviewers and helping you take the next step in your career journey.</p>
+        </div>
+        <div *ngSwitchDefault>
+            <h1>The Future of Intelligent Hiring Is Here</h1>
+            <p>Hiperbrains connects recruiters, job seekers, and freelance interviewers through AI-powered matching, automated shortlisting, and expert-led interviews—for faster, smarter hiring.</p>
+        </div>
+    </div>
+</div> 

@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, Inject, PLATFORM_ID } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store, select } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -18,12 +18,17 @@ import { RegisterValidators } from '../../../shared/validators/register-validato
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss']
 })
-export class ChangePasswordComponent {
+export class ChangePasswordComponent implements OnInit {
+  @Input() isVisible = false;
+  @Output() modalClosed = new EventEmitter<void>();
+  
   showOldPassword: boolean = true;
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
   currentSession: string | null = null;
   temporaryPass: string | null = null;
+  visible: boolean = false;
+  
   images = {
     banner2: `/assets/app-images/logo.png`,
     companyDown: `/assets/app-images/dwn-comp-icon.png`,   
@@ -32,7 +37,8 @@ export class ChangePasswordComponent {
     sucess: `/assets/app-images/sucess-icon.png`,
   }
   currentUser$: Observable<ICurrentUser | null>;
-  loggedInUser: ICurrentUser | null =null;
+  loggedInUser: ICurrentUser | null = null;
+  
   constructor(private commonService: CommonService,
      private store: Store,
      private _store: Store<IAppState>, 
@@ -67,7 +73,6 @@ export class ChangePasswordComponent {
     this.changePasswordForm.controls['confirmNewPassword'].valueChanges.subscribe((x: any) => {
       this.changePasswordForm.get('confirmNewPassword')?.markAsTouched();
     })
-    
   }
 
   changePasswordForm = new FormGroup({
@@ -101,23 +106,34 @@ export class ChangePasswordComponent {
   toggleConfirmPassword() {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
-  
-  
 
+  openModal() {
+    this.isVisible = true;
+    this.resetForm();
+  }
 
+  closeModal() {
+    this.isVisible = false;
+    this.modalClosed.emit();
+    this.resetForm();
+  }
+
+  resetForm() {
+    this.changePasswordForm.reset();
+    this.showOldPassword = true;
+    this.showPassword = true;
+    this.showConfirmPassword = true;
+    const loggedEmail = this.userService.getLoginUser();
+    this.changePasswordForm.get('email')?.setValue(loggedEmail);
+  }
 
   updatePassword() {
-    // this.changePasswordForm.markAllAsTouched();
-    if (this.changePasswordForm.invalid) {
-      this.changePasswordForm.markAllAsTouched(); // Marks all fields as touched to show errors
-      return;
-    }
-    if ( this.changePasswordForm.valid ) {
+    if (this.changePasswordForm.valid) {
       this.loadingService.showLoading();
       const payload = this.changePasswordForm.getRawValue();
       this.commonService.changePassword(payload).subscribe({
         next: response => {
-          if ( response.success ) {
+          if (response.success) {
             setTimeout(() => {
               this.loadingService.hideLoading();
               this.visible = true;
@@ -131,9 +147,6 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
-            this.showDialog()
-            this.userService.clearLoginUser();
-            this.router.navigateByUrl('/home')
           } else {
             this.toastService.add({
               severity: 'error',
@@ -141,7 +154,7 @@ export class ChangePasswordComponent {
               detail: response?.message,
               life: 3000
             });
-          this.loadingService.hideLoading();
+            this.loadingService.hideLoading();
           }
         },
         error: error => {
@@ -154,25 +167,28 @@ export class ChangePasswordComponent {
           this.loadingService.hideLoading();
         }
       });
+    } else {
+      this.validateAllFormFields(this.changePasswordForm);
     }
   }
 
-  visible: boolean = false;
-  showDialog() {
-      this.visible = false;
-      // this.router.navigateByUrl(`/home`);
-      const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
-      const userType = storedData.userType || [];
-      if (userType.includes('SUPER_ADMIN')) {
-        this.router.navigate(['/login/superAdmin']);
-      } else {
-        this.router.navigate(['/home']);
-      }
+  validateAllFormFields(changePasswordForm: FormGroup) {
+    Object.keys(changePasswordForm.controls).forEach(field => {
+      const control = changePasswordForm.get(field);
+      if (control instanceof FormControl) {
+         control.markAsTouched({ onlySelf: true });
+      } else if (control instanceof FormGroup) {
+         this.validateAllFormFields(control);
+       }
+    });
   }
 
-  onCancel(){
-    window.history.back();
+  showDialog() {
+      this.visible = false;
+      this.closeModal();
+      // No routing - just close the modal
   }
+
   checkPasswordMatch() {
     const oldPassword = this.changePasswordForm.get('oldPassword')?.value;
     const newPassword = this.changePasswordForm.get('newPassword')?.value;
@@ -186,6 +202,6 @@ export class ChangePasswordComponent {
     if (oldPassword && newPassword && oldPassword === newPassword) {
       this.changePasswordForm.get('newPassword')?.setErrors({ sameAsOld: true });
     }
-  
   }
 }
+

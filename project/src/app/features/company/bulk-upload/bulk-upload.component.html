@@ -1,160 +1,262 @@
-<div class="page-container">
-    <hb-sidebar></hb-sidebar>
-    <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
-        <div class="container-fluid p-4">
-            <div class="row pt-3 mb-4">
-                <div class="col-md-12">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <h3 class="inner-page-title m-0">Bulk Upload</h3>
-                        <div class="d-flex gap-2 align-items-center" style="cursor: pointer;"
-                            routerLink="/company/dashboard">
-                            <span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
-                                home
-                            </span>
-                            <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
-                        </div>
-                    </div>
+<hb-header-navbar feature="company"></hb-header-navbar>
+<div style="padding: 2rem; background-color: #FCFCFC;">
+    <div class="bulk-upload-container-fluid">
+        <h2>Bulk upload</h2>
+        <p class="subtitle">
+            Easily upload and manage multiple job openings, jobseekers, and company users in bulk. Collaborate with your team, and streamline your entire
+            hiring process in one place
+        </p>
+
+        <div class="step-section">
+            <div class="step-label">Step</div>
+            <div class="step-indicator">
+                <div class="circle">1</div>
+                <div class="line"></div>
+            </div>
+            <div class="step-box step-box-flex">
+                <div class="step-box-left">
+                    <h3>Select Bulk Upload Type</h3>
+                    <p>Choose what you'd like to upload: post multiple jobs in bulk, add company user details, or upload jobseekers
+                        easily</p>
+                </div>
+                <div class="step-box-right">
+                    <app-custom-dropdown class="w-100" [(ngModel)]="selectedOption" [options]="uploadTypes"
+                        [placeholder]="'Select'" [optionLabel]="'label'" [optionValue]="'value'" [searchable]="false">
+                    </app-custom-dropdown>
                 </div>
             </div>
-            <div class="tile mt-3">
-                <div class="row g-4 align-items-center">
-                    <div class="col-md-3 d-flex">
-                        <p-dropdown [options]="uploadTypes" [(ngModel)]="selectedOption"
-                            placeholder="Select Upload Type" class="w-100" optionLabel="label" [showClear]="true">
-                        </p-dropdown>
-                        <span class="uploadFile__svg" id="basic-addon2" [class.disabled]="!selectedOption"
-                            (click)="selectedOption && initFileUpload()" style="cursor: pointer;">
-                            <svg width="30" height="30" viewBox="0 0 30 30" fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M23.301 2.04L21.4635 0H6.993C5.949 0 5.5455 0.774 5.5455 1.3785V6.8235H7.575V2.4795C7.575 2.2485 7.77 2.0535 7.995 2.0535H18.3495C18.5775 2.0535 18.6915 2.094 18.6915 2.2815V9.5115H26.061C26.3505 9.5115 26.463 9.6615 26.463 9.8805V27.5355C26.463 27.9045 26.313 27.96 26.088 27.96H7.995C7.88343 27.9573 7.77727 27.9113 7.69892 27.8319C7.62056 27.7524 7.57613 27.6456 7.575 27.534V25.92H5.559V28.4625C5.532 29.3625 6.012 30 6.993 30H27.09C28.14 30 28.4985 29.2395 28.4985 28.5465V7.7805L27.9735 7.2105L23.2995 2.0415L23.301 2.04ZM20.754 2.28L21.3345 2.931L25.2285 7.2105L25.443 7.47H21.4635C21.1635 7.47 20.973 7.4205 20.8935 7.32C20.814 7.2225 20.7675 7.065 20.754 6.8505V2.28ZM19.119 16.0005H25.9845V18.0015H19.1175V16.0005H19.119ZM19.119 12.0015H25.9845V14.001H19.1175V12L19.119 12.0015ZM19.119 20.001H25.9845V22.002H19.1175V20.001H19.119ZM1.5 8.439V24.4395H17.1975V8.439H1.5ZM9.3495 17.745L8.3895 19.212H9.3495V21H4.524L8.025 15.735L4.923 11.001H7.515L9.351 13.755L11.1855 11.001H13.776L10.668 15.735L14.1735 21H11.484L9.3495 17.745Z"
-                                    fill="white" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="col-md-3">
-                        <a class="csv-btn" (click)="downloadCSVTemplate()">Download CSV Template </a>
+        </div>
+
+        <div class="step-section">
+            <div class="step-label">Step</div>
+            <div class="step-indicator">
+                <div class="circle">2</div>
+                <div class="line"></div>
+            </div>
+            <div class="step-box step-box-flex">
+                <div class="step-box-left">
+                    <h3>Download CSV File</h3>
+                    <p>Please download the appropriate template file and enter your data in the specified columns provided in the sheet.</p>
+                </div>
+                <div class="step-box-right">
+                    <button class="download-btn" [class.disabled]="!selectedOption" [disabled]="!selectedOption"
+                        (click)="downloadCSVTemplate()">
+                        Download CSV Template
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step-section">
+            <div class="step-label">Step</div>
+            <div class="step-indicator">
+                <div class="circle">3</div>
+            </div>
+            <div class="step-box step-box-flex">
+                <div class="step-box-left">
+                    <h3>Upload Your Completed File</h3>
+                    <p>
+                        Upload the file you downloaded above after filling it in with your data.
+                        Processing may take a little time. Once complete, you'll see how many records can be processed
+                        successfully and how many contain errors.
+                    </p>
+                </div>
+                <div class="step-box-right">
+                    <div class="upload-box upload-box-flex" [class.disabled]="!selectedOption"
+                        [class.drag-over]="isDragOver" [class.uploading]="isUploading"
+                        (click)="selectedOption && openFileManager()" (dragover)="onDragOver($event)"
+                        (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" style="cursor: pointer;">
+
+                        <!-- Hidden file input -->
+                        <input #fileInput type="file" accept=".xlsx" (change)="onFileSelected($event)"
+                            style="display: none;" />
+
+                        <!-- Upload Icon -->
+                        <div class="upload-icon" *ngIf="!isUploading">
+                            <img src="assets/images-v2/upload-icon.svg" alt="Upload" width="32" height="32" />
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="upload-spinner" *ngIf="isUploading">
+                            <div class="spinner"></div>
+                        </div>
+
+                        <!-- Upload Content -->
+                        <div class="upload-content">
+                            <div *ngIf="!isUploading">
+                                <span class="upload-link">Click to upload</span><span> or drag and drop</span><br />
+                                <small>.xlsx file only</small>
+                            </div>
+                            <div *ngIf="isUploading" class="uploading-message">
+                                <span class="uploading-text">Uploading file...</span><br />
+                                <small>Please wait while we process your file</small>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="container-fluid p-4">
-            <div class="companyUser__title mt-3">
-                <form [formGroup]="searchForm" class="companyUser__content row g-4"
-                    style="justify-content: space-between;">
-                    <div class="col-md-2">
-                        <p-dropdown [options]="sourcetype" [(ngModel)]="selectedSourceType" (onChange)="getFileMasters()"
-                            [ngModelOptions]="{standalone: true}" placeholder="Select Source Type"
-                            class="w-100  custom-status-dropdown" optionLabel="label" [showClear]="true">
-                        </p-dropdown>
-                    </div>
-                    <div class="col-md-3 d-flex">
-                        <div style="padding: 14px;">
-                            <label style="color: black;"> Search:</label>
-                        </div>
-                        <div style="height: 47px !important;">
-                            <input class="input-field" type="text" formControlName="searchStr" placeholder="File Name"
-                                (input)="onSearchChange()">
-                        </div>
+    </div>
+
+    <div>
+        <div class="companyUser__title mt-3">
+            <div class="bulk-upload-header">
+                <h3 class="title">Bulk upload history</h3>
+                <div class="filters">
+                    <div class="filter-item">
+                        <app-custom-dropdown [(ngModel)]="statustype" [options]="statustypes" [placeholder]="'Status'"
+                            [optionLabel]="'label'" [optionValue]="'value'" [searchable]="false"
+                            (selectionChange)="onStatusChange($event)">
+                        </app-custom-dropdown>
                     </div>
 
-                    <div class="col-md-3"></div>
-                    <div class="col-md-2">
-                        <p-calendar #calendarRef inputId="calendarInput" [ngModelOptions]="{standalone: true}"
-                            [(ngModel)]="selectedDateRange" (ngModelChange)="onDateRangeChange()" selectionMode="range"
-                            [numberOfMonths]="2" placeholder="Select Date Range" showIcon="true"
-                            class="compact-calendar">
-                            <ng-template pTemplate="footer">
-                                <div class="calendar-footer-wrapper">
-                                    <div class="calendar-quick-select">
-                                        <button type="button" pButton label="Last 7 Days"
-                                            class="p-button-text p-button-sm" (click)="setQuickRange(7)"></button>
-                                        <button type="button" pButton label="Last 15 Days"
-                                            class="p-button-text p-button-sm" (click)="setQuickRange(15)"></button>
-                                        <button type="button" pButton label="Last 30 Days"
-                                            class="p-button-text p-button-sm" (click)="setQuickRange(30)"></button>
-                                        <button type="button" pButton label="Custom Date"
-                                            class="p-button-text p-button-sm" (click)="clearRange()"></button>
-                                    </div>
-                                </div>
-                            </ng-template>
+                    <div class="filter-item">
+                        <app-custom-dropdown [(ngModel)]="selectedSourceType" [options]="sourcetype"
+                            [placeholder]="'Upload type'" [optionLabel]="'label'" [optionValue]="'value'"
+                            [searchable]="false" (selectionChange)="onUploadTypeFilterChange($event)">
+                        </app-custom-dropdown>
+                    </div>
+
+                    <div class="filter-item">
+                        <p-calendar [(ngModel)]="selectedDateRange" (ngModelChange)="onDateRangeChange()"
+                            selectionMode="range" placeholder="Select date range" showIcon="true"
+                            class="filter-date-picker">
                         </p-calendar>
                     </div>
-                    <div class="col-md-2">
-                        <p-dropdown [options]="statustypes" [(ngModel)]="statustype"
-                            [ngModelOptions]="{standalone: true}" (onChange)="getFileMasters()"
-                            placeholder="Select Status Type" class="w-100  custom-status-dropdown" optionLabel="label"
-                            [showClear]="true">
-                        </p-dropdown>
+
+                    <div class="search-box">
+                        <i class="pi pi-search"></i>
+                        <input type="text" placeholder="Search by role, code…" [formControl]="searchControl"
+                            (input)="onSearchChange()" />
                     </div>
+                </div>
+            </div>
 
-                </form>
-                <div class="card">
-                    <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '60rem'}">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th scope="col" pSortableColumn="uploadedAt" style="width:18%;padding: 12px 20px !important;">Date
-                                    & Time
-                                    <p-sortIcon field="uploadedAt"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="source" style="width:16%;padding: 12px 20px !important;">File
-                                    Source
-                                    <p-sortIcon field="source"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="fileName" style="width:20%;padding: 12px 20px !important;">File
-                                    Name
-                                    <p-sortIcon field="fileName"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="createdby" style="width:18%;padding: 12px 20px !important;">File
-                                    Created By
-                                    <p-sortIcon field="createdby"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="status" style="width:18%;;padding: 12px 20px !important">Status
-                                    <p-sortIcon field="status"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="errorreport" style="width:10%;;padding: 12px 20px !important">
-                                    Error report
-                                    <p-sortIcon field="errorreport"></p-sortIcon>
-                                </th>
-                            </tr>
-                        </ng-template>
-
-                        <ng-template pTemplate="body" let-user let-i="rowIndex">
-                            <tr>
-                                <td>{{ user?.uploadedAt | date: 'medium' }}</td>
-                                <td>{{ user?.source }}</td>
-                                <td>{{ user?.fileName }}</td>
-                                <td>{{ user?.createdBY }}</td>
-                                <td>{{ user?.status }}</td>
-                                <td style="text-align: center !important;">
-                                    <a class="csv-btn" (click)="downloadLogReport(user.fileID)"><i
-                                            class="pi pi-download"></i></a>
-                                </td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
-
-                    <div style="width: 100%; display: flex; justify-content: end; align-items: end;">
-                        <p-paginator (onPageChange)="onPageChange($event)" [first]="(currentPage - 1) * rowPerpage"
-                            [rows]="rowPerpage" [totalRecords]="totalRecord" [rowsPerPageOptions]="[10, 20, 30]">
-                        </p-paginator>
-                    </div>
+            <div class="table-container">
+                <p-table [value]="users" sortMode="multiple" [tableStyle]="{'min-width': '100%'}" class="custom-table">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th scope="col" pSortableColumn="fileName">File Name
+                                <p-sortIcon field="fileName"></p-sortIcon>
+                            </th>
+                            <th scope="col" pSortableColumn="uploadedAt">Date & Time
+                                <p-sortIcon field="uploadedAt"></p-sortIcon>
+                            </th>
+                            <th scope="col" pSortableColumn="source">Upload Type
+                                <p-sortIcon field="source"></p-sortIcon>
+                            </th>
+                            <th scope="col" pSortableColumn="createdby">Created by
+                                <p-sortIcon field="createdby"></p-sortIcon>
+                            </th>
+                            <th scope="col" pSortableColumn="status">Status
+                                <p-sortIcon field="status"></p-sortIcon>
+                            </th>
+                            <th scope="col" pSortableColumn="errorreport">Report
+                                <p-sortIcon field="errorreport"></p-sortIcon>
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-user let-i="rowIndex">
+                        <tr>
+                            <td>{{ user?.fileName }}</td>
+                            <td style="color: #667085;">{{ user?.uploadedAt | date: 'medium' }}</td>
+                            <td style="color: #667085;">{{ user?.source }}</td>
+                            <td>{{ user?.createdBY }}</td>
+                            <td>
+                                <span [ngClass]="{
+                                            'pending-approval': user?.status === 'Pending',
+                                            'active-status': user?.status === 'Active',
+                                            'rejected-status': user?.status === 'Rejected',
+                                            'inactive-status': user?.status === 'Inactive',
+                                            'completed-status': user?.status === 'Completed',
+                                            'processing-status': user?.status === 'Processing',
+                                            'successful-status': user?.status === 'Successful',
+                                            'failed-status': user?.status === 'Failed'
+                                        }">
+                                    {{ user?.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a class="csv-btn" (click)="downloadLogReport(user.fileID, user.source)">Download</a>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+                <div class="pagination-container">
+                    <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
+                        (pageChange)="onPageChange($event)">
+                    </app-custom-pagination>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<p-dialog header="Bulk Upload" [(visible)]="showFileUpload" [modal]="true" [closable]="true" [dismissableMask]="true"
-    [style]="{width: 'clamp(40vw,80%,700px)'}">
-    <div *ngIf="showFileUpload">
-        <input type="file" (change)="onFileSelected($event)" />
-        <div style="font-size: 12px;padding-left: 10px;color:#D32F2F;">*Only XLSX files are supported.</div>
-        <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;">
-            <button pButton type="button" class="p-button-primary mx-2" label="Upload" (click)="uploadBulkJobs()"
-                [disabled]="!fileSelected"></button>
+<!-- Bulk Upload Error Report Dialog -->
+<p-dialog [breakpoints]="{ '960px': '80vw' }" [style]="{ width: '80vw' }" [draggable]="false"
+    header="Bulk Upload Summary" [(visible)]="showBulkErrorReportTrue" [modal]="true"
+    [contentStyle]="{'overflow':'auto'}" [style]="{ width: '80vw', height: '50vh' }" [baseZIndex]="10000"
+    [resizable]="false" (onHide)="closeBulkErrorReport()" styleClass="bulk-upload-error-dialog">
+    <ng-template pTemplate="body">
+        <div class="bulk-upload-summary">
+            <div class="summary-header">
+                <h4>Upload Summary</h4>
+                <p>Please review the errors below and correct them before re-uploading.</p>
+            </div>
+
+            <div class="error-table-container">
+                <p-table [value]="failureData" [tableStyle]="{'min-width': '100%'}" class="custom-table">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Email</th>
+                            <th>User Type</th>
+                            <th>Role</th>
+                            <th>Error</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-item let-i="rowIndex">
+                        <tr>
+                            <td>
+                                <input type="text" [formControl]="getFirstNameControl(i)" 
+                                       class="form-control" placeholder="First Name">
+                            </td>
+                            <td>
+                                <input type="text" [formControl]="getLastNameControl(i)" 
+                                       class="form-control" placeholder="Last Name">
+                            </td>
+                            <td>
+                                <input type="email" [formControl]="getEmailControl(i)" 
+                                       class="form-control" placeholder="Email">
+                            </td>
+                            <td>
+                                <input type="text" [formControl]="getUserTypeControl(i)" 
+                                       class="form-control" placeholder="User Type">
+                            </td>
+                            <td>
+                                <input type="text" [formControl]="getCompanyRoleIDsControl(i)" 
+                                       class="form-control" placeholder="Role">
+                            </td>
+                            <td>
+                                <span class="error-message">{{ item.remarks }}</span>
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M10 0C4.48 0 0 4.48 0 10C0 15.52 4.48 20 10 20C15.52 20 20 15.52 20 10C20 4.48 15.52 0 10 0ZM11 15H9V13H11V15ZM11 11H9V5H11V11Z"
+                                        fill="#FF1925" />
+                                </svg>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary mx-2" type="submit" (click)="reUploadData()"
+                    [disabled]="userListArray.length === 0">Re-upload</button>
+                <button type="button" class="btn btn-danger" (click)="closeBulkErrorReport()">Close</button>
+            </div>
         </div>
-    </div>
+    </ng-template>
 </p-dialog>
-<hb-spinner></hb-spinner>

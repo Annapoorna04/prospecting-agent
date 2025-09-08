@@ -1,0 +1,37 @@
+    <div class="job-postings-container">
+        <div class="job-postings-header">
+            <span>My Job Postings</span>
+            <a class="view-all-link" (click)="onViewAll()">View all</a>
+        </div>
+        <div class="job-postings-list">
+            <div *ngIf="loading" class="loading-spinner">Loading...</div>
+            <div *ngIf="!loading && interviewData.length === 0" class="no-results">No job postings found.</div>
+            <div *ngFor="let interview of interviewData" class="job-card">
+                <div class="job-card-header">
+                    <div>
+                        <div class="job-title">{{ interview.jobPostCode || 'N/A' }}</div>
+                        <div class="job-id">#{{ interview.jobPostID }}</div>
+                    </div>
+                    <div class="job-card-menu">⋮</div>
+                </div>
+                <div class="job-card-details">
+                    <div class="job-card-detail-row">
+                        <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" class="job-card-icon" />
+                        <span class="job-card-detail-text">{{ interview.formattedPostedDate }}</span>
+                        <img src="assets/images-v2/Clock_Dashboard.svg" alt="Clock Icon" class="job-card-icon" style="margin-left: 16px;" />
+                        <span class="job-card-detail-text">{{ interview.formattedExpiryDate }}</span>
+                    </div>
+                    <div class="job-card-detail-row mt-2">
+                        <img src="assets/images-v2/People_Dashboard.svg" alt="People Icon" class="job-card-icon" />
+                        <span class="job-card-detail-text">{{interview.location || "location"}}</span>
+                    </div>
+                </div>
+                <hr class="job-card-divider" />
+                <div class="job-card-links">
+                    <a (click)="candidateAppliedClick(interview)">Applies : {{ interview.appliedCount }}</a>
+                    <a (click)="shortListedClick(interview)">Shortlisted : {{ interview.shortListedCount }} </a>
+                    <a (click)="interviewScheduledClick(interview)">Interview Scheduled : {{ interview.interviewCount }} </a>
+                </div>
+            </div>
+        </div>
+    </div>

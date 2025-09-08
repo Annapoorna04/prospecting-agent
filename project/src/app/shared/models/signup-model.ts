@@ -22,6 +22,8 @@ export interface ISignUpFormGroup {
     lastName: FormControl<string | null>,
     confirmPassword: FormControl<string | null>,
     terms?: FormControl<boolean | null>,
+    mobile: FormControl<string | null>,
+    phoneISDCode: FormControl<string | null>,
 }
 
 export interface ICandidateSignUpFormGroup {

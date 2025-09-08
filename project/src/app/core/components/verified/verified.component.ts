@@ -9,6 +9,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class VerifiedComponent {
   images = {
     verified: `/assets/app-images/verified-icon.png`,
+    emailConfirmation: `/assets/images-v2/EmailConfirmation.svg`,
+    hbLogo: `/assets/images-v2/HBLogo.svg`,
   }
 
   userType: string = '';

@@ -1,0 +1,56 @@
+<div class="job-postings-container">
+    <div class="job-postings-header">
+        <span>All Job Postings</span>
+        <a class="view-all-link" (click)="onViewAll()">View all</a>
+    </div>
+    <div class="all-job-postings-table-wrapper">
+        <table class="all-job-postings-table">
+            <thead>
+                <tr>
+                    <th (click)="toggleSortJobPost()" style="cursor:pointer;">
+                        Job post
+                        <span class="sort-icons">
+                            <img *ngIf="sortDirection === 'asc'" src="assets/images-v2/Down_Arrow.svg" alt="Sort Ascending" style="width: 16px; height: 16px; font-weight: bold; transform: rotate(180deg); display: inline-block;" />
+                            <img *ngIf="sortDirection === 'desc'" src="assets/images-v2/Down_Arrow.svg" alt="Sort Descending" style="width: 16px; height: 16px; font-weight: bold; display: inline-block;" />
+                            <img *ngIf="!sortDirection" src="assets/images-v2/Down_Arrow.svg" alt="Sort Default" style="width: 16px; height: 16px; color: #bbb; opacity: 0.5; transform: rotate(180deg); display: inline-block;" />
+                        </span>
+                    </th>
+                    <th>Date posted</th>
+                    <th>Status</th>
+                    <th>Interview rounds</th>
+                    <th>Applies</th>
+                    <th>Interview scheduled</th>
+                    <th>Interviewer</th>
+                    <th>Recruiter</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let job of jobPostings">
+                    <td>
+                        <div class="job-title-cell">
+                            <div class="job-title">{{ job.title }}</div>
+                            <div class="job-id">#{{ job.jobPostCode }}</div>
+                        </div>
+                    </td>
+                    <td>{{ job.postedDate ? (job.postedDate | date:'MMM d, y') : '-' }}</td>
+                    <td><span class="status-badge" [ngClass]="getStatusClass(job.status)">{{ formatStatus(job.status) }}</span></td>
+                    <td>{{ job.requirement || job.rounds || '-' }}</td>
+                    <td>{{ job.appliedCount }}</td>
+                    <td>{{ job.interviewCount }}</td>
+                    <td>{{ job.hasExternalInterviewer ? 'External' : 'Internal' }}</td>
+                    <td>
+                        <div class="recruiter-cell">
+                            <span>{{ job.postedBYName }}</span>
+                        </div>
+                    </td>
+                    <td><span class="table-menu">⋮</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="all-job-postings-pagination">
+        <app-custom-pagination [currentPage]="pageOffSet" [totalPages]="totalPages" (pageChange)="onPageChange($event)">
+        </app-custom-pagination>
+    </div>
+</div>

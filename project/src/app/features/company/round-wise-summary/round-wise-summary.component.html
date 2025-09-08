@@ -32,7 +32,7 @@
                         placeholder="Select by date" [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
                         (onChange)="onChangeSelectDate($event)"></p-dropdown>
                     <div class="mt-2">
-                        <span style="color: #1BA80F; font-size: 14px;">Date Range</span>
+                        <span style="color: #22BD52; font-size: 14px;">Date Range</span>
                         <div class="d-flex mt-1">
                             <p-calendar class="me-2" placeholder="Start Date" formControlName="startDate"
                                 [maxDate]="filterForm.value?.endDate" (ngModelChange)="onChangeDate()"></p-calendar>
@@ -71,11 +71,11 @@
                             </ng-container>
                         </ng-container>
                         <ng-container *ngIf="!showExtraStatus">
-                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getStatusCount() > 4"
+                            <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getStatusCount() > 4"
                                 (click)="showExtraStatus = true">
                                 +{{getStatusCount() - 4}} more status </span>
                         </ng-container>
-                        <span *ngIf="showExtraStatus" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                        <span *ngIf="showExtraStatus" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                             (click)="showExtraStatus = false">
                             Hide status </span>
                     </div>
@@ -112,11 +112,11 @@
                         </ng-container>
 
                         <ng-container *ngIf="!showExtraRounds">
-                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getRoundCount() > 4"
+                            <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getRoundCount() > 4"
                                 (click)="showExtraRounds = true">
                                 +{{getRoundCount() - 4}} more rounds </span>
                         </ng-container>
-                        <span *ngIf="showExtraRounds" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                        <span *ngIf="showExtraRounds" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                             (click)="showExtraRounds = false">
                             Hide rounds </span>
                     </div>
@@ -152,11 +152,11 @@
                         </ng-container>
 
                         <ng-container *ngIf="!showExtraType">
-                            <span style="font-size: 12px; color: #1BA80F; cursor: pointer;" *ngIf="getTypeCount() > 4"
+                            <span style="font-size: 12px; color: #22BD52; cursor: pointer;" *ngIf="getTypeCount() > 4"
                                 (click)="showExtraType = true">
                                 +{{getTypeCount() - 4}} more types </span>
                         </ng-container>
-                        <span *ngIf="showExtraType" style="font-size: 12px; color: #1BA80F; cursor: pointer;"
+                        <span *ngIf="showExtraType" style="font-size: 12px; color: #22BD52; cursor: pointer;"
                             (click)="showExtraType = false">
                             Hide types </span>
                     </div>

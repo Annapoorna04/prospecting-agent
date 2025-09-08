@@ -11,18 +11,19 @@ import {
   SimpleChanges,
   ViewChild,
   ViewEncapsulation,
+  forwardRef,
 } from '@angular/core';
 import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 import { select, Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectCountries } from '../../../core/store/master-data/master-data.selectors';
 import { countryListAll } from '../../models/countryListAll';
 import { ICountry } from '../../models/ICountry';
-import { OtpVerificationService } from '../otp-verification/otp-verification.service';
+// import { OtpVerificationService } from '../otp-verification/otp-verification.service';
 import { MessageService } from 'primeng/api';
 import { UserService } from '../../services/user.service';
 import { LoadingSpinnerService } from '../../services/loading-spinner.service';
@@ -32,16 +33,24 @@ import { LoadingSpinnerService } from '../../services/loading-spinner.service';
   templateUrl: './country-picker.component.html',
   styleUrls: ['./country-picker.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: CountryPickerComponent,
+      multi: true
+    }
+  ]
 })
-export class CountryPickerComponent implements OnInit, OnChanges {
+export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAccessor {
   @Input() notDisableForVerifiedToo: boolean = false;
   @ViewChild('Selecter') ngselect!: NgSelectComponent;
   @ViewChild('phoneNumberSection') phoneNumberSection: ElementRef | undefined;
   @Input() formControlTouched: any = false;
   @Input() defaultCountry: any;
   @Input() defaultNumber: any;
+  @Input() selectedCountryNameInput: string = ''; // Add this input property
   // @Input() placeHolder: any = 'Enter the phone number'
-  @Input() placeHolder: any = 'Phone No.'
+  @Input() placeHolder: any = 'Phone Number'
   @Input() fromSignUp: boolean = false
   @Input() fromResumeUpload: boolean = false
   @Input() isCanada: boolean = false
@@ -55,6 +64,8 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   @Input() disabledCountryPicker: boolean = false;
   @Input() countries?: any;
   @Input() hideVerifyForIndia: boolean = false;
+  @Input() hideVerifyButton: boolean = false;
+  @Input() isPhoneVerified: boolean = false;
   
   buttonverify = signal('notverified');
   fb: FormGroup = new FormGroup({
@@ -70,16 +81,22 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   elementKeydownErrorShow: boolean = false;
   countryListAll: ICountry[] = countryListAll;
   countryListFiltered: ICountry[] = countryListAll;
-  otpPopup: boolean = false; // Flag to control OTP popup visibility
-  selectedCountryName: string = ''; // To store the selected country name for OTP verification
+  otpPopup: boolean = false; 
+  selectedCountryName: string = ''; 
   @Output() mobileVerifiedStatus = new EventEmitter<boolean>();
+  private initializedFromDefaultCountry = false;
+  hasStoppedTyping: boolean = false;
+
+  private onChange: (value: any) => void = () => {};
+  private onTouched: () => void = () => {};
+  private isDisabled: boolean = false;
 
   
   constructor(
     private http: HttpClient, 
     private interviewerService: InterviewerService, 
     private store: Store<IAppState>,
-    private otpVerificationService: OtpVerificationService,
+    // private otpVerificationService: OtpVerificationService,
     private toastService: MessageService,
     private userService: UserService,
     private loadingService: LoadingSpinnerService
@@ -91,9 +108,11 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     else {
       this.fb.get('searchControl')?.setValidators([Validators.required]);
     }
+    this.fb.get('searchControl')?.updateValueAndValidity();
     this.fb.get('searchControl')?.valueChanges
       .pipe(debounceTime(500))
       .subscribe((value: any) => {
+        this.hasStoppedTyping = !!value;
         this.validateInput(value)
       });
     
@@ -104,7 +123,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     this.store.pipe(
       select(selectCountries),
       filter(countries => !!countries),
-      take(1) // Completes after the first non-null emission
+      take(1)
     ).subscribe(countries => {
       this.countryListAll = this.countryListAll.filter((itemA: any) =>
         countries?.some((itemB: any) => itemA.name.toLowerCase() === itemB.countryName.toLowerCase())
@@ -122,27 +141,52 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         }
       }
       this.countryList = mappedData;
-      if (this.defaultCountry) {
-        if (!this.defaultCountry.startsWith('+')) {
-          this.defaultCountry = `+${this.defaultCountry}`;
-        }
-        let temp = [...this.countryList];
-        if (this.isCanada) {
-          temp = temp.filter((e: any) => {
-            if (e.name.common == "Canada") {
-              return e;
-            }
-          });
-        }
-        else {
-          temp = temp.filter((e: any) => {
-            if (e.dial_code == this.defaultCountry) {
-              return e;
-            }
-          });
-        }
+      this.updateSelectedCountryFromDefault();
+      
+      this.filteredCountryList = [...this.countryList];
+    });
+  }
 
+  private updateSelectedCountryFromDefault(): void {
+    if (this.defaultCountry && this.countryList.length > 0) {
+      if (typeof this.defaultCountry === 'string' && !this.defaultCountry.startsWith('+')) {
+        this.defaultCountry = `+${this.defaultCountry}`;
+      }
+      let temp = [...this.countryList];
+      
+      
+      if (this.selectedCountryName) {
+        temp = temp.filter((e: any) => {
+          return e.dial_code == this.defaultCountry && e.name.common == this.selectedCountryName;
+        });
+      }
+      
+      if (temp.length === 0) {
+        temp = this.countryList.filter((e: any) => {
+          return e.dial_code == this.defaultCountry;
+        });
+        
+        if (temp.length > 1) {
+          
+          if (this.defaultCountry === '+1') {
+            if (this.isCanada) {
+              temp = temp.filter((e: any) => e.name.common === 'Canada');
+            } else {
+              temp = temp.filter((e: any) => e.name.common === 'United States');
+            }
+          }
+        }
+      }
+      
+      if (this.isCanada && temp.length === 0) {
+        temp = temp.filter((e: any) => {
+          return e.name.common == "Canada";
+        });
+      }
+      
+      if (temp.length > 0) {
         this.selectedCountry = temp[0];
+        this.selectedCountryName = temp[0]?.name?.common || '';
         if (this.defaultNumber) {
           if(!this.isRequired) {
             this.fb.get('searchControl')?.setValidators([]);
@@ -154,14 +198,18 @@ export class CountryPickerComponent implements OnInit, OnChanges {
           this.validateInput(this.defaultNumber);
         }
       }
-      this.filteredCountryList = [...this.countryList];
-    });
+    }
   }
 
 
   getCountryDataAll(): Observable<any> {
   const filePath = 'assets/country.json';
     return this.http.get(filePath);
+  }
+
+  onCountryChange(country: any) {
+    this.selectedCountry = country;
+    this.focusTextField();
   }
 
   focusTextField() {
@@ -184,8 +232,11 @@ export class CountryPickerComponent implements OnInit, OnChanges {
         validNumber: this.valid,
         countryDetail: null,
       });
-      this.buttonverify.set('notverified'); // Reset Verify button state
+      this.buttonverify.set('notverified');
+      this.fb.get('searchControl')?.setValidators([Validators.required]);
+      this.fb.get('searchControl')?.updateValueAndValidity();
     }
+    this.hasStoppedTyping = false;
     this.fb.get('searchControl')?.setValue(null)
     if (this.phoneNumberSection) {
       setTimeout(() => {
@@ -195,12 +246,18 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
   
   validateInput(e: any) {
-    this.fb.markAllAsTouched();
     const control = this.fb.get('searchControl');
     const currentVal = control?.value;
     const dialCode = this.selectedCountry?.dial_code?.replace('+', '');
   
-    if (currentVal?.startsWith(dialCode) && currentVal.length > 10) {
+    const previousValue = this.fb.get('searchControl')?.value;
+  
+    if (currentVal && currentVal.startsWith('0') && currentVal.length > 1) {
+      const withoutZero = currentVal.substring(1);
+      control?.setValue(withoutZero, { emitEvent: false });
+      return;
+    }
+    if (currentVal?.startsWith(dialCode) && currentVal.length > 15) {
       const trimmed = currentVal.slice(dialCode.length);
       control?.setValue(trimmed, { emitEvent: false });
     }
@@ -235,6 +292,14 @@ export class CountryPickerComponent implements OnInit, OnChanges {
     } else {
       this.valid = false;
     }
+    
+    if (previousValue !== currentVal && this.buttonverify() === 'verified') {
+      this.buttonverify.set('notverified');
+      this.mobileVerifiedStatus.emit(false);
+    }
+    
+    this.onChange(currentVal);
+    this.onTouched();
   }
   
   onSearch(e: any) {
@@ -285,10 +350,14 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   handleKeyDown(event: any) {
     this.elementKeydownErrorShow = true;
+    this.hasStoppedTyping = false;
   }
 
   handleBlur(event: any) {
     this.elementBlurred = true;
+    this.fb.get('searchControl')?.markAsTouched();
+    this.fb.get('searchControl')?.updateValueAndValidity();
+    this.onTouched();
 
     const value = this.fb.get('searchControl')?.value?.trim()
     setTimeout(() => {
@@ -300,10 +369,24 @@ export class CountryPickerComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    if ((changes["defaultCountry"] && !changes["defaultCountry"].firstChange) || (changes['isCanada'] && !changes["isCanada"].firstChange)) {
-      this.selectedCountry = changes?.["defaultCountry"]?.currentValue ? changes?.["defaultCountry"]?.currentValue : "1"
-      this.ngOnInit()
+    if (changes["defaultCountry"]) {
+      if (!this.initializedFromDefaultCountry) {
+        this.initializedFromDefaultCountry = true;
+        this.ngOnInit();
+      } else {
+        if (this.defaultCountry && this.countryList.length > 0) {
+          this.updateSelectedCountryFromDefault();
+        }
+      }
     }
+    
+    if (changes['selectedCountryNameInput'] && changes['selectedCountryNameInput'].currentValue) {
+      this.selectedCountryName = changes['selectedCountryNameInput'].currentValue;
+      if (this.defaultCountry && this.countryList.length > 0) {
+        this.updateSelectedCountryFromDefault();
+      }
+    }
+    
     if (this.defaultNumber) {
       if(!this.isRequired) {
         this.fb.get('searchControl')?.clearValidators();
@@ -311,6 +394,7 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       else {
         this.fb.get('searchControl')?.setValidators([Validators.required]);
       }
+      this.fb.get('searchControl')?.updateValueAndValidity();
       this.fb.get('searchControl')?.setValue(this.defaultNumber)
       this.validateInput(this.defaultNumber);
     }
@@ -320,39 +404,27 @@ export class CountryPickerComponent implements OnInit, OnChanges {
       }
     }
 
+    if (changes['isPhoneVerified'] && changes['isPhoneVerified'].currentValue !== undefined) {
+      this.buttonverify.set(changes['isPhoneVerified'].currentValue ? 'verified' : 'notverified');
+    }
+
   }
 
   verifyClick() {
     this.verify.emit()
   }
 
-  // OTP Moved code
   onVerifyClick() {
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, directly mark as verified
     if (this.fb?.get('searchControl')?.value)  {
-      this.loadingService.showLoading();
-
-      let countryName = this.selectedCountryName ? this.selectedCountryName : this.selectedCountry?.name.common ?? '';
-
-      this.otpVerificationService.sendotp(`${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`,
-        countryName
-      ).subscribe(res => {
-
-        this.otpPopup = true;
-        // this.toastService.add({
-        //   severity: 'success',
-        //   summary: 'Send OTP',
-        //   detail: `OTP has been send successfully.`
-        // });
-        this.loadingService.hideLoading();
-      }, (error) => {
-        this.loadingService.hideLoading();
-        // this.otpPopup = true;
-        this.toastService.add({
-          summary: 'Send OTP',
-          severity: 'error',
-          detail: `Error ${error.message}`,
-        })
-      })
+      this.buttonverify.set('verified');
+      this.mobileVerifiedStatus.emit(true);
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Phone Verified',
+        detail: `Phone number has been verified successfully.`
+      });
     }
   }
 
@@ -371,46 +443,45 @@ export class CountryPickerComponent implements OnInit, OnChanges {
   }
 
   checkMobileVerified() {
-    const phone = `${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`.replace(/^\+/, '');
-    this.otpVerificationService.ismobileverified(phone).subscribe(
-      (res) => {
-        this.buttonverify.set(res.data ? 'verified' : 'notverified');
-        this.mobileVerifiedStatus.emit(res.data);
-      },
-      (error) => {
-        this.toastService.add({
-          summary: 'Mobile Verification',
-          severity: 'error',
-          detail: `Error ${this.userService.getErrorMassage()}`,
-        });
-      }
-    );
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, always return verified
+    this.buttonverify.set('verified');
+    this.mobileVerifiedStatus.emit(true);
   }
 
   onVerifyClickInternal() {
+    // OTP VERIFICATION - TEMPORARILY DISABLED
+    // Since OTP is disabled, directly mark as verified
     if (this.fb?.get('searchControl')?.value) {
-      this.loadingService.showLoading();
-  
-      const countryName = this.selectedCountry?.name?.common ?? '';
-      const phone = `${this.selectedCountry.dial_code}-${this.fb?.get('searchControl')?.value}`;
-  
-      this.otpVerificationService.sendotp(phone, countryName).subscribe(
-        (res) => {
-          this.otpPopup = true;
-          this.loadingService.hideLoading();
-        },
-        (error) => {
-          this.loadingService.hideLoading();
-          this.toastService.add({
-            summary: 'Send OTP',
-            severity: 'error',
-            detail: `Error ${error.message}`,
-          });
-        }
-      );
+      this.buttonverify.set('verified');
+      this.mobileVerifiedStatus.emit(true);
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Phone Verified',
+        detail: `Phone number has been verified successfully.`
+      });
     }
   }
   
+  writeValue(value: any): void {
+    if (value !== undefined) {
+      this.fb.get('searchControl')?.setValue(value, { emitEvent: false });
+    }
+  }
+  registerOnChange(fn: any): void {
+    this.onChange = fn;
+  }
+  registerOnTouched(fn: any): void {
+    this.onTouched = fn;
+  }
+  setDisabledState(isDisabled: boolean): void {
+    this.isDisabled = isDisabled;
+    if (isDisabled) {
+      this.fb.disable();
+    } else {
+      this.fb.enable();
+    }
+  }
   
 
 }

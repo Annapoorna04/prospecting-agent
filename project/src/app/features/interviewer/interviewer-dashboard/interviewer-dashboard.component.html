@@ -23,12 +23,12 @@
          <div class="dash-info-sections">
             <div class="tile dash-info" (click)="onCardClick('schedule')">
                <div class="dash-detail">
-                  <div class="count-info" style="color: #1BA80F;">
+                  <div class="count-info" style="color: #22BD52;">
                      {{this.getInterviewData('InterviewScheduled')}}
                   </div>
                   <div class="name-info">Interviews Scheduled</div>
                </div>
-               <div>
+               <div class="icon-container">
                   <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
                </div>
             </div>
@@ -39,7 +39,7 @@
                   </div>
                   <div class="name-info">Interviews Completed</div>
                </div>
-               <div>
+               <div class="icon-container">
                   <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interview">
                </div>
             </div>
@@ -50,7 +50,7 @@
                   </div>
                   <div class="name-info">Interviews Cancelled</div>
                </div>
-               <div>
+               <div class="icon-container">
                   <img src="assets/images/teamwork.svg" alt="teamwork">
                </div>
             </div>
@@ -61,73 +61,93 @@
                   </div>
                   <div class="name-info">Pending Interviewers Feedback</div>
                </div>
-               <div>
+               <div class="icon-container">
                   <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interviews">
                </div>
             </div>
          </div>
 
-         <div class="bottom-info-sections mb-3">
+         <div class="bottom-info-sections">
             <div class="today-interview">
-               <div>Today's Interviews</div>
-               <div class="tile mt-3 interview-main-div">
-                  <div class="tbl-interview">
-                     <div class="tbl-interview-heading">
-                        <div>Job Seeker Name</div>
-                        <div>Job Role</div>
-                        <div>Status</div>
-                        <div>Join link</div>
-                     </div>
-                     <div class="body-section">
-                        <div class="tbl-interview-body" *ngFor="let interviewData of interviewList; let i = index"
-                           [ngStyle]="{'background-color': i%2 != 0 ? '#F5FCF5' : ''}"
-                           (click)="onTodayInterviewClick(interviewData)">
-                           <div>{{ interviewData.jobSeekerName }}</div>
-                           <div>{{ interviewData.jobTitle }}</div>
-                           <div [ngStyle]="{color:interviewData.status === 'Scheduled'?'#1BA80F':'#CD0812'}">{{
-                              getInterviewStatus(interviewData.status) }}</div>
-                           <div *ngIf="interviewData.joinLink">
-                              <a [href]="interviewData.joinLink" target="_blank" style="color: #1BA80F;">
-                                 <button class="join-button">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
-                                       viewBox="0 0 16 16" class="video-icon">
-                                       <path
-                                          d="M6.5 3.5A1.5 1.5 0 0 0 5 5v6a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 12 11V5a1.5 1.5 0 0 0-1.5-1.5h-4z" />
-                                       <path d="M14 4.5v7l-3-3.5 3-3.5z" />
-                                    </svg>
-                                    Join
-                                 </button>
-                              </a>
-                           </div>
-                        </div>
-                        <div *ngIf="interviewList.length == 0" style="padding: 10px; font-size: 16px;">
-                           No interviews for today.
-                        </div>
-                     </div>
+               <div class="section-header">
+                  <div class="icon-container">
+                     <img src="assets/images/interview-schedule-jobseeker.svg" alt="today-interviews">
                   </div>
+                  <div class="bottom-head">Today's Interviews</div>
+               </div>
+               <div class="tile  mt-3 interview-main-div">
+                  <div class="tbl-interview">
+                     <div class="tbl-interview-heading">Job Seeker Name</div>
+                     <div class="tbl-interview-heading">Job Role</div>
+                     <div class="tbl-interview-heading">Status</div>
+                     <div class="tbl-interview-heading">Join Link</div>
+                     <ng-container *ngFor="let interviewData of interviewList; let i = index">
+                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
+                           [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobSeekerName }}</div>
+                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
+                           style="color: #22BD52;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">
+                           {{ interviewData.jobTitle }}
+                        </div>
+                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
+                           [ngStyle]="{color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#22BD52' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : ''}">
+                           {{ getInterviewStatus(interviewData.status) }}
+                        </div>
+
+                        <div (click)="$event.stopPropagation()" class="tbl-interview-body">
+                           @if(interviewData.joinLink) {
+                           <a [href]="interviewData.joinLink" target="_blank" style="color: #22BD52;">
+                              <button class="join-button">
+                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
+                                    viewBox="0 0 16 16" class="video-icon">
+                                    <path
+                                       d="M6.5 3.5A1.5 1.5 0 0 0 5 5v6a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 12 11V5a1.5 1.5 0 0 0-1.5-1.5h-4z" />
+                                    <path d="M14 4.5v7l-3-3.5 3-3.5z" />
+                                 </svg>
+                                 Join
+                              </button>
+                           </a>
+                           } @else {
+                           <span class="text-gray-400">N/A</span>
+                           }
+                        </div>
+                     </ng-container>
+                  </div>
+                  @if(!!!interviewList.length) {
+                  <div style="padding-top: 20px;font-size: 20px;">No records available.</div>
+                  }
                </div>
             </div>
             <div class="upcoming-interview">
-               <div>Upcoming Interviews</div>
+               <div class="section-header">
+                  <div class="icon-container">
+                     <img src="assets/images/calendar_today.svg" alt="upcoming-interviews">
+                  </div>
+                  <div class="bottom-head">Upcoming Interviews</div>
+               </div>
                <div class="up-interview">
-                  <div class="tile  info-upcoming mt-3">
+                  <div class="tile  info-upcoming mt-3 first-upcoming">
                      <div class="upcoming-first">
-                        <div style="align-items: center; display: flex; gap: 12px; cursor: pointer;"
-                           *ngFor="let upcomeData of upcomingInterview; let i=index"
+                        @if(!!upcomingInterview.length){
+                        <div style="
+                           grid-template-columns: 72px 1fr;
+                           display: grid;
+                           gap: 12px;cursor: pointer;
+                        " *ngFor="let upcomeData of upcomingInterview;let i=index"
                            (click)="onUpcomingInterviewClick(upcomeData)">
+
                            @if(!upcomeData.hasOwnProperty('profileInitials'))
                            {
                            <div>
-                              <img [src]="upcomeData.profileLink" alt=""
-                                 style="width: 72px;height:72px;border-radius: 50%;" alt="profile">
+                              <img [src]="upcomeData.profileLink" alt="profile"
+                                 style="width: 72px;height:72px;border-radius: 50%;">
                            </div>
                            }
                            @else {
                            <div class="nameInitials">{{upcomeData.profileInitials}}</div>
                            }
                            <div style="display: flex;
-                           flex-direction: column;
-                           gap: 10px; flex-grow: 1;">
+                              flex-direction: column;
+                              gap: 10px; flex-grow: 1;">
                               <div class="label-bold">{{upcomeData.jobSeekerName}}</div>
 
                               <div class="icon-description-collect">
@@ -135,23 +155,26 @@
                                     <label for="date-calender">
                                        <img src="assets/images/calendar_today.svg" alt="calender">
                                     </label>
-                                    <div>{{upcomeData.localDate | date: 'YYYY-MM-dd'}}</div>
+                                    <div style="white-space: break-spaces;max-width: 400px;">{{upcomeData.localDate | date: 'YYYY-MM-dd'}}</div>
                                  </div>
                                  <div class="icon-desc">
                                     <label for="date-calender">
-                                       <img src="assets/images/acute.svg" alt="accute">
+                                       <img src="assets/images/acute.svg" alt="acute">
                                     </label>
                                     <div>{{upcomeData.localTime}}</div>
                                  </div>
                               </div>
                            </div>
                         </div>
-                        <div *ngIf="upcomingInterview.length == 0" style="font-size: 16px;">
+                        }
+                        @else {
+                        <div style="font-size: 20px;">
                            No upcoming interviews.
                         </div>
+                        }
                      </div>
                   </div>
-                  <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;">
+                  <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;overflow: auto;">
                      <p-calendar appendTo="body" [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}"
                         class="max-w-full weekPicker" [inline]="true" [(ngModel)]="selectedDateCalendar"
                         [ngModelOptions]="{standalone: true}" (ngModelChange)="highlightDates()"
@@ -172,7 +195,7 @@
    'color': 'red'
 }">
    <div style="padding: 20px;">
-      <span style="color: #1BA80F; font-size: 14px;">Date Filter</span>
+      <span style="color: #22BD52; font-size: 14px;">Date Filter</span>
       <div class="d-flex mt-1">
          <p-calendar class="me-2" placeholder="Start Date" [(ngModel)]="startDate"></p-calendar>
          <p-calendar placeholder="End Date" [(ngModel)]="endDate"></p-calendar>

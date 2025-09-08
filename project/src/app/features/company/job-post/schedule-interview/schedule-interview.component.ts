@@ -92,6 +92,7 @@ interface InterviewerModal {
   providers: [NewCalendarConversionService, NewConversionService]
 })
 export class ScheduleInterviewComponent implements OnInit {
+  date2: Date = new Date();
 
   selectedInterviewerAvailability: any
   selectedInteviewer: any
@@ -455,6 +456,11 @@ export class ScheduleInterviewComponent implements OnInit {
     this.searchSubject.next(value);
   }
 
+  onScoreChange(selectedScore: any) {
+    this.filterParams.score = selectedScore?.value || null;
+    this.fetchInterviewerandAvailability();
+  }
+
   get getDateArray() {
     return this.availabilityFormGroup.get('data') as FormArray
   }
@@ -769,7 +775,8 @@ export class ScheduleInterviewComponent implements OnInit {
     formObject.candidateUserID = this.selectedCandidateDetails.userID;
     formObject.interviewerUserID = this.selectedInteviewer;
     formObject.timeZoneID = 1;
-    formObject.status = "InterviewScheduled";
+    // Set status based on whether it's a special round or not
+    formObject.status = this.isSpecialRound ? "SpecialInterviewScheduled" : "InterviewScheduled";
     formObject.InteviewDate = new Date(this.selectedCandidateInterviewDate);
 
     this.candidateService.getValue(this.selectedJobDetails?.jobPostInterviewDetails[this.currentActiveRound]?.interviewType, 'interviewTypeID').subscribe((e: any) => {
@@ -1997,7 +2004,7 @@ const selectedDate = this.convertToDateISOString(localMidnightDate);
       selected.date === innerData.date;
 
     if (isSelected) {
-      return { 'background-color': '#1BA80F', 'color': 'white' };
+      return { 'background-color': '#22BD52', 'color': 'white' };
     }
 
     if (this.isMatchingWithCandidate(nestedInnerData, innerData.date)) {

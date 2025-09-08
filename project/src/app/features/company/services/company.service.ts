@@ -17,7 +17,7 @@ import { selectLoggedInUser } from '../../../core/store/core.selectors';
 import { selectCountryById } from '../../../core/store/master-data/master-data.selectors';
 import { environment } from '../../../../environments/environment';
 import { ILocation, ISocialMedia } from '../../../shared/models/shared.models';
-import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup } from '../models/company.model';
+import { ICompanyDetailsFormGroup, ICompanyProfileCreateRequest, ICompanyProfileFormGroup, ICompanyProfileUpdateRequest, ICompanyUser, IEditCompanyAdditionalDetailsFormGroup, IEditCompanyBasicDetailsFormGroup, IEditCompanyFormGroup, IEditCompanyUserFormGroup, ISetAvailability, IcompanyBasicDetailsFormGroup, ITopRecruiterResponse, ITopRecruiterItem, IClientConfiguration } from '../models/company.model';
 import { DateTime } from 'luxon';
 import moment from 'moment';
 import { isPlatformBrowser } from '@angular/common';
@@ -258,7 +258,7 @@ export class CompanyService {
         companyID: this.currentCompany?.companyID ?? 0,
         companyName: basicDetails.controls.companyName.value,
         companyLogo: null,
-        phone: addDetails.controls.phoneNumber.value ? addDetails.controls.phoneISDCode.value + "-" + addDetails.controls.phoneNumber.value : null,
+        phone: addDetails.controls.phoneNumber.value ? "+" + addDetails.controls.phoneISDCode.value + "-" + addDetails.controls.phoneNumber.value : null,
         aboutCompany: addDetails.controls.aboutCompany.value,
         industryID: addDetails.controls.industryId.value ?? null,
         companySizeID: addDetails.controls.companySizeId.value ?? null,
@@ -301,7 +301,7 @@ export class CompanyService {
         companyName: addDetails.controls.companyName.value,
         companyLogo: addDetails.controls.companyLogo.value,
         aboutCompany: basicDetails.controls.aboutCompany.value,
-        phone: basicDetails.controls.phoneISDCode.value + "-" + basicDetails.controls.phoneNumber.value,
+        phone: "+" + basicDetails.controls.phoneISDCode.value + "-" + basicDetails.controls.phoneNumber.value,
         industryID: basicDetails.controls.industryId.value || null,
         companySizeID: basicDetails.controls.companySizeId.value || null,
         companyWebsiteUrl: addDetails.controls.webSiteUrl.value,
@@ -396,6 +396,24 @@ export class CompanyService {
   getInterviewers(isInternal: any, email: any, companyID: any) {
     console.log('check')
     return this.http.get<any>(`${environment.aggBaseUrl}/ScheduleInterview/getinterviewers?isInternal=${isInternal}&companyId=${companyID}`);
+  }
+
+  getCompanyUsersInterviewersRecruiters(companyID: number, searchText: string = '') {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getcompanyusersinterviewersrecruiters?companyID=${companyID}&searchText=${searchText}`;
+    return this.http.get<any>(url);
+  }
+
+  getAllInterviewers(companyID: number, searchText?: string) {
+    let url = `${environment.aggBaseUrl}/ScheduleInterview/getallinterviewers?companyID=${companyID}`;
+    if (searchText) {
+      url += `&searchText=${searchText}`;
+    }
+    return this.http.get<any>(url);
+  }
+
+  getAvailabilityV2(userID: number, date: string) {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityv2?userID=${userID}&date=${date}`;
+    return this.http.get<any>(url);
   }
 
   getJobsPostDetails() {
@@ -862,19 +880,12 @@ export class CompanyService {
 
   generateTimeArray(): { name: string, value: string }[] {
     const times: { name: string, value: string }[] = [];
-    const ampm = ['AM', 'PM'];
 
     for (let h = 0; h < 24; h++) {
-      for (let m = 0; m < 60; m += 5) { // Increment minutes by 5
-        const hour24 = h;
-        const hour12 = (hour24 === 0) ? 12 : (hour24 > 12 ? hour24 - 12 : hour24);
-        const hour = (hour12 < 10) ? '0' + hour12 : hour12; // Add leading zero if hour is less than 10
-        const minute = (m < 10) ? '0' + m : m;
-        const period = ampm[Math.floor(h / 12)];
-        times.push({ name: `${hour}:${minute} ${period}`, value: `${hour24}:${minute}` });
-      }
+      const hour24 = h;
+      const hour = (hour24 < 10) ? '0' + hour24 : hour24; // Add leading zero if hour is less than 10
+      times.push({ name: `${hour}:00`, value: `${hour24}:00` });
     }
-    times.push({ name: `11:59 PM`, value: `23:59` });
     return times;
   }
 
@@ -1213,9 +1224,61 @@ export class CompanyService {
     return this.http.put<any>(url, formData);
   }
 
-  downloadFileDetails(fileID: number): Observable<Blob> {
+  bulkuploadjobseekerstemplate() {
+    const url = `${environment.aggBaseUrl}/Company/bulkuploadjobseekertemplate`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  uploadBulkCandidatesFile(createdBy: string, file: File, clientId?: number) {
+    const formData = new FormData();
+    formData.append('file', file);
+  
+    let url = `${environment.aggBaseUrl}/Company/uploadbulkcandidates?createdBy=${createdBy}`;
+    if (clientId) {
+      url += `&clientId=${clientId}`;
+    }
+    return this.http.put<any>(url, formData);
+  }  
+
+  downloadBulkJobOrderErrorDetails(fileID: number): Observable<Blob> {
     const url = `${environment.aggBaseUrl}/Company/download-file-errordetails?fileID=${fileID}`;
     return this.http.get(url, { responseType: 'blob' });
+  }
+
+  downloadBulkJobseekerErrorDetails(fileID: number): Observable<Blob> {
+    const url = `${environment.aggBaseUrl}/Company/download-bulk-jobseeker-errordetails?fileID=${fileID}`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  getCandidatePipeline(companyID: number) {
+    const url = `${environment.aggBaseUrl}/Company/getcandidatepipeline?companyID=${companyID}`;
+    return this.http.get<any>(url);
+  }
+
+  getTopRecruiters(companyID: number): Observable<ITopRecruiterResponse> {
+    const url = `${environment.apiUrl}/Company/gettoprecruiter?companyID=${companyID}`;
+    return this.http.get<ITopRecruiterResponse>(url);
+  }
+  getInterviewCount(companyId: number, month: number, year: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/Company/getinterviewcount?companyId=${companyId}&month=${month}&year=${year}`;
+    return this.http.get<any>(url);
+  }
+
+  getClientConfigurations(clientId: number): Observable<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }> {
+    const url = `${environment.apiUrl}/Company/getallclientconfigurations?clientId=${clientId}`;
+    return this.http.get<{ success: boolean; statusCode: number; data: IClientConfiguration[]; message: string }>(url);
+  }
+
+  sendJobBoardShareEmail(companyID: number,toEmail: string,jobBoardUrl: string,companyName?: string,invitedByName?: string) {
+    const url = `${environment.apiUrl}/Company/sendjobboardshareemail`;
+    const body = { companyID, toEmail, jobBoardUrl, companyName, invitedByName };
+    return this.http.post<any>(url, body);
+  }
+
+  // Get availability for interviewer with full user details
+  getAvailabilityForInterviewer(email: string, jobPostID: number, round: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailabilityforinterview?email=${encodeURIComponent(email)}&jobPostID=${jobPostID}&round=${round}`;
+    return this.http.get<any>(url);
   }
 
 }

@@ -300,6 +300,8 @@ export class UpdateUserComponent implements OnInit {
   newUserPrivilage: any
 
   onRoleClick(id: number) {
+    this.userData.companyUserRoles = [id];
+    
     if (this.clonedUserRoles?.length <= 1 ? (this.userData.companyUserRoles.length == 1 && this.userData.companyUserRoles[0] != this.clonedUserRoles[0]) : this.userData.companyUserRoles.length == 1) {
       this.userRoleChanged = true
     } else {

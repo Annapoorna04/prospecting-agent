@@ -124,6 +124,8 @@ export class JobSeekerInterviewsComponent implements OnInit {
         return 'Cancelled By Company';
       case 'InterviewScheduled':
         return 'Interview Scheduled';
+      case 'SpecialInterviewScheduled':
+        return 'Special Interview Scheduled';
       case 'InterviewCompleted':
         return 'Interview Completed';
       case 'FeedbackPending':
@@ -154,6 +156,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
     { name: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
     { name: 'Cancelled By Company', value: 'CancelledByCompany' },
     { name: 'Interview Scheduled', value: 'InterviewScheduled' },
+    { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
     { name: 'Interview Completed', value: 'InterviewCompleted' },
     { name: 'Feedback Pending', value: 'FeedbackPending' },
     { name: 'Rescheduled', value: 'Rescheduled' },
@@ -351,7 +354,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
   getColor(text: string): string {
     switch (text) {
       case 'Scheduled':
-        return '#1BA80F';
+        return '#22BD52';
       case 'Cancel':
         return '#E0656B';
       case 'Reject':
@@ -361,7 +364,7 @@ export class JobSeekerInterviewsComponent implements OnInit {
       case 'Re-Scheduled':
         return '#0465CB';
       default:
-        return '#1BA80F';
+        return '#22BD52';
     }
   }
 

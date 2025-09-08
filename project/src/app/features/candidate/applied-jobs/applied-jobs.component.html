@@ -1,9 +1,9 @@
 <p-dialog header="Apply to {{modalOptions.title}}" [(visible)]="modalOptions.show"
-   [style]="{width: 'clamp(180px, 80%, 700px)'}" [modal]="true" [contentStyle]="{'overflow':'visible'}">
+   [style]="{width: 'clamp(180px, 60%, 500px)', maxHeight: '80vh'}" [modal]="true" [contentStyle]="{'overflow':'auto', 'maxHeight': '70vh'}">
    <div style="width: 100%;" class="d-flex mb-3">
       <img [src]="userImageUrl" alt="dummy-user"
-         style="object-fit: fill;border: 1px solid white;height: 170px;width: 170px; border-radius: 100px;" />
-      <div class="d-flex flex-column justify-content-center ms-4">
+         style="object-fit: fill;border: 1px solid white;height: 100px;width: 100px; border-radius: 50px;" />
+      <div class="d-flex flex-column justify-content-center ms-3">
          <p style="color: black;">{{ clientPage ? 'N/A' :candidateInfo?.name}}</p>
          <p>{{ clientPage ? 'N/A' : candidateInfo?.city}}, {{ clientPage ? 'N/A' : candidateInfo?.country | idToNamePipe
             :
@@ -13,21 +13,20 @@
    <div [formGroup]="applyForm">
       <div class="grid-comp-resp">
 
-         <div>
-            <hb-email [control]="applyForm.controls.email" type="email" placeholder="" [required]="true"
-               label="Email Address" [inputGroup]="true" requiredErrorMessage="Please enter Email"
-               emailErrorMessage="Please enter valid Email">
-               <span class="p-inputgroup-addon" leftIcon>
-                  <i class="pi pi-envelope"></i>
-               </span>
-            </hb-email>
+         <div class="contact-info-field">
+            <label class="field-label">Email Address *</label>
+            <div class="contact-input-box">
+               <i class="pi pi-envelope contact-icon"></i>
+               <span class="contact-text">{{ clientPage ? 'N/A' : candidateInfo?.email}}</span>
+            </div>
          </div>
 
-         <div>
-            <hb-textinput [control]="applyForm.controls.mobile" [inputGroup]="true" label="Mobile Number" placeholder=""
-               [required]="true" requiredErrorMessage="Please enter mobile number">
-               <span class="p-inputgroup-addon" leftIcon>{{ clientPage ? 'N/A' : candidateInfo?.mobile[0]}}</span>
-            </hb-textinput>
+         <div class="contact-info-field">
+            <label class="field-label">Mobile Number *</label>
+            <div class="contact-input-box">
+               <i class="pi pi-phone contact-icon"></i>
+               <span class="contact-text">{{ clientPage ? 'N/A' : getMobileNumber()}}</span>
+            </div>
          </div>
       </div>
 
@@ -57,9 +56,9 @@
          <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleFileUpload($event)">
          <div class="w-full d-flex justify-content-start flex-column">
             <button pButton class=" p-button-outlined mx-2" type="submit"
-               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #1BA80F !important;color: #1BA80F !important;border-radius: 100px;"
+               style="display: flex;flex-direction: row;gap: 10px;width: fit-content; border-color: #22BD52 !important;color: #22BD52 !important;border-radius: 100px;"
                (click)="userResume.click()">
-               <span class="material-symbols-outlined" style="color: #1BA80F;">
+               <span class="material-symbols-outlined" style="color: #22BD52;">
                   upload_file
                </span>
                Upload Resume</button>
@@ -90,10 +89,7 @@
    </ng-template>
 </p-dialog>
 
-<div *ngIf="page!=='candidate-dashboard'" class="text-end me-sm-4 pt-2 pb-2">
-   <a class="green" [routerLink]="  clientPage ? '/home' : '/jobseeker/candidate-dashboard'"><i
-         class="pi pi-home pe-2 dash-gayap"></i>{{clientPage ? 'Home' : 'Dashboard'}}</a>
-</div>
+
 <ng-container *ngIf="appliedJob?.data?.searchJobDataList?.length && page.length; else noJobs">
    <div class="mb-4 ms-sm-4" *ngIf="page==='saved-jobs'">
       <p class="_title">Saved Jobs</p>
@@ -101,78 +97,82 @@
    <div class="mb-4 ms-sm-4" *ngIf="page==='applied-jobs'">
       <p class="_title">Applied Jobs</p>
    </div>
-   <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="mb-3 tile tile-right"
-      *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
-      <div class="d-flex justify-content-between align-items-center flex-wrap" style="padding-bottom: 10px;">
-         <div class="d-flex flex-column" style="gap: 10px;">
-            <div class="bold green">{{searchJobData.companyName | customtitlecase}}</div>
-            <a (click)="viewjobDetails(searchJobData)" style="display: flex;align-items: center; flex-direction: row;">
-               <span class="job-title">{{searchJobData.title | customtitlecase}}</span> <div *ngIf="searchJobData?.jobPostCode" style="font-size: 16px;font-weight: 400; color: #1BA80F;font-style: italic;width: 196px;"
-               class="job-code fs-14 ms-2">(Job Code:
-               {{searchJobData?.jobPostCode}})</div>
-            </a>
+   <div [ngClass]="{'ms-sm-4 me-sm-4': this.page !== 'candidate-dashboard'}" class="job-card-container">
+      <div class="job-card" *ngFor="let searchJobData of appliedJob.data.searchJobDataList">
+         <div class="card-header">
+                         <div class="candidate-info">
+                <div class="candidate-details">
+                                                        <div class="candidate-name">
+                      <span class="name clickable" (click)="viewjobDetails(searchJobData)">{{searchJobData.title | customtitlecase}}</span>
+                      <span class="status-badge" [ngClass]="getStatusClass(searchJobData)" *ngIf="searchJobData.isApplied">
+                         {{getStatusText(searchJobData)}}
+                      </span>
+                   </div>
+                   <div class="job-info">
+                      <span class="job-title">{{searchJobData.companyName | customtitlecase}}</span>
+                      <span class="job-code" *ngIf="searchJobData?.jobPostCode">(Job Code: {{searchJobData?.jobPostCode}})</span>
+                   </div>
+               </div>
+            </div>
+            <div class="action-buttons">
+               <svg [attr.fill]="searchJobData.isSaved ? '#22BD52' : 'none'"
+                  (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
+                  class="save-job" width="26" height="24" viewBox="0 0 26 24" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                     d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z"
+                     stroke="#22BD52" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+               </svg>
+               <button *ngIf="!searchJobData.isApplied"
+                  (click)=" clientPage ? redirectToLogin('apply to',searchJobData) : openApplyJobModal(searchJobData)"
+                  type="button" pButton class="view-details-btn" [label]="'Apply'"></button>
+               <button *ngIf="searchJobData.isApplied" type="button" pButton
+                  class="view-details-btn applied" [label]="'Applied'"></button>
+            </div>
          </div>
-         <div class="me-2">
-            <svg [attr.fill]="searchJobData.isSaved ? '#1BA80F' : 'none'"
-               (click)=" clientPage ? redirectToLogin('save',searchJobData) : saveJob(searchJobData)"
-               class="save-job mb-2 me-2" width="26" height="24" viewBox="0 0 26 24" xmlns="http://www.w3.org/2000/svg">
-               <path
-                  d="M7.16927 1.5C3.9481 1.5 1.33594 4.08533 1.33594 7.275C1.33594 9.84983 2.35677 15.9608 12.4053 22.1383C12.5853 22.2479 12.7919 22.3058 13.0026 22.3058C13.2133 22.3058 13.4199 22.2479 13.5999 22.1383C23.6484 15.9608 24.6693 9.84983 24.6693 7.275C24.6693 4.08533 22.0571 1.5 18.8359 1.5C15.6148 1.5 13.0026 5 13.0026 5C13.0026 5 10.3904 1.5 7.16927 1.5Z"
-                  stroke="#1BA80F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <!-- applyJob(searchJobData.jobPostID) -->
-            <button *ngIf="!searchJobData.isApplied"
-               (click)=" clientPage ? redirectToLogin('apply to',searchJobData) : openApplyJobModal(searchJobData)"
-               type="button" pButton class="p-button-primary rounded-button me-2 ms-2" [label]="'Apply'"></button>
-            <button *ngIf="searchJobData.isApplied" type="button" pButton
-               class="rounded-button p-button-outlined p-button-success me-2 ms-2" [label]="'Applied'"></button>
-         </div>
-      </div>
 
-      <div class="details d-flex flex-wrap" style="gap: 8px;">
-         <div class="salary d-flex" *ngIf="searchJobData?.compensation && searchJobData.compensation > 0">
-            <span class="material-symbols-outlined green"> attach_money </span>
+         <div class="card-body">
+                         <div class="job-details">
+                <div class="detail-item" *ngIf="searchJobData?.compensation && searchJobData.compensation > 0">
+                   <span class="material-symbols-outlined detail-icon">attach_money</span>
+                   <span class="detail-value">{{searchJobData.compensation}}/{{getPayScale(searchJobData.payScalePeriod)}}</span>
+                </div>
+                <div class="detail-item">
+                   <span class="material-symbols-outlined detail-icon">business_center</span>
+                   <span class="detail-value">{{modeOfWorkIDToValue(searchJobData.modeOfWork)}}</span>
+                </div>
+                <div class="detail-item">
+                   <span class="material-symbols-outlined detail-icon">home</span>
+                   <span class="detail-value">{{searchJobData.jobType}}</span>
+                </div>
+             </div>
 
-            <span class="ms-2 me-5">{{searchJobData.compensation}}/{{getPayScale(searchJobData.payScalePeriod)}}</span>
-         </div>
-         <div class="location d-flex" *ngIf="searchJobData.modeOfWork!==2">
-            <span class="material-symbols-outlined green"> location_on </span>
+            <div class="job-description" (click)="viewjobDetails(searchJobData)">
+               <div class="description-text" [innerHTML]="searchJobData.description"></div>
+            </div>
 
-            <span class="ms-2 me-5">
-               {{searchJobData.location[0]}}<span *ngIf="searchJobData.location.length>1" class="ms-1">...</span>
-            </span>
+            <div class="card-footer">
+               <div class="date-info">
+                  <ng-container *ngIf="page==='candidate-jobs' || page === 'jobs'">
+                     <span class="date-label">Posted:</span>
+                     <span class="date-value">{{searchJobData.postedDate || '' | dateToText}}</span>
+                  </ng-container>
+                  <ng-container *ngIf="page==='applied-jobs'">
+                     <span class="date-label">Applied:</span>
+                     <span class="date-value">{{searchJobData.appliedDate || '' | dateToText}}</span>
+                  </ng-container>
+                  <ng-container *ngIf="page==='saved-jobs'">
+                     <span class="date-label">Saved:</span>
+                     <span class="date-value">{{searchJobData.savedDate || '' | dateToText}}</span>
+                  </ng-container>
+               </div>
+               <div class="status-info" *ngIf="isOnCandidateJobsPage()">
+                  <span class="status-label">Status:</span>
+                  <span class="status-value" [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}">
+                     {{(searchJobData?.status) || 'N/A'}}
+                  </span>
+               </div>
+            </div>
          </div>
-         <div class="modeofwork d-flex">
-            <span class="material-symbols-outlined green"> business_center </span>
-
-
-            <span class="ms-2 me-5">{{modeOfWorkIDToValue(searchJobData.modeOfWork)}}</span>
-         </div>
-         <div class="jobtype d-flex">
-            <span class="material-symbols-outlined green"> home </span>
-
-            <span class="ms-2 me-5">{{searchJobData.jobType}}</span>
-         </div>
-      </div>
-      <a (click)="viewjobDetails(searchJobData)">
-         <div style="max-height: 180px; overflow: hidden;" [innerHTML]="searchJobData.description" class="mt-2">
-         </div>
-      </a>
-      <div class="orange mt-4 d-flex gap-4 flex-wrap">
-         <ng-container *ngIf="page==='candidate-jobs' || page === 'jobs'">
-            Posted: {{searchJobData.postedDate || '' | dateToText}}
-         </ng-container>
-         <ng-container *ngIf="page==='applied-jobs'">
-            Applied: {{searchJobData.appliedDate || '' | dateToText}}
-         </ng-container>
-         <ng-container *ngIf="page==='saved-jobs'">
-            Saved: {{searchJobData.savedDate || '' | dateToText}}
-         </ng-container>
-         <ng-container *ngIf="isOnCandidateJobsPage()">
-            <span style="color: black;"> Status: <span
-                  [ngStyle]="{'color': getColorBasedOnStatus(searchJobData?.status)}"><i><b>{{(searchJobData?.status) || 'N/A'}}</b></i></span>
-            </span>
-         </ng-container>
       </div>
    </div>
 </ng-container>

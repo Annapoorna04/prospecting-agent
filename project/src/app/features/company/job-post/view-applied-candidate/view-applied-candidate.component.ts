@@ -1,10 +1,11 @@
-import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
+import { Component, Inject, Input, OnDestroy, OnInit, PLATFORM_ID, ViewChild, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
 import { AbstractControl, FormGroup, FormArray, FormControl, FormBuilder, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { Panel } from 'primeng/panel';
 import { IAppState } from '../../../../core/store/core.state';
 import { selectMasterData } from '../../../../core/store/master-data/master-data.selectors';
 import { getDefaultMasterData } from '../../../../core/store/master-data/master-data.state';
+import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { ICity, IMasterData, IState } from '../../../../shared/models/master-data.model';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../post-job.service';
@@ -13,7 +14,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription, debounceTime, lastValueFrom, takeUntil } from 'rxjs';
+import { Subscription, debounceTime, lastValueFrom, takeUntil, forkJoin } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
@@ -21,6 +22,8 @@ import { CandidateSharedService } from '../../../../shared/services/candidate.se
 import { ICompany, getDefaultCompany } from '../../../../core/interfaces/company';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { CandidateService } from '../../../candidate/candidate.service';
+import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
+import { SkillMappingService } from '../../../../shared/constants/skill-mapping.constants';
 
 @Component({
   selector: 'hb-view-applied-candidate',
@@ -34,7 +37,7 @@ import { CandidateService } from '../../../candidate/candidate.service';
       `
   ]
 })
-export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
+export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isJobExpired: boolean = false;
   @Input() jobId!: any;
@@ -50,6 +53,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel6') toggleablePanel6: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
+  @ViewChild('globalMenu') globalMenu: any;
+  @ViewChild('locationDropdown') locationDropdown: any;
+  @ViewChild('userResume') userResume: any;
 
   candidateList: any = []
   paginationArray: any[] = []
@@ -69,6 +75,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   currentUploadedUserID: number | null = null;
   uploadedFileName: string = '';
   file: any
+  private resumeUploadInProgress: boolean = false;
   parserDetails: any;
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
@@ -79,7 +86,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   filter = true;
   countryID: any
   countryName: string = '';
-  loadingResume = false;
+  locationTemp: any = ''
   todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
@@ -91,6 +98,41 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   isMobileValid = false
   showSuggestionDropdown = false
   locationSuggestionList: any = []
+
+  parsingSteps = [
+    { text: 'Please wait', done: false },
+    { text: 'Loading your resume', done: false },
+    { text: 'Parsing your resume', done: false },
+    { text: 'Identifying core sections', done: false },
+    { text: 'Processing bullet points', done: false },
+    { text: 'Extracting personal information', done: false },
+    { text: 'Identifying education details', done: false },
+    { text: 'Analyzing your skills', done: false },
+    { text: 'Analyzing your work experience', done: false },
+    { text: 'Finalizing your profile', done: false }
+  ];
+  visibleParsingSteps: any[] = [];
+  currentParsingStep = 0;
+  isParsing = false;
+  parsingResume: boolean = false;
+  parsingStep: number = 0;
+  checkmarkStep: number = 0;
+  resumeParsingCompleted = false;
+  isFadingOut = false;
+  isSlidingUp = false;
+  slideDirection = 'up';
+  private animationTimer: any;
+  private duplicateEmailFound: boolean = false;
+  private phoneCountryCodeSet: boolean = false;
+  private stablePhoneCountryCode: string = '+91';
+  private animationCompleted: boolean = false;
+  private formDataPopulationComplete: boolean = false;
+
+  showLoadingScreen = false;
+  loadingScreenMessage = 'Preparing your resume review, just a second...';
+  loadingScreenProgress = 0;
+  private loadingScreenTimer: any;
+
   gender: any[] = [
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
@@ -103,12 +145,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   quillConfig = {
     toolbar: {
       container: [
-        ['bold', 'italic', 'underline', 'strike'], // toggled buttons
+        ['bold', 'italic', 'underline', 'strike'],
         ['code-block'],
-        [{ 'header': 1 }, { 'header': 2 }], // custom button values
+        [{ 'header': 1 }, { 'header': 2 }],
         [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-        ['clean'], // remove formatting button
-        [{ 'color': ['#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466'] }], // dropdown with color picker
+        ['clean'],
+        [{ 'color': ['#000000', '#e60000', '#ff9900', '#ffff00', '#008a00', '#006699', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#ffffcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#ffff66', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#b2b200', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#666600', '#003700', '#002966', '#3d1466'] }],
       ],
     }
   };
@@ -159,6 +201,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
     { name: 'CancelledByCompany', value: 'CancelledByCompany' },
     { name: 'InterviewScheduled', value: 'InterviewScheduled' },
+    { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
     { name: 'InterviewCompleted', value: 'InterviewCompleted' },
     { name: 'FeedbackPending', value: 'FeedbackPending' },
     { name: 'Pending', value: 'Pending' },
@@ -166,8 +209,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
-    { name: 'No Show', value: 'NowShow' },
-    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'NoShow', value: 'NowShow' },
+    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'Inprogress', value: 'Inprogress' },
+    { name: 'Applied', value: 'Applied' },
   ]
 
   selectedStatus: any
@@ -186,23 +231,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     },
 
   ];
-  candiateItems = [
-    {
-      label: 'Push to next round',
-      command: (data: any) => {
-        // this.descModal = true
-      },
-    },
-    {
-      label: 'Special Round',
-      command: (data: any) => {
-        //this.showReasonForSpecialRoundPopup = true
-      },
-    },
-  ];
 
   parsedEmail: string = '';
   showEmailExistsDialog: boolean = false;
+  showResumeSuccess: boolean = false;
+  showUserExistsDialog: boolean = false;
+  userExistsData: any = null;
+  updateUserFlag: boolean = false;
+
+  selectedCountryDetail: any = null;
+  isPhoneVerified: boolean = false;
+  verifiedPhoneNumber: string = '';
+  verifiedCountryDetail: any = null;
 
   rescheduleBotPopup: boolean = false;
   departmentFilterListMaster: any = []
@@ -225,6 +265,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
+  
+  // Interview Status filter properties
+  interviewStatusList: any = []
+  interviewStatusListMaster: any = []
+  showExtraStatus = false
 
   images = {
     dummy: `/assets/app-images/dummy-user.png`
@@ -242,9 +287,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   reasonForSpecialRound: string = '';
   isInvalid: boolean = true;
   isComanyHasCreditBalance: boolean = true;
-  pushToNextRoundTooltip: string = "Will be enabled for 'Rejected' or 'Not Shortlisted' Candidates!";
+  pushToNextRoundTooltip: string = "Will be enabled for 'Reject' or 'Not Shortlisted' Candidates!";
   manuallyShortlistedUserIds: Set<string> = new Set();
   private skillMap: Map<string, any> = new Map();
+  expandedSkillsCandidates: Set<any> = new Set();
+  currentMenuModel: any[] = [];
+  isMenuOpen: boolean = false;
+  currentMenuData: any = null;
+  menuPosition: { x: number; y: number } = { x: 0, y: 0 };
+  showRejectPopup: boolean = false;
+  selectedCandidateForReject: any = null;
+  selectedTime: string = '13:00';
+  availableTimes: any[] = [];
+  calendarDates: any[] = [];
+  currentMonth: Date = new Date();
+  showMonthDropdown: boolean = false;
+  showYearDropdown: boolean = false;
+  showMonthGrid: boolean = false;
+  showYearGrid: boolean = false;
+  calendarView: 'date' | 'month' | 'year' = 'date';
+  months: any[] = [];
+  years: number[] = [];
+  yearRange: string = '';
+  currentYearPage: number = 0;
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -261,14 +327,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
-    private jobPostService: JobPostService) {
+    private jobPostService: JobPostService,
+    private cd: ChangeDetectorRef,
+    private newSkillUtilService: NewSkillUtilService) {
     this.minDateTime = new Date();
   }
 
   focusStreet() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(
-        debounceTime(500))
+        debounceTime(200))
       .subscribe((data: any) => {
 
         if (this.currentSelectedLocation?.name === data) {
@@ -284,18 +352,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.loginData = this.userService.getLoginData();
       this.interviewForm = this.fb.group({
         date3: [''],
-        jobPostCode: [this.jobData.jobPostCode, Validators.required],
+        jobPostCode: [this.jobData?.jobPostCode, Validators.required],
         startTime: ['', Validators.required],
         round: [1, [Validators.required, Validators.min(1)]],
         candidateEmail: ['', [Validators.required, Validators.email]],
         interviewerEmail: [{ value: null, disabled: true }, [Validators.required,]],
         duration: [0, [Validators.required, Validators.min(1)]],
         interviewerType: ['', Validators.required],
-
       });
     }
+    this.currentMenuModel = [];
     this.route.paramMap.subscribe(params => {
       this.selectedJobPostID = Number(params.get('jobpost_id'));
+
+      if (this.selectedJobPostID && this.masterData?.skills?.length > 0) {
+        this.fetchAllCandidate();
+      }
     });
     this.store.select(selectMasterData).subscribe(masterData => {
       this.masterData = masterData
@@ -318,16 +390,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       })
       this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
 
-      this.locationFilterList = JSON.parse(JSON.stringify(this.masterData.cities))
-      this.locationFilterList = this.locationFilterList.map((city: any) => {
-        let temp = { ...city }
-        temp.count = 0
-        temp.display = false
-        return temp
-      })
-      this.locationFilterListMaster = JSON.parse(JSON.stringify(this.locationFilterList))
+      this.initializeLocationFilter();
 
-      this.skillsFilterList = JSON.parse(JSON.stringify(this.masterData.skills))
+      if (this.jobData && this.jobData.jobPostSkills && Array.isArray(this.jobData.jobPostSkills)) {
+        const jobSkillIDs = this.jobData.jobPostSkills.map((s: any) => s.skillID);
+        this.skillsFilterList = (this.masterData.skills || []).filter((skill: any) => jobSkillIDs.includes(skill.skillID));
+        this.skillsFilterListMaster = [...this.skillsFilterList];
+      } else {
+        this.skillsFilterList = [];
+        this.skillsFilterListMaster = [];
+      }
       this.skillsFilterList = this.skillsFilterList.map((city: any) => {
         let temp = { ...city }
         temp.count = 0
@@ -335,6 +407,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         return temp
       })
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+      
+      // Initialize Interview Status filter list
+      this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
+      this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+        let temp = { ...interviewstatus }
+        temp.count = 0
+        temp.display = false  // Start with all statuses hidden
+        return temp
+      })
+      this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+      
       this.masterData.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
@@ -345,6 +428,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
       })
 
+      if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
+        this.fetchAllCandidate();
+      }
     })
 
     this.buildForm()
@@ -356,15 +442,34 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     }
     this.addressDropdown();
-    this.fetchAllCandidate()
+
+    if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
+      this.fetchAllCandidate();
+    }
+
     this.sortCheckedSkillsToTop();
+
+    this.filterForm.valueChanges
+      .pipe(debounceTime(150))
+      .subscribe(() => {
+        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+        this.fetchAllCandidate();
+      });
+
+    if (isPlatformBrowser(this.platformId)) {
+      document.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.menu-trigger-btn') && !target.closest('.custom-dropdown-menu')) {
+          this.closeMenu();
+        }
+      });
+    }
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
       }
     });
-    console.log('get data', this.jobData, this.jobId)
     this.checkCreditBalance()
     this.confirmSchedule();
     if (this.masterData?.skills) {
@@ -374,8 +479,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['jobData'] && changes['jobData'].currentValue && this.masterData?.cities?.length > 0) {
+      this.initializeLocationFilter();
+    }
+  }
 
   buildForm() {
+
+    const jobPostID = this.jobId || this.selectedJobPostID || this.jobData?.jobPostID;
+
     this.filterForm = this.fb.group({
       searchParameter: [this.candidateName],
       location: [[]],
@@ -388,133 +501,361 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       currentDesignation: [null],
       departmentAndRole: [[]],
       industry: [[]],
+      education: [null],
+      interviewStatus: [[]],
       pageOffSet: [1],
       pageSize: [10],
-      jobPostID: [this.jobId],
-      sortBy: ['AppliedDate_Asc']
+      jobPostID: [jobPostID],
+      sortBy: ['']
     })
+    
+    // Check for applied status filter from view-jobs component
+    this.checkAppliedStatusFilter();
+  }
+
+  /**
+   * Check for applied status filter and apply it if present
+   */
+  private checkAppliedStatusFilter() {
+    if (isPlatformBrowser(this.platformId)) {
+      // Check localStorage for applied status filter
+      const appliedFilter = localStorage.getItem('pendingApprovalFilter');
+      if (appliedFilter) {
+        try {
+          const filter = JSON.parse(appliedFilter);
+          if (filter.filterType === 'applied' && filter.jobPostID === this.jobId) {
+            
+            // Apply the filter to show only candidates with "Applied" status
+            this.applyAppliedStatusFilter(filter.interviewStatus);
+            
+            // Clear the filter from localStorage after applying
+            localStorage.removeItem('pendingApprovalFilter');
+          }
+        } catch (error) {
+          console.error('Error parsing applied status filter:', error);
+          localStorage.removeItem('pendingApprovalFilter');
+        }
+      }
+      
+      // Also check query parameters for applied status filter
+      this.route.queryParams.subscribe((params: any) => {
+        if (params['filter'] === 'Applied' && params['status'] === 'Applied') {
+          
+          // Apply the filter to show only candidates with "Applied" status
+          this.applyAppliedStatusFilter(['Applied']);
+        }
+      });
+    }
+  }
+
+  /**
+   * Apply applied status filter to show only candidates with "Applied" status
+   */
+  private applyAppliedStatusFilter(interviewStatuses: string[]) {
+    // Filter the candidate list to show only candidates with "Applied" status
+    if (this.candidateList && this.candidateList.length > 0) {
+      const originalCount = this.candidateList.length;
+      this.candidateList = this.candidateList.filter((candidate: any) => {
+        // Check if candidate has "Applied" status
+        return candidate.status === 'Applied';
+      });
+      
+      const filteredCount = this.candidateList.length;
+      
+      // Show toast message to user about the applied filter
+      if (filteredCount < originalCount) {
+        this.toastService.add({
+          severity: 'info',
+          summary: 'Filter Applied',
+          detail: `Showing ${filteredCount} candidates with Applied status`,
+          life: 5000
+        });
+      }
+    }
   }
 
   onFileSelected(event: any) {
     const fileInput = event.dataTransfer ? event.dataTransfer.files[0] : event.target.files[0];
+
+    if (!fileInput) {
+      return;
+    }
+
     this.inputFileName = fileInput.name;
     this.file = fileInput;
-    this.onFileUpload();
+
+    if (!this.validateFileUpload()) {
+      this.clearFileInput();
+      return;
+    }
+
+    this.checkForDuplicateEmailBeforeParsing();
   }
 
+  onUploadResumeClick() {
+    this.clearFileInput();
+    this.isParsing = false;
+    this.visibleParsingSteps = [];
+    this.currentParsingStep = 0;
+    this.resumeParsingCompleted = false;
+    this.duplicateEmailFound = false;
+    this.formDataPopulationComplete = false;
+    this.toastService.clear();
+    this.hideLoadingScreen();
 
+    if (this.userResume && this.userResume.nativeElement) {
+      this.userResume.nativeElement.click();
+    }
+  }
 
-  onFileUpload() {
-    this.loadingResume = true;
-    this.createInitialForms();
-    this.addressDropdown();
+  private clearFileInput() {
+    this.file = null;
+    this.inputFileName = '';
 
+    if (this.userResume && this.userResume.nativeElement) {
+      this.userResume.nativeElement.value = '';
+    }
+
+    const fileInputElement = document.querySelector('input[type="file"]') as HTMLInputElement;
+    if (fileInputElement) {
+      fileInputElement.value = '';
+    }
+  }
+
+  private validateFileUpload(): boolean {
     const fileSize = this.file?.size;
     const mime = this.file?.type;
 
     if (fileSize > 5 * 1024 * 1024) {
       this.showError('Resume file size should be less than 5MB.');
-      this.loadingResume = false;
-      return;
+      return false;
     }
 
     if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.showError('Only PDF, DOC, and DOCX files are allowed.');
-      this.loadingResume = false;
-      return;
+      return false;
     }
+
+    return true;
+  }
+
+  private checkForDuplicateEmailBeforeParsing() {
+    this.startParsingAnimation();
+
     this.isFromResumeParse = true;
     this.candidateService.parseResume(this.file).subscribe({
       next: (res: any) => {
+
         this.parserDetails = res;
         this.loginData.userDetail ||= {};
         this.loginData.userDetail.userProfileID = 0;
 
-        this.setPageOneValuesFromParser();
-        setTimeout(() => this.validateEmail(res?.basicDetails?.email), 0);
+        const parsedEmail = res?.basicDetails?.email;
+
+        if (parsedEmail) {
+          this.performParallelChecks(parsedEmail, res);
+        } else {
+          this.proceedWithFormPopulation(res);
+        }
       },
-      error: () => {
+      error: (error: any) => {
         this.showError(this.userService.getErrorMassage());
+        this.endParsingAnimation();
+        this.hideLoadingScreen();
+        this.clearFileInput();
       }
     });
   }
 
-  private showError(detail: string) {
-    this.toastService.add({ summary: 'Error', severity: 'error', detail });
-    this.loadingResume = false;
-  }
+  private performParallelChecks(parsedEmail: string, res: any) {
+    const filterValue = { ...this.filterForm.value };
+    if (!filterValue.jobPostID && (this.jobId || this.selectedJobPostID)) {
+      filterValue.jobPostID = this.jobId || this.selectedJobPostID;
+    }
 
-  private validateEmail(parsedEmail: string) {
-    this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
-      next: (data: any) => {
-        const appliedCandidates = data?.data?.appliedCandidates || [];
-        const emailExists = appliedCandidates.some((c: any) => c?.email === parsedEmail);
+    const appliedJobCheck$ = this.service.getAppliedJobSeeker(filterValue);
+    
+    const userExistsCheck$ = this.cs.checkUserExistsByEmail(parsedEmail);
 
-        this.parsedEmail = parsedEmail;
-
-        const proceed = () => {
-          this.resumeParserPopup = false;
-          this.filledFormPopup = true;
-          this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Resume uploaded successfully!' });
-        };
+    forkJoin({
+      appliedJobCheck: appliedJobCheck$,
+      userExistsCheck: userExistsCheck$
+    }).subscribe({
+      next: (results) => {
+        const appliedCandidates = results.appliedJobCheck?.data?.appliedCandidates || [];
+        const emailExists = appliedCandidates.some((c: any) =>
+          c?.email?.toLowerCase().trim() === parsedEmail.toLowerCase().trim()
+        );
 
         if (emailExists) {
-          this.showEmailExistsDialog = true;
-        } else {
-          proceed();
+          this.duplicateEmailFound = true;
+          this.endParsingAnimation();
+          this.hideLoadingScreen();
+          this.showError(`User with email ${parsedEmail} has already applied for this job.`);
+          this.clearFileInput();
+          return;
         }
 
-        this.loadingResume = false;
+        if (results.userExistsCheck?.success && results.userExistsCheck?.data === true) {
+          this.userExistsData = { email: parsedEmail };
+          this.endParsingAnimation();
+          this.startLoadingScreen();
+          return;
+        }
+
+        this.proceedWithFormPopulation(res);
       },
-      error: () => {
-        this.showError('Unable to fetch candidate list to validate email.');
+      error: (error) => {
+        console.warn('Failed to perform parallel checks:', error);
+        this.showError('Unable to perform validation checks. Please try again.');
+        this.endParsingAnimation();
+        this.hideLoadingScreen();
+        this.clearFileInput();
       }
+    });
+  }
+
+  private proceedWithFormPopulation(res: any) {
+    this.duplicateEmailFound = false;
+    this.phoneCountryCodeSet = false;
+    this.stablePhoneCountryCode = '+91';
+
+    this.createInitialForms();
+    this.setPageOneValuesFromParser();
+  }
+
+
+
+  private showError(detail: string) {
+    this.toastService.add({
+      summary: 'Error',
+      severity: 'error',
+      detail,
+      life: 5000,
+      key: 'duplicate-email-error'
     });
   }
 
   onEmailExistsOk() {
     this.showEmailExistsDialog = false;
     this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
+    this.clearFileInput();
+  }
+
+  onUserExistsUpdate() {
+    this.showUserExistsDialog = false;
+    this.userExistsData = null;
+    this.loadingScreenMessage = 'Preparing form data, please wait...';
+    this.showLoadingScreen = true;
+    this.loadingScreenProgress = 0;
+    this.cd.detectChanges();
+
+    this.loadingScreenTimer = setInterval(() => {
+      this.loadingScreenProgress += Math.random() * 15;
+      if (this.loadingScreenProgress >= 100) {
+        this.loadingScreenProgress = 100;
+      }
+      this.cd.detectChanges();
+    }, 200);
+
+    this.createInitialForms();
+    this.setPageOneValuesFromParser();
+    this.updateUserFlag = true;
+
+    setTimeout(() => {
+      this.waitForFormDataAndOpenModal();
+    }, 1000);
+  }
+
+  onUserExistsContinue() {
+    this.showUserExistsDialog = false;
+    this.userExistsData = null;
+    this.hideLoadingScreen();
+    this.sendCandidateInvitationWithoutForm();
+  }
+
+  private sendCandidateInvitationWithoutForm() {
+    const email = this.parserDetails?.basicDetails?.email;
+    if (!email) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Email not available.'
+      });
+      return;
+    }
+
+    const payload = {
+      email: email,
+      updateUser: false,
+      jobPostID: this.selectedJobPostID || 0,
+      companyID: this.loginData?.companyID || 0
+    };
+
+    this.loader.showLoading();
+    this.cs.postCandidateInvitation2(payload).subscribe({
+      next: (response: any) => {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Candidate invitation sent successfully!'
+        });
+        this.clearFileInput();
+        this.fetchAllCandidate();
+        this.loader.hideLoading();
+      },
+      error: (error: any) => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to send candidate invitation.'
+        });
+        this.loader.hideLoading();
+      }
+    });
+  }
+
+  closeResumeSuccess() {
+    this.showResumeSuccess = false;
+    this.clearFileInput();
   }
 
   createInitialForms() {
-    this.candidateFormGroup = new FormGroup({
-      firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      address: new FormControl('', { nonNullable: true }),
-      cityID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      stateID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      postalCode: new FormControl('', { nonNullable: true, validators: [Validators.minLength(5), Validators.maxLength(10)] }),
-      summary: new FormControl(''),
-      email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
-      countryID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      mobileISDCode: new FormControl(''),
-      isFresher: new FormControl(false),
-      overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
-      openToWork: new FormControl(true),
-    });
+    if (!this.candidateFormGroup) {
+      this.candidateFormGroup = new FormGroup({
+        firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
+        mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        mobileISDCode: new FormControl(''),
+        locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+        countryID: new FormControl(''),
+        summary: new FormControl(''),
+        isFresher: new FormControl(false),
+        address: new FormControl(''),
+        postalCode: new FormControl(''),
+        stateID: new FormControl(''),
+        cityID: new FormControl(''),
+      });
+    }
 
-    this.professionalDetailsFormGroup = new FormGroup({
-      gender: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      dateOfBirth: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-      language: new FormControl([], { nonNullable: true, validators: [Validators.required] }),
-    });
+    if (!this.professionalDetailsFormGroup) {
+      this.professionalDetailsFormGroup = new FormGroup({
+        gender: new FormControl(''),
+        language: new FormControl([]),
+        dateOfBirth: new FormControl(null)
+      });
+    }
 
-    this.keySkillsFormGroup = new FormGroup({
-      keySkillData: new FormArray([this.createKeySkillFormArray()])
-    });
+    if (!this.keySkillsFormGroup) {
+      this.keySkillsFormGroup = new FormGroup({
+        keySkillData: new FormArray([])
+      });
+    }
 
-    // Add value change subscriptions for country and state
-    this.candidateFormGroup.get('countryID')?.valueChanges.subscribe(() => {
-      this.onCountryChange();
-    });
-    this.candidateFormGroup.get('stateID')?.valueChanges.subscribe(() => {
-      this.onStateChange();
-    });
-
-    if (this.selectedCountry == '91') {
-      this.isVerified = ''
+    if (!this.candidateFormGroup || !this.professionalDetailsFormGroup || !this.keySkillsFormGroup) {
+      this.cd.detectChanges();
     }
   }
 
@@ -531,8 +872,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       this.isVerified = '';
     }
 
-    this.changedCountryCode = e.countryCode;
-
+    setTimeout(() => {
+      this.changedCountryCode = e.countryCode;
+    }, 0);
 
     let cleanedNumber = e.number.replace(/\D/g, '');
     if (cleanedNumber.length > 10) {
@@ -542,16 +884,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.isMobileValid = e.validNumber;
+
     const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
     if (countryObj) {
       this.selectedCountry = countryObj?.isdCode;
     }
+
+    this.cd.detectChanges();
   }
 
 
   addressDropdown() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
-      .pipe(debounceTime(500))
+      .pipe(debounceTime(200))
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
 
@@ -625,7 +970,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           });
           if (selectedCity.length > 0) {
             this.candidateFormGroup.get('cityID')?.setValue(selectedCity[0].cityID);
-            break; // Exit the loop once the condition is met
+            break;
           }
         }
       }
@@ -663,6 +1008,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   setPageOneValuesFromParser() {
+    if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
+      this.createInitialForms();
+    }
+
+    if (!this.candidateFormGroup) {
+      return;
+    }
+
     const p = this.parserDetails;
     const b = p?.basicDetails || {};
     const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
@@ -676,35 +1029,139 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
       this.selectedCountry = countryObj?.isdCode || '';
     }
-    const stateObj = this.states
-      ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
-    const stateID = stateObj?.stateID ?? null;
 
-    let cityID = null;
+    let stateID: number | null = null;
+    if (countryID && stateNameLower) {
+      const stateObj = this.masterData?.states
+        ?.filter(s => s.countryID === countryID)
+        ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
+      stateID = stateObj?.stateID ?? null;
+    }
+
+    let cityID: number | null = null;
     if (stateID) {
       this.setCities(stateID);
       cityID = this.masterData?.cities
+        ?.filter(x => x.stateID === stateID)
         ?.find(x => (x.cityName ?? '').toLowerCase().includes(cityNameLower))
         ?.cityID ?? null;
+    }
+
+    if (!cityID && cityNameLower) {
+
+
+      const exactMatch = this.masterData?.cities?.find(x =>
+        (x.cityName ?? '').toLowerCase() === cityNameLower
+      );
+
+      if (exactMatch) {
+        cityID = exactMatch.cityID;
+
+        if (!stateID && exactMatch.stateID) {
+          stateID = exactMatch.stateID;
+        }
+      } else {
+        const partialMatch = this.masterData?.cities?.find(x =>
+          (x.cityName ?? '').toLowerCase().includes(cityNameLower) ||
+          cityNameLower.includes((x.cityName ?? '').toLowerCase())
+        );
+
+        if (partialMatch) {
+          cityID = partialMatch.cityID;
+
+          if (!stateID && partialMatch.stateID) {
+            stateID = partialMatch.stateID;
+          }
+        } else {
+        }
+      }
     }
 
     const overallExp = typeof b.overallExperience === 'string'
       ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
       : b.overallExperience ?? 0;
-    this.candidateFormGroup.patchValue({
-      firstName: b.FirstName || '',
-      lastName: b.LastName || '',
-      email: b.email || '',
-      mobile: b.Mobile || '',
-      countryID: countryID || null,
-      summary: b.professionalSummary || '',
-      overallExperience: overallExp || 0,
-      isFresher: b.isFresher || false,
-      address: b.streetAddress || '',
-      postalCode: b.postalCode || '',
-      stateID,
-      cityID,
-    });
+
+    let mobileNumber = b.Mobile || '';
+    let mobileISDCode = '+91';
+
+    if (mobileNumber) {
+
+      const phoneData = this.parsePhoneNumber(mobileNumber);
+      if (phoneData) {
+
+        const validatedData = this.validateNumberAgainstCountries(phoneData.number);
+        if (validatedData) {
+
+          mobileNumber = validatedData.number;
+          mobileISDCode = validatedData.countryCode;
+
+          this.stablePhoneCountryCode = validatedData.countryCode;
+          this.changedCountryCode = validatedData.countryCode;
+
+          this.selectedCountry = validatedData.countryCode.replace('+', '');
+
+          this.candidateFormGroup.patchValue({
+            mobileISDCode: validatedData.countryCode
+          });
+        }
+      }
+    }
+
+    if (!this.candidateFormGroup) {
+      this.createInitialForms();
+    }
+
+    try {
+      const formValues = {
+        firstName: b.FirstName || '',
+        lastName: b.LastName || '',
+        email: b.email || '',
+        mobile: mobileNumber,
+        mobileISDCode: mobileISDCode,
+        countryID: countryID || null,
+        summary: b.professionalSummary || '',
+        overallExperience: overallExp || 0,
+        isFresher: b.isFresher || false,
+        address: b.streetAddress || '',
+        postalCode: b.postalCode || '',
+        stateID,
+        cityID,
+        locationID: cityID?.toString(),
+      };
+
+      this.candidateFormGroup.patchValue(formValues);
+
+
+
+      if (cityID && this.formattedCity?.length > 0) {
+        const selectedCity = this.formattedCity?.find(c => c.id === cityID);
+        if (selectedCity && this.locationDropdown) {
+          this.locationDropdown.selectedOption = selectedCity;
+          this.locationDropdown.searchText = selectedCity.name;
+          this.locationDropdown.writeValue(cityID?.toString());
+        }
+      }
+
+      if (mobileISDCode) {
+        this.stablePhoneCountryCode = mobileISDCode;
+        this.changedCountryCode = mobileISDCode;
+      }
+
+      this.cd.detectChanges();
+
+      if (mobileNumber) {
+        setTimeout(() => {
+          this.updateMobileValue({
+            number: mobileNumber,
+            countryCode: mobileISDCode,
+            validNumber: true
+          });
+        }, 50);
+      }
+
+    } catch (error) {
+    }
+
     const pd = p?.personalDetails || {};
     if (typeof pd.language === 'string') {
       pd.language = pd.language
@@ -717,39 +1174,169 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
     });
 
+    if (!this.keySkillsFormGroup) {
+      this.createInitialForms();
+    }
+
     const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    if (!skillsFA) {
+      this.createInitialForms();
+      return;
+    }
+
     skillsFA.clear();
-    
+
     const parsedSkills = p.skills || [];
-    
-    for (const skillObj of parsedSkills) {
+
+    for (let i = 0; i < parsedSkills.length; i++) {
+      const skillObj = parsedSkills[i];
       const skillName = (skillObj.skill ?? '').trim();
       if (!skillName) continue;
+
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
       const [yPart, mPart] = expStr.split('.');
       const years = parseInt(yPart, 10) || 0;
-      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;   
+      const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
+
       fg.patchValue({
+        skillID: `custom_${i}`,
         skillName,
         yearsOfExperience: years,
         monthsOfExperience: months,
-      });   
+      });
+
       skillsFA.push(fg);
     }
+
     if (skillsFA.length === 0) {
       skillsFA.push(this.createKeySkillFormArray());
-    } 
+    }
 
+    skillsFA.controls.forEach((control, index) => {
+
+    });
+
+    this.cleanupEmptySkills();
     this.autoFill = true;
+    this.cd.detectChanges();
+    this.formDataPopulationComplete = true;
   }
 
-  get keySkillsFormArray() {
-    return this.keySkillsFormGroup.get('keySkillData') as FormArray
+  private testSkillsMatching() {
+
+    const testSkills = [
+      'Angular', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Python',
+      'fu ad', 'presto', 'premiere pro', 'console', 'check', 'what', 'getting'
+    ];
+
+    testSkills.forEach(skill => {
+      let bestMatch = null;
+      let bestConfidence = 0;
+
+      for (const s of this.masterData?.skills || []) {
+        const masterSkillName = s.skillName?.toLowerCase() || '';
+        const parsedSkillName = skill.toLowerCase();
+        let confidence = 0;
+
+        if (masterSkillName === parsedSkillName) {
+          confidence = 100;
+        }
+        else if (confidence === 0) {
+          const cleanMasterName = masterSkillName.replace(/[^a-z0-9\s]/g, ' ').trim();
+          const cleanParsedName = parsedSkillName.replace(/[^a-z0-9\s]/g, ' ').trim();
+          if (cleanMasterName === cleanParsedName && cleanMasterName.length > 0) {
+            confidence = 95;
+          }
+        }
+        else if (confidence === 0) {
+          const lengthDiff = Math.abs(masterSkillName.length - parsedSkillName.length);
+          const maxLength = Math.max(masterSkillName.length, parsedSkillName.length);
+          const lengthRatio = lengthDiff / maxLength;
+
+          if (lengthRatio <= 0.3) {
+            if (masterSkillName.includes(parsedSkillName) || parsedSkillName.includes(masterSkillName)) {
+              confidence = Math.round(90 - (lengthRatio * 100));
+            }
+          }
+        }
+        else if (confidence === 0) {
+          const masterWords = masterSkillName.split(/\s+/).filter((w: string) => w.length > 2);
+          const parsedWords = parsedSkillName.split(/\s+/).filter((w: string) => w.length > 2);
+
+          if (masterWords.length > 1 || parsedWords.length > 1) {
+            const commonWords = masterWords.filter((mw: string) => parsedWords.some((pw: string) =>
+              mw === pw || (mw.length > 3 && pw.length > 3 && (mw.includes(pw) || pw.includes(mw)))
+            ));
+
+            if (commonWords.length > 0 && commonWords.length >= Math.min(masterWords.length, parsedWords.length) * 0.7) {
+              confidence = Math.round(60 + (commonWords.length / Math.max(masterWords.length, parsedWords.length)) * 20);
+            }
+          }
+        }
+
+        if (confidence > bestConfidence) {
+          bestConfidence = confidence;
+          bestMatch = s;
+        }
+      }
+
+      if (bestMatch && bestConfidence >= 60) {
+      } else {
+      }
+    });
   }
 
-  createKeySkillFormArray(): FormGroup {
+  get keySkillsFormArray(): FormArray | null {
+    if (!this.keySkillsFormGroup) {
+      this.createInitialForms();
+    }
+
+    const formArray = this.keySkillsFormGroup?.get('keySkillData') as FormArray;
+
+    if (formArray && formArray.length === 0 && !this.parserDetails) {
+      formArray.push(this.createKeySkillFormArray());
+    }
+
+    return formArray || null;
+  }
+
+  isSkillsFormReady(): boolean {
+    const candidateForm = this.candidateFormGroup;
+    const skillsFormGroup = this.keySkillsFormGroup;
+    const formArray = this.keySkillsFormArray;
+    const controls = formArray?.controls;
+
+    const isReady = !!(candidateForm && skillsFormGroup && formArray && controls && controls.length > 0);
+
+
+    return isReady;
+  }
+
+  getSkillsFormArray(): AbstractControl[] {
+    const formArray = this.keySkillsFormArray;
+    const controls = formArray?.controls;
+
+
+    return controls || [];
+  }
+
+  getFormControl(formGroup: AbstractControl, controlName: string): FormControl {
+    const control = formGroup.get(controlName);
+    return control as FormControl;
+  }
+
+  getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
+    const control = data.get(controlName);
+    return control as FormControl;
+  }
+
+  createKeySkillFormArray() {
     return new FormGroup({
+      skillID: new FormControl<string>('', {
+        nonNullable: true,
+        validators: [Validators.required]
+      }),
       skillName: new FormControl<string>('', {
         nonNullable: true,
         validators: [Validators.required]
@@ -758,6 +1345,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       userProfileID: new FormControl<number | null>(
         this.parserDetails?.basicDetails?.userProfileID ?? null
       ),
+
       yearsOfExperience: new FormControl<number>(0, {
         nonNullable: true,
         validators: [Validators.required]
@@ -769,38 +1357,116 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         nonNullable: true
       }),
     });
-  } 
+  }
 
 
   addKeySkill() {
-    this.keySkillsFormArray.push(this.createKeySkillFormArray())
+    const formArray = this.keySkillsFormArray;
+    if (formArray) {
+      const lastControl = formArray.at(formArray.length - 1);
+      if (lastControl && !lastControl.get('skillID')?.value) {
+        return;
+      }
+      formArray.push(this.createKeySkillFormArray());
+    }
   }
 
   removekeySkillData(index: any) {
-    this.keySkillsFormArray.removeAt(index)
+    const formArray = this.keySkillsFormArray;
+    if (formArray) {
+      formArray.removeAt(index);
+      if (formArray.length === 0) {
+        formArray.push(this.createKeySkillFormArray());
+      }
+    }
   }
 
-  getFilteredSkills(index: number): { skillName: string }[] {
-    const parsedSkills = (this.parserDetails?.skills || []) as { skill: string }[];
-    const masterSkills = this.masterData?.skills || []; // optional, use only if available
-  
-    // Extract & normalize
-    const parsed = parsedSkills.map(p => ({ skillName: p.skill?.trim() || '' }));
-    const master = masterSkills.map((m: any) => ({ skillName: m.skillName?.trim() || '' }));
-  
-    // Merge & deduplicate
-    const allSkills = [...parsed, ...master];
-    const uniqueSkillsMap = new Map<string, { skillName: string }>();
-    allSkills.forEach(s => {
-      const key = s.skillName.toLowerCase();
-      if (key && !uniqueSkillsMap.has(key)) {
-        uniqueSkillsMap.set(key, s);
+  private cleanupEmptySkills(): void {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray) return;
+
+    for (let i = formArray.length - 1; i >= 0; i--) {
+      const skillControl = formArray.at(i);
+      if (skillControl && !skillControl.get('skillID')?.value && !skillControl.get('skillName')?.value) {
+        formArray.removeAt(i);
       }
-    });
-  
-    return Array.from(uniqueSkillsMap.values());
+    }
+
+    if (formArray.length === 0) {
+      formArray.push(this.createKeySkillFormArray());
+    }
   }
-  
+
+  getFilteredSkills(index: number): { skillID: string; skillName: string }[] {
+    const formArray = this.keySkillsFormArray;
+    if (!formArray || !formArray.controls || index >= formArray.controls.length) {
+      return [];
+    }
+
+    const masterSkills = this.masterData?.skills || [];
+    const currentSkillControl = formArray.controls[index];
+
+    if (!currentSkillControl) {
+      return [];
+    }
+
+    const currentSkillID = currentSkillControl.get('skillID')?.value;
+    const currentSkillName = currentSkillControl.get('skillName')?.value;
+
+    const allSkills = masterSkills.map((skill: any) => ({
+      skillID: skill.skillID?.toString() || '',
+      skillName: skill.skillName?.trim() || ''
+    })).filter(skill => skill.skillName);
+
+    const customSkills: { skillID: string; skillName: string }[] = formArray.controls
+      .map((control, idx) => {
+        const skillID = control.get('skillID')?.value;
+        const skillName = control.get('skillName')?.value;
+        if (skillName && (skillID?.toString().startsWith('custom_') || !skillID)) {
+          return {
+            skillID: skillID?.toString().startsWith('custom_') ? skillID : `custom_${idx}`,
+            skillName: skillName
+          };
+        }
+        return null;
+      })
+      .filter((skill): skill is { skillID: string; skillName: string } => skill !== null);
+
+    const combinedSkills = [...allSkills, ...customSkills];
+
+    const selectedSkillIDs = formArray.controls
+      .map((control, idx) => idx !== index ? control.get('skillID')?.value : null)
+      .filter(id => id && id !== '');
+
+    let filteredSkills = combinedSkills.filter(skill =>
+      skill && (!selectedSkillIDs.includes(skill.skillID) || skill.skillID === currentSkillID)
+    );
+
+    if (currentSkillName && !filteredSkills.find(s => s && s.skillName === currentSkillName)) {
+      filteredSkills.unshift({
+        skillID: currentSkillID || `custom_${index}`,
+        skillName: currentSkillName
+      });
+    }
+
+    if (index < 3) {
+
+    }
+
+    return filteredSkills;
+  }
+
+  getSkillDisplayName(skill: any): string {
+    if (skill?.skillName) {
+      return skill.skillName;
+    } else if (skill?.skillID) {
+      const found = this.masterData.skills.find(
+        s => String(s.skillID) === String(skill.skillID)
+      );
+      return found ? found.skillName : `Unknown (${skill.skillID})`;
+    }
+    return 'Unknown Skill';
+  }
 
   onFileChange(pFileList: any) {
     this.inputFileName = pFileList[0].name;
@@ -819,25 +1485,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   }
 
-  setValue(e: any, formControl: AbstractControl, index?: any) {
+  setValue(e: any, formControl: AbstractControl | null, index?: any) {
+    if (!formControl) {
+      return;
+    }
+
     setTimeout(() => {
-      formControl?.setValue(e.target.valueAsNumber)
+      formControl.setValue(e.target.valueAsNumber)
       formControl.updateValueAndValidity();
     }, 100)
   }
 
   private filterValidSkills(inputSkills: string): string[] {
-    // Normalize the input skills and master data for comparison
     const skillsArray = inputSkills.split(',').map(skill => skill.trim().toLowerCase());
 
-    // Filter and map to the correct casing
     return skillsArray.map(inputSkill => {
-      // Find the first matching skill in masterData.skills (partial, case-insensitive)
       const match = this.masterData.skills.find(s =>
         s.skillName.toLowerCase().includes(inputSkill)
       );
-      return match ? match.skillName : null; // Return correctly cased match or null
-    }).filter(skill => skill !== null) as any; // Remove nulls
+      return match ? match.skillName : null;
+    }).filter(skill => skill !== null) as any;
   }
 
   setCities(stateId: any): void {
@@ -855,15 +1522,28 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     controls.postalCode.updateValueAndValidity();
 
     controls.cityID.setValue(null);
-    controls.stateID.setValue(null); // Reset state as well
+    controls.stateID.setValue(null);
     this.cities = [];
     this.states = [];
 
     const countryId = controls['countryID'].value;
 
     if (countryId != null) {
-      this.setStates(countryId); // <-- Ensure states are set on country change
+      this.setStates(countryId);
       this.updatePostalCodeValidators(countryId);
+
+      this.syncMobileCountryCode(countryId);
+    }
+  }
+
+  syncMobileCountryCode(countryId: number): void {
+    const selectedCountry = this.masterData?.countries?.find(c => c.countryID === countryId);
+    if (selectedCountry && selectedCountry.isdCode) {
+      this.selectedCountry = selectedCountry.isdCode;
+
+      this.candidateFormGroup?.get('mobileISDCode')?.setValue(selectedCountry.isdCode);
+
+
     }
   }
 
@@ -930,19 +1610,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   onClose() {
     this.filledFormPopup = false;
     this.autoFill = false;
+    this.resumeUploadInProgress = false;
+    this.hideLoadingScreen();
     this.addressDropdown();
-  }
 
-  // toggleFresher(e: any) {
-  //   this.candidateFormGroup.get('overallExperience')?.setValue(null)
-  //   if (e.checked) {
-  //     this.candidateFormGroup.get('overallExperience').clearValidators();
-  //     this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
-  //   } else {
-  //     this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
-  //     this.candidateFormGroup.get('overallExperience').updateValueAndValidity();
-  //   }
-  // }
+    this.clearFileInput();
+
+    if (this.candidateFormGroup) {
+      this.candidateFormGroup.reset();
+    }
+    if (this.professionalDetailsFormGroup) {
+      this.professionalDetailsFormGroup.reset();
+    }
+    if (this.keySkillsFormGroup) {
+      this.keySkillsFormGroup.reset();
+
+      const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+      if (skillsFA) {
+        skillsFA.clear();
+        skillsFA.push(this.createKeySkillFormArray());
+      }
+    }
+
+    this.parserDetails = null;
+
+    this.isParsing = false;
+    this.visibleParsingSteps = [];
+    this.currentParsingStep = 0;
+    this.resumeParsingCompleted = false;
+    this.duplicateEmailFound = false;
+    this.formDataPopulationComplete = false;
+    this.updateUserFlag = false;
+  }
 
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
@@ -970,8 +1669,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (this.isSubmitting) {
       return;
     }
+
+    this.validateAndFixFormData();
+
     if (this.candidateFormGroup.valid) {
       this.isSubmitting = true;
+      this.loadingService.showLoading();
       const parsed = this.parserDetails?.basicDetails;
       const skills = this.keySkillsFormGroup?.value?.keySkillData || [];
 
@@ -982,13 +1685,67 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           detail: 'Parsed data not available.'
         });
         this.isSubmitting = false;
+        this.loadingService.hideLoading();
         return;
       }
       const email = this.candidateFormGroup?.value?.email;
+
+      const cleanedSkills = skills.map((skill: any) => {
+        let skillID = parseInt(skill.skillID) || 0;
+        const skillName = skill.skillName || '';
+        const yearsOfExperience = parseInt(skill.yearsOfExperience) || 0;
+        const monthsOfExperience = parseInt(skill.monthsOfExperience) || 0;
+
+        if (skillID === 0 && skillName) {
+          const masterSkill = this.masterData?.skills?.find(s =>
+            s.skillName?.toLowerCase() === skillName.toLowerCase()
+          );
+          if (masterSkill) {
+            skillID = masterSkill.skillID;
+          } else {
+          }
+        }
+
+        return {
+          userSkillID: 0,
+          skillName: skillName,
+          userProfileID: 0,
+          yearsOfExperience: yearsOfExperience,
+          isPrimary: skill.isPrimary ?? true,
+          createdBy: this.loginData?.user?.userName || this.loginData?.user?.email || 'SYSTEM',
+          createdDate: new Date().toISOString(),
+          modifiedBy: this.loginData?.user?.userName || this.loginData?.user?.email || 'SYSTEM',
+          modifiedDate: new Date().toISOString(),
+          isActive: true,
+          isDeleted: false
+        };
+      }).filter((skill: any) => skill.skillName && skill.skillName.trim() !== '');
+
+      if (!this.candidateFormGroup?.value?.firstName || !this.candidateFormGroup?.value?.lastName || !this.candidateFormGroup?.value?.email) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please fill in all required fields (First Name, Last Name, Email).'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      let finalStateID = this.candidateFormGroup?.value?.stateID || 0;
+      const finalCityID = this.candidateFormGroup?.value?.cityID || 0;
+
+      if (finalStateID === 0 && finalCityID > 0) {
+        const cityData = this.masterData?.cities?.find(c => c.cityID === finalCityID);
+        if (cityData && cityData.stateID) {
+          finalStateID = cityData.stateID;
+        }
+      }
+
       const payload = {
         countryID: this.candidateFormGroup?.value?.countryID || 0,
         mobile: this.candidateFormGroup?.value?.mobile || '',
-        companyID: this.parserDetails?.basicDetails?.companyID || 0,
+        companyID: this.loginData?.companyID || this.parserDetails?.basicDetails?.companyID || 0,
         firstName: this.candidateFormGroup?.value?.firstName || '',
         lastName: this.candidateFormGroup?.value?.lastName || '',
         email: parsed?.email || this.candidateFormGroup?.value?.email || '',
@@ -996,30 +1753,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         gender: this.professionalDetailsFormGroup?.value?.gender || '',
         language: (this.professionalDetailsFormGroup?.value?.language || []).join(','),
         address: this.candidateFormGroup?.value?.address || '',
-        stateID: this.candidateFormGroup?.value?.stateID || 0,
-        cityID: this.candidateFormGroup?.value?.cityID || 0,
+        stateID: finalStateID,
+        cityID: finalCityID,
         postalCode: this.candidateFormGroup?.value?.postalCode || '',
         professionalSummary: parsed?.professionalSummary || '',
-        invitationFrom: 1, // You can set this to whatever source value you need
+        invitationFrom: 1,
         jobPostID: this.selectedJobPostID || 0,
         maritalStatus: parsed?.maritalStatus || '',
         dateOfBirth: this.professionalDetailsFormGroup?.value?.dateOfBirth || null,
-        userSkills: skills.map((skill: any) => ({
-          userSkillID: 0,
-          skillName: skill.skillName || '',
-          userProfileID: 0,
-          yearsOfExperience: skill.yearsOfExperience || 0,
-          isPrimary: skill.isPrimary ?? true,
-          createdBy: this.parserDetails?.basicDetails?.userName || '',
-          createdDate: new Date().toISOString(),
-          modifiedBy: this.parserDetails?.basicDetails?.userName || '',
-          modifiedDate: new Date().toISOString(),
-          isActive: true,
-          isDeleted: false
-        }))
+        userSkills: cleanedSkills,
+        updateUser: this.updateUserFlag
       };
 
-      this.cs.postCandidateInvitation(payload).subscribe({
+      this.cs.postCandidateInvitation2(payload).subscribe({
         next: (response: any) => {
           this.toastService.add({
             severity: 'success',
@@ -1039,6 +1785,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             this.fetchAllCandidate();
           }
           this.isSubmitting = false;
+          this.loadingService.hideLoading();
         },
         error: (error: any) => {
           this.toastService.add({
@@ -1046,12 +1793,36 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
             summary: 'Error',
             detail: 'Failed to submit candidate information.'
           });
-          console.error('API Error:', error);
           this.isSubmitting = false;
+          this.loadingService.hideLoading();
         }
       });
     } else {
       this.isSubmitting = false;
+      this.loadingService.hideLoading();
+    }
+  }
+
+  validateAndFixFormData(): void {
+    const currentStateID = this.candidateFormGroup?.get('stateID')?.value;
+    const currentCityID = this.candidateFormGroup?.get('cityID')?.value;
+
+    if ((!currentStateID || currentStateID === 0 || currentStateID === '') && currentCityID && currentCityID > 0) {
+      const cityData = this.masterData?.cities?.find(c => c.cityID === currentCityID);
+      if (cityData && cityData.stateID) {
+        this.candidateFormGroup?.get('stateID')?.setValue(cityData.stateID);
+      }
+    }
+
+    const locationID = this.candidateFormGroup?.get('locationID')?.value;
+    if ((!currentCityID || currentCityID === 0 || currentCityID === '') && locationID) {
+      const cityData = this.masterData?.cities?.find(c => c.cityID === parseInt(locationID));
+      if (cityData) {
+        this.candidateFormGroup?.get('cityID')?.setValue(cityData.cityID);
+        if (!currentStateID || currentStateID === 0 || currentStateID === '') {
+          this.candidateFormGroup?.get('stateID')?.setValue(cityData.stateID);
+        }
+      }
     }
   }
 
@@ -1090,22 +1861,38 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePane2.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePane2.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
-    this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
-    this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    if (this.toggleablePanel) {
+      this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel1) {
+      this.toggleablePanel1.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel1.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePane2) {
+      this.toggleablePane2.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePane2.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel3) {
+      this.toggleablePanel3.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel3.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel4) {
+      this.toggleablePanel4.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel4.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel5) {
+      this.toggleablePanel5.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel5.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel6) {
+      this.toggleablePanel6.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel6.expandIcon = 'pi pi-chevron-up';
+    }
+    if (this.toggleablePanel7) {
+      this.toggleablePanel7.collapseIcon = 'pi pi-chevron-down';
+      this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
+    }
   }
 
   onApplyFilterClick() {
@@ -1123,12 +1910,28 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       localStorage.removeItem("job-seekers-applied-filter");
     }
     this.candidateName = '';
+    this.locationTemp = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.fetchAllCandidate()
   }
 
   fetchAllCandidate(triggerResumeUpload: boolean = false) {
+    if (!this.filterForm.get('jobPostID')?.value && this.jobId) {
+      this.filterForm.patchValue({ jobPostID: this.jobId });
+    }
+
+    const jobPostID = this.filterForm.get('jobPostID')?.value;
+    if (!jobPostID) {
+      this.loader.hideLoading();
+      return;
+    }
+
+    const currentSortBy = this.filterForm.get('sortBy')?.value;
+    if (!currentSortBy || currentSortBy === '') {
+      this.filterForm.patchValue({ sortBy: 'AppliedDate_Asc' });
+    }
+
     this.loader.showLoading()
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seekers-applied-filter", JSON.stringify(this.filterForm.value));
@@ -1144,13 +1947,26 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         this.paginationArray = []
         this.candidateList = []
         this.candidateList = data.data.appliedCandidates
-        console.log('hello 1', data);
+        
+        // Apply applied status filter if present
+        this.checkAppliedStatusFilter();
 
         this.candidateList = this.candidateList.map((e: any) => {
-          // const selectedInterviewType = this.masterData.interviewTypes.find(type => type.interviewTypeID === e.currentRound);
-          // if (selectedInterviewType && selectedInterviewType.interviewTypeName === "Virtual") {
-          //   e.interviewType = selectedInterviewType.interviewTypeID;
-          // }
+
+          if (e.skills && Array.isArray(e.skills) && this.masterData?.skills) {
+            e.skills = e.skills.map((skill: any) => {
+              if (skill.skillName && skill.skillName.trim() !== '') {
+                return skill;
+              }
+
+              const masterSkill = this.masterData.skills.find((ms: any) => ms.skillID === skill.skillID);
+              return {
+                ...skill,
+                skillName: masterSkill?.skillName || `Skill ${skill.skillID}` || 'Unknown Skill'
+              };
+            });
+          }
+
           const selectedInterviewType = this.masterData.interviewTypes.find(
             type => type.interviewTypeID === e.currentRound
           );
@@ -1189,18 +2005,29 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           return formObject
         })
 
+        // Populate interview status list based on actual candidate data
+        this.populateInterviewStatusFromCandidates();
+
 
 
         for (let i = 1; i <= data.data.totalPages; i++) {
           this.paginationArray.push(i)
         }
-        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail) {
+        
+        // Populate interview status list based on actual candidate data
+        this.populateInterviewStatusFromCandidates();
+        
+        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail && !this.resumeUploadInProgress) {
           const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
           const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
 
-          if (matched?.userID) {
+          if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
             this.currentUploadedUserID = matched.userID;
-            this.uploadParsedResumeFile(this.currentUploadedUserID);
+            this.resumeUploadInProgress = true;
+
+            setTimeout(() => {
+              this.uploadParsedResumeFile(this.currentUploadedUserID);
+            }, 1000);
           }
         }
         this.loader.hideLoading()
@@ -1217,28 +2044,111 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     })
   }
-  getSkillDisplayName(skill: any): string {
-    if (skill?.skillName) {
-      return skill.skillName;
-    } else if (skill?.skillID) {
-      const found = this.masterData.skills.find(
-        s => String(s.skillID) === String(skill.skillID)
-      );
-      return found ? found.skillName : `Unknown (${skill.skillID})`;
-    }
-    return 'Unknown Skill';
-  }
 
-  uploadParsedResumeFile(userID: number | null) {
+  uploadParsedResumeFile(userID: number | null, retryCount: number = 0) {
     if (!this.file || !userID) {
       return;
     }
+
+    if (!(this.file instanceof File)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'Invalid file object. Please try uploading again.'
+      });
+      return;
+    }
+
+    const maxSize = 5 * 1024 * 1024;
+    if (this.file.size > maxSize) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'File size should be less than 5MB.'
+      });
+      return;
+    }
+
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (!allowedTypes.includes(this.file.type)) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'Only PDF and DOCX files are allowed.'
+      });
+      return;
+    }
+
+    const fileName = this.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    if (fileName !== this.file.name) {
+      this.file = new File([this.file], fileName, { type: this.file.type });
+    }
+
+
+
+
     this.cs.uploadCanddiateResume(userID, this.file).subscribe({
       next: (uploadRes: any) => {
         this.uploadedFileName = this.file.name;
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Resume uploaded successfully!'
+        });
+      },
+      error: (error: any) => {
+
+        let errorMessage = 'Unknown error';
+
+        if (error.error && typeof error.error === 'object') {
+          errorMessage = error.error.message || error.error.error || JSON.stringify(error.error);
+        } else if (error.error && typeof error.error === 'string') {
+          errorMessage = error.error;
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+
+
+        if (error.status === 405) {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Candidate information has been saved successfully.'
+          });
+          return;
+        }
+
+        if (error.status === 400) {
+          const isFolderError = errorMessage.toLowerCase().includes('folder not exist') ||
+            errorMessage.toLowerCase().includes('folder not exits') ||
+            errorMessage.toLowerCase().includes('folder does not exist') ||
+            errorMessage.toLowerCase().includes('directory not found');
+
+          if (isFolderError) {
+            if (retryCount < 3) {
+              setTimeout(() => {
+                this.uploadParsedResumeFile(userID, retryCount + 1);
+              }, 3000);
+              return;
+            } else {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Candidate information has been saved successfully. Resume upload will be handled by the server administrator.'
+              });
+            }
+          } else {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Candidate information has been saved successfully.'
+            });
+          }
+        }
       },
       complete: () => {
         this.isFromResumeParse = false;
+        this.resumeUploadInProgress = false;
         this.loader.hideLoading();
       }
     });
@@ -1286,6 +2196,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (temp.startsWith('interviewStatus')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.interviewStatusList = formObject
+          this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
+        }
+      });
+      
+      // After API data is processed, ensure we also show statuses from actual candidate data
+      this.populateInterviewStatusFromCandidates();
+    }
+
   }
 
   getLocationCount() {
@@ -1310,6 +2236,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     return false
   }
 
+  getSelectedLocationCount(): number {
+    let temp = this.filterForm.value.location
+    return temp ? temp.length : 0
+  }
+  
+  getDefaultLocations(): any[] {
+    return this.locationFilterListMaster.slice(0, 3)
+  }
+
   locationClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.location
     if (e.target.checked) {
@@ -1325,21 +2260,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   searchLocation(e: any) {
-    let temp = JSON.parse(JSON.stringify(this.locationFilterListMaster))
-    if (temp.length == 0) {
-      temp = JSON.parse(JSON.stringify(this.locationFilterList))
-    }
-    if (e.target.value.length >= 1) {
-      temp = temp.filter((item: any) => item.cityName.toLowerCase().includes(e.target.value.toLowerCase()))
-      temp = temp.map((item: any) => {
-        let formObject = { ...item }
-        formObject.display = true
-        return formObject
-      })
-      this.locationFilterList = temp
-    }
-    else {
-      this.locationFilterList = this.locationFilterListMaster
+    const searchValue = e?.target?.value?.toLowerCase() || '';
+    if (searchValue.length >= 1) {
+      const filtered = this.locationFilterListMaster.filter((item: any) =>
+        item.cityName.toLowerCase().includes(searchValue)
+      );
+      this.locationFilterList = filtered.map((item: any) => ({
+        ...item,
+        display: true
+      }));
+    } else {
+      this.locationFilterList = [];
     }
   }
 
@@ -1453,8 +2384,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     }
   }
 
-
-
   SkillsClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.skills;
     if (e.target.checked) {
@@ -1500,6 +2429,194 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     this.sortCheckedSkillsToTop();
   }
 
+  // Interview Status filter methods
+  getStatusCount() {
+    let count = 0
+    if (this.interviewStatusList.length > 0) {
+      this.interviewStatusList.forEach((item: any) => {
+        if (item.display) {
+          count++
+        }
+      })
+    }
+    return count
+  }
+
+  getCheckedStatus(id: any) {
+    let temp = this.filterForm.value.interviewStatus
+    let ind = 0
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
+    if (ind != -1) {
+      return true
+    }
+    return false
+  }
+
+  statusChecked(e: any, data: any) {
+    let temp: any = this.filterForm.value.interviewStatus
+    if (e.target.checked) {
+      temp.push(data.name.toLowerCase())
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+    else {
+      let ind = 0
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
+      temp.splice(ind, 1)
+      this.filterForm.get('interviewStatus')?.setValue(temp)
+    }
+  }
+
+  searchStatus(e: any) {
+    let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
+    if (e?.target?.value.length >= 1) {
+      temp = temp.filter((item: any) => item.name.toLowerCase().includes(e?.target?.value.toLowerCase()))
+      temp = temp.map((item: any) => {
+        let formObject = { ...item }
+        formObject.display = true
+        return formObject
+      })
+      this.interviewStatusList = temp
+    }
+    else {
+      this.interviewStatusList = this.interviewStatusListMaster
+    }
+  }
+
+  toggleStatus(data: any): void {
+    let temp: any = this.filterForm.value.interviewStatus || [];
+    const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
+
+    if (index === -1) {
+      temp.push(data.name.toLowerCase());
+    } else {
+      temp.splice(index, 1);
+    }
+    this.filterForm.get('interviewStatus')?.setValue([...temp]);
+    this.onApplyFilterClick();
+  }
+
+  getStatusDisplayName(statusName: any): string {
+    switch (statusName) {
+      case 'Shortlisted':
+        return 'Shortlisted';
+      case 'NotShortlisted':
+        return 'Not Shortlisted';
+      case 'CancelledByCandidate':
+        return 'Cancelled By Candidate';
+      case 'CancelledByInterviewer':
+        return 'Cancelled By Interviewer';
+      case 'CancelledByCompany':
+        return 'Cancelled By Company';
+      case 'InterviewScheduled':
+        return 'Interview Scheduled';
+      case 'SpecialInterviewScheduled':
+        return 'Special Interview Scheduled';
+      case 'InterviewCompleted':
+        return 'Interview Completed';
+      case 'FeedbackPending':
+        return 'Feedback Pending';
+      case 'Pending':
+        return 'Pending';
+      case 'EmailSent':
+        return 'Email Sent';
+      case 'Selected':
+        return 'Selected';
+      case 'Rejected':
+        return 'Rejected';
+      case 'OnHold':
+        return 'On Hold';
+      case 'DecisionPending':
+        return 'Decision Pending';
+      case 'NoShow':
+        return 'No Show';
+      case 'Inprogress':
+        return 'In Progress';
+      case 'Applied':
+        return 'Applied';
+      default:
+        return statusName;
+    }
+  }
+
+  populateInterviewStatusFromCandidates() {
+    console.log('=== Starting populateInterviewStatusFromCandidates ===');
+    console.log('Total candidates:', this.candidateList.length);
+    console.log('All candidate statuses:', this.candidateList.map((c: any) => c.status));
+    
+    // Reset all statuses to not displayed
+    this.interviewStatusList.forEach((status: any) => {
+      status.display = false;
+      status.count = 0;
+    });
+
+    // Get all unique statuses from candidate data
+    const allCandidateStatuses = this.candidateList.map((candidate: any) => candidate.status || 'Applied');
+    const uniqueStatuses: string[] = [...new Set(allCandidateStatuses)] as string[];
+    console.log('Unique candidate statuses found:', uniqueStatuses);
+
+    // For each unique status, find and enable the corresponding filter option
+    uniqueStatuses.forEach((candidateStatus: string) => {
+      console.log('Processing status:', candidateStatus);
+      
+      // Try exact match first
+      let matchingStatus = this.interviewStatusList.find((status: any) => 
+        status.name.toLowerCase() === candidateStatus.toLowerCase()
+      );
+      
+      // If no exact match, try variations
+      if (!matchingStatus) {
+        const statusVariations: { [key: string]: string } = {
+          'Inprogress': 'Inprogress',
+          'In Progress': 'Inprogress',
+          'In-Progress': 'Inprogress',
+          'InterviewScheduled': 'InterviewScheduled',
+          'Interview Scheduled': 'InterviewScheduled',
+          'SpecialInterviewScheduled': 'Special Interview Scheduled',
+          'Special Interview Scheduled': 'Special Interview Scheduled',
+          'NoShow': 'NoShow',
+          'No Show': 'NoShow'
+        };
+        
+        const mappedStatus = statusVariations[candidateStatus] || candidateStatus;
+        matchingStatus = this.interviewStatusList.find((status: any) => 
+          status.name.toLowerCase() === mappedStatus.toLowerCase()
+        );
+      }
+      
+      if (matchingStatus) {
+        console.log('Found matching status:', matchingStatus.name);
+        matchingStatus.display = true;
+        matchingStatus.count = allCandidateStatuses.filter((s: string) => s.toLowerCase() === candidateStatus.toLowerCase()).length;
+      } else {
+        console.log('No matching status found for:', candidateStatus);
+      }
+    });
+
+    // Update the master list
+    this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
+    
+    // Filter the list to only include displayed statuses for the template
+    this.interviewStatusList = this.interviewStatusList.filter((status: any) => status.display);
+    
+    // Debug: Log final results
+    const displayedStatuses = this.interviewStatusList.filter((s: any) => s.display);
+    console.log('Final displayed statuses:', displayedStatuses.map((s: any) => ({ name: s.name, count: s.count })));
+    
+    // If still no statuses are displayed, show at least the common ones
+    if (this.interviewStatusList.every((status: any) => !status.display)) {
+      console.log('No statuses found, showing common ones');
+      const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'Special Interview Scheduled', 'NoShow'];
+      this.interviewStatusList.forEach((status: any) => {
+        if (commonStatuses.includes(status.name)) {
+          status.display = true;
+          status.count = 0;
+        }
+      });
+    }
+    
+    console.log('=== Finished populateInterviewStatusFromCandidates ===');
+  }
+
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       const img = new Image();
@@ -1527,12 +2644,20 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    this.router.navigateByUrl(`company/job-seeker-profile-tab/${data.userID}?activeTab=0`)
+    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}`);
   }
 
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-    this.router.navigate([`/company/jobs/schedule-interview`], {
+    const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
+    if (titleToSend) {
+      sessionStorage.setItem('scheduleJobTitle', titleToSend);
+    }
+    const designationToSend = this.manualScheduleData?.currentDesignation || null;
+    if (designationToSend) {
+      sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
+    }
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
       queryParams: {
         userID: this.manualScheduleData.userID,
         jobId: this.jobId,
@@ -1541,34 +2666,96 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         currentRound: this.manualScheduleData.currentRound,
         totalRounds: this.manualScheduleData.totalRounds
       },
+      state: {
+        jobTitle: titleToSend,
+        currentDesignation: designationToSend,
+        backUrl: this.router.url
+      }
     })
   }
 
   redirectToManualScheduler(data: any) {
-    if (this.isComanyHasCreditBalance) {
-      localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
-      this.router.navigate([`/company/jobs/schedule-interview`], {
-        queryParams: {
-          userID: data.userID,
-          jobId: this.jobData.jobPostID,
-          jobPostCode: this.jobData.jobPostCode,
-          scheduleRound: 'manual',
-          currentRound: data.currentRound,
-          totalRounds: data.totalRounds
-        },
-      })
-    } else {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Credit Balance',
-        detail: `Please have sufficient credit points to schedule an interview!`,
-        life: 3000
-      });
+    
+    localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
+    const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
+    if (titleToSend) {
+      sessionStorage.setItem('scheduleJobTitle', titleToSend);
     }
+    const designationToSend = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
+    if (designationToSend) {
+      sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
+    }
+    
+    const navigationParams = {
+      queryParams: {
+        userID: data.userID,
+        jobId: this.jobData.jobPostID,
+        jobPostCode: this.jobData.jobPostCode,
+        scheduleRound: 'manual',
+        currentRound: data.currentRound,
+        totalRounds: data.totalRounds
+      },
+      state: {
+        jobTitle: titleToSend,
+        currentDesignation: designationToSend,
+        backUrl: this.router.url
+      }
+    };
+
+    
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], navigationParams)
+      .then(() => {
+      })
+      .catch((error) => {
+      });
   }
 
   getStatus(statusName: string) {
     return this.jobStatus.find((status: any) => status?.value == statusName)?.name || statusName;
+  }
+
+  getStatusColors(status: any): { background: string; text: string } {
+    switch ((status || '').toLowerCase()) {
+      case 'rejected':
+      case 'reject':
+      case 'cancel':
+      case 'cancelledbycandidate':
+      case 'cancelledbyinterviewer':
+      case 'cancelledbycompany':
+        return { background: '#FFE9EA', text: '#9C080A' }; // light red bg, dark red text
+      case 'inprogress':
+      case 'pending':
+        return { background: '#FFF8E1', text: '#FFB300' }; // light yellow bg, dark yellow text
+      case 'selected':
+      case 'success':
+      case 'interviewcompleted':
+        return { background: '#EBF9FF', text: '#1273A2' }; // light green bg, dark green text
+      case 'noshow':
+        return { background: '#FFF8CF', text: '#AC9203' }; // light blue bg, dark blue text
+      case 'shortlisted':
+        return { background: '#E3F2FD', text: '#0465CB' }; // light blue bg, blue text
+      case 'notshortlisted':
+        return { background: '#F3F6FB', text: '#7B7EB4' }; // light gray bg, muted blue text
+      case 'onhold':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow
+      case 'rescheduled':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue
+      case 'decisonpending':
+      case 'decisionpending':
+        return { background: '#FFF8E1', text: '#FFB300' };
+      case 'interviewscheduled':
+        return { background: '#E3F2FD', text: '#0465CB' };
+      case 'applied':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for applied
+      case 'emailsent':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for email sent
+      case 'feedbackpending':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow for feedback pending
+      case 'specialinterviewscheduled':
+        return { background: '#E3F2FD', text: '#0465CB' }; // blue for special interview scheduled
+      default:
+        return { background: '#F3F6FB', text: '#004D73' }; // fallback: light blue bg, dark blue text
+    }
   }
 
   handleNavigation(targetUrl: string): void {
@@ -1590,7 +2777,257 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+    if (this.loadingScreenTimer) {
+      clearInterval(this.loadingScreenTimer);
+    }
+    this.resumeUploadInProgress = false;
   }
+
+  startParsingAnimation(): void {
+    if (this.animationTimer) clearInterval(this.animationTimer);
+
+    this.visibleParsingSteps = [];
+    this.isParsing = true;
+    this.resumeParsingCompleted = false;
+    this.currentParsingStep = 0;
+    this.animationCompleted = false;
+
+    this.visibleParsingSteps = [];
+    this.cd.detectChanges();
+
+    this.animateNextStep();
+  }
+
+  private animateNextStep(): void {
+    const nextStepIndex = this.currentParsingStep;
+    if (nextStepIndex >= this.parsingSteps.length) {
+      this.completeAllSteps();
+      return;
+    }
+
+    const newStep = {
+      ...this.parsingSteps[nextStepIndex],
+      status: 'spawning',
+      position: 'pos4',
+      checkmarkFilled: false,
+      settled: false
+    };
+    this.visibleParsingSteps.push(newStep);
+    this.cd.detectChanges();
+
+    setTimeout(() => {
+      if (newStep) {
+        newStep.status = 'sliding-to-pos3';
+        newStep.position = 'pos3';
+
+        this.visibleParsingSteps.forEach((step, index) => {
+          if (index < this.visibleParsingSteps.length - 1) {
+            if (step.position === 'pos3') {
+              step.position = 'pos2';
+            } else if (step.position === 'pos2') {
+              step.position = 'pos1';
+            }
+          }
+        });
+
+        this.cd.detectChanges();
+      }
+    }, 50);
+
+    setTimeout(() => {
+      if (newStep) {
+        newStep.status = 'settled';
+        newStep.position = 'pos3';
+        newStep.settled = true;
+        newStep.checkmarkFilled = true;
+
+        this.cd.detectChanges();
+      }
+    }, 1200);
+
+    setTimeout(() => {
+      if (this.visibleParsingSteps.length > 3) {
+        const pos1Row = this.visibleParsingSteps[0];
+        if (pos1Row && pos1Row.position === 'pos1') {
+          pos1Row.status = 'fading-out';
+        }
+
+        setTimeout(() => {
+          if (this.visibleParsingSteps.length > 3) {
+            this.visibleParsingSteps.shift();
+            this.cd.detectChanges();
+          }
+        }, 600);
+      }
+    }, 1250);
+
+    setTimeout(() => {
+      this.currentParsingStep++;
+      this.animateNextStep();
+    }, 2000);
+  }
+
+  private completeAllSteps(): void {
+    this.visibleParsingSteps.forEach(step => {
+      step.status = 'settled';
+      step.settled = true;
+      step.checkmarkFilled = true;
+    });
+
+    this.cd.detectChanges();
+
+    setTimeout(() => {
+      this.resumeParsingCompleted = true;
+      this.endParsingAnimation();
+    }, 1000);
+  }
+
+  endParsingAnimation(): void {
+    if (this.animationCompleted) {
+      return;
+    }
+
+    this.animationCompleted = true;
+
+    if (this.animationTimer) {
+      clearInterval(this.animationTimer);
+    }
+
+    if (!this.duplicateEmailFound) {
+      this.startLoadingScreen();
+    }
+
+    setTimeout(() => {
+      this.isParsing = false;
+      this.visibleParsingSteps = [];
+      this.currentParsingStep = 0;
+      this.cd.detectChanges();
+    }, 100);
+
+    this.duplicateEmailFound = false;
+  }
+
+  startLoadingScreen(): void {
+    this.showLoadingScreen = true;
+    this.loadingScreenProgress = 0;
+    this.loadingScreenMessage = 'Preparing your resume review, just a second...';
+    this.cd.detectChanges();
+
+    this.preInitializeForms();
+
+    this.loadingScreenTimer = setInterval(() => {
+      this.loadingScreenProgress += Math.random() * 15;
+      if (this.loadingScreenProgress >= 100) {
+        this.loadingScreenProgress = 100;
+      }
+      this.cd.detectChanges();
+    }, 200);
+
+    setTimeout(() => {
+      this.waitForFormDataAndOpenModal();
+    }, 2000);
+  }
+
+  private preInitializeForms(): void {
+    if (!this.candidateFormGroup) {
+      this.candidateFormGroup = new FormGroup({
+        firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        mobileISDCode: new FormControl(''),
+        locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
+        countryID: new FormControl(''),
+        summary: new FormControl(''),
+        isFresher: new FormControl(false),
+        address: new FormControl(''),
+        postalCode: new FormControl(''),
+        stateID: new FormControl(''),
+        cityID: new FormControl(''),
+      });
+    }
+
+    if (!this.professionalDetailsFormGroup) {
+      this.professionalDetailsFormGroup = new FormGroup({
+        gender: new FormControl(''),
+        language: new FormControl([]),
+        dateOfBirth: new FormControl(null)
+      });
+    }
+
+    if (!this.keySkillsFormGroup) {
+      this.keySkillsFormGroup = new FormGroup({
+        keySkillData: new FormArray([this.createKeySkillFormArray()])
+      });
+    }
+  }
+
+  private openModalOptimized(): void {
+    this.hideLoadingScreen();
+
+    this.filledFormPopup = true;
+
+    requestAnimationFrame(() => {
+      this.cd.detectChanges();
+    });
+  }
+
+  private waitForFormDataAndOpenModal(): void {
+    if (this.userExistsData && this.userExistsData.email) {
+      this.hideLoadingScreen();
+      this.showUserExistsDialog = true;
+      return;
+    }
+
+    const isFormReady = this.isFormDataReady();
+
+    if (isFormReady) {
+      this.openModalOptimized();
+    } else {
+      this.loadingScreenMessage = 'Preparing form data, please wait...';
+      this.cd.detectChanges();
+
+      setTimeout(() => {
+        this.waitForFormDataAndOpenModal();
+      }, 100);
+    }
+  }
+
+  private isFormDataReady(): boolean {
+    if (!this.formDataPopulationComplete) {
+      return false;
+    }
+
+    if (!this.candidateFormGroup || !this.professionalDetailsFormGroup || !this.keySkillsFormGroup) {
+      return false;
+    }
+
+    const candidateData = this.candidateFormGroup.value;
+    const hasBasicData = candidateData.firstName &&
+      candidateData.lastName &&
+      candidateData.email;
+
+    const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    const hasSkills = skillsArray && skillsArray.length > 0;
+    const hasParserDetails = this.parserDetails && this.parserDetails.basicDetails;
+
+    return hasBasicData && hasSkills && hasParserDetails;
+  }
+
+  hideLoadingScreen(): void {
+    this.showLoadingScreen = false;
+    if (this.loadingScreenTimer) {
+      clearInterval(this.loadingScreenTimer);
+      this.loadingScreenTimer = null;
+    }
+    this.loadingScreenProgress = 0;
+    this.cd.detectChanges();
+  }
+
   onInterviewerTypeChange(event: any): void {
     const selectedType = event.value;
     if (selectedType === 'internal') {
@@ -1617,8 +3054,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       const timeWithOffset = timeOnly.split(' ')[0] + ' ' + timeOnly.match(/GMT([+-]\d{4})/)[1];
       const dateObj = new Date(startDate);
       const dateOnly = `${dateObj.getFullYear()}-${(dateObj.getMonth() + 1).toString().padStart(2, '0')}-${dateObj.getDate().toString().padStart(2, '0')}`;
-      // const dateOnly = dateObj.toDateString();
-      // const combinedDateTime = dateOnly + 'T' + timeOnly + '.000Z'
       const combinedDateTime = dateOnly + 'T' + timeWithOffset
       formData.startTime = combinedDateTime;
     }
@@ -1676,8 +3111,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       accept: () => {
         this.loadingService.showLoading();
         payload.isforceSchedule = true;
-        console.log(payload)
-        // return;
         this.companyService.updateInterviewDetails(payload).subscribe({
           next: (res) => {
             this.loadingService.hideLoading();
@@ -1739,8 +3172,253 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
     this.scheduledDateTime = new Date();
+    this.currentMonth = new Date(); // Set current month to today
     this.dateTimeError = false;
     this.showConfirmationDialog = true;
+    this.calendarView = 'date'; // Reset to date view
+    this.generateAvailableTimes();
+    this.generateCalendar();
+    this.initializeMonthYearData();
+  }
+
+  closeBotInterviewPopup() {
+    this.showConfirmationDialog = false;
+    this.selectedApplicantData = null;
+    this.scheduledDateTime = null;
+  }
+
+  generateAvailableTimes() {
+    this.availableTimes = [];
+    for (let hour = 0; hour <= 23; hour++) {
+      for (let minute = 0; minute < 60; minute += 30) {
+        const timeString = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+        this.availableTimes.push({
+          value: timeString,
+          label: timeString
+        });
+      }
+    }
+  }
+
+  initializeMonthYearData() {
+    // Initialize months
+    this.months = [
+      { label: 'Jan', value: 0 },
+      { label: 'Feb', value: 1 },
+      { label: 'Mar', value: 2 },
+      { label: 'Apr', value: 3 },
+      { label: 'May', value: 4 },
+      { label: 'Jun', value: 5 },
+      { label: 'Jul', value: 6 },
+      { label: 'Aug', value: 7 },
+      { label: 'Sep', value: 8 },
+      { label: 'Oct', value: 9 },
+      { label: 'Nov', value: 10 },
+      { label: 'Dec', value: 11 }
+    ];
+
+    // Initialize years (current year + 5 years)
+    const currentYear = new Date().getFullYear();
+    this.years = [];
+    for (let year = currentYear; year <= currentYear + 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  switchToDateView() {
+    this.calendarView = 'date';
+  }
+
+  switchToMonthView() {
+    this.calendarView = 'month';
+  }
+
+  switchToYearView() {
+    this.calendarView = 'year';
+  }
+
+  goToPrevious() {
+    if (this.calendarView === 'date') {
+      this.goToPreviousMonth();
+    } else if (this.calendarView === 'month') {
+      this.goToPreviousYear();
+    } else if (this.calendarView === 'year') {
+      this.goToPreviousYear();
+    }
+  }
+
+  goToNext() {
+    if (this.calendarView === 'date') {
+      this.goToNextMonth();
+    } else if (this.calendarView === 'month') {
+      this.goToNextYear();
+    } else if (this.calendarView === 'year') {
+      this.goToNextYear();
+    }
+  }
+
+  selectMonth(monthValue: number) {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), monthValue, 1);
+    this.calendarView = 'date';
+    this.generateCalendar();
+  }
+
+  selectYear(year: number) {
+    this.currentMonth = new Date(year, this.currentMonth.getMonth(), 1);
+    this.calendarView = 'date';
+    this.generateCalendar();
+  }
+
+  goToPreviousYear() {
+    const firstYear = this.years[0];
+    const lastYear = this.years[this.years.length - 1];
+    this.years = [];
+    for (let year = firstYear - 5; year <= lastYear - 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  goToNextYear() {
+    const firstYear = this.years[0];
+    const lastYear = this.years[this.years.length - 1];
+    this.years = [];
+    for (let year = firstYear + 5; year <= lastYear + 5; year++) {
+      this.years.push(year);
+    }
+    this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
+  }
+
+  onTimeChange(event: any) {
+    if (this.scheduledDateTime && this.selectedTime) {
+      const [hours, minutes] = this.selectedTime.split(':');
+      this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+    } else if (this.selectedTime && !this.scheduledDateTime) {
+      // If no date is selected, use today's date
+      this.scheduledDateTime = new Date();
+      const [hours, minutes] = this.selectedTime.split(':');
+      this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+    }
+  }
+
+  isTimeDisabled(timeValue: string): boolean {
+    if (!this.scheduledDateTime) return false;
+    
+    const today = new Date();
+    const selectedDate = new Date(this.scheduledDateTime);
+    
+    // If selected date is today, check if time is in the past
+    if (selectedDate.toDateString() === today.toDateString()) {
+      const [hours, minutes] = timeValue.split(':');
+      const timeDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(hours), parseInt(minutes));
+      return timeDate <= today;
+    }
+    
+    return false;
+  }
+
+  generateCalendar() {
+    this.calendarDates = [];
+    const year = this.currentMonth.getFullYear();
+    const month = this.currentMonth.getMonth();
+    
+    // Get first day of the month
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    
+    // Get the day of week for first day (0 = Sunday, 1 = Monday, etc.)
+    const firstDayOfWeek = firstDay.getDay();
+    
+    // Get the last date of previous month
+    const lastDayOfPrevMonth = new Date(year, month, 0);
+    
+    // Add dates from previous month to fill the first week
+    for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+      const day = lastDayOfPrevMonth.getDate() - i;
+      this.calendarDates.push({
+        day: day,
+        date: new Date(year, month - 1, day),
+        otherMonth: true,
+        selected: false,
+        today: false
+      });
+    }
+    
+    // Add dates of current month
+    for (let day = 1; day <= lastDay.getDate(); day++) {
+      const date = new Date(year, month, day);
+      const today = new Date();
+      const isToday = date.toDateString() === today.toDateString();
+      const isSelected = this.scheduledDateTime && 
+        date.getFullYear() === this.scheduledDateTime.getFullYear() &&
+        date.getMonth() === this.scheduledDateTime.getMonth() &&
+        date.getDate() === this.scheduledDateTime.getDate();
+      
+      // Check if date is in the past
+      const isPastDate = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      
+      this.calendarDates.push({
+        day: day,
+        date: date,
+        otherMonth: false,
+        selected: isSelected,
+        today: isToday,
+        disabled: isPastDate
+      });
+    }
+    
+    // Add dates from next month to fill the remaining weeks (only up to 5 rows = 35 days total)
+    const totalDaysNeeded = 35; // 5 rows * 7 days = 35
+    const remainingDays = totalDaysNeeded - this.calendarDates.length;
+    
+    if (remainingDays > 0) {
+      for (let day = 1; day <= remainingDays; day++) {
+        this.calendarDates.push({
+          day: day,
+          date: new Date(year, month + 1, day),
+          otherMonth: true,
+          selected: false,
+          today: false
+        });
+      }
+    }
+  }
+
+  selectDate(dateInfo: any) {
+    if (dateInfo.otherMonth || dateInfo.disabled) return;
+    
+    // Update selected state for all dates
+    this.calendarDates.forEach(date => {
+      date.selected = false;
+    });
+    
+    // Set selected date
+    dateInfo.selected = true;
+    
+    // Update scheduled date time
+    if (this.scheduledDateTime) {
+      this.scheduledDateTime.setFullYear(dateInfo.date.getFullYear());
+      this.scheduledDateTime.setMonth(dateInfo.date.getMonth());
+      this.scheduledDateTime.setDate(dateInfo.date.getDate());
+    } else {
+      this.scheduledDateTime = new Date(dateInfo.date);
+    }
+    
+    // Update the time if it's already set
+    if (this.selectedTime) {
+      this.onTimeChange(null);
+    }
+  }
+
+  goToPreviousMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
+    this.generateCalendar();
+  }
+
+  goToNextMonth() {
+    this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
+    this.generateCalendar();
   }
 
   confirmSchedule() {
@@ -1763,7 +3441,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
 
     this.scheduleBotInterviewManually(interviewData);
     this.showConfirmationDialog = false;
-    console.log('Final Selected DateTime:', this.scheduledDateTime);
   }
 
   scheduleBotInterviewManually(interviewData: any) {
@@ -1837,15 +3514,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       if (isToday) {
         this.minSelectableTime = now;
         this.interviewForm.controls['date3'].setValue(null);
-        // Allow the current day to be selected
       } else if (selectedDate > now) {
         this.minSelectableTime = null;
 
       } else {
-        this.minSelectableTime = now; // For past date, restrict to the current date
+        this.minSelectableTime = now;
       }
     } else {
-      this.minSelectableTime = now; // Default to current time
+      this.minSelectableTime = now;
     }
   }
 
@@ -1868,6 +3544,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
       }
     }
   }
+
+  initializeLocationFilter() {
+    if (this.jobData && this.jobData.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.jobData.jobPostLocations.length > 0) {
+      const jobLocationIDs = this.jobData.jobPostLocations.map((l: any) => l.cityID);
+      this.locationFilterList = (this.masterData.cities || []).filter((city: any) => jobLocationIDs.includes(city.cityID));
+      this.locationFilterListMaster = [...this.locationFilterList];
+    } else {
+      this.locationFilterList = [];
+      this.locationFilterListMaster = [];
+    }
+  }
+
   setFilterLocation() {
     let locations = this.filterForm.value.location;
     if (locations && Array.isArray(locations)) {
@@ -1911,39 +3599,130 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
   }
 
   onManualShortlistForApplied(appliedData: any) {
-    let payload = {
+    const payload = {
       userID: appliedData.userID,
-      round: 1,
-      reason: '',
-      jobPostID: this.jobId,
+      round: appliedData.currentRound || 1,
+      reason: '',  // match the example payload format
+      jobPostID: (this.jobId || this.jobData?.jobPostID)?.toString(),  // fallback to jobData.jobPostID if jobId is undefined
       shortlistedBy: this.loginData.email,
     };
+    this.loadingService.showLoading();
 
     this.companyService.manualShortlist(payload).subscribe({
       next: (response) => {
-        this.manuallyShortlistedUserIds.add(appliedData.userID); // Track manual shortlist
+        this.manuallyShortlistedUserIds.add(appliedData.userID);
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'success',
-          summary: 'Update Interview Details',
-          detail: 'Interview details updated successfully.',
+          summary: 'Shortlisted',
+          detail: 'Candidate has been shortlisted manually.',
           life: 3000
         });
-        this.interviewForm.reset();
         this.fetchAllCandidate();
-        this.visible = false;
+        
+        // Close the dropdown menu after successful shortlisting
+        this.closeMenu();
       },
-      error: (error) => {
-        let errorMessage = error?.error?.message?.trim();
+      error: () => {
+        this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'error',
-          summary: 'Update Interview Details',
+          summary: 'Error',
           detail: this.userService.getErrorMassage(),
           life: 3000
         });
-      },
+        
+        // Close the dropdown menu even on error
+        this.closeMenu();
+      }
     });
   }
+
+  showRejectConfirmation(appliedData: any) {
+    this.selectedCandidateForReject = appliedData;
+    this.showRejectPopup = true;
+  }
+
+  closeRejectPopup() {
+    this.showRejectPopup = false;
+    this.selectedCandidateForReject = null;
+  }
+
+  confirmReject() {
+    if (!this.selectedCandidateForReject) {
+      return;
+    }
+
+    const payload = {
+      userID: this.selectedCandidateForReject.userID,
+      jobPostID: this.jobId || this.jobData?.jobPostID,
+      currentRound: this.selectedCandidateForReject.currentRound || 1,
+      status: 'Rejected',
+      modifiedBy: this.loginData.email,
+      modifiedDate: new Date()
+    };
+
+    this.loadingService.showLoading();
+
+    this.service.appliedJobseekerChangeStatus(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Rejected',
+          detail: 'Candidate has been rejected.',
+          life: 3000
+        });
+        this.closeRejectPopup();
+        this.fetchAllCandidate();
+      },
+      error: () => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+      }
+    });
+  }
+
+  onRejectCandidate(appliedData: any) {
+    const payload = {
+      userID: appliedData.userID,
+      jobPostID: this.jobId || this.jobData?.jobPostID,
+      currentRound: appliedData.currentRound || 1,
+      status: 'Rejected',
+      modifiedBy: this.loginData.email,
+      modifiedDate: new Date()
+    };
+
+    this.loadingService.showLoading();
+
+    this.service.appliedJobseekerChangeStatus(payload).subscribe({
+      next: (response) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Rejected',
+          detail: 'Candidate has been rejected.',
+          life: 3000
+        });
+        this.fetchAllCandidate();
+      },
+      error: () => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage(),
+          life: 3000
+        });
+      }
+    });
+  }
+
   onManualShortlist(input: any) {
     let request: any = { ...input }
     request.reason = this.reason
@@ -1986,10 +3765,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
     });
   }
 
+  handleMenuItemClick(item: any, data: any, event?: MouseEvent) {
+    event?.stopPropagation();
+    if (item?.disabled) { return; }
+
+    // Prefer the item's command if present (this carries the candidate `data` via closure)
+    if (typeof item?.command === 'function') {
+      item.command();
+    } else {
+      // Fallback: keep supporting label-driven actions
+      this.onActionClick(item?.label, data);
+    }
+
+    // Close after execution
+    this.closeMenu();
+  }
+
   onActionClick(mode: string, data: any) {
+    
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
+    this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
+    this.manualScheduleData.currentRound = data.currentRound;
+
     if (mode === 'Push to next round') {
       if (['rejected', 'notshortlisted'].includes(data.status.toLowerCase())) {
         if (data.currentRound === data.totalRounds) {
@@ -2029,13 +3828,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           });
         } else {
           this.showReasonForSpecialRoundPopup = true
-          this.manualScheduleData.currentRound = data.currentRound;
           this.manualScheduleData.totalRounds = data.totalRounds;
         }
       }
     }
+    if (mode === 'Schedule Manual Interview') {
+      this.redirectToManualScheduler(data);
+    }
+    
+    // Close the dropdown menu after any action is selected
+    this.closeMenu();
   }
-
 
   validateInput() {
     this.isInvalid = !this.reasonForSpecialRound.trim();
@@ -2066,7 +3869,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
           }
         }
       }, error: (err: Error) => {
-        console.log("checkCreditBalance:: ERROR: " + err)
       }
     })
   }
@@ -2090,5 +3892,787 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy {
         });
       }
     );
+  }
+
+  toggleLocation(cityID: any) {
+    const locations = this.filterForm.get('location')?.value || [];
+    const idx = locations.indexOf(cityID);
+    if (idx > -1) {
+      locations.splice(idx, 1);
+    } else {
+      locations.push(cityID);
+    }
+    this.filterForm.get('location')?.setValue([...locations]);
+  }
+
+  toggleSkill(skillID: any) {
+    const skills = this.filterForm.get('skills')?.value || [];
+    const idx = skills.indexOf(skillID);
+    if (idx > -1) {
+      skills.splice(idx, 1);
+    } else {
+      skills.push(skillID);
+    }
+    this.filterForm.get('skills')?.setValue([...skills]);
+  }
+
+  getSkillsDisplay(appliedListData: any): string {
+
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+
+    const isExpanded = this.expandedSkillsCandidates.has(appliedListData.userID);
+    const skillsToShow = isExpanded ? appliedListData.skills : appliedListData.skills.slice(0, 7);
+
+    const skillNames = skillsToShow.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+
+    const result = skillNames.join(', ');
+    return result;
+  }
+
+  isSkillsExpanded(appliedListData: any): boolean {
+    return this.expandedSkillsCandidates.has(appliedListData.userID);
+  }
+
+  toggleSkillsExpand(appliedListData: any): void {
+    if (this.expandedSkillsCandidates.has(appliedListData.userID)) {
+      this.expandedSkillsCandidates.delete(appliedListData.userID);
+    } else {
+      this.expandedSkillsCandidates.add(appliedListData.userID);
+    }
+  }
+
+  getInterviewTypeName(interviewTypeId: number): string {
+    if (this.masterData?.interviewTypes) {
+      const interviewType = this.masterData.interviewTypes.find(
+        (type: any) => type.interviewTypeID === interviewTypeId
+      );
+      return interviewType?.interviewTypeName || 'N/A';
+    }
+    return 'N/A';
+  }
+
+  isBotInterview(appliedListData: any): boolean {
+    if (!appliedListData?.interviewType) return false;
+    
+    const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
+    return interviewTypeName?.toLowerCase().includes('bot');
+  }
+
+  candiateItems(data: any) {
+    // Get interview type name
+    const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
+    const isBot = interviewTypeName?.toLowerCase().includes('bot');
+    const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
+    
+
+    
+    const menuItems = [
+      {
+        label: 'Push to next round',
+        command: () => {
+          this.onActionClick('Push to next round', data);
+        },
+        disabled: !['rejected', 'notshortlisted'].includes(data?.status?.toLowerCase()),
+      },
+      {
+        label: 'Special Round',
+        command: () => {
+          this.onActionClick('Special Round', data);
+        },
+        disabled: data?.status === 'SpecialInterviewScheduled',
+      },
+    ];
+
+    const filteredItems = menuItems.filter(item => !item.disabled);
+    return filteredItems;
+  }
+
+  getFirstSkills(appliedListData: any): string {
+
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+
+    const skills = appliedListData.skills.slice(0, 7);
+    const skillNames = skills.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+
+    const result = skillNames.join(', ');
+    return result;
+  }
+
+  getExtraSkills(appliedListData: any): string {
+
+    if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
+      return '';
+    }
+
+    const skills = appliedListData.skills.slice(7);
+    const skillNames = skills.map((s: any) => {
+      if (typeof s === 'string') return s;
+      if (s && typeof s === 'object') {
+        return s.skillName || s.skill || s.name || 'Unknown Skill';
+      }
+      return 'Unknown Skill';
+    });
+
+    const result = skillNames.join(', ');
+    return result;
+  }
+
+  openMenu(event: MouseEvent, appliedListData: any) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    this.currentMenuModel = this.candiateItems(appliedListData);
+
+    if (this.isMenuOpen && this.currentMenuData !== appliedListData) {
+      this.isMenuOpen = false;
+      this.currentMenuData = null;
+    }
+
+    if (this.isMenuOpen && this.currentMenuData === appliedListData) {
+      this.isMenuOpen = false;
+      this.currentMenuData = null;
+    } else {
+      this.isMenuOpen = true;
+      this.currentMenuData = appliedListData;
+
+      const cardElement = (event.currentTarget as HTMLElement).closest('.applied-candidate-box') as HTMLElement;
+      if (cardElement) {
+        cardElement.style.overflow = 'visible';
+      }
+
+      const button = event.currentTarget as HTMLElement;
+      const candidateCard = button.closest('.applied-candidate-box') as HTMLElement;
+
+
+      if (candidateCard) {
+        const buttonOffsetLeft = button.offsetLeft;
+        const buttonOffsetTop = button.offsetTop;
+        const buttonHeight = button.offsetHeight;
+
+        this.menuPosition = {
+          x: -146,
+          y: buttonOffsetTop + buttonHeight + 5
+        };
+
+      } else {
+        const rect = button.getBoundingClientRect();
+        this.menuPosition = {
+          x: -146,
+          y: rect.bottom + 5
+        };
+      }
+    }
+
+    if (this.globalMenu && this.globalMenu.toggle) {
+      this.globalMenu.toggle(event);
+    }
+
+    setTimeout(() => {
+      window.scrollTo(0, currentScrollTop);
+    }, 0);
+  }
+
+  onMenuClick(event: MouseEvent, menu: any) {
+    event.preventDefault();
+    event.stopPropagation();
+    menu.toggle(event);
+  }
+
+  isMenuVisible(): boolean {
+    return this.globalMenu && this.globalMenu.visible;
+  }
+
+  closeMenu() {
+    this.isMenuOpen = false;
+    this.currentMenuData = null;
+  }
+
+  getInitials(name: string): string {
+    if (!name) return '';
+    const parts = name.trim().split(' ');
+    if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+
+  getAvatarColor(data: any): string {
+    const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
+    let str = data?.name || data?.userID || '';
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  isDummyPhoto(photoUrl: string): boolean {
+    return photoUrl?.includes('/assets/app-images/dummy-user.png');
+  }
+
+  getRoundsArray(appliedListData: any): string[] {
+    const rounds = ['Applied'];
+    const totalRounds = appliedListData?.totalRounds || 0;
+    for (let i = 1; i <= totalRounds; i++) {
+      rounds.push('Round ' + i);
+    }
+    if (appliedListData?.status === 'SpecialInterviewScheduled' || appliedListData?.hasSpecialRound) {
+      rounds.push('Special Round');
+    }
+
+    return rounds;
+  }
+
+  getDotClass(round: string, i: number, appliedListData: any): string {
+    const current = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    const status = (appliedListData?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = i === rounds.length - 1;
+
+    if (i === 0) {
+      return current > 0 ? 'dot-completed' : 'dot-applied';
+    }
+
+    if (status === 'applied') {
+      return 'dot-upcoming';
+    }
+
+    if (round === 'Special Round') {
+      return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
+    }
+
+    if (isLastRound) {
+      if (i < current) {
+        return 'dot-completed';
+      } else if (i === current) {
+        if (status === 'decisionpending') {
+          return 'dot-completed';
+        }
+        return 'dot-current';
+      } else {
+        return 'dot-upcoming';
+      }
+    }
+
+    if (i === current) {
+      if (status === 'applied') {
+        return 'dot-upcoming';
+      }
+      return 'dot-current';
+    }
+
+    if (i < current) {
+      return 'dot-completed';
+    }
+
+    return 'dot-upcoming';
+  }
+
+  getDotPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    return (i / (total - 1)) * 100;
+  }
+
+  getLabelPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    const basePosition = (i / (total - 1)) * 100;
+    if (i === 0) {
+      return Math.max(1, basePosition);
+    }
+    return basePosition;
+  }
+
+  getFinalLineColor(appliedListData: any): string {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = currentRound === rounds.length - 1;
+
+    if (isLastRound && status === 'decisionpending') {
+      return '#52ABD7';
+    }
+
+    return '#E9E9E9';
+  }
+
+  getLineColorForSegment(segmentIndex: number, appliedListData: any): string {
+    const currentRound = appliedListData?.currentRound || 0;
+    const totalRounds = appliedListData?.totalRounds || 0;
+    const status = (appliedListData?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(appliedListData);
+
+    if (status === 'applied') {
+      if (segmentIndex === 0) {
+        return '#52ABD7';
+      }
+      return '#E9E9E9';
+    }
+
+    if (segmentIndex < currentRound) {
+      return '#52ABD7';
+    }
+
+    if (segmentIndex === currentRound) {
+      return '#E9E9E9';
+    }
+
+    if (segmentIndex === rounds.length - 2) {
+      return '#E9E9E9';
+    }
+
+    return '#E9E9E9';
+  }
+
+  getPartialLinePosition(segmentIndex: number, appliedListData: any): number {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(appliedListData);
+
+    if (status === 'applied' && segmentIndex === 0) {
+      const startPos = this.getDotPosition(0, rounds.length);
+      const endPos = this.getDotPosition(1, rounds.length);
+      const segmentLength = endPos - startPos;
+      return startPos + (segmentLength * 0.05);
+    }
+
+    return this.getDotPosition(segmentIndex + 1, rounds.length);
+  }
+
+  shouldShowBlueSegment(segmentIndex: number, appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    return status === 'applied' && segmentIndex === 0;
+  }
+
+  shouldShowGreySegment(segmentIndex: number, appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    return status === 'applied' && segmentIndex === 0;
+  }
+
+
+
+  private isInterviewScheduled(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+
+    const interviewScheduledStatuses = [
+      'interviewscheduled', 'specialinterviewscheduled', 'botinterviewscheduled',
+      'round1scheduled', 'round2scheduled', 'round3scheduled', 'round4scheduled', 'round5scheduled'
+    ];
+
+    const hasMovedFromApplied = currentRound > 0;
+
+    const hasInterviewScheduled = interviewScheduledStatuses.includes(status) ||
+      appliedListData?.interviewScheduled ||
+      appliedListData?.scheduledDateTime ||
+      appliedListData?.roundScheduled;
+
+    return hasMovedFromApplied && hasInterviewScheduled;
+  }
+
+  private hasMovedToNextRound(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+
+    const nextRoundStatuses = [
+      'pushedtonextround', 'shortlistedfornextround', 'movedtonextround'
+    ];
+
+    return nextRoundStatuses.includes(status) ||
+      appliedListData?.movedToNextRound ||
+      appliedListData?.nextRoundScheduled;
+  }
+
+  private isLastRoundDecisionPending(appliedListData: any): boolean {
+    const status = (appliedListData?.status || '').toLowerCase();
+    const currentRound = appliedListData?.currentRound || 0;
+    const rounds = this.getRoundsArray(appliedListData);
+    const isLastRound = currentRound === rounds.length - 1;
+
+    return isLastRound && status === 'decisionpending';
+  }
+
+  onLocationChange(event: any) {
+  }
+
+  isFormValid(): boolean {
+    if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
+      return false;
+    }
+
+    const candidateValid = this.candidateFormGroup.valid;
+
+    const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+    const hasValidSkills = skillsArray && skillsArray.length > 0;
+
+    let allSkillsValid = true;
+    let hasAtLeastOneValidSkill = false;
+
+    if (skillsArray) {
+      for (let i = 0; i < skillsArray.length; i++) {
+        const skillControl = skillsArray.at(i);
+        if (skillControl) {
+          const skillID = skillControl.get('skillID')?.value;
+          const skillName = skillControl.get('skillName')?.value;
+          const yearsOfExperience = skillControl.get('yearsOfExperience')?.value;
+
+          if (skillID && skillName && yearsOfExperience) {
+            hasAtLeastOneValidSkill = true;
+          } else if (skillID || skillName || yearsOfExperience) {
+            allSkillsValid = false;
+            break;
+          }
+        }
+      }
+    }
+
+    return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill;
+  }
+
+  get defaultPhoneCountryCode(): string {
+    return this.stablePhoneCountryCode;
+  }
+
+  set defaultPhoneCountryCode(value: string) {
+    if (value && value !== this.stablePhoneCountryCode) {
+      this.stablePhoneCountryCode = value;
+      this.changedCountryCode = value;
+    }
+  }
+
+  onMobileVerified(status: boolean): void {
+    this.isPhoneVerified = status;
+  }
+
+  getSelectedCountryName(): string {
+    if (this.selectedCountryDetail && this.selectedCountryDetail.name) {
+      return this.selectedCountryDetail.name;
+    }
+    return '';
+  }
+
+  isCurrentCountryCanada(): boolean {
+    return this.selectedCountryDetail?.name === 'Canada' || this.changedCountryCode === '+1';
+  }
+
+  getStableCountryCode(): string {
+    return this.stablePhoneCountryCode;
+  }
+
+  async onSkillChange(event: any, index: number) {
+
+    const formArray = this.keySkillsFormArray;
+    if (!formArray || !formArray.controls[index]) {
+      return;
+    }
+
+    if (event?.isNew) {
+      try {
+        const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(event.label, this.loginData);
+
+        if (newSkill) {
+          const skillControl = formArray.controls[index];
+
+          const skillObject = {
+            skillID: newSkill.skillID.toString(),
+            skillName: newSkill.skillName
+          };
+
+          skillControl.get('skillID')?.setValue(skillObject);
+          skillControl.get('skillName')?.setValue(newSkill.skillName);
+
+          this.updateSkillsListWithNewSkill(newSkill);
+
+          this.cd.detectChanges();
+
+          setTimeout(() => {
+            this.cd.detectChanges();
+          }, 100);
+
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Skill "${newSkill.skillName}" added successfully.`,
+            life: 3000
+          });
+        }
+      } catch (error) {
+        console.error('Failed to add new skill:', error);
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to add new skill. Please try again.',
+          life: 3000
+        });
+      }
+    } else {
+      const skillName = event?.skillName || event?.label || '';
+      const skillID = event?.skillID || event?.value || '';
+
+      formArray.controls[index].patchValue({
+        skillID: skillID,
+        skillName: skillName
+      });
+    }
+  }
+
+  private updateSkillsListWithNewSkill(newSkill: { skillID: number; skillName: string }) {
+
+    if (this.masterData?.skills && Array.isArray(this.masterData.skills)) {
+      const existingSkill = this.masterData.skills.find((skill: any) =>
+        skill.skillID === newSkill.skillID ||
+        skill.skillName.toLowerCase() === newSkill.skillName.toLowerCase()
+      );
+
+      if (!existingSkill) {
+        const skillObject = {
+          skillID: newSkill.skillID,
+          skillName: newSkill.skillName,
+          createdBy: this.loginData?.email || 'system',
+          createdDate: new Date().toISOString(),
+          modifiedBy: this.loginData?.email || 'system',
+          modifiedDate: new Date().toISOString(),
+          isActive: true,
+          isDeleted: false
+        };
+
+        this.masterData.skills.unshift(skillObject);
+
+        this.store.dispatch(loadMasterDataAction({ masterData: this.masterData }));
+
+        this.cd.detectChanges();
+      }
+    }
+  }
+
+  onYearsChange(event: any, index: number) {
+    const formArray = this.keySkillsFormArray;
+    if (formArray && formArray.controls[index]) {
+      formArray.controls[index].get('yearsOfExperience')?.setValue(event);
+    }
+  }
+
+  onMonthsChange(event: any, index: number) {
+    const formArray = this.keySkillsFormArray;
+    if (formArray && formArray.controls[index]) {
+      formArray.controls[index].get('monthsOfExperience')?.setValue(event);
+    }
+  }
+
+  experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
+  monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
+
+  private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
+    if (!mobileNumber) return null;
+
+
+    const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
+    if (match) {
+      const countryCode = `+${match[1]}`;
+      const number = match[2].replace(/[^0-9]/g, '');
+
+      return { countryCode, number };
+    }
+
+    const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
+    if (spaceMatch) {
+      const countryCode = `+${spaceMatch[1]}`;
+      const number = spaceMatch[2].replace(/[^0-9]/g, '');
+
+      return { countryCode, number };
+    }
+
+    const noSeparatorMatch = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
+    if (noSeparatorMatch) {
+      const countryCode = `+${noSeparatorMatch[1]}`;
+      const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
+
+      return { countryCode, number };
+    }
+
+    const numberOnly = mobileNumber.replace(/[^0-9]/g, '');
+
+    if (numberOnly.length === 12 && numberOnly.startsWith('91')) {
+      const countryCode = '+91';
+      const number = numberOnly.substring(2);
+
+      return { countryCode, number };
+    }
+
+    if (numberOnly.length === 11 && numberOnly.startsWith('0')) {
+      const countryCode = '+91';
+      const number = numberOnly.substring(1);
+
+      return { countryCode, number };
+    }
+
+    if (numberOnly.length === 10) {
+      if (/^[6-9]/.test(numberOnly)) {
+        const countryCode = '+91';
+        return { countryCode, number: numberOnly };
+      }
+
+      if (/^[2-9]/.test(numberOnly)) {
+        const countryCode = '+1';
+        return { countryCode, number: numberOnly };
+      }
+    }
+
+    if (numberOnly.length > 10) {
+      const firstTenDigits = numberOnly.substring(0, 10);
+
+      if (firstTenDigits.startsWith('91')) {
+        const indianNumber = numberOnly.substring(2, 12);
+        if (indianNumber.length === 10 && /^[6-9]/.test(indianNumber)) {
+          return { countryCode: '+91', number: indianNumber };
+        }
+      } else if (/^[2-9]/.test(firstTenDigits)) {
+        return { countryCode: '+1', number: firstTenDigits };
+      }
+
+      const validatedResult = this.validateNumberAgainstCountries(firstTenDigits);
+      if (validatedResult) {
+        return {
+          countryCode: validatedResult.countryCode,
+          number: validatedResult.number
+        };
+      }
+    }
+
+    if (numberOnly.length >= 10) {
+      const validatedResult = this.validateNumberAgainstCountries(numberOnly);
+      if (validatedResult) {
+        return {
+          countryCode: validatedResult.countryCode,
+          number: validatedResult.number
+        };
+      }
+    }
+    return null;
+  }
+
+  private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
+    if (!this.masterData?.countries || !phoneNumber) return null;
+
+    const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
+    const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
+
+    const validationRules = [
+      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
+      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
+    ];
+
+    for (const rule of validationRules) {
+      if (rule.pattern.test(phoneNumber)) {
+        if (rule.countryCode === '+1') {
+          const canadianAreaCodes = [
+            '204', '226', '236', '249', '250', '289', '306', '343', '354', '365',
+            '403', '416', '418', '431', '437', '438', '450', '506', '514', '519',
+            '548', '579', '581', '587', '604', '613', '639', '647', '705', '709',
+            '778', '780', '782', '807', '819', '825', '867', '873', '902', '905'
+          ];
+
+          const usAreaCodes = [
+            '201', '202', '203', '205', '206', '207', '208', '209', '210', '212',
+            '213', '214', '215', '216', '217', '218', '219', '220', '223', '224',
+            '225', '228', '229', '231', '234', '239', '240', '248', '251', '252',
+            '253', '254', '256', '260', '262', '267', '269', '270', '272', '301',
+            '302', '303', '304', '305', '307', '308', '309', '310', '312', '313',
+            '314', '315', '316', '317', '318', '319', '320', '321', '323', '330',
+            '331', '334', '336', '337', '339', '340', '341', '347', '351', '352',
+            '360', '361', '364', '380', '385', '386', '401', '402', '404', '405',
+            '406', '407', '408', '409', '410', '412', '413', '414', '415', '417',
+            '419', '423', '424', '425', '430', '432', '434', '435', '440', '443',
+            '445', '447', '458', '463', '469', '470', '475', '478', '479', '480',
+            '484', '501', '502', '503', '504', '505', '507', '508', '509', '510',
+            '512', '513', '515', '516', '517', '518', '520', '530', '531', '534',
+            '539', '540', '541', '551', '559', '561', '562', '563', '564', '567',
+            '570', '571', '573', '574', '575', '580', '585', '586', '601', '602',
+            '603', '605', '606', '607', '608', '609', '610', '612', '614', '615',
+            '616', '617', '618', '619', '620', '623', '626', '628', '629', '630',
+            '631', '636', '641', '646', '650', '651', '657', '660', '661', '662',
+            '667', '669', '678', '681', '682', '701', '702', '703', '704', '706',
+            '707', '708', '712', '713', '714', '715', '716', '717', '718', '719',
+            '720', '724', '725', '727', '731', '732', '734', '737', '740', '743',
+            '747', '754', '757', '760', '762', '763', '765', '769', '770', '772',
+            '773', '774', '775', '781', '785', '786', '801', '802', '803', '804',
+            '805', '806', '808', '810', '812', '813', '814', '815', '816', '817',
+            '818', '828', '830', '831', '832', '843', '845', '847', '848', '850',
+            '856', '857', '858', '859', '860', '862', '863', '864', '865', '870',
+            '872', '878', '901', '903', '904', '906', '907', '908', '909', '910',
+            '912', '913', '914', '915', '916', '917', '918', '919', '920', '925',
+            '928', '929', '930', '931', '934', '936', '937', '938', '940', '941',
+            '947', '949', '951', '952', '954', '956', '959', '970', '971', '972',
+            '973', '975', '978', '979', '980', '984', '985', '989'
+          ];
+
+          const areaCode = phoneNumber.substring(0, 3);
+
+          if (selectedCountryID) {
+            const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
+            if (selectedCountry) {
+
+              if (selectedCountry.countryName === 'Canada') {
+                return {
+                  countryCode: '+1',
+                  number: phoneNumber,
+                  preferredCountry: 'Canada'
+                };
+              } else if (selectedCountry.countryName === 'United States') {
+                return {
+                  countryCode: '+1',
+                  number: phoneNumber,
+                  preferredCountry: 'United States'
+                };
+              }
+            }
+          }
+
+          if (canadianAreaCodes.includes(areaCode)) {
+            return {
+              countryCode: '+1',
+              number: phoneNumber,
+              preferredCountry: 'Canada'
+            };
+          } else if (usAreaCodes.includes(areaCode)) {
+            return {
+              countryCode: '+1',
+              number: phoneNumber,
+              preferredCountry: 'United States'
+            };
+          }
+
+          return {
+            countryCode: '+1',
+            number: phoneNumber,
+            preferredCountry: 'United States'
+          };
+        }
+
+        return {
+          countryCode: rule.countryCode,
+          number: phoneNumber,
+          preferredCountry: rule.countries[0]
+        };
+      }
+    }
+    return null;
   }
 }

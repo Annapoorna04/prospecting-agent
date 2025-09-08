@@ -1,0 +1,72 @@
+<div class="job-postings-container">
+    <div class="calendar-header">
+        <div>
+            <div class="job-postings-header">All Interviews</div>
+            <div class="calendar-legend">
+                <div>
+                    <span class="legend-dot technical"></span>
+                    <span class="legend-label">Virtual</span>
+                </div>
+                <div>
+                    <span class="legend-dot hr"></span>
+                    <span class="legend-label">Ebot</span>
+                </div>
+                <div>
+                    <span class="legend-dot coding"></span>
+                    <span class="legend-label">Coding test</span>
+                </div>
+            </div>
+        </div>
+        <div class="calendar-legend-nav">
+            <div class="calendar-nav">
+                <button class="calendar-nav-btn" (click)="prevMonth()">
+                    <img src="assets/images-v2/calender-button.svg" alt="Previous Month"
+                        style="width: 10px; height: 14px; vertical-align: middle;" />
+                </button>
+                <button class="calendar-nav-btn" (click)="nextMonth()">
+                    <img src="assets/images-v2/calender-button.svg" alt="Next Month"
+                        style="width: 10px; height: 14px; vertical-align: middle; transform: rotate(180deg);" />
+                </button>
+            </div>
+        </div>
+    </div>
+    <table class="calendar-table">
+        <thead>
+            <tr>
+                <th>Monday</th>
+                <th>Tuesday</th>
+                <th>Wednesday</th>
+                <th>Thursday</th>
+                <th>Friday</th>
+                <th>Saturday</th>
+                <th>Sunday</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let week of calendar">
+                <td *ngFor="let day of week; let i = index" [ngClass]="{'calendar-weekend': i === 5 || i === 6}">
+                    <div class="date-num" [ngClass]="{'today': day.isToday}">
+                        {{ day.date ? day.date.getDate() : '' }}
+                    </div>
+                    <div class="calendar-counts" *ngIf="day.date">
+                        <ng-container *ngIf="day.virtualCount > 0">
+                            <span class="count technical">{{ day.virtualCount }}</span>
+                        </ng-container>
+                        <ng-container *ngIf="day.virtualCount > 0 && (day.botCount > 0 || day.codingCount > 0)">
+                            <span class="count-divider">|</span>
+                        </ng-container>
+                        <ng-container *ngIf="day.botCount > 0">
+                            <span class="count hr">{{ day.botCount }}</span>
+                        </ng-container>
+                        <ng-container *ngIf="day.botCount > 0 && day.codingCount > 0">
+                            <span class="count-divider">|</span>
+                        </ng-container>
+                        <ng-container *ngIf="day.codingCount > 0">
+                            <span class="count coding">{{ day.codingCount }}</span>
+                        </ng-container>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>

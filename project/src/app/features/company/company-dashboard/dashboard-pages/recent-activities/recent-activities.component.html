@@ -1,0 +1,27 @@
+<div class="recent-activities-container">
+    <div class="recent-activities-header">
+        Recent Activities
+    </div>
+    <div class="recent-card-content">
+        <ng-container *ngIf="notifications && notifications.length > 0; else noNotifications">
+            <div class="activity-card" *ngFor="let notification of notifications">
+                <div class="activity-icon">
+                    <img src="assets/images-v2/Recent_Activity.svg" alt="Recent Activity Icon" width="38" height="38" style="display: inline-block; vertical-align: middle;" />
+                </div>
+                <div class="activity-content">
+                    <div class="activity-title">{{ notification.JobTitle || 'Notification' }}</div>
+                    <div class="activity-desc">
+                        {{ notification.Message }}
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+        <ng-template #noNotifications>
+            <div class="activity-card">
+                <div class="activity-content">
+                    <div class="activity-title">No recent activities</div>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+</div>

@@ -1,140 +1,101 @@
-<div class="page-container">
-    <hb-sidebar></hb-sidebar>
-    <div class="page-content color-bg">
-        <hb-header-navbar feature="company"></hb-header-navbar>
-        <div class="container-fluid p-4">
-            <div class="row pt-3 mb-4">
-                <div class="col-md-12">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <h3 class="inner-page-title m-0">User Role</h3>
-                        <div class="d-flex gap-2 align-items-center" style="cursor: pointer;"
-                            routerLink="/company/dashboard">
-                            <span class="material-symbols-outlined" style="color: #1BA80F; font-size: 26px;">
-                                home
-                            </span>
-                            <h6 class="inner__page_subtitle mb-0">Dashboard</h6>
-                        </div>
+<div class="role-management-container">
+    <form [formGroup]="searchForm" class="header-section">
+        <div class="title-section">
+            <h2 class="page-title">Role Management</h2>
+        </div>
+        <div class="filters-section">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+                <!-- Search input on the left -->
+                <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
+                    <div class="p-input-icon-left p-input-icon-right w-100">
+                        <i class="pi pi-search"></i>
+                        <input pInputText type="text" class="form-control" placeholder="Search by role name..."
+                            [formControlName]="'searchStr'">
                     </div>
                 </div>
-            </div>
-
-            <div class="companyUser__title mt-3">
-                <form [formGroup]="searchForm" class="companyUser__content ">
-                    <div style="width: 100%;display: flex;justify-content: end;padding-bottom: 10px;">
-                        <button pButton type="button" icon="pi pi-plus" iconPos="left" label="Add Role"
-                            class="p-button-primary " (click)="roleAddPopup = true"></button>
-                    </div>
-                    <div
-                        style="width: 100%;display: flex;flex-direction: row;justify-content: space-between;align-items: center;flex-wrap: wrap;gap: 20px;">
-                        <div class="">
-                            <h3 class="inner-page-title m-0" style="color: #5F5C5C !important;"> Role Management
-                            </h3>
-                        </div>
-
-                        <div class="input-field-section">
-                            <div class="p-input-icon-right " style="width: 300px;">
-                                <i class="pi pi-search"></i>
-                                <input pInputText type="text" formControlName="searchStr"
-                                    placeholder="Search by role name" style="padding-right: 35px;" />
-                            </div>
-                        </div>
-                    </div>
-                </form>
-
-                <div class="card w-full" style="overflow: auto;padding: 10px;">
-                    @if(allRoles){
-                    <p-table [value]="allRoles" styleClass="p-datatable-striped" [tableStyle]="{'min-width': '50rem'}">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th scope="col"
-                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                    Role Name </th>
-                                <th scope="col"
-                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                    Description
-                                </th>
-                                <th scope="col"
-                                    style="min-width: max-content;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                    Associated&nbsp;Users
-                                </th>
-                                <ng-container *ngFor="let feature of allRoles[0]?.featuresActivities">
-                                    <th scope="col"
-                                        style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                        {{feature.companyFeatureName}}
-                                    </th>
-                                </ng-container>
-                                <th scope="col"
-                                    style="min-width:30%;text-align: center; background-color: #627E9A !important; color: white !important;">
-                                    Action </th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-roles>
-                            <tr>
-                                <td>
-                                    <div class="w-full"
-                                        style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 100px;">
-                                        {{roles.companyRoleName}}
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="w-full"
-                                        style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 200px;">
-                                        {{roles.description}}
-                                    </div>
-                                </td>
-
-                                <td>
-                                    <div class="w-full"
-                                        style="display: flex;align-items: center;justify-content: center;padding-top: 10px;min-width: 25px;">
-                                        {{roles.associatedUsers}}
-                                    </div>
-                                </td>
-
-                                <!--  -->
-
-                                @if(roles?.featuresActivities){
-                                <ng-container *ngFor="let featurePrivilege of roles.featuresActivities">
-                                    <td>
-                                        <div class="w-full" style="width: 200px;">
-                                            <p-multiSelect class="customDropdown"
-                                                [options]="filteredFeatureList[featurePrivilege?.companyFeatureId]?.featuresActivities"
-                                                [(ngModel)]="featurePrivilege.selectedFeature" appendTo="body"
-                                                (onChange)="checkNoAccessTableData($event,featurePrivilege,roles)"
-                                                [optionLabel]="'companyActivityName'" [showToggleAll]="false"
-                                                [optionValue]="'companyActivityId'" [placeholder]="'Role'"
-                                                [resetFilterOnHide]="true" [filter]="true">
-                                            </p-multiSelect>
-                                        </div>
-                                    </td>
-                                </ng-container>
-                                }
-                                <td>
-                                    <span class="material-symbols-outlined" style="cursor: pointer;"
-                                        pTooltip="Delete Role" tooltipPosition="top" (click)="deleteRole(roles)">
-                                        delete
-                                    </span>
-                                </td>
-
-                            </tr>
-                        </ng-template>
-                    </p-table>
-                    }
-
+                <!-- Action button on the right -->
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <button type="button" class="btn btn-success" (click)="roleAddPopup = true">
+                        Add Role
+                    </button>
                 </div>
             </div>
         </div>
-        <hb-email-footer></hb-email-footer>
+    </form>
+
+    <div class="table-container">
+        @if(allRoles){
+        <p-table [value]="allRoles" sortMode="multiple" [tableStyle]="{'min-width': '100%'}" class="custom-table">
+            <ng-template pTemplate="header">
+                <tr>
+                    <th scope="col" pSortableColumn="companyRoleName">Role Name
+                        <p-sortIcon field="companyRoleName"></p-sortIcon>
+                    </th>
+                    <th scope="col" pSortableColumn="associatedUsers">Associated Users
+                        <p-sortIcon field="associatedUsers"></p-sortIcon>
+                    </th>
+                    <ng-container *ngFor="let feature of allRoles[0]?.featuresActivities">
+                        <th scope="col">
+                            {{feature.companyFeatureName}}
+                        </th>
+                    </ng-container>
+                    <th scope="col">Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-roles>
+                <tr>
+                    <td>
+                        <span pTooltip="{{roles.description}}" tooltipPosition="right" [showDelay]="200">
+                            {{roles.companyRoleName}}
+                        </span>
+                    </td>
+                    <td>{{roles.associatedUsers}}</td>
+
+                    @if(roles?.featuresActivities){
+                    <ng-container *ngFor="let featurePrivilege of roles.featuresActivities">
+                        <td>
+                            <div class="w-full" style="width: 200px;">
+                                <p-multiSelect class="customDropdown"
+                                    [options]="filteredFeatureList[featurePrivilege?.companyFeatureId]?.featuresActivities"
+                                    [(ngModel)]="featurePrivilege.selectedFeature" appendTo="body"
+                                    (onChange)="checkNoAccessTableData($event,featurePrivilege,roles)"
+                                    [optionLabel]="'companyActivityName'" [showToggleAll]="false"
+                                    [optionValue]="'companyActivityId'" [placeholder]="'Role'"
+                                    [resetFilterOnHide]="true" [filter]="true">
+                                    <ng-template pTemplate="selectedItems">
+                                        <ng-container *ngIf="isNoAccessSelected(featurePrivilege); else accessCount">
+                                            No Access
+                                        </ng-container>
+                                        <ng-template #accessCount>
+                                            {{featurePrivilege.selectedFeature.length}} access selected
+                                        </ng-template>
+                                    </ng-template>
+                                </p-multiSelect>
+                            </div>
+                        </td>
+                    </ng-container>
+                    }
+                    <td>
+                        <div class="actions-container">
+                            <span class="material-symbols-outlined action-btn delete-btn" pTooltip="Delete Role"
+                                tooltipPosition="top" (click)="deleteRole(roles)">
+                                delete
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        }
     </div>
 </div>
-
 
 <p-dialog [breakpoints]="{ '960px': '60vw','600px': '90vw'  }" [draggable]="false" header="Add Role"
     [(visible)]="roleAddPopup" [modal]="true" [contentStyle]="{'overflow':'auto'}"
     [style]="{ width: '60vw', height: '50vh' }" [baseZIndex]="10000" [resizable]="false">
     <div style="display: flex;flex-direction: column;gap: 10px;">
         <div class="row">
-            <div class="col-md-5">Name :<span class="mandatory">*</span></div>
+            <div class="col-md-5 dialog-label">Name :<span class="required">*</span></div>
             <div class="col-md-7">
                 <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.companyRoleName"
                     [placeholder]="'Name'" />
@@ -142,7 +103,7 @@
         </div>
 
         <div class="row">
-            <div class="col-md-5">Description :<span class="mandatory">*</span></div>
+            <div class="col-md-5 dialog-label">Description :<span class="required">*</span></div>
             <div class="col-md-7">
                 <input [type]="'text'" class="w-100" pInputText [(ngModel)]="this.addRoleData.description"
                     [placeholder]="'Description'" />
@@ -152,8 +113,8 @@
         @if(featuresList?.length > 0){
         <ng-container *ngFor="let feature of featuresList">
             <div class="row">
-                <div class="col-md-5 flex items-center">
-                    {{ feature.companyFeatureName + ' Access Level'}} :<span class="mandatory">*</span>
+                <div class="col-md-5 flex items-center dialog-label">
+                    {{ feature.companyFeatureName + ' Access Level'}} :<span class="required">*</span>
                 </div>
                 <div class="col-md-7">
                     <p-multiSelect [options]="feature.featuresActivities" appendTo="body" [showToggleAll]="false"
@@ -165,26 +126,27 @@
             </div>
         </ng-container>
         }
-
-
     </div>
 
-    <div style="display: flex;flex-direction: row;gap: 10px;justify-content: end;padding-top: 10px;">
-        <button pButton class="p-button-primary mx-2" type="submit" label="Submit" (click)="addRole()"></button>
-        <button pButton type="button" label="Close" class="p-button-danger" (click)="closeRoleAddPopup()"></button>
+    <div class="form-actions" style="padding-bottom: 1.5rem;">
+        <button class="btn btn-outline-secondary" type="button" (click)="closeRoleAddPopup()">Close</button>
+        <button class="btn btn-success" type="submit" (click)="addRole()">Submit</button>
     </div>
 </p-dialog>
 
 <hb-spinner></hb-spinner>
 
 <p-confirmDialog #cd [style]="{width: '40vw'}">
-    <ng-template pTemplate="header">
-        <h2>Confirmation</h2>
+    <ng-template pTemplate="message">
+        <div class="confirmation-content">
+            <h2>Confirmation</h2>
+            <p>Are you sure you want to delete this role?</p>
+        </div>
     </ng-template>
-    <ng-template pTemplate="footer">
-        <button class="me-2 p-button-danger" type="button" pButton icon="pi pi-times" label="No"
-            (click)="cd.reject()"></button>
-        <button type="button" pButton class="p-button-primary" icon="pi pi-check" label="Yes"
-            (click)="cd.accept()"></button>
+    <ng-template pTemplate="footer" style="padding: 0 20px 20px 20px !important;">
+        <div class="form-actions">
+            <button type="button" class="btn btn-outline-secondary" (click)="cd.reject()">No</button>
+            <button type="button" class="btn btn-success" (click)="cd.accept()">Yes</button>
+        </div>
     </ng-template>
 </p-confirmDialog>

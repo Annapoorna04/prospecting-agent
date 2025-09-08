@@ -1,16 +1,113 @@
 .bg-green {
-    background-color: #1BA80F;
+    background-color: #22BD52;
     color: white !important;
 }
 
 .green {
-    color: #1BA80F;
+    color: #22BD52;
+}
+
+.back-button-container {
+    margin: 20px 0;
+}
+
+.back-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    
+    &:hover {
+        opacity: 0.8;
+    }
+}
+
+.back-arrow {
+    font-size: 20px;
+    color: #000;
+    font-weight: 500;
+}
+
+.back-text {
+    font-size: 18px;
+    font-weight: 500;
+    color: #000;
 }
 
 .inner-title {
     font-size: 25px;
     font-weight: 550;
     color: black;
+}
+
+.availability-card {
+    border-radius: 24px;
+    border: 1px solid #E6E6E6;
+    background: #FFF;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.custom-tabs {
+    .p-tabview-nav {
+        border-bottom: 1px solid #E6E6E6;
+        background: #FFF;
+        
+        li {
+            .p-tabview-nav-link {
+                border: none;
+                background: transparent;
+                padding: 16px 24px;
+                margin-right: 0;
+                border-radius: 0;
+                
+                &:focus {
+                    box-shadow: none;
+                }
+            }
+        }
+    }
+}
+
+.tab-header {
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    
+    .tab-text {
+        font-size: 16px;
+        font-weight: 500;
+        font-family: 'Poppins', sans-serif;
+    }
+}
+
+.active-tab {
+    .tab-text {
+        color: #000;
+        font-weight: 600;
+    }
+    
+    &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #1BA80F;
+        border-radius: 2px;
+    }
+}
+
+.inactive-tab {
+    .tab-text {
+        color: #666;
+        font-weight: 400;
+    }
 }
 
 .p-tabView {
@@ -24,4 +121,33 @@
     bottom: 99%;
     transform: translateY(calc(100% + .2rem));
     z-index: 9;
+}
+
+.monthly-calendar-content {
+    padding: 20px;
+    text-align: center;
+    color: #666;
+}
+
+.availability-section {
+  margin-top: 20px;
+  
+  .availability-header {
+    margin-bottom: 20px;
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000;
+      font-family: 'Poppins' !important;
+      margin: 0;
+    }
+  }
+  
+//   .availability-content {
+//     // border-radius: 24px;
+//     // border: 1px solid #E6E6E6;
+//     // background: #FFF;
+//     // padding: 20px;
+//   }
 }

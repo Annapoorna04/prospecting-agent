@@ -1,8 +1,8 @@
-import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChild, OnDestroy } from '@angular/core';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../job-post/post-job.service';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { IAppState } from '../../../core/store/core.state';
 import { Store } from '@ngrx/store';
@@ -11,14 +11,14 @@ import { getDefaultMasterData } from '../../../core/store/master-data/master-dat
 import { NavigationStart, Router } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { isPlatformBrowser } from "@angular/common";
-import { Subscription } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
   selector: 'hb-interviewers',
   templateUrl: './interviewers.component.html',
   styleUrl: './interviewers.component.scss',
 })
-export class InterviewersComponent implements OnInit {
+export class InterviewersComponent implements OnInit, OnDestroy {
 
   @ViewChild('toggleablePanel5') toggleablePanel5: Panel | any;
   @ViewChild('toggleablePanel7') toggleablePanel7: Panel | any;
@@ -123,12 +123,15 @@ export class InterviewersComponent implements OnInit {
 
   loginData: any
   selectDate: string = '';
+  dateOption: string = 'range'; // Default to 'range' for date selection (shows dropdown)
   currentDate: Date = new Date();
   interviewerType: any = []
   interviewerTypeMaster: any = []
   experienceRange: any
   currentPage: number = 1;
   public routerSubscription: Subscription | undefined;
+  private searchSubscription: Subscription | undefined;
+  showExtraType: boolean = false; // For showing more/less interviewer types
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
@@ -209,9 +212,9 @@ export class InterviewersComponent implements OnInit {
         this.experienceRange.push(this.filterForm.value.maxExp)
         this.displayMinExperience = this.filterForm.value.minExp;
         this.displayMaxExperience = this.filterForm.value.maxExp;
-        this.first = this.filterForm.value.pageOffSet;
       }
     }
+    
     this.fetchAllInterviewers()
 
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -219,6 +222,17 @@ export class InterviewersComponent implements OnInit {
         this.handleNavigation(event.url);
       }
     });
+
+    // Setup inline search functionality
+    this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged()
+      )
+      .subscribe((searchValue: string) => {
+        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+        this.fetchAllInterviewers();
+      });
   }
 
   buildForm() {
@@ -234,6 +248,8 @@ export class InterviewersComponent implements OnInit {
       sortBy: ['Experience_Asc'],
       companyID: [this.loginData.companyID]
     })
+    this.selectDate = '';
+    this.dateOption = 'range';
   }
   vel = 1;
   ngAfterViewInit(): void {
@@ -261,6 +277,8 @@ export class InterviewersComponent implements OnInit {
     this.filterForm.get('pageOffSet')?.setValue(1)
     this.statusTemp = ''
     this.searchStatus('')
+    this.selectDate = '';
+    this.dateOption = 'range';
     this.fetchAllInterviewers()
     this.experienceRange = [0, 100];
   }
@@ -355,15 +373,34 @@ export class InterviewersComponent implements OnInit {
   }
 
   getTypeCount() {
-    let count = 0
-    if (this.interviewerType.length > 0) {
-      this.interviewerType.forEach((item: any) => {
-        if (item.display) {
-          count++
-        }
-      })
+    return this.interviewerType.filter((item: any) => item.display).length;
+  }
+
+  getCheckedType(value: any) {
+    return this.filterForm.value.interviewerStatus === value;
+  }
+
+  toggleType(data: any) {
+    const currentValue = this.filterForm.value.interviewerStatus;
+    if (currentValue === data.value) {
+      // If already selected, deselect it
+      this.filterForm.patchValue({ interviewerStatus: null });
+    } else {
+      // Select the new type
+      this.filterForm.patchValue({ interviewerStatus: data.value });
     }
-    return count
+    this.onApplyFilterClick();
+  }
+
+  onSortByChange(selected: any): void {
+    if (selected?.value !== undefined) {
+      this.filterForm.patchValue({ sortBy: selected.value });
+      this.onApplyFilterClick();
+    }
+  }
+
+  get sortByControl(): FormControl {
+    return this.filterForm.get('sortBy') as FormControl;
   }
 
   getCheckedStatus(id: any) {
@@ -416,43 +453,71 @@ export class InterviewersComponent implements OnInit {
       this.filterForm.get('maxExp')?.setValue(this.displayMaxExperience)
     }
     this.filterForm.get('minExp')?.setValue(this.displayMinExperience)
+    
+    // Apply filter immediately when slider changes
+    this.onApplyFilterClick();
   }
 
   onChangeDate() {
     this.selectDate = '';
+    // Clear date values when switching between date options
+    this.filterForm.patchValue({ minDate: null, maxDate: null });
+  }
+
+  onDateSelectionChange(selectedValue: any) {
+    const labelValue = typeof selectedValue === 'object' ? selectedValue.label : selectedValue;
+    
+    this.selectDate = labelValue;
+   
+    if (!labelValue || labelValue === '' || labelValue === 'Select Date' || labelValue === undefined) {
+      this.filterForm.patchValue({ minDate: null, maxDate: null });
+    } else {
+      this.onChangeSelectDate({ value: selectedValue });
+    }
+    
+    setTimeout(() => {
+      this.onApplyFilterClick();
+    }, 100);
   }
 
   onChangeSelectDate(event: any) {
-    if (event.value === 'Last 7 days') {
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 30 days') {
-      const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 3 months') {
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 6 months') {
-      const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    } else if (event.value === 'Last 12 months') {
-      const minDate = new Date();
-      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
-      this.filterForm.patchValue({ minDate: minDate, maxDate: new Date() });
-    }
-    else if (event.value === 'Next 6 months') {
+    const selectedValue = typeof event.value === 'object' ? event.value.label : event.value;
+    
+    if (selectedValue === 'Last 7 days') {
       const maxDate = new Date();
-      maxDate.setMonth(new Date().getMonth() + 6);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
-    }
-    else if (event.value === 'Next 12 months') {
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 7);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 30 days') {
       const maxDate = new Date();
-      maxDate.setFullYear(new Date().getFullYear() + 1);
-      this.filterForm.patchValue({ minDate: new Date(), maxDate: maxDate });
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - 30);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 3 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 3);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 6 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setMonth(minDate.getMonth() - 6);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Last 12 months') {
+      const maxDate = new Date();
+      const minDate = new Date();
+      minDate.setFullYear(minDate.getFullYear() - 1);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Next 6 months') {
+      const minDate = new Date();
+      const maxDate = new Date();
+      maxDate.setMonth(maxDate.getMonth() + 6);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
+    } else if (selectedValue === 'Next 12 months') {
+      const minDate = new Date();
+      const maxDate = new Date();
+      maxDate.setFullYear(maxDate.getFullYear() + 1);
+      this.filterForm.patchValue({ minDate: minDate, maxDate: maxDate });
     }
   }
 
@@ -475,24 +540,33 @@ export class InterviewersComponent implements OnInit {
     this.router.navigateByUrl(`company/interviewer-profile/${data.id}`)
   }
 
-  first: number = 1;
-  rows: number = 10;
-
-  onPageChange(event: any) {
-    const newPage = event.page + 1;
-    const newPageSize = event.rows;
-
-    const currentPage = this.filterForm.value.pageOffSet;
-    const currentPageSize = this.filterForm.value.pageSize;
-
-    if (newPage !== currentPage || newPageSize !== currentPageSize) {
-      this.filterForm.patchValue({
-        pageOffSet: newPage,
-        pageSize: newPageSize
-      });
-
-      this.fetchAllInterviewers();
+  getInitials(name: string): string {
+    if (!name) return '';
+    
+    const nameParts = name.trim().split(' ');
+    if (nameParts.length === 1) {
+      return nameParts[0].charAt(0).toUpperCase();
+    } else {
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
     }
+  }
+
+  getInitialsColor(data: any): string {
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
+    
+    // Use name to generate consistent color for each person
+    if (data?.name) {
+      let hash = 0;
+      for (let i = 0; i < data.name.length; i++) {
+        hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const index = Math.abs(hash) % colors.length;
+      return colors[index];
+    }
+    
+    // Fallback to userID if name is not available
+    const index = data?.userID ? data.userID % colors.length : 0;
+    return colors[index];
   }
 
   handleNavigation(targetUrl: string): void {
@@ -512,4 +586,14 @@ export class InterviewersComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+  }
+
 }
+

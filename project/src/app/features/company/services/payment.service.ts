@@ -144,8 +144,14 @@ export class PaymentService {
         return this.http.get(`${environment.aggBaseUrl}/common/gettopup?companyID=${companyID}&companySubscriptionPlanID=${companySubscriptionPlanID}`)
     }
 
-    getCompanyPointLogDetail(companyID: number): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Payment/getcompanypointlog?companyID=${companyID}`;
+    getCompanyPointLogDetail(companyID: number, page?: number, pageSize?: number): Observable<any> {
+        let url = `${environment.aggBaseUrl}/Payment/getcompanypointlog?companyID=${companyID}`;
+        if (page !== undefined) {
+            url += `&page=${page}`;
+        }
+        if (pageSize !== undefined) {
+            url += `&pageSize=${pageSize}`;
+        }
         return this.http.get<any>(url);
     }
 

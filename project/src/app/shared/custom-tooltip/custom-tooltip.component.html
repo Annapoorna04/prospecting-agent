@@ -1,0 +1,8 @@
+<span class="info-icon-wrapper"
+      [ngClass]="customClass"
+      [style.marginLeft.px]="marginLeft">
+  <img [src]="iconSrc" alt="Info" class="info-icon" tabindex="0">
+  <span class="tooltip-text">
+    <ng-content></ng-content>
+  </span>
+</span>

@@ -186,7 +186,7 @@ export class UpgradeSubscriptionComponent {
     if (subscriptionID == 8) {
       return '#052cca';
     } else if (subscriptionID == 9) {
-      return '#1ba80f'
+      return '#22BD52'
     } else if (subscriptionID == 10) {
       return '#ca9905';
     } else if (subscriptionID == 11) {

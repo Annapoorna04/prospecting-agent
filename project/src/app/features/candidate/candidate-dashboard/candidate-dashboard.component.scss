@@ -49,7 +49,7 @@
 }
 
 .green {
-   color: #1BA80F;
+   color: #22BD52;
 }
 
 .main-jobseeker-section {
@@ -84,37 +84,99 @@
 .dash-info-sections {
    margin-top: 30px;
    display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-   gap: 1rem;
+   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+   gap: 24px;
 
    .dash-info {
       display: flex;
       justify-content: space-between;
-      border-radius: 15px;
+      align-items: center;
+      border-radius: 20px;
       cursor: pointer;
-      padding: 34px 31px;
+      padding: 32px 28px;
+      background: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+
+      &:hover {
+         transform: translateY(-2px);
+         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      }
+
+      &::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         right: 0;
+         height: 4px;
+         background: linear-gradient(90deg, #22BD52, #4B78D1);
+         opacity: 0.1;
+      }
 
       .dash-detail {
          font-weight: 500;
          display: flex;
          flex-direction: column;
-         justify-content: space-around;
-         gap: 40px;
+         gap: 16px;
+         flex: 1;
 
          .count-info {
-            font-size: 45px;
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1;
+            font-family: 'Poppins', sans-serif;
          }
 
          .name-info {
-            font-size: 20px;
-            width: 130px;
-            color: #212529;
+            font-size: 16px;
+            color: #627E9A;
+            font-weight: 500;
+            line-height: 1.3;
+            max-width: 140px;
          }
       }
-   }
 
-   .dash-info>div img {
-      width: 70px;
+      .icon-container {
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         width: 80px;
+         height: 80px;
+         border-radius: 16px;
+         background: rgba(34, 189, 82, 0.08);
+         transition: all 0.3s ease;
+
+         img {
+            width: 48px;
+            height: 48px;
+            filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+         }
+      }
+
+      &:nth-child(1) .icon-container {
+         background: rgba(34, 189, 82, 0.08);
+         img {
+            filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+         }
+      }
+
+      &:nth-child(2) .icon-container {
+         background: rgba(98, 126, 154, 0.08);
+         img {
+            filter: brightness(0) saturate(100%) invert(39%) sepia(8%) saturate(1554%) hue-rotate(184deg) brightness(95%) contrast(88%);
+         }
+      }
+
+      &:nth-child(3) .icon-container {
+         background: rgba(75, 120, 209, 0.08);
+         img {
+            filter: brightness(0) saturate(100%) invert(32%) sepia(96%) saturate(1234%) hue-rotate(213deg) brightness(95%) contrast(101%);
+         }
+      }
    }
 }
 
@@ -125,56 +187,188 @@
    gap: 30px;
    height: -webkit-fill-available;
 
-   .bottom-head {
-      font-size: 20px;
-      font-weight: 500;
-   }
-
-   .interview-main-div {
-      height: 70vh;
-   }
-
-   .icon-description-collect {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-   }
-
-   .label-bold {
-      font-weight: 500;
-      font-size: 18px;
-   }
-
-   .icon-desc {
+   .section-header {
       display: flex;
       align-items: center;
-      font-size: 16px;
-      font-weight: 500;
-      white-space: nowrap;
-      gap: 10px;
+      gap: 16px;
+      margin-bottom: 20px;
+
+      .icon-container {
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         width: 48px;
+         height: 48px;
+         border-radius: 12px;
+         background: rgba(34, 189, 82, 0.08);
+         transition: all 0.3s ease;
+
+         img {
+            width: 24px;
+            height: 24px;
+            filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+         }
+      }
+
+      .bottom-head {
+         font-size: 24px;
+         font-weight: 600;
+         color: #212529;
+         margin: 0;
+         font-family: 'Poppins', sans-serif;
+      }
    }
 
+   // Today's Interviews Section
+   .today-interview {
+      .interview-main-div {
+         background: #ffffff;
+         border-radius: 20px;
+         padding: 24px;
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+         border: 1px solid rgba(0, 0, 0, 0.05);
+         height: 70vh;
+         overflow: hidden;
+         position: relative;
+
+         &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #22BD52, #4B78D1);
+            opacity: 0.1;
+         }
+      }
+   }
+
+   // Upcoming Interviews Section
    .upcoming-interview {
       .up-interview {
          display: flex;
          flex-direction: row;
          gap: 20px;
+         height: 70vh;
+      }
+
+      .first-upcoming {
+         background: #ffffff;
+         border-radius: 20px;
+         padding: 24px;
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+         border: 1px solid rgba(0, 0, 0, 0.05);
+         position: relative;
+         overflow: hidden;
+         flex: 1;
+
+         &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #22BD52, #4B78D1);
+            opacity: 0.1;
+         }
+      }
+
+      .info-upcoming {
+         background: #ffffff;
+         border-radius: 20px;
+         padding: 24px;
+         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+         border: 1px solid rgba(0, 0, 0, 0.05);
+         position: relative;
+         overflow: hidden;
+         flex: 1;
+
+         &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #22BD52, #4B78D1);
+            opacity: 0.1;
+         }
       }
 
       .upcoming-first {
          display: flex;
          flex-direction: column;
-         gap: 20px;
+         gap: 16px;
          height: 100%;
-         padding: 0.5rem;
+         padding: 0;
          overflow: auto;
+
+         &::-webkit-scrollbar {
+            width: 6px;
+         }
+
+         &::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+         }
+
+         &::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+         }
+
+         &::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+         }
+
+         // Style for each upcoming interview item
+         > div {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+
+            &:hover {
+               background: rgba(255, 255, 255, 1);
+               transform: translateY(-2px);
+               box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+               border-color: rgba(34, 189, 82, 0.2);
+            }
+         }
       }
 
-      .info-upcoming {
-         height: 70vh;
-         flex: 1;
+      .icon-description-collect {
+         display: flex;
+         gap: 16px;
+         flex-wrap: wrap;
       }
 
+      .label-bold {
+         font-weight: 600;
+         font-size: 18px;
+         color: #212529;
+         line-height: 1.3;
+      }
+
+      .icon-desc {
+         display: flex;
+         align-items: center;
+         font-size: 14px;
+         font-weight: 500;
+         white-space: nowrap;
+         gap: 8px;
+         color: #627E9A;
+
+         img {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+         }
+      }
    }
 }
 
@@ -190,25 +384,58 @@
    grid-template-columns: 1fr 1fr 1fr 1fr;
    overflow: auto;
    position: relative;
+   border-radius: 12px;
+   overflow: hidden;
+
+   &::-webkit-scrollbar {
+      width: 6px;
+   }
+
+   &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+   }
+
+   &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+   }
+
+   &::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+   }
 
    >div {
-      padding: 10px;
+      padding: 16px 12px;
+      display: flex;
+      align-items: center;
    }
 
    .tbl-interview-heading {
-      border-bottom: 1px solid #627E9A;
-      font-weight: bold;
+      background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+      border-bottom: 2px solid #22BD52;
+      font-weight: 600;
       align-items: center;
       position: sticky;
       top: 0px;
-      background-color: #fff;
-      font-size: 18px;
+      font-size: 16px;
+      color: #212529;
+      font-family: 'Poppins', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
    }
 
    .tbl-interview-body {
       align-items: center;
       cursor: pointer;
       overflow-wrap: anywhere;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      font-size: 14px;
+
+      &:hover {
+         background: rgba(34, 189, 82, 0.05);
+      }
    }
 }
 
@@ -222,6 +449,115 @@
 ::ng-deep hb-candidate-dashboard .weekPicker .p-datepicker-inline {
    border: none !important;
    box-shadow: none !important;
+   background: transparent !important;
+   padding: 0 !important;
+
+   .p-datepicker-header {
+      background: linear-gradient(135deg, #22BD52, #4B78D1) !important;
+      color: white !important;
+      border-radius: 12px 12px 0 0 !important;
+      padding: 16px !important;
+      margin: 0 !important;
+
+      .p-datepicker-title {
+         font-weight: 600 !important;
+         font-size: 16px !important;
+         font-family: 'Poppins', sans-serif !important;
+      }
+
+      .p-datepicker-prev,
+      .p-datepicker-next {
+         color: white !important;
+         background: rgba(255, 255, 255, 0.2) !important;
+         border-radius: 8px !important;
+         width: 32px !important;
+         height: 32px !important;
+
+         &:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+         }
+      }
+   }
+
+   .p-datepicker-calendar-container {
+      padding: 16px !important;
+      background: white !important;
+      border-radius: 0 0 12px 12px !important;
+
+      .p-datepicker-calendar {
+         .p-datepicker-weekheader {
+            th {
+               color: #627E9A !important;
+               font-weight: 600 !important;
+               font-size: 12px !important;
+               padding: 8px !important;
+               font-family: 'Poppins', sans-serif !important;
+            }
+         }
+
+         tbody {
+            td {
+               padding: 4px !important;
+
+               span {
+                  border-radius: 8px !important;
+                  width: 32px !important;
+                  height: 32px !important;
+                  display: flex !important;
+                  align-items: center !important;
+                  justify-content: center !important;
+                  font-size: 14px !important;
+                  font-weight: 500 !important;
+                  transition: all 0.2s ease !important;
+
+                  &:hover {
+                     background: rgba(34, 189, 82, 0.1) !important;
+                     color: #22BD52 !important;
+                  }
+
+                  &.p-highlight {
+                     background: #22BD52 !important;
+                     color: white !important;
+                  }
+
+                  &.available-date {
+                     color: #22BD52 !important;
+                     position: relative !important;
+
+                     &::after {
+                        content: '' !important;
+                        position: absolute !important;
+                        bottom: 2px !important;
+                        left: 50% !important;
+                        transform: translateX(-50%) !important;
+                        width: 4px !important;
+                        height: 4px !important;
+                        background: #22BD52 !important;
+                        border-radius: 50% !important;
+                     }
+                  }
+
+                  &.scheduled-date {
+                     color: #EF8128 !important;
+                     position: relative !important;
+
+                     &::after {
+                        content: '' !important;
+                        position: absolute !important;
+                        bottom: 2px !important;
+                        left: 50% !important;
+                        transform: translateX(-50%) !important;
+                        width: 4px !important;
+                        height: 4px !important;
+                        background: #EF8128 !important;
+                        border-radius: 50% !important;
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
 }
 
 ::ng-deep .p-datatable .p-datatable-thead>tr>th {
@@ -241,9 +577,121 @@
    gap: 10px;
 }
 
+// Date Filter Panel Styling
+::ng-deep .p-overlaypanel {
+   .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+
+      .icon-container {
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         width: 40px;
+         height: 40px;
+         border-radius: 10px;
+         background: rgba(34, 189, 82, 0.08);
+         transition: all 0.3s ease;
+
+         img {
+            width: 20px;
+            height: 20px;
+            filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+         }
+      }
+
+      span {
+         font-weight: 600;
+         font-family: 'Poppins', sans-serif;
+      }
+   }
+}
+
 @media screen and (max-width: 745px) {
    .filterButton {
       flex-direction: column;
+   }
+
+   .dash-info-sections {
+      grid-template-columns: 1fr;
+      gap: 16px;
+
+      .dash-info {
+         padding: 24px 20px;
+
+         .dash-detail {
+            .count-info {
+               font-size: 40px;
+            }
+
+            .name-info {
+               font-size: 14px;
+            }
+         }
+
+         .icon-container {
+            width: 60px;
+            height: 60px;
+
+            img {
+               width: 36px;
+               height: 36px;
+            }
+         }
+      }
+   }
+}
+
+@media screen and (max-width: 1024px) {
+   .dash-info-sections {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+
+      .dash-info {
+         padding: 28px 24px;
+
+         .dash-detail {
+            .count-info {
+               font-size: 44px;
+            }
+
+            .name-info {
+               font-size: 15px;
+            }
+         }
+
+         .icon-container {
+            width: 70px;
+            height: 70px;
+
+            img {
+               width: 42px;
+               height: 42px;
+            }
+         }
+      }
+   }
+
+   .bottom-info-sections {
+      .section-header {
+         gap: 14px;
+
+         .icon-container {
+            width: 44px;
+            height: 44px;
+
+            img {
+               width: 22px;
+               height: 22px;
+            }
+         }
+
+         .bottom-head {
+            font-size: 22px;
+         }
+      }
    }
 }
 
@@ -252,10 +700,22 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-   }
 
-   .info-upcoming {
-      height: 42vh !important;
+      .today-interview {
+         .interview-main-div {
+            height: 50vh;
+         }
+      }
+
+      .upcoming-interview {
+         .up-interview {
+            height: auto;
+         }
+
+         .info-upcoming {
+            height: 42vh !important;
+         }
+      }
    }
 }
 
@@ -272,6 +732,44 @@
 @media screen and (max-width: 850px) {
    .up-interview {
       display: block !important;
+   }
+
+   .bottom-info-sections {
+      .section-header {
+         gap: 12px;
+         margin-bottom: 16px;
+
+         .icon-container {
+            width: 40px;
+            height: 40px;
+
+            img {
+               width: 20px;
+               height: 20px;
+            }
+         }
+
+         .bottom-head {
+            font-size: 20px;
+         }
+      }
+
+      .today-interview {
+         .interview-main-div {
+            padding: 16px;
+         }
+      }
+
+      .upcoming-interview {
+         .first-upcoming,
+         .info-upcoming {
+            padding: 16px;
+         }
+
+         .upcoming-first > div {
+            padding: 16px;
+         }
+      }
    }
 }
 
@@ -296,7 +794,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background-color: #1BA80F !important;
+    background-color: #22BD52 !important;
     color: #ffffff;
     border: none;
     padding: 10px 22px;

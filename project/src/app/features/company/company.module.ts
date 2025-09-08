@@ -46,7 +46,29 @@ import { InviteJobseekersComponent } from './invite-jobseekers/invite-jobseekers
 import { ReinitiateInterviewComponent } from './reinitiate-interview/reinitiate-interview.component';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { DashboardAllJobPostingsComponent } from './company-dashboard/dashboard-pages/dashboard-all-job-postings/dashboard-all-job-postings.component';
+import { CandidatePipelineComponent } from './company-dashboard/dashboard-pages/candidate-pipeline/candidate-pipeline.component';
+import { DashboardAllInterviewsComponent } from './company-dashboard/dashboard-pages/dashboard-all-interviews/dashboard-all-interviews.component';
+import { DashboardJobPostingsComponent } from './company-dashboard/dashboard-pages/dashboard-job-postings/dashboard-job-postings.component';
+import { PostNewJobComponent } from './company-dashboard/dashboard-pages/post-new-job/post-new-job.component';
+import { RecentActivitiesComponent } from './company-dashboard/dashboard-pages/recent-activities/recent-activities.component';
+import { TopRecruiterComponent } from './company-dashboard/dashboard-pages/top-recruiter/top-recruiter.component';
+import { UpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/upcoming-interviews.component';
+import { PendingProfileInformationComponent } from './company-dashboard/dashboard-pages/pending-profile-information/pending-profile-information.component';
+import { MaterialModule } from "../../shared/material.module";
+import { WidgetDashboardComponent } from './company-dashboard/dashboard-pages/widget-dashboard/widget-dashboard.component';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { CompanyManagementComponent } from './company-management/company-management.component';
+import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
+import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
+import { InviteModalComponent } from './company-dashboard/dashboard-pages/post-new-job/modals/invite-modal.component';
+import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
+import { PerformanceStatisticsComponent } from './company-dashboard/dashboard-pages/performance-statistics/performance-statistics.component';
+import { MessageService } from 'primeng/api';
+import { PendingActionComponent } from './company-dashboard/dashboard-pages/pending-action/pending-action.component';
+import { InterviewsUpcomingInterviewsComponent } from './company-dashboard/dashboard-pages/upcoming-interviews/interviews-upcoming-interviews/interviews-upcoming-interviews.component';
+import { InterviewerModule } from '../interviewer/interviewer.module';
 
 
 @NgModule({
@@ -93,9 +115,27 @@ import { ReactiveFormsModule } from '@angular/forms';
     InviteJobseekersComponent,
     ReinitiateInterviewComponent,
     InterviewsTabComponent,
-    BulkUploadComponent
+    BulkUploadComponent,
+    DashboardAllJobPostingsComponent,
+    CandidatePipelineComponent,
+    DashboardAllInterviewsComponent,
+    DashboardJobPostingsComponent,
+    PostNewJobComponent,
+    RecentActivitiesComponent,
+    TopRecruiterComponent,
+    UpcomingInterviewsComponent,
+    PendingProfileInformationComponent,
+    WidgetDashboardComponent,
+    CompanyManagementComponent,
+    AppliedCandidateDetailsComponent,
+    AppliedCandidateDetailsPageComponent,
+    InviteModalComponent,
+    ScheduleInterViewTZV02Component,
+    PerformanceStatisticsComponent,
+    PendingActionComponent,
+    InterviewsUpcomingInterviewsComponent
   ],
-  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective],
+  imports: [SharedModule, CompanyRoutingModule, FullCalendarModule, NgxEchartsDirective, MaterialModule, OverlayPanelModule, FormsModule, InterviewerModule],
   exports: [
     CompanyUserComponent,
     CompanyUsersComponent,
@@ -109,6 +149,6 @@ import { ReactiveFormsModule } from '@angular/forms';
     BulkUploadComponent,
     ReactiveFormsModule
   ],
-  providers: [CompanyService, CountryService],
+  providers: [CompanyService, CountryService, MessageService],
 })
 export class CompanyModule {}

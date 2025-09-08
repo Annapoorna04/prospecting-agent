@@ -1,0 +1,31 @@
+<div class="custom-dropdown" [ngClass]="[customClass, searchable ? 'searchable' : '', error ? 'error' : '', disabled ? 'disabled' : '']" [class.active]="isDropdownOpen">
+    <div class="selected-option" *ngIf="!searchable" (click)="toggleDropdown()" [class.disabled]="disabled">
+        <span [class.selected]="selectedObject">{{ selectedObject ? selectedObject[optionLabel] : placeholder }}</span>
+        <i class="dropdown-arrow"></i>
+    </div>
+    <div class="selected-option" *ngIf="searchable">
+        <input type="text" class="dropdown-search-input" [placeholder]="placeholder" [(ngModel)]="searchText"
+            (focus)="openDropdownOnInput()" (input)="onInputChange($event)" (keydown)="onSearchKeydown($event)"
+            (paste)="onPaste($event)" (blur)="onInputBlur()" autocomplete="off" [disabled]="disabled" [maxlength]="maxlength" 
+            data-lpignore="true" data-form-type="other" />
+        <i class="dropdown-arrow" (mousedown)="toggleDropdown()"></i>
+    </div>
+    <div class="dropdown-menu" [class.show]="isDropdownOpen">
+        <div class="options-container">
+            <div class="option" *ngFor="let option of filteredOptions; let i = index"
+                (mousedown)="selectOption(option); $event.stopPropagation()"
+                [ngClass]="{'selected': isSelected(option), 'highlighted': i === highlightedOptionIndex, 'disabled': disabled}">
+                <ng-container *ngIf="multiSelect">
+                    <input type="checkbox" [checked]="isSelected(option)" (click)="$event.stopPropagation()" [disabled]="disabled" />
+                </ng-container>
+                <span>{{ option[optionLabel] }}</span>
+                <img *ngIf="showCheckmark && isSelected(option) && !multiSelect"
+                    src="../../../../assets/images-v2/check.svg" alt="Selected" class="check-mark">
+            </div>
+            <div class="option add-new" *ngIf="allowAddNew && searchText && !isSearchTextInOptions()"
+                (mousedown)="addNewValue(); $event.stopPropagation()" [class.disabled]="disabled">
+                <span>Add "{{searchText}}" as a new skill</span>
+            </div>
+        </div>
+    </div>
+</div>

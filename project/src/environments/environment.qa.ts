@@ -20,6 +20,6 @@ export const environment = {
     scope: 'r_basicprofile openid profile email'
   },
   videocallingBaseUrl: 'https://videocallingqa.hiperbrains.com',
-  showHiperBrainsToggle: false,
-  hiperBrainsUrl: 'https://hbqa.hiperbrains.com'
+  showOldHiperBrainsToggle: false,
+  oldHiperBrainsUrl: 'https://qa.hiperbrains.com'
 };

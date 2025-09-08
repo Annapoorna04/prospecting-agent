@@ -1,38 +1,297 @@
-<div class='demo-app'>
-  <div *ngIf="showCalendar">
-    <full-calendar #calendar [options]='calendarOptions()'>
-      <ng-template #eventContent let-arg let-index="index">
-        <div class="flex flex-col gap-2">
-          <span *ngIf="arg?.index == 0" class="flex justify-end">
-            <span class="material-symbols-outlined">
-              edit_note
-            </span>
-          </span>
-          <span class="flex flex-row gap-4">
-            <span class="flex flex-col gap-2">
-              <span *ngIf="checkInterview(arg?.event?.title); else normalDate" [ngStyle]="{'color': '#18B90A'}"
-                (mouseenter)="fetchPopupData(arg, arg?.event?.title, $event)"
-                (mouseleave)="hideTooltip(arg, arg?.event?.title)">
-                {{ filterAvail(arg?.event?.title) }}
-                <div style="position: relative;" [id]="returnTipDate(arg, arg?.event?.title)" #dynamicDiv>
-                  <ng-container *ngIf="showTooltip">
-                    <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
-                  </ng-container>
-                </div>
-              </span>
-              <ng-template #normalDate>
-                <span style="z-index: 10 !important;">
-                  {{ filterAvail(arg?.event?.title) }}
-                </span>
-              </ng-template>
-            </span>
-          </span>
+<div class="calendar-layout">
+  <!-- Left Side - Collapse Panel -->
+  <div class="left-side-collapse-panel" [class.collapsed]="isLeftPanelCollapsed">
+    <!-- Panel Content (hidden when collapsed) -->
+    <div class="panel-content" *ngIf="!isLeftPanelCollapsed">
+      <!-- Timezone Display -->
+      <div class="timezone-section">
+        <span class="material-symbols-outlined location-icon">location_on</span>
+        <span class="timezone-text">Time zone : {{ getCurrentTimezone() }}</span>
+        <span class="material-symbols-outlined info-icon">info</span>
+      </div>
+      
+      <!-- Collapse Toggle Button (inside the card) -->
+      <div class="collapse-toggle-inside" (click)="toggleLeftPanel()">
+        <img src="assets/images-v2/collapse_button_expanded.svg" alt="Collapse" class="toggle-icon">
+      </div>
+      
+      <!-- Add Availability Button -->
+      <button class="add-availability-btn" (click)="openAddAvailability()">
+        <span class="material-symbols-outlined">add</span>
+        Add Availability
+      </button>
+      
+      <!-- Existing Availability Section -->
+      <div class="existing-availability">
+        <div class="availability-header">
+          <span class="material-symbols-outlined clock-icon">schedule</span>
+          <h4>Existing Availability</h4>
         </div>
-      </ng-template>
-    </full-calendar>
+        <div class="availability-list">
+          <div class="availability-item" *ngFor="let availability of existingAvailabilityList; trackBy: trackAvailabilityById">
+            <span class="availability-time">{{ availability.time }}</span>
+            <span class="availability-repeat">{{ availability.repeat }}</span>
+            <button class="delete-btn" (click)="deleteAvailability(availability)" 
+                    [attr.aria-label]="'Delete ' + availability.repeat + ' availability'"
+                    title="Delete availability">
+              <img src="assets/images-v2/delete.svg" alt="Delete" class="delete-icon">
+            </button>
+          </div>
+          
+          <!-- No availability message -->
+          <div class="no-availability" *ngIf="existingAvailabilityList.length === 0">
+            <span class="material-symbols-outlined">schedule</span>
+            <p>No availability set yet</p>
+            <small>Click "Add Availability" to get started</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Collapsed State - Show only + button -->
+    <div class="collapsed-content" *ngIf="isLeftPanelCollapsed">
+      <!-- Collapse Toggle Button (in collapsed state) -->
+      <div class="collapse-toggle-collapsed" (click)="toggleLeftPanel()">
+        <img src="assets/images-v2/collapse_button_collapsed.svg" alt="Expand" class="toggle-icon">
+      </div>
+      
+      <button class="collapsed-add-btn" (click)="openAddAvailability()" title="Add Availability">
+        <span class="material-symbols-outlined">add</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Right Side - Main Calendar with Week/Month Toggle -->
+  <div class="right-side-main-calendar">
+    <div class="main-calendar-header">
+      <div class="calendar-navigation">
+        <span class="current-date-display">{{ getCurrentDateDisplay() }}</span>
+        <div class="nav-controls">
+          <button class="nav-arrow prev" (click)="goToPreviousMonth()" [disabled]="isPreviousMonthDisabled()">
+            <span class="material-symbols-outlined">chevron_left</span>
+          </button>
+          <button class="nav-arrow next" (click)="goToNextMonth()" [disabled]="isNextMonthDisabled()">
+            <span class="material-symbols-outlined">chevron_right</span>
+          </button>
+        </div>
+      </div>
+      
+      <div class="header-right-section">
+        <div class="view-toggle">
+          <button class="toggle-btn" [class.active]="currentView === 'week'" (click)="switchToWeekView()">
+            Week
+          </button>
+          <button class="toggle-btn" [class.active]="currentView === 'month'" (click)="switchToMonthView()">
+            Month
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="main-calendar-container">
+      <div class='demo-app'>
+        <div *ngIf="showCalendar">
+          <full-calendar #calendar [options]='calendarOptions()'>
+            <!-- Custom week view header template -->
+            <ng-template #dayHeaderCellContent let-arg>
+              <div *ngIf="currentView === 'week'" class="week-header-content">
+                <span class="day-abbreviation">{{ getDayAbbreviationForDate(arg.date) }}</span>
+                <span class="date-number" [class.current-date]="isCurrentDate(arg.date)">
+                  {{ getDateNumber(arg.date) }}
+                </span>
+              </div>
+              <div *ngIf="currentView !== 'week'">
+                {{ arg.date | date:'shortDate' }}
+              </div>
+            </ng-template>
+            
+            <ng-template #eventContent let-arg let-index="index">
+              <div class="flex flex-col gap-2">
+                <span *ngIf="arg?.index == 0" class="flex justify-end edit-dots-container">
+                  <span class="material-symbols-outlined edit-dots" (click)="showEditOptions($event, arg)">
+                    more_horiz
+                  </span>
+                </span>
+                <span class="flex flex-row gap-4">
+                  <span class="flex flex-col gap-2">
+                    <!-- View More Button -->
+                    <span *ngIf="arg?.event?.extendedProps?.isViewMoreButton" class="view-more-button" 
+                          (click)="showAllSlots(arg?.event?.extendedProps?.date, $event)">
+                      <span class="view-more-text">View more ({{ arg?.event?.extendedProps?.hiddenSlots }} more)</span>
+                    </span>
+                    
+                    <!-- Debug info -->
+                    <span *ngIf="arg?.event?.extendedProps?.isViewMoreButton" style="font-size: 10px; color: red;">
+                      DEBUG: View more button should show
+                    </span>
+                    
+                    <!-- Regular Availability Slots -->
+                    <span *ngIf="!arg?.event?.extendedProps?.isViewMoreButton" 
+                          [ngStyle]="{'color': hasInterviewDataForSlot(arg, arg?.event?.title) ? '#18B90A' : '#333'}"
+                          (mouseenter)="fetchPopupData(arg, arg?.event?.title, $event)"
+                          (mouseleave)="hideTooltip(arg, arg?.event?.title)"
+                          style="cursor: pointer;"
+                          [title]="hasInterviewDataForSlot(arg, arg?.event?.title) ? 'Hover for interview details' : 'Availability slot'">
+                      <!-- Week view: Show Available heading + time -->
+                      <div *ngIf="currentView === 'week'" class="week-event-content">
+                        <span class="available-text">Available</span>
+                        <span class="time-range-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      </div>
+                      <!-- Month view: Show only time -->
+                      <span *ngIf="currentView !== 'week'" class="slot-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      <div style="position: absolute; z-index: 10000; top: 0; left: 0;" [id]="returnTipDate(arg, arg?.event?.title)" #dynamicDiv>
+                        <ng-container *ngIf="showTooltip && currentInterview">
+                          <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
+                        </ng-container>
+                      </div>
+                    </span>
+                  </span>
+                </span>
+              </div>
+            </ng-template>
+          </full-calendar>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
+<!-- Weekly Hours Dialog -->
+<p-dialog header="Title" header="Header" [(visible)]="showWeeklyHoursDialog" [style]="{width: 'clamp(80vw,90%,1200px)'}"
+    [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
+    <ng-template pTemplate="header">
+        <h2>{{'Add date specific hours' | customtitlecase}}</h2>
+    </ng-template>
+    <div style="width: 100%;" class="dialog-content">
+        <!-- Main Heading at the top -->
+        <div class="main-dialog-header">
+            <h2>Select the date(s) you want to assign specific hours</h2>
+        </div>
+        
+        <div class="dialog-layout">
+            <!-- Left Section: Calendar -->
+            <div class="left-section">
+                <div class="calendar-container">
+                    <p-calendar class="weekPicker" [inline]="true" selectionMode="multiple"
+                        [ngModel]="selectedDateCalendar" [ngModelOptions]="{standalone: true}" [maxDate]="maxDateSat" [minDate]="minDateSat"
+                        (onSelect)="onChangeEndDate($event)" (ngModelChange)="onDateCalendarChange($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"
+                        (onDateSelect)="onCalendarDateSelect($event)" (dblclick)="onCalendarDoubleClick($event)"></p-calendar>
+                </div>
+            </div>
+
+            <!-- Right Section: Time Slots Grid -->
+            <div class="right-section">
+                <!-- Time Slots Selection Header -->
+                <div class="time-slots-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <span class="material-symbols-outlined">schedule</span>
+                        </div>
+                        <h3>Select the slots you are available?</h3>
+                    </div>
+                    <p class="sub-instruction">Select slots to add it to your availability</p>
+                </div>
+                
+                <!-- Time Slots Grid -->
+                <div class="time-slots-grid">
+                    <div class="time-slot" 
+                         *ngFor="let timeSlot of timeSlotOptions; let i = index"
+                         [class.selected]="isTimeSlotSelected(timeSlot)"
+                         (click)="toggleTimeSlot(timeSlot)">
+                        {{timeSlot.label}}
+                    </div>
+                </div>
+                
+                <!-- Availability Type Selection -->
+                <div class="availability-type-section">
+
+                    
+                    <div class="availability-options">
+                        <div class="option-group">
+                            <div class="radio-option" [class.selected]="selectedAvailabilityType === 'oneTime'">
+                                <input type="radio" id="oneTime" name="availabilityType" value="oneTime" 
+                                       [checked]="selectedAvailabilityType === 'oneTime'" (change)="setAvailabilityType('oneTime')">
+                                <label for="oneTime">One time</label>
+                            </div>
+                        </div>
+                        
+                        <div class="option-group">
+                            <div class="radio-option" [class.selected]="selectedAvailabilityType === 'repeat'">
+                                <input type="radio" id="repeat" name="availabilityType" value="repeat" 
+                                       [checked]="selectedAvailabilityType === 'repeat'" (change)="setAvailabilityType('repeat')">
+                                <label for="repeat">Repeat</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Repeat Options (shown below both radio buttons when Repeat is selected) -->
+                    <div class="repeat-options" *ngIf="selectedAvailabilityType === 'repeat'">
+                        <div class="repeat-options-left">
+                            <div class="repeat-frequency">
+                                <span class="material-symbols-outlined refresh-icon">refresh</span>
+                                <span>Repeat every</span>
+                                <div class="dropdown-group">
+                                    <app-custom-dropdown 
+                                        [options]="intervalOptions" 
+                                        [selectedOption]="getSelectedIntervalOption()"
+                                        (selectionChange)="onIntervalChange($event)"
+                                        class="interval-dropdown">
+                                    </app-custom-dropdown>
+                                    <app-custom-dropdown 
+                                        [options]="unitOptions" 
+                                        [selectedOption]="getSelectedUnitOption()"
+                                        (selectionChange)="onUnitChange($event)"
+                                        class="unit-dropdown">
+                                    </app-custom-dropdown>
+                                </div>
+                            </div>
+                            
+                            <!-- Day Selection (only for weekly) -->
+                            <div class="day-selection" *ngIf="repeatUnit === 'week'">
+                                <div class="day-button" 
+                                     *ngFor="let day of weekDayLabels; let i = index"
+                                     [class.selected]="selectedWeekDays.includes(i)"
+                                     (click)="toggleWeekDay(i)">
+                                    {{ day }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Repeat Summary -->
+                        <div class="repeat-summary" *ngIf="selectedAvailabilityType === 'repeat'">
+                            <span class="material-symbols-outlined info-icon">info</span>
+                            <span class="summary-text">
+                                {{ getRepeatSummaryWithoutUntil() }}
+                                <span class="end-date-display" (click)="openEndDatePicker($event)">
+                                    {{ getFormattedEndDate() || 'No end date' }}
+                                    <span class="material-symbols-outlined calendar-icon">expand_more</span>
+                                </span>
+                                <button type="button" class="remove-end-date" (click)="removeEndDate()">
+                                    Remove end date
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                        </div>
+                        
+                        <!-- Information Note -->
+                        <div class="info-note" *ngIf="selectedDateCalendar && selectedDateCalendar.length > 1">
+                            <span class="material-symbols-outlined info-icon">info</span>
+                            <span>The repeat event option is available only when a single date is selected, not for multiple dates</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+    <ng-template pTemplate="footer">
+        <div class="dialog-footer">
+            <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary cancel-btn"
+                (click)="closeWeeklyHoursDialog()"></button>
+            <button [disabled]="!isSaveButtonEnabled" pButton type="submit"
+                class="p-button-primary save-btn" label="Save Availability" (click)="saveDateWiseTime()"></button>
+        </div>
+    </ng-template>
+</p-dialog>
 
 <p-dialog header="Title" header="Header" [(visible)]="showDateAvailability" [breakpoints]="{ '960px': '75vw' }"
   [style]="{width: '40vw'}" [modal]="true" [contentStyle]="{'overflow':'visible'}" [formGroup]="weeklyHoursFormGroup">
@@ -50,9 +309,9 @@
     <div *ngIf="showDateAvailability"
       style="display: flex;flex-direction: row;gap: 10px;justify-content: space-between;">
       <p style="font-weight: 600;font-size: 18px">
-        What hours you are available?
+        What hours you are?
       </p>
-      <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+      <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
           (click)="addData({ code:'availTimeAllDate', name:'availTimeAllDate'})">
           add
         </span> </div>
@@ -98,7 +357,7 @@
   <ng-template pTemplate="footer">
     <div *ngIf="showDateAvailability" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #1ba80f" (click)="showDateAvailability = false" (click)="selectedData = null"></button>
+        style="color: #22BD52" (click)="showDateAvailability = false" (click)="selectedData = null"></button>
       <button [disabled]="getDateArray.invalid || selectedDateCalendar.length == 0" pButton type="submit"
         class="p-button-primary " label="Apply" (click)="saveDateWiseTime()"></button>
     </div>
@@ -132,12 +391,12 @@
               </div>
 
               <div style="display: flex;flex-direction: row;gap: 10px;">
-                <div> <span class="material-symbols-outlined" style="color: #1BA80F !important;cursor: pointer;"
+                <div> <span class="material-symbols-outlined" style="color: #22BD52 !important;cursor: pointer;"
                     (click)="addData(data)">
                     add
                   </span> </div>
                 <div>
-                  <!-- <span class="material-symbols-outlined" style="color: #1BA80F !important; cursor: pointer;"
+                  <!-- <span class="material-symbols-outlined" style="color: #22BD52 !important; cursor: pointer;"
                     (click)="toggleMenu(pointIndex,data.name)">
                     content_copy
                   </span> -->
@@ -200,10 +459,47 @@
   <ng-template pTemplate="footer">
     <div *ngIf="showWeekAvailability" class="col-12 d-flex justify-content-end flex-wrap gap-4  pt-4">
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #1ba80f" (click)="showWeekAvailability = false" (click)="selectedDay = null"
+        style="color: #22BD52" (click)="showWeekAvailability = false" (click)="selectedDay = null"
         (click)="selectedWeekDay = []"></button>
       <button pButton type="submit" [disabled]="selectedDay ? getFromarrayControls(selectedDay).invalid : false"
         class="p-button-primary " label="Apply" (click)="preparePayload()"></button>
     </div>
+  </ng-template>
+</p-dialog>
+
+<!-- End Date Picker - Direct Calendar -->
+<div *ngIf="showEndDatePickerDialog" class="end-date-picker-overlay" (click)="onEndDatePickerHide()">
+    <div class="end-date-picker-calendar" (click)="$event.stopPropagation()">
+        <p-calendar [(ngModel)]="tempEndDate" 
+                   [inline]="true"
+                   [showIcon]="false" 
+                   dateFormat="yy-mm-dd"
+                   [minDate]="minEndDate"
+                   (onSelect)="onEndDateSelected($event)">
+        </p-calendar>
+    </div>
+</div>
+
+<!-- Edit Options Context Menu -->
+<p-menu #editOptionsMenu [model]="editOptionsItems" [popup]="true" [appendTo]="'body'"></p-menu>
+
+<!-- All Slots Dialog -->
+<p-dialog header="All Available Slots" [(visible)]="showAllSlotsDialogVisible" [style]="{width: '400px'}" [modal]="true">
+  <ng-template pTemplate="header">
+    <h3>Available Slots for {{ selectedDateForAllSlots?.date | date:'mediumDate' }}</h3>
+  </ng-template>
+  
+  <div class="all-slots-content" *ngIf="selectedDateForAllSlots">
+    <div class="slot-item" *ngFor="let slot of selectedDateForAllSlots.availabilityTimeDTO; let i = index">
+      <div class="slot-time">
+        <span class="time-range">{{ formatTimeForDisplay(slot.startTime) }} - {{ formatTimeForDisplay(slot.endTime) }}</span>
+        <span class="slot-number">Slot {{ i + 1 }}</span>
+      </div>
+    </div>
+  </div>
+  
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Close" class="p-button-outlined" 
+            (click)="showAllSlotsDialogVisible = false"></button>
   </ng-template>
 </p-dialog>

@@ -17,6 +17,8 @@ import { selectCountries } from '../../../core/store/master-data/master-data.sel
 import { selectCompanies } from '../../../core/store/company/company.selectors';
 import { isPlatformBrowser } from '@angular/common';
 import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
+import { CountryService } from '../../../features/company/services/country.service';
+
 @Component({
   selector: 'hb-signup',
   templateUrl: './signup.component.html',
@@ -24,8 +26,8 @@ import { isFreeEmailDomain } from '../../../data/free-email-domains.constants';
 })
 export class SignupComponent implements OnInit {
   terms: boolean = false;
-  showPassword: boolean = true;
-  showConfirmPassword: boolean = true;
+  showPassword: boolean = false;
+  showConfirmPassword: boolean = false;
   countries: ICountry[] = [];
   companies: ICompany[] = [];
   pageType?: string = '';
@@ -37,11 +39,16 @@ export class SignupComponent implements OnInit {
   signupType: string | null = null;
   isCanada: boolean = false;
   signupForm!: any
-  selectedCountry: any = null
+  selectedCountry: any = null;
+  selectedPhoneCountry: any = null;
+  selectedPhoneCode: any = null
   ciID = null;
   iid = null;
   cid = null;
   isPhoneValid: boolean = false;
+  phoneCountries: ICountry[] = [];
+  selectedCountryObject: any;
+  termsContent: string = '';
   constructor(private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
@@ -50,7 +57,8 @@ export class SignupComponent implements OnInit {
     private toastService: MessageService,
     private commonService: CommonService,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private loadingService: LoadingSpinnerService) {
+    private loadingService: LoadingSpinnerService,
+    private countryService: CountryService) {
     this.loadingService.hideLoading()
   }
 
@@ -67,14 +75,53 @@ export class SignupComponent implements OnInit {
           this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
           this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
         ]).subscribe((([countries, companies]) => {
-          this.countries = countries ?? [];
+          this.countries = (countries ?? []).map((c: any) => ({
+            label: c.countryName,
+            value: c.countryID,
+            isoCode: c.ISOCode || c.isoCode,
+            ...c
+          }));
+          const countryList = this.countryService.GetCountryList();
+          const allowedCountries = ['Canada', 'India', 'United States'];
+          this.phoneCountries = countryList
+            .filter((c: any) => allowedCountries.includes(c.Name))
+            .map((c: any) => ({
+              label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
+              value: c.CountryPhoneCode.trim(),
+              ISOCode: c.ISOCode,
+              ...c
+            }));
           this.companies = companies.allCompanies;
           this.loadingService.hideLoading()
         }));
       }
       else {
-        this.countries = data?.core?.masterData?.countries;
+        this.countries = (data?.core?.masterData?.countries ?? []).map((c: any) => ({
+          label: c.countryName,
+          value: c.countryID,
+          isoCode: c.ISOCode || c.isoCode,
+          ...c
+        }));
+        const countryList = this.countryService.GetCountryList();
+        const allowedCountries = ['Canada', 'India', 'United States'];
+        this.phoneCountries = countryList
+          .filter((c: any) => allowedCountries.includes(c.Name))
+          .map((c: any) => ({
+            label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
+            value: c.CountryPhoneCode.trim(),
+            ISOCode: c.ISOCode,
+            ...c
+          }));
       }
+      // Fetch Terms and Conditions for Signup
+      this.commonService.getTermsAndConditions('Signup')
+        .subscribe((res: any) => {
+          if (res?.data?.termsAndConditions) {
+            this.termsContent = res.data.termsAndConditions;
+          } else {
+            this.termsContent = '';
+          }
+        });
     }
     this.pageType = this.route.snapshot.params['type'];
 
@@ -86,6 +133,22 @@ export class SignupComponent implements OnInit {
     }
     const userType = this.userService.getUserType(this.pageType ?? '');
     this.signupForm.controls.userType.setValue(userType);
+
+    if (this.pageType === 'candidate' || this.pageType === 'interviewer') {
+      const defaultPhoneCode = this.phoneCountries.find(
+        c => ((c as any).CountryPhoneCode === '+1' || (c as any).value === '+1') && ((c as any).ISOCode === 'US' || ((c as any).label && (c as any).label.includes('US')))
+      );
+      if (defaultPhoneCode) {
+        this.selectedPhoneCode = defaultPhoneCode;
+        this.signupForm.get('phoneISDCode')?.setValue((defaultPhoneCode as any).value);
+      }
+    }
+
+    const initialCountryID = this.signupForm.get('countryID')?.value;
+    if (initialCountryID) {
+      this.selectedCountry = this.countries.find(c => c.countryID === initialCountryID || (c as any).value === initialCountryID);
+      this.selectedPhoneCountry = this.selectedCountry; // Set initial phone picker country to match
+    }
 
     switch (this.pageType) {
       case pageTypeConstants.company:
@@ -113,13 +176,11 @@ export class SignupComponent implements OnInit {
         temp = temp.filter((e: any) => {
           return e.countryID == newValue
         })
-        this.selectedCountry = temp[0].isdCode
-        if(temp[0].countryName == 'Canada'){
+        if (temp[0].countryName == 'Canada') {
           this.isCanada = true;
         } else {
           this.isCanada = false;
         }
-
       }
     })
   }
@@ -150,6 +211,13 @@ export class SignupComponent implements OnInit {
         this.signupThroughInvite();
       } else {
         if (this.pageType === 'interviewer') {
+          let countryID = this.signupForm.value.countryID;
+          if (typeof countryID === 'object') {
+            countryID = countryID.countryID || countryID.value;
+          }
+          this.signupForm.get('countryID').setValue(
+            countryID !== undefined && countryID !== null && countryID !== '' ? Number(countryID) : null
+          );
           this.userService.interviewerSignUp(this.signupForm).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
@@ -161,7 +229,7 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
-                
+
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
@@ -180,7 +248,19 @@ export class SignupComponent implements OnInit {
             }
           });
         } else if (this.pageType === 'candidate') {
-          this.userService.candidatesignUp(this.signupForm.value).subscribe({
+          // Build correct payload for candidate
+          const formValue = { ...this.signupForm.value };
+          const countryID = typeof formValue.countryID === 'object' ? formValue.countryID.countryID || formValue.countryID.value : formValue.countryID;
+          const phoneISDCode = formValue.phoneISDCode || '';
+          const mobile = formValue.mobile || '';
+          const payload = {
+            ...formValue,
+            countryID: Number(countryID),
+            mobile: `${phoneISDCode}-${mobile}`,
+            cid: 0,
+            invitationFrom: 0
+          };
+          this.userService.candidatesignUp(payload).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
                 this.toastService.add({
@@ -200,7 +280,6 @@ export class SignupComponent implements OnInit {
               }
             },
             error: (error) => {
-              
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
@@ -210,6 +289,13 @@ export class SignupComponent implements OnInit {
             }
           });
         } else {
+          let countryID = this.signupForm.value.countryID;
+          if (typeof countryID === 'object') {
+            countryID = countryID.countryID || countryID.value;
+          }
+          this.signupForm.get('countryID').setValue(
+            countryID !== undefined && countryID !== null && countryID !== '' ? Number(countryID) : null
+          );
           this.userService.signUp(this.signupForm).subscribe({
             next: (response) => {
               if (response?.statusCode === 200) {
@@ -221,7 +307,7 @@ export class SignupComponent implements OnInit {
                 });
                 this.router.navigate(['verify-email'], { queryParams: { email: this.signupForm.get('email')?.value } });
               } else {
-                
+
                 this.toastService.add({
                   severity: 'error',
                   summary: 'User Registration Error',
@@ -231,7 +317,7 @@ export class SignupComponent implements OnInit {
               }
             },
             error: (error) => {
-              
+
               this.toastService.add({
                 severity: 'error',
                 summary: 'User Registration Error',
@@ -296,9 +382,11 @@ export class SignupComponent implements OnInit {
   showDialog() {
     this.visible = true;
     this.terms = true;
+    // No need to fetch here, already fetched on init
   }
   agreeToTerms() {
     this.terms = true;
+    this.signupForm.get('terms')?.setValue(true); // Ensure checkbox is checked
     this.visible = false;
   }
 
@@ -342,4 +430,54 @@ export class SignupComponent implements OnInit {
     }
   }
 
+  goToLogin() {
+    if (this.pageType) {
+      this.router.navigate(['/login', this.pageType]);
+    } else {
+      this.router.navigate(['/']);
+    }
+  }
+
+  onCountrySelected(selected: any) {
+    let countryID: any = null;
+    if (selected) {
+      if (typeof selected === 'object') {
+        countryID = selected.countryID || selected.value || selected.id || null;
+      } else {
+        countryID = selected;
+      }
+    }
+    if (countryID !== null && countryID !== undefined && countryID !== '') {
+      this.signupForm.get('countryID').setValue(Number(countryID));
+    } else {
+      this.signupForm.get('countryID').setValue(null);
+    }
+    this.selectedCountry = selected;
+    this.selectedCountryObject = selected;
+  }
+
+  onPhoneCountrySelected(selected: any) {
+    this.selectedPhoneCountry = selected;
+  }
+
+  onPhoneCodeChange(selected: any) {
+    this.signupForm.get('phoneISDCode').setValue(selected.value);
+    this.signupForm.get('mobile').setValue(''); // Clear phone number field
+    this.selectedPhoneCode = selected;
+  }
+
+  onPhoneInput(event: any): void {
+    const input = event.target.value.replace(/\D/g, '').slice(0, 10);
+    this.signupForm.get('mobile').setValue(input, { emitEvent: false });
+  }
+
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    const allowedRegex = /^[a-zA-Z\s'-]$/;
+    const inputChar = event.key;
+    if (!allowedRegex.test(inputChar)) {
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
 }
