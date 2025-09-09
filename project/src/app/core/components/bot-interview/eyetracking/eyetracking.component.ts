@@ -100,7 +100,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private lastAnalysisTime = 0;
   private lastWarningTime = 0;
   private lastViolationTime = 0;
-  private readonly WARNING_COOLDOWN = 2000; // Increased to prevent excessive warnings and video blinking
+  private readonly WARNING_COOLDOWN = 5000; // Increased to prevent excessive warnings and looping alerts
   
   private isCalibrated = false;
   private calibrationFrames = 0;
@@ -727,16 +727,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.consecutiveFramesLookingAway = 0;
       this.consecutiveFramesMultipleFaces = 0;
       
-      // Trigger no face warning if it persists
-      if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 5) {
+      // Trigger no face warning if it persists - increased threshold to prevent false positives
+      if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
         this.noFaceWarningActive = true;
         // Direct warning trigger for better responsiveness
         this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
         
-        // Reset warning flag after 3 seconds
+        // Reset warning flag after 5 seconds
         setTimeout(() => {
           this.noFaceWarningActive = false;
-        }, 3000);
+        }, 5000);
       }
     }
 
@@ -1092,7 +1092,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private checkAndTriggerWarnings(): void {
     const now = Date.now();
     
-    if (this.consecutiveFramesLookingAway >= 1 && !this.isBlinking) {
+    // Increased thresholds to prevent false positives and looping alerts
+    if (this.consecutiveFramesLookingAway >= 30 && !this.isBlinking) { // ~1 second at 30fps
       if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
         this.triggerWarning('Please look at the screen during the assessment.');
         this.lastWarningTime = now;
@@ -1100,14 +1101,15 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (this.consecutiveFramesNoFace >= 1) {
+    if (this.consecutiveFramesNoFace >= 30) { // ~1 second at 30fps
       if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
         this.triggerWarning('Please ensure your face is visible in the camera frame.');
         this.lastWarningTime = now;
+        this.consecutiveFramesNoFace = 0; // Reset counter after warning
       }
     }
 
-    if (this.consecutiveFramesMultipleFaces >= 1) {
+    if (this.consecutiveFramesMultipleFaces >= 30) { // ~1 second at 30fps
       if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
         this.triggerWarning('Please ensure you are alone during the assessment.');
         this.lastWarningTime = now;
@@ -1428,8 +1430,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private triggerWarning(message: string): void {
     const now = Date.now();
     
-    // Simplified throttling to ensure warnings always show
-    if (now - this.lastWarningTime < 500) { // Reduced to 500ms for better responsiveness
+    // Increased throttling to prevent looping alerts
+    if (now - this.lastWarningTime < 5000) { // Increased to 5 seconds to prevent loops
+      console.log('Warning throttled:', message, 'Last warning:', now - this.lastWarningTime, 'ms ago');
       return;
     }
     
@@ -1551,14 +1554,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                 newData.isLookingAtScreen = false;
                 this.consecutiveFramesNoFace++;
                 
-                // Trigger no face warning if it persists
-                if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 1) {
+                // Trigger no face warning if it persists - increased threshold to prevent false positives
+                if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
                   this.noFaceWarningActive = true;
                   this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
                   
                   setTimeout(() => {
                     this.noFaceWarningActive = false;
-                  }, 3000);
+                  }, 5000);
                 }
               }
             } catch (error) {
@@ -1578,14 +1581,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             newData.confidence = 0.3;
             this.consecutiveFramesNoFace++;
             
-            // Trigger no face warning if it persists
-            if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 1) {
+            // Trigger no face warning if it persists - increased threshold to prevent false positives
+            if (!this.noFaceWarningActive && this.consecutiveFramesNoFace > 30) { // ~1 second at 30fps
               this.noFaceWarningActive = true;
               this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
               
               setTimeout(() => {
                 this.noFaceWarningActive = false;
-              }, 3000);
+              }, 5000);
             }
           }
           
