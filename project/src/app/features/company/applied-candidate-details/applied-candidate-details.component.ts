@@ -48,6 +48,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   interviewerID: number | null = null;
   allInterviewRoundDetails: any[] = []; // Store all rounds data - same as view-interview
   items: any[] = []; // Items array for timeline - same as view-interview (updated)
+  
+  // Add loading state to prevent multiple simultaneous API calls
+  isLoadingInterviewDetails: boolean = false;
+  hasShownSuccessToast: boolean = false; // Track if success toast has been shown
+  isLoadingCandidateData: boolean = false; // Track if candidate data is being loaded
 
   // Video functionality properties
   videoPopup: boolean = false;
@@ -156,6 +161,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
   loadCandidateData(): void {
     
+    // Prevent multiple simultaneous calls
+    if (this.isLoadingCandidateData) {
+      return;
+    }
+    
     // Initialize appliedListData with at least Applied status if not already set
     if (!this.appliedListData) {
       this.appliedListData = {
@@ -178,10 +188,18 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
     // PRIORITY 1: If we have both interviewId and candidateID, proceed with both
     if (this.interviewId && this.candidateID) {
-      // First get candidate data, then get interview details
+      this.isLoadingCandidateData = true;
+      // First get applied date, then get candidate data, then get interview details
       this.loadingService.showLoading();
+      
+      // Get applied date first if we have jobCode
+      if (this.jobCode) {
+        this.getAppliedDateFromCandidateService();
+      }
+      
       this.candidateService.getCandidateDataById(this.candidateID).subscribe({
         next: (data: any) => {
+          this.isLoadingCandidateData = false;
           this.loadingService.hideLoading();
           if (data.success) {
             this.transformCandidateData(data.data);
@@ -193,6 +211,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           } 
         },
         error: (error: any) => {
+          this.isLoadingCandidateData = false;
           this.loadingService.hideLoading();
           // Even if candidate data fails, try to get interview details
           this.getInterviewDetailsDirectly();
@@ -203,22 +222,31 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
     // PRIORITY 2: If we only have candidateID, get candidate data but no interview details
     if (this.candidateID && !this.interviewId) {
-    this.loadingService.showLoading();
-    this.candidateService.getCandidateDataById(this.candidateID).subscribe({
-      next: (data: any) => {
-        this.loadingService.hideLoading();
-        if (data.success) {
-          this.transformCandidateData(data.data);
-            // Show Applied status without interview details since we don't have interviewId
-            this.interviewRounds = [];
-            this.totalRounds = 0;
-            this.currentRound = 0;
-        }
-      },
-      error: (error: any) => {
-        this.loadingService.hideLoading();
+      this.isLoadingCandidateData = true;
+      this.loadingService.showLoading();
+      
+      // Get applied date first if we have jobCode
+      if (this.jobCode) {
+        this.getAppliedDateFromCandidateService();
       }
-    });
+      
+      this.candidateService.getCandidateDataById(this.candidateID).subscribe({
+        next: (data: any) => {
+          this.isLoadingCandidateData = false;
+          this.loadingService.hideLoading();
+          if (data.success) {
+            this.transformCandidateData(data.data);
+              // Show Applied status without interview details since we don't have interviewId
+              this.interviewRounds = [];
+              this.totalRounds = 0;
+              this.currentRound = 0;
+          }
+        },
+        error: (error: any) => {
+          this.isLoadingCandidateData = false;
+          this.loadingService.hideLoading();
+        }
+      });
     } else if (this.candidateData) {
       this.transformCandidateData(this.candidateData);
       this.getInterviewDataFromCandidate();
@@ -227,8 +255,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
 
   // Method to get applied date using CandidateService
-  getAppliedDateFromCandidateService(): void {
-    
+  getAppliedDateFromCandidateService(): void {    
     const payload = {
       userId: this.candidateID,
       pageSize: 100,
@@ -245,6 +272,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           const matchingJob = response.data.searchJobDataList.find((job: any) => 
             job.jobPostCode === this.jobCode
           );
+          
           
           if (matchingJob && matchingJob.appliedDate) {
             this.realAppliedDate = matchingJob.appliedDate;
@@ -273,7 +301,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           this.appliedListData.appliedDate = formattedAppliedDate;
         }
       } catch (error) {
-        console.error('Error updating applied date:', error);
       }
     }
   }
@@ -305,7 +332,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           formattedAppliedDate = `${day} ${month}, ${year}`;
         }
       } catch (error) {
-        console.error('Error formatting applied date:', error);
         formattedAppliedDate = 'N/A';
       }
     }
@@ -385,11 +411,18 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
 
     getInterviewDetailsDirectly(): void {
     
+    // Prevent multiple simultaneous calls
+    if (this.isLoadingInterviewDetails) {
+      return;
+    }
+    
     if (this.interviewId) {
+      this.isLoadingInterviewDetails = true;
       this.loadingService.showLoading();
       // Use the same service method as view-interview component
       this.companyService.getInterviewDetails(this.interviewId).subscribe({
         next: (data: any) => {
+          this.isLoadingInterviewDetails = false;
           if (data.success) {
             this.loadingService.hideLoading();
             
@@ -441,9 +474,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               if (shortlistDetail?.shortListedDate) {
                 const shortlistDate = new Date(shortlistDetail.shortListedDate);
                 shortlistDetail.localDate = shortlistDate;
-                const hours = shortlistDate.getUTCHours();
-                const minutes = shortlistDate.getUTCMinutes();
-                const seconds = shortlistDate.getUTCSeconds();
+                const hours = shortlistDate.getHours();
+                const minutes = shortlistDate.getMinutes();
+                const seconds = shortlistDate.getSeconds();
                 shortlistDetail.localTime = 
                   `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
               }
@@ -456,11 +489,20 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             this.candidateID = this.candidateDetails?.userID ?? null;
             this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[0]?.userID ?? null;
             
-            this.toastService.add({
-              summary: 'Success - View Interview',
-              severity: 'success',
-              detail: 'Interview details successfully loaded.'
-            });
+            // Try to get applied date if not already available
+            if (!this.realAppliedDate && this.candidateID && this.jobCode) {
+              this.getAppliedDateFromCandidateService();
+            }
+            
+            // Only show success toast once
+            if (!this.hasShownSuccessToast) {
+              this.hasShownSuccessToast = true;
+              this.toastService.add({
+                summary: 'Success - View Interview',
+                severity: 'success',
+                detail: 'Interview details successfully loaded.'
+              });
+            }
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
@@ -472,11 +514,16 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             this.interviewRounds = [];
             this.totalRounds = 0;
             this.currentRound = 0;
+            
+            // Still try to get applied date even if interview details failed
+            if (!this.realAppliedDate && this.candidateID && this.jobCode) {
+              this.getAppliedDateFromCandidateService();
+            }
           }
         },
         error: (error: any) => {
+          this.isLoadingInterviewDetails = false;
           this.loadingService.hideLoading();
-          console.error('Error fetching interview details:', error);
           this.toastService.add({
             summary: 'Error - View Interview',
             severity: 'error',
@@ -486,6 +533,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           this.interviewRounds = [];
           this.totalRounds = 0;
           this.currentRound = 0;
+          
+          // Still try to get applied date even if interview details failed
+          if (!this.realAppliedDate && this.candidateID && this.jobCode) {
+            this.getAppliedDateFromCandidateService();
+          }
         }
       });
     } else {
@@ -938,10 +990,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           const shortlistDate = new Date(shortlistDetail.shortListedDate);
           manualShortlistDate = shortlistDate;
 
-          // Extract time in original format (24-hour format)
-          const hours = shortlistDate.getUTCHours();
-          const minutes = shortlistDate.getUTCMinutes();
-          const seconds = shortlistDate.getUTCSeconds();
+          // Extract time in local timezone format (24-hour format)
+          const hours = shortlistDate.getHours();
+          const minutes = shortlistDate.getMinutes();
+          const seconds = shortlistDate.getSeconds();
 
           // Format as HH:mm:ss (24-hour format)
           manualShortlistTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
@@ -1023,8 +1075,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       
       // Process each round detail directly like view-interview component
       this.interviewRounds = roundDetails.map((roundDetail: any, index: number) => {
-        console.log(`Mapping round ${index}:`, roundDetail);
-        console.log(`Manual shortlist detail in mapping:`, roundDetail.manualShortListDetail);
         
         // Extract round information from the round detail
         const round = roundDetail.round || (index + 1);
@@ -1060,10 +1110,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           const shortlistDate = new Date(shortlistDetail.shortListedDate);
           manualShortlistDate = shortlistDate;
 
-          // Extract time in original format (24-hour format)
-          const hours = shortlistDate.getUTCHours();
-          const minutes = shortlistDate.getUTCMinutes();
-          const seconds = shortlistDate.getUTCSeconds();
+          // Extract time in local timezone format (24-hour format)
+          const hours = shortlistDate.getHours();
+          const minutes = shortlistDate.getMinutes();
+          const seconds = shortlistDate.getSeconds();
 
           // Format as HH:mm:ss (24-hour format)
           manualShortlistTime = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
@@ -2020,9 +2070,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         const year = shortlistDate.getFullYear();
         
         // Format time as "HH:mm:ss" (24-hour format)
-        const hours = shortlistDate.getUTCHours();
-        const minutes = shortlistDate.getUTCMinutes();
-        const seconds = shortlistDate.getUTCSeconds();
+        const hours = shortlistDate.getHours();
+        const minutes = shortlistDate.getMinutes();
+        const seconds = shortlistDate.getSeconds();
         const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         
         return `${day} ${month}, ${year}, ${timeStr}`;
