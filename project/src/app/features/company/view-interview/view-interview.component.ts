@@ -1112,15 +1112,15 @@ export class ViewInterviewComponent implements AfterViewInit {
       try {
         const shortlistDate = new Date(shortlistDetail.shortListedDate);
         
-        // Format date as "05 September, 2025"
+        // Format date as "05 September, 2025" using local timezone
         const day = shortlistDate.getDate().toString().padStart(2, '0');
         const month = shortlistDate.toLocaleDateString('en-US', { month: 'long' });
         const year = shortlistDate.getFullYear();
         
-        // Format time as "HH:mm:ss" (24-hour format)
-        const hours = shortlistDate.getUTCHours();
-        const minutes = shortlistDate.getUTCMinutes();
-        const seconds = shortlistDate.getUTCSeconds();
+        // Format time as "HH:mm:ss" (24-hour format) using local timezone
+        const hours = shortlistDate.getHours();
+        const minutes = shortlistDate.getMinutes();
+        const seconds = shortlistDate.getSeconds();
         const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
         
         return `${day} ${month}, ${year}, ${timeStr}`;
