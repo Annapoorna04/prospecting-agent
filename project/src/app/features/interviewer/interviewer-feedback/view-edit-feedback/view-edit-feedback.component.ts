@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, Output, Inject, PLATFORM_ID } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, Output, Inject, PLATFORM_ID, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { InterviewerService } from '../../interviewer.service';
@@ -14,7 +14,7 @@ import { isPlatformBrowser } from '@angular/common';
   styleUrl: './view-edit-feedback.component.scss',
   providers: [MessageService]
 })
-export class ViewEditFeedbackComponent implements AfterViewInit {
+export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChanges {
 
   @Output() onBack: EventEmitter<{}> = new EventEmitter<{}>();
   @Output() showSpinner: EventEmitter<{}> = new EventEmitter<{}>();
@@ -43,21 +43,26 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
   presentationRating: number = 0;
   interviewRoundType: string = 'virtual';
 
+  // New properties for multiple interviewers
+  multipleInterviewers: any[] = [];
+  selectedInterviewerIndex: number = 0;
+  showTabs: boolean = false;
+
   rating = [{
-    value : 1,
-    label : '1'
-  },{
-    value : 2,
-    label : '2'
-  },{
-    value : 3,
-    label : '3'
-  },{
-    value : 4,
-    label : '4'
-  },{
-    value : 5,
-    label : '5'
+    value: 1,
+    label: '1'
+  }, {
+    value: 2,
+    label: '2'
+  }, {
+    value: 3,
+    label: '3'
+  }, {
+    value: 4,
+    label: '4'
+  }, {
+    value: 5,
+    label: '5'
   }]
 
   categories = [{
@@ -94,26 +99,36 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
   ) {
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['feedbackData'] && changes['feedbackData'].currentValue) {
+      this.feedbackData = changes['feedbackData'].currentValue;
+
+      if (this.mode === 'view' && this.userType.toLowerCase() === 'interviewer') {
+        this.populateInterviewerFormForView();
+      }
+    }
+  }
+
   ngOnInit() {
     this.loginData = this.userService.getLoginData();
-    
+
     this.route.paramMap.subscribe((params: any) => {
       if (params?.params?.id) {
         this.interviewId = params.params.id;
       }
     });
-    
+
     this.route.queryParams.subscribe((params: any) => {
       this.token = params['token'];
       this.mode = params['mode'] || 'edit';
       this.userType = params['userType'] || 'interviewer';
-      
+
       if (this.token) {
         this.isSpecRound = params['IsSpecialRound'] === 'true';
         this.queryParams = params;
       }
     });
-    
+
     if (isPlatformBrowser(this.platformId)) {
       const localDataRaw = localStorage.getItem('interviewFeedDefaultValue');
       if (localDataRaw) {
@@ -121,38 +136,66 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
         this.isSpecRound = this.localStorageInterviewData?.isSpecialRound || false;
       }
     }
-    
+
     if (this.mode === 'view') {
       this.loadFeedbackForView();
     } else {
       this.initializeForEdit();
-    }    
+    }
     this.reinitializeSliders();
   }
-  
+
   private loadFeedbackForView() {
+    // First check if we have localStorage data available
+    if (this.localStorageInterviewData && Object.keys(this.localStorageInterviewData).length > 0) {
+      this.feedbackData = this.localStorageInterviewData;
+
+      if (this.userType.toLowerCase() === 'interviewer') {
+        this.handleMultipleInterviewers();
+        this.populateInterviewerFormForView();
+        setTimeout(() => {
+          this.reinitializeSliders();
+        }, 200);
+      } else {
+        this.populateCandidateFormForView();
+        setTimeout(() => {
+          this.reinitializeSliders();
+        }, 200);
+      }
+      return;
+    }
+
+    // Fallback to API call if no localStorage data
     if (this.userType.toLowerCase() === 'interviewer') {
       this.loadInterviewerFeedbackForView();
     } else {
       this.loadCandidateFeedbackForView();
     }
-    
+
     if (!this.interviewId || !this.loginData?.user?.userID) {
       this.initializeFormFromLocalStorage();
     }
   }
-  
+
   private loadInterviewerFeedbackForView() {
     if (this.interviewId && this.loginData?.user?.userID) {
       this.loadingService.showLoading();
-      
+
       this.candidateService.getcandidatefeedbackbyid(this.interviewId, this.loginData.user.userID).subscribe({
         next: (res: any) => {
           this.loadingService.hideLoading();
-          
+
           if (res.success && res.data) {
-            this.feedbackData = res.data;
-            
+            // Handle both array and object responses
+            if (Array.isArray(res.data) && res.data.length > 0) {
+              this.feedbackData = res.data[0]; // Take the first item if it's an array
+            } else if (typeof res.data === 'object') {
+              this.feedbackData = res.data;
+            } else {
+              this.handleViewModeFallback('interviewer');
+              return;
+            }
+
             if (this.validateFeedbackData(this.feedbackData, 'interviewer')) {
               this.populateInterviewerFormForView();
               setTimeout(() => {
@@ -179,18 +222,18 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
       this.handleViewModeFallback('interviewer');
     }
   }
-  
+
   private loadCandidateFeedbackForView() {
     if (this.interviewId && this.loginData?.user?.userID) {
       this.loadingService.showLoading();
-      
+
       this.candidateService.getcandidatefeedbackbyid(this.interviewId, this.loginData.user.userID).subscribe({
         next: (res: any) => {
           this.loadingService.hideLoading();
-          
+
           if (res.success && res.data) {
             this.feedbackData = res.data;
-            
+
             if (this.validateFeedbackData(this.feedbackData, 'candidate')) {
               this.populateCandidateFormForView();
               setTimeout(() => {
@@ -217,7 +260,7 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
       this.handleViewModeFallback('candidate');
     }
   }
-  
+
   private initializeForEdit() {
     if (!this.roomDetails) {
       this.initializeFormFromLocalStorageForEdit();
@@ -225,11 +268,11 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
     }
     try {
       this.roomInfo = JSON.parse(this.roomDetails.roomDetails);
-      this.interviewRoundType = this.roomDetails.isSpecialRound ? 'special' : 'virtual';      
+      this.interviewRoundType = this.roomDetails.isSpecialRound ? 'special' : 'virtual';
       let feedbackData: any = this.userType.toLowerCase() === 'interviewer' ? sessionStorage.getItem('candidate-feedback') : sessionStorage.getItem('interviewer-feedback')
       if (feedbackData) {
         this.feedbackData = JSON.parse(feedbackData)
-        if(this.userType.toLowerCase() === 'interviewer' && !this.feedbackData.overallopinions) {
+        if (this.userType.toLowerCase() === 'interviewer' && !this.feedbackData.overallopinions) {
           this.feedbackData.overallopinions = [
             this.feedbackData.overallopinion
           ]
@@ -283,7 +326,7 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
         this.feedFormCandidate.get('evaluator')?.disable();
         this.feedFormCandidate.get('jobseekerName')?.disable();
         this.feedFormCandidate.get('date')?.disable();
-        
+
         if (this.mode === 'view' || this.feedbackData) {
           this.disableCandidateFeedbackFields();
         } else {
@@ -305,7 +348,7 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
           interviewScheduleID: [this.roomDetails?.interviewScheduleID || this.interviewId || null],
           token: [this.token || '']
         })
-        
+
         if (this.mode === 'view' || this.feedbackData) {
           this.disableInterviewerFeedbackFields();
         } else {
@@ -322,7 +365,7 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
     setTimeout(() => {
       this.initializeSliderBackground();
       this.initializeCandidateSlidersDefault();
-      
+
       const currentFitValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
       this.updateValidationBasedOnFitAssessment(currentFitValue);
     }, 100);
@@ -360,21 +403,21 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
 
   confirmSubmit(): void {
     this.showConfirmPopup = false;
-    
+
     if (this.pendingSubmitType === 'interviewer') {
       this.submitCandidateFeedback();
-      
+
     } else if (this.pendingSubmitType === 'candidate') {
       this.submitCandidateFeedbackForm();
     }
-    
+
     this.pendingSubmitType = null;
   }
 
   cancelSubmit(): void {
     this.showConfirmPopup = false;
     this.pendingSubmitType = null;
-    
+
     setTimeout(() => {
       this.initializeSliderBackground();
       this.initializeCandidateSlidersDefault();
@@ -433,28 +476,28 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
 
 
   public feedFormSubmit(): void {
-  if (this.feedbackData) {
-    this.toastMessage.emit({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Feedback form has already been submitted!'
-    });
-    return;
+    if (this.feedbackData) {
+      this.toastMessage.emit({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Feedback form has already been submitted!'
+      });
+      return;
+    }
+
+
+    if (!this.feedForm.valid) {
+      this.toastMessage.emit({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'Please fill all the fields.'
+      });
+      return;
+    }
+
+    this.pendingSubmitType = 'candidate';
+    this.showConfirmPopup = true;
   }
-
-
-  if (!this.feedForm.valid) {
-    this.toastMessage.emit({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Please fill all the fields.'
-    });
-    return;
-  }
-
-  this.pendingSubmitType = 'candidate';
-  this.showConfirmPopup = true;
-}
 
   back() {
     this.onBack.emit();
@@ -464,218 +507,218 @@ export class ViewEditFeedbackComponent implements AfterViewInit {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Agree' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   swAgree(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Somewhat Agree' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   neutral(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Neutral' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   swDisagree(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Somewhat Disagree' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   disagree(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Disagree' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   select(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Shortlisted' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   reject(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Rejected' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   waiting(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Waiting List' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
 
   onhold(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Onhold' : '']
     })
-      this.enableRatingFields();
+    this.enableRatingFields();
   }
-  
+
   onboard(event: any) {
     this.feedFormCandidate.patchValue({
       overallopinion: [event ? 'Onboard' : '']
     })
-      this.enableRatingFields();
-  }
-noShow(event: any) {
-  if (event.checked) {
-    this.feedFormCandidate.patchValue({
-      overallopinion: ['No Show'],
-      communication: 0,
-      technicalAbilty: 0,
-      attitude: 0,
-      presentation: 0,
-      personalityFeedback: ''
-    });
-    
-    this.disableRatingFields();
-  } else {
-    this.feedFormCandidate.patchValue({
-      overallopinion: ['']
-    });
-    
     this.enableRatingFields();
   }
-}
-
-private disableRatingFields() {
-  this.feedFormCandidate.get('communication')?.disable();
-  this.feedFormCandidate.get('technicalAbilty')?.disable();
-  this.feedFormCandidate.get('attitude')?.disable();
-  this.feedFormCandidate.get('presentation')?.disable();
-  this.feedFormCandidate.get('personalityFeedback')?.disable();
-  this.feedFormCandidate.get('backgroundExperience')?.disable();
-}
-
-private enableRatingFields() {
-  this.feedFormCandidate.get('communication')?.enable();
-  this.feedFormCandidate.get('technicalAbilty')?.enable();
-  this.feedFormCandidate.get('attitude')?.enable();
-  this.feedFormCandidate.get('presentation')?.enable();
-  this.feedFormCandidate.get('personalityFeedback')?.enable();
-  this.feedFormCandidate.get('backgroundExperience')?.enable();
-}
-
-private submitInterviewerFeedback() {
-  this.showSpinner.emit();
-  this.candidateService.candidatefeedback(this.feedForm.getRawValue()).subscribe((res: any) => {
-    this.hideSpinner.emit();
-    if (res.success) {
-      this.toastMessage.emit({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Interviewer feedback recorded successfully.'
+  noShow(event: any) {
+    if (event.checked) {
+      this.feedFormCandidate.patchValue({
+        overallopinion: ['No Show'],
+        communication: 0,
+        technicalAbilty: 0,
+        attitude: 0,
+        presentation: 0,
+        personalityFeedback: ''
       });
-      sessionStorage.setItem('interviewer-feedback', JSON.stringify(this.feedForm.value));
-      this.disableInterviewerFeedbackFields();
-      setTimeout(() => {
-        window.history.back();
-      }, 1500);
+
+      this.disableRatingFields();
     } else {
+      this.feedFormCandidate.patchValue({
+        overallopinion: ['']
+      });
+
+      this.enableRatingFields();
+    }
+  }
+
+  private disableRatingFields() {
+    this.feedFormCandidate.get('communication')?.disable();
+    this.feedFormCandidate.get('technicalAbilty')?.disable();
+    this.feedFormCandidate.get('attitude')?.disable();
+    this.feedFormCandidate.get('presentation')?.disable();
+    this.feedFormCandidate.get('personalityFeedback')?.disable();
+    this.feedFormCandidate.get('backgroundExperience')?.disable();
+  }
+
+  private enableRatingFields() {
+    this.feedFormCandidate.get('communication')?.enable();
+    this.feedFormCandidate.get('technicalAbilty')?.enable();
+    this.feedFormCandidate.get('attitude')?.enable();
+    this.feedFormCandidate.get('presentation')?.enable();
+    this.feedFormCandidate.get('personalityFeedback')?.enable();
+    this.feedFormCandidate.get('backgroundExperience')?.enable();
+  }
+
+  private submitInterviewerFeedback() {
+    this.showSpinner.emit();
+    this.candidateService.candidatefeedback(this.feedForm.getRawValue()).subscribe((res: any) => {
+      this.hideSpinner.emit();
+      if (res.success) {
+        this.toastMessage.emit({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Interviewer feedback recorded successfully.'
+        });
+        sessionStorage.setItem('interviewer-feedback', JSON.stringify(this.feedForm.value));
+        this.disableInterviewerFeedbackFields();
+        setTimeout(() => {
+          window.history.back();
+        }, 1500);
+      } else {
+        this.toastMessage.emit({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Interviewer feedback failed.'
+        });
+      }
+    }, (error: any) => {
+      this.hideSpinner.emit();
       this.toastMessage.emit({
         severity: 'error',
         summary: 'Error',
         detail: 'Interviewer feedback failed.'
       });
-    }
-  }, (error: any) => {
-    this.hideSpinner.emit();
-    this.toastMessage.emit({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Interviewer feedback failed.'
     });
-  });
-}
+  }
 
-private submitCandidateFeedback() {
-  let formDataToSend = { ...this.feedFormCandidate.getRawValue() };
-  
-  delete formDataToSend.evaluator;
-  delete formDataToSend.jobseekerName;
-  delete formDataToSend.date;
-  
-  formDataToSend.createdDate = new Date();
-  formDataToSend.modifiedBy = this.loginData?.user?.email || '';
-  formDataToSend.isDeleted = false;
-  
-  if (!formDataToSend.token) {
-    formDataToSend.token = this.token || this.queryParams?.['token'] || this.userService.getToken() || '';
-  }
-  
-  if (!formDataToSend.interviewerID || formDataToSend.interviewerID === null) {
-    formDataToSend.interviewerID = this.loginData?.userID || this.queryParams?.['InterviewerID'] || null;
-  }
-  
-  if (formDataToSend.overallopinion && Array.isArray(formDataToSend.overallopinion)) {
-    formDataToSend.overallopinion = formDataToSend.overallopinion[0] || '';
-  }
-  
-  formDataToSend.personalityFeedback = formDataToSend.personalityFeedback || '';
-  formDataToSend.skillsFeedback = formDataToSend.skillsFeedback || '';
-  formDataToSend.overallopinion = formDataToSend.overallopinion || '';
-  formDataToSend.overallopinions = formDataToSend.overallopinions || '';
-  formDataToSend.backgroundExperience = formDataToSend.backgroundExperience || '';
-  formDataToSend.token = formDataToSend.token || '';
-  formDataToSend.modifiedBy = formDataToSend.modifiedBy || '';
-  
-  const fitAssessmentValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
-  const fitAssessmentLabels = this.interviewRoundType === 'special' 
-    ? ['No Show', 'Rejected', 'Onhold', 'Shortlisted', 'Onboard']
-    : ['No Show', 'Rejected', 'Onhold', 'Shortlisted'];
-  formDataToSend.fitAssessment = fitAssessmentLabels[fitAssessmentValue] || 'No Show';
+  private submitCandidateFeedback() {
+    let formDataToSend = { ...this.feedFormCandidate.getRawValue() };
 
-  this.showSpinner.emit();
-  
-  this.interviewerService.candidatefeedback(formDataToSend).subscribe({
-    next: (res: any) => {
-    this.hideSpinner.emit();
-    if (res.success) {
-      sessionStorage.setItem('candidate-feedback', JSON.stringify(this.feedFormCandidate.value));
-      this.disableCandidateFeedbackFields();
-      this.toastMessage.emit({
-        severity: 'success',
-        summary: 'Success',
-        detail: 'Candidate feedback recorded successfully.'
-      });
-      setTimeout(() => {
-        window.history.back();
-      }, 1500);
-    } else {
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Candidate feedback failed.'
-      });
+    delete formDataToSend.evaluator;
+    delete formDataToSend.jobseekerName;
+    delete formDataToSend.date;
+
+    formDataToSend.createdDate = new Date();
+    formDataToSend.modifiedBy = this.loginData?.user?.email || '';
+    formDataToSend.isDeleted = false;
+
+    if (!formDataToSend.token) {
+      formDataToSend.token = this.token || this.queryParams?.['token'] || this.userService.getToken() || '';
     }
-    },
-    error: (error: any) => {
-    this.hideSpinner.emit();
-    
-    if (error.status === 401) {
-      this.handleTokenExpiration();
-    } else {
-    this.toastMessage.emit({
-      severity: 'error',
-      summary: 'Error',
-      detail: 'Candidate feedback failed.'
+
+    if (!formDataToSend.interviewerID || formDataToSend.interviewerID === null) {
+      formDataToSend.interviewerID = this.loginData?.userID || this.queryParams?.['InterviewerID'] || null;
+    }
+
+    if (formDataToSend.overallopinion && Array.isArray(formDataToSend.overallopinion)) {
+      formDataToSend.overallopinion = formDataToSend.overallopinion[0] || '';
+    }
+
+    formDataToSend.personalityFeedback = formDataToSend.personalityFeedback || '';
+    formDataToSend.skillsFeedback = formDataToSend.skillsFeedback || '';
+    formDataToSend.overallopinion = formDataToSend.overallopinion || '';
+    formDataToSend.overallopinions = formDataToSend.overallopinions || '';
+    formDataToSend.backgroundExperience = formDataToSend.backgroundExperience || '';
+    formDataToSend.token = formDataToSend.token || '';
+    formDataToSend.modifiedBy = formDataToSend.modifiedBy || '';
+
+    const fitAssessmentValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
+    const fitAssessmentLabels = this.interviewRoundType === 'special'
+      ? ['No Show', 'Rejected', 'Onhold', 'Shortlisted', 'Onboard']
+      : ['No Show', 'Rejected', 'Onhold', 'Shortlisted'];
+    formDataToSend.fitAssessment = fitAssessmentLabels[fitAssessmentValue] || 'No Show';
+
+    this.showSpinner.emit();
+
+    this.interviewerService.candidatefeedback(formDataToSend).subscribe({
+      next: (res: any) => {
+        this.hideSpinner.emit();
+        if (res.success) {
+          sessionStorage.setItem('candidate-feedback', JSON.stringify(this.feedFormCandidate.value));
+          this.disableCandidateFeedbackFields();
+          this.toastMessage.emit({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Candidate feedback recorded successfully.'
+          });
+          setTimeout(() => {
+            window.history.back();
+          }, 1500);
+        } else {
+          this.toastMessage.emit({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Candidate feedback failed.'
+          });
+        }
+      },
+      error: (error: any) => {
+        this.hideSpinner.emit();
+
+        if (error.status === 401) {
+          this.handleTokenExpiration();
+        } else {
+          this.toastMessage.emit({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Candidate feedback failed.'
+          });
+        }
+      }
     });
-    }
-    }
-  });
-}
+  }
 
   private submitCandidateFeedbackForm() {
     let formDataToSend = {
@@ -692,7 +735,7 @@ private submitCandidateFeedback() {
     };
 
     this.showSpinner.emit();
-    
+
     this.candidateService.candidatefeedback(formDataToSend).subscribe({
       next: (res: any) => {
         this.hideSpinner.emit();
@@ -717,32 +760,32 @@ private submitCandidateFeedback() {
       },
       error: (error: any) => {
         this.hideSpinner.emit();
-        
+
         if (error.status === 401) {
           this.handleTokenExpiration();
         } else {
-        this.toastMessage.emit({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Candidate feedback failed.'
-        });
+          this.toastMessage.emit({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Candidate feedback failed.'
+          });
         }
       }
     });
   }
 
-  disableCandidateFeedbackFields(){
+  disableCandidateFeedbackFields() {
     this.feedFormCandidate.get('overallopinions')?.disable();
-      this.feedFormCandidate.get('communication')?.disable();
-      this.feedFormCandidate.get('technicalAbilty')?.disable();
-      this.feedFormCandidate.get('attitude')?.disable();
-      this.feedFormCandidate.get('presentation')?.disable();
-      this.feedFormCandidate.get('personalityFeedback')?.disable();
-      this.feedFormCandidate.get('skillsFeedback')?.disable();
-      this.feedFormCandidate.get('backgroundExperience')?.disable();
+    this.feedFormCandidate.get('communication')?.disable();
+    this.feedFormCandidate.get('technicalAbilty')?.disable();
+    this.feedFormCandidate.get('attitude')?.disable();
+    this.feedFormCandidate.get('presentation')?.disable();
+    this.feedFormCandidate.get('personalityFeedback')?.disable();
+    this.feedFormCandidate.get('skillsFeedback')?.disable();
+    this.feedFormCandidate.get('backgroundExperience')?.disable();
   }
 
-  disableInterviewerFeedbackFields(){
+  disableInterviewerFeedbackFields() {
     this.feedForm.get('question')?.disable();
     this.feedForm.get('feedback')?.disable();
     this.feedForm.get('rating')?.disable();
@@ -752,18 +795,18 @@ private submitCandidateFeedback() {
     this.feedForm.get('processSmoothness')?.disable();
     this.feedForm.get('improvements')?.disable();
   }
-  
+
   setDefaultRadio() {
     this.communicationRating = 0;
     this.technicalRating = 0;
     this.attitudeRating = 0;
     this.presentationRating = 0;
-    
+
     this.feedFormCandidate.get('communication')?.setValue(null);
     this.feedFormCandidate.get('technicalAbilty')?.setValue(null);
     this.feedFormCandidate.get('attitude')?.setValue(null);
     this.feedFormCandidate.get('presentation')?.setValue(null);
-    
+
     this.feedFormCandidate.get('fitAssessment')?.setValue(null);
   }
 
@@ -815,15 +858,15 @@ private submitCandidateFeedback() {
     if (this.mode === 'view') {
       return;
     }
-    
+
     const value = parseInt(event.target.value);
     this.feedFormCandidate.get('fitAssessment')?.setValue(value);
     this.feedFormCandidate.get('fitAssessment')?.markAsTouched();
-    
+
     this.updateValidationBasedOnFitAssessment(value);
-    
+
     const slider = event.target;
-    
+
     if (this.interviewRoundType === 'special') {
       if (value === 0) {
         slider.style.background = '#E1E1E1';
@@ -861,12 +904,12 @@ private submitCandidateFeedback() {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    
+
     const slider = document.getElementById('fitAssessmentSlider') as HTMLInputElement;
     if (slider) {
       const maxValue = this.interviewRoundType === 'special' ? 4 : 3;
       slider.max = maxValue.toString();
-      
+
       const currentValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
       slider.value = currentValue.toString();
       if (this.interviewRoundType === 'special') {
@@ -927,13 +970,13 @@ private submitCandidateFeedback() {
     if (this.mode === 'view') {
       return;
     }
-    
+
     const value = parseInt(event.target.value);
     this.feedForm.get('interestLevel')?.setValue(value);
     this.feedForm.get('interestLevel')?.markAsTouched();
-    
+
     const slider = event.target;
-    
+
     if (value === 0) {
       slider.style.background = '#E1E1E1';
     } else if (value === 1) {
@@ -951,13 +994,13 @@ private submitCandidateFeedback() {
     if (this.mode === 'view') {
       return;
     }
-    
+
     const value = parseInt(event.target.value);
     this.feedForm.get('processSmoothness')?.setValue(value);
     this.feedForm.get('processSmoothness')?.markAsTouched();
-    
+
     const slider = event.target;
-    
+
     if (value === 0) {
       slider.style.background = '#E1E1E1';
     } else if (value === 1) {
@@ -975,12 +1018,12 @@ private submitCandidateFeedback() {
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
-    
+
     const interestSlider = document.getElementById('interestSlider') as HTMLInputElement;
     if (interestSlider) {
       const currentValue = this.feedForm.get('interestLevel')?.value ?? 0;
       interestSlider.value = currentValue.toString();
-      
+
       if (currentValue === 0) {
         interestSlider.style.background = '#E1E1E1';
       } else if (currentValue === 1) {
@@ -993,12 +1036,12 @@ private submitCandidateFeedback() {
         interestSlider.style.background = '#004D73';
       }
     }
-    
+
     const smoothnessSlider = document.getElementById('smoothnessSlider') as HTMLInputElement;
     if (smoothnessSlider) {
       const currentValue = this.feedForm.get('processSmoothness')?.value ?? 0;
       smoothnessSlider.value = currentValue.toString();
-      
+
       if (currentValue === 0) {
         smoothnessSlider.style.background = '#E1E1E1';
       } else if (currentValue === 1) {
@@ -1012,7 +1055,7 @@ private submitCandidateFeedback() {
       }
     }
   }
-  
+
   private initializeFormFromLocalStorageForEdit() {
     if (this.localStorageInterviewData) {
       if (this.userType.toLowerCase() === 'interviewer') {
@@ -1043,7 +1086,7 @@ private submitCandidateFeedback() {
           token: [this.token || ''],
           interviewerID: [interviewerID]
         });
-        
+
         this.communicationRating = this.localStorageInterviewData.communication || 0;
         this.technicalRating = this.localStorageInterviewData.technicalAbilty || 0;
         this.attitudeRating = this.localStorageInterviewData.attitude || 0;
@@ -1062,84 +1105,89 @@ private submitCandidateFeedback() {
           token: [this.token || '']
         });
       }
-      
+
       setTimeout(() => {
         this.reinitializeSliders();
       }, 200);
     }
   }
-  
+
   private initializeFormFromLocalStorage() {
     if (this.localStorageInterviewData) {
       if (this.userType.toLowerCase() === 'interviewer') {
         this.feedFormCandidate = this.formBuilder.group({
-          interviewScheduleID: [{value: this.localStorageInterviewData.interviewScheduleID || this.interviewId || null, disabled: true}],
-          evaluator: [{value: this.localStorageInterviewData.interviewer || '', disabled: true}],
-          jobseekerName: [{value: this.localStorageInterviewData.candidate || this.localStorageInterviewData.jobseekerName || '', disabled: true}],
-          candidateID: [{value: this.localStorageInterviewData.candidateID || null, disabled: true}],
-          date: [{value: this.localStorageInterviewData.date ? new Date(this.localStorageInterviewData.date) : new Date(), disabled: true}],
-          overallopinions: [{value: this.localStorageInterviewData.overallopinion ? [this.localStorageInterviewData.overallopinion] : null, disabled: true}],
-          overallopinion: [{value: this.localStorageInterviewData.overallopinion || null, disabled: true}],
-          communication: [{value: this.localStorageInterviewData.communication || null, disabled: true}],
-          technicalAbilty: [{value: this.localStorageInterviewData.technicalAbilty || null, disabled: true}],
-          attitude: [{value: this.localStorageInterviewData.attitude || null, disabled: true}],
-          presentation: [{value: this.localStorageInterviewData.presentation || null, disabled: true}],
-          personalityFeedback: [{value: this.localStorageInterviewData.personalityFeedback || null, disabled: true}],
-          skillsFeedback: [{value: this.localStorageInterviewData.skillsFeedback || null, disabled: true}],
-          backgroundExperience: [{value: this.localStorageInterviewData.backgroundExperience || null, disabled: true}],
-          fitAssessment: [{value: this.localStorageInterviewData.fitAssessment || null, disabled: true}],
-          isActive: [{value: true, disabled: true}],
-          isDeleted: [{value: false, disabled: true}],
-          token: [{value: this.token || '', disabled: true}],
-          interviewerID: [{value: this.localStorageInterviewData.interviewerID || null, disabled: true}]
+          interviewScheduleID: [{ value: this.localStorageInterviewData.interviewScheduleID || this.interviewId || null, disabled: true }],
+          evaluator: [{ value: this.localStorageInterviewData.interviewer || '', disabled: true }],
+          jobseekerName: [{ value: this.localStorageInterviewData.candidate || this.localStorageInterviewData.jobseekerName || '', disabled: true }],
+          candidateID: [{ value: this.localStorageInterviewData.candidateID || null, disabled: true }],
+          date: [{ value: this.localStorageInterviewData.date ? new Date(this.localStorageInterviewData.date) : new Date(), disabled: true }],
+          overallopinions: [{ value: this.localStorageInterviewData.overallopinion ? [this.localStorageInterviewData.overallopinion] : null, disabled: true }],
+          overallopinion: [{ value: this.localStorageInterviewData.overallopinion || null, disabled: true }],
+          communication: [{ value: this.localStorageInterviewData.communication || null, disabled: true }],
+          technicalAbilty: [{ value: this.localStorageInterviewData.technicalAbilty || null, disabled: true }],
+          attitude: [{ value: this.localStorageInterviewData.attitude || null, disabled: true }],
+          presentation: [{ value: this.localStorageInterviewData.presentation || null, disabled: true }],
+          personalityFeedback: [{ value: this.localStorageInterviewData.personalityFeedback || null, disabled: true }],
+          skillsFeedback: [{ value: this.localStorageInterviewData.skillsFeedback || null, disabled: true }],
+          backgroundExperience: [{ value: this.localStorageInterviewData.backgroundExperience || null, disabled: true }],
+          fitAssessment: [{ value: this.localStorageInterviewData.fitAssessment || null, disabled: true }],
+          isActive: [{ value: true, disabled: true }],
+          isDeleted: [{ value: false, disabled: true }],
+          token: [{ value: this.token || '', disabled: true }],
+          interviewerID: [{ value: this.localStorageInterviewData.interviewerID || null, disabled: true }]
         });
-        
+
         this.communicationRating = this.localStorageInterviewData.communication || 0;
         this.technicalRating = this.localStorageInterviewData.technicalAbilty || 0;
         this.attitudeRating = this.localStorageInterviewData.attitude || 0;
         this.presentationRating = this.localStorageInterviewData.presentation || 0;
       } else {
         this.feedForm = this.formBuilder.group({
-          question: [{value: this.localStorageInterviewData.question || null, disabled: true}],
-          feedback: [{value: this.localStorageInterviewData.feedback || null, disabled: true}],
-          rating: [{value: this.localStorageInterviewData.rating || null, disabled: true}],
-          experienceRating: [{value: this.localStorageInterviewData.experienceRating || null, disabled: true}],
-          relevanceRating: [{value: this.localStorageInterviewData.relevanceRating || null, disabled: true}],
-          interestLevel: [{value: this.localStorageInterviewData.interestLevel || null, disabled: true}],
-          processSmoothness: [{value: this.localStorageInterviewData.processSmoothness || null, disabled: true}],
-          improvements: [{value: this.localStorageInterviewData.improvements || null, disabled: true}],
-          interviewScheduleID: [{value: this.localStorageInterviewData.interviewScheduleID || this.interviewId || null, disabled: true}],
-          token: [{value: this.token || '', disabled: true}]
+          question: [{ value: this.localStorageInterviewData.question || null, disabled: true }],
+          feedback: [{ value: this.localStorageInterviewData.feedback || null, disabled: true }],
+          rating: [{ value: this.localStorageInterviewData.rating || null, disabled: true }],
+          experienceRating: [{ value: this.localStorageInterviewData.experienceRating || null, disabled: true }],
+          relevanceRating: [{ value: this.localStorageInterviewData.relevanceRating || null, disabled: true }],
+          interestLevel: [{ value: this.localStorageInterviewData.interestLevel || null, disabled: true }],
+          processSmoothness: [{ value: this.localStorageInterviewData.processSmoothness || null, disabled: true }],
+          improvements: [{ value: this.localStorageInterviewData.improvements || null, disabled: true }],
+          interviewScheduleID: [{ value: this.localStorageInterviewData.interviewScheduleID || this.interviewId || null, disabled: true }],
+          token: [{ value: this.token || '', disabled: true }]
         });
       }
-      
+
       setTimeout(() => {
         this.reinitializeSliders();
       }, 200);
     }
   }
-  
+
   private validateFeedbackData(data: any, userType: 'interviewer' | 'candidate'): boolean {
     if (!data) {
       return false;
     }
-    
+
     if (userType === 'interviewer') {
-      const requiredFields = ['interviewScheduleID', 'communication', 'technicalAbilty', 'attitude', 'presentation'];
-      const missingFields = requiredFields.filter(field => data[field] === undefined || data[field] === null);
-      
-      if (missingFields.length > 0) {
+      // Check if we have at least some rating data
+      const hasRatingData = data.communication !== undefined ||
+        data.technicalAbilty !== undefined ||
+        data.attitude !== undefined ||
+        data.presentation !== undefined;
+
+      if (!hasRatingData) {
         return false;
       }
+
+      return true;
     } else {
       const requiredFields = ['interviewScheduleID', 'rating', 'feedback'];
       const missingFields = requiredFields.filter(field => data[field] === undefined || data[field] === null);
-      
+
       if (missingFields.length > 0) {
         return false;
       }
     }
-    
+
     return true;
   }
 
@@ -1152,7 +1200,7 @@ private submitCandidateFeedback() {
         summary: 'No Data Available',
         detail: 'No feedback data found. Please ensure the interview ID is correct and try again.'
       });
-      
+
       if (userType === 'interviewer') {
         this.initializeEmptyInterviewerForm();
       } else {
@@ -1160,48 +1208,48 @@ private submitCandidateFeedback() {
       }
     }
   }
-  
+
   private initializeEmptyInterviewerForm() {
     this.feedFormCandidate = this.formBuilder.group({
-      interviewScheduleID: [{value: this.interviewId || null, disabled: true}],
-      evaluator: [{value: 'N/A', disabled: true}],
-      jobseekerName: [{value: 'N/A', disabled: true}],
-      candidateID: [{value: null, disabled: true}],
-      date: [{value: new Date(), disabled: true}],
-      overallopinions: [{value: null, disabled: true}],
-      overallopinion: [{value: null, disabled: true}],
-      communication: [{value: null, disabled: true}],
-      technicalAbilty: [{value: null, disabled: true}],
-      attitude: [{value: null, disabled: true}],
-      presentation: [{value: null, disabled: true}],
-      personalityFeedback: [{value: null, disabled: true}],
-      skillsFeedback: [{value: null, disabled: true}],
-      backgroundExperience: [{value: null, disabled: true}],
-      fitAssessment: [{value: null, disabled: true}],
-      isActive: [{value: true, disabled: true}],
-      isDeleted: [{value: false, disabled: true}],
-      token: [{value: this.token || '', disabled: true}],
-      interviewerID: [{value: null, disabled: true}]
+      interviewScheduleID: [{ value: this.interviewId || null, disabled: true }],
+      evaluator: [{ value: 'N/A', disabled: true }],
+      jobseekerName: [{ value: 'N/A', disabled: true }],
+      candidateID: [{ value: null, disabled: true }],
+      date: [{ value: new Date(), disabled: true }],
+      overallopinions: [{ value: null, disabled: true }],
+      overallopinion: [{ value: null, disabled: true }],
+      communication: [{ value: null, disabled: true }],
+      technicalAbilty: [{ value: null, disabled: true }],
+      attitude: [{ value: null, disabled: true }],
+      presentation: [{ value: null, disabled: true }],
+      personalityFeedback: [{ value: null, disabled: true }],
+      skillsFeedback: [{ value: null, disabled: true }],
+      backgroundExperience: [{ value: null, disabled: true }],
+      fitAssessment: [{ value: null, disabled: true }],
+      isActive: [{ value: true, disabled: true }],
+      isDeleted: [{ value: false, disabled: true }],
+      token: [{ value: this.token || '', disabled: true }],
+      interviewerID: [{ value: null, disabled: true }]
     });
-    
+
     this.communicationRating = 0;
     this.technicalRating = 0;
     this.attitudeRating = 0;
     this.presentationRating = 0;
   }
-  
+
   private initializeEmptyCandidateForm() {
     this.feedForm = this.formBuilder.group({
-      question: [{value: null, disabled: true}],
-      feedback: [{value: null, disabled: true}],
-      rating: [{value: null, disabled: true}],
-      experienceRating: [{value: null, disabled: true}],
-      relevanceRating: [{value: null, disabled: true}],
-      interestLevel: [{value: null, disabled: true}],
-      processSmoothness: [{value: null, disabled: true}],
-      improvements: [{value: null, disabled: true}],
-      interviewScheduleID: [{value: this.interviewId || null, disabled: true}],
-      token: [{value: this.token || '', disabled: true}]
+      question: [{ value: null, disabled: true }],
+      feedback: [{ value: null, disabled: true }],
+      rating: [{ value: null, disabled: true }],
+      experienceRating: [{ value: null, disabled: true }],
+      relevanceRating: [{ value: null, disabled: true }],
+      interestLevel: [{ value: null, disabled: true }],
+      processSmoothness: [{ value: null, disabled: true }],
+      improvements: [{ value: null, disabled: true }],
+      interviewScheduleID: [{ value: this.interviewId || null, disabled: true }],
+      token: [{ value: this.token || '', disabled: true }]
     });
   }
 
@@ -1209,42 +1257,61 @@ private submitCandidateFeedback() {
     if (this.feedbackData) {
       try {
         this.feedFormCandidate = this.formBuilder.group({
-          interviewScheduleID: [{value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true}],
-          evaluator: [{value: this.feedbackData.interviewerName || this.feedbackData.evaluator || '', disabled: true}],
-          jobseekerName: [{value: this.feedbackData.jobseekerName || '', disabled: true}],
-          candidateID: [{value: this.feedbackData.candidateID || null, disabled: true}],
-          date: [{value: this.feedbackData.date ? new Date(this.feedbackData.date) : new Date(), disabled: true}],
-          overallopinions: [{value: this.feedbackData.overallopinions || (this.feedbackData.overallopinion ? [this.feedbackData.overallopinion] : null), disabled: true}],
-          overallopinion: [{value: this.feedbackData.overallopinion || null, disabled: true}],
-          communication: [{value: this.feedbackData.communication || null, disabled: true}],
-          technicalAbilty: [{value: this.feedbackData.technicalAbilty || null, disabled: true}],
-          attitude: [{value: this.feedbackData.attitude || null, disabled: true}],
-          presentation: [{value: this.feedbackData.presentation || null, disabled: true}],
-          personalityFeedback: [{value: this.feedbackData.personalityFeedback || null, disabled: true}],
-          skillsFeedback: [{value: this.feedbackData.skillsFeedback || null, disabled: true}],
-          backgroundExperience: [{value: this.feedbackData.backgroundExperience || '', disabled: true}],
-          fitAssessment: [{value: this.feedbackData.fitAssessment || null, disabled: true}],
-          isActive: [{value: true, disabled: true}],
-          isDeleted: [{value: false, disabled: true}],
-          token: [{value: this.token || '', disabled: true}],
-          interviewerID: [{value: this.feedbackData.interviewerID || null, disabled: true}]
+          interviewScheduleID: [{ value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true }],
+          evaluator: [{ value: this.feedbackData.interviewerName || this.feedbackData.evaluator || '', disabled: true }],
+          jobseekerName: [{ value: this.feedbackData.jobseekerName || '', disabled: true }],
+          candidateID: [{ value: this.feedbackData.candidateID || null, disabled: true }],
+          date: [{ value: this.feedbackData.date ? new Date(this.feedbackData.date) : new Date(), disabled: true }],
+          overallopinions: [{ value: this.feedbackData.overallopinions || (this.feedbackData.overallopinion ? [this.feedbackData.overallopinion] : null), disabled: true }],
+          overallopinion: [{ value: this.feedbackData.overallopinion || null, disabled: true }],
+          communication: [{ value: this.feedbackData.communication || null, disabled: true }],
+          technicalAbilty: [{ value: this.feedbackData.technicalAbilty || null, disabled: true }],
+          attitude: [{ value: this.feedbackData.attitude || null, disabled: true }],
+          presentation: [{ value: this.feedbackData.presentation || null, disabled: true }],
+          personalityFeedback: [{ value: this.feedbackData.personalityFeedback || null, disabled: true }],
+          skillsFeedback: [{ value: this.feedbackData.skillsFeedback || null, disabled: true }],
+          backgroundExperience: [{ value: this.feedbackData.backgroundExperience || '', disabled: true }],
+          fitAssessment: [{ value: this.convertFitAssessmentToNumeric(this.feedbackData.fitAssessment), disabled: true }],
+          isActive: [{ value: true, disabled: true }],
+          isDeleted: [{ value: false, disabled: true }],
+          token: [{ value: this.token || '', disabled: true }],
+          interviewerID: [{ value: this.feedbackData.interviewerID || null, disabled: true }]
         });
+
+        // Set rating values for display
         this.communicationRating = this.feedbackData.communication || 0;
         this.technicalRating = this.feedbackData.technicalAbilty || 0;
         this.attitudeRating = this.feedbackData.attitude || 0;
         this.presentationRating = this.feedbackData.presentation || 0;
-        
+
+        // Convert fitAssessment string to numeric value
+        const fitAssessmentValue = this.convertFitAssessmentToNumeric(this.feedbackData.fitAssessment);
+
+        // Force form update to ensure values are properly set
+        this.feedFormCandidate.patchValue({
+          communication: this.feedbackData.communication || null,
+          technicalAbilty: this.feedbackData.technicalAbilty || null,
+          attitude: this.feedbackData.attitude || null,
+          presentation: this.feedbackData.presentation || null,
+          personalityFeedback: this.feedbackData.personalityFeedback || null,
+          skillsFeedback: this.feedbackData.skillsFeedback || null,
+          backgroundExperience: this.feedbackData.backgroundExperience || null,
+          fitAssessment: fitAssessmentValue
+        });
+
         this.disableCandidateFeedbackFields();
         this.feedFormCandidate.get('evaluator')?.disable();
         this.feedFormCandidate.get('jobseekerName')?.disable();
         this.feedFormCandidate.get('date')?.disable();
+
         if (this.feedbackData.isSpecialRound !== undefined) {
           this.interviewRoundType = this.feedbackData.isSpecialRound ? 'special' : 'virtual';
         }
+
         setTimeout(() => {
           this.initializeSliderBackground();
         }, 100);
-        
+
       } catch (error) {
         this.toastMessage.emit({
           severity: 'error',
@@ -1256,26 +1323,26 @@ private submitCandidateFeedback() {
       this.handleViewModeFallback('interviewer');
     }
   }
-  
+
   private populateCandidateFormForView() {
     if (this.feedbackData) {
       try {
         this.feedForm = this.formBuilder.group({
-          question: [{value: this.feedbackData.question || null, disabled: true}],
-          feedback: [{value: this.feedbackData.feedback || null, disabled: true}],
-          rating: [{value: this.feedbackData.rating || null, disabled: true}],
-          experienceRating: [{value: this.feedbackData.experienceRating || null, disabled: true}],
-          relevanceRating: [{value: this.feedbackData.relevanceRating || null, disabled: true}],
-          interestLevel: [{value: this.feedbackData.interestLevel || null, disabled: true}],
-          processSmoothness: [{value: this.feedbackData.processSmoothness || null, disabled: true}],
-          improvements: [{value: this.feedbackData.improvements || null, disabled: true}],
-          interviewScheduleID: [{value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true}],
-          token: [{value: this.token || '', disabled: true}]
+          question: [{ value: this.feedbackData.question || null, disabled: true }],
+          feedback: [{ value: this.feedbackData.feedback || null, disabled: true }],
+          rating: [{ value: this.feedbackData.rating || null, disabled: true }],
+          experienceRating: [{ value: this.feedbackData.experienceRating || null, disabled: true }],
+          relevanceRating: [{ value: this.feedbackData.relevanceRating || null, disabled: true }],
+          interestLevel: [{ value: this.feedbackData.interestLevel || null, disabled: true }],
+          processSmoothness: [{ value: this.feedbackData.processSmoothness || null, disabled: true }],
+          improvements: [{ value: this.feedbackData.improvements || null, disabled: true }],
+          interviewScheduleID: [{ value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true }],
+          token: [{ value: this.token || '', disabled: true }]
         });
         setTimeout(() => {
           this.initializeCandidateSlidersDefault();
         }, 100);
-        
+
       } catch (error) {
         this.toastMessage.emit({
           severity: 'error',
@@ -1293,14 +1360,14 @@ private submitCandidateFeedback() {
 
   private handleTokenExpiration() {
     const refreshToken = this.userService.getRefreshToken();
-    
+
     if (refreshToken) {
       this.toastMessage.emit({
         severity: 'info',
         summary: 'Token Expired',
         detail: 'Refreshing your session...'
       });
-      
+
       this.userService.getNewToken(refreshToken).subscribe({
         next: (res: any) => {
           if (res.success && res.data) {
@@ -1329,10 +1396,84 @@ private submitCandidateFeedback() {
       summary: 'Session Expired',
       detail: 'Please login again to continue.'
     });
-    
+
     this.userService.clearLoginUser();
     setTimeout(() => {
       window.location.href = '/login/company';
     }, 2000);
+  }
+
+  private convertFitAssessmentToNumeric(fitAssessment: string): number {
+    if (!fitAssessment) {
+      return 0;
+    }
+
+    // Define the mapping for virtual interviews (matches backend enum exactly)
+    const virtualMapping: { [key: string]: number } = {
+      'NoShow': 0,
+      'Reject': 1,
+      'OnHold': 2,
+      'Approve': 3
+    };
+
+    // Define the mapping for special interviews (matches backend enum exactly)
+    const specialMapping: { [key: string]: number } = {
+      'NoShow': 0,
+      'Reject': 1,
+      'OnHold': 2,
+      'Approve': 3,
+      'Onboard': 4
+    };
+
+    const mapping = this.interviewRoundType === 'special' ? specialMapping : virtualMapping;
+    const numericValue = mapping[fitAssessment];
+    return numericValue !== undefined ? numericValue : 0;
+  }
+
+  // New methods for handling multiple interviewers
+  private handleMultipleInterviewers() {
+    if (this.localStorageInterviewData && this.localStorageInterviewData.multipleInterviewers) {
+      this.multipleInterviewers = this.localStorageInterviewData.multipleInterviewers;
+      this.showTabs = this.multipleInterviewers.length > 1;
+      
+      if (this.showTabs) {
+        // Set the first interviewer's feedback as default
+        this.feedbackData = this.multipleInterviewers[0];
+      }
+    }
+  }
+
+  onTabChange(index: number) {
+    this.selectedInterviewerIndex = index;
+    this.feedbackData = this.multipleInterviewers[index];
+    
+    // Re-populate the form with the selected interviewer's feedback
+    if (this.userType.toLowerCase() === 'interviewer') {
+      this.populateInterviewerFormForView();
+      
+      // Update rating values for display
+      this.communicationRating = this.feedbackData.communication || 0;
+      this.technicalRating = this.feedbackData.technicalAbilty || 0;
+      this.attitudeRating = this.feedbackData.attitude || 0;
+      this.presentationRating = this.feedbackData.presentation || 0;
+      
+      setTimeout(() => {
+        this.reinitializeSliders();
+      }, 200);
+    }
+  }
+
+  getCurrentInterviewerName(): string {
+    if (this.showTabs && this.multipleInterviewers.length > 0) {
+      return this.multipleInterviewers[this.selectedInterviewerIndex]?.interviewerName || 'N/A';
+    }
+    return this.feedbackData?.interviewerName || 'N/A';
+  }
+
+  getCurrentInterviewerFeedback(): any {
+    if (this.showTabs && this.multipleInterviewers.length > 0) {
+      return this.multipleInterviewers[this.selectedInterviewerIndex];
+    }
+    return this.feedbackData;
   }
 }
