@@ -2539,9 +2539,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   populateInterviewStatusFromCandidates() {
-    console.log('=== Starting populateInterviewStatusFromCandidates ===');
-    console.log('Total candidates:', this.candidateList.length);
-    console.log('All candidate statuses:', this.candidateList.map((c: any) => c.status));
     
     // Reset all statuses to not displayed
     this.interviewStatusList.forEach((status: any) => {
@@ -2552,11 +2549,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     // Get all unique statuses from candidate data
     const allCandidateStatuses = this.candidateList.map((candidate: any) => candidate.status || 'Applied');
     const uniqueStatuses: string[] = [...new Set(allCandidateStatuses)] as string[];
-    console.log('Unique candidate statuses found:', uniqueStatuses);
 
     // For each unique status, find and enable the corresponding filter option
     uniqueStatuses.forEach((candidateStatus: string) => {
-      console.log('Processing status:', candidateStatus);
       
       // Try exact match first
       let matchingStatus = this.interviewStatusList.find((status: any) => 
@@ -2584,11 +2579,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       
       if (matchingStatus) {
-        console.log('Found matching status:', matchingStatus.name);
         matchingStatus.display = true;
         matchingStatus.count = allCandidateStatuses.filter((s: string) => s.toLowerCase() === candidateStatus.toLowerCase()).length;
-      } else {
-        console.log('No matching status found for:', candidateStatus);
       }
     });
 
@@ -2600,11 +2592,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     
     // Debug: Log final results
     const displayedStatuses = this.interviewStatusList.filter((s: any) => s.display);
-    console.log('Final displayed statuses:', displayedStatuses.map((s: any) => ({ name: s.name, count: s.count })));
     
     // If still no statuses are displayed, show at least the common ones
     if (this.interviewStatusList.every((status: any) => !status.display)) {
-      console.log('No statuses found, showing common ones');
       const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'Special Interview Scheduled', 'NoShow'];
       this.interviewStatusList.forEach((status: any) => {
         if (commonStatuses.includes(status.name)) {
@@ -2614,7 +2604,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       });
     }
     
-    console.log('=== Finished populateInterviewStatusFromCandidates ===');
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
