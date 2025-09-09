@@ -2644,7 +2644,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}`);
+    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}&interviewScheduleID=${data.interviewScheduleID}`);
   }
 
   redirectToScheduler() {

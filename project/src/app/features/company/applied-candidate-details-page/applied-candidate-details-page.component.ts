@@ -23,17 +23,17 @@ export class AppliedCandidateDetailsPageComponent implements OnInit {
       }
     });
 
-    // Read jobPosCode from query parameters
+    // Read jobCode from query parameters
     this.route.queryParams.subscribe((params: any) => {
       console.log('Query params:', params);
-      if (params.jobPosCode) {
-        this.jobCode = params.jobPosCode;
-        console.log('Set jobCode from jobPosCode:', this.jobCode);
-      } else if (params.jobCode) {
+      if (params.jobCode) {
         this.jobCode = params.jobCode;
         console.log('Set jobCode from jobCode:', this.jobCode);
+      } else if (params.jobPosCode) {
+        this.jobCode = params.jobPosCode;
+        console.log('Set jobCode from jobPosCode:', this.jobCode);
       } else {
-        console.log('No jobPosCode or jobCode found in query params');
+        console.log('No jobCode or jobPosCode found in query params');
       }
     });
   }
