@@ -103,6 +103,10 @@
                                                 <div style="font-size: 12px;">{{ appliedListData?.designation ? (appliedListData?.designation | customtitlecase) : 'N/A' }}</div>
                                             </div>
                                             <div>
+                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Registration Date</div>
+                                                <div style="font-size: 12px;">{{ appliedListData?.createdDate | date:"mediumDate" }}</div>
+                                            </div>
+                                            <div>
                                                 <div style="font-size: 11px; color: #797979; margin-right: 100px;">Current Location</div>
                                                 <div style="font-size: 12px;">{{ appliedListData?.location ? (appliedListData?.location | customtitlecase) : 'N/A' }}</div>
                                             </div>
