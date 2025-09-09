@@ -935,9 +935,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       formObject.modifiedDate = (formObject.modifiedDate as Date).toISOString();
     }
     if (this.isSpecialRound || this.isManualScheduleRound) {
-      if (this.isManualScheduleRound) {
-        this.isSpecialRound = false;
-      }
+     
       let duration = this.calculateDuration(localStart, localEnd);
       const interviewerEmailList: string[] = [];
       Object.keys(this.interviewerSelections || {}).forEach(userID => {
@@ -1066,7 +1064,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         clientInterviewerList: clientInterviewerList2,
         duration,
         isforceSchedule: true,
-        isSpecialRound: false,
+        isSpecialRound: this.isSpecialRound,
         specialRoundReason: this.candidate?.note || this.reasonForSpecialRound || '',
         createdBy: this.loginData?.email,
         isReschedule: this.interviewScheduleID > 0 ? true : false,
@@ -1342,6 +1340,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (scheduleRound === 'special') {
         this.isFromSpecialRound = true;
         this.isFromManualEntry = false;
+        this.isSpecialRound = true;
         const reasonForSpecialRound = localStorage.getItem('reasonForSpecialRound');
         if (reasonForSpecialRound) {
           try {

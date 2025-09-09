@@ -1090,9 +1090,14 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getRoundResult(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    if (roundData?.manualShortListDetail?.shortListedByName) {
-      return `Manually pushed to next round`;
+    const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    
+    // Only show reason if there's an actual reason (not empty)
+    if (shortlistDetail?.reason && shortlistDetail.reason.trim() !== '') {
+      return shortlistDetail.reason;
     }
+    
+    // Don't show default message when reason is empty
     return null;
   }
 
@@ -1106,27 +1111,53 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getRoundShortlistDateTime(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    if (roundData?.manualShortListDetail?.shortListedDate) {
-      const date = new Date(roundData.manualShortListDetail.shortListedDate);
-      return date.toLocaleDateString('en-US', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
-      }) + ', ' + date.toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-      });
+    const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    
+    if (shortlistDetail?.shortListedDate) {
+      try {
+        const shortlistDate = new Date(shortlistDetail.shortListedDate);
+        
+        // Format date as "05 September, 2025"
+        const day = shortlistDate.getDate().toString().padStart(2, '0');
+        const month = shortlistDate.toLocaleDateString('en-US', { month: 'long' });
+        const year = shortlistDate.getFullYear();
+        
+        // Format time as "HH:mm:ss" (24-hour format)
+        const hours = shortlistDate.getUTCHours();
+        const minutes = shortlistDate.getUTCMinutes();
+        const seconds = shortlistDate.getUTCSeconds();
+        const timeStr = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        return `${day} ${month}, ${year}, ${timeStr}`;
+      } catch (error) {
+        console.error('Error formatting shortlist date:', error);
+        return null;
+      }
     }
     return null;
   }
 
   getRoundShortlistReason(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    if (roundData?.manualShortListDetail?.reason) {
-      return roundData.manualShortListDetail.reason;
+    const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    if (shortlistDetail?.reason && shortlistDetail.reason.trim() !== '') {
+      return shortlistDetail.reason;
     }
     return null;
+  }
+
+  // Helper method to check if shortlisting details exist and should be displayed
+  hasShortlistingDetails(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    return !!(shortlistDetail?.shortListedByName || shortlistDetail?.shortListedDate);
+  }
+
+  // Helper method to check if we should show the reason field
+  shouldShowReason(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    return !!(shortlistDetail?.reason && shortlistDetail.reason.trim() !== '');
   }
 
   getRoundInterviewerDetails(roundIndex: number): any[] | null {

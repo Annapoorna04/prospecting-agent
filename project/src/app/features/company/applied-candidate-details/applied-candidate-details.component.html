@@ -204,13 +204,6 @@
                       </div>
                     </div>
 
-                    <!-- Row 2: Results, Interviewer name, Interview ID -->
-                    <div class="interview-details-row">
-                      <div class="interview-details-col">
-                        <div class="interview-details-label">Reason</div>
-                        <div class="interview-details-value">{{ getRoundResult(i) || 'N/A' }}</div>
-                      </div>
-                    </div>
 
                       <div class="interview-details-col" *ngIf="isBotInterview(i)">
                         <div class="interview-details-label"></div>
@@ -221,22 +214,22 @@
                         <div class="interview-details-value">{{ round.interviewScheduleID || 'N/A' }}</div>
                       </div> -->
 
-                    <!-- Row 3: Shortlisted by, Shortlist date & time, [Empty for balance] -->
-                    <div class="interview-details-row">
+                    <!-- Row 3: Shortlisted by, Shortlist date & time (only show if shortlisting details exist) -->
+                    <div class="interview-details-row" *ngIf="hasShortlistingDetails(i)">
                       <div class="interview-details-col">
                         <div class="interview-details-label">Shortlisted by</div>
-                        <div class="interview-details-value">{{ round.shortlistedByName || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getShortlistedByName(i) || 'N/A' }}</div>
                       </div>
                       <div class="interview-details-col">
                         <div class="interview-details-label">Shortlist date & time</div>
-                        <div class="interview-details-value">{{ round.shortlistDateTime || 'N/A' }}</div>
+                        <div class="interview-details-value">{{ getShortlistDateTime(i) || 'N/A' }}</div>
                       </div>
                       <div class="interview-details-col">
                         <!-- Empty column for balance -->
                       </div>
                     </div>
 
-                    <!-- Row 5: Shortlist Reason (if available) -->
+                    <!-- Row 4: Shortlist Reason (if available) -->
                     <div class="interview-details-row shortlist-row" *ngIf="getRoundShortlistReason(i)">
                       <div class="interview-details-col full-width">
                         <div class="interview-details-label">Shortlist Reason</div>
@@ -314,9 +307,9 @@
                       <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(round)">
                         View jobseeker feedback
                       </button>
-                      <!-- <button class="feedback-btn" *ngIf="isBotInterview(i)" (click)="viewInterviewScore()">
+                      <button class="feedback-btn" *ngIf="isBotInterview(i)" (click)="viewInterviewScore()">
                         View detailed analysis
-                      </button> -->
+                      </button>
                     </div>
                   </div>
 
@@ -667,4 +660,71 @@
     </div>
   </div>
 </div>
+}
+
+@if (CodingTestPopup) {
+<p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
+  [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
+
+  <ng-template pTemplate="header">
+    <div class="position-relative w-100 text-center">
+      <span class="fw-bold" style="font-size: 16px;">Evaluation Results</span>
+      <i class="pi pi-times position-absolute" style="right: 0; top: 0; cursor: pointer; padding: 10px;"
+        (click)="CodingTestPopup = false"></i>
+    </div>
+  </ng-template>
+
+  <div *ngIf="parsedCodingFeedback.length > 1" class="d-flex justify-content-between align-items-center mb-3">
+
+    <button pButton type="button" label="Previous" (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)"
+      [disabled]="currentTestIndex === 0">
+    </button>
+
+    <div class="text-center flex-grow-1" style="font-weight: 600; font-size: 15px;">
+      Coding Test {{ currentTestIndex + 1 }}
+    </div>
+
+    <button pButton type="button" label="Next"
+      (click)="currentTestIndex = Math.min(currentTestIndex + 1, parsedCodingFeedback.length - 1)"
+      [disabled]="currentTestIndex === parsedCodingFeedback.length - 1">
+    </button>
+  </div>
+
+  <div class="d-flex justify-content-end mb-3">
+    <div class="badge text-primary bg-light rounded-pill px-3 py-1" style="font-size: 14px;">
+      Score: {{ parsedCodingFeedback[currentTestIndex]?.score }}/{{
+      parsedCodingFeedback[currentTestIndex]?.totalScore }}
+      <span *ngIf="parsedCodingFeedback[currentTestIndex]?.score === parsedCodingFeedback[currentTestIndex]?.totalScore"
+        style="color: green;">✅</span>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <strong>Feedback:</strong>
+    <div style="font-size: 14px;">{{ parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
+  </div>
+
+  <div class="mb-2">
+    <strong>Test Results:</strong>
+  </div>
+
+  <div style="max-height: 351px; overflow: auto;">
+    <div *ngFor="let test of parsedCodingFeedback[currentTestIndex]?.testCases" class="mb-3">
+      <div class="fw-bold mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'">
+        {{ test.passed ? 'Passed' : 'Failed' }}
+        <i class="pi ms-2" [ngClass]="test.passed ? 'pi-check-circle' : 'pi-times'" style="font-size: 1rem;"></i>
+      </div>
+
+      <div class="fw-semibold text-primary mb-1" style="font-size: 14px;">
+        {{ test.name }}
+      </div>
+
+      <div class="border rounded p-3" [ngClass]="test.passed
+          ? 'bg-success bg-opacity-10 text-success border-success'
+          : 'bg-danger bg-opacity-10 text-danger border-danger'" style="font-size: 14px;">
+        {{ test.message }}
+      </div>
+    </div>
+  </div>
+</p-dialog>
 }
