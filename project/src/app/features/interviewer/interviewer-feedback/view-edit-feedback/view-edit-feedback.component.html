@@ -20,6 +20,21 @@
                    Your feedback is valuable and will help us serve you better.
                 </p>
              </div>
+             
+             <!-- Multiple Interviewers Tabs -->
+             <div class="interviewer-tabs" *ngIf="showTabs && userType.toLowerCase() === 'interviewer'">
+               <div class="tabs-container">
+                  <div class="tab-list">
+                     <div 
+                        class="tab-item" 
+                        *ngFor="let interviewer of multipleInterviewers; let i = index"
+                        [class.active]="selectedInterviewerIndex === i"
+                        (click)="onTabChange(i)">
+                        <span class="tab-name">{{interviewer.interviewerName || 'Interviewer ' + (i + 1)}}</span>
+                     </div>
+                  </div>
+               </div>
+            </div>
     
              <!-- Interview Details Banner -->
              <div class="interview-details-banner">
@@ -42,7 +57,7 @@
                       </div>
                       <div class="detail-content">
                          <span class="detail-label">Interviewer</span>
-                         <span class="detail-value">{{feedFormCandidate.get('evaluator')?.value}}</span>
+                         <span class="detail-value">{{getCurrentInterviewerName()}}</span>
                       </div>
                    </div>
                    <div class="detail-item">

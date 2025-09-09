@@ -245,6 +245,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         error: (error: any) => {
           this.isLoadingCandidateData = false;
           this.loadingService.hideLoading();
+          // Even if candidate data fails, try to get interview details
+          this.getInterviewDetailsDirectly();
         }
       });
     } else if (this.candidateData) {
@@ -252,6 +254,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       this.getInterviewDataFromCandidate();
     }
   }
+
 
 
   // Method to get applied date using CandidateService

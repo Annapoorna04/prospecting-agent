@@ -50,7 +50,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   candidateID: number | null = null;
   difficulty: string = 'Medium';
   numberOfQuestions: number = 0;
-  programmingLanguage: string = ''; 
+  programmingLanguage: string = '';
   isDownloadingPDF: boolean = false;
   videoDuration: number | null = null;
   candidateCountryID?: number;
@@ -70,8 +70,49 @@ export class ViewInterviewComponent implements AfterViewInit {
   showCustomSpeedInput: boolean = false;
   customPlaybackRate: number = 1;
   masterData: any;
-  
-  // Helper method to get interview type name with fallback
+
+  // Helper method to map OverallOpinion to FitAssessment values
+  private mapOverallOpinionToFitAssessment(overallOpinion: string | null | undefined): string {
+    if (!overallOpinion) return 'NoShow';
+
+    const opinion = overallOpinion.toLowerCase().trim();
+
+    // Handle various disagree cases
+    if (opinion.includes('disagree') || opinion === 'disagree') {
+      return 'Reject';
+    }
+
+    // Handle various neutral cases
+    if (opinion.includes('neutral') || opinion === 'neutral') {
+      return 'OnHold';
+    }
+
+    // Handle various agree cases
+    if (opinion.includes('agree') || opinion === 'agree') {
+      return 'Approve';
+    }
+
+    // Handle specific variations
+    if (opinion === 'somewhat disagree' || opinion === 'somewhatdisagree') {
+      return 'Reject';
+    }
+
+    if (opinion === 'somewhat agree' || opinion === 'somewhatagree') {
+      return 'Approve';
+    }
+
+    // Handle case variations
+    if (opinion === 'shortlisted' || opinion === 'shortlisted') {
+      return 'Approve';
+    }
+
+    if (opinion === 'onboard' || opinion === 'onboard') {
+      return 'Approve';
+    }
+
+    return 'NoShow'; // Default fallback
+  }
+
   private getInterviewTypeName(interviewTypeId: number): string {
     if (this.masterData?.interviewTypes) {
       const interviewType = this.masterData.interviewTypes.find(
@@ -79,23 +120,20 @@ export class ViewInterviewComponent implements AfterViewInit {
       );
       return interviewType?.interviewTypeName || 'N/A';
     }
-    
-    // Fallback mapping if master data is not available
+
     const fallbackMap: { [key: number]: string } = {
       1: 'Bot',
       2: 'Virtual',
       3: 'Phone',
       4: 'Coding Test'
     };
-    
+
     return fallbackMap[interviewTypeId] || 'N/A';
   }
 
-  // Method to get round number from interview data
   getRoundNumber(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     if (roundData?.currentRound !== undefined && roundData?.currentRound !== null) {
-      // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
       if (roundData.currentRound === 0) {
         return 'Applied';
       }
@@ -104,7 +142,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     return null;
   }
 
-  // Method to get interview type from interview data
   getInterviewType(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     if (roundData?.interviewType) {
@@ -114,10 +151,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     return null;
   }
 
-  // Method to get round number from flat interview data (for interviewSearchData structure)
   getInterviewRoundNumber(interviewData: any): string | null {
     if (interviewData?.currentRound !== undefined && interviewData?.currentRound !== null) {
-      // If currentRound is 0, it means it's the initial round (Applied/Shortlisted)
       if (interviewData.currentRound === 0) {
         return 'Applied';
       }
@@ -126,7 +161,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     return null;
   }
 
-  // Method to get interview type from flat interview data (for interviewSearchData structure)
   getInterviewTypeFromData(interviewData: any): string | null {
     if (interviewData?.interviewType) {
       const interviewTypeName = this.getInterviewTypeName(interviewData.interviewType);
@@ -135,11 +169,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     return null;
   }
 
-  // Helper method to format status display names with proper spacing
   formatStatusDisplayName(status: string | null | undefined): string {
     if (!status) return 'N/A';
-    
-    // Handle special cases first
+
     const statusMap: { [key: string]: string } = {
       'NoShow': 'No Show',
       'CancelledByCompany': 'Cancelled By Company',
@@ -158,13 +190,11 @@ export class ViewInterviewComponent implements AfterViewInit {
       'Pending': 'Pending',
       'Rescheduled': 'Rescheduled'
     };
-    
-    // Check if we have a direct mapping
+
     if (statusMap[status]) {
       return statusMap[status];
     }
-    
-    // Generic camelCase to spaced format conversion
+
     return status.replace(/([A-Z])/g, ' $1').trim();
   }
 
@@ -223,43 +253,36 @@ export class ViewInterviewComponent implements AfterViewInit {
   getInterviewDetails() {
     this.spinnerService.showLoading();
     this.companyService.getInterviewDetails(this.interviewId).subscribe(data => {
-      
+
       if (data.success) {
         this.spinnerService.hideLoading();
         this.candidateDetails = data.data?.candidateDetails;
-        
-        // Fetch complete candidate profile data including phone number
+
         if (this.candidateDetails?.userID) {
           this.fetchCandidateProfile(this.candidateDetails.userID);
         }
-        
-        // Extract and format applied date
+
         this.extractAndFormatAppliedDate(data.data);
-        
+
         this.jobDetails = data.data?.jobDetails;
         this.items = []
-        
-        // Get the jobPostID from the interview details to fetch job skills
+
         const jobPostID = data.data?.jobDetails?.jobPostID || data.data?.jobPostID;
         if (jobPostID) {
           this.fetchJobSkills(jobPostID);
         }
-        
 
-        
         data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
         this.allInterviewRoundDetails = data?.data?.interviewRoundDetails || []; // Store all rounds
-        
-        // Handle rounds data update (reset state and auto-expand if needed)
+
         this.handleRoundsDataUpdate();
-        
-        // Check video availability for all rounds after data is loaded
+
         this.checkVideoAvailabilityForAllRounds();
-        
+
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
-        
+
         // Update timeline line height after setting the selected step
         setTimeout(() => {
           this.updateTimelineLineHeight();
@@ -335,18 +358,18 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // Extract and format applied date from API response
   extractAndFormatAppliedDate(data: any): void {
-    
+
     // Try to get applied date from different possible sources
-    let rawAppliedDate = data?.appliedDate || 
-                         data?.candidateDetails?.appliedDate || 
-                         data?.interviewDetails?.appliedDate ||
-                         data?.interviewRoundDetails?.[0]?.appliedDate;
-    
-    
+    let rawAppliedDate = data?.appliedDate ||
+      data?.candidateDetails?.appliedDate ||
+      data?.interviewDetails?.appliedDate ||
+      data?.interviewRoundDetails?.[0]?.appliedDate;
+
+
     if (rawAppliedDate) {
       try {
         const date = new Date(rawAppliedDate);
-        
+
         if (!isNaN(date.getTime())) {
           // Format date as "05 July, 2025" (day, month, year)
           const day = date.getDate().toString().padStart(2, '0');
@@ -367,7 +390,7 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // Fetch applied date from candidate service if not available in interview details
   fetchAppliedDateFromCandidateService(): void {
-    
+
     if (this.candidateDetails?.userID) {
       // Use the correct payload structure as per applied-candidate-details component
       const payload = {
@@ -377,59 +400,57 @@ export class ViewInterviewComponent implements AfterViewInit {
         startDate: null,
         endDate: null
       };
-      
-      
+
+
       // Use candidateService.getAppliedJobs which returns the data structure we need
       this.candidateService.getAppliedJobs(payload).subscribe({
         next: (response: any) => {
-          
+
           if (response?.success && response?.data?.searchJobDataList && response?.data?.searchJobDataList.length > 0) {
-            
+
             // Find the matching job by jobPostID (since we have jobPostID: 10631)
-            const matchingJob = response.data.searchJobDataList.find((job: any) => 
+            const matchingJob = response.data.searchJobDataList.find((job: any) =>
               job.jobPostID === this.jobDetails?.jobPostID
             );
-            
+
             if (matchingJob?.appliedDate) {
               try {
                 const date = new Date(matchingJob.appliedDate);
-                
-                
+
+
                 if (!isNaN(date.getTime())) {
                   // Format date as "05 July, 2025" (day, month, year)
                   const day = date.getDate().toString().padStart(2, '0');
                   const month = date.toLocaleDateString('en-US', { month: 'long' });
                   const year = date.getFullYear();
                   this.appliedDate = `${day} ${month}, ${year}`;
-                  
+
                 } else {
                   this.appliedDate = 'N/A';
-                  
+
                 }
               } catch (error) {
-                
+
                 this.appliedDate = 'N/A';
               }
             } else {
               this.appliedDate = 'N/A';
-              
+
             }
           } else {
             this.appliedDate = 'N/A';
-            
+
           }
         },
         error: (error: any) => {
-          
+
           this.appliedDate = 'N/A';
         }
       });
     } else {
       this.appliedDate = 'N/A';
-      
+
     }
-    
-    
   }
 
   fetchJobSkills(jobPostID: number): void {
@@ -444,14 +465,14 @@ export class ViewInterviewComponent implements AfterViewInit {
         }
       },
       error: (error) => {
-        
+
       }
     });
   }
 
   fetchCandidateProfile(userID: number): void {
     if (!userID) return;
-    
+
     this.candidateService.getCandidateDataById(userID).subscribe({
       next: (candidatePayload: any) => {
         if (candidatePayload?.success && candidatePayload?.data) {
@@ -463,7 +484,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             // Map mobile to phone for display
             phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone
           };
-          
+
           // Set timezone based on country (simplified approach)
           const countryID = candidatePayload.data.user?.countryID || candidatePayload.data.userDetails?.countryID;
           if (countryID) {
@@ -476,39 +497,18 @@ export class ViewInterviewComponent implements AfterViewInit {
         }
       },
       error: (error) => {
-        
+
       }
     });
   }
 
   // Try to extract applied date from candidate profile data
   tryExtractAppliedDateFromCandidateProfile(): void {
-    
-    
-    
-    // If we still don't have an applied date, try the candidate service
     if (!this.appliedDate || this.appliedDate === 'N/A') {
-      
       this.fetchAppliedDateFromCandidateService();
-    } else {
-      
     }
-    
-    
   }
 
-  viewInterviewFeedback(feedbacks: any, jobseekerName: string | undefined, date: any, userId: number, interviewerName: string) {
-    let feedback = feedbacks.find((f: any) => f.interviewerID === userId)
-    let feedbackData = { ...feedback, jobseekerName: jobseekerName, date: date, interviewerName: interviewerName }
-    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData))
-    this.router.navigateByUrl(`company/view-edit-feedback/${this.interviewId}?mode=view&userType=interviewer`)
-  }
-
-  viewCandidateFeedback(interviewFeedback: any, jobseekerName: string | undefined, date: any) {
-    let feedbackData = { ...interviewFeedback, jobseekerName: jobseekerName, date: date }
-    localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData))
-    this.router.navigateByUrl(`company/view-edit-feedback/${this.interviewId}?mode=view&userType=candidate`)
-  }
 
   featureType(): string {
     if (this.userLoginType === 'interviewer') {
@@ -581,7 +581,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   onClickVideo(video: string, index: number) {
     this.selectedVideoOption = index;
     // Don't close video popup - just change the video source
-  
+
     const videoEl = this.interviewVideo?.nativeElement;
     if (videoEl) {
       videoEl.pause();
@@ -600,8 +600,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.videoLink.set('');
   }
 
-
-
   onPlaybackRateChange(value: any): void {
     if (value === 'custom') {
       this.showCustomSpeedInput = true;
@@ -612,12 +610,12 @@ export class ViewInterviewComponent implements AfterViewInit {
       this.setPlaybackRate();
     }
   }
-  
+
   applyCustomSpeed(): void {
     this.playbackRate = parseFloat(this.customPlaybackRate.toFixed(2));
     this.setPlaybackRate();
   }
-  
+
   setPlaybackRate(): void {
     const video = this.interviewVideo?.nativeElement;
     if (video) {
@@ -630,15 +628,15 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (video && isFinite(video.duration)) {
       this.videoDuration = video.duration;
     } else {
-      
+
     }
   }
-  
+
   onTimeUpdate(): void {
     const video = this.interviewVideo?.nativeElement;
     if (video) {
       const currentTime = video.currentTime;
-      
+
     }
   }
   formatDuration(duration: number): string {
@@ -738,18 +736,18 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   downloadCodingTestReportPDF() {
     this.isDownloadingPDF = true;
-  
+
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const marginLeft = 14;
     let currentY = 15;
-  
+
     const codingFeedbackRaw = this.interviewRoundDetails?.codingFeedback;
     if (!codingFeedbackRaw?.length) {
       this.toastService.add({ summary: 'Error', severity: 'warn', detail: 'No coding feedback found.' });
       this.isDownloadingPDF = false;
       return;
     }
-  
+
     const feedbackList = codingFeedbackRaw.map((entry: string) => {
       try {
         const parsed = JSON.parse(entry);
@@ -763,14 +761,14 @@ export class ViewInterviewComponent implements AfterViewInit {
         return null;
       }
     }).filter(Boolean);
-  
+
     const difficulty = feedbackList[0]?.difficulty || 'easy';
     const programmingLanguage = feedbackList[0]?.programmingLanguage || '';
-    
+
     doc.setFontSize(14);
     doc.text('Coding Questions Report', marginLeft, currentY);
     currentY += 10;
-  
+
     doc.setFontSize(11);
     doc.text(`Candidate: ${this.candidateDetails?.name || 'N/A'}`, marginLeft, currentY);
     currentY += 6;
@@ -778,7 +776,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     currentY += 6;
     doc.text(`Total Score: ${this.calculateTotalScore(feedbackList)}`, marginLeft, currentY);
     currentY += 10;
-  
+
     const addWrappedText = (label: string, text: string) => {
       const lines = doc.splitTextToSize(text || 'N/A', 180);
       doc.text(`${label}:`, marginLeft, currentY);
@@ -786,10 +784,10 @@ export class ViewInterviewComponent implements AfterViewInit {
       doc.text(lines, marginLeft + 5, currentY);
       currentY += lines.length * 5 + 3;
     };
-  
+
     for (let i = 0; i < feedbackList.length; i++) {
       const fb = feedbackList[i];
-      
+
       const blockLines = [
         doc.splitTextToSize(fb.description || '', 180),
         doc.splitTextToSize(fb.expectedOutput || '', 180),
@@ -801,29 +799,29 @@ export class ViewInterviewComponent implements AfterViewInit {
         doc.addPage();
         currentY = 15;
       }
-  
+
       doc.setFontSize(12);
       doc.setTextColor(0, 0, 128);
       doc.text(`Q${i + 1}: ${fb.title || 'Untitled'}`, marginLeft, currentY);
       currentY += 7;
       doc.setFontSize(10);
       doc.setTextColor(0, 0, 0);
-  
+
       addWrappedText('Description', fb.description);
       addWrappedText('Expected Output', fb.expectedOutput);
       addWrappedText('Submitted Code', fb.userCode || 'N/A');
-  
+
       const testCaseResults = (fb.testCases || []).map((tc: any, j: number) => `TC${j + 1}: ${tc.message}`).join('\n');
       addWrappedText('Test Cases', testCaseResults);
-  
+
       doc.text(`Score: ${fb.score || 0}`, marginLeft, currentY);
       currentY += 10;
     }
-  
+
     doc.save('CodingQuestionsReport.pdf');
     this.isDownloadingPDF = false;
-  }  
-   
+  }
+
   calculateTotalScore(feedbackArray: any[]): number {
     return feedbackArray.reduce((sum, item) => sum + (item.score || 0), 0);
   }
@@ -841,14 +839,14 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (this.hasOnlyOneRound() && this.expandedRounds[roundIndex]) {
       return; // Don't allow collapsing the only round
     }
-    
+
     this.expandedRounds[roundIndex] = !this.expandedRounds[roundIndex];
-    
+
     // If manually expanding, clear the auto-expanded flag
     if (this.expandedRounds[roundIndex]) {
       this.autoExpandedRounds[roundIndex] = false;
     }
-    
+
     // Update timeline line height when round details are toggled
     this.updateTimelineLineHeight();
   }
@@ -926,10 +924,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     if (roundData?.interviewDetails?.inteviewDate) {
       const date = new Date(roundData.interviewDetails.inteviewDate);
-      return date.toLocaleDateString('en-US', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
+      return date.toLocaleDateString('en-US', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
       });
     }
     return null;
@@ -937,7 +935,7 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getRoundStatus(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    
+
     // First check if there's an actual interview status
     if (roundData?.interviewDetails?.status) {
       return roundData.interviewDetails.status;
@@ -953,10 +951,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     if (roundData?.interviewDetails?.interviewType) {
       const interviewTypeName = this.getInterviewTypeName(roundData.interviewDetails.interviewType);
-            
+
       return interviewTypeName;
     }
-    
+
     return null;
   }
 
@@ -966,10 +964,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (roundData?.interviewDetails?.interviewType) {
       const interviewTypeName = this.getInterviewTypeName(roundData.interviewDetails.interviewType);
       const isBot = interviewTypeName.toLowerCase().includes('bot');
-      
+
       return isBot;
     }
-    
+
     return false;
   }
 
@@ -1015,27 +1013,24 @@ export class ViewInterviewComponent implements AfterViewInit {
   hasActualVideo(roundIndex: number): boolean {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     // Check if this round has been verified to have videos
-    return roundData?.interviewDetails?.interviewScheduleID && 
-           this.roundsWithVideos.has(roundData.interviewDetails.interviewScheduleID);
+    return roundData?.interviewDetails?.interviewScheduleID &&
+      this.roundsWithVideos.has(roundData.interviewDetails.interviewScheduleID);
   }
 
   shouldShowVideoThumbnail(roundIndex: number): boolean {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
-    // Show video thumbnail if:
-    // 1. Round has interview schedule ID
-    // 2. Round hasn't been verified to NOT have videos
-    return roundData?.interviewDetails?.interviewScheduleID && 
-           !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID);
+    return roundData?.interviewDetails?.interviewScheduleID &&
+      !this.roundsWithoutVideos.has(roundData.interviewDetails.interviewScheduleID);
   }
 
   // Method to automatically check video availability for all rounds
   async checkVideoAvailabilityForAllRounds(): Promise<void> {
-    
+
     if (!this.allInterviewRoundDetails || this.allInterviewRoundDetails.length === 0) {
       return;
     }
 
-    const roundsToCheck = this.allInterviewRoundDetails.filter(round => 
+    const roundsToCheck = this.allInterviewRoundDetails.filter(round =>
       round?.interviewDetails?.interviewScheduleID
     );
 
@@ -1050,14 +1045,14 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // Method to check video availability for a specific round
   async checkVideoAvailabilityForRound(interviewScheduleID: number): Promise<void> {
-    
+
     try {
       const response = await firstValueFrom(this.companyService.getinterviewrecordingslink(interviewScheduleID));
-      
+
       if (response && response.success && response.data) {
         try {
           const decryptedLinks: string[] = this.decrypt(response.data);
-          
+
           if (Array.isArray(decryptedLinks) && decryptedLinks.length > 0) {
             this.roundsWithVideos.add(interviewScheduleID);
           } else {
@@ -1187,7 +1182,6 @@ export class ViewInterviewComponent implements AfterViewInit {
   getRoundInterviewerLocation(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     if (roundData?.interviewerDetails?.[0]?.cityID) {
-      // TODO: Map cityID to city name if needed
       return 'N/A'; // For now return N/A since we need city mapping
     }
     return 'N/A'; // Return N/A since it's not in the API response
@@ -1219,8 +1213,6 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   getCandidateSkillExperience(skillName: string): number | null {
-    // For now, return the candidate's overall experience since the current data structure doesn't have per-skill experience
-    // In a real implementation, this would come from the API response
     if (skillName && this.candidateDetails?.experience) {
       return this.candidateDetails.experience;
     }
@@ -1239,23 +1231,17 @@ export class ViewInterviewComponent implements AfterViewInit {
   getBlueLineStopPosition(): string {
     const totalRounds = this.items?.length || 0;
     const currentRound = this.selectedStep || 0;
-    
+
     // If no interview rounds, just show line to Applied
     if (totalRounds === 0) {
       return '36px'; // Blue line stops just after Applied dot
     }
-    
-    // Calculate position to reach the LAST round dot (Special Round 1)
-    // Each entry takes approximately 120px (24px gap + ~96px content)
+
     const baseHeight = 36; // Start after Applied dot
     const entryHeight = 120; // Approximate height per entry
-    
-    // IMPORTANT: From dark blue "Applied" dot, blue line should extend COMPLETELY to the LAST yellow dot
-    // This creates a continuous blue line from Applied through all rounds
-    
-    // Calculate position to reach the last round dot
+
     const lastRoundDotPosition = baseHeight + (totalRounds * entryHeight);
-    
+
     return `${lastRoundDotPosition}px`;
   }
 
@@ -1272,11 +1258,11 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (!this.jobDetails?.jobPostSkills?.length) {
       return [];
     }
-    
+
     return this.jobDetails.jobPostSkills.map(skill => {
       // Find the skill name from masterData
       const skillName = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID)?.skillName;
-      
+
       return {
         skillID: skill.skillID,
         skillName: skillName || `Skill ${skill.skillID}`, // Use actual name if found, fallback to placeholder
@@ -1299,8 +1285,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     }
     return null;
   }
-
-
 
   getRoundCandidateFeedback(roundIndex: number): any | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
@@ -1338,7 +1322,7 @@ export class ViewInterviewComponent implements AfterViewInit {
         detail: 'Redirecting to job post...',
         life: 2000
       });
-      
+
       // Navigate to the job post
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobDetails.jobPostID}`);
     } else {
@@ -1358,19 +1342,11 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   isDescriptionLong(descriptionElement: HTMLElement): boolean {
     if (!descriptionElement) return false;
-    
-    // Get the computed line height
     const computedStyle = window.getComputedStyle(descriptionElement);
     const lineHeight = parseFloat(computedStyle.lineHeight);
-    
-    // If line height is not set, use a default value
     const actualLineHeight = isNaN(lineHeight) ? 20 : lineHeight;
-    
-    // Calculate how many lines the content takes
     const contentHeight = descriptionElement.scrollHeight;
     const numberOfLines = Math.ceil(contentHeight / actualLineHeight);
-    
-    // Return true if more than 3 lines
     return numberOfLines > 3;
   }
 
@@ -1457,7 +1433,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       // Default to MP4 for AWS recordings
       return 'MP4';
     }
-    
+
     // For regular URLs, extract video format from URL
     const extension = videoUrl.split('.').pop()?.toLowerCase();
     if (extension) {
@@ -1471,7 +1447,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (videoUrl.includes('x-amz-') || videoUrl.includes('aws') || videoUrl.includes('s3')) {
       return 'Session';
     }
-    
+
     // For other URLs, try to extract filename
     const urlParts = videoUrl.split('/');
     const filename = urlParts[urlParts.length - 1];
@@ -1496,12 +1472,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     return 0;
   }
 
-
-
-
   getStatusClass(status: string): string {
     if (!status) return '';
-    
+
     const statusLower = status.toLowerCase();
     if (statusLower.includes('shortlisted') || statusLower.includes('passed')) {
       return 'status-shortlisted';
@@ -1528,8 +1501,138 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   viewInterviewerFeedback(roundIndex: number): void {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
+
     if (roundData?.interviewDetails?.interviewScheduleID) {
       const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+
+      if (roundData?.feedback && roundData.feedback.length > 0) {
+        // Check if there are multiple interviewers with feedback
+        const interviewerFeedbacks = roundData.feedback.filter((f: any) => f.interviewerID);
+        
+        if (interviewerFeedbacks.length > 1) {
+          // Multiple interviewers case - create array of feedback data
+          const multipleInterviewersData = interviewerFeedbacks.map((feedback: any, index: number) => {
+            const interviewerDetails = roundData.interviewerDetails?.find((int: any) => int.userID === feedback.interviewerID) || roundData.interviewerDetails?.[index] || {};
+            
+            const prioritizedFeedback = feedback.personalityFeedback && feedback.personalityFeedback.trim() !== ''
+              ? feedback.personalityFeedback
+              : feedback.backgroundExperience || '';
+
+            const prioritizedFitAssessment = feedback.overallopinion && feedback.overallopinion.trim() !== ''
+              ? this.mapOverallOpinionToFitAssessment(feedback.overallopinion)
+              : feedback.fitAssessment || 'NoShow';
+
+            return {
+              ...feedback,
+              backgroundExperience: prioritizedFeedback,
+              fitAssessment: prioritizedFitAssessment,
+              jobseekerName: this.candidateDetails?.name || 'N/A',
+              date: roundData.interviewDetails?.inteviewDate || new Date(),
+              interviewerName: interviewerDetails?.name || `Interviewer ${index + 1}`,
+              interviewScheduleID: interviewScheduleID,
+              round: roundData.round || roundIndex + 1,
+              candidateID: this.candidateDetails?.userID || null,
+              interviewerID: feedback.interviewerID || interviewerDetails?.userID || null
+            };
+          });
+
+          const feedbackData = {
+            multipleInterviewers: multipleInterviewersData,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        } else {
+          // Single interviewer case - use existing logic
+          const interviewerFeedback = interviewerFeedbacks[0] || roundData.feedback[0];
+
+          if (interviewerFeedback) {
+            const prioritizedFeedback = interviewerFeedback.personalityFeedback && interviewerFeedback.personalityFeedback.trim() !== ''
+              ? interviewerFeedback.personalityFeedback
+              : interviewerFeedback.backgroundExperience || '';
+
+            const prioritizedFitAssessment = interviewerFeedback.overallopinion && interviewerFeedback.overallopinion.trim() !== ''
+              ? this.mapOverallOpinionToFitAssessment(interviewerFeedback.overallopinion)
+              : interviewerFeedback.fitAssessment || 'NoShow';
+
+            const feedbackData = {
+              ...interviewerFeedback,
+              backgroundExperience: prioritizedFeedback,
+              fitAssessment: prioritizedFitAssessment,
+              jobseekerName: this.candidateDetails?.name || 'N/A',
+              date: roundData.interviewDetails?.inteviewDate || new Date(),
+              interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+              interviewScheduleID: interviewScheduleID,
+              round: roundData.round || roundIndex + 1,
+              candidateID: this.candidateDetails?.userID || null,
+              interviewerID: roundData.interviewerDetails?.[0]?.userID || null
+            };
+
+            localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+          }
+        }
+      } else {
+        // No feedback case - check if there are multiple interviewers
+        if (roundData.interviewerDetails && roundData.interviewerDetails.length > 1) {
+          // Multiple interviewers but no feedback
+          const multipleInterviewersData = roundData.interviewerDetails.map((interviewer: any, index: number) => ({
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: interviewer?.name || `Interviewer ${index + 1}`,
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: interviewer?.userID || null,
+            communication: null,
+            technicalAbilty: null,
+            attitude: null,
+            presentation: null,
+            personalityFeedback: null,
+            skillsFeedback: null,
+            backgroundExperience: null,
+            fitAssessment: null,
+            overallopinion: null
+          }));
+
+          const feedbackData = {
+            multipleInterviewers: multipleInterviewersData,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        } else {
+          // Single interviewer, no feedback
+          const feedbackData = {
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+            communication: null,
+            technicalAbilty: null,
+            attitude: null,
+            presentation: null,
+            personalityFeedback: null,
+            skillsFeedback: null,
+            backgroundExperience: null,
+            fitAssessment: null,
+            overallopinion: null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        }
+      }
+
       this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=interviewer`);
     } else {
       this.toastService.add({
@@ -1543,8 +1646,53 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   viewJobseekerFeedback(roundIndex: number): void {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
+
     if (roundData?.interviewDetails?.interviewScheduleID) {
       const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+
+      if (roundData?.feedback && roundData.feedback.length > 0) {
+        const candidateFeedback = roundData.feedback.find((f: any) =>
+          f.interviewScheduleID === interviewScheduleID && f.candidateID
+        ) || roundData.feedback.find((f: any) => f.candidateID) || roundData.feedback[0];
+
+        if (candidateFeedback) {
+          const feedbackData = {
+            ...candidateFeedback,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: roundData.interviewerDetails?.[0]?.userID || null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        }
+      } else {
+        // If no feedback data exists for this round, create a minimal structure
+        const feedbackData = {
+          jobseekerName: this.candidateDetails?.name || 'N/A',
+          date: roundData.interviewDetails?.inteviewDate || new Date(),
+          interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+          interviewScheduleID: interviewScheduleID,
+          round: roundData.round || roundIndex + 1,
+          candidateID: this.candidateDetails?.userID || null,
+          interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+          // Set default values to indicate no feedback exists yet
+          question: null,
+          feedback: null,
+          rating: null,
+          experienceRating: null,
+          relevanceRating: null,
+          interestLevel: null,
+          processSmoothness: null,
+          improvements: null
+        };
+
+        localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+      }
+
       this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=candidate`);
     } else {
       this.toastService.add({
@@ -1556,10 +1704,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     }
   }
 
-
   hasViolations(): boolean {
-    return !!(this.botResultData?.botViolationTracking && 
-              this.botResultData.botViolationTracking.length > 0);
+    return !!(this.botResultData?.botViolationTracking &&
+      this.botResultData.botViolationTracking.length > 0);
   }
 
   getSkillScoreClass(score: number, totalScore: number): string {
@@ -1570,21 +1717,21 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getFacialViolations(): any[] {
     if (!this.botResultData?.botViolationTracking) return [];
-    return this.botResultData.botViolationTracking.filter((violation: any) => 
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
       ['NoFace', 'MultipleFaces', 'LookingUp', 'LookingDown', 'LookingLeft', 'LookingRight'].includes(violation.violation)
     );
   }
 
   getKeyboardViolations(): any[] {
     if (!this.botResultData?.botViolationTracking) return [];
-    return this.botResultData.botViolationTracking.filter((violation: any) => 
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
       ['CopyingAttempt', 'ScreenshotAttempt', 'TabSwitching', 'ForbiddenKey'].includes(violation.violation)
     );
   }
 
   getVoiceViolations(): any[] {
     if (!this.botResultData?.botViolationTracking) return [];
-    return this.botResultData.botViolationTracking.filter((violation: any) => 
+    return this.botResultData.botViolationTracking.filter((violation: any) =>
       ['VoiceDetected', 'MultipleVoiceDetected'].includes(violation.violation)
     );
   }
@@ -1643,7 +1790,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     const parseTime = (timeStr: string) => {
       // Check if time is already in 24-hour format (no AM/PM)
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
-      
+
       if (is24Hour) {
         // Already in 24-hour format, just parse hours and minutes
         const match = timeStr?.match(/(\d+):(\d+)/);
@@ -1660,14 +1807,14 @@ export class ViewInterviewComponent implements AfterViewInit {
           let hour = parseInt(match[1], 10);
           const minute = parseInt(match[2], 10);
           const period = match[3];
-          
+
           if (period.toUpperCase() === 'PM' && hour !== 12) hour += 12;
           if (period.toUpperCase() === 'AM' && hour === 12) hour = 0;
-          
+
           return { hour, minute };
         }
       }
-      
+
       return { hour: 0, minute: 0 };
     };
 
@@ -1683,17 +1830,17 @@ export class ViewInterviewComponent implements AfterViewInit {
     const localEnd = new Date(utcEnd.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    
+
     // Always display in 24-hour format
-    const localStartTimeStr = localStart.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
+    const localStartTimeStr = localStart.toLocaleTimeString('en-US', {
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: false 
+      hour12: false
     });
-    const localEndTimeStr = localEnd.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
+    const localEndTimeStr = localEnd.toLocaleTimeString('en-US', {
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: false 
+      hour12: false
     });
 
     return { localDateStr, localStartTimeStr, localEndTimeStr };
