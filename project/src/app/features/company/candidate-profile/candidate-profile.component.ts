@@ -272,12 +272,48 @@ export class CandidateProfileViewComponent implements OnInit {
       next: (data: any) => {
         let allInterviews = data.data.interviewSearchData || [];
         
-        // Apply special round filtering on frontend if needed
-        if (this.filterForm.get('IsSpecialRound')?.value === true) {
-          this.interviewList = allInterviews.filter((interview: any) => interview.isSpecialRound === true);
-        } else {
-          this.interviewList = allInterviews;
+        console.log('Raw interview data received:', allInterviews);
+        console.log('Current filter values:', {
+          interviewStatus: this.filterForm.get('interviewStatus')?.value,
+          interviewRound: this.filterForm.get('interviewRound')?.value,
+          interviewType: this.filterForm.get('interviewType')?.value,
+          IsSpecialRound: this.filterForm.get('IsSpecialRound')?.value
+        });
+        
+        // Apply frontend filtering based on current filter values
+        let filteredInterviews = allInterviews;
+        
+        // Apply status filtering
+        const statusFilter = this.filterForm.get('interviewStatus')?.value;
+        if (statusFilter && statusFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            statusFilter.includes(interview.status)
+          );
+          console.log('After status filtering:', filteredInterviews);
         }
+        
+        // Apply round filtering
+        const roundFilter = this.filterForm.get('interviewRound')?.value;
+        const isSpecialRound = this.filterForm.get('IsSpecialRound')?.value;
+        if (roundFilter && roundFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            roundFilter.includes(interview.currentRound)
+          );
+        } else if (isSpecialRound === true) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            interview.isSpecialRound === true
+          );
+        }
+        
+        // Apply interview type filtering
+        const typeFilter = this.filterForm.get('interviewType')?.value;
+        if (typeFilter && typeFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            typeFilter.includes(interview.interviewType)
+          );
+        }
+        
+        this.interviewList = filteredInterviews;
 
         // Process the interview data to add local date/time
         this.interviewList = this.interviewList.map((interviewData: any) => {
@@ -297,7 +333,21 @@ export class CandidateProfileViewComponent implements OnInit {
         this.totalRecords = this.interviewList.length;
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.pageSize = this.filterForm.value.pageSize || 10;
-        this.totalPages = Math.ceil(this.totalRecords / this.pageSize);
+        this.totalPages = Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
+        
+        // Ensure current page doesn't exceed total pages
+        if (this.currentPage > this.totalPages) {
+          this.currentPage = this.totalPages;
+          this.filterForm.patchValue({ pageOffSet: this.currentPage });
+        }
+        
+        console.log('Final filtered results:', this.interviewList);
+        console.log('Pagination info:', {
+          totalRecords: this.totalRecords,
+          currentPage: this.currentPage,
+          pageSize: this.pageSize,
+          totalPages: this.totalPages
+        });
 
         this.spinnerService.hideLoading();
       },
@@ -618,6 +668,8 @@ export class CandidateProfileViewComponent implements OnInit {
   onStatusChange(sel: any): void {
     const v = this.extractValue(sel);
     const interviewStatus = v === 'all' ? [] : [v];
+    
+    console.log('Status change - selected value:', v, 'interviewStatus:', interviewStatus);
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
