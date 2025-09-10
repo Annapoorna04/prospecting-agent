@@ -116,10 +116,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private readonly MAX_BLINK_FRAMES = 8;
   private readonly MIN_OPEN_FRAMES = 3;
   
-  // Gaze direction violation thresholds - Made less sensitive to reduce false positives
-  private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = 0.15; // Increased to reduce false positives
-  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = 5; // Increased for more stable detection
-  private readonly GAZE_DIRECTION_WARNING_COOLDOWN = 3000; // Increased to prevent spam
+  // Gaze direction violation thresholds - Made less sensitive to reduce false positives and looping
+  private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = 0.20; // Increased further to reduce false positives
+  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = 8; // Increased for more stable detection
+  private readonly GAZE_DIRECTION_WARNING_COOLDOWN = 5000; // Increased to prevent spam and looping
   // Calibration and stability tracking
   private calibrationData: { x: number; y: number }[] = [];
   private calibrationCenter: { x: number; y: number } = { x: 0, y: 0 };
@@ -170,13 +170,23 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.initializeMediaPipe();
     
+    // Initialize session with proper validation and debugging
+    this.initializeViolationTrackingSession();
+  }
+
+  private initializeViolationTrackingSession(): void {
+
     if (this.candidateId && this.sessionId && this.interviewScheduleID) {
-      this.botViolationTrackingService.initializeSession(
-        Number(this.interviewScheduleID),
-        Number(this.userID || this.candidateId),
-        Number(this.candidateId),
-        Number(this.sessionId)
-      );
+      try {
+        this.botViolationTrackingService.initializeSession(
+          Number(this.interviewScheduleID),
+          Number(this.userID || this.candidateId),
+          Number(this.candidateId),
+          Number(this.sessionId)
+        );
+      } catch (error) {   
+      }
+    } else {
     }
   }
 
@@ -242,7 +252,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
 
     if (!this.validateVideoElement(videoElement)) {
-      console.warn('Video element not ready, waiting for video to be ready...');
+     
       // Wait for video to be ready
       await this.waitForVideoReady(videoElement);
     }
@@ -269,7 +279,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         await this.forceStartMediaPipeProcessing();
       } else {
-        console.warn('MediaPipe not loaded or video not ready, using fallback detection only');
+       
       }
 
       // Non-blocking processing interval to prevent freezing
@@ -1011,7 +1021,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Check for gaze direction violations and trigger appropriate warnings - With debug logging
+   * Check for gaze direction violations and trigger appropriate warnings - Fixed looping issue
    */
   private checkGazeDirectionViolations(violation: 'up' | 'right' | 'down' | 'left' | 'none'): void {
     const now = Date.now();
@@ -1057,18 +1067,29 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     if (warningMessage && violationType) {
       this.triggerGazeDirectionWarning(warningMessage, violationType);
       this.lastGazeDirectionWarningTime = now;
+      
+      // Reset the specific violation counter to prevent immediate re-triggering
+      this.resetSpecificGazeDirectionCounter(violation);
     }
   }
 
   /**
-   * Trigger gaze direction specific warnings - Optimized for performance
+   * Trigger gaze direction specific warnings - Fixed looping with additional safeguards
    */
   private triggerGazeDirectionWarning(message: string, violationType: string): void {
+    const now = Date.now();
+    
+    // Additional safeguard: prevent multiple warnings of the same type within short time
+    if (now - this.lastWarningTime < 4000) { // 4 second minimum between any warning
+      return;
+    }
+    
     // Force warning display immediately
     console.log('Triggering gaze direction warning:', message);
     this.currentWarning = message;
     this.showWarning = true;
     this.warningTriggered.emit(message);
+    this.lastWarningTime = now; // Update last warning time
     
     // Simple timeout for warning dismissal
     setTimeout(() => {
@@ -1076,8 +1097,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }, 5000);
     
     // Capture violation for backend - throttled to prevent spam
-    const now = Date.now();
-    if (now - this.lastViolationTime > 1000) { // Max 1 violation per second
+    if (now - this.lastViolationTime > 2000) { // Increased to 2 seconds to prevent spam
       this.lastViolationTime = now;
       if (this.candidateId && this.sessionId && this.interviewScheduleID) {
         const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
@@ -1333,6 +1353,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     const now = Date.now();
     
     if (this.lastViolationTime && (now - this.lastViolationTime) < 200) {
+
       return;
     }
     this.lastViolationTime = now;
@@ -1349,6 +1370,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         confidence: currentData.confidence,
         gazeDirection: currentData.gazeDirection,
         eyesOpen: currentData.eyesOpen
+      },
+      sessionStatus: {
+        isSessionActive: this.botViolationTrackingService.isSessionActive(),
+        candidateId: this.candidateId,
+        sessionId: this.sessionId,
+        interviewScheduleID: this.interviewScheduleID
       }
     });
     
@@ -1438,8 +1465,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     
     this.lastWarningTime = now;
     
-    // Force warning display immediately
-    console.log('Triggering warning:', message);
+    // Force warning display immediatel
     this.currentWarning = message;
     this.showWarning = true;
     this.warningTriggered.emit(message);
@@ -1459,22 +1485,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     else if (message.includes('Looking left is not allowed')) violationType = 'looking-left';
     else if (message.includes('Looking right is not allowed')) violationType = 'looking-right';
     
+    
     if (this.candidateId && this.sessionId && this.interviewScheduleID) {
-      
       const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
       
       if (isServiceSessionActive) {
         // Direct violation capture for better responsiveness
         this.captureEyeTrackingViolation(message, violationType);
       } else {
-        console.error(' Cannot capture violation - service session not active');
+        this.initializeViolationTrackingSession();
       }
     } else {
-      console.error(' Cannot capture violation - missing required IDs:', {
-        candidateId: this.candidateId,
-        sessionId: this.sessionId,
-        interviewScheduleID: this.interviewScheduleID
-      });
+    
     }
   }
 
@@ -1717,14 +1739,29 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     return 'Web Browser - ' + (navigator.appName || 'Unknown');
   }
 
-  private sendViolationToBackend(violation: EyeTrackingViolation): void {
+  private sendViolationToBackend(violation: EyeTrackingViolation): void { 
+    // Enhanced validation with detailed logging
     if (!this.candidateId || !this.sessionId || !this.interviewScheduleID) {
       console.error('❌ Cannot send violation - missing required IDs:', {
         candidateId: this.candidateId,
         sessionId: this.sessionId,
-        interviewScheduleID: this.interviewScheduleID
+        interviewScheduleID: this.interviewScheduleID,
+        userID: this.userID
       });
       return;
+    }
+    
+    // Check if session is active
+    const isSessionActive = this.botViolationTrackingService.isSessionActive(); 
+    
+    if (!isSessionActive) {
+      this.initializeViolationTrackingSession();
+      
+      // Check again after reinitialization
+      const isSessionActiveAfterReinit = this.botViolationTrackingService.isSessionActive();
+      if (!isSessionActiveAfterReinit) {
+        return;
+      }
     }
     
     console.log('📤 Sending violation to backend:', {
@@ -1741,19 +1778,21 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       interviewScheduleID: this.interviewScheduleID
     });
     
-    this.botViolationTrackingService.recordEyeTrackingViolation(violation).subscribe({
-      next: (response: any) => {
-        console.log('✅ Violation sent successfully to backend:', response);
-        this.updateViolationStatus(violation.violationType, 'SENT');
-        
-      },
-      error: (error: any) => {
-        console.error('❌ Failed to send eye tracking violation to API:', error);
-        this.updateViolationStatus(violation.violationType, 'FAILED');
-        
-        this.retryViolationSubmission(violation);
-      }
-    });
+    try {
+      this.botViolationTrackingService.recordEyeTrackingViolation(violation).subscribe({
+        next: (response: any) => {
+          this.updateViolationStatus(violation.violationType, 'SENT');
+        },
+        error: (error: any) => {
+          
+          this.updateViolationStatus(violation.violationType, 'FAILED');
+          
+          this.retryViolationSubmission(violation);
+        }
+      });
+    } catch (error) {
+      this.updateViolationStatus(violation.violationType, 'FAILED');
+    }
   }
 
   private retryViolationSubmission(violation: EyeTrackingViolation): void {
@@ -2051,6 +2090,31 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     };
     this.eyeTrackingData.next(newData);
     
+    console.log('Gaze direction counters reset');
+  }
+
+  /**
+   * Reset specific gaze direction counter to prevent immediate re-triggering
+   */
+  private resetSpecificGazeDirectionCounter(violation: 'up' | 'right' | 'down' | 'left' | 'none'): void {
+    switch (violation) {
+      case 'up':
+        this.consecutiveFramesLookingUp = 0;
+        break;
+      case 'down':
+        this.consecutiveFramesLookingDown = 0;
+        break;
+      case 'left':
+        this.consecutiveFramesLookingLeft = 0;
+        break;
+      case 'right':
+        this.consecutiveFramesLookingRight = 0;
+        break;
+    }
+    
+    // Note: We only reset the internal counters, not the tracking data
+    // The tracking data should reflect the actual current gaze state
+    // The consecutiveGazeDirectionFrames will be updated naturally in the next detection cycle
   }
 
   public recalibrate(): void {
@@ -2168,5 +2232,62 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.calibrationData = [];
     this.calibrationCenter = { x: 0, y: 0 };
     console.log('Calibration reset');
+  }
+
+  /**
+   * Test violation sending to backend - for debugging
+   */
+  public testViolationSending(): void {
+    
+    // Check session status
+    const isSessionActive = this.botViolationTrackingService.isSessionActive();
+   
+    
+    if (!isSessionActive) {
+      this.initializeViolationTrackingSession();
+    }
+    
+    // Create a test violation
+    const testViolation: EyeTrackingViolation = {
+      violationType: 'LOOKING_AWAY',
+      timestamp: new Date(),
+      severity: 'medium',
+      confidenceScore: 0.8,
+      eyePosition: { x: 0.1, y: 0.1 },
+      facePosition: { x: 0.5, y: 0.5 },
+      eyeClosureRatio: 1.0,
+      focusScore: 75
+    };
+    
+    this.sendViolationToBackend(testViolation);
+  }
+
+  /**
+   * Get comprehensive debugging information
+   */
+  public getDebugInfo(): any {
+    return {
+      sessionStatus: {
+        isSessionActive: this.botViolationTrackingService.isSessionActive(),
+        candidateId: this.candidateId,
+        sessionId: this.sessionId,
+        interviewScheduleID: this.interviewScheduleID,
+        userID: this.userID
+      },
+      trackingStatus: {
+        isTracking: this.isTracking.value,
+        isEnabled: this.isEnabled,
+        mediaPipeLoaded: this.mediaPipeLoaded,
+        isCalibrated: this.isCalibrated
+      },
+      currentData: this.eyeTrackingData.value,
+      violationStats: {
+        lastViolationTime: this.lastViolationTime,
+        lastWarningTime: this.lastWarningTime,
+        consecutiveFramesLookingAway: this.consecutiveFramesLookingAway,
+        consecutiveFramesNoFace: this.consecutiveFramesNoFace,
+        consecutiveFramesMultipleFaces: this.consecutiveFramesMultipleFaces
+      }
+    };
   }
 } 

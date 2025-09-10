@@ -123,93 +123,93 @@ export class BotInterviewComponent implements OnDestroy {
    * Force upload any remaining recording data when user closes panel or refreshes page
    * This method runs silently in the background to capture ALL user actions
    */
-  private async forceUploadRecordingOnUnload(): Promise<void> {
-    try {
-      // Only proceed if we're actually recording
-      if (!this.isRecording || !this.mediaRecorder) {
-        return;
-      }
-      // Stop the media recorder if it's still recording
-      if (this.mediaRecorder.state === 'recording') {
-        this.mediaRecorder.stop();
+  // private async forceUploadRecordingOnUnload(): Promise<void> {
+  //   try {
+  //     // Only proceed if we're actually recording
+  //     if (!this.isRecording || !this.mediaRecorder) {
+  //       return;
+  //     }
+  //     // Stop the media recorder if it's still recording
+  //     if (this.mediaRecorder.state === 'recording') {
+  //       this.mediaRecorder.stop();
         
-        // Wait for the onstop event to complete
-        await new Promise<void>((resolve) => {
-          const originalOnStop = this.mediaRecorder!.onstop;
-          this.mediaRecorder!.onstop = () => {
-            if (originalOnStop && this.mediaRecorder) {
-              originalOnStop.call(this.mediaRecorder, new Event('stop'));
-            }
-            resolve();
-          };
+  //       // Wait for the onstop event to complete
+  //       await new Promise<void>((resolve) => {
+  //         const originalOnStop = this.mediaRecorder!.onstop;
+  //         this.mediaRecorder!.onstop = () => {
+  //           if (originalOnStop && this.mediaRecorder) {
+  //             originalOnStop.call(this.mediaRecorder, new Event('stop'));
+  //           }
+  //           resolve();
+  //         };
           
-          // Set a timeout in case the onstop event doesn't fire
-          setTimeout(() => resolve(), 2000);
-        });
-      }
+  //         // Set a timeout in case the onstop event doesn't fire
+  //         setTimeout(() => resolve(), 2000);
+  //       });
+  //     }
 
-      // Upload any remaining chunks in buffer
-      if (this.bufferChunks.length > 0) {
-        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-        this.bufferChunks = [];
-      }
+  //     // Upload any remaining chunks in buffer
+  //     if (this.bufferChunks.length > 0) {
+  //       const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+  //       await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+  //       this.bufferChunks = [];
+  //     }
 
-      // Wait for all pending uploads to complete
-      await this.waitForAllChunksUploaded();
+  //     // Wait for all pending uploads to complete
+  //     await this.waitForAllChunksUploaded();
 
-      // Complete multipart upload if we have parts
-      if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
-        await this.attemptMultipartCompletion();
-      }
+  //     // Complete multipart upload if we have parts
+  //     if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+  //       await this.attemptMultipartCompletion();
+  //     }
 
-      // Also try to upload using the direct recording API as backup
-      await this.uploadRecordingBackup();
+  //     // Also try to upload using the direct recording API as backup
+  //     await this.uploadRecordingBackup();
 
 
-    } catch (error) {
+  //   } catch (error) {
       
-      // Try backup upload method silently
-      try {
-        await this.uploadRecordingBackup();
-      } catch (backupError) {
+  //     // Try backup upload method silently
+  //     try {
+  //       await this.uploadRecordingBackup();
+  //     } catch (backupError) {
        
-      }
-    }
-  }
+  //     }
+  //   }
+  // }
 
   /**
    * Backup method to upload recording using direct API
    * This runs silently to ensure ALL user actions are captured
    */
-  private async uploadRecordingBackup(): Promise<void> {
-    try {
-      if (!this.isRecording || this.bufferChunks.length === 0) {
-        return;
-      }
+  // private async uploadRecordingBackup(): Promise<void> {
+  //   try {
+  //     if (!this.isRecording || this.bufferChunks.length === 0) {
+  //       return;
+  //     }
 
-      // Create a blob from remaining chunks
-      const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+  //     // Create a blob from remaining chunks
+  //     const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
       
-      // Create form data with additional metadata
-      const formData = new FormData();
-      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
-      formData.append('interviewScheduleID', this.interviewScheduleID.toString());
-      formData.append('token', this.token);
-      formData.append('uploadType', 'emergency');
-      formData.append('captureType', 'silent');
-      formData.append('userAction', 'page_close_or_refresh');
-      formData.append('timestamp', new Date().toISOString());
+  //     // Create form data with additional metadata
+  //     const formData = new FormData();
+  //     formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+  //     formData.append('interviewScheduleID', this.interviewScheduleID.toString());
+  //     formData.append('token', this.token);
+  //     formData.append('uploadType', 'emergency');
+  //     formData.append('captureType', 'silent');
+  //     formData.append('userAction', 'page_close_or_refresh');
+  //     formData.append('timestamp', new Date().toISOString());
 
-      // Use the direct upload API silently
-      await firstValueFrom(this.commonService.uploadRcordingToS3(formData));
+  //     // Use the direct upload API silently
+  //     await firstValueFrom(this.commonService.uploadRcordingToS3(formData));
       
     
 
-    } catch (error) {
+  //   } catch (error) {
      
-    }
-  }
+  //   }
+  // }
 
   /**
    * Synchronous recording capture for immediate execution during page refresh/close
@@ -224,10 +224,10 @@ export class BotInterviewComponent implements OnDestroy {
      
 
       // Use sendBeacon for reliable data transmission during page unload
-      this.sendRecordingViaBeacon();
+      //this.sendRecordingViaBeacon();
 
       // Also try to send via synchronous XMLHttpRequest as backup
-      this.sendRecordingViaSyncXHR();
+//this.sendRecordingViaSyncXHR();
 
       // Store recording data in sessionStorage as additional backup
       this.storeRecordingInSessionStorage();
@@ -605,7 +605,6 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   changeSkillIndex() {
-    this.submitAnswer();
     let questionSetLength = this.questionset.length - 1
     if (this.selectedSkillIdIndex < questionSetLength) {
       this.selectedSkillIdIndex = this.selectedSkillIdIndex + 1
@@ -614,7 +613,6 @@ export class BotInterviewComponent implements OnDestroy {
     }
     this.stepperClick(this.selectedSkillIdIndex)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
-    this.submitAnswer();
 
   }
 
@@ -1308,7 +1306,7 @@ export class BotInterviewComponent implements OnDestroy {
       return;
     }
     
-    // Call setAnswer directly without delay
+    // Call setAnswer directly without delay - this will automatically submit the answer
     this.setAnswer(questionId, optionId, data);
     
     // Force change detection to update the UI immediately
@@ -1376,11 +1374,14 @@ export class BotInterviewComponent implements OnDestroy {
         this.cdr.detectChanges();
       }, 100);
       
+      // Automatically submit the answer after setting it
+      this.submitAnswer();
+      
     } else {
-     
-     
-     
-     
+      
+      
+      
+      
     }
   }
 
@@ -1416,9 +1417,7 @@ export class BotInterviewComponent implements OnDestroy {
   next() {
     if (this.currentSelectedQuestion == this.getSelectedSkillQuestion()?.questions?.length) return
     this.currentSelectedQuestion++
-    this.submitAnswer();
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions?.[this.currentSelectedQuestion]?.questionID;
-    this.submitAnswer();
     this.checkAllAnswerSubmitted()
     this.calculateSelectedSkillQuestionSubmittedAnswer()
     
