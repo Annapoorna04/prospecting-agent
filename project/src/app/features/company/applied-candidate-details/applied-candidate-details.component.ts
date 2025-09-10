@@ -1219,7 +1219,195 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     this.router.navigateByUrl(`company/jobs/schedule-interview`);
   }
 
-  viewInterviewerFeedback(round: any): void {
+  // Helper method to map OverallOpinion to FitAssessment values
+  private mapOverallOpinionToFitAssessment(overallOpinion: string | null | undefined): string {
+    if (!overallOpinion) return 'NoShow';
+
+    const opinion = overallOpinion.toLowerCase().trim();
+
+    // Handle various disagree cases
+    if (opinion.includes('disagree') || opinion === 'disagree') {
+      return 'Reject';
+    }
+
+    // Handle various neutral cases
+    if (opinion.includes('neutral') || opinion === 'neutral') {
+      return 'OnHold';
+    }
+
+    // Handle various agree cases
+    if (opinion.includes('agree') || opinion === 'agree') {
+      return 'Approve';
+    }
+
+    // Handle specific variations
+    if (opinion === 'somewhat disagree' || opinion === 'somewhatdisagree') {
+      return 'Reject';
+    }
+
+    if (opinion === 'somewhat agree' || opinion === 'somewhatagree') {
+      return 'Approve';
+    }
+
+    // Handle case variations
+    if (opinion === 'shortlisted' || opinion === 'shortlisted') {
+      return 'Approve';
+    }
+
+    if (opinion === 'onboard' || opinion === 'onboard') {
+      return 'Onboard';
+    }
+
+    return 'NoShow'; // Default fallback
+  }
+
+  viewInterviewerFeedback(roundIndex: number): void {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+
+    if (roundData?.interviewDetails?.interviewScheduleID) {
+      const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+
+      if (roundData?.feedback && roundData.feedback.length > 0) {
+        // Check if there are multiple interviewers with feedback
+        const interviewerFeedbacks = roundData.feedback.filter((f: any) => f.interviewerID);
+        
+        if (interviewerFeedbacks.length > 1) {
+          // Multiple interviewers case - create array of feedback data
+          const multipleInterviewersData = interviewerFeedbacks.map((feedback: any, index: number) => {
+            const interviewerDetails = roundData.interviewerDetails?.find((int: any) => int.userID === feedback.interviewerID) || roundData.interviewerDetails?.[index] || {};
+            
+            const prioritizedFeedback = feedback.personalityFeedback && feedback.personalityFeedback.trim() !== ''
+              ? feedback.personalityFeedback
+              : feedback.backgroundExperience || '';
+
+            const prioritizedFitAssessment = feedback.overallopinion && feedback.overallopinion.trim() !== ''
+              ? this.mapOverallOpinionToFitAssessment(feedback.overallopinion)
+              : feedback.fitAssessment || 'NoShow';
+
+            return {
+              ...feedback,
+              backgroundExperience: prioritizedFeedback,
+              fitAssessment: prioritizedFitAssessment,
+              jobseekerName: this.candidateDetails?.name || 'N/A',
+              date: roundData.interviewDetails?.inteviewDate || new Date(),
+              interviewerName: interviewerDetails?.name || `Interviewer ${index + 1}`,
+              interviewScheduleID: interviewScheduleID,
+              round: roundData.round || roundIndex + 1,
+              candidateID: this.candidateDetails?.userID || null,
+              interviewerID: feedback.interviewerID || interviewerDetails?.userID || null,
+              isSpecialRound: roundData.isSpecialRound || false
+            };
+          });
+
+          const feedbackData = {
+            multipleInterviewers: multipleInterviewersData,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        } else {
+          // Single interviewer case - use existing logic
+          const interviewerFeedback = interviewerFeedbacks[0] || roundData.feedback[0];
+
+          if (interviewerFeedback) {
+            const prioritizedFeedback = interviewerFeedback.personalityFeedback && interviewerFeedback.personalityFeedback.trim() !== ''
+              ? interviewerFeedback.personalityFeedback
+              : interviewerFeedback.backgroundExperience || '';
+
+            const prioritizedFitAssessment = interviewerFeedback.overallopinion && interviewerFeedback.overallopinion.trim() !== ''
+              ? this.mapOverallOpinionToFitAssessment(interviewerFeedback.overallopinion)
+              : interviewerFeedback.fitAssessment || 'NoShow';
+
+            const feedbackData = {
+              ...interviewerFeedback,
+              backgroundExperience: prioritizedFeedback,
+              fitAssessment: prioritizedFitAssessment,
+              jobseekerName: this.candidateDetails?.name || 'N/A',
+              date: roundData.interviewDetails?.inteviewDate || new Date(),
+              interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+              interviewScheduleID: interviewScheduleID,
+              round: roundData.round || roundIndex + 1,
+              candidateID: this.candidateDetails?.userID || null,
+              interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+              isSpecialRound: roundData.isSpecialRound || false
+            };
+
+            localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+          }
+        }
+      } else {
+        // No feedback case - check if there are multiple interviewers
+        if (roundData.interviewerDetails && roundData.interviewerDetails.length > 1) {
+          // Multiple interviewers but no feedback
+          const multipleInterviewersData = roundData.interviewerDetails.map((interviewer: any, index: number) => ({
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: interviewer?.name || `Interviewer ${index + 1}`,
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: interviewer?.userID || null,
+            communication: null,
+            technicalAbilty: null,
+            attitude: null,
+            presentation: null,
+            personalityFeedback: null,
+            skillsFeedback: null,
+            backgroundExperience: null,
+            fitAssessment: null,
+            overallopinion: null,
+            isSpecialRound: roundData.isSpecialRound || false
+          }));
+
+          const feedbackData = {
+            multipleInterviewers: multipleInterviewersData,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        } else {
+          // Single interviewer, no feedback
+          const feedbackData = {
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.round || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+            communication: null,
+            technicalAbilty: null,
+            attitude: null,
+            presentation: null,
+            personalityFeedback: null,
+            skillsFeedback: null,
+            backgroundExperience: null,
+            fitAssessment: null,
+            overallopinion: null,
+            isSpecialRound: roundData.isSpecialRound || false
+          };
+
+          localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+        }
+      }
+
+      this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=interviewer`);
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No interview schedule ID found for this round',
+        life: 3000
+      });
+    }
   }
 
   viewJobseekerFeedback(round: any): void {

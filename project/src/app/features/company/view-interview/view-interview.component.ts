@@ -107,7 +107,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     }
 
     if (opinion === 'onboard' || opinion === 'onboard') {
-      return 'Approve';
+      return 'Onboard';
     }
 
     return 'NoShow'; // Default fallback
@@ -1532,7 +1532,8 @@ export class ViewInterviewComponent implements AfterViewInit {
               interviewScheduleID: interviewScheduleID,
               round: roundData.round || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
-              interviewerID: feedback.interviewerID || interviewerDetails?.userID || null
+              interviewerID: feedback.interviewerID || interviewerDetails?.userID || null,
+              isSpecialRound: roundData.isSpecialRound || false
             };
           });
 
@@ -1569,7 +1570,8 @@ export class ViewInterviewComponent implements AfterViewInit {
               interviewScheduleID: interviewScheduleID,
               round: roundData.round || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
-              interviewerID: roundData.interviewerDetails?.[0]?.userID || null
+              interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+              isSpecialRound: roundData.isSpecialRound || false
             };
 
             localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
@@ -1595,7 +1597,8 @@ export class ViewInterviewComponent implements AfterViewInit {
             skillsFeedback: null,
             backgroundExperience: null,
             fitAssessment: null,
-            overallopinion: null
+            overallopinion: null,
+            isSpecialRound: roundData.isSpecialRound || false
           }));
 
           const feedbackData = {
@@ -1626,7 +1629,8 @@ export class ViewInterviewComponent implements AfterViewInit {
             skillsFeedback: null,
             backgroundExperience: null,
             fitAssessment: null,
-            overallopinion: null
+            overallopinion: null,
+            isSpecialRound: roundData.isSpecialRound || false
           };
 
           localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
@@ -1664,7 +1668,8 @@ export class ViewInterviewComponent implements AfterViewInit {
             interviewScheduleID: interviewScheduleID,
             round: roundData.round || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
-            interviewerID: roundData.interviewerDetails?.[0]?.userID || null
+            interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+            isSpecialRound: roundData.isSpecialRound || false
           };
 
           localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
@@ -1687,7 +1692,8 @@ export class ViewInterviewComponent implements AfterViewInit {
           relevanceRating: null,
           interestLevel: null,
           processSmoothness: null,
-          improvements: null
+          improvements: null,
+          isSpecialRound: roundData.isSpecialRound || false
         };
 
         localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));

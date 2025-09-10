@@ -1244,7 +1244,7 @@ export class InterviewsComponent implements OnInit {
 
     let manual = interviewData.isSpecialRound ? 'special' : 'manual';
 
-    this.router.navigate([`/company/jobs/schedule-interview`], {
+    this.router.navigate([`/company/jobs/schedule-interview-tzv02`], {
       queryParams: {
         userID: interviewData.candidateID,
         jobId: interviewData.jobPostID,

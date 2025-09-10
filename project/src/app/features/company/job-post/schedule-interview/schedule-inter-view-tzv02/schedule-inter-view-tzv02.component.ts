@@ -1487,6 +1487,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.userID = params['userID'] || null;
       this.jobPostID = params['jobId'] ? Number(params['jobId']) : null;
       this.jobPostCode = params['jobPostCode'] || null;
+      this.interviewScheduleID = Number(params['interviewScheduleID']) || 0;
       this.currentRound = params['currentRound'] !== undefined && params['currentRound'] !== null ? 
         (Number(params['currentRound']) === 0 ? 1 : Number(params['currentRound'])) : 1;
       this.totalRounds = params['totalRounds'] ? Number(params['totalRounds']) : 1;
