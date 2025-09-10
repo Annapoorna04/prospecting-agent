@@ -578,13 +578,41 @@ export class InterviewerProfileComponent implements OnInit {
         this.paginationArray = []
         let allInterviews = data.data.interviewSearchData;
         
-        // Apply special round filtering on frontend if needed
-        if (this.filterForm.get('IsSpecialRound')?.value === true) {
-          this.interviewsList = allInterviews.filter((interview: any) => interview.isSpecialRound === true);
-          console.log('Filtering for special rounds. Total interviews:', allInterviews.length, 'Special rounds:', this.interviewsList.length);
-        } else {
-          this.interviewsList = allInterviews;
+        // Apply frontend filtering based on current filter values
+        let filteredInterviews = allInterviews;
+        
+        // Apply status filtering
+        const statusFilter = this.filterForm.get('interviewStatus')?.value;
+        if (statusFilter && statusFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            statusFilter.includes(interview.status)
+          );
+          console.log('After status filtering:', filteredInterviews);
         }
+        
+        // Apply round filtering
+        const roundFilter = this.filterForm.get('interviewRound')?.value;
+        const isSpecialRound = this.filterForm.get('IsSpecialRound')?.value;
+        if (roundFilter && roundFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            roundFilter.includes(interview.currentRound)
+          );
+        } else if (isSpecialRound === true) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            interview.isSpecialRound === true
+          );
+        }
+        
+        // Apply interview type filtering
+        const typeFilter = this.filterForm.get('interviewType')?.value;
+        if (typeFilter && typeFilter.length > 0) {
+          filteredInterviews = filteredInterviews.filter((interview: any) => 
+            typeFilter.includes(interview.interviewType)
+          );
+        }
+        
+        this.interviewsList = filteredInterviews;
+        console.log('Final filtered results:', this.interviewsList);
         
         this.totalRecords = this.interviewsList.length;
         this.paginationArray = [];

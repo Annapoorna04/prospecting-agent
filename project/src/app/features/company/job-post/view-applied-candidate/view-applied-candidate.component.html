@@ -74,6 +74,8 @@
   <div class="col-lg-9 candidate-list-wrapper" style="padding-right: 0px;">
     <!-- Top bar and candidate cards here -->
     <div class="d-flex flex-row align-items-center topbar-bar" style="width: 98%; margin-bottom: 12px;">
+      <input type="text" class="search-field" formControlName="searchParameter"
+        placeholder="Search by name, email, skills, location" />
       <div class="sort-container d-flex align-items-center" style="gap: 8px;">
         <label class="sort-label" style="margin-bottom: 0;">Sort by:</label>
         <div class="figma-sort-dropdown">
@@ -145,33 +147,33 @@
                         (click)="showRejectConfirmation(appliedListData)">
                   <span class="reject-text">Reject</span>
                 </button> -->
-                
+
                 <!-- Shortlist Button - show only for Applied status -->
-                <button *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic" 
-                        class="shortlist-btn" 
-                        (click)="onManualShortlistForApplied(appliedListData)">
+                <button
+                  *ngIf="['applied'].includes(appliedListData.status?.toLowerCase()) && !appliedListData.isAutomatic"
+                  class="shortlist-btn" (click)="onManualShortlistForApplied(appliedListData)">
                   <span class="shortlist-text">Shortlist</span>
                 </button>
-                
-                
+
+
                 <!-- Schedule Bot Interview Manually Button - show only for Shortlisted status and Bot interview type -->
-                <button *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotInterview(appliedListData)" 
-                        class="schedule-bot-interview-btn" 
-                        (click)="openConfirmationDialog(appliedListData)">
+                <button
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && isBotInterview(appliedListData)"
+                  class="schedule-bot-interview-btn" (click)="openConfirmationDialog(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule e-bot Interview</span>
                 </button>
-                
+
                 <!-- Reinitiate Bot Interview Button - show only for Bot interviews with pending/noshow status -->
-                <button *ngIf="isBotInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'" 
-                        class="schedule-bot-interview-btn" 
-                        (click)="reinitiateBot(appliedListData.interviewScheduleID)">
+                <button
+                  *ngIf="isBotInterview(appliedListData) && ['pending', 'noshow'].includes(appliedListData.status?.toLowerCase()) && jobData?.status == 'ACTIVE'"
+                  class="schedule-bot-interview-btn" (click)="reinitiateBot(appliedListData.interviewScheduleID)">
                   <span class="schedule-bot-interview-text">Reinitiate Bot Interview</span>
                 </button>
-                
+
                 <!-- Schedule Manual Interview Button - show only for Shortlisted status and non-Bot interview types -->
-                <button *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData)" 
-                        class="schedule-bot-interview-btn" 
-                        (click)="redirectToManualScheduler(appliedListData)">
+                <button
+                  *ngIf="appliedListData?.status === 'Shortlisted' && !appliedListData.isAutomatic && !isBotInterview(appliedListData)"
+                  class="schedule-bot-interview-btn" (click)="redirectToManualScheduler(appliedListData)">
                   <span class="schedule-bot-interview-text">Schedule Interview</span>
                 </button>
 
@@ -179,7 +181,7 @@
                 <button class="view-details-btn" (click)="redirectTo(appliedListData)">
                   <span class="view-details-text">View details</span>
                 </button>
-                
+
                 <!-- Replace the three dots div with a button for menu trigger -->
                 <div class="menu-container" style="position: relative;">
                   <button type="button" (click)="openMenu($event, appliedListData)" class="menu-trigger-btn"
@@ -253,7 +255,8 @@
             </div>
             <div class="progress-bar-labels">
               <ng-container *ngFor="let round of getRoundsArray(appliedListData); let i = index">
-                <div class="progress-label" [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
+                <div class="progress-label"
+                  [style.left.%]="getLabelPosition(i, getRoundsArray(appliedListData).length)">
                   {{ round }}</div>
               </ng-container>
             </div>
@@ -345,6 +348,12 @@
         </div>
       </div>
     </div>
+    <!-- Custom Pagination Component -->
+    <div *ngIf="totalPages > 0">
+      <app-custom-pagination [currentPage]="filterForm.get('pageOffSet')?.value || 1" [totalPages]="totalPages"
+        (pageChange)="paginateList($event)">
+      </app-custom-pagination>
+    </div>
   </div>
   <div class="col-lg-3" style="margin-left: -16px;">
     <!-- Filter box as a card -->
@@ -355,40 +364,15 @@
       </div>
       <div class="filter-section">
         <label class="filter-label">Location</label>
-        <input type="text" class="filter-input" placeholder="Type here"
-          (input)="searchLocation($event)" [(ngModel)]="locationTemp"
-          [ngModelOptions]="{standalone: true}" />
         <div class="filter-pills">
-          <!-- Show search results if searching, otherwise show selected + default locations -->
-          <ng-container *ngIf="locationTemp && locationTemp.length > 0; else selectedLocations">
-            <button *ngFor="let loc of locationFilterList" type="button" class="filter-pill"
-              [ngClass]="{'selected': getCheckedLocation(loc.cityID)}" (click)="toggleLocation(loc.cityID)">
-              <ng-container *ngIf="getCheckedLocation(loc.cityID)">
-                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-              </ng-container>
-              <span class="pill-text">{{loc.cityName}}</span>
-            </button>
-          </ng-container>
-          <ng-template #selectedLocations>
-            <!-- Show selected locations first -->
-            <ng-container *ngFor="let loc of locationFilterListMaster">
-              <button *ngIf="getCheckedLocation(loc.cityID)" type="button"
-                class="filter-pill selected" (click)="toggleLocation(loc.cityID)">
-                <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
-                <span class="pill-text">{{loc.cityName}}</span>
-              </button>
+          <!-- Show all locations from locationFilterListMaster -->
+          <button *ngFor="let loc of locationFilterListMaster" type="button" class="filter-pill"
+            [ngClass]="{'selected': getCheckedLocation(loc.cityID)}" (click)="toggleLocation(loc.cityID)">
+            <ng-container *ngIf="getCheckedLocation(loc.cityID)">
+              <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
             </ng-container>
-            
-            <!-- Show first 3 unselected locations if less than 3 locations are selected -->
-            <ng-container *ngIf="getSelectedLocationCount() < 3">
-              <ng-container *ngFor="let loc of getDefaultLocations(); let i = index">
-                <button *ngIf="i < (3 - getSelectedLocationCount()) && !getCheckedLocation(loc.cityID)" 
-                  type="button" class="filter-pill" (click)="toggleLocation(loc.cityID)">
-                  <span class="pill-text">{{loc.cityName}}</span>
-                </button>
-              </ng-container>
-            </ng-container>
-          </ng-template>
+            <span class="pill-text">{{loc.cityName}}</span>
+          </button>
         </div>
       </div>
       <div class="filter-section">
@@ -408,8 +392,8 @@
         <label class="filter-label">Interview Status</label>
         <div class="filter-pills">
           <ng-container *ngFor="let data of interviewStatusList; let i = index">
-            <button type="button" class="filter-pill"
-              [ngClass]="{'selected': getCheckedStatus(data.name)}" (click)="toggleStatus(data)">
+            <button type="button" class="filter-pill" [ngClass]="{'selected': getCheckedStatus(data.name)}"
+              (click)="toggleStatus(data)">
               <ng-container *ngIf="getCheckedStatus(data.name); else statusText">
                 <img src="assets/images-v2/check.svg" class="pill-check-svg" alt="selected" />
                 {{getStatusDisplayName(data.name)}}
@@ -438,6 +422,10 @@
       <div class="filter-section">
         <label class="filter-label">Education</label>
         <input type="text" formControlName="education" class="education-input" placeholder="Type here" />
+      </div>
+      <div class="filter-section">
+        <label class="filter-label">Designation</label>
+        <input type="text" formControlName="designation" class="education-input" placeholder="Type here" />
       </div>
     </div>
   </div>
@@ -501,37 +489,6 @@
 
 </p-dialog>
 
-<!-- Pagination Component -->
-<div class="pagination-container" *ngIf="paginationArray.length > 1">
-  <div class="pagination-wrapper">
-    <button class="pagination-nav-btn" [disabled]="filterForm.get('pageOffSet')?.value <= 1"
-      (click)="paginateList(filterForm.get('pageOffSet')?.value - 1)">
-      <span class="pagination-nav-text">← Previous</span>
-    </button>
-
-    <div class="pagination-numbers">
-      <ng-container *ngFor="let page of paginationArray; let i = index">
-        <ng-container
-          *ngIf="i === 0 || i === paginationArray.length - 1 || (page >= filterForm.get('pageOffSet')?.value - 2 && page <= filterForm.get('pageOffSet')?.value + 2)">
-          <button class="pagination-number-btn" [class.active]="page === filterForm.get('pageOffSet')?.value"
-            (click)="paginateList(page)">
-            {{ page }}
-          </button>
-        </ng-container>
-        <ng-container
-          *ngIf="i > 0 && i < paginationArray.length - 1 && (page === filterForm.get('pageOffSet')?.value - 3 || page === filterForm.get('pageOffSet')?.value + 3)">
-          <span class="pagination-ellipsis">...</span>
-        </ng-container>
-      </ng-container>
-    </div>
-
-    <button class="pagination-nav-btn" [disabled]="filterForm.get('pageOffSet')?.value >= paginationArray.length"
-      (click)="paginateList(filterForm.get('pageOffSet')?.value + 1)">
-      <span class="pagination-nav-text">Next →</span>
-    </button>
-  </div>
-</div>
-
 <div class="card flex text-center" style="border:none;">
   <p-dialog [(visible)]="showReasonForSpecialRoundPopup" [modal]="true" header="Reason For Special Round"
     [breakpoints]="{ '960px': '100vw' }" [style]="{ width: '40vw' }" [draggable]="false" [resizable]="false"
@@ -562,113 +519,104 @@
     <div class="bot-interview-content">
       <div class="date-section">
         <label class="select-date-label">Select Date</label>
-                  <div class="calendar-container">
-            <div class="calendar-header">
-              <button class="calendar-nav-btn prev" (click)="goToPrevious()">
-                <i class="pi pi-chevron-left"></i>
-              </button>
-              <div class="month-year-selector">
-                <span class="calendar-month-year month-selector" (click)="switchToMonthView()">
-                  {{ currentMonth | date: 'MMMM' }}
-                  <i class="pi pi-chevron-down"></i>
-                </span>
-                <span class="calendar-month-year year-selector" (click)="switchToYearView()">
-                  {{ currentMonth | date: 'y' }}
-                  <i class="pi pi-chevron-down"></i>
-                </span>
-              </div>
-              <button class="calendar-nav-btn next" (click)="goToNext()">
-                <i class="pi pi-chevron-right"></i>
-              </button>
+        <div class="calendar-container">
+          <div class="calendar-header">
+            <button class="calendar-nav-btn prev" (click)="goToPrevious()">
+              <i class="pi pi-chevron-left"></i>
+            </button>
+            <div class="month-year-selector">
+              <span class="calendar-month-year month-selector" (click)="switchToMonthView()">
+                {{ currentMonth | date: 'MMMM' }}
+                <i class="pi pi-chevron-down"></i>
+              </span>
+              <span class="calendar-month-year year-selector" (click)="switchToYearView()">
+                {{ currentMonth | date: 'y' }}
+                <i class="pi pi-chevron-down"></i>
+              </span>
             </div>
-            
-            <!-- Dynamic Calendar Content -->
-            <div class="calendar-grid">
-              <!-- Date View (Default) -->
-              <div *ngIf="calendarView === 'date'" class="date-view">
-                <div class="calendar-days">
-                  <div class="day-header">SUN</div>
-                  <div class="day-header">MON</div>
-                  <div class="day-header">TUE</div>
-                  <div class="day-header">WED</div>
-                  <div class="day-header">THU</div>
-                  <div class="day-header">FRI</div>
-                  <div class="day-header">SAT</div>
-                </div>
-                <div class="calendar-dates">
-                  <div *ngFor="let date of calendarDates" 
-                       class="calendar-date" 
-                       [class.other-month]="date.otherMonth"
-                       [class.selected]="date.selected"
-                       [class.today]="date.today"
-                       [class.disabled]="date.disabled"
-                       (click)="selectDate(date)">
-                    {{ date.day }}
-                  </div>
+            <button class="calendar-nav-btn next" (click)="goToNext()">
+              <i class="pi pi-chevron-right"></i>
+            </button>
+          </div>
+
+          <!-- Dynamic Calendar Content -->
+          <div class="calendar-grid">
+            <!-- Date View (Default) -->
+            <div *ngIf="calendarView === 'date'" class="date-view">
+              <div class="calendar-days">
+                <div class="day-header">SUN</div>
+                <div class="day-header">MON</div>
+                <div class="day-header">TUE</div>
+                <div class="day-header">WED</div>
+                <div class="day-header">THU</div>
+                <div class="day-header">FRI</div>
+                <div class="day-header">SAT</div>
+              </div>
+              <div class="calendar-dates">
+                <div *ngFor="let date of calendarDates" class="calendar-date" [class.other-month]="date.otherMonth"
+                  [class.selected]="date.selected" [class.today]="date.today" [class.disabled]="date.disabled"
+                  (click)="selectDate(date)">
+                  {{ date.day }}
                 </div>
               </div>
-              
-              <!-- Month View -->
-              <div *ngIf="calendarView === 'month'" class="month-view">
-                <div class="view-header">
-                  <span class="view-title">Select Month</span>
-                  <button class="close-view-btn" (click)="switchToDateView()">
-                    <i class="pi pi-times"></i>
-                  </button>
-                </div>
-                <div class="month-grid">
-                  <div *ngFor="let month of months" 
-                       class="month-item" 
-                       [class.selected]="month.value === currentMonth.getMonth()"
-                       (click)="selectMonth(month.value)">
-                    {{ month.label }}
-                  </div>
+            </div>
+
+            <!-- Month View -->
+            <div *ngIf="calendarView === 'month'" class="month-view">
+              <div class="view-header">
+                <span class="view-title">Select Month</span>
+                <button class="close-view-btn" (click)="switchToDateView()">
+                  <i class="pi pi-times"></i>
+                </button>
+              </div>
+              <div class="month-grid">
+                <div *ngFor="let month of months" class="month-item"
+                  [class.selected]="month.value === currentMonth.getMonth()" (click)="selectMonth(month.value)">
+                  {{ month.label }}
                 </div>
               </div>
-              
-              <!-- Year View -->
-              <div *ngIf="calendarView === 'year'" class="year-view">
-                <div class="view-header">
-                  <button class="year-nav-btn" (click)="goToPreviousYear()">
-                    <i class="pi pi-chevron-left"></i>
-                  </button>
-                  <span class="year-range">{{ yearRange }}</span>
-                  <button class="year-nav-btn" (click)="goToNextYear()">
-                    <i class="pi pi-chevron-right"></i>
-                  </button>
-                  <button class="close-view-btn" (click)="switchToDateView()">
-                    <i class="pi pi-times"></i>
-                  </button>
-                </div>
-                <div class="year-grid">
-                  <div *ngFor="let year of years" 
-                       class="year-item" 
-                       [class.selected]="year === currentMonth.getFullYear()"
-                       (click)="selectYear(year)">
-                    {{ year }}
-                  </div>
+            </div>
+
+            <!-- Year View -->
+            <div *ngIf="calendarView === 'year'" class="year-view">
+              <div class="view-header">
+                <button class="year-nav-btn" (click)="goToPreviousYear()">
+                  <i class="pi pi-chevron-left"></i>
+                </button>
+                <span class="year-range">{{ yearRange }}</span>
+                <button class="year-nav-btn" (click)="goToNextYear()">
+                  <i class="pi pi-chevron-right"></i>
+                </button>
+                <button class="close-view-btn" (click)="switchToDateView()">
+                  <i class="pi pi-times"></i>
+                </button>
+              </div>
+              <div class="year-grid">
+                <div *ngFor="let year of years" class="year-item" [class.selected]="year === currentMonth.getFullYear()"
+                  (click)="selectYear(year)">
+                  {{ year }}
                 </div>
               </div>
             </div>
           </div>
+        </div>
       </div>
 
-                   <div class="time-section">
-               <label class="select-time-label">Select Time</label>
-               <div class="time-dropdown-container">
-                 <select class="time-dropdown" [(ngModel)]="selectedTime" (change)="onTimeChange($event)">
-                   <option *ngFor="let time of availableTimes" 
-                           [value]="time.value" 
-                           [disabled]="isTimeDisabled(time.value)">
-                     {{ time.label }}
-                   </option>
-                 </select>
-                 <i class="pi pi-chevron-down"></i>
-               </div>
-             </div>
+      <div class="time-section">
+        <label class="select-time-label">Select Time</label>
+        <div class="time-dropdown-container">
+          <select class="time-dropdown" [(ngModel)]="selectedTime" (change)="onTimeChange($event)">
+            <option *ngFor="let time of availableTimes" [value]="time.value" [disabled]="isTimeDisabled(time.value)">
+              {{ time.label }}
+            </option>
+          </select>
+          <i class="pi pi-chevron-down"></i>
+        </div>
+      </div>
 
       <div class="info-message">
-        <i class="pi pi-info-circle info-icon"></i><span class="info-text">The Ebot interview link is only valid upto 72 hours from the scheduled time</span>
+        <i class="pi pi-info-circle info-icon"></i><span class="info-text">The Ebot interview link is only valid upto 72
+          hours from the scheduled time</span>
       </div>
     </div>
 
@@ -815,9 +763,9 @@
   </div>
   <ng-template pTemplate="footer">
     <div class="user-exists-actions">
-      <button pButton class="update-proceed-btn" type="button" label="Update & proceed" 
+      <button pButton class="update-proceed-btn" type="button" label="Update & proceed"
         (click)="onUserExistsUpdate()"></button>
-      <button pButton class="continue-existing-btn" type="button" label="Continue with existing information" 
+      <button pButton class="continue-existing-btn" type="button" label="Continue with existing information"
         (click)="onUserExistsContinue()"></button>
     </div>
   </ng-template>
@@ -856,7 +804,8 @@
         <div class="col-lg-3">
           <label>Email Address<span class="mandatory">*</span></label>
           <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
-            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}" readonly style="background: #F9FAFB; color: #667085;">
+            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}"
+            readonly style="background: #F9FAFB; color: #667085;">
         </div>
 
         <div class="col-lg-3">

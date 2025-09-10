@@ -272,7 +272,7 @@
                 </div>
               </div>
 
-              <!-- Inline Pagination Component - Same as job-seeker-list -->
+              <!-- Inline Pagination Component - Show when there are multiple pages -->
               <div class="inline-pagination-container" *ngIf="totalPages > 1">
                 <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
                   (pageChange)="goToPage($event)">
