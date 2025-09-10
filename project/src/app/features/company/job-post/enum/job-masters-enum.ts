@@ -31,9 +31,9 @@ export enum skills {
 }
 
 export enum catagories {
-    One = 1,
-    Two = 2,
-    Three = 3,
-    Four = 4,
-    Five = 5
+    'Very Easy' = 1,
+    'Easy' = 2,
+    'Medium' = 3,
+    'Hard' = 4,
+    'Very Hard' = 5
 }

@@ -2,6 +2,8 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'app-custom-dropdown',
@@ -43,6 +45,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   private onTouched: any = () => { };
   isDisabled = false;
   highlightedOptionIndex: number = -1;
+  private searchSubject = new Subject<string>();
 
   constructor(private elRef: ElementRef, private renderer: Renderer2) { }
 
@@ -51,6 +54,15 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (!this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
     }
+    
+    // Setup debounced search for better performance
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(searchText => {
+      this.searchText = searchText;
+      this.filterOptions();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -102,6 +114,7 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
 
   ngOnDestroy(): void {
     this.removeClickOutsideListener();
+    this.searchSubject.complete();
   }
 
   writeValue(value: any): void {
@@ -157,10 +170,10 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     if (!this.searchText) {
       this.filteredOptions = [...this.options];
     } else {
+      const searchLower = this.searchText.toLowerCase();
       this.filteredOptions = this.options.filter(option => {
         const optionLabel = option[this.optionLabel] || '';
-        const matches = optionLabel.toLowerCase().includes(this.searchText.toLowerCase());
-        return matches;
+        return optionLabel.toLowerCase().includes(searchLower);
       });
     }
     // Reset highlight if options change
@@ -312,12 +325,12 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
         this.searchText = validatedValue;
         event.target.value = validatedValue;
       }
+      // For numeric inputs, filter immediately
+      this.filterOptions();
     } else {
-      // For text inputs (like skills), use the input value directly
-      this.searchText = inputValue;
+      // For text inputs (like skills), use debounced search for better performance
+      this.searchSubject.next(inputValue);
     }
-
-    this.filterOptions();
   }
 
   onPaste(event: ClipboardEvent) {
@@ -327,5 +340,9 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
         event.preventDefault();
       }
     }
+  }
+
+  trackByOption(index: number, option: any): any {
+    return option[this.optionValue] || index;
   }
 } 

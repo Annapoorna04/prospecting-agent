@@ -211,6 +211,10 @@ export class PostJobComponent implements OnInit {
   showAllCities = false;
   selectedPOCIDs: number[] = [];
   selectedJobBenefitIDs: number[] = [];
+
+  // Performance optimization: Cache for city lookups
+  private cityNameCache = new Map<number, string>();
+  private cityDataCache = new Map<number, any>();
   showAllPOCs = false;
   showAllJobBenefits = false;
   botQuestionMode: 'automatic' | 'manual' = 'automatic';
@@ -334,7 +338,9 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.getJobPostInterviewDetailsFormGroup();
     this.bindMasterData();
     this.setValidators();
-    this.fetchClientConfigurations();
+    if (this.companyyID) {
+      this.fetchClientConfigurations(this.companyyID);
+    }
     this.bindMasterDataToMap(
       this.masterData.interviewTypes,
       'interviewTypes',
@@ -716,12 +722,7 @@ export class PostJobComponent implements OnInit {
     });
     this.store.select(selectMasterData)?.subscribe(masterData => {
       this.masterData = masterData;
-      this.formattedCity = [];
-      this.masterData?.cities?.forEach((cityData: any) => {
-        let stateTemp: any = this.masterData.states.filter((stateData: any) => stateData.stateID == cityData.stateID);
-        let counterTemp: any = this.masterData.countries.filter((countryData: any) => countryData.countryID == stateTemp[0].countryID);
-        this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName });
-      });
+      this.buildFormattedCityData();
     });
     setTimeout(() => {
       this.refreshAllBotInterviewPassPercentages();
@@ -1052,6 +1053,7 @@ export class PostJobComponent implements OnInit {
     });
   }
   isCodingTestEnabled: boolean = false;
+  isFacialTracking: boolean = false;
   onCodingTestToggleChange(): void {
     if (this.jobPostInterviewFormGroup) {
       const selectedTypeID = this.jobPostInterviewFormGroup.get('interviewType')?.value;
@@ -1061,6 +1063,13 @@ export class PostJobComponent implements OnInit {
       });
     }
     this.interviewTypeChange();
+  }
+  onFacialTrackingToggleChange(): void {
+    if (this.jobPostInterviewFormGroup) {
+      this.jobPostInterviewFormGroup.patchValue({
+        isFacialTracking: this.isFacialTracking
+      });
+    }
   }
   get isCodingTest(): boolean {
     return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 4;
@@ -1225,6 +1234,7 @@ export class PostJobComponent implements OnInit {
     });
     this.byPassSkillSet = false;
     this.isCodingTestEnabled = false;
+    this.isFacialTracking = false;
     this.IsVerifiedExternalInterviewer = false;
     this.jobPostInterviewFormGroup.get('interviewerExperence')?.reset();
     this.jobPostInterviewFormGroup.get('maxCandidatesAccept')?.reset();
@@ -1315,7 +1325,7 @@ export class PostJobComponent implements OnInit {
       skillID: new FormControl(data.skillID ?? null),
       skillName: new FormControl(data.skillName ?? null),
       candRelExperience: new FormControl(data.experience ?? 0),
-      intRelExp: new FormControl(data.intRelExp ?? null),
+      intRelExp: new FormControl(data.intRelExp ?? data.interviewerRelativeExperience ?? null),
       isMandatory: new FormControl(isRequired === 'required' || isRequired === true),
       difficultyLevels: new FormControl(data.difficultyLevels ?? null, difficultyValidators)
     });
@@ -1886,6 +1896,7 @@ export class PostJobComponent implements OnInit {
     this.isAutomaticOriginalState = this.isAutomatic;
     this.byPassSkillSet = false;
     this.isCodingTestEnabled = false;
+    this.isFacialTracking = false;
     this.botQuestionMode = 'automatic';
     this.autoLevel = null;
     this.botAutoLevel = null;
@@ -1965,6 +1976,7 @@ export class PostJobComponent implements OnInit {
         }
         this.byPassSkillSet = existingRound.byPassSkillSet || false;
         this.isCodingTestEnabled = existingRound.isCodeTest || false;
+        this.isFacialTracking = existingRound.isFacialTracking || false;
         this.ExternalInterviewer = existingRound.includeExternalInterviewer || false;
         this.IsVerifiedExternalInterviewer = existingRound.isIdVerifiedInterviewer || false;
         if (existingRound.interviewType === 1) {
@@ -2124,7 +2136,14 @@ export class PostJobComponent implements OnInit {
             this.cdr.detectChanges();
             const overallExperience = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value;
             if (overallExperience) {
-              this.updateAllSkillInterviewerExperience(overallExperience);
+              this.interviewRoundFromArray.controls.forEach((control: any) => {
+                if (control instanceof FormGroup) {
+                  const intRelExpControl = control.get('intRelExp');
+                  if (intRelExpControl && !intRelExpControl.value) {
+                    intRelExpControl.setValue(overallExperience);
+                  }
+                }
+              });
             }
             if (existingRound.interviewType === 4) {
               this.interviewRoundFromArray.controls.forEach((control: any) => {
@@ -2237,6 +2256,7 @@ export class PostJobComponent implements OnInit {
     this.isAutomatic = intMedia?.isAutomatic !== undefined ? intMedia.isAutomatic : true;
     this.isAutomaticOriginalState = this.isAutomatic;
     this.byPassSkillSet = intMedia?.byPassSkillSet || false;
+    this.isFacialTracking = intMedia?.isFacialTracking || false;
     if (intMedia?.interviewType === 4) {
       this.isCodingTestEnabled = true;
       selectedFormGroup.get('isCodeTest')?.setValue(true);
@@ -3195,6 +3215,7 @@ export class PostJobComponent implements OnInit {
     this.isAutomatic = this.isAutomaticOriginalState;
     this.byPassSkillSet = false;
     this.isCodingTestEnabled = false;
+    this.isFacialTracking = false;
     this.botQuestionMode = 'automatic';
     this.autoLevel = null;
     this.botAutoLevel = null;
@@ -4182,9 +4203,20 @@ export class PostJobComponent implements OnInit {
     if (!city || !city.id) return;
     if (this.isRemoteMode) return;
     if (this.jobPostLocations.some((loc: any) => loc.cityID === city.id)) return;
-    const cityData = this.masterData.cities.find((c: any) => c.cityID === city.id);
-    const stateData = cityData ? this.masterData.states.find((s: any) => s.stateID === cityData.stateID) : null;
+
+    let cityData = this.cityDataCache.get(city.id);
+    if (!cityData) {
+      cityData = this.masterData.cities.find((c: any) => c.cityID === city.id);
+      if (cityData) {
+        this.cityDataCache.set(city.id, cityData);
+      }
+    }
+
+    if (!cityData) return;
+
+    const stateData = this.masterData.states.find((s: any) => s.stateID === cityData.stateID);
     const countryData = stateData ? this.masterData.countries.find((c: any) => c.countryID === stateData.countryID) : null;
+
     this.jobPostLocations.push({
       jobPostID: 0,
       countryID: countryData ? countryData.countryID : 0,
@@ -4195,13 +4227,52 @@ export class PostJobComponent implements OnInit {
     });
   }
   getCityName(cityID: number): string {
+    if (this.cityNameCache.has(cityID)) {
+      return this.cityNameCache.get(cityID)!;
+    }
+
     const formatted = this.formattedCity.find((c: any) => c.id === cityID);
-    if (formatted) return formatted.name.split('-')[0];
+    if (formatted) {
+      const cityName = formatted.name.split('-')[0];
+      this.cityNameCache.set(cityID, cityName);
+      return cityName;
+    }
+
     const city = this.masterData.cities?.find((c: any) => c.cityID === cityID);
-    return city ? city.cityName : String(cityID);
+    const result = city ? city.cityName : String(cityID);
+    this.cityNameCache.set(cityID, result);
+    return result;
   }
   removeCity(cityID: any) {
     this.jobPostLocations = this.jobPostLocations.filter((loc: any) => loc.cityID !== cityID);
+  }
+
+  private buildFormattedCityData(): void {
+    if (!this.masterData?.cities || !this.masterData?.states || !this.masterData?.countries) {
+      this.formattedCity = [];
+      return;
+    }
+
+    const stateMap = new Map(this.masterData.states.map(state => [state.stateID, state]));
+    const countryMap = new Map(this.masterData.countries.map(country => [country.countryID, country]));
+
+    this.formattedCity = this.masterData.cities.map((cityData: any) => {
+      const stateData = stateMap.get(cityData.stateID);
+      const countryData = stateData ? countryMap.get(stateData.countryID) : null;
+
+      if (!stateData || !countryData) {
+        return { name: cityData.cityName, id: cityData.cityID, city: cityData.cityName };
+      }
+
+      return {
+        name: `${cityData.cityName}-${stateData.stateName}-${countryData.countryName}`,
+        id: cityData.cityID,
+        city: cityData.cityName
+      };
+    });
+
+    this.cityNameCache.clear();
+    this.cityDataCache.clear();
   }
   public onCompensationInput(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -5518,6 +5589,9 @@ export class PostJobComponent implements OnInit {
       if (property === 'isCodeTest') {
         this.isCodingTestEnabled = boolValue;
       }
+      if (property === 'isFacialTracking') {
+        this.isFacialTracking = boolValue;
+      }
       if (property === 'includeExternalInterviewer') {
         if (!boolValue) {
           this.jobInterviewRounds[roundIndex]['isIdVerifiedInterviewer'] = false;
@@ -5734,14 +5808,17 @@ export class PostJobComponent implements OnInit {
   }
   private getDifficultyLabel(value: number): string {
     switch (value) {
-      case 1: return 'Beginner';
-      case 2: return 'Intermediate';
-      case 3: return 'Expert';
-      default: return 'Intermediate';
+      case 1: return 'Very Easy';
+      case 2: return 'Easy';
+      case 3: return 'Medium';
+      case 4: return 'Hard';
+      case 5: return 'Very Hard';
+      default: return 'Medium';
     }
   }
-  fetchClientConfigurations(): void {
-    const clientId = 9999;
+  fetchClientConfigurations(clientId: number | null): void {
+    if (!clientId) return;
+
     this.isLoadingConfigurations = true;
     this.companyService.getClientConfigurations(clientId).subscribe({
       next: (response) => {

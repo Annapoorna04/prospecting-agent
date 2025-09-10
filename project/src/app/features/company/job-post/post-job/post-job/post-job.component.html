@@ -681,6 +681,16 @@
           </div>
         </label>
       </div>
+      <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
+        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
+        <label for="facial-tracking" style="display: block; margin-bottom: 8px;">Facial expression tracking</label>
+        <label class="switch">
+          <input type="checkbox" id="facial-tracking" [(ngModel)]="isFacialTracking" (ngModelChange)="onFacialTrackingToggleChange()"
+            [ngModelOptions]="{standalone: true}">
+          <div class="slider round">
+          </div>
+        </label>
+      </div>
       <div class="col-lg-3 col-md-6"
         *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value === 2 && jobPostInterviewFormGroup.get('interviewingType')?.value === 'Technical'">
         <div>
