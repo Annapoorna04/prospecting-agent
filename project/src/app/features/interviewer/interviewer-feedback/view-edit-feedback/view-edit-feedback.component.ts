@@ -1065,6 +1065,14 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         const candidateID = this.queryParams['CandidateID'] ? Number(this.queryParams['CandidateID']) : (this.localStorageInterviewData.candidateID || null);
         const interviewScheduleID = this.queryParams['InterviewScheduleID'] ? Number(this.queryParams['InterviewScheduleID']) : (this.localStorageInterviewData.interviewScheduleID || this.interviewId || null);
 
+        // Set interview round type BEFORE converting fit assessment
+        if (this.localStorageInterviewData.isSpecialRound !== undefined) {
+          this.interviewRoundType = this.localStorageInterviewData.isSpecialRound ? 'special' : 'virtual';
+        }
+
+        // Convert fitAssessment string to numeric value
+        const fitAssessmentValue = this.convertFitAssessmentToNumeric(this.localStorageInterviewData.fitAssessment);
+
         this.feedFormCandidate = this.formBuilder.group({
           interviewScheduleID: [interviewScheduleID],
           evaluator: [evaluator],
@@ -1080,7 +1088,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           personalityFeedback: [this.localStorageInterviewData.personalityFeedback || null],
           skillsFeedback: [this.localStorageInterviewData.skillsFeedback || null],
           backgroundExperience: [this.localStorageInterviewData.backgroundExperience || null, Validators.required],
-          fitAssessment: [this.localStorageInterviewData.fitAssessment || null, Validators.required],
+          fitAssessment: [fitAssessmentValue, Validators.required],
           isActive: true,
           isDeleted: false,
           token: [this.token || ''],
@@ -1284,6 +1292,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.attitudeRating = this.feedbackData.attitude || 0;
         this.presentationRating = this.feedbackData.presentation || 0;
 
+        // Set interview round type BEFORE converting fit assessment
+        if (this.feedbackData.isSpecialRound !== undefined) {
+          this.interviewRoundType = this.feedbackData.isSpecialRound ? 'special' : 'virtual';
+        }
+
         // Convert fitAssessment string to numeric value
         const fitAssessmentValue = this.convertFitAssessmentToNumeric(this.feedbackData.fitAssessment);
 
@@ -1303,10 +1316,6 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.feedFormCandidate.get('evaluator')?.disable();
         this.feedFormCandidate.get('jobseekerName')?.disable();
         this.feedFormCandidate.get('date')?.disable();
-
-        if (this.feedbackData.isSpecialRound !== undefined) {
-          this.interviewRoundType = this.feedbackData.isSpecialRound ? 'special' : 'virtual';
-        }
 
         setTimeout(() => {
           this.initializeSliderBackground();

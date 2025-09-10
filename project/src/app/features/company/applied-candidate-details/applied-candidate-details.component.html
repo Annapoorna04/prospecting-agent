@@ -301,7 +301,7 @@
                     </div>
 
                     <div class="feedback-buttons-container">
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(round)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(i)">
                         View interviewer feedback
                       </button>
                       <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(round)">
