@@ -14,7 +14,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription, debounceTime, lastValueFrom, takeUntil, forkJoin } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged, lastValueFrom, takeUntil, forkJoin } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
@@ -59,6 +59,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   candidateList: any = []
   paginationArray: any[] = []
+  totalPages: number = 1
+  totalRecords: number = 0
+  allCandidates: any[] = [] // Store all candidates for client-side filtering
+  filteredCandidates: any[] = [] // Store filtered candidates
   isSubmitting = false;
   minSelectableTime: Date | null = new Date();
   hourFormat: string = '12'
@@ -86,7 +90,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   filter = true;
   countryID: any
   countryName: string = '';
-  locationTemp: any = ''
   todayDate = new Date()
   candidateFormGroup: any
   professionalDetailsFormGroup: any
@@ -157,7 +160,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   selectedJobPostID: number | undefined;
   currentCompany: ICompany | null = getDefaultCompany();
 
-  pageSize: any = 10
+  pageSize: any = 1000 // Fetch all records in one go
   pageSizeList = [
     { value: 10 },
     { value: 20 },
@@ -282,6 +285,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   interviewers: { label: string; value: string }[] = [];
   isinternal?: boolean = true;
   public routerSubscription: Subscription | undefined;
+  private searchSubscription: Subscription | undefined;
+  private filterSubscriptions: Subscription[] = [];
   showReasonForSpecialRoundPopup: boolean = false;
   appliedListData: any;
   reasonForSpecialRound: string = '';
@@ -449,12 +454,52 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
     this.sortCheckedSkillsToTop();
 
-    this.filterForm.valueChanges
-      .pipe(debounceTime(150))
-      .subscribe(() => {
+    // Search subscription with proper debouncing
+    this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged()
+      )
+      .subscribe((searchValue: string) => {
         this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-        this.fetchAllCandidate();
+        this.applyClientSideSearch();
       });
+
+    // Real-time filtering for other form fields
+    const serverFilterFields = ['minExp', 'maxExp', 'minSal', 'maxSal', 'currentCompany', 'currentDesignation', 'location', 'skills', 'departmentAndRole', 'industry'];
+    const clientFilterFields = ['education', 'designation', 'interviewStatus'];
+    
+    // Server-side filters
+    serverFilterFields.forEach(fieldName => {
+      const subscription = this.filterForm.get(fieldName)?.valueChanges
+        .pipe(
+          debounceTime(500),
+          distinctUntilChanged()
+        )
+        .subscribe(() => {
+          this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+          this.fetchAllCandidate();
+        });
+      if (subscription) {
+        this.filterSubscriptions.push(subscription);
+      }
+    });
+    
+    // Client-side filters (Education and Designation)
+    clientFilterFields.forEach(fieldName => {
+      const subscription = this.filterForm.get(fieldName)?.valueChanges
+        .pipe(
+          debounceTime(500),
+          distinctUntilChanged()
+        )
+        .subscribe(() => {
+          this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+          this.applyClientSideSearch();
+        });
+      if (subscription) {
+        this.filterSubscriptions.push(subscription);
+      }
+    });
 
     if (isPlatformBrowser(this.platformId)) {
       document.addEventListener('click', (event) => {
@@ -493,24 +538,40 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       searchParameter: [this.candidateName],
       location: [[]],
       skills: [[]],
-      minExp: [0],
+      minExp: [null],
       maxExp: [null],
-      minSal: [0],
+      minSal: [null],
       maxSal: [null],
       currentCompany: [null],
       currentDesignation: [null],
       departmentAndRole: [[]],
       industry: [[]],
       education: [null],
-      interviewStatus: [[]],
+      designation: [null],
+      interviewStatus: [],
       pageOffSet: [1],
-      pageSize: [10],
+      pageSize: [1000], // Fetch ALL candidates in one go
       jobPostID: [jobPostID],
       sortBy: ['']
     })
     
-    // Check for applied status filter from view-jobs component
-    this.checkAppliedStatusFilter();
+    // Initialize interview status list
+    this.initializeInterviewStatusList();
+  }
+
+  /**
+   * Initialize interview status list with all available statuses
+   */
+  private initializeInterviewStatusList() {
+    this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus));
+    this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
+      return {
+        ...interviewstatus,
+        display: false,
+        count: 0
+      };
+    });
+    this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
   }
 
   /**
@@ -1896,13 +1957,191 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   onApplyFilterClick() {
-    this.filterForm.get('pageOffSet')?.setValue(1)
-    this.fetchAllCandidate()
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value?.trim() || '');
+    this.applyClientSideSearch();
   }
 
-  paginateList(i: any) {
-    this.filterForm.get('pageOffSet')?.setValue(i)
-    this.fetchAllCandidate()
+  applyClientSideSearch() {
+    const searchTerm = this.filterForm.get('searchParameter')?.value || '';
+    
+    if (this.allCandidates.length === 0) {
+      // If no candidates loaded yet, fetch them first
+      this.fetchAllCandidate();
+      return;
+    }
+    
+    // Apply search filtering
+    if (searchTerm && searchTerm.trim() !== '') {
+      const searchLower = searchTerm.toLowerCase().trim();
+      this.filteredCandidates = this.allCandidates.filter((candidate: any) => {
+        // Search in basic fields
+        const candidateName = (candidate.name || '').toLowerCase();
+        const candidateEmail = (candidate.email || '').toLowerCase();
+        
+        // Search in skills
+        const skills = candidate.skills || [];
+        const skillNames = skills.map((skill: any) => (skill.skillName || '').toLowerCase()).join(' ');
+        
+        // Search in location
+        const currentLocation = this.getLocationName(candidate.currentLocationCityID).toLowerCase();
+        const preferredLocation = this.getLocationName(candidate.preferedLocationCityID).toLowerCase();
+        
+        // Search in education
+        const educations = candidate.educations || [];
+        const educationInfo = educations.map((edu: any) => {
+          const degreeName = this.getDegreeName(edu.degreeID).toLowerCase();
+          const schoolName = (edu.school || '').toLowerCase();
+          return `${degreeName} ${schoolName}`;
+        }).join(' ');
+        
+        // Search in employment details
+        const employments = candidate.employments || [];
+        const employmentInfo = employments.map((emp: any) => {
+          const companyName = (emp.companyName || '').toLowerCase();
+          const jobTitle = (emp.jobTitle || '').toLowerCase();
+          return `${companyName} ${jobTitle}`;
+        }).join(' ');
+        
+        // Search in professional summary
+        const professionalSummary = (candidate.professionalSummary || '').toLowerCase();
+        
+        // Search in experience
+        const experience = (candidate.experience || 0).toString().toLowerCase();
+        const experienceText = `${experience} year${parseInt(experience) > 1 ? 's' : ''}`;
+        const fresherTerms = ['fresher', 'fresh', 'entry level', '0 year', '0 years', 'no experience'];
+        
+        // Check if search term matches any of these fields
+        return candidateName.includes(searchLower) || 
+               candidateEmail.includes(searchLower) ||
+               skillNames.includes(searchLower) ||
+               currentLocation.includes(searchLower) ||
+               preferredLocation.includes(searchLower) ||
+               educationInfo.includes(searchLower) ||
+               employmentInfo.includes(searchLower) ||
+               professionalSummary.includes(searchLower) ||
+               experience.includes(searchLower) ||
+               experienceText.includes(searchLower) ||
+               (fresherTerms.some(term => term.includes(searchLower)) && experience === '0');
+      });
+    } else {
+      // No search term, show all candidates
+      this.filteredCandidates = [...this.allCandidates];
+    }
+    
+    // Apply education filter
+    const educationFilter = this.filterForm.get('education')?.value;
+    if (educationFilter && educationFilter.trim() !== '') {
+      const educationLower = educationFilter.toLowerCase().trim();
+      console.log('Applying education filter:', educationLower);
+      this.filteredCandidates = this.filteredCandidates.filter((candidate: any) => {
+        const educations = candidate.educations || [];
+        const matches = educations.some((edu: any) => {
+          const degreeName = this.getDegreeName(edu.degreeID).toLowerCase();
+          const schoolName = (edu.school || '').toLowerCase();
+          const matchesEducation = degreeName.includes(educationLower) || schoolName.includes(educationLower);
+          if (matchesEducation) {
+            console.log('Education match found:', {
+              candidateName: candidate.name,
+              degreeName,
+              schoolName,
+              searchTerm: educationLower
+            });
+          }
+          return matchesEducation;
+        });
+        return matches;
+      });
+      console.log('Education filter applied. Filtered candidates:', this.filteredCandidates.length);
+    }
+    
+    // Apply designation filter
+    const designationFilter = this.filterForm.get('designation')?.value;
+    if (designationFilter && designationFilter.trim() !== '') {
+      const designationLower = designationFilter.toLowerCase().trim();
+      console.log('Applying designation filter:', designationLower);
+      this.filteredCandidates = this.filteredCandidates.filter((candidate: any) => {
+        const employments = candidate.employments || [];
+        const matches = employments.some((emp: any) => {
+          const jobTitle = (emp.jobTitle || '').toLowerCase();
+          const matchesDesignation = jobTitle.includes(designationLower);
+          if (matchesDesignation) {
+            console.log('Designation match found:', {
+              candidateName: candidate.name,
+              jobTitle,
+              searchTerm: designationLower
+            });
+          }
+          return matchesDesignation;
+        });
+        return matches;
+      });
+      console.log('Designation filter applied. Filtered candidates:', this.filteredCandidates.length);
+    }
+    
+    // Apply interview status filter
+    const interviewStatusFilter = this.filterForm.get('interviewStatus')?.value;
+    if (interviewStatusFilter && interviewStatusFilter.length > 0) {
+      console.log('Applying interview status filter:', interviewStatusFilter);
+      this.filteredCandidates = this.filteredCandidates.filter((candidate: any) => {
+        const candidateStatus = (candidate.status || '').toLowerCase();
+        const matchesStatus = interviewStatusFilter.some((status: string) => {
+          const statusLower = status.toLowerCase();
+          return candidateStatus === statusLower;
+        });
+        if (matchesStatus) {
+          console.log('Interview status match found:', {
+            candidateName: candidate.name,
+            candidateStatus,
+            selectedStatuses: interviewStatusFilter
+          });
+        }
+        return matchesStatus;
+      });
+      console.log('Interview status filter applied. Filtered candidates:', this.filteredCandidates.length);
+    }
+    
+    // Debug: Log final filtered candidates count
+    console.log('applyClientSideSearch - Final filtered candidates count:', this.filteredCandidates.length);
+    
+    // Apply pagination to filtered results
+    this.applyClientSidePagination();
+  }
+
+  applyClientSidePagination() {
+    const pageSize = 10; // Fixed page size for client-side pagination
+    const currentPage = this.filterForm.value.pageOffSet || 1;
+    
+    // For client-side pagination, calculate based on filtered candidates
+    this.totalRecords = this.filteredCandidates.length;
+    this.totalPages = Math.ceil(this.totalRecords / pageSize);
+    
+    // Debug: Log pagination values
+    console.log('Client-side Pagination Debug:', {
+      filteredCandidatesLength: this.filteredCandidates.length,
+      pageSize: pageSize,
+      totalRecords: this.totalRecords,
+      totalPages: this.totalPages,
+      currentPage: currentPage
+    });
+    
+    // Apply pagination to filtered candidates
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    this.candidateList = this.filteredCandidates.slice(startIndex, endIndex);
+    
+    // Build pagination array
+    this.paginationArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
+  }
+
+  paginateList(page: number) {
+    console.log('PaginateList called with page:', page, 'Total pages:', this.totalPages);
+    if (page >= 1 && page <= this.totalPages) {
+      this.filterForm.get('pageOffSet')?.setValue(page);
+      this.applyClientSidePagination();
+    } else {
+      console.warn('Invalid page number:', page, 'Total pages:', this.totalPages);
+    }
   }
 
   onClearFilterClick() {
@@ -1910,10 +2149,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       localStorage.removeItem("job-seekers-applied-filter");
     }
     this.candidateName = '';
-    this.locationTemp = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    this.fetchAllCandidate()
+    // Reset filtered candidates to show all
+    this.filteredCandidates = [...this.allCandidates];
+    this.applyClientSidePagination();
   }
 
   fetchAllCandidate(triggerResumeUpload: boolean = false) {
@@ -1936,7 +2176,85 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seekers-applied-filter", JSON.stringify(this.filterForm.value));
     }
-    this.service.getAppliedJobSeeker(this.filterForm.value).subscribe({
+
+    // Process payload similar to job-seeker-list component
+    const backendPayload = { ...this.filterForm.value };
+
+    // Ensure arrays are properly initialized
+    if (!backendPayload.location || !Array.isArray(backendPayload.location)) {
+      backendPayload.location = [];
+    }
+
+    if (!backendPayload.skills || !Array.isArray(backendPayload.skills)) {
+      backendPayload.skills = [];
+    }
+
+    if (!backendPayload.departmentAndRole || !Array.isArray(backendPayload.departmentAndRole)) {
+      backendPayload.departmentAndRole = [];
+    }
+
+    if (!backendPayload.industry || !Array.isArray(backendPayload.industry)) {
+      backendPayload.industry = [];
+    }
+
+    // Remove empty interviewStatus array from payload
+    if (!backendPayload.interviewStatus || !Array.isArray(backendPayload.interviewStatus) || backendPayload.interviewStatus.length === 0) {
+      delete backendPayload.interviewStatus;
+    }
+
+    // Clear search parameter for server call - we'll do client-side filtering
+    const searchTerm = backendPayload.searchParameter || '';
+    backendPayload.searchParameter = '';
+
+    // Remove empty string fields from payload
+    if (!backendPayload.currentCompany || backendPayload.currentCompany.trim() === '') {
+      delete backendPayload.currentCompany;
+    }
+
+    if (!backendPayload.currentDesignation || backendPayload.currentDesignation.trim() === '') {
+      delete backendPayload.currentDesignation;
+    }
+
+    if (!backendPayload.education || backendPayload.education.trim() === '') {
+      delete backendPayload.education;
+    }
+
+    if (!backendPayload.designation || backendPayload.designation.trim() === '') {
+      delete backendPayload.designation;
+    }
+
+    // Handle numeric values - set to null if 0 or falsy
+    if (!backendPayload.minExp || backendPayload.minExp === 0) {
+      backendPayload.minExp = null;
+    }
+
+    if (!backendPayload.maxExp || backendPayload.maxExp === 0) {
+      backendPayload.maxExp = null;
+    }
+
+    if (!backendPayload.minSal || backendPayload.minSal === 0) {
+      backendPayload.minSal = null;
+    }
+
+    if (!backendPayload.maxSal || backendPayload.maxSal === 0) {
+      backendPayload.maxSal = null;
+    }
+
+    // Handle sortBy
+    if (backendPayload.sortBy && typeof backendPayload.sortBy === 'object' && backendPayload.sortBy.value) {
+      backendPayload.sortBy = backendPayload.sortBy.value;
+    } else if (!backendPayload.sortBy) {
+      backendPayload.sortBy = 'AppliedDate_Asc';
+    }
+
+    // Enforce fetching all records in one call for client-side pagination
+    backendPayload.pageSize = 1000;
+    backendPayload.pageOffSet = 1; // always fetch from first page
+
+    console.log('Processed payload for getAppliedJobSeeker:', backendPayload);
+    console.log('Search parameter value:', backendPayload.searchParameter);
+
+    this.service.getAppliedJobSeeker(backendPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -1946,10 +2264,31 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
         this.paginationArray = []
         this.candidateList = []
-        this.candidateList = data.data.appliedCandidates
+        let allCandidates = data.data.appliedCandidates
+
+        // Set server-side pagination data from API response
+        this.totalRecords = data.data.totalRecords || allCandidates.length;
+        this.totalPages = data.data.totalPages || Math.ceil(this.totalRecords / (this.filterForm.value.pageSize || 10));
+
+        // Apply client-side search filtering
+        if (searchTerm && searchTerm.trim() !== '') {
+          const searchLower = searchTerm.toLowerCase().trim();
+          allCandidates = allCandidates.filter((candidate: any) => {
+            const candidateName = (candidate.name || '').toLowerCase();
+            const candidateEmail = (candidate.email || '').toLowerCase();
+            return candidateName.includes(searchLower) || candidateEmail.includes(searchLower);
+          });
+        }
+
+        // Store all candidates for client-side filtering and pagination
+        this.allCandidates = allCandidates;
+        this.filteredCandidates = [...allCandidates]; // Initialize filtered candidates with all candidates
         
-        // Apply applied status filter if present
-        this.checkAppliedStatusFilter();
+        // Apply client-side filters (Education, Designation, and search)
+        this.applyClientSideSearch();
+        
+        // Populate interview status counts from candidates
+        this.populateInterviewStatusFromCandidates();
 
         this.candidateList = this.candidateList.map((e: any) => {
 
@@ -2005,15 +2344,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           return formObject
         })
 
-        // Populate interview status list based on actual candidate data
-        this.populateInterviewStatusFromCandidates();
-
-
-
-        for (let i = 1; i <= data.data.totalPages; i++) {
-          this.paginationArray.push(i)
-        }
-        
         // Populate interview status list based on actual candidate data
         this.populateInterviewStatusFromCandidates();
         
@@ -2236,14 +2566,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     return false
   }
 
-  getSelectedLocationCount(): number {
-    let temp = this.filterForm.value.location
-    return temp ? temp.length : 0
-  }
-  
-  getDefaultLocations(): any[] {
-    return this.locationFilterListMaster.slice(0, 3)
-  }
 
   locationClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.location
@@ -2259,20 +2581,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
   }
 
-  searchLocation(e: any) {
-    const searchValue = e?.target?.value?.toLowerCase() || '';
-    if (searchValue.length >= 1) {
-      const filtered = this.locationFilterListMaster.filter((item: any) =>
-        item.cityName.toLowerCase().includes(searchValue)
-      );
-      this.locationFilterList = filtered.map((item: any) => ({
-        ...item,
-        display: true
-      }));
-    } else {
-      this.locationFilterList = [];
-    }
-  }
 
   getDepartmentCount() {
     let count = 0
@@ -2443,26 +2751,28 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   getCheckedStatus(id: any) {
-    let temp = this.filterForm.value.interviewStatus
-    let ind = 0
-    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
-    if (ind != -1) {
-      return true
+    let temp = this.filterForm.value.interviewStatus;
+    if (!temp || !Array.isArray(temp)) {
+      return false;
     }
-    return false
+    let ind = 0;
+    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase());
+    if (ind != -1) {
+      return true;
+    }
+    return false;
   }
 
   statusChecked(e: any, data: any) {
-    let temp: any = this.filterForm.value.interviewStatus
+    let temp: any = this.filterForm.value.interviewStatus || [];
     if (e.target.checked) {
-      temp.push(data.name.toLowerCase())
-      this.filterForm.get('interviewStatus')?.setValue(temp)
-    }
-    else {
-      let ind = 0
-      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewStatus')?.setValue(temp)
+      temp.push(data.name.toLowerCase());
+      this.filterForm.get('interviewStatus')?.setValue(temp);
+    } else {
+      let ind = 0;
+      ind = temp.findIndex((element: any) => element === data.name.toLowerCase());
+      temp.splice(ind, 1);
+      this.filterForm.get('interviewStatus')?.setValue(temp);
     }
   }
 
@@ -2492,7 +2802,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       temp.splice(index, 1);
     }
     this.filterForm.get('interviewStatus')?.setValue([...temp]);
-    this.onApplyFilterClick();
   }
 
   getStatusDisplayName(statusName: any): string {
@@ -2540,7 +2849,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   populateInterviewStatusFromCandidates() {
     
-    // Reset all statuses to not displayed
+    // Reset all statuses to not displayed with count 0
     this.interviewStatusList.forEach((status: any) => {
       status.display = false;
       status.count = 0;
@@ -2589,20 +2898,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     
     // Filter the list to only include displayed statuses for the template
     this.interviewStatusList = this.interviewStatusList.filter((status: any) => status.display);
-    
-    // Debug: Log final results
-    const displayedStatuses = this.interviewStatusList.filter((s: any) => s.display);
-    
-    // If still no statuses are displayed, show at least the common ones
-    if (this.interviewStatusList.every((status: any) => !status.display)) {
-      const commonStatuses = ['Applied', 'Inprogress', 'Shortlisted', 'Rejected', 'InterviewScheduled', 'Special Interview Scheduled', 'NoShow'];
-      this.interviewStatusList.forEach((status: any) => {
-        if (commonStatuses.includes(status.name)) {
-          status.display = true;
-          status.count = 0;
-        }
-      });
-    }
     
   }
 
@@ -2766,6 +3061,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
     }
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+    this.filterSubscriptions.forEach(subscription => {
+      subscription.unsubscribe();
+    });
     if (this.animationTimer) {
       clearInterval(this.animationTimer);
     }
@@ -2773,6 +3074,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       clearInterval(this.loadingScreenTimer);
     }
     this.resumeUploadInProgress = false;
+  }
+
+  private getLocationName(cityID: number): string {
+    if (!cityID) return 'N/A';
+    const city = this.masterData.cities?.find((c: any) => c.cityID === cityID);
+    return city?.cityName || 'N/A';
+  }
+
+  private getDegreeName(degreeID: number): string {
+    if (!degreeID) return 'N/A';
+    const degree = this.masterData.qualifications?.find((q: any) => q.qualificationID === degreeID);
+    return degree?.qualificationName || 'N/A';
   }
 
   startParsingAnimation(): void {
