@@ -277,6 +277,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   selectedTimezoneMainOption: any = null;
   selectedTimezoneSecondaryOption: any = null;
   selectedModalTimezoneOption: any = null;
+  validationErrors = {
+    startTime: false,
+    endTime: false,
+    timezone: false
+  };
 
   private getSelectedDisplayTimezone(): string {
     const modalRaw = (this.showModal && this.modalType === 'add-time-slot')
@@ -993,6 +998,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
+          this.clearValidationErrors();
           setTimeout(() => {
             this.goBack();
           }, 3500);
@@ -1009,6 +1015,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
+          this.clearValidationErrors();
           this.loader.hideLoading();
           this.isPageLoading = false;
         }
@@ -1087,7 +1094,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
-          // Clear persisted dates before navigation since interview is scheduled
+          this.clearValidationErrors();
           this.clearPersistedDates();
           setTimeout(() => { this.goBack(); }, 500);
           this.loader.hideLoading();
@@ -1103,7 +1110,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           });
           this.showModal = false;
           this.unlockBodyScroll();
-          // Clear persisted dates on error as well
+          this.clearValidationErrors();
           this.clearPersistedDates();
           this.loader.hideLoading();
           this.isPageLoading = false;
@@ -1195,6 +1202,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   closeModal(): void {
     this.showModal = false;
     this.unlockBodyScroll();
+    this.clearValidationErrors();
   }
 
   isScheduleButtonEnabled(): boolean {
@@ -1442,27 +1450,57 @@ export class ScheduleInterViewTZV02Component implements OnInit {
 
   private initializeStartEndTimeOptions(): void {
     this.startTimeOptions = [];
-    this.endTimeOptions = [];
+    this.endTimeOptions = [];    
+    const now = new Date();
+    const selectedDate = this.getCurrentActiveDate();
+    const isToday = this.isSameDay(now, selectedDate);
+    let currentHour = 0;
+    let currentMinute = 0;    
+    if (isToday) {
+      currentHour = now.getHours();
+      currentMinute = now.getMinutes();
+    }    
     for (let hour = 0; hour < 24; hour++) {
       const fullHour = hour.toString().padStart(2, '0') + ':00';
-      this.startTimeOptions.push({
-        label: fullHour,
-        value: fullHour,
-        hour: hour,
+      const halfHour = hour.toString().padStart(2, '0') + ':30';
+      const isFullHourInPast = isToday && (hour < currentHour || (hour === currentHour && 0 < currentMinute));
+      const isHalfHourInPast = isToday && (hour < currentHour || (hour === currentHour && 30 < currentMinute));
+      if (!isFullHourInPast) {
+        this.startTimeOptions.push({
+          label: fullHour,
+          value: fullHour,
+          hour: hour,
+          minute: 0
+        });
+      }      
+      if (!isHalfHourInPast) {
+        this.startTimeOptions.push({
+          label: halfHour,
+          value: halfHour,
+          hour: hour,
+          minute: 30
+        });
+      }
+    }    
+    this.endTimeOptions = [...this.startTimeOptions];
+    const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
+    if (!hasMidnight) {
+      this.endTimeOptions.unshift({
+        label: '00:00',
+        value: '00:00',
+        hour: 0,
         minute: 0
       });
-      const halfHour = hour.toString().padStart(2, '0') + ':30';
-      this.startTimeOptions.push({
-        label: halfHour,
-        value: halfHour,
-        hour: hour,
-        minute: 30
-      });
-    }
-    this.endTimeOptions = [...this.startTimeOptions];
+    }    
     this.selectedStartTimeOption = null;
     this.selectedEndTimeOption = null;
     this.updateEndTimeOptions();
+  }
+
+  private isSameDay(date1: Date, date2: Date): boolean {
+    return date1.getFullYear() === date2.getFullYear() &&
+           date1.getMonth() === date2.getMonth() &&
+           date1.getDate() === date2.getDate();
   }
 
   private loadTimezonesFromMasterData(): void {
@@ -2533,6 +2571,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.selectedInterviewers.splice(index, 1);
       delete this.interviewerSelections[userID];
     } else {
+      // Reset availability status for new interviewer
+      interviewer.isAvailable = undefined;
+      interviewer.availabilityChecked = false;
+      
       this.selectedInterviewers.push(interviewer);
       if (this.selectedSlot && interviewer.matchingSlots?.length > 0) {
         const matchingSlot = interviewer.matchingSlots[0];
@@ -2542,6 +2584,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           email: interviewer.userProfiles?.user?.email || '',
           hourlyRate: interviewer.hourlyRate || 0
         };
+      }
+      
+      // Check availability for newly added interviewer if modal time slot is selected
+      if (this.selectedTimeSlotSecondaryOption?.value && 
+          (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)) {
+        this.checkModalInterviewerAvailability();
       }
     }
   }
@@ -2650,7 +2698,21 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         interviewer.availabilityChecked = false;
       });      
       this.updateModalTimes();
-        if (this.selectedTimeSlotSecondaryOption?.value && this.selectedTimezoneSecondaryOption?.value && this.selectedInterviewers.length > 0) {
+      
+      // Try to restore start/end time selections from existing timeSlot if they're missing
+      this.restoreStartEndTimeSelectionsIfNeeded();
+      
+      // Check if we have time slot (either from old format or start/end times)
+      const hasTimeSlot = this.selectedTimeSlotSecondaryOption?.value || 
+                         (this.selectedStartTimeOption && this.selectedEndTimeOption);
+      const hasTimezone = this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary;
+      
+      if (hasTimeSlot && hasTimezone && this.selectedInterviewers.length > 0) {
+        // If we have start/end times but no selectedTimeSlotSecondaryOption, create it
+        if (!this.selectedTimeSlotSecondaryOption?.value && this.selectedStartTimeOption && this.selectedEndTimeOption) {
+          this.updateSelectedTimeSlotFromStartEnd();
+        }
+        
         this.checkModalInterviewerAvailability();
       }
     } else if (this.modalType === 'interview-preview') {
@@ -2814,34 +2876,68 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary) {
         this.checkModalInterviewerAvailability();
       } else {
-        this.showModalAvailabilityValidationError();
+        this.validateModalFields();
+        this.validateEndTimeAfterStartTimeChange();
       }
     }
   }
 
   onStartTimeChange(selectedOption: any): void {
     this.selectedStartTimeOption = selectedOption;
+    this.validationErrors.startTime = false;
     this.updateEndTimeOptions();
     this.updateSelectedTimeSlotFromStartEnd();
+    this.validateEndTimeAfterStartTimeChange();
+  }
+  private validateEndTimeAfterStartTimeChange(): void {
+    if (this.selectedStartTimeOption && !this.selectedEndTimeOption) {
+      this.validationErrors.endTime = true;
+    } else if (this.selectedEndTimeOption) {
+      this.validationErrors.endTime = false;
+    }
   }
 
   onEndTimeChange(selectedOption: any): void {
     this.selectedEndTimeOption = selectedOption;
+    this.validationErrors.endTime = false;
     this.updateSelectedTimeSlotFromStartEnd();
   }
 
   private updateEndTimeOptions(): void {
     if (!this.selectedStartTimeOption) {
       this.endTimeOptions = [...this.startTimeOptions];
+      const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
+      if (!hasMidnight) {
+        this.endTimeOptions.unshift({
+          label: '00:00',
+          value: '00:00',
+          hour: 0,
+          minute: 0
+        });
+      }
       return;
     }
     const startHour = this.selectedStartTimeOption.hour;
     const startMinute = this.selectedStartTimeOption.minute;
     this.endTimeOptions = this.startTimeOptions.filter(option => {
+      if (startHour === 23 && startMinute === 30 && option.hour === 0 && option.minute === 0) {
+        return true;
+      }
       if (option.hour > startHour) return true;
       if (option.hour === startHour && option.minute > startMinute) return true;
       return false;
     });
+    if (startHour === 23 && startMinute === 30) {
+      const hasMidnight = this.endTimeOptions.some(option => option.hour === 0 && option.minute === 0);
+      if (!hasMidnight) {
+        this.endTimeOptions.unshift({
+          label: '00:00',
+          value: '00:00',
+          hour: 0,
+          minute: 0
+        });
+      }
+    }    
     if (this.selectedEndTimeOption) {
       const isValid = this.endTimeOptions.some(option => 
         option.value === this.selectedEndTimeOption.value
@@ -2882,6 +2978,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   onTimezoneSecondaryChange(selectedOption: any): void {
     this.selectedTimezoneSecondaryOption = selectedOption;
     this.selectedTzSecondary = selectedOption.value;
+    this.validationErrors.timezone = false;
     this.selectedInterviewers.forEach(interviewer => {
       interviewer.isAvailable = undefined;
       interviewer.availabilityChecked = false;
@@ -2891,7 +2988,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (this.selectedTimeSlotSecondaryOption?.value) {
         this.checkModalInterviewerAvailability();
       } else {
-        this.showModalAvailabilityValidationError();
+        this.validateModalFields();
+        this.validateEndTimeAfterStartTimeChange();
       }
     }
   }
@@ -2946,6 +3044,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.selectedDateQuick = event;    
     this.selectedSlotIndex = -1;
     this.selectedSlot = null;
+    this.initializeStartEndTimeOptions();
     this.getCandidateAvailability(); 
     if (this.jobPostID && this.companyID) {
       this.getInterviewerData(); 
@@ -2955,8 +3054,13 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.recalculateAllDisplaySlots(); 
     this.resetInterviewerAvailabilityStatus();
     this.checkMainTabInterviewerAvailabilityOnDemand();
+        if (this.selectedTimeSlotSecondaryOption?.value && 
+        (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary) &&
+        this.selectedInterviewers.length > 0) {
+      this.checkModalInterviewerAvailability();
+    }
+    
     this.updateMainTimes(); 
-
     this.updateModalTimes(); 
 
     this.persistSelectedDates();
@@ -2965,6 +3069,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.selectedDateCustom = event;
     this.selectedSlotIndex = -1;
     this.selectedSlot = null;
+    this.initializeStartEndTimeOptions();
     this.getCandidateAvailability();
     if (this.jobPostID && this.companyID) {
       this.getInterviewerData();
@@ -4275,26 +4380,47 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   }
 
   private showModalAvailabilityValidationError(): void {
-    const missingFields = [];
-    if (!this.selectedTimeSlotSecondaryOption?.value) {
-      missingFields.push('Time Slot');
+    this.validateModalFields();
+  }
+
+  private validateModalFields(): void {
+    this.validationErrors = {
+      startTime: false,
+      endTime: false,
+      timezone: false
+    };
+
+    if (!this.selectedStartTimeOption?.value) {
+      this.validationErrors.startTime = true;
     }
+
+    if (this.selectedStartTimeOption?.value && !this.selectedEndTimeOption?.value) {
+      this.validationErrors.endTime = true;
+    }
+
     if (!this.selectedTimezoneSecondaryOption?.value && !this.selectedTzSecondary) {
-      missingFields.push('Timezone');
-    }
-    if (missingFields.length > 0) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Selection Required',
-        detail: `Please select both ${missingFields.join(' and ')} to check interviewer availability.`,
-        life: 4000
-      });
+      this.validationErrors.timezone = true;
     }
   }
 
+  private clearValidationErrors(): void {
+    this.validationErrors = {
+      startTime: false,
+      endTime: false,
+      timezone: false
+    };
+  }
+
+  private hasValidationErrors(): boolean {
+    return this.validationErrors.startTime || this.validationErrors.endTime || this.validationErrors.timezone;
+  }
+
   private checkModalInterviewerAvailability(): void {
-    if (!this.selectedTimeSlotSecondaryOption?.value || !(this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)) {
-      this.showModalAvailabilityValidationError();
+    this.validateModalFields();
+    
+    this.validateEndTimeAfterStartTimeChange();
+    
+    if (this.hasValidationErrors()) {
       return;
     }
     const modalInterviewerIDs = this.selectedInterviewers.map(iv => iv.userProfiles?.userID || iv.id).filter(id => id);
@@ -4392,8 +4518,41 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       interviewer.availabilityChecked = false;
     });
 
+    this.clearValidationErrors();
+
     if (this.selectedTimeSlotSecondaryOption?.value && (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)) {
       this.checkModalInterviewerAvailability();
+    }
+  }
+
+  private restoreStartEndTimeSelectionsIfNeeded(): void {
+    // If we have a timeSlot but no start/end selections, try to parse and restore them
+    if (this.selectedTimeSlotSecondaryOption?.value && (!this.selectedStartTimeOption || !this.selectedEndTimeOption)) {
+      const timeSlot = this.selectedTimeSlotSecondaryOption.value;
+      
+      if (timeSlot.includes('–')) {
+        const parts = timeSlot.split('–').map((p: string) => p.trim());
+        if (parts.length === 2) {
+          const startTime = parts[0];
+          const endTime = parts[1];
+          
+          // Find matching options in startTimeOptions and endTimeOptions
+          const startOption = this.startTimeOptions.find(opt => opt.value === startTime);
+          const endOption = this.endTimeOptions.find(opt => opt.value === endTime);
+          
+          if (startOption) {
+            this.selectedStartTimeOption = startOption;
+          }
+          if (endOption) {
+            this.selectedEndTimeOption = endOption;
+          }
+          
+          // Update end time options based on start time
+          if (this.selectedStartTimeOption) {
+            this.updateEndTimeOptions();
+          }
+        }
+      }
     }
   }
 

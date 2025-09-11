@@ -660,26 +660,35 @@
         <div class="form-fields" *ngIf="modalType === 'add-time-slot'">
           <div class="field-row">
             <div class="field">
-              <label>Start time</label>
+              <label>Start time <span class="required">*</span></label>
               <app-custom-dropdown [options]="startTimeOptions" [selectedOption]="selectedStartTimeOption"
                 (selectionChange)="onStartTimeChange($event)" placeholder="Select start time"
-                customClass="time-slot-dropdown" [searchable]="true">
+                [customClass]="'time-slot-dropdown' + (validationErrors.startTime ? ' error' : '')" [searchable]="true">
               </app-custom-dropdown>
+              <div class="validation-error" *ngIf="validationErrors.startTime">
+                Start time is required
+              </div>
             </div>
             <div class="field">
-              <label>End time</label>
+              <label>End time <span class="required">*</span></label>
               <app-custom-dropdown [options]="endTimeOptions" [selectedOption]="selectedEndTimeOption"
                 (selectionChange)="onEndTimeChange($event)" placeholder="Select end time"
-                customClass="time-slot-dropdown" [searchable]="true">
+                [customClass]="'time-slot-dropdown' + (validationErrors.endTime ? ' error' : '')" [searchable]="true">
               </app-custom-dropdown>
+              <div class="validation-error" *ngIf="validationErrors.endTime">
+                End time is required
+              </div>
             </div>
             <div class="field">
-              <label>Time zone</label>
+              <label>Time zone <span class="required">*</span></label>
               <app-custom-dropdown [options]="timezoneOptions" [selectedOption]="selectedTimezoneSecondaryOption"
                 (selectionChange)="onTimezoneSecondaryChange($event)"
                 [placeholder]="timezones.length === 0 ? 'Loading timezones...' : 'Select time zone'"
-                customClass="timezone-dropdown" [searchable]="true">
+                [customClass]="'timezone-dropdown' + (validationErrors.timezone ? ' error' : '')" [searchable]="true">
               </app-custom-dropdown>
+              <div class="validation-error" *ngIf="validationErrors.timezone">
+                Time zone is required
+              </div>
             </div>
           </div>
         </div>
@@ -712,7 +721,7 @@
               <ng-container *ngIf="modalType === 'add-time-slot'">
                 <!-- Show computed candidate slot only when both modal dropdowns are chosen -->
                 <ng-container
-                  *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else noTimeSlot">
+                  *ngIf="selectedTimeSlotSecondaryOption?.value && (selectedTimezoneSecondaryOption?.value || selectedTzSecondary); else noTimeSlot">
                   <span class="cl2-2">{{candidate.time}}</span>
                 </ng-container>
                 <ng-template #noTimeSlot>
@@ -769,7 +778,7 @@
                     </ng-container>
                     <ng-template #modalSlotMode>
                       <ng-container
-                        *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else ivNoSel">
+                        *ngIf="selectedTimeSlotSecondaryOption?.value && (selectedTimezoneSecondaryOption?.value || selectedTzSecondary); else ivNoSel">
                         <ng-container *ngIf="iv.availabilityChecked; else checkingAvailability">
                           <span class="iv-slot" *ngIf="iv.isAvailable && iv.modalDisplaySlot && iv.modalDisplayDate">
                             <img class="notbusy-icon mb-2" src="assets/images-v2/notbusy-Icon.svg">
@@ -862,7 +871,7 @@
                       </ng-container>
                       <ng-template #clientModalSlotMode>
                         <ng-container
-                          *ngIf="selectedTimeSlotSecondaryOption?.value && selectedTimezoneSecondaryOption?.value; else ciNoSel">
+                          *ngIf="selectedTimeSlotSecondaryOption?.value && (selectedTimezoneSecondaryOption?.value || selectedTzSecondary); else ciNoSel">
                           <span class="iv-slot" *ngIf="ci.modalDisplaySlot && ci.modalDisplayDate">
                             {{ci.modalDisplaySlot}} | {{ci.modalDisplayDate}}
                             <!-- <ng-container *ngIf="ci.modalDisplayZone">| {{ci.modalDisplayZone}}</ng-container>
