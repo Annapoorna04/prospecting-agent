@@ -3,6 +3,36 @@
   z-index: 100000 !important;
 }
 
+// Validation error styles
+.required {
+  color: #e74c3c;
+  font-weight: 500;
+}
+
+.validation-error {
+  color: #e74c3c;
+  font-size: 12px;
+  margin-top: 4px;
+  font-weight: 400;
+  display: block;
+}
+
+:host ::ng-deep .error {
+  .p-dropdown {
+    border-color: #e74c3c !important;
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25) !important;
+  }
+  
+  .p-dropdown:not(.p-disabled):hover {
+    border-color: #e74c3c !important;
+  }
+  
+  .p-dropdown:not(.p-disabled).p-focus {
+    border-color: #e74c3c !important;
+    box-shadow: 0 0 0 0.2rem rgba(231, 76, 60, 0.25) !important;
+  }
+}
+
 @keyframes highlightPulse {
   0% {
     transform: scale(1);

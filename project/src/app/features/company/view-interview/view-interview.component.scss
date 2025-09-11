@@ -1262,6 +1262,31 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .score-per-skill {
+    .skill-scores {
+      gap: 8px;
+      
+      .skill-score-item {
+        min-width: 140px;
+        padding: 8px 16px;
+        
+        .skill-item {
+          gap: 8px;
+        }
+        
+        .skill-score {
+          font-size: 16px;
+        }
+        
+        .skill-name {
+          font-size: 11px;
+        }
+      }
+    }
+  }
+}
+
 @media (max-width: 768px) {
   .candidate-details-container {
     padding: 16px;
@@ -1918,56 +1943,60 @@
   margin-bottom: 0;
 
   .skill-scores {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
     gap: 12px;
-    max-width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    align-items: stretch;
 
     .skill-score-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex: 0 0 auto;
+      min-width: 160px;
       padding: 8px 16px;
       border-radius: 12px;
       border: 1px solid var(--Blue-100, #DFF1FA);
       background: var(--Blue-25, #F5FCFF);
-      min-width: 0;
-      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
 
-      .skill-name {
-        font-family: Poppins;
-        font-size: 12px;
-        font-style: normal;
-        font-weight: 400;
-        color: #222;
-        flex-shrink: 0;
-        margin-right: 8px;
-      }
-
-      .skill-score {
+      .skill-item {
+        width: 100%;
         display: flex;
+        justify-content: space-between;
         align-items: center;
-        gap: 0;
-        font-family: Poppins;
-        font-size: 12px;
-        font-style: normal;
-        font-weight: 400;
-        flex-shrink: 0;
+        gap: 8px;
 
-        .score-value {
+        .skill-name {
           color: var(--Text-Paragraph, #444);
-          
-          &.low-score {
-            color: var(--Error-Primary, #FF0004);
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 1.3;
+          flex-shrink: 0;
+          min-width: 0;
+        }
+
+        .skill-score {
+          color: var(--Text-Heading, #101828);
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: 1.2;
+          text-align: right;
+          flex-shrink: 0;
+          min-width: 0;
+
+          .score-value {
+            color: inherit;
+            
+            &.low-score {
+              color: var(--Error-Primary, #FF0004);
+            }
           }
-        }
-
-        .score-separator {
-          color: var(--Text-Paragraph, #444);
-        }
-
-        .score-total {
-          color: var(--Text-Paragraph, #444);
         }
       }
     }
@@ -2504,18 +2533,21 @@
   }
 
   .skill-scores {
-    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
     
     .skill-score-item {
-      padding: 10px 12px;
+      min-width: 140px;
+      padding: 8px 16px;
       
-      .skill-name {
-        font-size: 11px;
-        margin-right: 6px;
+      .skill-item {
+        gap: 8px;
       }
       
       .skill-score {
+        font-size: 16px;
+      }
+      
+      .skill-name {
         font-size: 11px;
       }
     }

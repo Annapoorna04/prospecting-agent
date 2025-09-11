@@ -565,11 +565,13 @@
           <h3 class="section-title">Score per skill</h3>
           <div class="skill-scores">
             <div *ngFor="let skill of botResultData?.botInterviewResult" class="skill-score-item">
-              <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
-              <div class="skill-score">
-                <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{ skill.score }}</span>
-                <span class="score-separator">/</span>
-                <span class="score-total">{{ skill.totalScore }}</span>
+              <div class="skill-item">
+                <div class="skill-name">{{ skill.skillID | idToNamePipe:'skillID' | async }}</div>
+                <div class="skill-score">
+                  <span class="score-value" [ngClass]="getSkillScoreClass(skill.score, skill.totalScore)">{{ skill.score }}</span>
+                  <span class="score-separator">/</span>
+                  <span class="score-total">{{ skill.totalScore }}</span>
+                </div>
               </div>
             </div>
           </div>
