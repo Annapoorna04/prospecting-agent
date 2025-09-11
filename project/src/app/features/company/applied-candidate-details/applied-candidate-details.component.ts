@@ -17,6 +17,7 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { Clipboard } from '@angular/cdk/clipboard';
 
 @Component({
   selector: 'hb-applied-candidate-details',
@@ -51,6 +52,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   
   // Add loading state to prevent multiple simultaneous API calls
   isLoadingInterviewDetails: boolean = false;
+
+  // Share functionality properties
+  recipientEmail: string = '';
+  copied: boolean = false;
+  showShareDialog = false;
   hasShownSuccessToast: boolean = false; // Track if success toast has been shown
   isLoadingCandidateData: boolean = false; // Track if candidate data is being loaded
 
@@ -109,7 +115,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     private http: HttpClient,
     private timezoneService: TimezoneService, // Add timezone service
     @Inject(DOCUMENT) private document: Document,
-    private location: Location
+    private location: Location,
+    private clipboard: Clipboard
   ) {
     this.companyID = this.userService.getLoginData();
     this.companyID = this.companyID.companyID;
@@ -2416,5 +2423,68 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     if (value <= threshold * 0.5) return 'score-yellow';
     if (value <= threshold * 0.8) return 'score-orange';
     return 'score-red';
+  }
+
+  confirmBeforeShare(): void {
+    this.showShareDialog = true;
+  }
+
+  copyLinkOnly(): void {
+    if (!this.recipientEmail) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Missing Email',
+        detail: 'Please enter the recipient\'s email.',
+        life: 3000
+      });
+      return;
+    }
+
+    const userID = this.candidateID;
+    const interviewID = this.interviewId;
+    if (!interviewID || !userID) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Missing Info',
+        detail: 'Interview ID or User ID is missing.',
+        life: 3000
+      });
+      return;
+    }
+
+    this.companyService.getRecordingLink(interviewID, userID).subscribe({
+      next: (res) => {
+        const shareableLink = res?.data;
+        if (shareableLink) {
+          const encryptedEmail = btoa(this.recipientEmail);
+          const secureLink = `${shareableLink}&emailtoken=${encodeURIComponent(encryptedEmail)}`;
+          this.clipboard.copy(secureLink);
+          this.copied = true;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Link copied',
+            detail: 'Secure link copied to clipboard.',
+            life: 3000
+          });
+        } else {
+          this.toastService.add({
+            severity: 'warn',
+            summary: 'No link returned',
+            detail: 'Please try again later.',
+            life: 3000
+          });
+        }
+        this.showShareDialog = false;
+      },
+      error: () => {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Could not fetch recording link.',
+          life: 3000
+        });
+        this.showShareDialog = false;
+      }
+    });
   }
 }

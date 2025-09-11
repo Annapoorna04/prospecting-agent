@@ -812,6 +812,22 @@
                 color: #7B7EB4;
               }
             }
+
+            .share-icon-container {
+              margin-left: auto;
+              cursor: pointer;
+              
+              .share-icon {
+                width: 20px;
+                height: 20px;
+                opacity: 0.7;
+                transition: opacity 0.2s ease;
+                
+                &:hover {
+                  opacity: 1;
+                }
+              }
+            }
           }
 
           .timeline-details-wrapper {
@@ -2545,4 +2561,88 @@
       text-decoration: underline;
     }
   }
+}
+
+
+:host ::ng-deep .p-dialog-mask {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(2px);
+  z-index: 10000 !important;
+}
+
+:host ::ng-deep .p-dialog {
+  z-index: 10001 !important;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 12px !important;
+}
+
+:host ::ng-deep .p-dialog-header {
+  background: #fff !important;
+  border-bottom: 1px solid #e5e7eb !important;
+  border-radius: 12px 12px 0 0 !important;
+  padding: 1rem 1.5rem !important;
+}
+
+:host ::ng-deep .p-dialog-content {
+  background: #fff !important;
+  border-radius: 12px 12px !important;
+  padding: 1.5rem !important;
+}
+
+:host ::ng-deep .p-dialog-footer {
+  display: flex !important;
+  justify-content: space-between !important;
+  padding: 1rem 1.5rem !important;
+  border-top: 1px solid #e5e7eb !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button {
+  font-family: "Poppins" !important;
+  font-size: 14px !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  line-height: normal !important;
+  -webkit-text-stroke-width: 0.1px !important;
+  -webkit-text-stroke-color: #19B00C !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button-secondary {
+  width: 91px !important;
+  height: 35px !important;
+  flex-shrink: 0 !important;
+  border-radius: 34px !important;
+  border: 1px solid var(--Primary-Green, #22BD52) !important;
+  background: #FFF !important;
+  color: var(--Primary-Green, #22BD52) !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button-secondary:hover {
+  background: #FFF !important;
+  border: 1px solid var(--Primary-Green, #22BD52) !important;
+  color: var(--Primary-Green, #22BD52) !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button-secondary span {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  flex-shrink: 0 !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button:not(.p-button-secondary) {
+  width: 117px !important;
+  height: 35px !important;
+  flex-shrink: 0 !important;
+  border-radius: 34px !important;
+  border: 1px solid #19B00C !important;
+  background: #19B00C !important;
+  color: #FFF !important;
+}
+
+:host ::ng-deep .p-dialog-footer .p-button:not(.p-button-secondary):hover {
+  background: #19B00C !important;
+  border: 1px solid #19B00C !important;
+  color: #FFF !important;
 }
