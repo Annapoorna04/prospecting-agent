@@ -660,9 +660,16 @@
         <div class="form-fields" *ngIf="modalType === 'add-time-slot'">
           <div class="field-row">
             <div class="field">
-              <label>Required time slot</label>
-              <app-custom-dropdown [options]="timeSlotOptions" [selectedOption]="selectedTimeSlotSecondaryOption"
-                (selectionChange)="onTimeSlotSecondaryChange($event)" placeholder="Select time slot"
+              <label>Start time</label>
+              <app-custom-dropdown [options]="startTimeOptions" [selectedOption]="selectedStartTimeOption"
+                (selectionChange)="onStartTimeChange($event)" placeholder="Select start time"
+                customClass="time-slot-dropdown" [searchable]="true">
+              </app-custom-dropdown>
+            </div>
+            <div class="field">
+              <label>End time</label>
+              <app-custom-dropdown [options]="endTimeOptions" [selectedOption]="selectedEndTimeOption"
+                (selectionChange)="onEndTimeChange($event)" placeholder="Select end time"
                 customClass="time-slot-dropdown" [searchable]="true">
               </app-custom-dropdown>
             </div>
