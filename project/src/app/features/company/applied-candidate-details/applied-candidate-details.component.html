@@ -177,6 +177,9 @@
                 <div class="round-status" *ngIf="getRoundStatus(i)" [ngClass]="getStatusClass(getRoundStatus(i) || '')">
                   {{ getRoundStatus(i) }}
                 </div>
+                <div class="share-icon-container" *ngIf="shouldShowVideoThumbnail(i)" (click)="$event.stopPropagation()">
+                  <img src="assets/images-v2/share-04.svg" alt="Share recording" class="share-icon" (click)="confirmBeforeShare()" title="Share recording">
+                </div>
               </div>
 
               <!-- Interview Details - Integrated -->
@@ -299,6 +302,7 @@
                         <span class="click-text">Click to view</span>
                       </div>
                     </div>
+
 
                     <div class="feedback-buttons-container">
                       <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(i)">
@@ -730,3 +734,19 @@
   </div>
 </p-dialog>
 }
+<p-dialog header="Share Link" [(visible)]="showShareDialog" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false"
+       [style]="{ width: '400px' }" [contentStyle]="{ 'padding': '1.5rem' }" [baseZIndex]="10000">
+ 
+       <p style="font-size: 14px; margin-bottom: 1rem;">
+          Enter the recipient's email to generate a secure link.
+       </p>
+ 
+       <input type="email" pInputText [(ngModel)]="recipientEmail" placeholder="Recipient's Email"
+              style="width: 100%; margin-bottom: 1rem;" />
+ 
+       <ng-template pTemplate="footer">
+          <button pButton type="button" label="Cancel" class="p-button-secondary"
+             (click)="showShareDialog = false"></button>
+          <button pButton type="button" label="Copy Link" style="background-color: #1ba80f;" (click)="copyLinkOnly()"></button>
+       </ng-template>
+    </p-dialog>

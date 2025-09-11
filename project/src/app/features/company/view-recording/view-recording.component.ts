@@ -134,12 +134,18 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
           if (res.success && Array.isArray(res.data) && res.data.length > 0) {
             this.videoLinks = res.data;
             this.setVideo(res.data[0]);
+          } else if (res.success && Array.isArray(res.data) && res.data.length === 0) {
+            alert('No recordings are available for this interview. This could mean:\n\n• The interview was not recorded\n• The recording is still being processed\n• The interview was cancelled\n\nPlease contact the interviewer for more information.');
+          } else {
+            alert('Unable to load recordings. Please try again or contact support.');
           }
         },
         error: (err) => {
-          console.error('Failed to load video recordings', err);
+          alert('Failed to load recordings. Please try again.');
         }
       });
+    } else {
+      alert('Invalid access token.');
     }
   }
 

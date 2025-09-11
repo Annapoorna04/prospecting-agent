@@ -72,6 +72,9 @@ ngOnInit() {
   // Called when email field loses focus
   onEmailBlur() {
     const email = this.loginForm.get('email')?.value;
+    // Clear previous state
+    this.notRegistered = false;
+    
     if (!email || !this.loginForm.get('email')?.valid) {
       this.hasPassword = null;
       this.notRegistered = false;
@@ -98,15 +101,28 @@ ngOnInit() {
           this.setPasswordToken = null;
           this.notRegistered = false;
           this.setLoginPasswordForm();
-        } else if (!res.success && res.statusCode === 400 && res.message && res.message.includes('not registered')) {
+        } else if (!res.success && res.statusCode === 400 && res.message && 
+                   (res.message.includes('not registered') || res.message.includes('not registered in Hiperbrains'))) {
           this.hasPassword = null;
           this.setPasswordToken = null;
           this.notRegistered = true;
           this.setLoginPasswordForm();
           this.toastService.add({
             severity: 'error',
+            summary: 'Account Not Found',
+            detail: res.message || 'Your account is not registered.',
+            life: 3000
+          });
+        } else if (!res.success && res.statusCode === 400) {
+          // Handle any other 400 errors
+          this.hasPassword = null;
+          this.setPasswordToken = null;
+          this.notRegistered = false;
+          this.setLoginPasswordForm();
+          this.toastService.add({
+            severity: 'error',
             summary: 'Error',
-            detail: res.message || 'Bad request.',
+            detail: res.message || 'Invalid request.',
             life: 3000
           });
         } else {
@@ -224,20 +240,29 @@ ngOnInit() {
               this.hasPassword = true;
               this.setLoginPasswordForm();
             } else {
-              this.errorMessage = res.message || 'Failed to set password.';
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Password Set Failed',
+                detail: res.message || 'Failed to set password.',
+                life: 3000
+              });
             }
           },
           error: () => {
             this.isLoading = false;
             this.loadingSpinner.hideLoading();
-            this.errorMessage = 'Failed to set password.';
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Password Set Failed',
+              detail: 'Failed to set password.',
+              life: 3000
+            });
           }
         });
         return;
       }
       this.isLoading = true;
       this.loadingSpinner.showLoading();
-      this.errorMessage = '';
 
       // Wait for public key to be available if not already fetched
       if (!this.publicKey || !this.guid) {
@@ -266,7 +291,6 @@ ngOnInit() {
         next: (response) => {
           this.isLoading = false;
           this.loadingSpinner.hideLoading();
-          this.errorMessage = response.message;
           console.log('response', response.message);
           if (response?.success && response.statusCode === 200) {
             if (this.interviewId) {
@@ -274,11 +298,10 @@ ngOnInit() {
               this.router.navigate(['/home']);
             }
           } else {
-            this.errorMessage = response.message;
             this.toastService.add({
               severity: 'error',
               summary: 'Login Failed',
-              detail: this.errorMessage,
+              detail: response.message || 'Login failed. Please check your credentials.',
               life: 3000
             });
           }
@@ -286,11 +309,10 @@ ngOnInit() {
         error: (err) => {
           this.isLoading = false;
           this.loadingSpinner.hideLoading();
-          this.errorMessage = this.userService.getErrorMassage();
           this.toastService.add({
             severity: 'error',
             summary: 'Login Failed',
-            detail: this.errorMessage,
+            detail: this.userService.getErrorMassage() || 'Login failed. Please check your credentials.',
             life: 3000
           });
         }

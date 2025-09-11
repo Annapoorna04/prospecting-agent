@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy } from "@angular/core";
 import { FormGroup, FormBuilder, FormControl } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
@@ -19,14 +19,14 @@ import { AvailabilityService } from "../../../shared/components/weekly-hours/wee
 import { CommonService } from "../../../shared/services/common.service";
 import moment from "moment";
 import { CandidateService } from "../../candidate/candidate.service";
-import { Subscription } from "rxjs";
+import { Subscription, debounceTime, distinctUntilChanged } from "rxjs";
 
 @Component({
   selector: 'hb-interviews',
   templateUrl: './interviews.component.html',
   styleUrl: './interviews.component.scss',
 })
-export class InterviewsComponent implements OnInit {
+export class InterviewsComponent implements OnInit, OnDestroy {
 
   @Input() jobPostID!: any;
   @Input() companyID!: any;
@@ -219,6 +219,7 @@ export class InterviewsComponent implements OnInit {
   startDate: any;
   endDate: any;
   public routerSubscription: Subscription | undefined;
+  public searchSubscription: Subscription | undefined;
   showReasonForCancelPopup: boolean = false;
   reasonForCancel: string = '';
   isInvalidCancelReason: boolean = true;
@@ -350,6 +351,17 @@ export class InterviewsComponent implements OnInit {
     
     // Fetch interviews after all filters are applied
     this.fetchAllInterviews();
+
+    // Search subscription with proper debouncing
+    this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
+      .pipe(
+        debounceTime(500),
+        distinctUntilChanged()
+      )
+      .subscribe((searchValue: string) => {
+        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+        this.onApplyFilterClick();
+      });
 
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
@@ -1414,6 +1426,15 @@ getHoursAndMinutes(timeSpan: string | undefined): { hours: number, minutes: numb
     interviewDate.setHours(0, 0, 0, 0);
 
     return interviewDate < currentDate;
+  }
+
+  ngOnDestroy(): void {
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+    if (this.routerSubscription) {
+      this.routerSubscription.unsubscribe();
+    }
   }
 
 }
