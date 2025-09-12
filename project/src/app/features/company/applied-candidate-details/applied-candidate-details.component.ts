@@ -2425,7 +2425,10 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     return 'score-red';
   }
 
-  confirmBeforeShare(): void {
+  confirmBeforeShare(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
     this.showShareDialog = true;
   }
 

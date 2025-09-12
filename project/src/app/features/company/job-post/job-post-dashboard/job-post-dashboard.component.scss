@@ -1086,3 +1086,15 @@ body .p-dialog.share-job-board-modal .p-dialog-content {
     }
   }
 }
+
+.tab-count{
+  background-color: #E9E9E9;
+  font-size: 11px;
+  font-weight: 400;
+  color: #797979;
+  border-radius: 24px;
+  padding: 2px 8px;
+  min-width: 20px;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s;
+}
