@@ -47,7 +47,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   typesTemp: any = null
 
   interviewList: InterviewSchedule[] = []
-  paginationArray: any[] = []
   isChecked = false;
   dateOption: string = 'range';
   pageSize: any = 10
@@ -345,22 +344,21 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     // Check for decision pending filter from view-jobs component
     this.checkDecisionPendingFilter();
     
-    // Debug: Log final form state before fetching
-    console.log('Final form state before fetchAllInterviews:', this.filterForm.value);
-    console.log('Final interviewStatus filter:', this.filterForm.get('interviewStatus')?.value);
-    
     // Fetch interviews after all filters are applied
     this.fetchAllInterviews();
 
-    // Search subscription with proper debouncing
+    // Search subscription with proper debouncing - only search when user stops typing
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
-        debounceTime(500),
+        debounceTime(1000), // Increased debounce time to 1 second
         distinctUntilChanged()
       )
       .subscribe((searchValue: string) => {
-        this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-        this.onApplyFilterClick();
+        // Only search if there's a value or if it's empty (to clear search)
+        if (searchValue !== null && searchValue !== undefined) {
+          this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+          this.onApplyFilterClick();
+        }
       });
 
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -425,7 +423,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         try {
           const filter = JSON.parse(feedbackPendingFilter);
           if (filter.filterType === 'feedback_pending' && filter.jobPostID === this.jobPostID) {
-            console.log('Applying feedback pending filter from localStorage:', filter);
             
             // Apply the filter to show only interviews with FeedbackPending status
             this.filterForm.patchValue({
@@ -436,8 +433,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
             localStorage.removeItem('feedbackPendingFilter');
             
             // Debug: Log the current form values
-            console.log('Filter applied - Current form values:', this.filterForm.value);
-            console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
             
             // Show toast message to user about the applied filter
             this.toastService.add({
@@ -459,16 +454,11 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       // Also check query parameters for feedback pending filter
       this.route.queryParams.subscribe((params: any) => {
         if (params['filter'] === 'feedback_pending' && params['status'] === 'feedback_pending') {
-          console.log('Applying feedback pending filter from query params');
           
           // Apply the filter to show only interviews with FeedbackPending status
           this.filterForm.patchValue({
             interviewStatus: ['FeedbackPending']
           });
-          
-          // Debug: Log the current form values
-          console.log('Filter applied from query params - Current form values:', this.filterForm.value);
-          console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
           
           // Show toast message to user about the applied filter
           this.toastService.add({
@@ -498,7 +488,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         try {
           const filter = JSON.parse(decisionPendingFilter);
           if (filter.filterType === 'decision_pending' && filter.jobPostID === this.jobPostID) {
-            console.log('Applying decision pending filter from localStorage:', filter);
             
             // Apply the filter to show only interviews with DecisionPending status
             this.filterForm.patchValue({
@@ -508,9 +497,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
             // Clear the filter from localStorage after applying
             localStorage.removeItem('decisionPendingFilter');
             
-            // Debug: Log the current form values
-            console.log('Filter applied - Current form values:', this.filterForm.value);
-            console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
             
             // Show toast message to user about the applied filter
             this.toastService.add({
@@ -532,16 +518,12 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       // Also check query parameters for the filter
       this.route.queryParams.subscribe((params: any) => {
         if (params['filter'] === 'decision_pending' && params['status'] === 'decision_pending') {
-          console.log('Applying decision pending filter from query params');
           
           // Apply the filter to show only interviews with DecisionPending status
           this.filterForm.patchValue({
             interviewStatus: ['DecisionPending']
           });
           
-          // Debug: Log the current form values
-          console.log('Filter applied from query params - Current form values:', this.filterForm.value);
-          console.log('Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
           
           // Show toast message to user about the applied filter
           this.toastService.add({
@@ -615,9 +597,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   fetchAllInterviews() {
     this.loader.showLoading()
     
-    // Debug: Log what's being sent to the API
-    console.log('fetchAllInterviews - Form values being sent to API:', this.filterForm.value);
-    console.log('fetchAllInterviews - Interview Status filter:', this.filterForm.get('interviewStatus')?.value);
     
     if (this.isSpecial) {
       this.filterForm.value.IsSpecialRound = true
@@ -632,29 +611,99 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       localStorage.setItem("job-interviews-filter", JSON.stringify(this.filterForm.value));
     }
 
-    this.service.getinterviewsforcompany(this.filterForm.value).subscribe({
+    // Determine if we need client-side filtering for interviewer search
+    const searchTerm = this.filterForm.value.searchParameter?.trim();
+    const needsClientSideFiltering = searchTerm && searchTerm.length > 0;
+    
+    // Check if we need global sorting (when sortBy is explicitly set)
+    const sortByValue = this.filterForm.get('sortBy')?.value;
+    const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
+    
+    // Determine if we need to fetch all data
+    // We need all data when:
+    // 1. Client-side filtering is needed (search functionality)
+    // 2. Global sorting is needed (to sort across all pages)
+    const needsAllData = needsClientSideFiltering || needsGlobalSorting;
+    
+    // If searching or sorting, get all interviews without pagination for client-side processing
+    // Otherwise, use normal server-side pagination
+    let apiPayload: any;
+    
+    if (needsAllData) {
+      // For client-side filtering/sorting, fetch all data
+      apiPayload = { ...this.filterForm.value, pageSize: 10000, pageOffSet: 1 };
+      if (needsClientSideFiltering) {
+        delete apiPayload.searchParameter; // Remove searchParameter for backend
+      }
+    } else {
+      // For normal pagination without search/sort, use the form values as is
+      apiPayload = this.filterForm.value;
+    }
+    
+    // Always disable backend sorting since we'll handle it client-side
+    apiPayload.sortBy = null;
+    
+    
+    this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
+        
+        
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
             this.setValueCount(data.data[key])
           }
         })
-        this.paginationArray = []
-        this.interviewList = data.data.interviewSearchData;
-        this.interviewList = this.interviewList.map((interviewData: any) => {
+        let allInterviews = data.data.interviewSearchData;
+        
+        if (needsAllData) {
+          // Apply client-side filtering if needed
+          if (needsClientSideFiltering) {
+            const searchTermLower = searchTerm.toLowerCase();
+            
+            allInterviews = allInterviews.filter((interview: any) => {
+              // Search in candidate name
+              const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
+              
+              // Search in interviewer names
+              const interviewerMatch = interview.interviewerDetails?.some((interviewer: any) => 
+                interviewer.name?.toLowerCase().includes(searchTermLower)
+              );
+              
+              return candidateMatch || interviewerMatch;
+            });
+          }
+          
+          // Apply global sorting to all filtered data
+          // This ensures sorting works across all pages, not just the current page
+          this.applyGlobalSorting(allInterviews);
+          
+          // Update total records based on filtered data
+          this.totalRecords = allInterviews.length;
+          
+          // Apply pagination to globally sorted results
+          // This gives us the correct page of data from the globally sorted dataset
+          const pageSize = this.filterForm.value.pageSize || 10;
+          const currentPage = this.filterForm.value.pageOffSet || 1;
+          const startIndex = (currentPage - 1) * pageSize;
+          const endIndex = startIndex + pageSize;
+          
+          allInterviews = allInterviews.slice(startIndex, endIndex);
+          
+        } else {
+          // Use server-side pagination when not searching/sorting
+          this.totalRecords = data.data.totalRecords;
+        }
+        
+        this.interviewList = allInterviews.map((interviewData: any) => {
           let formData = { ...interviewData }
           let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
           formData.localDate = utcTime.date
           formData.localTime = utcTime.time
           return formData
         })
-        this.totalRecords = data.data.totalRecords;
+        
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
-
-        for (let i = 1; i <= data.data.totalPages; i++) {
-          this.paginationArray.push(i);
-        }
         this.loader.hideLoading()
       },
       error: (err: any) => {
@@ -674,22 +723,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   get totalPages(): number {
     return Math.ceil(this.totalRecords / this.rows);
-  }
-  get visiblePages(): number[] {
-    const maxVisible = 3;
-    const pages: number[] = [];
-
-    const start = Math.max(1, this.currentPage - 1);
-    const end = Math.min(this.totalPages, start + maxVisible - 1);
-
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
-  get showEllipsis(): boolean {
-    return this.visiblePages[this.visiblePages.length - 1] < this.totalPages;
   }
   goToPage(page: number): void {
     const pageSize = this.filterForm.value.pageSize || 10;
@@ -1426,6 +1459,137 @@ getHoursAndMinutes(timeSpan: string | undefined): { hours: number, minutes: numb
     interviewDate.setHours(0, 0, 0, 0);
 
     return interviewDate < currentDate;
+  }
+
+  /**
+   * Apply global sorting to all interview data by date and time
+   * Handles both Interview Date and Scheduled on date fields
+   * This method sorts the entire dataset before pagination
+   */
+  private applyGlobalSorting(allInterviews: any[]): void {
+    const sortByValue = this.filterForm.get('sortBy')?.value;
+    
+    // Only apply sorting if sortBy is explicitly set (not undefined/null)
+    if (sortByValue === undefined || sortByValue === null) {
+      return;
+    }
+
+    allInterviews.sort((a: any, b: any) => {
+      // Get the primary date for comparison
+      const dateA = this.getPrimaryDate(a);
+      const dateB = this.getPrimaryDate(b);
+      
+      // Get the time for secondary comparison
+      const timeA = this.getTimeForSorting(a);
+      const timeB = this.getTimeForSorting(b);
+      
+      // Compare dates first
+      const dateComparison = this.compareDates(dateA, dateB);
+      if (dateComparison !== 0) {
+        return sortByValue ? dateComparison : -dateComparison; // Ascending vs Descending
+      }
+      
+      // If dates are equal, compare times
+      const timeComparison = this.compareTimes(timeA, timeB);
+      return sortByValue ? timeComparison : -timeComparison; // Ascending vs Descending
+    });
+  }
+
+  /**
+   * Get the primary date for sorting (Interview Date or Scheduled on)
+   */
+  private getPrimaryDate(interview: any): Date | null {
+    // For bot interviews, use botScheduledTime
+    if (interview.interviewType === 1 && interview.botScheduledTime) {
+      return new Date(interview.botScheduledTime);
+    }
+    
+    // For regular interviews, use inteviewDate (Interview Date)
+    if (interview.inteviewDate) {
+      return new Date(interview.inteviewDate);
+    }
+    
+    // Fallback to localDate if available
+    if (interview.localDate) {
+      return new Date(interview.localDate);
+    }
+    
+    return null;
+  }
+
+  /**
+   * Get the time for secondary sorting
+   */
+  private getTimeForSorting(interview: any): string | null {
+    // For bot interviews, we don't have a specific time, so use null
+    if (interview.interviewType === 1) {
+      return null;
+    }
+    
+    // For regular interviews, use startTime
+    return interview.startTime || interview.localTime || null;
+  }
+
+  /**
+   * Compare two dates
+   */
+  private compareDates(dateA: Date | null, dateB: Date | null): number {
+    if (!dateA && !dateB) return 0;
+    if (!dateA) return -1;
+    if (!dateB) return 1;
+    
+    return dateA.getTime() - dateB.getTime();
+  }
+
+  /**
+   * Compare two time strings
+   */
+  private compareTimes(timeA: string | null, timeB: string | null): number {
+    if (!timeA && !timeB) return 0;
+    if (!timeA) return -1;
+    if (!timeB) return 1;
+    
+    // Convert time strings to comparable format
+    const timeValueA = this.parseTimeString(timeA);
+    const timeValueB = this.parseTimeString(timeB);
+    
+    return timeValueA - timeValueB;
+  }
+
+  /**
+   * Parse time string to comparable numeric value
+   */
+  private parseTimeString(timeStr: string): number {
+    if (!timeStr) return 0;
+    
+    // Handle formats like "3:00 PM", "15:00", "12:00 AM"
+    const time = timeStr.trim().toUpperCase();
+    
+    // Check if it's in 12-hour format with AM/PM
+    const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+    if (ampmMatch) {
+      let hours = parseInt(ampmMatch[1]);
+      const minutes = parseInt(ampmMatch[2]);
+      const ampm = ampmMatch[3];
+      
+      if (ampm === 'PM' && hours !== 12) {
+        hours += 12;
+      } else if (ampm === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      return hours * 60 + minutes; // Convert to minutes for comparison
+    }
+    
+    // Handle 24-hour format
+    const timeMatch = time.match(/^(\d{1,2}):(\d{2})$/);
+    if (timeMatch) {
+      const hours = parseInt(timeMatch[1]);
+      const minutes = parseInt(timeMatch[2]);
+      return hours * 60 + minutes;
+    }
+    
+    return 0;
   }
 
   ngOnDestroy(): void {
