@@ -294,7 +294,8 @@ ngOnInit() {
           console.log('response', response.message);
           if (response?.success && response.statusCode === 200) {
             if (this.interviewId) {
-              window.open(`${environment.videocallingBaseUrl}/?token=${response.data}`, '_blank');
+              // window.open(`${environment.videocallingBaseUrl}/?token=${response.data}`, '_blank');
+              window.location.href = `${environment.videocallingBaseUrl}/?token=${response.data}`;
               this.router.navigate(['/home']);
             }
           } else {
@@ -369,10 +370,11 @@ fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) 
     next: (response) => {
       this.isInitialLoading = false; // Hide loading state
       if (response && response.statusCode === 200 && response.data) {
-        window.open(
-          `${environment.videocallingBaseUrl}/?token=${response.data}`,
-          '_blank'
-        );
+        // window.open(
+        //   `${environment.videocallingBaseUrl}/?token=${response.data}`,
+        //   '_blank'
+        // );
+        window.location.href = `${environment.videocallingBaseUrl}/?token=${response.data}`;
       } else if (retryCount > 0) {
         this.fetchInterviewToken(email, interviewId, retryCount - 1);
       } else {

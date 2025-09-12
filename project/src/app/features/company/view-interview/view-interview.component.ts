@@ -671,7 +671,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     })
   }
 
-  confirmBeforeShare(): void {
+  confirmBeforeShare(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
     this.showShareDialog = true;
   }
 

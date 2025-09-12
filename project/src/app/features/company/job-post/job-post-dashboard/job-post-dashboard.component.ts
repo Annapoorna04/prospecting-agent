@@ -72,6 +72,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   loginData: any = '';
   selectDate: string | null | undefined = '';
   jobStatus: any[] = [];
+  allJobStatusCounts: any[] = [];
   isOtherReasons: boolean = false;
   jobType: any;
   selectedJobTypes: string[] = [];
@@ -385,6 +386,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (ind != -1 && !this.filterParams.status.includes("ACTIVE")) {
       this.filterParams.status[ind] = 'ACTIVE'
     }
+    this.getAllStatusCounts();
     let filterData;
     let isMinDateFromLocalStorage: boolean = false;
     let isMaxDateFromLocalStorage: boolean = false;
@@ -1024,4 +1026,62 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.filterParams.pageOffSet = 1;
     this.getJobs();
   }
+
+  getStatusCount(status: string): number {
+    if (!this.allJobStatusCounts || !Array.isArray(this.allJobStatusCounts)) {
+      return 0;
+    }
+    const statusItem = this.allJobStatusCounts.find(item => item.jobStatus === status);
+    return statusItem ? statusItem.count : 0;
+  }
+
+  getAllStatusCounts() {
+    const allStatusFilterParams = {
+      ...this.filterParams,
+      status: []
+    };
+
+    this.jobPostService.getjobsdashboard(allStatusFilterParams).subscribe({
+      next: (response: any) => {
+        if (response.success) {
+          this.allJobStatusCounts = response.data.jobStatusCount;
+          this.allJobStatusCounts.forEach(item => {
+            if (item.jobStatus === "ACTIVE") {
+              item.jobStatus = "OPEN";
+            }
+          });
+        }
+      },
+      error: (error: any) => {
+        console.error('Error fetching all status counts:', error);
+      }
+    });
+  }
+
+  getInitials(name: string): string {
+    if (!name) return '';
+
+    const nameParts = name.trim().split(' ');
+    if (nameParts.length === 1) {
+      return nameParts[0].charAt(0).toUpperCase();
+    } else {
+      return (nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0)).toUpperCase();
+    }
+  }
+
+  getInitialsColor(data: any): string {
+    const colors = ['#F2D4D4', '#F6EFC6', '#C5EFE9', '#D4D9F2'];
+
+    if (data?.name) {
+      let hash = 0;
+      for (let i = 0; i < data.name.length; i++) {
+        hash = data.name.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      const index = Math.abs(hash) % colors.length;
+      return colors[index];
+    }
+    const index = data?.userID ? data.userID % colors.length : 0;
+    return colors[index];
+  }
+  
 }
