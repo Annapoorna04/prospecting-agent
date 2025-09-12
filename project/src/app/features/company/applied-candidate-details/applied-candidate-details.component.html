@@ -177,9 +177,6 @@
                 <div class="round-status" *ngIf="getRoundStatus(i)" [ngClass]="getStatusClass(getRoundStatus(i) || '')">
                   {{ getRoundStatus(i) }}
                 </div>
-                <div class="share-icon-container" *ngIf="shouldShowVideoThumbnail(i)" (click)="$event.stopPropagation()">
-                  <img src="assets/images-v2/share-04.svg" alt="Share recording" class="share-icon" (click)="confirmBeforeShare()" title="Share recording">
-                </div>
               </div>
 
               <!-- Interview Details - Integrated -->
@@ -298,8 +295,16 @@
                     <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i)" (click)="viewVideo(i)">
                       <img src="assets/images-v2/Rectangle 34624251.svg" alt="Video Thumbnail" class="video-preview">
                       <div class="video-overlay">
-                        <img src="assets/images-v2/Polygon 2.svg" alt="Play" class="play-icon">
-                        <span class="click-text">Click to view</span>
+                        <div class="icons-container">
+                          <div class="icon-with-label">
+                            <img src="assets/images-v2/Polygon 2.svg" alt="Play" class="play-icon">
+                            <span class="icon-label">Play</span>
+                          </div>
+                          <div class="icon-with-label">
+                            <img src="assets/images-v2/Share_Recording.svg" alt="Share recording" class="share-icon" (click)="confirmBeforeShare()" title="Share recording">
+                            <span class="icon-label">Share</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 

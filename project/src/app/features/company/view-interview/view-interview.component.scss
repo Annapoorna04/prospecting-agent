@@ -947,18 +947,43 @@
                   justify-content: center;
                   color: white;
 
+                  .icons-container {
+                    display: flex;
+                    align-items: center;
+                    gap: 50px;
+                  }
+
+                  .icon-with-label {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    gap: 4px;
+                  }
+
+                  .icon-label {
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: white;
+                  }
+
                   .play-icon {
-                    width: 31.948px;
-                    height: 31.084px;
+                    width: 24px;
+                    height: 24px;
                     flex-shrink: 0;
-                    margin-bottom: 8px;
                     filter: brightness(0) saturate(100%) invert(48%) sepia(79%) saturate(2476%) hue-rotate(86deg) brightness(118%) contrast(119%);
                   }
 
-                  .click-text {
-                    font-size: 12px;
-  font-weight: 500;
-}
+                  .share-icon {
+                    width: 24px;
+                    height: 24px;
+                    cursor: pointer;
+                    filter: brightness(0) saturate(100%) invert(48%) sepia(79%) saturate(2476%) hue-rotate(86deg) brightness(118%) contrast(119%);
+                    
+                    &:hover {
+                      opacity: 1;
+                    }
+                  }
+
                 }
               }
 

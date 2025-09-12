@@ -168,7 +168,7 @@
                     </div>
 
                     <!-- Inline Pagination Component - Same width as candidate boxes -->
-                    <div class="inline-pagination-container" *ngIf="totalPages > 1">
+                    <div class="mt-3" *ngIf="totalPages > 1">
                         <app-custom-pagination [currentPage]="filterForm.get('pageOffSet')?.value || 1"
                             [totalPages]="totalPages" (pageChange)="paginateList($event)">
                         </app-custom-pagination>
