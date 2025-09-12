@@ -543,7 +543,7 @@
           <div class="stats-card total-questions-card">
             <div class="stat-item">
               <div class="stat-label">Total Questions</div>
-              <div class="stat-value">{{ botResultData?.totalScore || 0 }}</div>
+              <div class="stat-value">{{ botResultData?.totalQuestions || 0 }}</div>
             </div>
           </div>
           <div class="stats-card questions-attempted-card">
@@ -555,7 +555,7 @@
           <div class="stats-card correct-answers-card">
             <div class="stat-item">
               <div class="stat-label">Correct Answers</div>
-              <div class="stat-value">{{ botResultData?.score || 0 }}</div>
+              <div class="stat-value">{{ botResultData?.totalCorrectAnswers || 0 }}</div>
             </div>
           </div>
         </div>
