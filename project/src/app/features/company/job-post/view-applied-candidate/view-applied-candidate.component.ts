@@ -4243,6 +4243,45 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     return this.expandedSkillsCandidates.has(appliedListData.userID);
   }
 
+  onLocationChange(event: any) {
+    const selectedCityId = event?.value || event?.id;
+    
+    if (event && selectedCityId) {
+      const selectedCity = this.formattedCity.find(city => city.id === selectedCityId);
+      
+      if (selectedCity) {
+        const parts = selectedCity.name.split('-');
+        if (parts.length >= 3) {
+          const cityName = parts[0];
+          const stateName = parts[1];
+          const countryName = parts[2];
+          
+          const country = this.masterData.countries?.find(c => c.countryName === countryName);
+          const state = this.masterData.states?.find(s => s.stateName === stateName && s.countryID === country?.countryID);
+          const city = this.masterData.cities?.find(c => c.cityName === cityName && c.stateID === state?.stateID);
+          
+          if (country && state && city) {
+            this.candidateFormGroup.get('countryID')?.setValue(country.countryID);
+            this.candidateFormGroup.get('stateID')?.setValue(state.stateID);
+            this.candidateFormGroup.get('cityID')?.setValue(city.cityID);
+            this.candidateFormGroup.get('locationID')?.setValue(city.cityID.toString());            
+            this.candidateFormGroup.get('address')?.setValue(cityName);
+            
+            this.setCities(state.stateID);
+            
+            this.syncMobileCountryCode(country.countryID);
+            
+            this.candidateFormGroup.get('locationID')?.markAsTouched();
+            this.candidateFormGroup.get('countryID')?.markAsTouched();
+            this.candidateFormGroup.get('stateID')?.markAsTouched();
+            this.candidateFormGroup.get('cityID')?.markAsTouched();
+            this.candidateFormGroup.get('address')?.markAsTouched();
+          }
+        }
+      }
+    }
+  }
+
   toggleSkillsExpand(appliedListData: any): void {
     if (this.expandedSkillsCandidates.has(appliedListData.userID)) {
       this.expandedSkillsCandidates.delete(appliedListData.userID);
@@ -4609,9 +4648,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const isLastRound = currentRound === rounds.length - 1;
 
     return isLastRound && status === 'decisionpending';
-  }
-
-  onLocationChange(event: any) {
   }
 
   isFormValid(): boolean {
