@@ -15,6 +15,7 @@ import { CommonService } from '../../../shared/services/common.service';
 import { UserService } from '../../../shared/services/user.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TimezoneService } from '../../../shared/services/timezone.service';
+import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 
 @Component({
   selector: 'hb-interviewer-profile',
@@ -136,7 +137,8 @@ export class InterviewerProfileComponent implements OnInit {
     private store: Store<IAppState>,
     private spinnerService: LoadingSpinnerService,
     private userService:UserService,
-    private timezoneService: TimezoneService) {
+    private timezoneService: TimezoneService,
+    private availabilityService: AvailabilityService) {
   }
 
   checkExpiringSoon(idExpirationDate: any) {
@@ -611,7 +613,14 @@ export class InterviewerProfileComponent implements OnInit {
           );
         }
         
-        this.interviewsList = filteredInterviews;
+        this.interviewsList = filteredInterviews.map((interviewData: any) => {
+          let formData = { ...interviewData }
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          formData.localDate = utcTime.date
+          formData.localTime = utcTime.time
+          return formData
+        });
+        
         console.log('Final filtered results:', this.interviewsList);
         
         this.totalRecords = this.interviewsList.length;

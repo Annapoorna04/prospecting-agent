@@ -169,9 +169,8 @@
                       {{ formatStatusDisplayName(interview.status) }}
                     </span>
                   </div>
-                  <div class="table-cell">{{ interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') :
-                    'N/A' }}</div>
-                  <div class="table-cell">{{ interview.startTime || 'N/A' }}</div>
+                  <div class="table-cell">{{ interview.localDate ? (interview.localDate | date:'MMM dd, yyyy') : (interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') : 'N/A') }}</div>
+                  <div class="table-cell">{{ interview.localTime || interview.startTime || 'N/A' }}</div>
                   <div class="table-cell">{{ getRoundDisplayName(interview.currentRound, interview.isSpecialRound) }}</div>
                   <div class="table-cell">
                     {{ getInterviewTypeDisplayName(interview.interviewType) }}

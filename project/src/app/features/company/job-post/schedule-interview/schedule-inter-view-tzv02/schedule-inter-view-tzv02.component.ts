@@ -1,5 +1,5 @@
 
-import { Component, Inject, PLATFORM_ID, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { isPlatformBrowser, Location } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CandidateService } from '../../../../candidate/candidate.service';
@@ -132,7 +132,7 @@ interface CandidateAvailabilityResponse {
   templateUrl: './schedule-inter-view-tzv02.component.html',
   styleUrl: './schedule-inter-view-tzv02.component.scss'
 })
-export class ScheduleInterViewTZV02Component implements OnInit {
+export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, OnDestroy {
 
   title = 'Schedule Interview';
   requiredSlotMain = '';
@@ -272,6 +272,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   endTimeOptions: any[] = [];
   selectedStartTimeOption: any = null;
   selectedEndTimeOption: any = null;
+  selectedStartTimeValue: any = null;
+  selectedEndTimeValue: any = null;
+  selectedTimezoneSecondaryValue: any = null;
 
   timezoneOptions: any[] = [];
   selectedTimezoneMainOption: any = null;
@@ -284,11 +287,24 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   };
 
   private getSelectedDisplayTimezone(): string {
-    const modalRaw = (this.showModal && this.modalType === 'add-time-slot')
-      ? (this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary)
-      : null;
-    const raw = modalRaw || this.selectedTimezoneMainOption?.value || this.selectedTzMain || this.selectedTz;
-    return this.timezoneService.resolveToIana(raw);
+    if (this.showModal && this.modalType === 'add-time-slot') {
+      // For add-time-slot modal, use the secondary timezone selection
+      const modalRaw = this.selectedTimezoneSecondaryOption?.value || this.selectedTzSecondary;
+      const result = this.timezoneService.resolveToIana(modalRaw);
+      return result;
+    } else if (this.showModal && this.modalType === 'interview-preview') {
+      // For interview-preview modal, use candidate's raw IANA timezone
+      const candidateRawTimezone = this.candidate.countryID !== null 
+        ? this.timezoneService.getTimezoneByCountryId(this.candidate.countryID)
+        : 'UTC';
+      const result = this.timezoneService.resolveToIana(candidateRawTimezone);
+      return result;
+    } else {
+      // For main tab, use main timezone selection
+      const raw = this.selectedTimezoneMainOption?.value || this.selectedTzMain || this.selectedTz;
+      const result = this.timezoneService.resolveToIana(raw);
+      return result;
+    }
   }
 
   // Simple UTC offset-based time conversion utility
@@ -487,6 +503,14 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   isLoadingInterviewers = false;
   interviewerLoadError = false;
   highlightedInterviewerEmail: string | null = null;
+  
+  // Infinite scroll pagination properties
+  currentPage = 1;
+  pageSize = 10;
+  totalPages = 0;
+  hasMoreData = true;
+  isLoadingMore = false;
+  private scrollContainer: HTMLElement | null = null;
   get hasAnyInterviewers(): boolean {
     return this.allInterviewers.length > 0;
   }
@@ -972,9 +996,32 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         })))
       ];
 
+      let dateToUse = this.selectedCandidateInterviewDate || this.getCurrentActiveDate();
+      let dateISOString: string;
+      if (dateToUse instanceof Date) {
+        const year = dateToUse.getFullYear();
+        const month = String(dateToUse.getMonth() + 1).padStart(2, '0');
+        const day = String(dateToUse.getDate()).padStart(2, '0');
+        dateISOString = `${year}-${month}-${day}`;
+      } else if (typeof dateToUse === 'string') {
+        dateISOString = dateToUse;
+      } else {
+        const fallbackDate = this.getCurrentActiveDate();
+        const year = fallbackDate.getFullYear();
+        const month = String(fallbackDate.getMonth() + 1).padStart(2, '0');
+        const day = String(fallbackDate.getDate()).padStart(2, '0');
+        dateISOString = `${year}-${month}-${day}`;
+      }
+
+      const displayTimezone = this.getSelectedDisplayTimezone();
+      const utcStartTime = this.timezoneService.toUtcIso(dateISOString, localStart, displayTimezone);
+      
+      if (this.showModal && this.modalType === 'interview-preview') {
+      }
+
       let payload: any = {
         "jobPostCode": this.jobPostCode,
-        "startTime": this.timezoneService.toUtcIso( (dateToUse => { const year = dateToUse.getFullYear(); const month = String(dateToUse.getMonth() + 1).padStart(2, '0'); const day = String(dateToUse.getDate()).padStart(2, '0'); return `${year}-${month}-${day}`; })(this.selectedCandidateInterviewDate || this.getCurrentActiveDate()), localStart, this.getSelectedDisplayTimezone()),
+        "startTime": utcStartTime,
         "round":  this.currentRound,
         "candidateEmail": this.selectedCandidateDetails?.user?.email,
         "interviewerEmailList": interviewerEmailList,
@@ -1067,9 +1114,16 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         dateISOString = `${year}-${month}-${day}`;
       }
 
+      const displayTimezone = this.getSelectedDisplayTimezone();
+      const utcStartTime = this.timezoneService.toUtcIso(dateISOString, localStart, displayTimezone);
+      
+      // Debug logging for Interview Preview modal
+      if (this.showModal && this.modalType === 'interview-preview') {
+      }
+
       const payload: any = {
         jobPostCode: this.jobPostCode,
-        startTime: this.timezoneService.toUtcIso(dateISOString, localStart, this.getSelectedDisplayTimezone()),
+        startTime: utcStartTime,
         round:  this.currentRound,
         candidateEmail: this.selectedCandidateDetails?.user?.email,
         interviewerEmailList,
@@ -1381,6 +1435,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.unlockBodyScroll();
     // Clear persisted dates when component is destroyed
     this.clearPersistedDates();
+    // Clean up scroll listeners
+    if (isPlatformBrowser(this.platformId)) {
+      this.removeScrollListener();
+    }
   }
 
   private clearPersistedDates(): void {
@@ -1494,6 +1552,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }    
     this.selectedStartTimeOption = null;
     this.selectedEndTimeOption = null;
+    this.selectedStartTimeValue = null;
+    this.selectedEndTimeValue = null;
     this.updateEndTimeOptions();
   }
 
@@ -1538,6 +1598,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           this.selectedTimezoneMainOption = null as any;
           this.selectedTzSecondary = '';
           this.selectedTimezoneSecondaryOption = null as any;
+          this.selectedTimezoneSecondaryValue = null;
           this.selectedModalTimezoneOption = null as any;
         } else {
           this.timezones = [];
@@ -1584,13 +1645,19 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }
   }
 
-  private getInterviewerData(): void {
+  private getInterviewerData(isLoadMore: boolean = false): void {
     if (!this.jobPostID || !this.companyID) {
       this.setLoadingState('interviewerData', true);
       return;
     }
 
+    if (isLoadMore) {
+      this.isLoadingMore = true;
+    } else {
     this.isLoadingInterviewers = true;
+      this.currentPage = 1;
+      this.hasMoreData = true;
+    }
     this.interviewerLoadError = false;
 
     // Preserve newly added interviewers before fetching fresh data
@@ -1602,8 +1669,8 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       JobPostID: this.jobPostID,
       CompanyID: this.companyID,
       Round: 1,
-      PageOffSet: 1,
-      PageSize: 100,
+      PageOffSet: this.currentPage,
+      PageSize: this.pageSize,
       start: this.getUTCDateString(currentDate),
       end: this.getUTCEndDateString(currentDate),
       score: 0,
@@ -1613,9 +1680,31 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     this.candidateService.getInterviewerAndAvailabilityV2(payload).subscribe({
       next: (response: any) => {
         this.isLoadingInterviewers = false;
+        this.isLoadingMore = false;
+        
         if (response && response.data) {
-          this.processInterviewerResponse(response.data);
-          // Restore newly added interviewers after processing fresh data
+          const newData = response.data;
+          
+          // Handle pagination metadata if available
+          if (response.totalPages) {
+            this.totalPages = response.totalPages;
+          }
+          if (response.totalCount) {
+            this.hasMoreData = this.currentPage < this.totalPages;
+          } else {
+            // Fallback: check if returned data is less than page size
+            this.hasMoreData = newData.length >= this.pageSize;
+          }
+          
+          // Process the new data
+          if (isLoadMore) {
+            // Append new data to existing data, but preserve newly added interviewers at top
+            this.processInterviewerResponse(newData, true);
+          } else {
+            // Replace existing data
+            this.processInterviewerResponse(newData, false);
+            
+            // Restore newly added interviewers after replacing data
           if (newlyAddedInterviewers.length > 0) {
             newlyAddedInterviewers.forEach(interviewer => {
               const existingIndex = this.allInterviewers.findIndex(iv => iv.email === interviewer.email);
@@ -1623,13 +1712,17 @@ export class ScheduleInterViewTZV02Component implements OnInit {
                 this.allInterviewers.unshift(interviewer);
               }
             });
+            }
           }
         } else {
+          if (!isLoadMore) {
           this.allInterviewers = [];
           // Restore newly added interviewers even if no fresh data
           if (newlyAddedInterviewers.length > 0) {
             this.allInterviewers = [...newlyAddedInterviewers];
           }
+          }
+          this.hasMoreData = false;
         }
 
         this.refreshCurrentInterviewers();
@@ -1637,20 +1730,25 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       },
       error: (error) => {
         this.isLoadingInterviewers = false;
+        this.isLoadingMore = false;
         this.interviewerLoadError = true;
+        
+        if (!isLoadMore) {
         this.allInterviewers = [];
         // Restore newly added interviewers even on error
         if (newlyAddedInterviewers.length > 0) {
           this.allInterviewers = [...newlyAddedInterviewers];
         }
+        }
+        
         this.refreshCurrentInterviewers();
         this.setLoadingState('interviewerData', true); // Still mark as loaded even on error
       }
     });
   }
 
-  private processInterviewerResponse(interviewersData: any[]): void {
-    this.allInterviewers = interviewersData.map((interviewer: any) => {
+  private processInterviewerResponse(interviewersData: any[], append: boolean = false): void {
+    const processedInterviewers = interviewersData.map((interviewer: any) => {
 
       const processedSlots = this.processInterviewerSlots(interviewer);
       const matchingSlots = this.findMatchingSlots(processedSlots, interviewer);
@@ -1685,6 +1783,15 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     });
 
 
+    if (append) {
+      // For infinite scroll, append new data but keep newly added interviewers at top
+      const newlyAddedInterviewers = this.allInterviewers.filter(iv => iv.isNewlyAddedFromSearch);
+      const existingInterviewers = this.allInterviewers.filter(iv => !iv.isNewlyAddedFromSearch);
+      this.allInterviewers = [...newlyAddedInterviewers, ...existingInterviewers, ...processedInterviewers];
+    } else {
+      this.allInterviewers = processedInterviewers;
+    }
+
     try {
       this.allInterviewers.forEach((iv: any, index: number) => {
         const profilePath = iv?.userProfiles?.user?.profilePhoto;
@@ -1715,6 +1822,51 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       interviewer.isAvailable = true;
       interviewer.availabilityChecked = false;
     });
+  }
+
+  loadMoreInterviewers(): void {
+    if (this.hasMoreData && !this.isLoadingMore && !this.isLoadingInterviewers) {
+      this.currentPage++;
+      this.getInterviewerData(true);
+    }
+  }
+
+  ngAfterViewInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.setupScrollListener();
+    }
+  }
+
+
+  private setupScrollListener(): void {
+    // Set up scroll listener for the interviewer grid container
+    setTimeout(() => {
+      const interviewerGrid = document.querySelector('.interviewer-grid');
+      if (interviewerGrid) {
+        this.scrollContainer = interviewerGrid as HTMLElement;
+        this.scrollContainer.addEventListener('scroll', this.onScroll.bind(this));
+      }
+    }, 100);
+  }
+
+  private removeScrollListener(): void {
+    if (this.scrollContainer) {
+      this.scrollContainer.removeEventListener('scroll', this.onScroll.bind(this));
+      this.scrollContainer = null;
+    }
+  }
+
+  private onScroll(): void {
+    if (!this.scrollContainer) return;
+
+    const threshold = 100; // pixels from bottom
+    const scrollTop = this.scrollContainer.scrollTop;
+    const scrollHeight = this.scrollContainer.scrollHeight;
+    const clientHeight = this.scrollContainer.clientHeight;
+
+    if (scrollTop + clientHeight >= scrollHeight - threshold) {
+      this.loadMoreInterviewers();
+    }
   }
 
   private processInterviewerSlots(interviewer: any): Slot[] {
@@ -2300,11 +2452,23 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       if (interviewer.email) {
         this.highlightInterviewer(interviewer.email);
       }
+      
+      // Get the existing interviewer and remove it from its current position
       const existingInterviewer = this.allInterviewers[existingInterviewerIndex];
       this.allInterviewers.splice(existingInterviewerIndex, 1);
+      
+      // Mark as newly added from search and add to the beginning
+      existingInterviewer.isNewlyAddedFromSearch = true;
       this.allInterviewers.unshift(existingInterviewer);
+      
+      // Force change detection to ensure the UI updates
       this.refreshCurrentInterviewers();
       this.cdr.detectChanges();
+      
+      // Additional change detection cycle to ensure grid reorders properly
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 0);
       return;
     }
     const processedInterviewer = {
@@ -2527,6 +2691,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       return allSlots.some(s => candidateSlotLabels.includes(String(s.label)));
     };
     filtered.sort((a, b) => {
+      // Prioritize newly added interviewers from search
+      const aIsNewlyAdded = a.isNewlyAddedFromSearch || false;
+      const bIsNewlyAdded = b.isNewlyAddedFromSearch || false;
+      if (aIsNewlyAdded !== bIsNewlyAdded) return aIsNewlyAdded ? -1 : 1;
+
       const aHasSel = this.selectedSlot ? (a.matchingSlots && a.matchingSlots.length > 0) : false;
       const bHasSel = this.selectedSlot ? (b.matchingSlots && b.matchingSlots.length > 0) : false;
       if (aHasSel !== bHasSel) return aHasSel ? -1 : 1;
@@ -2702,6 +2871,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       // Try to restore start/end time selections from existing timeSlot if they're missing
       this.restoreStartEndTimeSelectionsIfNeeded();
       
+      // Try to restore timezone selection if we have selectedTzSecondary but no option object
+      this.restoreTimezoneSelectionIfNeeded();
+      
       // Check if we have time slot (either from old format or start/end times)
       const hasTimeSlot = this.selectedTimeSlotSecondaryOption?.value || 
                          (this.selectedStartTimeOption && this.selectedEndTimeOption);
@@ -2720,6 +2892,10 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       this.checkModalInterviewerAvailabilityOnOpen();
     }
     
+    // Force change detection to ensure dropdown values are properly displayed
+    setTimeout(() => {
+      this.cdr.detectChanges();
+    }, 0);
   }
 
 
@@ -2819,7 +2995,7 @@ export class ScheduleInterViewTZV02Component implements OnInit {
   }
 
   trackByInterviewer(index: number, interviewer: Interviewer): string {
-    return interviewer.name + interviewer.badge;
+    return interviewer.email || (interviewer.name + interviewer.badge + index);
   }
   onInterviewerTypeChange(selectedOption: any): void {
     this.selectedInterviewerTypeOption = selectedOption;
@@ -2882,12 +3058,17 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }
   }
 
-  onStartTimeChange(selectedOption: any): void {
-    this.selectedStartTimeOption = selectedOption;
+  onStartTimeChange(selectedValue: any): void {
+    // Set both the value and find the option object
+    this.selectedStartTimeValue = selectedValue;
+    this.selectedStartTimeOption = this.startTimeOptions.find(option => option.value === selectedValue) || null;
     this.validationErrors.startTime = false;
     this.updateEndTimeOptions();
     this.updateSelectedTimeSlotFromStartEnd();
     this.validateEndTimeAfterStartTimeChange();
+    
+    // Force change detection to ensure UI updates
+    this.cdr.detectChanges();
   }
   private validateEndTimeAfterStartTimeChange(): void {
     if (this.selectedStartTimeOption && !this.selectedEndTimeOption) {
@@ -2897,10 +3078,15 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }
   }
 
-  onEndTimeChange(selectedOption: any): void {
-    this.selectedEndTimeOption = selectedOption;
+  onEndTimeChange(selectedValue: any): void {
+    // Set both the value and find the option object
+    this.selectedEndTimeValue = selectedValue;
+    this.selectedEndTimeOption = this.endTimeOptions.find(option => option.value === selectedValue) || null;
     this.validationErrors.endTime = false;
     this.updateSelectedTimeSlotFromStartEnd();
+    
+    // Force change detection to ensure UI updates
+    this.cdr.detectChanges();
   }
 
   private updateEndTimeOptions(): void {
@@ -2944,8 +3130,12 @@ export class ScheduleInterViewTZV02Component implements OnInit {
       );
       if (!isValid) {
         this.selectedEndTimeOption = null;
+        this.selectedEndTimeValue = null;
       }
     }
+    
+    // Force change detection to ensure UI updates
+    this.cdr.detectChanges();
   }
 
   private updateSelectedTimeSlotFromStartEnd(): void {
@@ -2975,9 +3165,11 @@ export class ScheduleInterViewTZV02Component implements OnInit {
     }
   }
 
-  onTimezoneSecondaryChange(selectedOption: any): void {
-    this.selectedTimezoneSecondaryOption = selectedOption;
-    this.selectedTzSecondary = selectedOption.value;
+  onTimezoneSecondaryChange(selectedValue: any): void {
+    // Set both the value and find the option object
+    this.selectedTimezoneSecondaryValue = selectedValue;
+    this.selectedTimezoneSecondaryOption = this.timezoneOptions.find(option => option.value === selectedValue) || null;
+    this.selectedTzSecondary = selectedValue;
     this.validationErrors.timezone = false;
     this.selectedInterviewers.forEach(interviewer => {
       interviewer.isAvailable = undefined;
@@ -2992,6 +3184,9 @@ export class ScheduleInterViewTZV02Component implements OnInit {
         this.validateEndTimeAfterStartTimeChange();
       }
     }
+    
+    // Force change detection to ensure UI updates
+    this.cdr.detectChanges();
   }
   onModalTimezoneChange(selectedOption: any): void {
     this.selectedModalTimezoneOption = selectedOption;
@@ -4542,16 +4737,35 @@ export class ScheduleInterViewTZV02Component implements OnInit {
           
           if (startOption) {
             this.selectedStartTimeOption = startOption;
+            this.selectedStartTimeValue = startOption.value;
           }
           if (endOption) {
             this.selectedEndTimeOption = endOption;
+            this.selectedEndTimeValue = endOption.value;
           }
           
           // Update end time options based on start time
           if (this.selectedStartTimeOption) {
             this.updateEndTimeOptions();
           }
+          
+          // Force change detection to ensure UI updates
+          this.cdr.detectChanges();
         }
+      }
+    }
+  }
+
+  private restoreTimezoneSelectionIfNeeded(): void {
+    // If we have selectedTzSecondary but no option object, try to find and restore it
+    if (this.selectedTzSecondary && !this.selectedTimezoneSecondaryOption) {
+      const timezoneOption = this.timezoneOptions.find(option => option.value === this.selectedTzSecondary);
+      if (timezoneOption) {
+        this.selectedTimezoneSecondaryOption = timezoneOption;
+        this.selectedTimezoneSecondaryValue = timezoneOption.value;
+        
+        // Force change detection to ensure UI updates
+        this.cdr.detectChanges();
       }
     }
   }
