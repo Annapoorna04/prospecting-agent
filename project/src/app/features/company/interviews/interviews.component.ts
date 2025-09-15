@@ -1592,6 +1592,18 @@ getHoursAndMinutes(timeSpan: string | undefined): { hours: number, minutes: numb
     return 0;
   }
 
+  /**
+   * Check if current user is in the interviewerDetails array
+   * @param interviewerDetails Array of interviewer details or undefined
+   * @returns boolean indicating if current user is an interviewer
+   */
+  isCurrentUserInInterviewerDetails(interviewerDetails: any[] | undefined): boolean {
+    if (!interviewerDetails || !Array.isArray(interviewerDetails) || !this.loginData?.userID) {
+      return false;
+    }
+    return interviewerDetails.some(interviewer => interviewer.userID === this.loginData.userID);
+  }
+
   ngOnDestroy(): void {
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
