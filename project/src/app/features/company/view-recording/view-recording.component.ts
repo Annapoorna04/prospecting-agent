@@ -15,6 +15,7 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
   lastName = '';
   userEmail = '';
   otp = '';
+  otpDigits: string[] = ['', '', '', '', '', ''];
   otpSent = false;
   accessGranted = false;
   consentGiven: boolean = false;
@@ -22,6 +23,7 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
   isOtpValid: boolean = false;
   success: boolean = false;
   failed: boolean = false;
+  isLoading: boolean = false;
   videoLinks: string[] | null = null;
   videoUrl: string = '';
   selectedVideoOption: number | null = 0;
@@ -64,6 +66,7 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
       return;
     }
   
+    this.isLoading = true;
     const payload = {
       firstName: this.firstName,
       lastName: this.lastName,
@@ -78,23 +81,18 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
       payload.consentGiven
     ).subscribe({
       next: () => {
+        this.isLoading = false;
         this.otpSent = true;
         this.otpError = '';
         alert('OTP sent to your email.');
-        this.otpSent = true;
+        this.viewState = 'otp';
       },
       error: () => {
+        this.isLoading = false;
         this.otpError = 'Failed to send OTP.';
       }
     });
-    this.viewState = 'otp';
   }  
-
-  onOtpChange(otp: string): void {
-    this.otp = otp;
-    this.isOtpValid = otp.length === 6;
-    this.otpError = '';
-  }
 
   verifyOtp(): void {
     this.companyService.verifyOtp(this.userEmail, this.otp).subscribe({
@@ -119,12 +117,79 @@ export class ViewRecordingComponent implements OnInit, AfterViewInit {
     });
   }
   
+  onOtpInput(event: any, index: number): void {
+    const value = event.target.value;
+    
+    // Only allow numbers
+    if (!/^\d*$/.test(value)) {
+      event.target.value = '';
+      this.otpDigits[index] = '';
+      return;
+    }
+    
+    this.otpDigits[index] = value;
+    
+    // Auto-focus next input
+    if (value && index < 5) {
+      const nextInput = event.target.parentElement.children[index + 1];
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+    
+    // Update OTP string and validation
+    this.updateOtpValidation();
+  }
+
+  onOtpKeydown(event: KeyboardEvent, index: number): void {
+    // Handle backspace
+    if (event.key === 'Backspace' && !this.otpDigits[index] && index > 0) {
+      const prevInput = (event.target as HTMLElement).parentElement?.children[index - 1] as HTMLInputElement;
+      if (prevInput) {
+        prevInput.focus();
+      }
+    }
+    
+    // Handle arrow keys
+    if (event.key === 'ArrowLeft' && index > 0) {
+      const prevInput = (event.target as HTMLElement).parentElement?.children[index - 1] as HTMLInputElement;
+      if (prevInput) {
+        prevInput.focus();
+      }
+    }
+    
+    if (event.key === 'ArrowRight' && index < 5) {
+      const nextInput = (event.target as HTMLElement).parentElement?.children[index + 1] as HTMLInputElement;
+      if (nextInput) {
+        nextInput.focus();
+      }
+    }
+  }
+
+  updateOtpValidation(): void {
+    this.otp = this.otpDigits.join('');
+    this.isOtpValid = this.otp.length === 6;
+    this.otpError = '';
+  }
+
   showTermsPage() {
     this.viewState = 'terms';
   }
   
   goBackFromTerms() {
     this.viewState = 'form';
+  }
+
+  goBackToForm() {
+    this.viewState = 'form';
+    this.otpDigits = ['', '', '', '', '', ''];
+    this.otp = '';
+    this.isOtpValid = false;
+    this.otpError = '';
+  }
+
+  onSuccessCloseBtnClicked(): void {
+    // This method can be used if needed for success message handling
   }
 
   loadVideos(): void {
