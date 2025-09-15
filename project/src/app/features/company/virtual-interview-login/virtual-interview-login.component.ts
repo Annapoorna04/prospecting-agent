@@ -13,6 +13,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, Inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
 import { Messaging, getToken } from '@angular/fire/messaging';
+import { RegisterValidators } from '../../../shared/validators/register-validators';
 
 @Component({
   selector: 'hb-virtual-interview-login',
@@ -24,6 +25,7 @@ import { Messaging, getToken } from '@angular/fire/messaging';
 export class VirtualInterviewLoginComponent implements OnInit {
   loginForm: FormGroup;
   hidePassword = true;
+  hideConfirmPassword = true;
   publicKey: string = '';
   guid: string = '';
   errorMessage: string = '';
@@ -150,9 +152,12 @@ ngOnInit() {
   setSetPasswordForm() {
     this.loginForm = this.fb.group({
       email: [this.loginForm.get('email')?.value, [Validators.required, Validators.email]],
-      newPassword: ['', [Validators.required, Validators.minLength(6)]],
-      confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
-    }, { validators: this.passwordsMatchValidator });
+      newPassword: ['', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]],
+      confirmPassword: ['', [Validators.required, Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[#@_$!^%*?&-])[A-Za-z\\d#@_$!^%*?&-]{8,}$')]],
+    }, { validators: RegisterValidators.match('newPassword', 'confirmPassword') });
+    
+    // Initially disable confirm password field
+    this.loginForm.get('confirmPassword')?.disable();
   }
 
   setLoginPasswordForm() {
@@ -162,11 +167,6 @@ ngOnInit() {
     });
   }
 
-  passwordsMatchValidator(form: FormGroup) {
-    const newPassword = form.get('newPassword')?.value;
-    const confirmPassword = form.get('confirmPassword')?.value;
-    return newPassword === confirmPassword ? null : { passwordsMismatch: true };
-  }
 
   fetchPublicKey() {
     this.userService.getPublicKey().subscribe({
@@ -205,6 +205,28 @@ ngOnInit() {
 
   togglePasswordVisibility() {
     this.hidePassword = !this.hidePassword;
+  }
+
+  toggleConfirmPasswordVisibility() {
+    this.hideConfirmPassword = !this.hideConfirmPassword;
+  }
+
+  isConfirmPasswordDisabled(): boolean {
+    const newPasswordControl = this.loginForm.get('newPassword');
+    const confirmPasswordControl = this.loginForm.get('confirmPassword');
+    
+    // If new password is invalid, disable confirm password control
+    if (newPasswordControl && !newPasswordControl.valid) {
+      confirmPasswordControl?.disable();
+      return true;
+    } else {
+      confirmPasswordControl?.enable();
+      return false;
+    }
+  }
+
+  onNewPasswordChange() {
+    this.isConfirmPasswordDisabled();
   }
 
   onNextClicked() {
