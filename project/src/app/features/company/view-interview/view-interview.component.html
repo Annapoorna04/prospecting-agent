@@ -347,7 +347,7 @@
                     <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(i)">
                       View jobseeker feedback
                     </button>
-                    <button class="feedback-btn" *ngIf="isBotInterview(i)" (click)="viewInterviewScore()">
+                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i)" (click)="viewInterviewScore()">
                       View detailed analysis
                     </button>
                   </div>
