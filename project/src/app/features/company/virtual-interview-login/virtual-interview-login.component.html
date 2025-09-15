@@ -74,6 +74,7 @@
                 formControlName="newPassword" 
                 placeholder="Set new password" 
                 class="password-input"
+                (input)="onNewPasswordChange()"
               />
               <button 
                 type="button" 
@@ -83,6 +84,23 @@
                 <i class="material-icons">{{ hidePassword ? 'visibility_off' : 'visibility' }}</i>
               </button>
             </div>
+            <div 
+              *ngIf="loginForm.get('newPassword')?.touched && loginForm.get('newPassword')?.invalid"
+              class="error-message"
+            >
+              <small 
+                *ngIf="loginForm.get('newPassword')?.errors?.['required']"
+                class="password-error-message"
+              >
+                Please enter your new password.
+              </small>
+              <small 
+                *ngIf="loginForm.get('newPassword')?.errors?.['pattern']"
+                class="password-error-message"
+              >
+                Password must be at least 8 characters long, have 1 uppercase letter, 1 lowercase letter, 1 special character, and 1 number.
+              </small>
+            </div>
           </div>
           <div class="form-group">
             <label class="password-label">
@@ -90,17 +108,50 @@
             </label>
             <div class="input-container">
               <input 
-                [type]="hidePassword ? 'password' : 'text'" 
+                [type]="hideConfirmPassword ? 'password' : 'text'" 
                 formControlName="confirmPassword" 
                 placeholder="Confirm new password" 
                 class="password-input"
+                [disabled]="isConfirmPasswordDisabled()"
               />
+              <button 
+                type="button" 
+                class="toggle-password-btn" 
+                (click)="toggleConfirmPasswordVisibility()"
+              >
+                <i class="material-icons">{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</i>
+              </button>
             </div>
             <div 
-              *ngIf="loginForm.errors?.['passwordsMismatch'] && loginForm.get('confirmPassword')?.touched" 
+              *ngIf="loginForm.get('newPassword')?.invalid && loginForm.get('newPassword')?.touched"
+              class="helper-text"
+            >
+              <small class="text-muted">
+                Please enter a valid password above to enable this field.
+              </small>
+            </div>
+            <div 
+              *ngIf="loginForm.get('confirmPassword')?.touched && loginForm.get('confirmPassword')?.invalid"
               class="error-message"
             >
-              Passwords do not match.
+              <small 
+                *ngIf="loginForm.get('confirmPassword')?.errors?.['required']"
+                class="password-error-message"
+              >
+                Please confirm your new password again.
+              </small>
+              <small 
+                *ngIf="loginForm.get('confirmPassword')?.errors?.['pattern']"
+                class="password-error-message"
+              >
+                Password not matched!
+              </small>
+              <small 
+                *ngIf="loginForm.get('confirmPassword')?.errors?.['noMatch']"
+                class="password-error-message"
+              >
+                Passwords do not match!
+              </small>
             </div>
           </div>
         </div>
