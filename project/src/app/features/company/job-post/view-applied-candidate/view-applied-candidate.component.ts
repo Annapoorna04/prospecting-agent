@@ -82,6 +82,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   file: any
   private resumeUploadInProgress: boolean = false;
   parserDetails: any;
+  initialEmail: string = '';
   resumeParserPopup: boolean = false;
   autoFill: boolean = false;
   filledFormPopup: boolean = false;
@@ -414,12 +415,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       })
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
 
-      // Initialize Interview Status filter list
       this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
       this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
         let temp = { ...interviewstatus }
         temp.count = 0
-        temp.display = false  // Start with all statuses hidden
+        temp.display = false
         return temp
       })
       this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
@@ -455,7 +455,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
     this.sortCheckedSkillsToTop();
 
-    // Search subscription with proper debouncing
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
         debounceTime(500),
@@ -466,11 +465,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.applyClientSideSearch();
       });
 
-    // Real-time filtering for other form fields
     const serverFilterFields = ['minExp', 'maxExp', 'minSal', 'maxSal', 'currentCompany', 'currentDesignation', 'location', 'skills', 'departmentAndRole', 'industry'];
     const clientFilterFields = ['education', 'designation', 'interviewStatus'];
 
-    // Server-side filters
     serverFilterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -486,7 +483,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
 
-    // Client-side filters (Education and Designation)
     clientFilterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -551,18 +547,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       designation: [null],
       interviewStatus: [],
       pageOffSet: [1],
-      pageSize: [1000], // Fetch ALL candidates in one go
+      pageSize: [1000],
       jobPostID: [jobPostID],
       sortBy: ['']
     })
 
-    // Initialize interview status list
     this.initializeInterviewStatusList();
   }
 
-  /**
-   * Initialize interview status list with all available statuses
-   */
   private initializeInterviewStatusList() {
     this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus));
     this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
@@ -575,22 +567,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
   }
 
-  /**
-   * Check for applied status filter and apply it if present
-   */
   private checkAppliedStatusFilter() {
     if (isPlatformBrowser(this.platformId)) {
-      // Check localStorage for applied status filter
       const appliedFilter = localStorage.getItem('pendingApprovalFilter');
       if (appliedFilter) {
         try {
           const filter = JSON.parse(appliedFilter);
           if (filter.filterType === 'applied' && filter.jobPostID === this.jobId) {
 
-            // Apply the filter to show only candidates with "Applied" status
             this.applyAppliedStatusFilter(filter.interviewStatus);
-
-            // Clear the filter from localStorage after applying
             localStorage.removeItem('pendingApprovalFilter');
           }
         } catch (error) {
@@ -599,32 +584,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
 
-      // Also check query parameters for applied status filter
       this.route.queryParams.subscribe((params: any) => {
         if (params['filter'] === 'Applied' && params['status'] === 'Applied') {
 
-          // Apply the filter to show only candidates with "Applied" status
           this.applyAppliedStatusFilter(['Applied']);
         }
       });
     }
   }
 
-  /**
-   * Apply applied status filter to show only candidates with "Applied" status
-   */
   private applyAppliedStatusFilter(interviewStatuses: string[]) {
-    // Filter the candidate list to show only candidates with "Applied" status
     if (this.candidateList && this.candidateList.length > 0) {
       const originalCount = this.candidateList.length;
       this.candidateList = this.candidateList.filter((candidate: any) => {
-        // Check if candidate has "Applied" status
         return candidate.status === 'Applied';
       });
 
       const filteredCount = this.candidateList.length;
 
-      // Show toast message to user about the applied filter
       if (filteredCount < originalCount) {
         this.toastService.add({
           severity: 'info',
@@ -762,6 +739,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.userExistsData = { email: parsedEmail };
           this.endParsingAnimation();
           this.startLoadingScreen();
+          this.proceedWithFormPopulation(res);
           return;
         }
 
@@ -784,6 +762,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
     this.createInitialForms();
     this.setPageOneValuesFromParser();
+    
+    this.waitForFormDataAndOpenModal();
   }
 
 
@@ -824,9 +804,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.setPageOneValuesFromParser();
     this.updateUserFlag = true;
 
-    setTimeout(() => {
-      this.waitForFormDataAndOpenModal();
-    }, 1000);
+    this.waitForFormDataAndOpenModal();
   }
 
   onUserExistsContinue() {
@@ -884,10 +862,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   createInitialForms() {
     if (!this.candidateFormGroup) {
+      this.initialEmail = this.parserDetails?.basicDetails?.email || '';
       this.candidateFormGroup = new FormGroup({
         firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-        email: new FormControl(this.parserDetails?.basicDetails?.email || '', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl(this.initialEmail, { nonNullable: true, validators: [Validators.required, Validators.email] }),
         mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         mobileISDCode: new FormControl(''),
         locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -900,6 +879,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         stateID: new FormControl(''),
         cityID: new FormControl(''),
       });
+      
+      // Mark email field as touched if it's prefilled to show validation errors immediately
+      if (this.initialEmail && this.initialEmail.trim() !== '') {
+        setTimeout(() => {
+          this.candidateFormGroup.get('email')?.markAsTouched();
+          this.cd.detectChanges();
+        }, 100);
+      }
     }
 
     if (!this.professionalDetailsFormGroup) {
@@ -1284,6 +1271,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.autoFill = true;
     this.cd.detectChanges();
     this.formDataPopulationComplete = true;
+    
+    // Mark email field as touched if it's prefilled to show validation errors immediately
+    if (this.initialEmail && this.initialEmail.trim() !== '') {
+      setTimeout(() => {
+        this.candidateFormGroup.get('email')?.markAsTouched();
+        this.cd.detectChanges();
+      }, 200);
+    }
   }
 
   private testSkillsMatching() {
@@ -3315,9 +3310,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.cd.detectChanges();
     }, 200);
 
-    setTimeout(() => {
-      this.waitForFormDataAndOpenModal();
-    }, 2000);
   }
 
   private preInitializeForms(): void {
@@ -3325,7 +3317,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.candidateFormGroup = new FormGroup({
         firstName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         lastName: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-        email: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
         mobile: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         mobileISDCode: new FormControl(''),
         locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
@@ -3365,10 +3357,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     });
   }
 
-  private waitForFormDataAndOpenModal(): void {
+  private waitForFormDataAndOpenModal(retryCount: number = 0): void {
     if (this.userExistsData && this.userExistsData.email) {
       this.hideLoadingScreen();
       this.showUserExistsDialog = true;
+      return;
+    }
+
+    if (retryCount > 50) {
+      console.warn('Form data preparation timeout - opening form anyway');
+      this.hideLoadingScreen();
+      this.openModalOptimized();
       return;
     }
 
@@ -3381,7 +3380,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.cd.detectChanges();
 
       setTimeout(() => {
-        this.waitForFormDataAndOpenModal();
+        this.waitForFormDataAndOpenModal(retryCount + 1);
       }, 100);
     }
   }
@@ -3395,16 +3394,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       return false;
     }
 
-    const candidateData = this.candidateFormGroup.value;
-    const hasBasicData = candidateData.firstName &&
-      candidateData.lastName &&
-      candidateData.email;
-
     const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     const hasSkills = skillsArray && skillsArray.length > 0;
     const hasParserDetails = this.parserDetails && this.parserDetails.basicDetails;
 
-    return hasBasicData && hasSkills && hasParserDetails;
+    return hasParserDetails;
   }
 
   hideLoadingScreen(): void {

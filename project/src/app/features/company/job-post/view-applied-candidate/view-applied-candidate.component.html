@@ -804,8 +804,11 @@
         <div class="col-lg-3">
           <label>Email Address<span class="mandatory">*</span></label>
           <input type="email" formControlName="email" pInputText class="w-100" placeholder="Enter email address"
-            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && candidateFormGroup.get('email')?.touched}"
-            readonly style="background: #F9FAFB; color: #667085;">
+            [ngClass]="{'error-field': candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)}">
+          <div *ngIf="candidateFormGroup.get('email')?.invalid && (candidateFormGroup.get('email')?.touched || candidateFormGroup.get('email')?.dirty || initialEmail)" class="error-message">
+            <span *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Email address is required</span>
+            <span *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please enter a valid email address</span>
+          </div>
         </div>
 
         <div class="col-lg-3">
