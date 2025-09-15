@@ -233,6 +233,29 @@
   }
 }
 
+// Error Message Styles
+.error-message {
+  color: #FF0004;
+  font-size: 11px;
+  margin-top: 4px;
+  margin-left: 2px;
+  font-family: 'Poppins';
+  font-weight: 400;
+  display: block;
+  line-height: 1.2;
+}
+
+// Error message positioning for form groups
+.form-group .error-message {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+// Error border class
+.error-border {
+  border-color: #FF0004 !important;
+}
+
 // Error styling for custom dropdowns
 .error-field ::ng-deep .p-dropdown {
   border: 1px solid #dc3545 !important;

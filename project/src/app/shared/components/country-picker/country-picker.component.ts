@@ -144,6 +144,8 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
       this.updateSelectedCountryFromDefault();
       
       this.filteredCountryList = [...this.countryList];
+      
+      this.preloadFlagImages();
     });
   }
 
@@ -205,6 +207,18 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   getCountryDataAll(): Observable<any> {
   const filePath = 'assets/country.json';
     return this.http.get(filePath);
+  }
+
+  private preloadFlagImages(): void {
+    this.countryList.forEach((country: any) => {
+      if (country?.flags?.svg) {
+        const img = new Image();
+        img.src = country.flags.svg;
+        img.onerror = () => {
+          console.warn(`Failed to preload flag for ${country.name?.common}: ${country.flags.svg}`);
+        };
+      }
+    });
   }
 
   onCountryChange(country: any) {
