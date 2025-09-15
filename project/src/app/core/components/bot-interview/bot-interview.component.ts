@@ -447,6 +447,10 @@ export class BotInterviewComponent implements OnDestroy {
       this.interval = null;
     }
     
+    // Reset timer flags
+    this.timerStarted = false;
+    this.interviewStarted = false;
+    
     // Stop tracking system if enabled
     if (this.isFacialTracking) {
       try {
@@ -520,8 +524,9 @@ export class BotInterviewComponent implements OnDestroy {
           }
           
          
-          if (this.interviewStarted && !this.interval) {
+          if (this.interviewStarted && !this.interval && !this.timerStarted) {
             this.startCountdown();
+            this.timerStarted = true;
           }
         }
       }, error: (err: any) => {
@@ -529,7 +534,14 @@ export class BotInterviewComponent implements OnDestroy {
           if(err.status == 401){
            
                 this.loadingService.hideLoading()
+                
+                // Force hard refresh to clear any remaining recording indicators
+                if (isPlatformBrowser(this.platformId)) {
+                  window.location.href = '/home';
+                } else {
                 this.rotuer.navigate(['/home']);
+                }
+                
                 if (!this.isExpiredToastDisplayed) {
                   setTimeout(() => {
                     this.toastService.add({
@@ -1059,6 +1071,7 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   interviewStarted = false
+  timerStarted = false // Add flag to track if timer has been started
 
     startInterview() {
     if (!this.selectedSkillId) {
@@ -1099,7 +1112,12 @@ export class BotInterviewComponent implements OnDestroy {
       return;
     }
     
-    this.startCountdown()
+    // Only start countdown if timer hasn't been started yet
+    if (!this.timerStarted) {
+      this.startCountdown();
+      this.timerStarted = true;
+    }
+    
     this.interviewStarted = true
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId)
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID
@@ -1161,6 +1179,11 @@ export class BotInterviewComponent implements OnDestroy {
     this.startScreenRecordingIfNeeded()
     this.interviewStarted = true;
     
+    // Start countdown timer for both facial tracking and non-facial tracking interviews
+    if (!this.timerStarted) {
+      this.startCountdown();
+      this.timerStarted = true;
+    }
 
     if (this.isFacialTracking) {
       try {
@@ -1182,7 +1205,12 @@ export class BotInterviewComponent implements OnDestroy {
       
       if (!this.interviewStarted) {
         this.interviewStarted = true;
+        
+        // Only start countdown if timer hasn't been started yet
+        if (!this.timerStarted) {
         this.startCountdown();
+          this.timerStarted = true;
+        }
         
         // Start screen recording functionality (camera will be set up during screen sharing)
         this.startScreenRecordingIfNeeded();
@@ -1267,7 +1295,12 @@ export class BotInterviewComponent implements OnDestroy {
     }
     
     this.interviewStarted = true;
+    
+    // Only start countdown if timer hasn't been started yet
+    if (!this.timerStarted) {
     this.startCountdown();
+      this.timerStarted = true;
+    }
     
     // Start screen recording functionality (camera will be set up during screen sharing)
     this.startScreenRecordingIfNeeded();
@@ -1660,9 +1693,16 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
     try {
       this.loadingService.showLoading();
       
-      // Stop all tracks first
+      // Stop all tracks first - this is crucial for clearing browser recording indicators
       if (this.screenStream) {
         this.screenStream.getTracks().forEach(track => {
+          track.stop();
+        });
+      }
+
+      // Also stop camera stream if it exists
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach(track => {
           track.stop();
         });
       }
@@ -1721,8 +1761,9 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
     } finally {
       this.loadingService.hideLoading();
       
-      // Clean up
+      // Clean up all streams and references
       this.screenStream = null;
+      this.cameraStream = null;
       this.mediaRecorder = null;
       this.uploadId = '';
       this.uploadKey = '';
@@ -1731,6 +1772,12 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.pendingUploads = [];
       this.bufferChunks = [];
       this.isScreenSharingActive = false; // Reset screen sharing flag
+      this.isCameraOn = false; // Reset camera flag
+      
+      // Clear video element source
+      if (this.videoElement?.nativeElement) {
+        this.videoElement.nativeElement.srcObject = null;
+      }
     }
   }
   private async waitForAllChunksUploaded() {
@@ -1832,7 +1879,12 @@ private handleStopSharing() {
     
     if (!this.interviewStarted) {
       this.interviewStarted = true;
+      
+      // Only start countdown if timer hasn't been started yet
+      if (!this.timerStarted) {
       this.startCountdown();
+        this.timerStarted = true;
+      }
       
       // Start screen recording functionality (camera will be set up during screen sharing)
       this.startScreenRecordingIfNeeded();
@@ -1874,7 +1926,12 @@ private handleStopSharing() {
     this.interviewStarted = true;
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
+    
+    // Only start countdown if timer hasn't been started yet
+    if (!this.timerStarted) {
     this.startCountdown();
+      this.timerStarted = true;
+    }
     
     // Start screen recording functionality (camera will be set up during screen sharing)
     this.startScreenRecordingIfNeeded();
@@ -2086,7 +2143,14 @@ private handleStopSharing() {
           if (isPlatformBrowser(this.platformId)) {
             if(err.status == 401){
                   this.loadingService.hideLoading()
+                  
+                  // Force hard refresh to clear any remaining recording indicators
+                  if (isPlatformBrowser(this.platformId)) {
+                    window.location.href = '/home';
+                  } else {
                   this.rotuer.navigate(['/home']);
+                  }
+                  
                    // Bot interview submit failed
                   if (!this.isExpiredToastDisplayed) {
                     setTimeout(() => {
@@ -2113,26 +2177,30 @@ private handleStopSharing() {
 
   submitBotInterview() {
     this.submitAnswer();
-    this.commonService.submitbotinterview(this.token).subscribe({
-      next: (res: any) => {
-        if(res.success) {
-          if(!this.timerExpired){
-            this.interviewCompleted = true;
-            this.selectedSkillId = null
-            this.currentSelectedQuestion = 0
-          }
-        } else {
-          this.selectedSkillId = null
-            this.currentSelectedQuestion = 0
-            if (isPlatformBrowser(this.platformId)) {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error: Bot Interview',
-                detail: res.message
-              });
+    
+    // Stop recording and finalize upload before submitting interview
+    this.stopRecording().then(() => {
+      // Recording completed successfully, now submit the interview
+      this.commonService.submitbotinterview(this.token).subscribe({
+        next: (res: any) => {
+          if(res.success) {
+            if(!this.timerExpired){
+              this.interviewCompleted = true;
+              this.selectedSkillId = null
+              this.currentSelectedQuestion = 0
             }
-        }
-      }, error: (err: any) => {
+          } else {
+            this.selectedSkillId = null
+              this.currentSelectedQuestion = 0
+              if (isPlatformBrowser(this.platformId)) {
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error: Bot Interview',
+                  detail: res.message
+                });
+              }
+          }
+        }, error: (err: any) => {
         if (isPlatformBrowser(this.platformId)) {
           if(err.status == 401){
             this.loadingService.hideLoading();
@@ -2140,7 +2208,14 @@ private handleStopSharing() {
             this.stopRecording().catch(error => {
               // Failed to stop recording
             });
+            
+            // Force hard refresh to clear any remaining recording indicators
+            if (isPlatformBrowser(this.platformId)) {
+              window.location.href = '/home';
+            } else {
             this.rotuer.navigate(['/home']);
+            }
+            
             if (!this.isExpiredToastDisplayed) {
               setTimeout(() => {
                 this.toastService.add({
@@ -2160,12 +2235,73 @@ private handleStopSharing() {
           }
         }
       }
-    })
+    });
+    }).catch(error => {
+      // Recording stop failed, but still submit the interview
+      console.error('❌ Failed to stop recording before interview submission:', error);
+      
+      this.commonService.submitbotinterview(this.token).subscribe({
+        next: (res: any) => {
+          if(res.success) {
+            if(!this.timerExpired){
+              this.interviewCompleted = true;
+              this.selectedSkillId = null
+              this.currentSelectedQuestion = 0
+            }
+          } else {
+            this.selectedSkillId = null
+              this.currentSelectedQuestion = 0
+              if (isPlatformBrowser(this.platformId)) {
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Error: Bot Interview',
+                  detail: res.message
+                });
+              }
+          }
+        }, error: (err: any) => {
+          if (isPlatformBrowser(this.platformId)) {
+            if(err.status == 401){
+              this.loadingService.hideLoading();
+              this.stopCamera();
+              this.stopRecording().catch(error => {
+                // Failed to stop recording
+              });
+              
+              // Force hard refresh to clear any remaining recording indicators
+              if (isPlatformBrowser(this.platformId)) {
+                window.location.href = '/home';
+              } else {
+                this.rotuer.navigate(['/home']);
+              }
+              
+              if (!this.isExpiredToastDisplayed) {
+                setTimeout(() => {
+                  this.toastService.add({
+                    summary: 'Error',
+                    severity: 'error',
+                    detail: 'Token has expired'
+                  });
+                  this.isExpiredToastDisplayed = true; 
+                });
+              }
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error: Bot Interview',
+                detail: this.userService.getErrorMassage()
+              });
+            }
+          }
+        }
+      });
+    });
   }
 
   onInterviewCompleted(){
     this.interviewCompleted = false;
-    this.stopCamera();
+    this.timerStarted = false; // Reset timer flag
+    this.interviewStarted = false; // Reset interview flag
     
     // Stop tracking system if enabled and send final violation data
     if (this.isFacialTracking) {
@@ -2182,7 +2318,9 @@ private handleStopSharing() {
     });
     
     this.loadingService?.hideLoading?.();
-    this.rotuer.navigateByUrl('/home');
+    
+    // Force cleanup and navigate with hard refresh
+    this.forceCleanupAndNavigateHome();
   }
 
   stopCamera() {
@@ -2194,9 +2332,53 @@ private handleStopSharing() {
     }
   }
 
+  /**
+   * Force cleanup all media streams and navigate to home with hard refresh
+   * This ensures browser recording indicators are cleared
+   */
+  private forceCleanupAndNavigateHome(): void {
+    try {
+      // Stop all media streams
+      if (this.screenStream) {
+        this.screenStream.getTracks().forEach(track => track.stop());
+        this.screenStream = null;
+      }
+      
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach(track => track.stop());
+        this.cameraStream = null;
+      }
+      
+      // Clear video element
+      if (this.videoElement?.nativeElement) {
+        this.videoElement.nativeElement.srcObject = null;
+      }
+      
+      // Reset all flags
+      this.isRecording = false;
+      this.isScreenSharingActive = false;
+      this.isCameraOn = false;
+      
+      // Force hard refresh to clear browser recording indicators
+      if (isPlatformBrowser(this.platformId)) {
+        window.location.href = '/home';
+      } else {
+        this.rotuer.navigateByUrl('/home');
+      }
+    } catch (error) {
+      // Even if cleanup fails, still navigate to home
+      if (isPlatformBrowser(this.platformId)) {
+        window.location.href = '/home';
+      } else {
+        this.rotuer.navigateByUrl('/home');
+      }
+    }
+  }
+
   onTimeExpired(){
     this.timerExpired = false;
-    this.stopCamera();
+    this.timerStarted = false; // Reset timer flag
+    this.interviewStarted = false; // Reset interview flag
     
     // Stop tracking system if enabled and send final violation data
     if (this.isFacialTracking) {
@@ -2213,7 +2395,9 @@ private handleStopSharing() {
     });
     
     this.loadingService?.hideLoading?.();
-    this.rotuer.navigateByUrl('/home');
+    
+    // Force cleanup and navigate with hard refresh
+    this.forceCleanupAndNavigateHome();
   }
 
   // ==================== TRACKING SYSTEM EVENT HANDLERS ====================
@@ -2249,8 +2433,7 @@ private handleStopSharing() {
     
     // Show the warning popup
     this.showWarningPopup = true;
-    
-   
+  
   }
 
   onTrackingWarning(warning: string): void {
