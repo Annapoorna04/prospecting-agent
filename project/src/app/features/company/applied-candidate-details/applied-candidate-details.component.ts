@@ -1679,7 +1679,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Video error handling
   onVideoError(evt: Event): void {
     const videoElement = evt.target as HTMLVideoElement;
     const error = videoElement.error;
@@ -2289,6 +2288,21 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       return roundData.interviewDetails.interviewType === 1; // 1 represents Bot interview
     }
     return false;
+  }
+
+  // Method to check if interview is completed and analysis button should be shown
+  isInterviewCompleted(roundIndex: number): boolean {
+    const status = this.getRoundStatus(roundIndex);
+    const completedStatuses = [
+      'InterviewCompleted',
+      'FeedbackPending', 
+      'Selected',
+      'Rejected',
+      'OnHold',
+      'DecisionPending',
+      'ActionNeeded'
+    ];
+    return status ? completedStatuses.includes(status) : false;
   }
 
   // Method to convert interview times to local timezone (matching interviews component)
