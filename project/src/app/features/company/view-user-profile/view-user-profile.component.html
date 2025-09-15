@@ -162,8 +162,7 @@
                               </div>
                               <div class="skills-grid" *ngIf="fetchedData?.userSkills?.length > 0">
                                  <div *ngFor="let skill of fetchedData?.userSkills" class="skill-chip">
-                                    <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe :
-                                       "skillID" | async) : 'N/A' }}</span>
+                                    <span class="skill-name">{{ skill.skillName || (skill.skillID | idToNamePipe : "skillID" | async) || 'N/A' }}</span>
                                     <span class="skill-exp">{{ getDisplayExperience(skill) }}</span>
                                  </div>
                               </div>
@@ -349,7 +348,8 @@
                      <label for="location">Location</label>
                      <app-custom-dropdown [options]="formattedCity"
                         [formControl]="basicDetailsFormGroup.controls.locationID" [optionLabel]="'name'"
-                        [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true">
+                        [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true"
+                        (selectionChange)="onLocationChange($event)">
                      </app-custom-dropdown>
                   </div>
 
@@ -384,7 +384,8 @@
                <label for="location">Location<span class="mandatory">*</span></label>
                <app-custom-dropdown [options]="formattedCity"
                   [formControl]="locationIDControl" [optionLabel]="'name'"
-                  [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true">
+                  [optionValue]="'id'" [placeholder]="'Location'" [searchable]="true"
+                  (selectionChange)="onLocationChange($event)">
                </app-custom-dropdown>
             </div>
          </form>
@@ -481,6 +482,13 @@
          <form [formGroup]="skillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
             <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
                <h3 class="skills-title">Skills</h3>
+               
+               <!-- Loading indicator for adding new skills -->
+               <div *ngIf="isAddingNewSkill" class="skill-loading-indicator" style="padding: 10px; text-align: center; color: #666;">
+                  <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+                  Adding new skill...
+               </div>
+               
                <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
                   <div class="skill-label-row skill-row">
                      <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
@@ -491,7 +499,7 @@
                   </div>
                   <div *ngFor="let skill of skillsFormArray.controls; let skillIndex = index" class="skill-row">
                      <div class="skill-field" style="flex:1;">
-                        <app-custom-dropdown [options]="masterData?.skills ?? []"
+                        <app-custom-dropdown [options]="getFilteredSkills(skillIndex)"
                            [formControl]="getSkillFormControl(skill, 'skillID')" [optionLabel]="'skillName'"
                            [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true"
                            [allowAddNew]="true" (selectionChange)="onSkillChange($event, skillIndex)">

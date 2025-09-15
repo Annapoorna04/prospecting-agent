@@ -1,44 +1,94 @@
-<div class="form-container" *ngIf="viewState === 'form' && !accessGranted">
-  <div class="form-box">
-    <img alt="bannerimage" class="logo" src="/assets/app-images/logo.png">
-    <h3>Enter Your Details</h3>
+<div class="page-container" *ngIf="viewState === 'form' && !accessGranted">
+  <header class="page-header">
+    <img src="assets/images-v2/HBLogo.svg" class="hb-logo" alt="HiperBrains Logo">
+  </header>
+  <div class="form-container">
+    <div class="otp-modal-card">
+      <div class="otp-modal-content">
+        <div class="otp-title">Enter your email ID</div>
+        <div class="otp-subtitle">
+          Enter your email ID to view the recording
+        </div>
 
-    <input type="text" [(ngModel)]="firstName" placeholder="First Name" />
-    <input type="text" [(ngModel)]="lastName" placeholder="Last Name" />
-    <input type="email" [(ngModel)]="userEmail" placeholder="Email" />
+        <div class="form-inputs">
+          <input type="text" [(ngModel)]="firstName" placeholder="First Name" class="form-input" />
+          <input type="text" [(ngModel)]="lastName" placeholder="Last Name" class="form-input" />
+          <input type="email" [(ngModel)]="userEmail" placeholder="Email" class="form-input" />
+        </div>
 
-    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: nowrap;">
-      <input type="checkbox" [(ngModel)]="consentGiven" />
-      <label style="white-space: nowrap; margin: 0;">
-        I agree to the
-        <a href="javascript:void(0);" (click)="showTermsPage()" style="color: #007bff; text-decoration: none;">
-          Virtual Interview Terms & Conditions
-        </a>
-      </label>
+        <div class="consent-checkbox">
+          <input type="checkbox" [(ngModel)]="consentGiven" id="consent" />
+          <label for="consent">
+            I agree to the
+            <a href="javascript:void(0);" (click)="showTermsPage()" class="terms-link">
+              Virtual Interview Terms & Conditions
+            </a>
+          </label>
+        </div>
+      </div>
+
+      <div class="otp-modal-actions">
+        <button type="button" class="otp-btn otp-btn-verify" (click)="sendOtp()">Verify</button>
+      </div>
     </div>
-
-    <button (click)="sendOtp()">Send OTP</button>
   </div>
+  <hb-email-footer></hb-email-footer>
 </div>
 
-<div class="form-container" *ngIf="viewState === 'otp' && !accessGranted">
-  <div class="form-box text-center">
-    <img src="assets/images/ellipse.svg" alt="security" style="width: 50px;" />
-    <h4>Enter the OTP sent to <span class="text-primary">{{ userEmail }}</span></h4>
-
-    <ng-otp-input [config]="{ length: 6, inputClass: 'otp-input', allowNumbersOnly: true }"
-      (onInputChange)="onOtpChange($event)">
-    </ng-otp-input>
-
-    <div class="mt-2 text-danger" *ngIf="otpError">
-      {{ otpError }}
-    </div>
-
-    <div class="d-flex justify-content-center gap-3 mt-3">
-      <button class="btn btn-success" [disabled]="!isOtpValid" (click)="verifyOtp()">Verify OTP</button>
-      <button class="btn btn-outline-secondary" (click)="sendOtp()">Resend OTP</button>
+<div class="page-container" *ngIf="viewState === 'otp' && !accessGranted">
+  <header class="page-header">
+    <img src="assets/images-v2/HBLogo.svg" class="hb-logo" alt="HiperBrains Logo">
+  </header>
+  <div class="form-container">
+    <div class="otp-modal-card">
+      <div *ngIf="isLoading" class="otp-modal-spinner-overlay">
+        <div class="otp-modal-spinner">
+          <div class="spinner"></div>
+        </div>
+      </div>
+      <div class="otp-modal-content">
+        <div class="otp-illustration">
+          <img src="assets/images-v2/otp.svg" alt="OTP Illustration" />
+        </div>
+        <div class="otp-title">Verify your OTP</div>
+        <div class="otp-subtitle">
+          We've sent a 6-digit verification code to your registered email
+          <span class="otp-phone">{{ userEmail }}</span>.
+          Please enter it below to continue.
+        </div>
+        <form class="otp-input-row" autocomplete="off" (submit)="$event.preventDefault()">
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[0]" name="otp0"
+            (input)="onOtpInput($event, 0)" (keydown)="onOtpKeydown($event, 0)" #otp0>
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[1]" name="otp1"
+            (input)="onOtpInput($event, 1)" (keydown)="onOtpKeydown($event, 1)" #otp1>
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[2]" name="otp2"
+            (input)="onOtpInput($event, 2)" (keydown)="onOtpKeydown($event, 2)" #otp2>
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[3]" name="otp3"
+            (input)="onOtpInput($event, 3)" (keydown)="onOtpKeydown($event, 3)" #otp3>
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[4]" name="otp4"
+            (input)="onOtpInput($event, 4)" (keydown)="onOtpKeydown($event, 4)" #otp4>
+          <input maxlength="1" type="text" class="otp-input" [(ngModel)]="otpDigits[5]" name="otp5"
+            (input)="onOtpInput($event, 5)" (keydown)="onOtpKeydown($event, 5)" #otp5>
+        </form>
+        <div class="otp-error" *ngIf="!!otpError">{{ otpError }}</div>
+        <div class="otp-resend-row">
+          <span class="otp-hint-text">Didn't receive the code?</span>
+          <a class="otp-resend-link" (click)="sendOtp()">Resend Code</a>
+        </div>
+        <div *ngIf="success" class="otp-success-message">
+          <img src="assets/images/tick.svg" alt="Success" />
+          <div>Verified Successfully.</div>
+          <button type="button" class="otp-btn otp-btn-verify" (click)="onSuccessCloseBtnClicked()">Close</button>
+        </div>
+      </div>
+      <div class="otp-modal-actions">
+        <button type="button" class="otp-btn otp-btn-cancel" (click)="goBackToForm()">Back</button>
+        <button type="button" class="otp-btn otp-btn-verify" [disabled]="!isOtpValid"
+          (click)="verifyOtp()">Verify</button>
+      </div>
     </div>
   </div>
+  <hb-email-footer></hb-email-footer>
 </div>
 
 <div class="form-container" *ngIf="viewState === 'terms' && !accessGranted" style="padding: 20px;">
@@ -103,9 +153,10 @@
       </ol>
     </div>
     <div style="text-align: center;">
-      <button (click)="goBackFromTerms()" class="btn btn-success" style="width: 100px;">Back</button>
+      <button (click)="goBackFromTerms()" class="otp-btn otp-btn-verify" style="width: 100px;">Back</button>
     </div>
   </div>
+  <hb-email-footer></hb-email-footer>
 </div>
 
 <div *ngIf="accessGranted">
@@ -129,9 +180,9 @@
           <option *ngFor="let speed of playbackSpeeds" [value]="speed">{{ speed }}x</option>
           <option value="custom">Custom...</option>
         </select>
-        <input *ngIf="showCustomSpeedInput" type="number" step="0.1" min="0.1" max="5"
-          [(ngModel)]="customPlaybackRate" (change)="applyCustomSpeed()"
-          placeholder="Speed" class="form-control form-control-sm ms-2" style="width: 80px;" />
+        <input *ngIf="showCustomSpeedInput" type="number" step="0.1" min="0.1" max="5" [(ngModel)]="customPlaybackRate"
+          (change)="applyCustomSpeed()" placeholder="Speed" class="form-control form-control-sm ms-2"
+          style="width: 80px;" />
       </div>
     </div>
     <div class="right-video" style="flex: 1; overflow-y: auto; max-height: 400px;">
@@ -149,4 +200,5 @@
       </div>
     </div>
   </div>
+  <hb-email-footer></hb-email-footer>
 </div>

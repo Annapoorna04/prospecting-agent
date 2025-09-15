@@ -1,11 +1,341 @@
+// Page Container - Full page layout
+.page-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+}
+
+// Email Footer - Full width styling
+hb-email-footer {
+  width: 100%;
+  display: block;
+}
+
+// Page Header - Logo at top
+.page-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0 20px 0;
+  width: 100%;
+}
+
+.hb-logo {
+  width: 181px;
+  height: 33px;
+  aspect-ratio: 181/33;
+}
+
+// Terms page styling
 .form-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 90vh;
-    background-color: #f7f7f7;
+  flex: 1;
+  width: 100%;
+  padding: 0 20px;
 }
 
+// Legacy form-container for terms page
+.form-container[style*="padding: 20px"] {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+.form-container[style*="padding: 20px"] hb-email-footer {
+  width: 100%;
+  display: block;
+}
+
+// OTP Modal Card Styles (matching otp-verification component)
+.otp-modal-card {
+  border-radius: 16px;
+  background: #FFF;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 24px 0 20px 0;
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.otp-modal-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.otp-illustration {
+  margin-bottom: 12px;
+
+  img {
+    width: 150px;
+    height: 150px;  
+    display: block;
+    margin: 0 auto;
+  }
+}
+
+.otp-title {
+  color: #333;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  margin-bottom: 11px;
+}
+
+.otp-subtitle {
+  margin-bottom: 18px;
+  color: #717171;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.otp-phone {
+  color: #004D73;
+  font-weight: 600;
+}
+
+// Form Input Styles
+.form-inputs {
+  width: 100%;
+  padding: 0 24px;
+  margin-bottom: 18px;
+}
+
+.form-input {
+  display: flex;
+  height: 36px;
+  padding: 10px 14px;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 1px solid var(--Gray-300, #D0D5DD);
+  background: var(--Base-White, #FFF);
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  width: 100%;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-family: Poppins;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #004D73;
+    background: #fff;
+  }
+
+  &::placeholder {
+    color: #717171;
+  }
+}
+
+.consent-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 24px;
+  margin-bottom: 18px;
+  font-size: 12px;
+  font-family: Poppins;
+
+  input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: #22BD52;
+  }
+
+  label {
+    color: #717171;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .terms-link {
+    color: #004D73;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// OTP Input Styles
+.otp-input-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.otp-input {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #D0D5DD;
+  border-radius: 8px;
+  font-size: 18px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+  background: #F9FAFB;
+}
+
+.otp-input:focus {
+  border-color: #004D73;
+  background: #fff;
+}
+
+.otp-error {
+  color: #FF4D4F;
+  font-size: 12px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.otp-resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 18px;
+  margin-top: 10px;
+}
+
+.otp-hint-text {
+  color: #717171;
+  font-family: Poppins;
+}
+
+.otp-resend-link {
+  color: #004D73;
+  cursor: pointer;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  font-family: Poppins;
+}
+
+.otp-modal-actions {
+  width: 90%;
+  gap: 10px;
+  margin-top: 16px;
+  justify-content: center;
+  display: flex;
+}
+
+.otp-btn {
+  flex: 1 1 0;
+  height: 36px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border 0.2s;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.otp-btn-cancel {
+  background: #fff;
+  border: 1px solid #22BD52;
+  color: #22BD52;
+}
+
+.otp-btn-cancel:hover {
+  background: #22BD52;
+  color: #fff;
+}
+
+.otp-btn-verify {
+  background: #22BD52;
+  color: #fff;
+  border: none;
+}
+
+.otp-btn-verify:disabled {
+  background: #b0b7c3;
+  color: #fff;
+  cursor: not-allowed;
+}
+
+.otp-success-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 10px;
+  text-align: center;
+
+  img {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 6px;
+  }
+
+  div {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+}
+
+.otp-modal-spinner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.354);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.otp-modal-spinner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #22BD52;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Legacy styles for backward compatibility
 .form-box {
     background: white;
     padding: 2rem;
@@ -47,96 +377,11 @@
     transition: background-color 0.3s ease;
 }
 
-/* OTP form specific styling */
-.form-box .mt-2.text-danger {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-}
-
-.form-box ng-otp-input {
-    margin: 1rem 0;
-}
-
-/* OTP form specific button styling */
-.form-box .d-flex.justify-content-center.gap-3.mt-3 {
-    margin-top: 1.5rem;
-    flex-shrink: 0;
-}
-
-.form-box .d-flex.justify-content-center.gap-3.mt-3 button {
-    margin-top: 0;
-    flex: 1;
-    max-width: 120px;
-}
-
 .form-box button:hover {
     background-color: #252f3f;
 }
 
-/* Inherits from your current styles */
-
-.otp-box {
-    margin-top: 2rem;
-    border-top: 1px solid #e0e0e0;
-    padding-top: 1.5rem;
-    animation: fadeIn 0.3s ease-in-out;
-}
-
-.otp-box h4 {
-    font-size: 1rem;
-    margin-bottom: 1rem;
-    color: #333;
-}
-
-.otp-box .text-primary {
-    color: #22BD52;
-    font-weight: 500;
-}
-
-/* ng-otp-input styling */
-.otp-input {
-    width: 44px;
-    height: 44px;
-    font-size: 18px;
-    margin: 0 4px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    text-align: center;
-    background-color: white;
-    outline: none;
-    transition: border 0.2s ease;
-}
-
-.otp-input:focus {
-    border-color: #22BD52;
-    box-shadow: 0 0 4px rgba(27, 168, 15, 0.4);
-}
-
-/* Resend link */
-.resend-otp {
-    font-size: 0.9rem;
-    color: #007bff;
-    cursor: pointer;
-    text-decoration: underline;
-}
-
-.resend-otp:hover {
-    color: #0056b3;
-}
-
-/* Animations */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
+// Video controls
 .video-controls button {
     background-color: transparent;
     color: white;
@@ -149,3 +394,39 @@
   .video-controls button:hover {
     color: #00bfff;
   }
+
+@media (max-width: 600px) {
+  .page-header {
+    padding: 20px 0 10px 0;
+  }
+
+  .hb-logo {
+    width: 150px;
+    height: 28px;
+  }
+
+  .form-container {
+    padding: 0 16px;
+  }
+
+  .otp-modal-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px 0 16px 0;
+  }
+
+  .otp-input {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .otp-modal-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .form-inputs {
+    padding: 0 16px;
+  }
+}
