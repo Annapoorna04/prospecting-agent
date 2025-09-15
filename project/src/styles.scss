@@ -1076,7 +1076,7 @@ ul {
 
 .p-toast {
   margin-top: 53px;
-  z-index: -1;
+  z-index: 999999 !important;
 }
 
 .signup-tc p {
@@ -2749,6 +2749,18 @@ description-group {
 
 .p-dialog-mask[style*="z-index: 11101"] {
   z-index: 11101 !important;
+}
+
+.p-dialog-mask + .p-toast,
+.p-dialog-mask ~ .p-toast,
+.p-dialog-mask + [class*="toast"],
+.p-dialog-mask ~ [class*="toast"] {
+  z-index: 999999 !important;
+}
+
+.p-dialog ~ .p-toast,
+.p-dialog + .p-toast {
+  z-index: 999999 !important;
 }
 
 .back-button,

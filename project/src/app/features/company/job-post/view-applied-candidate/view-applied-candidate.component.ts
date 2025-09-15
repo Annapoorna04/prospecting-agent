@@ -892,7 +892,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         mobileISDCode: new FormControl(''),
         locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
-        countryID: new FormControl(''),
+        countryID: new FormControl(null),
         summary: new FormControl(''),
         isFresher: new FormControl(false),
         address: new FormControl(''),
@@ -1069,6 +1069,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   setPageOneValuesFromParser() {
+
     if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
       this.createInitialForms();
     }
@@ -1198,6 +1199,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.locationDropdown.selectedOption = selectedCity;
           this.locationDropdown.searchText = selectedCity.name;
           this.locationDropdown.writeValue(cityID?.toString());
+
+          // Trigger onLocationChange to ensure countryID is set properly
+          this.onLocationChange({ value: cityID });
         }
       }
 
@@ -1803,13 +1807,116 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
 
+      const countryID = this.candidateFormGroup?.value?.countryID;
+      const mobile = this.candidateFormGroup?.value?.mobile || '';
+      const firstName = this.candidateFormGroup?.value?.firstName || '';
+      const lastName = this.candidateFormGroup?.value?.lastName || '';
+
+
+      let finalCountryID = countryID;
+      if (!finalCountryID || finalCountryID === 0 || finalCountryID === '') {
+        const locationID = this.candidateFormGroup?.value?.locationID;
+        if (locationID) {
+          const selectedCity = this.formattedCity.find(city => city.id == locationID || city.id === locationID.toString());
+          if (selectedCity) {
+            const parts = selectedCity.name.split('-');
+            if (parts.length >= 3) {
+              const countryName = parts[2];
+              const country = this.masterData.countries?.find(c => c.countryName === countryName);
+              if (country) {
+                finalCountryID = country.countryID;
+                // Update the form with the correct countryID
+                this.candidateFormGroup.get('countryID')?.setValue(country.countryID);
+              }
+            }
+          }
+        }
+      }
+
+      if (!finalCountryID || finalCountryID === 0 || finalCountryID === '') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please select a valid country.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (finalStateID === 0) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please select a valid state.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (finalCityID === 0) {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Please select a valid city.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (!firstName || firstName.trim() === '') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'First name cannot be empty.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (!lastName || lastName.trim() === '') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Last name cannot be empty.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (!email || email.trim() === '') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Email cannot be empty.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
+      if (!mobile || mobile.trim() === '') {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Mobile number cannot be empty.'
+        });
+        this.isSubmitting = false;
+        this.loadingService.hideLoading();
+        return;
+      }
+
       const payload = {
-        countryID: this.candidateFormGroup?.value?.countryID || 0,
-        mobile: this.candidateFormGroup?.value?.mobile || '',
+        countryID: finalCountryID,
+        mobile: mobile,
         companyID: this.loginData?.companyID || this.parserDetails?.basicDetails?.companyID || 0,
-        firstName: this.candidateFormGroup?.value?.firstName || '',
-        lastName: this.candidateFormGroup?.value?.lastName || '',
-        email: parsed?.email || this.candidateFormGroup?.value?.email || '',
+        firstName: firstName,
+        lastName: lastName,
+        email: email,
         overallExperience: parseInt(parsed?.overallExperience) || 0,
         gender: this.professionalDetailsFormGroup?.value?.gender || '',
         language: (this.professionalDetailsFormGroup?.value?.language || []).join(','),
@@ -1966,18 +2073,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const searchTerm = this.filterForm.get('searchParameter')?.value || '';
 
     if (this.allCandidates.length === 0) {
-      // If no candidates loaded yet, fetch them first
       if (!this.isLoadingCandidates) {
         this.fetchAllCandidate();
       }
       return;
     }
 
-    // Apply search filtering
     if (searchTerm && searchTerm.trim() !== '') {
       const searchLower = searchTerm.toLowerCase().trim();
       this.filteredCandidates = this.allCandidates.filter((candidate: any) => {
-        // Search in basic fields
         const candidateName = (candidate.name || '').toLowerCase();
         const candidateEmail = (candidate.email || '').toLowerCase();
 
@@ -3226,7 +3330,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         mobileISDCode: new FormControl(''),
         locationID: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
         overallExperience: new FormControl(0, { nonNullable: true, validators: [Validators.required] }),
-        countryID: new FormControl(''),
+        countryID: new FormControl(null),
         summary: new FormControl(''),
         isFresher: new FormControl(false),
         address: new FormControl(''),
@@ -4230,7 +4334,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const selectedCityId = event?.value || event?.id;
 
     if (event && selectedCityId) {
-      const selectedCity = this.formattedCity.find(city => city.id === selectedCityId);
+      const selectedCity = this.formattedCity.find(city => city.id == selectedCityId || city.id === selectedCityId.toString());
 
       if (selectedCity) {
         const parts = selectedCity.name.split('-');

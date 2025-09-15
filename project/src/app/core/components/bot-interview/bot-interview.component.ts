@@ -1596,6 +1596,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
           ? 'video/webm;codecs=vp9'
           : 'video/webm',
+        videoBitsPerSecond: 2500000, // 2.5 Mbps
+        audioBitsPerSecond: 128000 
       });
 
 
