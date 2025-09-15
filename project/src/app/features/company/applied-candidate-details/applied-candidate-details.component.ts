@@ -1679,7 +1679,6 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // Video error handling
   onVideoError(evt: Event): void {
     const videoElement = evt.target as HTMLVideoElement;
     const error = videoElement.error;
