@@ -241,4 +241,8 @@ export class RedirectedSetAvailability implements OnInit {
       },
     });
   }
+
+  goBack() {
+    this.router.navigate(['/']);
+  }
 }

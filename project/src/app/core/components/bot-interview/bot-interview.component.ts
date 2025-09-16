@@ -1780,12 +1780,12 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
           const clonedData = new Blob([event.data], { type: 'video/webm' });
           this.bufferChunks.push(clonedData);
 
-          // Use a larger minimum chunk size (5MB)
+          // Use a larger minimum chunk size (7MB)
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
           console.log(`Buffer size: ${bufferedBlob.size} bytes, chunks: ${this.bufferChunks.length}`);
           
-          if (bufferedBlob.size >= 5 * 1024 * 1024) { // 5MB
-            console.log(`Buffer reached 5MB, uploading chunk ${this.chunkIndex}`);
+          if (bufferedBlob.size >= 7 * 1024 * 1024) { // 7MB
+            console.log(`Buffer reached 7MB, uploading chunk ${this.chunkIndex}`);
             // Upload chunk asynchronously without blocking the MediaRecorder
             this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
             // Keep last 1MB in buffer to ensure smooth transitions

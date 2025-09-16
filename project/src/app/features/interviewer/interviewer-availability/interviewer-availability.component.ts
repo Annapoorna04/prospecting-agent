@@ -170,6 +170,10 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
     })
   }
 
+  goBack() {
+    this.router.navigate(['/']);
+  }
+
   canDeactivate(): boolean {
     if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
       return window.confirm('You have unsaved changes! Are you sure you want to leave?');
