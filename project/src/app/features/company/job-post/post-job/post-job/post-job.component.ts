@@ -1467,6 +1467,33 @@ export class PostJobComponent implements OnInit {
     const existingSkillIds = this.botInterviewRoundFromArray.controls.map(control =>
       control.get('skillID')?.value
     );
+    
+    // Get all current skill IDs from selection lists
+    const currentRequiredSkillIds = this.reqSkillSelectionList
+      .filter(skill => skill && skill.skillID !== null)
+      .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
+    
+    const currentDesiredSkillIds = this.desSkillSelectionList
+      .filter(skill => skill && skill.skillID !== null)
+      .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
+    
+    const allCurrentSkillIds = [...currentRequiredSkillIds, ...currentDesiredSkillIds];
+    
+    // Remove skills that are no longer in the selection lists
+    const skillsToRemove = existingSkillIds.filter(skillId => !allCurrentSkillIds.includes(skillId));
+    
+    if (skillsToRemove.length > 0) {
+      // Remove skills that are no longer in selection lists
+      for (let i = this.botInterviewRoundFromArray.controls.length - 1; i >= 0; i--) {
+        const control = this.botInterviewRoundFromArray.controls[i];
+        const skillId = control.get('skillID')?.value;
+        if (skillsToRemove.includes(skillId)) {
+          this.botInterviewRoundFromArray.removeAt(i);
+        }
+      }
+    }
+    
+    // Add missing required skills
     this.reqSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1483,6 +1510,8 @@ export class PostJobComponent implements OnInit {
         this.addBotInterviewRoundArray({ ...skill, skillID: skillIdValue, skillName: skillNameValue, experience: experienceValue }, true);
       }
     });
+    
+    // Add missing desired skills
     this.desSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1499,6 +1528,22 @@ export class PostJobComponent implements OnInit {
         this.addBotInterviewRoundArray({ ...skill, skillID: skillIdValue, skillName: skillNameValue, experience: experienceValue }, false);
       }
     });
+    
+    // Ensure Problem Solving skill is always present for bot interviews
+    const problemSolvingSkills = this.skillOptions.filter((x: any) => x.skillName === 'Problem Solving');
+    const existingProblemSolvingIds = this.botInterviewRoundFromArray.controls
+      .map(control => control.get('skillID')?.value)
+      .filter(skillId => {
+        const control = this.botInterviewRoundFromArray.controls.find(c => c.get('skillID')?.value === skillId);
+        return control && this.isProblemSolvingSkill(control.value);
+      });
+    
+    problemSolvingSkills.forEach((skill: any) => {
+      if (!existingProblemSolvingIds.includes(skill.skillID)) {
+        this.addBotInterviewRoundArray(skill, false);
+      }
+    });
+    
     this.removeDuplicateBotSkills();
     this.botInterviewRoundFromArray.controls.forEach(ctrl => {
       this.updatePassPercentageForSkill(ctrl);
@@ -1508,11 +1553,39 @@ export class PostJobComponent implements OnInit {
     const existingSkillIds = this.interviewRoundFromArray.controls.map(control =>
       control.get('skillID')?.value
     );
+    
     const overallExperience = this.jobPostInterviewFormGroup.get('interviewerExperence')?.value || 4;
     if ((!this.reqSkillSelectionList || this.reqSkillSelectionList.length === 0) &&
       (!this.desSkillSelectionList || this.desSkillSelectionList.length === 0)) {
       return;
     }
+    
+    // Get all current skill IDs from selection lists
+    const currentRequiredSkillIds = this.reqSkillSelectionList
+      .filter(skill => skill && skill.skillID !== null)
+      .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
+    
+    const currentDesiredSkillIds = this.desSkillSelectionList
+      .filter(skill => skill && skill.skillID !== null)
+      .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
+    
+    const allCurrentSkillIds = [...currentRequiredSkillIds, ...currentDesiredSkillIds];
+    
+    // Remove skills that are no longer in the selection lists
+    const skillsToRemove = existingSkillIds.filter(skillId => !allCurrentSkillIds.includes(skillId));
+    
+    if (skillsToRemove.length > 0) {
+      // Remove skills that are no longer in selection lists
+      for (let i = this.interviewRoundFromArray.controls.length - 1; i >= 0; i--) {
+        const control = this.interviewRoundFromArray.controls[i];
+        const skillId = control.get('skillID')?.value;
+        if (skillsToRemove.includes(skillId)) {
+          this.interviewRoundFromArray.removeAt(i);
+        }
+      }
+    }
+    
+    // Add missing required skills
     this.reqSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1535,6 +1608,8 @@ export class PostJobComponent implements OnInit {
         }, true);
       }
     });
+    
+    // Add missing desired skills
     this.desSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1557,6 +1632,7 @@ export class PostJobComponent implements OnInit {
         }, false);
       }
     });
+    
     this.updateExistingSkillsMandatoryStatus();
   }
   updateExistingSkillsMandatoryStatus() {
@@ -2128,6 +2204,8 @@ export class PostJobComponent implements OnInit {
         if (existingRound.interviewType === 1) {
           if (!existingRound.jobPostBotInterviewRoundSkillDetails || existingRound.jobPostBotInterviewRoundSkillDetails.length === 0) {
             this.ensureBotSkillsAreComplete();
+          } else {
+            this.ensureBotSkillsAreComplete();
           }
           this.removeDuplicateBotSkills();
         }
@@ -2157,6 +2235,8 @@ export class PostJobComponent implements OnInit {
             }
           }, 100);
         } else if (existingRound.interviewType !== 1 && (!existingRound?.interviewRoundSkills || existingRound.interviewRoundSkills.length === 0)) {
+          this.ensureNonBotSkillsAreComplete(existingRound);
+        } else if (existingRound.interviewType !== 1 && existingRound?.interviewRoundSkills?.length > 0) {
           this.ensureNonBotSkillsAreComplete(existingRound);
         }
         this.sortBotInterviewRoundArray();
@@ -5536,48 +5616,61 @@ export class PostJobComponent implements OnInit {
     return roundNames.join(' → ');
   }
   getCardDisplayValue(round: any, property: string, defaultValue: any): any {
-    if (round && round[property] !== undefined && round[property] !== null) {
+    if (round) {
       if (property === 'totalQuestions') {
-        return round[property];
+        const value = round.botInterviewTotalQuestion || round[property] || defaultValue;
+        return value;
       }
       if (property === 'difficultyLevel') {
-        return round[property];
+        const value = round[property] || round.difficultyLevels || defaultValue;
+        return value;
       }
       if (property === 'difficultyLevels') {
-        return round[property];
+        const value = round[property] || round.difficultyLevel || defaultValue;
+        return value;
       }
-      return round[property];
+      const value = round[property] !== undefined && round[property] !== null ? round[property] : defaultValue;
+      return value;
     }
     return defaultValue;
   }
   getSelectedOptionForDropdown(round: any, property: string, options: any[], defaultValue: any): any {
-    if (round && round[property] !== undefined && round[property] !== null) {
-      const currentValue = round[property];
-      let selectedOption;
-      if (typeof currentValue === 'object' && currentValue !== null) {
-        if (currentValue.value !== undefined) {
-          selectedOption = options.find(option => option.value === currentValue.value);
-        } else if (currentValue.label !== undefined) {
-          selectedOption = options.find(option => option.label === currentValue.label);
-        }
-      } else {
-        selectedOption = options.find(option => option.value === currentValue || option.label === currentValue);
-        if (!selectedOption && (round.interviewType === 2 || round.interviewType === 4) && property === 'difficultyLevels') {
-          const botInterviewValues = ['Beginner', 'Intermediate', 'Expert'];
-          if (botInterviewValues.includes(currentValue)) {
-            const difficultyMapping: { [key: string]: string } = {
-              'Beginner': 'Beginner',
-              'Intermediate': 'Intermediate',
-              'Expert': 'Expert'
-            };
-            const mappedValue = difficultyMapping[currentValue];
-            if (mappedValue) {
-              selectedOption = options.find(option => option.value === mappedValue || option.label === mappedValue);
+    if (round) {
+      let currentValue = round[property];
+
+      if (property === 'difficultyLevel' && !currentValue && round.difficultyLevels) {
+        currentValue = round.difficultyLevels;
+      } else if (property === 'difficultyLevels' && !currentValue && round.difficultyLevel) {
+        currentValue = round.difficultyLevel;
+      }
+
+      if (currentValue !== undefined && currentValue !== null) {
+        let selectedOption;
+        if (typeof currentValue === 'object' && currentValue !== null) {
+          if (currentValue.value !== undefined) {
+            selectedOption = options.find(option => option.value === currentValue.value);
+          } else if (currentValue.label !== undefined) {
+            selectedOption = options.find(option => option.label === currentValue.label);
+          }
+        } else {
+          selectedOption = options.find(option => option.value === currentValue || option.label === currentValue);
+          if (!selectedOption && (round.interviewType === 2 || round.interviewType === 4) && property === 'difficultyLevels') {
+            const botInterviewValues = ['Beginner', 'Intermediate', 'Expert'];
+            if (botInterviewValues.includes(currentValue)) {
+              const difficultyMapping: { [key: string]: string } = {
+                'Beginner': 'Beginner',
+                'Intermediate': 'Intermediate',
+                'Expert': 'Expert'
+              };
+              const mappedValue = difficultyMapping[currentValue];
+              if (mappedValue) {
+                selectedOption = options.find(option => option.value === mappedValue || option.label === mappedValue);
+              }
             }
           }
         }
+        return selectedOption || defaultValue;
       }
-      return selectedOption || defaultValue;
     }
     return defaultValue;
   }
