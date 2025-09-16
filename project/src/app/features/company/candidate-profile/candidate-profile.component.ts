@@ -271,49 +271,9 @@ export class CandidateProfileViewComponent implements OnInit {
     this.postJobService.getinterviewsforcompany(cleanedPayload).subscribe({
       next: (data: any) => {
         let allInterviews = data.data.interviewSearchData || [];
-        
-        console.log('Raw interview data received:', allInterviews);
-        console.log('Current filter values:', {
-          interviewStatus: this.filterForm.get('interviewStatus')?.value,
-          interviewRound: this.filterForm.get('interviewRound')?.value,
-          interviewType: this.filterForm.get('interviewType')?.value,
-          IsSpecialRound: this.filterForm.get('IsSpecialRound')?.value
-        });
-        
-        // Apply frontend filtering based on current filter values
-        let filteredInterviews = allInterviews;
-        
-        // Apply status filtering
-        const statusFilter = this.filterForm.get('interviewStatus')?.value;
-        if (statusFilter && statusFilter.length > 0) {
-          filteredInterviews = filteredInterviews.filter((interview: any) => 
-            statusFilter.includes(interview.status)
-          );
-          console.log('After status filtering:', filteredInterviews);
-        }
-        
-        // Apply round filtering
-        const roundFilter = this.filterForm.get('interviewRound')?.value;
-        const isSpecialRound = this.filterForm.get('IsSpecialRound')?.value;
-        if (roundFilter && roundFilter.length > 0) {
-          filteredInterviews = filteredInterviews.filter((interview: any) => 
-            roundFilter.includes(interview.currentRound)
-          );
-        } else if (isSpecialRound === true) {
-          filteredInterviews = filteredInterviews.filter((interview: any) => 
-            interview.isSpecialRound === true
-          );
-        }
-        
-        // Apply interview type filtering
-        const typeFilter = this.filterForm.get('interviewType')?.value;
-        if (typeFilter && typeFilter.length > 0) {
-          filteredInterviews = filteredInterviews.filter((interview: any) => 
-            typeFilter.includes(interview.interviewType)
-          );
-        }
-        
-        this.interviewList = filteredInterviews;
+                
+        // Use backend pagination data instead of frontend filtering
+        this.interviewList = allInterviews;
 
         // Process the interview data to add local date/time
         this.interviewList = this.interviewList.map((interviewData: any) => {
@@ -329,11 +289,11 @@ export class CandidateProfileViewComponent implements OnInit {
           return formData;
         });
 
-        // Update pagination based on filtered results
-        this.totalRecords = this.interviewList.length;
+        // Use backend pagination data
+        this.totalRecords = data.data.totalRecords || 0;
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.pageSize = this.filterForm.value.pageSize || 10;
-        this.totalPages = Math.max(1, Math.ceil(this.totalRecords / this.pageSize));
+        this.totalPages = data.data.totalPages || 1;
         
         // Ensure current page doesn't exceed total pages
         if (this.currentPage > this.totalPages) {
@@ -341,18 +301,9 @@ export class CandidateProfileViewComponent implements OnInit {
           this.filterForm.patchValue({ pageOffSet: this.currentPage });
         }
         
-        console.log('Final filtered results:', this.interviewList);
-        console.log('Pagination info:', {
-          totalRecords: this.totalRecords,
-          currentPage: this.currentPage,
-          pageSize: this.pageSize,
-          totalPages: this.totalPages
-        });
-
         this.spinnerService.hideLoading();
       },
       error: (err: any) => {
-        console.error('Error fetching interviews:', err);
         let errorMessage: any = sessionStorage.getItem('errorMassage') || 'Error loading interviews';
         this.toastService.add({
           severity: 'error',
@@ -461,7 +412,6 @@ export class CandidateProfileViewComponent implements OnInit {
             },
             error: (err) => {
               this.validImage = false;
-              console.error('Error loading image', err);
             }
           });
         } else {
@@ -596,7 +546,6 @@ export class CandidateProfileViewComponent implements OnInit {
   }
 
   contentLoaded() {
-    console.log('File loaded');
   }
 
   updateExperience() {
@@ -667,15 +616,14 @@ export class CandidateProfileViewComponent implements OnInit {
   // Filter functionality for interviews
   onStatusChange(sel: any): void {
     const v = this.extractValue(sel);
-    const interviewStatus = v === 'all' ? [] : [v];
-    
-    console.log('Status change - selected value:', v, 'interviewStatus:', interviewStatus);
-    
+    const interviewStatus = v === 'all' ? [] : [v];    
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
-      this.setFilterAndReload({ interviewStatus });
+      this.setFilterAndReload({ 
+        interviewStatus,
+        pageOffSet: 1 // Reset to first page when filter changes
+      });
     } else {
-      console.error('Invalid status value:', v);
       this.toastService.add({
         severity: 'error',
         summary: 'Filter Error',
@@ -706,9 +654,12 @@ export class CandidateProfileViewComponent implements OnInit {
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
-      this.setFilterAndReload({ interviewRound, IsSpecialRound });
+      this.setFilterAndReload({ 
+        interviewRound, 
+        IsSpecialRound,
+        pageOffSet: 1 // Reset to first page when filter changes
+      });
     } else {
-      console.error('Invalid round value:', v);
       this.toastService.add({
         severity: 'error',
         summary: 'Filter Error',
@@ -724,9 +675,11 @@ export class CandidateProfileViewComponent implements OnInit {
     
     // Validate the extracted value
     if (this.isValidFilterValue(v)) {
-      this.setFilterAndReload({ interviewType });
+      this.setFilterAndReload({ 
+        interviewType,
+        pageOffSet: 1 // Reset to first page when filter changes
+      });
     } else {
-      console.error('Invalid interview type value:', v);
       this.toastService.add({
         severity: 'error',
         summary: 'Filter Error',
@@ -769,9 +722,11 @@ export class CandidateProfileViewComponent implements OnInit {
     if (this.isValidFilterValue(v)) {
       // Update the chip label shown on the dropdown
       this.currentSortOption = this.sortOptions.find(o => o.value === v) ?? this.sortOptions[0];
-      this.setFilterAndReload({ sortBy: v });
+      this.setFilterAndReload({ 
+        sortBy: v,
+        pageOffSet: 1 // Reset to first page when sort changes
+      });
     } else {
-      console.error('Invalid sort value:', v);
       this.toastService.add({
         severity: 'error',
         summary: 'Filter Error',
@@ -1029,8 +984,6 @@ export class CandidateProfileViewComponent implements OnInit {
     }
     
     if (issues.length > 0) {
-      console.error('Data validation issues found:', issues);
-      console.error('This may cause API parsing errors');
     }
   }
 
@@ -1046,7 +999,6 @@ export class CandidateProfileViewComponent implements OnInit {
     }
     
     // If it's an object but doesn't have a value property, log it and return null
-    console.warn('Unexpected object structure in filter array:', item);
     return null;
   }
 }
