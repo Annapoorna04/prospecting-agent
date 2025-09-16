@@ -34,6 +34,8 @@
     "@angular/router": "^17.3.12",
     "@angular/ssr": "^17.3.13",
     "@azure/storage-blob": "^12.17.0",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
     "@fullcalendar/angular": "^6.1.10",
     "@fullcalendar/core": "^6.1.10",
     "@fullcalendar/daygrid": "^6.1.10",

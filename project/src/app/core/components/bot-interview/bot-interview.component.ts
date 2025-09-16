@@ -4,6 +4,7 @@ import { Component, ElementRef, HostListener, Inject, PLATFORM_ID, ViewChild, Ch
 import { UserService } from '../../../shared/services/user.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { ScreenRecorderService } from '../../../shared/services/screen-recording.service';
+import { VideoConversionService } from '../../../shared/services/video-conversion.service';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { CommonService } from '../../../shared/services/common.service';
@@ -86,6 +87,9 @@ export class BotInterviewComponent implements OnDestroy {
   isFacialTracking: boolean = false; // Controls all tracking features (eye, voice, keyboard)
   candidateId: string = '';
   sessionId: string = '';
+  
+  // Video conversion settings
+  enableVideoConversion: boolean = true; // Flag to enable/disable video conversion
 
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
@@ -224,10 +228,12 @@ export class BotInterviewComponent implements OnDestroy {
      
 
       // Use sendBeacon for reliable data transmission during page unload
+      // Note: Conversion is async, so we'll store original WebM for emergency backup
       //this.sendRecordingViaBeacon();
 
       // Also try to send via synchronous XMLHttpRequest as backup
-//this.sendRecordingViaSyncXHR();
+      // Note: Conversion is async, so we'll store original WebM for emergency backup
+      //this.sendRecordingViaSyncXHR();
 
       // Store recording data in sessionStorage as additional backup
       this.storeRecordingInSessionStorage();
@@ -242,7 +248,7 @@ export class BotInterviewComponent implements OnDestroy {
   /**
    * Send recording data using sendBeacon API (most reliable for page unload)
    */
-  private sendRecordingViaBeacon(): void {
+  private async sendRecordingViaBeacon(): Promise<void> {
     try {
       if (this.bufferChunks.length === 0) {
         return;
@@ -250,9 +256,18 @@ export class BotInterviewComponent implements OnDestroy {
 
       const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
       
+      // Convert to MP4 before sending
+      let finalBlob: Blob;
+      try {
+        finalBlob = await this.videoConversionService.convertWebMToMP4(recordingBlob);
+      } catch (conversionError) {
+        // If conversion fails, use original WebM blob
+        finalBlob = recordingBlob;
+      }
+      
       // Create form data
       const formData = new FormData();
-      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+      formData.append('file', finalBlob, `session-${Date.now()}.${finalBlob.type === 'video/mp4' ? 'mp4' : 'webm'}`);
       formData.append('interviewScheduleID', this.interviewScheduleID.toString());
       formData.append('token', this.token);
       formData.append('uploadType', 'beacon');
@@ -274,7 +289,7 @@ export class BotInterviewComponent implements OnDestroy {
   /**
    * Send recording data using synchronous XMLHttpRequest as backup
    */
-  private sendRecordingViaSyncXHR(): void {
+  private async sendRecordingViaSyncXHR(): Promise<void> {
     try {
       if (this.bufferChunks.length === 0) {
         return;
@@ -282,9 +297,18 @@ export class BotInterviewComponent implements OnDestroy {
 
       const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
       
+      // Convert to MP4 before sending
+      let finalBlob: Blob;
+      try {
+        finalBlob = await this.videoConversionService.convertWebMToMP4(recordingBlob);
+      } catch (conversionError) {
+        // If conversion fails, use original WebM blob
+        finalBlob = recordingBlob;
+      }
+      
       // Create form data
       const formData = new FormData();
-      formData.append('file', recordingBlob, `session-${Date.now()}.webm`);
+      formData.append('file', finalBlob, `session-${Date.now()}.${finalBlob.type === 'video/mp4' ? 'mp4' : 'webm'}`);
       formData.append('interviewScheduleID', this.interviewScheduleID.toString());
       formData.append('token', this.token);
       formData.append('uploadType', 'sync_xhr');
@@ -350,6 +374,7 @@ export class BotInterviewComponent implements OnDestroy {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService,
     private screenRecorderService: ScreenRecorderService,
+    private videoConversionService: VideoConversionService,
     private commonService: CommonService,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
@@ -365,6 +390,11 @@ export class BotInterviewComponent implements OnDestroy {
       this.document.addEventListener('visibilitychange', this.handleBrowserEvents);
       window.addEventListener('keydown', this.handleBrowserEvents);
       window.addEventListener('paste', this.handlePasteEvent);
+      
+      // Pre-initialize FFmpeg for better performance
+      this.videoConversionService.preInitializeFFmpeg().catch(error => {
+        // FFmpeg pre-initialization failed, but conversion will be attempted later
+      });
     }
      this.commonService.getTermsAndConditions('Bot')
     .subscribe(async (res: any) => {
@@ -478,6 +508,11 @@ export class BotInterviewComponent implements OnDestroy {
     
     // Reset facial tracking terms
     this.resetFacialTrackingTerms();
+    
+    // Clean up video conversion service
+    this.videoConversionService.cleanup().catch(error => {
+      // Error cleaning up video conversion service
+    });
     
     // Remove event listeners
     if (isPlatformBrowser(this.platformId)) {
@@ -1463,9 +1498,8 @@ export class BotInterviewComponent implements OnDestroy {
   }
   confirmSubmit() {
     this.showSubmitConfirmation = false;
-    this.interviewStarted = false;
-    this.interviewCompleted = true;
     
+    // Start the upload and multipart complete process
     this.submitInterviewAndStopRecording();
   }
   cancelSubmit() {
@@ -1476,28 +1510,74 @@ export class BotInterviewComponent implements OnDestroy {
   try {
     this.loadingService.showLoading();
     
-    this.submitBotInterview();
+    console.log('Starting interview submission process...');
     
-    // Stop tracking system if enabled and send final violation data
-    if (this.isFacialTracking) {
-      try {
-        this.stopProctoringSystem();
-      } catch (error) {
-        // Error stopping tracking system
-      }
-    }
-    
-    // Stop recording after tracking session is ended
-    this.stopRecording().catch(error => {
-    
+    // Show progress message
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Uploading Recording',
+      detail: 'Please wait while we upload your recording...'
     });
     
-    this.loadingService.hideLoading();
+    // First, ensure all chunks are uploaded and multipart upload is completed
+    const multipartCompleteSuccess = await this.ensureAllChunksUploadedAndComplete();
+    
+    if (multipartCompleteSuccess) {
+      console.log('Multipart upload completed successfully, proceeding with interview submission');
+      
+      // Submit the interview
+      this.submitBotInterview();
+      
+      // Stop tracking system if enabled and send final violation data
+      if (this.isFacialTracking) {
+        try {
+          this.stopProctoringSystem();
+        } catch (error) {
+          console.error('Error stopping tracking system:', error);
+        }
+      }
+      
+      // Stop recording after tracking session is ended
+      await this.stopRecording();
+      
+      // Show success and exit popup
+      this.interviewStarted = false;
+      this.interviewCompleted = true;
+      
+      console.log('Interview submission process completed successfully');
+      this.loadingService.hideLoading();
+      
+      // Show success message
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Interview Submitted',
+        detail: 'Your interview has been submitted successfully!'
+      });
+      
+    } else {
+      console.error('Multipart upload failed, cannot proceed with interview submission');
+      
+      // Show retry option
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: 'Failed to upload recording. Please try again.',
+        life: 10000
+      });
+      
+      // Reset interview state to allow retry
+      this.interviewStarted = true;
+      this.interviewCompleted = false;
+      
+      this.loadingService.hideLoading();
+    }
+    
   } catch (error) {
+    console.error('Error in interview submission process:', error);
     this.toastService.add({
       severity: 'error',
       summary: 'Upload Error',
-      detail: 'Failed to complete interview submission'
+      detail: 'Failed to complete interview submission: ' + (error as Error).message
     });
     this.loadingService.hideLoading();
   }
@@ -1505,6 +1585,60 @@ export class BotInterviewComponent implements OnDestroy {
 
   terminateTest() {
     this.stopRecording()
+  }
+
+  /**
+   * Ensure all chunks are uploaded and multipart upload is completed
+   * This method is called before submitting the interview
+   * @returns Promise<boolean> - true if multipart upload completed successfully, false otherwise
+   */
+  private async ensureAllChunksUploadedAndComplete(): Promise<boolean> {
+    try {
+      console.log('Ensuring all chunks are uploaded and multipart upload is completed...');
+      
+      // Temporarily disable video conversion for final uploads to ensure they complete
+      const originalConversionSetting = this.enableVideoConversion;
+      this.enableVideoConversion = false;
+      console.log('Temporarily disabled video conversion for final uploads');
+      
+      try {
+        // Upload any remaining chunks in buffer
+        if (this.bufferChunks.length > 0) {
+          console.log(`Uploading ${this.bufferChunks.length} remaining chunks...`);
+          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.bufferChunks = [];
+        }
+
+        // Wait for all pending uploads to complete
+        console.log(`Waiting for ${this.pendingUploads.length} pending uploads to complete...`);
+        await this.waitForAllChunksUploaded();
+
+        // Complete multipart upload if we have parts
+        if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+          console.log(`Completing multipart upload with ${this.uploadedParts.length} parts...`);
+          const completionSuccess = await this.attemptMultipartCompletion();
+          if (completionSuccess) {
+            console.log('Multipart upload completed successfully');
+            return true;
+          } else {
+            console.error('Multipart upload completion failed');
+            return false;
+          }
+        } else {
+          console.warn('No parts to complete multipart upload or missing upload data');
+          return false;
+        }
+      } finally {
+        // Restore original conversion setting
+        this.enableVideoConversion = originalConversionSetting;
+        console.log('Restored video conversion setting');
+      }
+      
+    } catch (error) {
+      console.error('Error ensuring all chunks are uploaded:', error);
+      return false;
+    }
   }
 
 private mediaRecorder: MediaRecorder| null = null;;
@@ -1615,7 +1749,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         return;
       }
 
-      const fileName = `session-${Date.now()}.webm`;
+      const fileName = `session-${Date.now()}.mp4`;
       const initRes = await firstValueFrom(this.commonService.initiateMultipartUpload(fileName, this.interviewScheduleID));
       this.uploadId = initRes.uploadId;
       this.uploadKey = initRes.key;
@@ -1625,25 +1759,35 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
       this.pendingUploads = [];
       this.bufferChunks = [];
 
+      // Configure MediaRecorder for optimal WebM recording that converts well to MP4
+      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+        ? 'video/webm;codecs=vp8'
+        : 'video/webm';
+
       this.mediaRecorder = new MediaRecorder(this.screenStream, {
-        mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm',
-        videoBitsPerSecond: 2500000, // 2.5 Mbps
-        audioBitsPerSecond: 128000 
+        mimeType: mimeType,
+        videoBitsPerSecond: 2000000, // 2 Mbps - optimized for conversion
+        audioBitsPerSecond: 128000   // 128 kbps audio
       });
 
 
-      this.mediaRecorder.ondataavailable = async (event) => {
+      this.mediaRecorder.ondataavailable = (event) => {
         if (event.data && event.data.size > 0) {
+          console.log(`Received data chunk, size: ${event.data.size} bytes`);
           // Clone the data to prevent it from being garbage collected
           const clonedData = new Blob([event.data], { type: 'video/webm' });
           this.bufferChunks.push(clonedData);
 
-          // Use a larger minimum chunk size (10MB)
+          // Use a larger minimum chunk size (5MB)
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          console.log(`Buffer size: ${bufferedBlob.size} bytes, chunks: ${this.bufferChunks.length}`);
+          
           if (bufferedBlob.size >= 5 * 1024 * 1024) { // 5MB
-            await this.uploadChunkToS3(bufferedBlob, this.chunkIndex++);
+            console.log(`Buffer reached 5MB, uploading chunk ${this.chunkIndex}`);
+            // Upload chunk asynchronously without blocking the MediaRecorder
+            this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
             // Keep last 1MB in buffer to ensure smooth transitions
             this.bufferChunks = this.bufferChunks.slice(-1);
           }
@@ -1729,24 +1873,36 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         });
       }
 
-      // Upload any remaining chunks
+      // Upload any remaining chunks (without conversion to ensure they upload)
       if (this.bufferChunks.length > 0) {
-        const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-        await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
-        this.bufferChunks = [];
+        console.log(`Uploading ${this.bufferChunks.length} final chunks...`);
+        const originalConversionSetting = this.enableVideoConversion;
+        this.enableVideoConversion = false; // Disable conversion for final upload
+        
+        try {
+          const finalBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+          await this.uploadChunkToS3(finalBlob, this.chunkIndex++);
+          this.bufferChunks = [];
+        } finally {
+          this.enableVideoConversion = originalConversionSetting;
+        }
       }
 
       // Wait for all uploads to complete
+      console.log(`Waiting for ${this.pendingUploads.length} pending uploads to complete...`);
       await this.waitForAllChunksUploaded();
 
       // Complete multipart upload if we have parts and valid upload data
       if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
+        console.log(`Completing multipart upload with ${this.uploadedParts.length} parts...`);
         const completionSuccess = await this.attemptMultipartCompletion();
-        if (!completionSuccess) {
-          // Multipart completion failed, but recording was stopped successfully
+        if (completionSuccess) {
+          console.log('Multipart upload completed successfully');
+        } else {
+          console.warn('Multipart completion failed, but recording was stopped successfully');
         }
       } else {
-        // No parts were uploaded or missing upload data - skipping multipart completion
+        console.warn('No parts were uploaded or missing upload data - skipping multipart completion');
       }
 
       this.isRecording = false;
@@ -1789,35 +1945,96 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
     }
   }
 
+  /**
+   * Upload chunk to S3 asynchronously without blocking MediaRecorder
+   * This method is used during recording to prevent blocking
+   */
+  private uploadChunkToS3Async(chunk: Blob, partNumber: number): void {
+    // Create a promise for tracking but don't await it
+    const uploadPromise = this.uploadChunkToS3(chunk, partNumber);
+    
+    // Add to pending uploads for tracking
+    this.pendingUploads.push(uploadPromise);
+    
+    // Handle errors without blocking
+    uploadPromise.catch(error => {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Error',
+        detail: `Failed to upload chunk ${partNumber}: ${error.message}`
+      });
+    });
+  }
+
   private async uploadChunkToS3(chunk: Blob, partNumber: number) {
     try {
       if (chunk.size === 0) {
         return;
       }
 
+      // Debug logging
+      console.log(`Starting upload of chunk ${partNumber}, size: ${chunk.size} bytes`);
+
+      // Convert WebM chunk to MP4 before uploading (if enabled)
+      let mp4Chunk: Blob;
+      if (this.enableVideoConversion) {
+        try {
+          // Check if FFmpeg is ready for conversion
+          if (this.videoConversionService.isReadyForConversion()) {
+            console.log(`Converting chunk ${partNumber} to MP4...`);
+            // Add timeout to prevent conversion from taking too long
+            const conversionPromise = this.videoConversionService.convertWebMToMP4(chunk);
+            const timeoutPromise = new Promise<Blob>((_, reject) => 
+              setTimeout(() => reject(new Error('Conversion timeout')), 30000) // 30 second timeout
+            );
+            
+            mp4Chunk = await Promise.race([conversionPromise, timeoutPromise]);
+            console.log(`Conversion completed for chunk ${partNumber}, new size: ${mp4Chunk.size} bytes`);
+          } else {
+            console.log(`FFmpeg not ready, skipping conversion for chunk ${partNumber}`);
+            // FFmpeg not ready, skip conversion for now
+            mp4Chunk = chunk;
+          }
+        } catch (conversionError) {
+          console.log(`Conversion failed for chunk ${partNumber}:`, conversionError);
+          // If conversion fails or times out, upload the original WebM chunk
+          mp4Chunk = chunk;
+        }
+      } else {
+        console.log(`Video conversion disabled, uploading original WebM for chunk ${partNumber}`);
+        mp4Chunk = chunk;
+      }
+
+      console.log(`Getting presigned URL for chunk ${partNumber}...`);
       const presignRes = await firstValueFrom(this.commonService
         .getPresignedUrl(this.uploadId, this.uploadKey, partNumber));
 
+      console.log(`Uploading chunk ${partNumber} to S3...`);
       const response = await fetch(presignRes.url, {
         method: 'PUT',
-        body: chunk,
+        body: mp4Chunk,
         headers: {
-          'Content-Type': 'video/webm'
+          'Content-Type': mp4Chunk.type === 'video/mp4' ? 'video/mp4' : 'video/webm'
         }
       });
 
       if (!response.ok) {
+        console.error(`Upload failed for chunk ${partNumber}:`, response.status, response.statusText);
         throw new Error(`Upload failed with status ${response.status}: ${response.statusText}`);
       }
 
       const etag = response.headers.get('ETag')?.replace(/"/g, '');
       if (!etag) {
+        console.error(`No ETag received for chunk ${partNumber}`);
         throw new Error('No ETag received from S3');
       }
+
+      console.log(`Chunk ${partNumber} uploaded successfully, ETag: ${etag}`);
 
       // Only add to uploadedParts if we have valid data
       if (partNumber > 0 && etag && etag.length > 0) {
         this.uploadedParts.push({ PartNumber: partNumber, ETag: etag });
+        console.log(`Added chunk ${partNumber} to uploaded parts. Total parts: ${this.uploadedParts.length}`);
       }
       
     } catch (error) {
@@ -2176,96 +2393,41 @@ private handleStopSharing() {
   }
 
   submitBotInterview() {
-    this.submitAnswer();
-    
-    // Stop recording and finalize upload before submitting interview
-    this.stopRecording().then(() => {
-      // Recording completed successfully, now submit the interview
+    try {
+      console.log('Submitting bot interview...');
+      this.submitAnswer();
+      
+      // Submit the interview (recording should already be stopped and uploaded)
       this.commonService.submitbotinterview(this.token).subscribe({
         next: (res: any) => {
+          console.log('Interview submission response:', res);
           if(res.success) {
             if(!this.timerExpired){
               this.interviewCompleted = true;
-              this.selectedSkillId = null
-              this.currentSelectedQuestion = 0
+              this.selectedSkillId = null;
+              this.currentSelectedQuestion = 0;
+              console.log('Interview completed successfully');
             }
           } else {
-            this.selectedSkillId = null
-              this.currentSelectedQuestion = 0
-              if (isPlatformBrowser(this.platformId)) {
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'Error: Bot Interview',
-                  detail: res.message
-                });
-              }
-          }
-        }, error: (err: any) => {
-        if (isPlatformBrowser(this.platformId)) {
-          if(err.status == 401){
-            this.loadingService.hideLoading();
-            this.stopCamera();
-            this.stopRecording().catch(error => {
-              // Failed to stop recording
-            });
-            
-            // Force hard refresh to clear any remaining recording indicators
+            this.selectedSkillId = null;
+            this.currentSelectedQuestion = 0;
             if (isPlatformBrowser(this.platformId)) {
-              window.location.href = '/home';
-            } else {
-            this.rotuer.navigate(['/home']);
-            }
-            
-            if (!this.isExpiredToastDisplayed) {
-              setTimeout(() => {
-                this.toastService.add({
-                  summary: 'Error',
-                  severity: 'error',
-                  detail: 'Token has expired'
-                });
-                this.isExpiredToastDisplayed = true; 
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error: Bot Interview',
+                detail: res.message || 'Interview submission failed'
               });
             }
-          } else {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error: Bot Interview',
-              detail: this.userService.getErrorMassage()
-            });
           }
-        }
-      }
-    });
-    }).catch(error => {
-      // Recording stop failed, but still submit the interview
-      console.error('❌ Failed to stop recording before interview submission:', error);
-      
-      this.commonService.submitbotinterview(this.token).subscribe({
-        next: (res: any) => {
-          if(res.success) {
-            if(!this.timerExpired){
-              this.interviewCompleted = true;
-              this.selectedSkillId = null
-              this.currentSelectedQuestion = 0
-            }
-          } else {
-            this.selectedSkillId = null
-              this.currentSelectedQuestion = 0
-              if (isPlatformBrowser(this.platformId)) {
-                this.toastService.add({
-                  severity: 'error',
-                  summary: 'Error: Bot Interview',
-                  detail: res.message
-                });
-              }
-          }
-        }, error: (err: any) => {
+        }, 
+        error: (err: any) => {
+          console.error('Interview submission error:', err);
           if (isPlatformBrowser(this.platformId)) {
             if(err.status == 401){
               this.loadingService.hideLoading();
               this.stopCamera();
               this.stopRecording().catch(error => {
-                // Failed to stop recording
+                console.error('Failed to stop recording:', error);
               });
               
               // Force hard refresh to clear any remaining recording indicators
@@ -2289,13 +2451,20 @@ private handleStopSharing() {
               this.toastService.add({
                 severity: 'error',
                 summary: 'Error: Bot Interview',
-                detail: this.userService.getErrorMassage()
+                detail: this.userService.getErrorMassage() || 'Failed to submit interview'
               });
             }
           }
         }
       });
-    });
+    } catch (error) {
+      console.error('Error in submitBotInterview:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error: Bot Interview',
+        detail: 'Failed to submit interview: ' + (error as Error).message
+      });
+    }
   }
 
   onInterviewCompleted(){
@@ -2830,6 +2999,117 @@ private handleStopSharing() {
     // Update tracking integration component if available
     if (this.trackingIntegration) {
       this.trackingIntegration.updateFacialTracking(enabled);
+    }
+  }
+
+  /**
+   * Toggle video conversion on/off
+   */
+  public toggleVideoConversion(enabled: boolean): void {
+    this.enableVideoConversion = enabled;
+    console.log(`Video conversion ${enabled ? 'enabled' : 'disabled'}`);
+  }
+
+  /**
+   * Disable video conversion temporarily if there are issues
+   */
+  public disableVideoConversionTemporarily(): void {
+    this.enableVideoConversion = false;
+    this.toastService.add({
+      severity: 'warn',
+      summary: 'Video Conversion Disabled',
+      detail: 'Video conversion has been temporarily disabled due to issues. Uploading original WebM format.'
+    });
+  }
+
+  /**
+   * Test upload process with a small dummy chunk
+   */
+  public async testUploadProcess(): Promise<void> {
+    try {
+      console.log('Testing upload process...');
+      
+      // Create a small test blob
+      const testBlob = new Blob(['test data'], { type: 'video/webm' });
+      
+      // Test the upload process
+      await this.uploadChunkToS3(testBlob, 999);
+      
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Upload Test',
+        detail: 'Upload process test completed successfully'
+      });
+    } catch (error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Test Failed',
+        detail: `Upload test failed: ${error}`
+      });
+    }
+  }
+
+  /**
+   * Get current upload status for debugging
+   */
+  public getUploadStatus(): any {
+    return {
+      isRecording: this.isRecording,
+      bufferChunks: this.bufferChunks.length,
+      uploadedParts: this.uploadedParts.length,
+      pendingUploads: this.pendingUploads.length,
+      chunkIndex: this.chunkIndex,
+      uploadId: this.uploadId,
+      uploadKey: this.uploadKey,
+      enableVideoConversion: this.enableVideoConversion,
+      ffmpegReady: this.videoConversionService.isReadyForConversion()
+    };
+  }
+
+  /**
+   * Force complete all uploads (for debugging)
+   */
+  public async forceCompleteUploads(): Promise<void> {
+    try {
+      console.log('Force completing all uploads...');
+      const success = await this.ensureAllChunksUploadedAndComplete();
+      
+      if (success) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Upload Complete',
+          detail: 'All uploads completed successfully'
+        });
+      } else {
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Upload Failed',
+          detail: 'Failed to complete uploads'
+        });
+      }
+    } catch (error) {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Upload Failed',
+        detail: `Failed to complete uploads: ${error}`
+      });
+    }
+  }
+
+  /**
+   * Retry the upload and submit process
+   */
+  public async retrySubmitProcess(): Promise<void> {
+    try {
+      console.log('Retrying submit process...');
+      await this.submitInterviewAndStopRecording();
+    } catch (error) {
+      console.error('Error retrying submit process:', error);
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Retry Failed',
+        detail: 'Failed to retry submission process'
+      });
     }
   }
 
