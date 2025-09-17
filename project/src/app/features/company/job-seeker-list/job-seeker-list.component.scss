@@ -648,7 +648,6 @@
 .candidate-details-row {
   display: flex;
   align-items: flex-start;
-  gap: 24px;
   width: 100%;
 }
 
@@ -818,6 +817,30 @@
   font-weight: 400;
   line-height: 24px;
   /* 200% */
+}
+
+// Education value specific styles - allows wrapping
+.education-details-value {
+  color: #444;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  max-width: 100%;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+// Education column that spans across two columns
+.education-span-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 2 1 0; // Takes up 2/3 of the available space (spans 2 columns)
 }
 
 // Experience and Salary input styles for filter box

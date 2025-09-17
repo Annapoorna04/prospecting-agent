@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy } from "@angular/core";
+import { Component, OnInit, Input, ViewChild, Inject, PLATFORM_ID, OnDestroy, ChangeDetectorRef } from "@angular/core";
 import { FormGroup, FormBuilder, FormControl } from "@angular/forms";
 import { Store } from "@ngrx/store";
 import { Panel } from "primeng/panel";
@@ -214,6 +214,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   slotSelectionPopup = false;
   slotData: any;
   interviewData: any;
+  botInterviewPercentages: { [key: number]: number } = {};
+
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -228,7 +230,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     private availabilityService: AvailabilityService,
     private interviewService: InterviewerService,
     private commonService: CommonService,
-    private candidateService: CandidateService) {
+    private candidateService: CandidateService,
+    private cdr: ChangeDetectorRef) {
     this.route.queryParams.subscribe((params: any) => {
       if (params?.interviewStatus) {
         this.fethedInterviewStatus = params?.interviewStatus
@@ -630,6 +633,19 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         } else {
           this.interviewList = [];
         }
+        
+        this.interviewList = allInterviews.map((interviewData: any) => {
+          let formData = { ...interviewData }
+          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+          formData.localDate = utcTime.date
+          formData.localTime = utcTime.time
+          
+          // Fetch bot interview percentage for completed bot interviews
+          this.fetchBotInterviewPercentage(formData);
+          
+          return formData
+        })
+        
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
         this.loader.hideLoading()
@@ -1393,6 +1409,60 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       this.routerSubscription.unsubscribe();
     }
   }
+
+  // Completed statuses for showing bot interview percentage
+  completedStatuses = [
+    'InterviewCompleted',
+    'Selected',
+    'Rejected',
+  ];
+
+  // Check if interview status is completed
+  isInterviewCompleted(status: string | null | undefined): boolean {
+    return status ? this.completedStatuses.includes(status) : false;
+  }
+
+  // Fetch bot interview percentage for completed bot interviews
+  fetchBotInterviewPercentage(interviewData: any): void {
+    if (interviewData.interviewType === 1 && 
+        this.isInterviewCompleted(interviewData.status) && 
+        !this.botInterviewPercentages[interviewData.interviewScheduleID]) {
+      
+      this.companySerice.getbotinterviewdetails(interviewData.interviewScheduleID).subscribe({
+        next: (res: any) => {
+          if (res.success && res.data && res.data.percentage !== undefined) {
+            this.botInterviewPercentages[interviewData.interviewScheduleID] = res.data.percentage;
+            this.cdr.detectChanges(); // Trigger change detection
+          }
+        },
+        error: (err: any) => {
+          // Silently handle error - don't show percentage if API fails
+        }
+      });
+    }
+  }
+
+  // Get bot interview percentage for display
+  getBotInterviewPercentage(interviewData: any): number | null {
+    return this.botInterviewPercentages[interviewData.interviewScheduleID] || null;
+  }
+
+  // Get color for percentage based on score ranges
+  getPercentageColor(percentage: number | null): string {
+    if (percentage === null || percentage === undefined) {
+      return '#22BD52'; // Default green fallback
+    }
+    
+    if (percentage >= 0 && percentage < 40) {
+      return '#FF0000';
+    } else if (percentage >= 40 && percentage < 70) {
+      return '#EDCA05';
+    } else if (percentage >= 70 && percentage <= 100) {
+      return '#52ABD7'; 
+    }
+    return '#22BD52'; // Default green fallback
+  }
+
   public refreshInterviews(): void {
     this.resetPaginationState();
     this.fetchAllInterviews();

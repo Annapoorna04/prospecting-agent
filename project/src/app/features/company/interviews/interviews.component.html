@@ -184,12 +184,15 @@
                            </div>
                            <div>
                               <div style="font-size: 11px; color: #797979;">
-                                 <ng-container *ngIf="interviewData?.botRemainingTime; else noLinkLabel">
+                                 <ng-container *ngIf="interviewData?.botRemainingTime">
                                     Link Active For
                                  </ng-container>
-                                 <ng-template #noLinkLabel>
+                                 <ng-container *ngIf="!interviewData?.botRemainingTime && isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
+                                    Percentage
+                                 </ng-container>
+                                 <ng-container *ngIf="!interviewData?.botRemainingTime && (!isInterviewCompleted(interviewData?.status) || getBotInterviewPercentage(interviewData) === null)">
                                     No Link Active
-                                 </ng-template>
+                                 </ng-container>
                               </div>
                               <div style="font-size: 12px;">
                                  <ng-container *ngIf="interviewData?.botRemainingTime">
@@ -202,7 +205,10 @@
                                        <span style="color: red;">Link expired</span>
                                     </ng-template>
                                  </ng-container>
-                                 <ng-container *ngIf="!interviewData?.botRemainingTime">
+                                 <ng-container *ngIf="!interviewData?.botRemainingTime && isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
+                                    <span [style.color]="getPercentageColor(getBotInterviewPercentage(interviewData))" style="font-weight: 500;">{{ getBotInterviewPercentage(interviewData) }}%</span>
+                                 </ng-container>
+                                 <ng-container *ngIf="!interviewData?.botRemainingTime && (!isInterviewCompleted(interviewData?.status) || getBotInterviewPercentage(interviewData) === null)">
                                     <span style="color: #999;">-</span>
                                  </ng-container>
                               </div>

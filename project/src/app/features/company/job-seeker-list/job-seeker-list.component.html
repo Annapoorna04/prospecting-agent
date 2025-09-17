@@ -119,11 +119,18 @@
                                                 {{appliedListData?.expectedSalary | numberWithCommas}}</div>
                                         </div>
                                     </div>
-                                    <div class="candidate-details-row education-row">
-                                        <div class="candidate-details-label">Highest Education :</div>
-                                        <div class="candidate-details-value education-value ellipsis">
-                                            {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' |
-                                            async}} - {{appliedListData?.educations[0]?.school || 'N/A'}}
+                                    <div class="candidate-details-row">
+                                        <div class="candidate-details-col">
+                                            <div class="candidate-details-label">Registration Date</div>
+                                            <div class="candidate-details-value">
+                                                {{appliedListData?.regDate | date:'dd MMM, yyyy'}}
+                                            </div>
+                                        </div>
+                                        <div class="candidate-details-col education-span-col">
+                                            <div class="candidate-details-label">Highest Education</div>
+                                            <div class="education-details-value">
+                                                {{appliedListData?.educations[0]?.degreeID | idToNamePipe : 'degreeID' | async}} {{appliedListData?.educations[0]?.school || 'N/A'}}
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="candidate-details-row skills-row">
