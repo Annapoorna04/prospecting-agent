@@ -1,5 +1,5 @@
 <hb-spinner></hb-spinner>
-<hb-header-navbar feature="company"></hb-header-navbar>
+<hb-header-navbar feature="company" *ngIf="userType !== 'CANDIDATE'"></hb-header-navbar>
 <div class="candidate-details-container" *ngIf="candidateDetails && jobDetails">
   <!-- Candidate Header with Back Button -->
   <div class="candidate-header-row">
@@ -341,13 +341,13 @@
                   </div>
 
                   <div class="feedback-buttons-container">
-                    <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(i)">
+                    <button class="feedback-btn" *ngIf="!isBotInterview(i) && userType !== 'CANDIDATE'" (click)="viewInterviewerFeedback(i)">
                       View interviewer(s) feedback
                     </button>
                     <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(i)">
                       View jobseeker feedback
                     </button>
-                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i)" (click)="viewInterviewScore()">
+                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'" (click)="viewInterviewScore()">
                       View detailed analysis
                     </button>
                   </div>

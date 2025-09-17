@@ -36,6 +36,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   interviewRoundDetails: any = {};
   allInterviewRoundDetails: any[] = []; // Store all rounds data
   userLoginType: string = '';
+  userType: string = '';
   appliedDate: string | null = null; // Store the applied date
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
@@ -221,6 +222,8 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   ngOnInit() {
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
+    this.userType = storedData.userType[0] || '';    
     this.route.paramMap.subscribe((e: any) => {
       if (e.params) {
         this.interviewId = e.params.id
