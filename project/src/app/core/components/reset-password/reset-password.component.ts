@@ -166,6 +166,10 @@ export class ResetPasswordComponent {
       this.rotuer.navigateByUrl(`/login/interviewer`);
     } else if (this.userType == 'SUPER_ADMIN') {
       this.rotuer.navigateByUrl(`/login/superAdmin`);
+    } else if(this.userType == 'COMPANY_ADMIN') {
+      this.rotuer.navigateByUrl(`/login/company`);
+    } else {
+      this.rotuer.navigateByUrl(`/home`);
     }
   }
 }

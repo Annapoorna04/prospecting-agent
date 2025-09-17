@@ -24,7 +24,8 @@ ngOnInit() {
 
 logOut() {
   this.userService.clearLoginUser();
-  this.router.navigateByUrl('/home')
+  // this.router.navigateByUrl('/home')
+  window.location.href = '/home';
 }
 
 skip(){
