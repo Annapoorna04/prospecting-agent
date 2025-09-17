@@ -1651,7 +1651,7 @@ isRecording: boolean = false;
 recordingStooppedByUser: boolean = false;
 
 private bufferChunks: Blob[] = [];
-private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; 
+private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024; // 5MB minimum as per AWS S3 multipart upload requirements 
 
 
   async startRecording() {
@@ -1788,8 +1788,8 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
             console.log(`Buffer reached 7MB, uploading chunk ${this.chunkIndex}`);
             // Upload chunk asynchronously without blocking the MediaRecorder
             this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
-            // Keep last 1MB in buffer to ensure smooth transitions
-            this.bufferChunks = this.bufferChunks.slice(-1);
+            // Clear buffer completely to prevent flickering - no overlap needed
+            this.bufferChunks = [];
           }
         }
       };
@@ -1813,7 +1813,7 @@ private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
         }
       };
 
-      this.mediaRecorder.start(10000);
+      this.mediaRecorder.start(8000);
       this.isRecording = true;
 
     } catch (error) {
