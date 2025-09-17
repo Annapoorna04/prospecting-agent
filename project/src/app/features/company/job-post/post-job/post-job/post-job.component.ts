@@ -212,7 +212,6 @@ export class PostJobComponent implements OnInit {
   selectedPOCIDs: number[] = [];
   selectedJobBenefitIDs: number[] = [];
 
-  // Performance optimization: Cache for city lookups
   private cityNameCache = new Map<number, string>();
   private cityDataCache = new Map<number, any>();
   showAllPOCs = false;
@@ -388,7 +387,6 @@ export class PostJobComponent implements OnInit {
             ? data?.jobPostLocations
             : [];
 
-          // Fix: Populate jobPostLocations array for tag display
           this.jobPostLocations = data?.jobPostLocations
             ? data?.jobPostLocations
             : [];
@@ -835,6 +833,14 @@ export class PostJobComponent implements OnInit {
         });
       }
     }
+  }
+  redistributeQuestionsForAllRounds(): void {
+    this.ensureBotSkillsAreComplete();
+    this.jobInterviewRounds.forEach((round: any, index: number) => {
+      if (round.interviewType === 1) {
+        this.recalculateQuestionDistribution(round);
+      }
+    });
   }
   resetDropdownIfNotAdded(type: 'required' | 'desired'): void {
     const control = type === 'required'
@@ -1468,7 +1474,6 @@ export class PostJobComponent implements OnInit {
       control.get('skillID')?.value
     );
     
-    // Get all current skill IDs from selection lists
     const currentRequiredSkillIds = this.reqSkillSelectionList
       .filter(skill => skill && skill.skillID !== null)
       .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
@@ -1479,11 +1484,9 @@ export class PostJobComponent implements OnInit {
     
     const allCurrentSkillIds = [...currentRequiredSkillIds, ...currentDesiredSkillIds];
     
-    // Remove skills that are no longer in the selection lists
     const skillsToRemove = existingSkillIds.filter(skillId => !allCurrentSkillIds.includes(skillId));
     
     if (skillsToRemove.length > 0) {
-      // Remove skills that are no longer in selection lists
       for (let i = this.botInterviewRoundFromArray.controls.length - 1; i >= 0; i--) {
         const control = this.botInterviewRoundFromArray.controls[i];
         const skillId = control.get('skillID')?.value;
@@ -1493,7 +1496,6 @@ export class PostJobComponent implements OnInit {
       }
     }
     
-    // Add missing required skills
     this.reqSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1511,7 +1513,6 @@ export class PostJobComponent implements OnInit {
       }
     });
     
-    // Add missing desired skills
     this.desSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1529,7 +1530,6 @@ export class PostJobComponent implements OnInit {
       }
     });
     
-    // Ensure Problem Solving skill is always present for bot interviews
     const problemSolvingSkills = this.skillOptions.filter((x: any) => x.skillName === 'Problem Solving');
     const existingProblemSolvingIds = this.botInterviewRoundFromArray.controls
       .map(control => control.get('skillID')?.value)
@@ -1560,7 +1560,6 @@ export class PostJobComponent implements OnInit {
       return;
     }
     
-    // Get all current skill IDs from selection lists
     const currentRequiredSkillIds = this.reqSkillSelectionList
       .filter(skill => skill && skill.skillID !== null)
       .map(skill => typeof skill.skillID === 'object' ? skill.skillID?.skillID : skill.skillID);
@@ -1571,11 +1570,9 @@ export class PostJobComponent implements OnInit {
     
     const allCurrentSkillIds = [...currentRequiredSkillIds, ...currentDesiredSkillIds];
     
-    // Remove skills that are no longer in the selection lists
     const skillsToRemove = existingSkillIds.filter(skillId => !allCurrentSkillIds.includes(skillId));
     
     if (skillsToRemove.length > 0) {
-      // Remove skills that are no longer in selection lists
       for (let i = this.interviewRoundFromArray.controls.length - 1; i >= 0; i--) {
         const control = this.interviewRoundFromArray.controls[i];
         const skillId = control.get('skillID')?.value;
@@ -1585,7 +1582,6 @@ export class PostJobComponent implements OnInit {
       }
     }
     
-    // Add missing required skills
     this.reqSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -1609,7 +1605,6 @@ export class PostJobComponent implements OnInit {
       }
     });
     
-    // Add missing desired skills
     this.desSkillSelectionList.forEach((skill: any) => {
       if (!skill || skill.skillID === null) {
         return;
@@ -2208,6 +2203,8 @@ export class PostJobComponent implements OnInit {
             this.ensureBotSkillsAreComplete();
           }
           this.removeDuplicateBotSkills();
+          
+          this.recalculateQuestionDistribution(existingRound);
         }
         if (existingRound.interviewType !== 1 && existingRound?.interviewRoundSkills?.length > 0) {
           setTimeout(() => {
@@ -2807,6 +2804,8 @@ export class PostJobComponent implements OnInit {
       if (this.desSkillSelectionList.length === 0) this.addDesiredSkillRow();
     }
     this.checkDuplicateSkills();
+    
+    this.redistributeQuestionsForAllRounds();
   }
   updateJobInterviewRonds(skill: any, type: any) {
     if (this.jobInterviewRounds.length >= 1) {
@@ -4136,6 +4135,8 @@ export class PostJobComponent implements OnInit {
       }
     }
     this.checkDuplicateSkills();
+    
+    this.redistributeQuestionsForAllRounds();
   }
   onRequiredYearsChange(event: any, i: number) {
     this.reqSkillSelectionList[i].years = event;
@@ -4181,6 +4182,8 @@ export class PostJobComponent implements OnInit {
       }
     }
     this.checkDuplicateSkills();
+    
+    this.redistributeQuestionsForAllRounds();
   }
   onDesiredYearsChange(event: any, i: number) {
     this.desSkillSelectionList[i].years = event;
