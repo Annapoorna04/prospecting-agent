@@ -222,16 +222,41 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       if (this.isDropdownOpen && this.highlightedOptionIndex >= 0 && this.highlightedOptionIndex < this.filteredOptions.length) {
         this.selectOption(this.filteredOptions[this.highlightedOptionIndex]);
         event.preventDefault();
+      } else if (this.searchText && this.isSearchTextInOptions()) {
+        // If the typed text matches an option, select that option
+        const matchingOption = this.options.find(option => 
+          (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+        );
+        if (matchingOption) {
+          this.selectOption(matchingOption);
+        }
+        event.preventDefault();
       } else if (this.searchText && !this.isSearchTextInOptions()) {
-        this.addNewValue();
+        // If the typed text doesn't match any option, clear it and mark as invalid
+        this.searchText = '';
+        this.selectedOption = null;
+        this.onChange(null);
+        this.onTouched();
         event.preventDefault();
       }
     }
   }
 
   onSearchBlur() {
-    if (this.searchText && !this.isSearchTextInOptions()) {
-      this.addNewValue();
+    if (this.searchText && this.isSearchTextInOptions()) {
+      // If the typed text matches an option, select that option
+      const matchingOption = this.options.find(option => 
+        (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+      );
+      if (matchingOption) {
+        this.selectOption(matchingOption);
+      }
+    } else if (this.searchText && !this.isSearchTextInOptions()) {
+      // If the typed text doesn't match any option, clear it and mark as invalid
+      this.searchText = '';
+      this.selectedOption = null;
+      this.onChange(null);
+      this.onTouched();
     }
   }
 
@@ -269,6 +294,22 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
     setTimeout(() => {
       this.isDropdownOpen = false;
       this.onTouched();
+      
+      // If the typed text matches an option, select that option
+      if (this.searchText && this.isSearchTextInOptions()) {
+        const matchingOption = this.options.find(option => 
+          (option[this.optionLabel] || '').toLowerCase() === this.searchText.toLowerCase()
+        );
+        if (matchingOption) {
+          this.selectOption(matchingOption);
+        }
+      } else if (this.searchText && !this.isSearchTextInOptions()) {
+        // If the typed text doesn't match any option, clear it and mark as invalid
+        this.searchText = '';
+        this.selectedOption = null;
+        this.onChange(null);
+        this.onTouched();
+      }
     }, 150);
   }
 
