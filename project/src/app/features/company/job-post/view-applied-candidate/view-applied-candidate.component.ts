@@ -1725,6 +1725,90 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
   }
 
+  validateAndSubmitForm() {
+    this.markFormGroupTouched(this.candidateFormGroup);
+    
+    if (this.keySkillsFormGroup) {
+      this.markFormGroupTouched(this.keySkillsFormGroup);
+      
+      const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+      if (skillsArray) {
+        skillsArray.controls.forEach(skillControl => {
+          if (skillControl instanceof FormGroup) {
+            this.markFormGroupTouched(skillControl as FormGroup);
+          } else {
+            skillControl.markAsTouched();
+          }
+        });
+      }
+    }
+
+    if (this.isFormValid()) {
+      this.postCandidateInvitation();
+    } else {
+      const missingFields = this.getMissingFieldNames();
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: `Please fill in the following required fields: ${missingFields.join(', ')}`
+      });
+    }
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup | FormArray) {
+    Object.keys(formGroup.controls).forEach(key => {
+      const control = formGroup.get(key);
+      if (control) {
+        control.markAsTouched();
+        if (control instanceof FormGroup) {
+          this.markFormGroupTouched(control);
+        } else if (control instanceof FormArray) {
+          this.markFormGroupTouched(control);
+        }
+      }
+    });
+  }
+
+  private getMissingFieldNames(): string[] {
+    const missingFields: string[] = [];
+
+    if (this.candidateFormGroup.get('firstName')?.invalid && this.candidateFormGroup.get('firstName')?.touched) {
+      missingFields.push('First Name');
+    }
+    if (this.candidateFormGroup.get('lastName')?.invalid && this.candidateFormGroup.get('lastName')?.touched) {
+      missingFields.push('Last Name');
+    }
+    if (this.candidateFormGroup.get('email')?.invalid && this.candidateFormGroup.get('email')?.touched) {
+      missingFields.push('Email Address');
+    }
+    if (this.candidateFormGroup.get('mobile')?.invalid && this.candidateFormGroup.get('mobile')?.touched) {
+      missingFields.push('Mobile Number');
+    }
+    if (this.candidateFormGroup.get('locationID')?.invalid && this.candidateFormGroup.get('locationID')?.touched) {
+      missingFields.push('Location');
+    }
+
+    if (this.keySkillsFormGroup) {
+      const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
+      if (skillsArray) {
+        skillsArray.controls.forEach((skillControl, index) => {
+          if (skillControl instanceof FormGroup) {
+            const skillName = skillControl.get('skillID')?.invalid && skillControl.get('skillID')?.touched;
+            const yearsExp = skillControl.get('yearsOfExperience')?.invalid && skillControl.get('yearsOfExperience')?.touched;
+            
+            if (skillName) {
+              missingFields.push(`Skill ${index + 1} Name`);
+            }
+            if (yearsExp) {
+              missingFields.push(`Skill ${index + 1} Experience (Years)`);
+            }
+          }
+        });
+      }
+    }
+    return missingFields;
+  }
+
   postCandidateInvitation() {
     if (this.isSubmitting) {
       return;

@@ -813,13 +813,15 @@
 
         <div class="col-lg-3">
           <label for="mobile">Mobile Number<span class="mandatory">*</span></label>
-          <app-country-picker [formControl]="candidateFormGroup.get('mobile')" [isRequired]="true"
-            [hideVerifyForIndia]="true" [defaultCountry]="getStableCountryCode()"
-            [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
-            [selectedCountryNameInput]="getSelectedCountryName()" [isCanada]="isCurrentCountryCanada()"
-            [isPhoneVerified]="isPhoneVerified" verifybutton="notverified" (updateValue)="updateMobileValue($event)"
-            (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10">
-          </app-country-picker>
+          <div [ngClass]="{'error-field': candidateFormGroup.get('mobile')?.invalid && candidateFormGroup.get('mobile')?.touched}">
+            <app-country-picker [formControl]="candidateFormGroup.get('mobile')" [isRequired]="true"
+              [hideVerifyForIndia]="true" [defaultCountry]="getStableCountryCode()"
+              [defaultNumber]="candidateFormGroup?.get('mobile')?.value"
+              [selectedCountryNameInput]="getSelectedCountryName()" [isCanada]="isCurrentCountryCanada()"
+              [isPhoneVerified]="isPhoneVerified" verifybutton="notverified" (updateValue)="updateMobileValue($event)"
+              (mobileVerifiedStatus)="onMobileVerified($event)" maxlength="10">
+            </app-country-picker>
+          </div>
         </div>
       </div>
 
@@ -829,7 +831,7 @@
           <app-custom-dropdown #locationDropdown [options]="formattedCity"
             [formControl]="candidateFormGroup.controls.locationID" [optionLabel]="'name'" [optionValue]="'id'"
             [placeholder]="'Location'" [searchable]="true" (selectionChange)="onLocationChange($event)"
-            [ngClass]="{'error-field': candidateFormGroup.get('locationID')?.invalid && candidateFormGroup.get('locationID')?.touched}">
+            [error]="!!(candidateFormGroup.get('locationID')?.invalid && candidateFormGroup.get('locationID')?.touched)">
           </app-custom-dropdown>
         </div>
       </div>
@@ -857,7 +859,7 @@
                 [formControl]="getSkillFormControl(data, 'skillID')" [optionLabel]="'skillName'"
                 [optionValue]="'skillID'" [placeholder]="'Skill type'" [searchable]="true" [allowAddNew]="true"
                 (selectionChange)="onSkillChange($event, pointIndex)"
-                [ngClass]="{'error-field': data.get('skillID')?.invalid && data.get('skillID')?.touched}">
+                [error]="!!(data.get('skillID')?.invalid && data.get('skillID')?.touched)">
                 <ng-template pTemplate="emptyfilter">
                   <div class="no-results">
                     <p>No skills found.</p>
@@ -904,7 +906,7 @@
           <button type="button" class="cancel-btn" (click)="onClose()">
             Cancel
           </button>
-          <button type="button" class="add-round-btn" [disabled]="!isFormValid()" (click)="postCandidateInvitation()">
+          <button type="button" class="add-round-btn" (click)="validateAndSubmitForm()">
             Add Candidate
           </button>
         </div>
