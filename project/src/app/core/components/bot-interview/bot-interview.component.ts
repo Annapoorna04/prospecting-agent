@@ -1146,6 +1146,7 @@ export class BotInterviewComponent implements OnDestroy {
         if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
           const completionSuccess = await this.attemptMultipartCompletion();
           if (completionSuccess) {
+            this.uploadCompleted = true; // Mark upload as completed
             return true;
           } else {
             return false;
@@ -1170,6 +1171,7 @@ export class BotInterviewComponent implements OnDestroy {
   recordingStooppedByUser: boolean = false;
   private bufferChunks: Blob[] = [];
   private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
+  private uploadCompleted: boolean = false;
   async startRecording() {
     if (this.isScreenSharingActive && this.screenStream && this.screenStream.active) {
       return;
@@ -1289,6 +1291,7 @@ export class BotInterviewComponent implements OnDestroy {
         await this.waitForAllChunksUploaded();
         const completeRes = await firstValueFrom(this.commonService
           .completeMultipartUpload(this.uploadId, this.uploadKey, this.uploadedParts));
+        this.uploadCompleted = true; // Mark upload as completed
         if (this.recordingStooppedByUser) {
           alert('⚠️ Please do not stop recording manually. Restarting...');
           this.recordingStooppedByUser = false;
@@ -1355,6 +1358,7 @@ export class BotInterviewComponent implements OnDestroy {
       if (this.uploadedParts.length > 0 && this.uploadId && this.uploadKey) {
         const completionSuccess = await this.attemptMultipartCompletion();
         if (completionSuccess) {
+          this.uploadCompleted = true; // Mark upload as completed
         } else {
         }
       } else {
@@ -1378,6 +1382,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.uploadedParts = [];
       this.pendingUploads = [];
       this.bufferChunks = [];
+      this.uploadCompleted = false;
       this.isScreenSharingActive = false;
       this.isCameraOn = false;
       if (this.videoElement?.nativeElement) {
@@ -1409,6 +1414,13 @@ export class BotInterviewComponent implements OnDestroy {
       if (chunk.size === 0) {
         return;
       }
+      
+      // Prevent uploads after multipart upload is completed
+      if (this.uploadCompleted) {
+        console.log('Upload skipped - multipart upload already completed');
+        return;
+      }
+      
       let mp4Chunk: Blob;
       if (this.enableVideoConversion) {
         try {
