@@ -324,7 +324,7 @@
 
                 <!-- Right Side: Video & Feedback Buttons - Exactly like applied-candidate-details -->
                 <div class="video-feedback-section">
-                  <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i)" (click)="viewVideo(i)">
+                  <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i) && userType !== 'CANDIDATE'" (click)="viewVideo(i)">
                     <img src="assets/images-v2/Rectangle 34624251.svg" alt="Video Thumbnail" class="video-preview">
                     <div class="video-overlay">
                       <div class="icons-container">
