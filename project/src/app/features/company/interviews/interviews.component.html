@@ -188,7 +188,7 @@
                                     Link Active For
                                  </ng-container>
                                  <ng-container *ngIf="!interviewData?.botRemainingTime && isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
-                                    Percentage
+                                    {{ getBotInterviewOverallStatus(interviewData) || 'N/A' }}
                                  </ng-container>
                                  <ng-container *ngIf="!interviewData?.botRemainingTime && (!isInterviewCompleted(interviewData?.status) || getBotInterviewPercentage(interviewData) === null)">
                                     No Link Active

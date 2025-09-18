@@ -106,21 +106,21 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   ];
   interviewStatus = [
     { name: 'Shortlisted', value: 'AppShortlisted' },
-    { name: 'NotShortlisted', value: 'NotShortlisted' },
-    { name: 'CancelledByCandidate', value: 'CancelledByCandidate' },
-    { name: 'CancelledByInterviewer', value: 'CancelledByInterviewer' },
-    { name: 'CancelledByCompany', value: 'CancelledByCompany' },
-    { name: 'InterviewScheduled', value: 'InterviewScheduled' },
-    { name: 'InterviewCompleted', value: 'InterviewCompleted' },
-    { name: 'FeedbackPending', value: 'FeedbackPending' },
+    { name: 'Not Shortlisted', value: 'NotShortlisted' },
+    { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
+    { name: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
+    { name: 'Cancelled By Company', value: 'CancelledByCompany' },
+    { name: 'Interview Scheduled', value: 'InterviewScheduled' },
+    { name: 'Interview Completed', value: 'InterviewCompleted' },
+    { name: 'Feedback Pending', value: 'FeedbackPending' },
     { name: 'Rescheduled', value: 'Rescheduled' },
     { name: 'Pending', value: 'Pending' },
-    { name: 'EmailSent', value: 'EmailSent' },
+    { name: 'Email Sent', value: 'EmailSent' },
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
-    { name: 'OnHold', value: 'OnHold' },
-    { name: 'DecisionPending', value: 'DecisionPending' },
-    { name: 'NoShow', value: 'NoShow' },
+    { name: 'On Hold', value: 'OnHold' },
+    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'No Show', value: 'NoShow' },
   ]
   getStatusDisplayName(statusName: any): string {
     switch (statusName) {
@@ -175,9 +175,9 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { name: 'Email Sent', value: 'EmailSent' },
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
-    { name: 'OnHold', value: 'OnHold' },
-    { name: 'DecisionPending', value: 'DecisionPending' },
-    { name: 'NoShow', value: 'NoShow' },
+    { name: 'On Hold', value: 'OnHold' },
+    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'No Show', value: 'NoShow' },
   ]
   reschedulePopup: boolean = false;
   interviewTypesListMaster: any = []
@@ -214,7 +214,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   slotSelectionPopup = false;
   slotData: any;
   interviewData: any;
-  botInterviewPercentages: { [key: number]: number } = {};
+  botInterviewData: { [key: number]: { percentage: number; overallStatus: string } } = {};
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -1426,12 +1426,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   fetchBotInterviewPercentage(interviewData: any): void {
     if (interviewData.interviewType === 1 && 
         this.isInterviewCompleted(interviewData.status) && 
-        !this.botInterviewPercentages[interviewData.interviewScheduleID]) {
+        !this.botInterviewData[interviewData.interviewScheduleID]) {
       
       this.companySerice.getbotinterviewdetails(interviewData.interviewScheduleID).subscribe({
         next: (res: any) => {
           if (res.success && res.data && res.data.percentage !== undefined) {
-            this.botInterviewPercentages[interviewData.interviewScheduleID] = res.data.percentage;
+            this.botInterviewData[interviewData.interviewScheduleID] = {
+              percentage: res.data.percentage,
+              overallStatus: res.data.overallStatus || 'N/A'
+            };
             this.cdr.detectChanges(); // Trigger change detection
           }
         },
@@ -1444,7 +1447,12 @@ export class InterviewsComponent implements OnInit, OnDestroy {
 
   // Get bot interview percentage for display
   getBotInterviewPercentage(interviewData: any): number | null {
-    return this.botInterviewPercentages[interviewData.interviewScheduleID] || null;
+    return this.botInterviewData[interviewData.interviewScheduleID]?.percentage || null;
+  }
+
+  // Get bot interview overall status for display
+  getBotInterviewOverallStatus(interviewData: any): string | null {
+    return this.botInterviewData[interviewData.interviewScheduleID]?.overallStatus || null;
   }
 
   // Get color for percentage based on score ranges

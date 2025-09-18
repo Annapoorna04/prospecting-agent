@@ -28,6 +28,9 @@ export class ViewInterviewComponent implements AfterViewInit {
   copied: boolean = false;
   showShareDialog = false;
   interviewId: number | null = null;
+  companyID: any;
+  companyName: string = '';
+  loggedInUserName: string = '';
   selectedStep: number = 0;
   prevStepIndex = 0;
   items: any[] = []
@@ -216,6 +219,15 @@ export class ViewInterviewComponent implements AfterViewInit {
   ) {
     const routerState = this.router.routerState.snapshot.url.split('/');
     this.userLoginType = routerState[1]
+    
+    // Initialize company and user data
+    const loginData = this.userService.getLoginData();
+    if (typeof loginData === 'object' && loginData !== null) {
+      this.companyID = loginData.companyID;
+      this.companyName = loginData.companyName || '';
+      this.loggedInUserName = `${loginData.firstName || ''} ${loginData.lastName || ''}`.trim();
+    }
+    
     this.store.select(selectMasterData).subscribe(data => {
       this.masterData = data;
     });
@@ -708,15 +720,41 @@ export class ViewInterviewComponent implements AfterViewInit {
       next: (res) => {
         const shareableLink = res?.data;
         if (shareableLink) {
+          // Encrypt email and build secure link
           const encryptedEmail = btoa(this.recipientEmail);
           const secureLink = `${shareableLink}&emailtoken=${encodeURIComponent(encryptedEmail)}`;
+
+          // Copy to clipboard
           this.clipboard.copy(secureLink);
           this.copied = true;
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Link copied',
-            detail: 'Secure link copied to clipboard.',
-            life: 3000
+
+          // Prepare payload for aggregator API
+          const payload = {
+            companyID: this.companyID,
+            toEmail: this.recipientEmail,
+            recordingUrl: secureLink,
+            companyName: this.companyName,
+            invitedByName: this.loggedInUserName
+          };
+
+          // Call aggregator API
+          this.companyService.sendRecordingShareEmail(payload).subscribe({
+            next: () => {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Secure link copied & sent via email.',
+                life: 3000
+              });
+            },
+            error: () => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Link copied but email could not be sent.',
+                life: 3000
+              });
+            }
           });
         } else {
           this.messageService.add({

@@ -50,10 +50,19 @@ export class InterviewerProfileComponent implements OnInit {
     { label: 'All', value: 'all' },
     { label: 'Shortlisted', value: 'AppShortlisted' },
     { label: 'Not Shortlisted', value: 'AppNotShortlisted' },
-    { label: 'Cancelled', value: 'Canceled' },
+    { label: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
+    { label: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
+    { label: 'Cancelled By Company', value: 'CancelledByCompany' },
     { label: 'Interview Scheduled', value: 'InterviewScheduled' },
     { label: 'Interview Completed', value: 'InterviewCompleted' },
-    { label: 'Feedback Remaining', value: 'FeedbackRemaining' },
+    { label: 'Feedback Pending', value: 'FeedbackPending' },
+    { label: 'Pending', value: 'Pending' },
+    { label: 'Email Sent', value: 'EmailSent' },
+    { label: 'Selected', value: 'Selected' },
+    { label: 'Rejected', value: 'Rejected' },
+    { label: 'On Hold', value: 'OnHold' },
+    { label: 'Decision Pending', value: 'DecisionPending' },
+    { label: 'No Show', value: 'NoShow' },
   ]
 
   // Add validation method for dropdown arrays
@@ -64,10 +73,19 @@ export class InterviewerProfileComponent implements OnInit {
         { label: 'All', value: 'all' },
         { label: 'Shortlisted', value: 'AppShortlisted' },
         { label: 'Not Shortlisted', value: 'AppNotShortlisted' },
-        { label: 'Cancelled', value: 'Canceled' },
+        { label: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
+        { label: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
+        { label: 'Cancelled By Company', value: 'CancelledByCompany' },
         { label: 'Interview Scheduled', value: 'InterviewScheduled' },
         { label: 'Interview Completed', value: 'InterviewCompleted' },
-        { label: 'Feedback Remaining', value: 'FeedbackRemaining' },
+        { label: 'Feedback Pending', value: 'FeedbackPending' },
+        { label: 'Pending', value: 'Pending' },
+        { label: 'Email Sent', value: 'EmailSent' },
+        { label: 'Selected', value: 'Selected' },
+        { label: 'Rejected', value: 'Rejected' },
+        { label: 'On Hold', value: 'OnHold' },
+        { label: 'Decision Pending', value: 'DecisionPending' },
+        { label: 'No Show', value: 'NoShow' },
       ];
     }
     

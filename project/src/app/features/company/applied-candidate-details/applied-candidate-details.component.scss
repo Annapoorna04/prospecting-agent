@@ -2668,13 +2668,14 @@
 }
 
 :host ::ng-deep .p-dialog-footer .p-button:not(.p-button-secondary) {
-  width: 117px !important;
+  min-width: 117px !important;
   height: 35px !important;
   flex-shrink: 0 !important;
   border-radius: 34px !important;
   border: 1px solid #19B00C !important;
   background: #19B00C !important;
   color: #FFF !important;
+  white-space: nowrap !important;
 }
 
 :host ::ng-deep .p-dialog-footer .p-button:not(.p-button-secondary):hover {

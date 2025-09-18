@@ -1281,6 +1281,10 @@ export class CompanyService {
     return this.http.get<any>(url);
   }
 
+  sendRecordingShareEmail(payload: any): Observable<any> {
+    return this.http.post(`${environment.aggBaseUrl}/company/sendrecordingshareemail`, payload);
+  }
+
 }
 
 export type getCompanyBenefitsResponse = Prettier<DataResponseType<ICompanyBenefit[]>>

@@ -59,6 +59,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   showShareDialog = false;
   hasShownSuccessToast: boolean = false; // Track if success toast has been shown
   isLoadingCandidateData: boolean = false; // Track if candidate data is being loaded
+  companyName: string = '';
+  loggedInUserName: string = '';
 
   // Video functionality properties
   videoPopup: boolean = false;
@@ -120,6 +122,13 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   ) {
     this.companyID = this.userService.getLoginData();
     this.companyID = this.companyID.companyID;
+    
+    // Initialize company and user data
+    const loginData = this.userService.getLoginData();
+    if (typeof loginData === 'object' && loginData !== null) {
+      this.companyName = loginData.companyName || '';
+      this.loggedInUserName = `${loginData.firstName || ''} ${loginData.lastName || ''}`.trim();
+    }
   }
 
   ngOnInit(): void {
@@ -2473,15 +2482,41 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       next: (res) => {
         const shareableLink = res?.data;
         if (shareableLink) {
+          // Encrypt email and build secure link
           const encryptedEmail = btoa(this.recipientEmail);
           const secureLink = `${shareableLink}&emailtoken=${encodeURIComponent(encryptedEmail)}`;
+
+          // Copy to clipboard
           this.clipboard.copy(secureLink);
           this.copied = true;
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Link copied',
-            detail: 'Secure link copied to clipboard.',
-            life: 3000
+
+          // Prepare payload for aggregator API
+          const payload = {
+            companyID: this.companyID,
+            toEmail: this.recipientEmail,
+            recordingUrl: secureLink,
+            companyName: this.companyName,
+            invitedByName: this.loggedInUserName
+          };
+
+          // Call aggregator API
+          this.companyService.sendRecordingShareEmail(payload).subscribe({
+            next: () => {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Secure link copied & sent via email.',
+                life: 3000
+              });
+            },
+            error: () => {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Link copied but email could not be sent.',
+                life: 3000
+              });
+            }
           });
         } else {
           this.toastService.add({
