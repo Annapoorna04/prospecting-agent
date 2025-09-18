@@ -872,7 +872,7 @@
               <input type="number" [formControl]="getSkillFormControl(data, 'yearsOfExperience')" pInputText
                 appNumberRange [range]="'yearexperience'" [min]="0" [max]="1000"
                 (keypress)="setValue($event, data.get('yearsOfExperience'))" placeholder="Years"
-                [ngClass]="{'error-field': data.get('yearsOfExperience')?.errors?.['required'] && data.get('yearsOfExperience')?.touched}" />
+                [ngClass]="{'error-field': (data.get('yearsOfExperience')?.errors?.['required'] || data.get('yearsOfExperience')?.errors?.['minimumExperience']) && data.get('yearsOfExperience')?.touched}" />
             </div>
 
             <div class="skill-field" style="flex:1;">

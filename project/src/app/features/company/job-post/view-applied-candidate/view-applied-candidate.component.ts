@@ -1385,8 +1385,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
-    const control = data.get(controlName);
+const control = data.get(controlName);
     return control as FormControl;
+  }
+
+  minimumExperienceValidator(control: AbstractControl): {[key: string]: any} | null {
+    const value = control.value;
+    if (value === null || value === undefined || value === 0) {
+      return { 'minimumExperience': { value: value, message: 'Experience must be greater than 0' } };
+    }
+    return null;
   }
 
   createKeySkillFormArray() {
@@ -1406,7 +1414,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
 
       yearsOfExperience: new FormControl<number>(0, {
         nonNullable: true,
-        validators: [Validators.required]
+        validators: [Validators.required, this.minimumExperienceValidator]
       }),
       monthsOfExperience: new FormControl<number>(0, {
         nonNullable: true
@@ -4834,7 +4842,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           const skillName = skillControl.get('skillName')?.value;
           const yearsOfExperience = skillControl.get('yearsOfExperience')?.value;
 
-          if (skillID && skillName && yearsOfExperience) {
+          if (skillID && skillName && yearsOfExperience && yearsOfExperience > 0) {
             hasAtLeastOneValidSkill = true;
           } else if (skillID || skillName || yearsOfExperience) {
             allSkillsValid = false;
