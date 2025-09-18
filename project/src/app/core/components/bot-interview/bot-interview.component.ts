@@ -1851,9 +1851,9 @@ export class BotInterviewComponent implements OnDestroy {
       } catch (error) {
       }
     }
-    this.submitBotInterview();
     await this.stopRecording().catch(error => {
     });
+    this.submitBotInterview();
     this.loadingService?.hideLoading?.();
     this.forceCleanupAndNavigateHome();
   }
