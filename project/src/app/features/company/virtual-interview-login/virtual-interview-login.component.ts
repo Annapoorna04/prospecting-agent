@@ -30,6 +30,7 @@ export class VirtualInterviewLoginComponent implements OnInit {
   guid: string = '';
   errorMessage: string = '';
   isLoading = false;
+  isButtonLoading = false; // New property for button loading state
   interviewId: string | null = null;
   // New state for email check
   hasPassword: boolean | null = null; // null = not checked, true = has password, false = needs set password
@@ -235,6 +236,9 @@ ngOnInit() {
 
  async onSubmit() {
     if (this.loginForm.valid) {
+      // Set button loading state immediately
+      this.isButtonLoading = true;
+      
       if (this.hasPassword === false && this.setPasswordToken) {
         // User needs to set password, call reset password endpoint
         const email = this.loginForm.get('email')?.value;
@@ -251,6 +255,7 @@ ngOnInit() {
         }).subscribe({
           next: (res) => {
             this.isLoading = false;
+            this.isButtonLoading = false;
             this.loadingSpinner.hideLoading();
             if (res.success && res.statusCode === 200) {
               this.toastService.add({
@@ -272,6 +277,7 @@ ngOnInit() {
           },
           error: () => {
             this.isLoading = false;
+            this.isButtonLoading = false;
             this.loadingSpinner.hideLoading();
             this.toastService.add({
               severity: 'error',
@@ -312,6 +318,7 @@ ngOnInit() {
       this.userService.login(loginPayload, 'virtualInterview').subscribe({
         next: (response) => {
           this.isLoading = false;
+          this.isButtonLoading = false;
           this.loadingSpinner.hideLoading();
           console.log('response', response.message);
           if (response?.success && response.statusCode === 200) {
@@ -331,6 +338,7 @@ ngOnInit() {
         },
         error: (err) => {
           this.isLoading = false;
+          this.isButtonLoading = false;
           this.loadingSpinner.hideLoading();
           this.toastService.add({
             severity: 'error',
@@ -342,6 +350,7 @@ ngOnInit() {
       });
       
     } else {
+      this.isButtonLoading = false;
       this.loginForm.markAllAsTouched();
     }
   }

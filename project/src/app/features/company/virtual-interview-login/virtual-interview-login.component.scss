@@ -204,6 +204,23 @@
   box-shadow: none !important;
 }
 
+.proceed-btn:disabled .loading-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.loading-spinner-small {
+  width: 12px;
+  height: 12px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+
 .error-message {
   color: #FF0004;
   font-family: Inter, sans-serif;
@@ -264,5 +281,10 @@
     line-height: 24px;
     letter-spacing: -0.48px;
   }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 

@@ -169,17 +169,25 @@
           class="proceed-btn"
           type="submit"
           *ngIf="hasPassword === true && !notRegistered"
-          [disabled]="loginForm.invalid"
+          [disabled]="loginForm.invalid || isButtonLoading"
         >
-          Get Started
+          <span *ngIf="!isButtonLoading">Get Started</span>
+          <span *ngIf="isButtonLoading" class="loading-text">
+            Getting Started
+            <span class="loading-spinner-small"></span>
+          </span>
         </button>
         <button
           class="proceed-btn"
           type="submit"
           *ngIf="hasPassword === false && !notRegistered"
-          [disabled]="loginForm.invalid"
+          [disabled]="loginForm.invalid || isButtonLoading"
         >
-          Get started
+          <span *ngIf="!isButtonLoading">Get started</span>
+          <span *ngIf="isButtonLoading" class="loading-text">
+            Getting Started
+            <span class="loading-spinner-small"></span>
+          </span>
         </button>
       </form>
     </div>
