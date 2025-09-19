@@ -150,6 +150,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         return 'Selected';
       case 'Rejected':
         return 'Rejected';
+      case 'Failed':
+        return 'Failed';
       case 'OnHold':
         return 'On Hold';
       case 'DecisionPending':
@@ -683,6 +685,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     switch ((status || '').toLowerCase()) {
       case 'rejected':
       case 'reject':
+      case 'failed':
       case 'cancel':
       case 'cancelledbycandidate':
       case 'cancelledbyinterviewer':
@@ -1000,7 +1003,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.router.navigate([`company/view-interview/${interviewData.interviewScheduleID}`])
   }
   onCancelInterview(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -1056,7 +1059,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     })
   }
   rescheduleInterview(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
     if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
@@ -1172,7 +1175,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     }
   }
   rescheduleInterviewSlotSelection(interviewData: InterviewSchedule) {
-    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
+    if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'Failed' || interviewData?.status == 'InterviewCompleted' || interviewData.resheduleCount >= 2 || interviewData?.status == 'Rescheduled' || interviewData?.status == 'DecisionPending' || interviewData?.status == 'Shortlisted' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return
     }
     let manual = interviewData.isSpecialRound ? 'special' : 'manual';
@@ -1415,6 +1418,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     'InterviewCompleted',
     'Selected',
     'Rejected',
+    'Failed',
   ];
 
   // Check if interview status is completed
