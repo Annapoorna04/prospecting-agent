@@ -298,6 +298,9 @@ export class ViewInterviewComponent implements AfterViewInit {
         if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
 
+        // Auto-expand the round that matches the current interviewId
+        this.autoExpandCurrentInterviewRound();
+
         // Update timeline line height after setting the selected step
         setTimeout(() => {
           this.updateTimelineLineHeight();
@@ -925,10 +928,24 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // Method to handle rounds data updates
   handleRoundsDataUpdate(): void {
-    // Reset expanded state when rounds data changes
+    const currentAutoExpandedIndex = this.selectedStep >= 0 ? this.selectedStep : null;
     this.resetExpandedState();
-    // Auto-expand if there's only one round
     this.autoExpandSingleRound();
+    if (currentAutoExpandedIndex !== null && currentAutoExpandedIndex < this.allInterviewRoundDetails.length) {
+      this.expandedRounds[currentAutoExpandedIndex] = true;
+      this.autoExpandedRounds[currentAutoExpandedIndex] = true;
+    }
+  }
+
+  // Method to auto-expand the round that matches the current interviewId
+  autoExpandCurrentInterviewRound(): void {
+    if (this.selectedStep >= 0 && this.selectedStep < this.allInterviewRoundDetails.length) {
+      this.expandedRounds[this.selectedStep] = true;
+      this.autoExpandedRounds[this.selectedStep] = true; // Mark as auto-expanded
+      setTimeout(() => {
+        this.updateTimelineLineHeight();
+      }, 100);
+    }
   }
 
   // Method to check if a round was auto-expanded

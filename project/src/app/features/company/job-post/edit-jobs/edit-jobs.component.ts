@@ -499,8 +499,6 @@ export class EditJobsComponent implements OnInit {
               );
 
               this.jobInterviewRounds.forEach((jobInterviewRounds: any) => {
-                console.log('Processing job interview round:', jobInterviewRounds);
-                console.log('jobPostInterviewRoundSkillDetails:', jobInterviewRounds.jobPostInterviewRoundSkillDetails);
                 
                 jobInterviewRounds.jobPostInterviewDetailID =
                   jobInterviewRounds?.jobPostInterviewDetailID ?? 0;
