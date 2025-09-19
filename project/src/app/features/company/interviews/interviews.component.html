@@ -178,41 +178,103 @@
                            <div>
                               <div style="font-size: 11px; color: #797979;">Scheduled on</div>
                               <div style="font-size: 12px;">
-                                 {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'MMM d,
-                                 yyyy') : 'N/A' }}
+                                 {{ interviewData?.botScheduledTime ? (interviewData.botScheduledTime | date:'MMM d, yyyy') : 'N/A' }}
                               </div>
                            </div>
-                           <div>
-                              <div style="font-size: 11px; color: #797979;">
-                                 <ng-container *ngIf="interviewData?.botRemainingTime">
-                                    Link Active For
-                                 </ng-container>
-                                 <ng-container *ngIf="!interviewData?.botRemainingTime && isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
-                                    {{ getBotInterviewOverallStatus(interviewData) || 'N/A' }}
-                                 </ng-container>
-                                 <ng-container *ngIf="!interviewData?.botRemainingTime && (!isInterviewCompleted(interviewData?.status) || getBotInterviewPercentage(interviewData) === null)">
-                                    No Link Active
-                                 </ng-container>
-                              </div>
-                              <div style="font-size: 12px;">
-                                 <ng-container *ngIf="interviewData?.botRemainingTime">
-                                    <ng-container *ngIf="getHoursAndMinutes(interviewData.botRemainingTime) as hm">
-                                       <ng-container *ngIf="hm.totalMinutes > 0; else expired">
-                                          {{ hm.hours }} hours {{ hm.minutes }} mins
-                                       </ng-container>
+                           
+                           <!-- Show Active From and Active Until only for active interviews -->
+                           <ng-container *ngIf="interviewData?.botRemainingTime || (!isInterviewCompleted(interviewData?.status) && !interviewData?.status?.toLowerCase().includes('rejected') && !interviewData?.status?.toLowerCase().includes('selected'))">
+                              <div>
+                                 <div style="font-size: 11px; color: #797979;">
+                                    <ng-container *ngIf="interviewData?.botRemainingTime">
+                                       Link Active For
                                     </ng-container>
-                                    <ng-template #expired>
-                                       <span style="color: red;">Link expired</span>
-                                    </ng-template>
-                                 </ng-container>
-                                 <ng-container *ngIf="!interviewData?.botRemainingTime && isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
-                                    <span [style.color]="getPercentageColor(getBotInterviewPercentage(interviewData))" style="font-weight: 500;">{{ getBotInterviewPercentage(interviewData) }}%</span>
-                                 </ng-container>
-                                 <ng-container *ngIf="!interviewData?.botRemainingTime && (!isInterviewCompleted(interviewData?.status) || getBotInterviewPercentage(interviewData) === null)">
-                                    <span style="color: #999;">-</span>
-                                 </ng-container>
+                                    <ng-container *ngIf="!interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActive">
+                                          Active from
+                                       </ng-container>
+                                       <ng-template #noLinkActive>
+                                          No Link Active
+                                       </ng-template>
+                                    </ng-container>
+                                 </div>
+                                 <div style="font-size: 12px;">
+                                    <ng-container *ngIf="interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="getHoursAndMinutes(interviewData.botRemainingTime) as hm">
+                                          <ng-container *ngIf="hm.totalMinutes > 0; else expired">
+                                             {{ hm.hours }} hours {{ hm.minutes }} mins
+                                          </ng-container>
+                                       </ng-container>
+                                       <ng-template #expired>
+                                          <span style="color: red;">Link expired</span>
+                                       </ng-template>
+                                    </ng-container>
+                                    <ng-container *ngIf="!interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveValue">
+                                          {{ interviewData.activeFrom | date:'d MMM yyyy : HH:mm' }}
+                                       </ng-container>
+                                       <ng-template #noLinkActiveValue>
+                                          <span style="color: #999;">-</span>
+                                       </ng-template>
+                                    </ng-container>
+                                 </div>
                               </div>
-                           </div>
+                              <div>
+                                 <div style="font-size: 11px; color: #797979;">
+                                    <ng-container *ngIf="interviewData?.botRemainingTime">
+                                       Link Active For
+                                    </ng-container>
+                                    <ng-container *ngIf="!interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntil">
+                                          Active untill
+                                       </ng-container>
+                                       <ng-template #noLinkActiveUntil>
+                                          No Link Active
+                                       </ng-template>
+                                    </ng-container>
+                                 </div>
+                                 <div style="font-size: 12px;">
+                                    <ng-container *ngIf="interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="getHoursAndMinutes(interviewData.botRemainingTime) as hm">
+                                          <ng-container *ngIf="hm.totalMinutes > 0; else expired">
+                                             {{ hm.hours }} hours {{ hm.minutes }} mins
+                                          </ng-container>
+                                       </ng-container>
+                                       <ng-template #expired>
+                                          <span style="color: red;">Link expired</span>
+                                       </ng-template>
+                                    </ng-container>
+                                    <ng-container *ngIf="!interviewData?.botRemainingTime">
+                                       <ng-container *ngIf="interviewData?.activeFrom && interviewData?.activeUntil; else noLinkActiveUntilValue">
+                                          {{ interviewData.activeUntil | date:'d MMM yyyy : HH:mm' }}
+                                       </ng-container>
+                                       <ng-template #noLinkActiveUntilValue>
+                                          <span style="color: #999;">-</span>
+                                       </ng-template>
+                                    </ng-container>
+                                 </div>
+                              </div>
+                           </ng-container>
+                           
+                           <!-- Show Failed/Passed status for completed interviews with percentage -->
+                           <ng-container *ngIf="isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
+                              <div>
+                                 <div style="font-size: 11px; color: #797979;">{{ getBotInterviewOverallStatus(interviewData) || 'Failed' }}</div>
+                                 <div style="font-size: 12px;">
+                                    <span [style.color]="getPercentageColor(getBotInterviewPercentage(interviewData))" style="font-weight: 500;">{{ getBotInterviewPercentage(interviewData) }}%</span>
+                                 </div>
+                              </div>
+                           </ng-container>
+                           
+                           <!-- Show Rejected/Selected status for completed interviews without percentage -->
+                           <ng-container *ngIf="(interviewData?.status?.toLowerCase().includes('rejected') || interviewData?.status?.toLowerCase().includes('selected')) && !getBotInterviewPercentage(interviewData)">
+                              <div>
+                                 <div style="font-size: 11px; color: #797979;">{{ interviewData?.status }}</div>
+                                 <div style="font-size: 12px;">
+                                    <span style="color: #999;">-</span>
+                                 </div>
+                              </div>
+                           </ng-container>
                         </ng-container>
 
                         <!-- Regular Interview Info -->

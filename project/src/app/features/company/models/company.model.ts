@@ -238,6 +238,8 @@ export interface InterviewSchedule {
   reminderText?: string;
   botScheduledTime?: string;
   botRemainingTime?: string;
+  activeFrom?: string;
+  activeUntil?: string;
 }
 
 export interface CandidateDetails {
