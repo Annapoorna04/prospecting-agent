@@ -183,7 +183,7 @@
                            </div>
                            
                            <!-- Show Active From and Active Until only for active interviews -->
-                           <ng-container *ngIf="interviewData?.botRemainingTime || (!isInterviewCompleted(interviewData?.status) && !interviewData?.status?.toLowerCase().includes('rejected') && !interviewData?.status?.toLowerCase().includes('selected'))">
+                           <ng-container *ngIf="interviewData?.botRemainingTime || (!isInterviewCompleted(interviewData?.status) && interviewData?.status && !interviewData?.status?.toLowerCase()?.includes('rejected') && !interviewData?.status?.toLowerCase()?.includes('selected'))">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">
                                     <ng-container *ngIf="interviewData?.botRemainingTime">
@@ -267,7 +267,7 @@
                            </ng-container>
                            
                            <!-- Show Rejected/Selected status for completed interviews without percentage -->
-                           <ng-container *ngIf="(interviewData?.status?.toLowerCase().includes('rejected') || interviewData?.status?.toLowerCase().includes('selected')) && !getBotInterviewPercentage(interviewData)">
+                           <ng-container *ngIf="(interviewData?.status && (interviewData?.status?.toLowerCase()?.includes('rejected') || interviewData?.status?.toLowerCase()?.includes('selected'))) && !getBotInterviewPercentage(interviewData)">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">{{ interviewData?.status }}</div>
                                  <div style="font-size: 12px;">
