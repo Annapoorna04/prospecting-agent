@@ -13,27 +13,19 @@ export class AppliedCandidateDetailsPageComponent implements OnInit {
   constructor(private route: ActivatedRoute) {}
 
   ngOnInit(): void {
-    console.log('AppliedCandidateDetailsPageComponent ngOnInit');
     
     this.route.paramMap.subscribe((params: any) => {
-      console.log('Route params:', params);
       if (params.params) {
         this.candidateID = params.params.id;
-        console.log('Set candidateID:', this.candidateID);
       }
     });
 
     // Read jobCode from query parameters
     this.route.queryParams.subscribe((params: any) => {
-      console.log('Query params:', params);
       if (params.jobCode) {
         this.jobCode = params.jobCode;
-        console.log('Set jobCode from jobCode:', this.jobCode);
       } else if (params.jobPosCode) {
         this.jobCode = params.jobPosCode;
-        console.log('Set jobCode from jobPosCode:', this.jobCode);
-      } else {
-        console.log('No jobCode or jobPosCode found in query params');
       }
     });
   }

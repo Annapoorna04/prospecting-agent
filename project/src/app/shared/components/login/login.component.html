@@ -48,7 +48,13 @@
               <a routerLink="/forgot-password" class="login-link">Forgot Password?</a>
             </div>
           </div>
-          <button type="submit" class="btn btn-success mt-4" [disabled]="loginForm.invalid || isLoading">Get started</button>
+          <button type="submit" class="btn btn-success mt-4" [disabled]="loginForm.invalid || isLoading || isButtonLoading">
+            <span *ngIf="!isButtonLoading">Get started</span>
+            <span *ngIf="isButtonLoading" class="loading-text">
+              Getting Started
+              <span class="loading-spinner-small"></span>
+            </span>
+          </button>
           <div *ngIf="pageType?.toLowerCase() !== 'company'" class="or-divider">
             <span>or</span>
           </div>

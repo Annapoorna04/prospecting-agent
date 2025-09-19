@@ -320,7 +320,6 @@ ngOnInit() {
           this.isLoading = false;
           this.isButtonLoading = false;
           this.loadingSpinner.hideLoading();
-          console.log('response', response.message);
           if (response?.success && response.statusCode === 200) {
             if (this.interviewId) {
               // window.open(`${environment.videocallingBaseUrl}/?token=${response.data}`, '_blank');

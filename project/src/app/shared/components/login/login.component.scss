@@ -243,9 +243,35 @@
                 font-style: normal;
                 font-weight: 500;
 
-                &:hover {
+                &:hover:not(:disabled) {
                     background-color: darken(#22BD52, 5%);
                     border-color: darken(#22BD52, 5%);
+                }
+
+                &:disabled {
+                    background-color: #75e294 !important;
+                    color: var(--Base-White, #FFF);
+                    opacity: 1 !important;
+                    cursor: no-drop;
+                    border-color: #75e294 !important;
+                    box-shadow: none !important;
+                }
+
+                .loading-text {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                }
+
+                .loading-spinner-small {
+                    width: 12px;
+                    height: 12px;
+                    border: 2px solid transparent;
+                    border-top: 2px solid currentColor;
+                    border-radius: 50%;
+                    animation: spin 1s linear infinite;
+                    display: inline-block;
                 }
             }
 
@@ -525,4 +551,9 @@
   .login-link {
     font-size: 12px !important;
   }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

@@ -24,6 +24,7 @@ export class LoginComponent {
   publicKey: string = '';
   guid: string = '';
   isLoading = false;
+  isButtonLoading = false; // New property for button loading state
   constructor(
     private router: Router,
     private userService: UserService,
@@ -127,6 +128,9 @@ export class LoginComponent {
 
   login() {
     if (this.loginForm.valid) {
+      // Set button loading state immediately
+      this.isButtonLoading = true;
+      
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
@@ -138,6 +142,7 @@ export class LoginComponent {
       this.userService.login(loginPayload, this.pageType).subscribe({
         next: async (response) => {
           this.loadingService.hideLoading();
+          this.isButtonLoading = false;
           localStorage.setItem('rememberMe', JSON.stringify(this.loginForm.controls.rememberMe.value))
           if (response?.success && response.statusCode === 200) {
             if (this.pageType.toUpperCase().includes('COMPANY')) {
@@ -296,6 +301,7 @@ export class LoginComponent {
         },
         error: (error) => {
           this.loadingService.hideLoading();
+          this.isButtonLoading = false;
           this.errorMassage = this.userService.getErrorMassage();
           this.toastService.add({
             summary: 'Login Failed',
