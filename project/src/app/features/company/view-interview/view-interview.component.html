@@ -394,13 +394,20 @@
 
     <!-- Video Content -->
     <div class="video-content">
+      <div class="video-layout-container" 
+           [ngClass]="{'single-video': videoLinks && videoLinks.length === 1, 'multiple-videos': videoLinks && videoLinks.length > 1}">
+        <!-- Main Video Section (Left) -->
       <div class="main-video-section">
         <div class="video-player-container">
-          <!-- Show loading state while fetching video links -->
-          <div *ngIf="!videoLinks || videoLinks.length === 0" class="video-loading">
-            <div class="loading-spinner">
-              <div class="spinner"></div>
-              <p>Loading video recordings...</p>
+            <!-- Show placeholder video area while video loads -->
+            <div *ngIf="!videoLinks || videoLinks.length === 0" class="video-placeholder">
+              <div class="placeholder-content">
+                <div class="placeholder-icon">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5V19L19 12L8 5Z" fill="#22BD52"/>
+                  </svg>
+                </div>
+                <p>Preparing video player...</p>
             </div>
           </div>
 
@@ -452,37 +459,42 @@
             </button>
           </div>
 
-          <!-- Video Selection Interface - Shows available recordings above progress bar -->
-          <div class="video-selection-container" *ngIf="showVideoSelection">
-            <div class="video-selection-header">
-              <span class="video-selection-title">Available Recordings</span>
-              <button class="close-video-selection" (click)="toggleVideoSelection()">
-                <img src="assets/images-v2/x-close.svg" alt="Close" />
-              </button>
             </div>
-            <div class="video-options">
-              <div *ngFor="let video of videoLinks; let i = index" class="video-option"
-                [ngClass]="{'active': selectedVideoOption === i}" (click)="onClickVideo(video, i)">
-                <div class="video-option-info">
-                  <div class="video-format">
-                    {{ getVideoFormat(video) }}
                   </div>
-                  <div class="video-session">
-                    {{ getVideoName(video) }} {{ i + 1 }}
+
+        <!-- Recordings Cards (Right) -->
+        <div class="recordings-container" 
+             [ngClass]="{'show-scrollbar': videoLinks && videoLinks.length > 2}"
+             *ngIf="videoLinks && videoLinks.length > 1">
+          <div *ngFor="let video of videoLinks; let i = index" 
+               class="recording-card"
+               [ngClass]="{'active': selectedVideoOption === i}"
+               (click)="onClickVideo(video, i)">
+            <div class="recording-thumbnail">
+              <video class="thumbnail-video" [src]="video" muted preload="metadata">
+                Your browser does not support the video tag.
+              </video>
+              <div class="thumbnail-overlay">
+                <!-- Audio Equalizer for Currently Playing -->
+                <div class="audio-equalizer" *ngIf="selectedVideoOption === i">
+                  <div class="equalizer-bars">
+                    <div class="bar bar-1"></div>
+                    <div class="bar bar-2"></div>
+                    <div class="bar bar-3"></div>
+                    <div class="bar bar-4"></div>
                   </div>
                 </div>
-                <div class="video-option-duration">
-                  <span class="duration-text">{{ getVideoDuration(video) }}</span>
+                <!-- Green Play Icon for Others -->
+                <div class="play-icon" *ngIf="selectedVideoOption !== i">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none">
+                    <path d="M8 5v14l11-7z" fill="#22BD52"/>
+                  </svg>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Video Progress Bar -->
-          <div class="video-progress-bar">
-            <!-- Progress Bar Click Area -->
-            <div class="progress-bar-click-area" (click)="toggleVideoSelection()">
-              <div class="progress-bar-fill" [style.width.%]="getProgressPercentage()"></div>
+            <div class="recording-info">
+              <div class="recording-name">Recording {{ i + 1 }}</div>
+              <div class="recording-status" *ngIf="selectedVideoOption === i">Currently playing</div>
             </div>
           </div>
         </div>

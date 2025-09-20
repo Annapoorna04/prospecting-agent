@@ -939,86 +939,129 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 9999;
-}
 
 .video-popup-container {
-  width: auto; // Let width adjust based on video aspect ratio
-  height: 70vh; // Keep height at 70% of viewport
-  max-width: 90vw; // Prevent from getting too wide
-  max-height: 800px;
-  min-width: 600px; // Ensure minimum usable width
-  flex-shrink: 0;
-  aspect-ratio: 16/9; // Standard video aspect ratio instead of 9/5
-  border-radius: 24px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  position: relative;
-  display: flex;
-  flex-direction: column;
+    background: white;
+    border-radius: 16px;
+    max-width: 85vw;
+    max-height: 85vh;
+    min-width: 70vw;
+    min-height: 55vh;
   overflow: hidden;
+    position: relative;
+  }
 }
 
 .video-close-btn {
   position: absolute;
   top: 16px;
   right: 16px;
-  background: none; // Remove background
+  background: rgba(255, 255, 255, 0.9);
   border: none;
   border-radius: 50%;
-  width: 28px; // Increased from default size
-  height: 28px; // Increased from default size
+  width: 32px;
+  height: 32px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1001;
   transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   
   &:hover {
-    background: none; // Remove hover background
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     transform: scale(1.1);
   }
   
   img {
-    width: 24px; // Increased icon size
-    height: 24px; // Increased icon size
-    filter: brightness(0) invert(1); // Make icon white
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(0); // Make icon black
   }
 }
 
 .video-content {
-  display: flex;
-  flex: 1;
-  position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden; // Ensure content doesn't overflow
+  min-height: 55vh;
+  
+  .video-layout-container {
+  display: flex;
+    width: 100%;
+    height: calc(85vh - 100px);
+    min-height: 45vh;
+    gap: 30px;
+    align-items: flex-start;
+    padding: 20px;
+    box-sizing: border-box;
+    
+    /* Single video layout - make video take full width */
+    &.single-video {
+      justify-content: center;
+      align-items: center;
+      height: auto; /* Allow container to adjust to video size */
+      min-height: 60vh; /* Ensure minimum height for video */
+      
+      .main-video-section {
+        width: 100%;
+        max-width: none;
+  flex: 1;
+        height: auto; /* Allow section to adjust to video size */
+        
+        .video-player-container {
+          height: auto; /* Allow container to adjust to video size */
+          min-height: 60vh; /* Ensure minimum height for video */
+          overflow: visible; /* Allow full video to be visible */
+          
+          .main-video {
+            height: auto; /* Allow video to maintain aspect ratio */
+            min-height: 60vh; /* Ensure minimum height for video */
+            max-height: 70vh; /* Prevent video from being too large */
+            object-fit: contain; /* Show full video without cropping */
+  width: 100%;
+          }
+        }
+      }
+    }
+    
+    /* Multiple videos - keep current layout */
+    &.multiple-videos {
+      .main-video-section {
+        flex: 1;
+      }
+    }
+  }
 }
 
 .main-video-section {
   flex: 1;
   display: flex;
   flex-direction: column;
-  position: relative;
-  width: 100%;
   height: 100%;
-  overflow: hidden; // Ensure video section doesn't overflow
+  min-height: 0;
+  background: transparent;
 }
 
 .video-player-container {
-  flex: 1;
   position: relative;
+  flex: 1;
   display: flex;
   flex-direction: column;
-  width: 100%;
+  min-height: 0;
   height: 100%;
-  overflow: hidden; // Ensure video doesn't overflow the container
+  background: transparent;
+  border-radius: 24px;
+  overflow: hidden;
+  width: 100%;
 }
 
 // Video loading state
@@ -1135,11 +1178,39 @@
 .main-video {
   width: 100%;
   height: 100%;
-  object-fit: contain; // Changed from 'cover' to 'contain' to show full video without cutting
+  object-fit: cover;
   border-radius: 24px;
-  position: absolute;
-  top: 0;
-  left: 0;
+  max-height: 100%;
+  background: transparent;
+  min-height: 0;
+}
+
+// Video placeholder
+.video-placeholder {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  background: #f8f9fa;
+  border-radius: 24px;
+  border: 2px dashed #e9ecef;
+  
+  .placeholder-content {
+    text-align: center;
+    
+    .placeholder-icon {
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+    
+    p {
+      color: #6c757d;
+      font-family: Poppins;
+      font-size: 16px;
+      font-weight: 500;
+      margin: 0;
+    }
+  }
 }
 
 .video-progress-bar {
@@ -1457,24 +1528,266 @@
   }
 }
 
+// Responsive adjustments for new video layout
+@media (max-width: 768px) {
+  .video-popup-container {
+    .video-content {
+      .video-layout-container {
+        flex-direction: column;
+        gap: 12px;
+
+        .main-video-section {
+          order: 1;
+        }
+
+        .recordings-container {
+          order: 2;
+          width: 100%;
+          max-height: 180px;
+          flex-direction: row;
+          overflow-x: auto;
+          gap: 12px;
+          align-self: stretch;
+          margin-top: 0;
+          padding-top: 0;
+          height: auto;
+          
+          .recording-card {
+            min-width: 160px;
+            flex-shrink: 0;
+            height: 140px;
+            background: transparent;
+            border-radius: 24px;
+            
+            .recording-thumbnail {
+              height: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 // Custom Speed Control
 .custom-speed-control {
   position: absolute;
-  bottom: 32px;
-  right: 163px; // Moved 130px to the right
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+// Recordings Container
+.recordings-container {
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(85vh - 150px);
+  height: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: 0;
+  margin-top: 0;
+  align-self: flex-start;
+  background: transparent;
+  flex-shrink: 0;
+  
+  /* Hide scrollbar by default (for 2 or fewer videos) */
+  &::-webkit-scrollbar {
+    width: 0px;
+    background: transparent;
+  }
+  
+  /* Show scrollbar only when there are 3+ videos */
+  &.show-scrollbar {
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 3px;
+      
+      &:hover {
+        background: rgba(0, 0, 0, 0.3);
+      }
+    }
+  }
+  
+  /* Firefox scrollbar - hidden by default */
+  scrollbar-width: none;
+  
+  &.show-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  }
+
+  .recording-card {
+    background: transparent;
+    border-radius: 24px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    overflow: hidden;
+    position: relative;
+    height: 160px;
+    flex-shrink: 0;
+    min-height: 160px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+
+    &:hover {
+      transform: translateY(-2px);
+      background: transparent;
+    }
+
+    &:focus {
+      background: transparent;
+      outline: none;
+    }
+
+    &:active {
+      background: transparent;
+    }
+
+    &.active {
+      background: transparent;
+    }
+
+    .recording-thumbnail {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 24px;
+      flex: 1;
+
+      .thumbnail-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: blur(10px);
+        border-radius: 24px;
+      }
+
+      .thumbnail-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
-  z-index: 6;
-  padding: 6px 12px;
-  border-radius: 6px;
-  backdrop-filter: blur(4px);
+        justify-content: center;
+        opacity: 1;
+        border-radius: 24px;
 
-  .speed-text {
+        .audio-equalizer {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+
+          .equalizer-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 24px;
+
+            .bar {
+              width: 4px;
+              background: white;
+              border-radius: 2px;
+              animation: equalizer 1.5s ease-in-out infinite;
+
+              &.bar-1 {
+                height: 8px;
+                animation-delay: 0s;
+              }
+
+              &.bar-2 {
+                height: 16px;
+                animation-delay: 0.2s;
+              }
+
+              &.bar-3 {
+                height: 12px;
+                animation-delay: 0.4s;
+              }
+
+              &.bar-4 {
+                height: 20px;
+                animation-delay: 0.6s;
+              }
+            }
+          }
+        }
+
+        .play-icon {
+          svg {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+          }
+        }
+      }
+    }
+
+    .recording-info {
+      position: absolute;
+      bottom: 20px;
+      left: 12px;
+      right: 12px;
     color: white;
-    font-size: 12px;
+      z-index: 2;
+      text-align: center;
+      flex-shrink: 0;
+
+      .recording-name {
+        font-family: Poppins;
+        font-size: 14px;
+        font-style: normal;
     font-weight: 500;
-    font-family: 'Poppins', sans-serif;
-    margin: 0;
+        margin-bottom: 2px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        text-align: center;
+        line-height: 1.2;
+      }
+
+      .recording-status {
+        font-family: Poppins;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 400;
+        opacity: 0.9;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        text-align: center;
+        line-height: 1.2;
+      }
+    }
+  }
+}
+
+@keyframes equalizer {
+  0%, 100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
