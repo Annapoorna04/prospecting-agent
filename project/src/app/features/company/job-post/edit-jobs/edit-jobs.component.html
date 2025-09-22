@@ -101,6 +101,19 @@
                         <div class="job-label">Valid Till</div>
                         <div class="job-text">{{jobPostData?.expiryDate | date:'mediumDate'}}</div>
                     </div>
+                    <div class="info-item">
+                        <div class="job-label">Watchers</div>
+                        <div class="job-text">
+                            <ng-container *ngIf="selectedWatcherIDs?.length; else noWatchers">
+                                <ng-container *ngFor="let userID of selectedWatcherIDs; let i = index">
+                                    {{ getWatcherName(userID) }}<span *ngIf="i < selectedWatcherIDs.length - 1">, </span>
+                                </ng-container>
+                            </ng-container>
+                            <ng-template #noWatchers>
+                                No watchers added
+                            </ng-template>
+                        </div>
+                    </div>
                 </div>
                 <div class="row mt-4">
                     <div class="d-flex justify-content-between">
@@ -430,6 +443,39 @@
                                             [control]="jobPostFormGroup.controls.jobBenefits" optionLabel="benefitName"
                                             optionValue="benefitID" placeholder="Select" [label]="''" appendTo="body">
                                         </hb-multi-select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Row 5: Watchers -->
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Watchers</label>
+                                        <app-custom-dropdown class="custom-dropdown" [options]="companyUsers || []"
+                                            [selectedOption]="null" [placeholder]="'Select Watchers'" [optionLabel]="'poc'"
+                                            [optionValue]="'userID'" [searchable]="true" (selectionChange)="addWatcher($event)"
+                                            [clearOnSelect]="true">
+                                        </app-custom-dropdown>
+                                        <div class="selected-tags" *ngIf="selectedWatcherIDs?.length">
+                                            <ng-container *ngIf="!showAllWatchers">
+                                                <span class="tag" *ngFor="let userID of selectedWatcherIDs | slice:0:1">
+                                                    {{ getWatcherName(userID) }}
+                                                    <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                                                </span>
+                                                <span *ngIf="selectedWatcherIDs.length > 1" class="tag more-tag"
+                                                    (click)="showAllWatchers = true">
+                                                    +{{ selectedWatcherIDs.length - 1 }} more
+                                                </span>
+                                            </ng-container>
+                                            <ng-container *ngIf="showAllWatchers">
+                                                <span class="tag" *ngFor="let userID of selectedWatcherIDs">
+                                                    {{ getWatcherName(userID) }}
+                                                    <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                                                </span>
+                                                <span class="tag more-tag" (click)="showAllWatchers = false">
+                                                    Show less
+                                                </span>
+                                            </ng-container>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

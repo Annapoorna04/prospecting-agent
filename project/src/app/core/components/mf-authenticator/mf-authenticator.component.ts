@@ -96,8 +96,14 @@ export class MfAuthenticatorComponent implements OnDestroy {
               response?.data?.usersData?.companyID > 0 &&
               response?.data?.usersData?.userType[0] == 'COMPANY_USER'
             ) {
-              this.router.navigate(['/company/dashboard']);
-
+              // Check for stored redirect URL
+              const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+              if (redirectUrl) {
+                sessionStorage.removeItem('redirectAfterLogin');
+                this.router.navigateByUrl(redirectUrl);
+              } else {
+                this.router.navigate(['/company/dashboard']);
+              }
               return;
             }
             if (response?.data?.usersData?.companyID > 0) {
@@ -108,7 +114,14 @@ export class MfAuthenticatorComponent implements OnDestroy {
                 this.router.navigate(['/company/paymentPlan']);
                 return;
               }
-              this.router.navigate([`/${this.pageType}/dashboard`]);
+              // Check for stored redirect URL
+              const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+              if (redirectUrl) {
+                sessionStorage.removeItem('redirectAfterLogin');
+                this.router.navigateByUrl(redirectUrl);
+              } else {
+                this.router.navigate([`/${this.pageType}/dashboard`]);
+              }
             } else {
               if (this.loginPayload.userType === userRoleConstants.companyAdmin)
                 this.router.navigate([`/${this.pageType}/profile`]);

@@ -14,6 +14,8 @@ export class AuthGuard implements CanLoad {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     if (!this.userService.isAuthenticated()) {
+      // Store the current URL for redirect after login
+      sessionStorage.setItem('redirectAfterLogin', state.url);
       this.router.navigateByUrl('/home');
       return false;
     }
@@ -30,6 +32,9 @@ export class AuthGuard implements CanLoad {
     route: Route,
     segments: UrlSegment[]): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     if (!this.userService.isAuthenticated()) {
+      // Store the current URL for redirect after login
+      const currentUrl = '/' + segments.map(s => s.path).join('/');
+      sessionStorage.setItem('redirectAfterLogin', currentUrl);
       this.router.navigateByUrl('/home');
       return false;
     }

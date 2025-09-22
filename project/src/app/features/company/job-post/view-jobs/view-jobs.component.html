@@ -358,7 +358,7 @@
             </ng-container>
           </p-tabPanel>
 
-          <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
             header="Jobseekers Applied">
             <div *ngIf="activeTabIndex == 1">
               <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode"
@@ -366,7 +366,7 @@
                 [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
             </div>
           </p-tabPanel>
-          <p-tabPanel *ngIf="checkPOC() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
+          <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
             header="Scheduled Interviews">
             <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
               [isSpecial]="false"></hb-interviews>

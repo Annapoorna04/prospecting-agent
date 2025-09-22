@@ -742,12 +742,19 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     } else return false;
   }
 
+  checkWatcher() {
+    let watcher = this.jobPostData?.jobPostWatcherDTOs?.find((x: any) => x.userId == this.loginData.userID);
+    if (watcher) {
+      return true
+    } else return false;
+  }
+
   checkJobSummaryPermissions(): boolean {
     if (this.loginData?.userType && this.loginData?.userType[0] == 'COMPANY_ADMIN') {
       return true;
     }
 
-    if (this.checkPOC()) {
+    if (this.checkPOC() || this.checkWatcher()) {
       return true;
     }
 

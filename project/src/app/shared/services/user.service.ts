@@ -242,7 +242,7 @@ export class UserService {
     if (isPlatformBrowser(this.platformId)) {
 
       this.clearLocalStorageExcept(keysToExclude);
-      this.clearSessionStorageExcept(['FCM_TOKEN'])
+      this.clearSessionStorageExcept(['FCM_TOKEN', 'redirectAfterLogin'])
       this.store.dispatch(logOutUserAction());
       if(showUnauthorized === 'error'){
         sessionStorage.setItem("status", message || '')

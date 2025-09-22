@@ -73,6 +73,9 @@ export class EditJobsComponent implements OnInit {
   selectedWorkPlaceType: any;
   companyUsers: ICompanyUser[] = [];
   reorderedCompanyUsers: ICompanyUser[] = [];
+  availableWatchers: ICompanyUser[] = [];
+  selectedWatcherIDs: number[] = [];
+  showAllWatchers: boolean = false;
   remoteLocationId = RemoteLocationId;
   jobPostFormGroup = new FormGroup({
     industry: new FormControl(0, []),
@@ -100,6 +103,7 @@ export class EditJobsComponent implements OnInit {
     POCIDs: new FormControl<Array<number> | null>(null),
     IsVerifiedCandidate: new FormControl(false),
     IsVerifiedExternalInterviewer: new FormControl(false),
+    watcherIDs: new FormControl<Array<number>>([], []),
   });
   qualificationFormGroup = new FormGroup({
     qualification: new FormControl(0, []),
@@ -927,6 +931,7 @@ export class EditJobsComponent implements OnInit {
       next: (res) => {
         this.companyUsers = res.data;
         this.reorderedCompanyUsers = res.data;
+        this.availableWatchers = res.data;
       },
       error: (err) => {
         this.toastService.add({
@@ -1800,7 +1805,12 @@ export class EditJobsComponent implements OnInit {
       requirement: this.jobPostData ? this.jobPostData?.requirement : null,
       POCIDs: this.jobPostData ? this.jobPostData?.jobPostPOCDTOs?.map((poc: any) => poc.userId ?? poc.userID) : null,
       IsVerifiedCandidate: this.jobPostData ? this.jobPostData?.IsVerifiedCandidate : false,
+      watcherIDs: this.jobPostData ? this.jobPostData?.jobPostWatchers?.map((watcher: any) => watcher.userID || watcher.userId) || [] : [],
     });
+
+    // Initialize watchers data
+    this.selectedWatcherIDs = this.jobPostData?.jobPostWatchers?.map((watcher: any) => watcher.userID || watcher.userId) || [];
+    this.availableWatchers = this.companyUsers || [];
 
     // Set country ID in location form group if available
     if (this.jobPostData?.jobPostLocations && this.jobPostData.jobPostLocations.length > 0) {
@@ -2165,6 +2175,33 @@ export class EditJobsComponent implements OnInit {
     });
   }
 
+  addWatcher(selected: any) {
+    const userID = typeof selected === 'object' && selected !== null ? selected.userID : selected;
+    if (userID && !this.selectedWatcherIDs.includes(userID)) {
+      this.selectedWatcherIDs.push(userID);
+      this.jobPostFormGroup.controls.watcherIDs.setValue(this.selectedWatcherIDs);
+      this.jobPostFormGroup.controls.watcherIDs.markAsDirty();
+    }
+  }
+
+  removeWatcher(userID: number) {
+    this.selectedWatcherIDs = this.selectedWatcherIDs.filter(id => id !== userID);
+    this.jobPostFormGroup.controls.watcherIDs.setValue(this.selectedWatcherIDs);
+    this.jobPostFormGroup.controls.watcherIDs.markAsDirty();
+  }
+
+  getWatcherName(userID: number | string): string {
+    const user = this.companyUsers.find(u => String(u.userID) === String(userID));
+    if (user) {
+      if (user.fullName) {
+        return user.fullName;
+      } else if (user.poc) {
+        return user.poc.split(' (')[0];
+      }
+    }
+    return '';
+  }
+
   onSave(editedSection: string, closeModal = false, isRequiredSkill = false) {
     this.isNotUpdating = false;
     switch (editedSection) {
@@ -2206,6 +2243,10 @@ export class EditJobsComponent implements OnInit {
           this.jobPostFormGroup.controls.requirement.value;
         this.jobPostData.aboutCompany =
           this.jobPostFormGroup.controls.aboutCompany.value;
+        this.jobPostData.jobPostWatchers = this.selectedWatcherIDs?.map((userID: any) => {
+          const watcherData = this.companyUsers.find((user: any) => user.userID === userID);
+          return watcherData;
+        }) || [];
         this.jobPostFormGroup.patchValue({
           expiryDate: this.jobPostData.expiryDate,
         });
@@ -2684,6 +2725,7 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+    finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTO
 
     // Use the current jobInterviewRounds directly instead of mixing with cloned data
@@ -4498,6 +4540,7 @@ export class EditJobsComponent implements OnInit {
       this.jobPostData.jobPostQualifications
     );
     finalPayload.jobPostBasicDetails.POCIDs = this.pocIdPayload;
+    finalPayload.jobPostBasicDetails.watcherIDs = this.selectedWatcherIDs;
     delete finalPayload.jobPostBasicDetails.jobPostPOCDTOs;
     // Use the current jobInterviewRounds directly instead of mixing with cloned data
     finalPayload.jobPostInterviewDetails = JSON.parse(JSON.stringify(this.jobInterviewRounds))

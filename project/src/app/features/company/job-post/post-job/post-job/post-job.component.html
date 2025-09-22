@@ -128,6 +128,31 @@
                     </div>
                   </div>
                   <div class="form-group">
+                    <label class="form-label">Watchers</label>
+                    <app-custom-dropdown [options]="companyUsers" [selectedOption]="null"
+                      [placeholder]="'Select Watchers'" [optionLabel]="'poc'" [optionValue]="'userID'"
+                      [searchable]="true" (selectionChange)="addWatcher($event)" [clearOnSelect]="true">
+                    </app-custom-dropdown>
+                    <div class="selected-tags" *ngIf="selectedWatcherIDs?.length">
+                      <ng-container *ngIf="!showAllWatchers">
+                        <span class="tag" *ngFor="let userID of selectedWatcherIDs | slice:0:1">
+                          {{ getWatcherName(userID) }}
+                          <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                        </span>
+                        <span *ngIf="selectedWatcherIDs.length > 1" class="tag more-tag" (click)="showAllWatchers = true">
+                          +{{ selectedWatcherIDs.length - 1 }} more
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="showAllWatchers">
+                        <span class="tag" *ngFor="let userID of selectedWatcherIDs">
+                          {{ getWatcherName(userID) }}
+                          <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                        </span>
+                        <span class="tag more-tag" (click)="showAllWatchers = false">Show less</span>
+                      </ng-container>
+                    </div>
+                  </div>
+                  <div class="form-group">
                     <label class="form-label">Work mode<span class="required">*</span></label>
                     <app-custom-dropdown [options]="workPlaceTypes"
                       [selectedOption]="jobPostFormGroup.controls.workPlace.value" [placeholder]="'Select'"

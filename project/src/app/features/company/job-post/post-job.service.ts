@@ -44,6 +44,7 @@ export class PostJobService {
       workPlace: new FormControl({ value: jobPostData ? jobPostData.modeOfWork : 1, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       pointOfContact: new FormControl({ value: jobPostData ? jobPostData?.poc : 0, disabled: false }, { nonNullable: true, validators: [] }),
       POCIDs: new FormControl({ value: jobPostData ? jobPostData?.POCIDs : [], disabled: false }, { nonNullable: true, validators: [] }),
+      watcherIDs: new FormControl({ value: jobPostData ? jobPostData?.watcherIDs : [], disabled: false }, { nonNullable: true, validators: [] }),
       departmentID: new FormControl({ value: jobPostData ? jobPostData.departmentID : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       expiryDate: new FormControl({ value: getDefaultExpiryDate(), disabled: false }, { nonNullable: false }),
       requirement: new FormControl({ value: jobPostData ? jobPostData.requirement : 1, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
@@ -179,6 +180,7 @@ export class PostJobService {
           modeOfWork: Number(params.formGroup.controls.workPlace.value) ?? 0,
           poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
           POCIDs: params.formGroup.controls.POCIDs.value || [],
+          watcherIDs: params.formGroup.controls.watcherIDs.value || [],
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
           departmentID: Number(params.formGroup.controls.departmentID?.value) || null,

@@ -1637,3 +1637,70 @@ input:checked+.slider .off {
     gap: 8px;
   }
 }
+
+// Watchers styling - matching post job component styles
+.watchers-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.watcher-tag {
+  display: inline-block;
+  background-color: #effdef;
+  color: #066d06;
+  padding: 4px 10px 6px 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-right: 10px;
+  margin-bottom: 3px;
+}
+
+.selected-tags {
+  margin-top: 2px;
+}
+
+.tag {
+  border: 1px solid #D0D5DD;
+  color: #026AA2;
+  cursor: default;
+  margin-right: 4px;
+  display: inline-flex;
+  height: 23px;
+  padding: 2px 8px 2px 6px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 16px;
+  background: #F0F9FF;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 130%;
+}
+
+.tag-close {
+  cursor: pointer;
+  font-size: 16px;
+  color: #444;
+}
+
+.more-tag {
+  background: #f3f4f6;
+  color: #344054;
+  border: 1px solid #D0D5DD;
+  cursor: pointer;
+  font-weight: 500;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-family: 'Poppins', sans-serif;
+  display: inline-flex;
+  align-items: center;
+}

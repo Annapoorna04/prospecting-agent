@@ -14,6 +14,7 @@ export interface IJobPostFormGroup {
     modeOfWork: FormControl<number | null>;
     pointOfContact: FormControl<number | null>;
     POCIDs: FormControl<Array<number> | null | []>;
+    watcherIDs: FormControl<Array<number> | null | []>;
     interviewRound: FormControl<number | null>;
     departmentID: FormControl<number | null>;
     compensation: FormControl<number | null>;
@@ -92,6 +93,7 @@ export interface IJobPost {
     modeOfWork: number
     poc: number
     POCIDs: number[] | []
+    watcherIDs: number[] | []
     rounds: number
 
     departmentID: number

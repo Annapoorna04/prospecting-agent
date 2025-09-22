@@ -78,7 +78,12 @@ export class HomeComponent implements OnInit {
     try {
       localStorage.removeItem('loginData');
       localStorage.removeItem('registrationProgress');
+      // Preserve redirectAfterLogin when clearing session storage
+      const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
       sessionStorage.clear();
+      if (redirectUrl) {
+        sessionStorage.setItem('redirectAfterLogin', redirectUrl);
+      }
     } catch (e) {}
     this.userData = null;
     this.isLoggedOut = true;
@@ -90,7 +95,12 @@ export class HomeComponent implements OnInit {
       const refreshed = sessionStorage.getItem('homePageRefreshed');
       if (!refreshed) {
         localStorage.removeItem('loginData');
+        // Preserve redirectAfterLogin when clearing session storage
+        const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
         sessionStorage.clear();
+        if (redirectUrl) {
+          sessionStorage.setItem('redirectAfterLogin', redirectUrl);
+        }
         sessionStorage.setItem('homePageRefreshed', 'true');
       }
       sessionStorage.removeItem('homePageRefreshed');

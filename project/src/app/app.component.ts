@@ -310,6 +310,15 @@ export class AppComponent implements OnInit {
                 ) {
                   this.navigateTo('/company/dashboard');
                 }
+              } else {
+                // Check for stored redirect URL for company users
+                const redirectUrl = sessionStorage.getItem('redirectAfterLogin');
+                if (redirectUrl) {
+                  this.navigateTo(redirectUrl);
+                  sessionStorage.removeItem('redirectAfterLogin');
+                } else {
+                  this.navigateTo(data);
+                }
               }
             }
             break;
