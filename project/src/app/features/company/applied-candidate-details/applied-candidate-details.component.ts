@@ -1992,6 +1992,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         return 'status-noshow';
       case 'pending':
         return 'status-pending';
+      case 'inprogress':
+        return 'status-pending';
       case 'rejected':
       case 'reject':
         return 'status-rejected';
@@ -2113,6 +2115,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       'DecisionPending': 'Decision Pending',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
+      'Inprogress': 'In Progress',
       'AppShortlisted': 'Shortlisted',
       'AppNotShortlisted': 'Not Shortlisted',
       'OnHold': 'On Hold',
@@ -2254,6 +2257,45 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     return !!(shortlistDetail?.reason && shortlistDetail.reason.trim() !== '');
   }
 
+  // Method to check if a round is a special round
+  isSpecialRound(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    return !!(roundData?.isSpecialRound);
+  }
+
+  // Method to get special round reason
+  getSpecialRoundReason(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundReason) {
+      return roundData.specialRoundReason;
+    }
+    return null;
+  }
+
+  // Method to get special round reason from specialRoundDetail
+  getSpecialRoundReasonFromDetail(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundDetail?.reason) {
+      return roundData.specialRoundDetail.reason;
+    }
+    return null;
+  }
+
+  // Method to get special round scheduled by name
+  getSpecialRoundScheduledByName(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundDetail?.sheduledByName) {
+      return roundData.specialRoundDetail.sheduledByName;
+    }
+    return null;
+  }
+
+  // Method to check if special round details exist
+  hasSpecialRoundDetails(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    return !!(roundData?.isSpecialRound && roundData?.specialRoundDetail);
+  }
+
   // Helper method to get shortlisted by name
   getShortlistedByName(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
@@ -2304,7 +2346,21 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     const status = this.getRoundStatus(roundIndex);
     const completedStatuses = [
       'InterviewCompleted',
-      'FeedbackPending', 
+      'FeedbackPending',
+      'Selected',
+      'Rejected',
+      'OnHold',
+      'DecisionPending',
+      'ActionNeeded'
+    ];
+    return status ? completedStatuses.includes(status) : false;
+  }
+
+  // Method to check if interviewer/jobseeker feedback should be shown (excludes FeedbackPending)
+  shouldShowInterviewerJobseekerFeedback(roundIndex: number): boolean {
+    const status = this.getRoundStatus(roundIndex);
+    const completedStatuses = [
+      'InterviewCompleted',
       'Selected',
       'Rejected',
       'OnHold',

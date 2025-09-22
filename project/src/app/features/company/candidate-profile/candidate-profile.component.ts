@@ -330,6 +330,8 @@ export class CandidateProfileViewComponent implements OnInit {
         return 'status-rescheduled';
       case 'decisionpending':
         return 'status-pending';
+      case 'inprogress':
+        return 'status-pending';
       case 'cancelled':
         return 'status-cancelled';
       default:
@@ -761,6 +763,7 @@ export class CandidateProfileViewComponent implements OnInit {
       'DecisionPending': 'Decision Pending',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
+      'Inprogress': 'In Progress',
       'AppShortlisted': 'Shortlisted',
       'AppNotShortlisted': 'Not Shortlisted',
       'OnHold': 'On Hold',

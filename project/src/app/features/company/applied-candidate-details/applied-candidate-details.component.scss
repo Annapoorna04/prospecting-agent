@@ -2996,3 +2996,9 @@
   border: 1px solid #19B00C !important;
   color: #FFF !important;
 }
+
+// Coding Test Navigation Buttons
+:host ::ng-deep .coding-test-nav-btn {
+  height: 28px !important;
+  border-radius: 16px !important;
+}

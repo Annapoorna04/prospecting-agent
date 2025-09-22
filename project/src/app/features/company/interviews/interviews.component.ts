@@ -156,6 +156,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         return 'On Hold';
       case 'DecisionPending':
         return 'Decision Pending';
+      case 'Inprogress':
+        return 'In Progress';
       case 'NoShow':
         return 'No Show';
       default:

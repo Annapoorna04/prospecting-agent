@@ -175,7 +175,7 @@
                 <div class="timeline-label">{{ round.label }}</div>
                 <div class="timeline-date" *ngIf="getRoundDate(i)">{{ getRoundDate(i) }}</div>
                 <div class="round-status" *ngIf="getRoundStatus(i)" [ngClass]="getStatusClass(getRoundStatus(i) || '')">
-                  {{ getRoundStatus(i) }}
+                  {{ formatStatusDisplayName(getRoundStatus(i)) }}
                 </div>
               </div>
 
@@ -229,7 +229,22 @@
                       </div>
                     </div>
 
-                    <!-- Row 4: Shortlist Reason (if available) -->
+                    <!-- Row 4: Special Round Details (if available) -->
+                    <div class="interview-details-row" *ngIf="isSpecialRound(i)">
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Special round scheduled by</div>
+                        <div class="interview-details-value">{{ getSpecialRoundScheduledByName(i) || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <div class="interview-details-label">Special round reason</div>
+                        <div class="interview-details-value">{{ getSpecialRoundReasonFromDetail(i) || 'N/A' }}</div>
+                      </div>
+                      <div class="interview-details-col">
+                        <!-- Empty column for balance -->
+                      </div>
+                    </div>
+
+                    <!-- Row 5: Shortlist Reason (if available) -->
                     <div class="interview-details-row shortlist-row" *ngIf="getRoundShortlistReason(i)">
                       <div class="interview-details-col full-width">
                         <div class="interview-details-label">Shortlist Reason</div>
@@ -310,14 +325,17 @@
 
 
                     <div class="feedback-buttons-container">
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewInterviewerFeedback(i)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewInterviewerFeedback(i)">
                         View interviewer(s) feedback
                       </button>
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i)" (click)="viewJobseekerFeedback(round)">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewJobseekerFeedback(round)">
                         View jobseeker feedback
                       </button>
                       <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i)" (click)="viewInterviewScore()">
                         View detailed analysis
+                      </button>
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && getRoundInterviewType(i) === 'Coding Test'" (click)="openCodingTestDialog()">
+                        View Coding Test Result
                       </button>
                     </div>
                   </div>
@@ -690,28 +708,10 @@
 <p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
   [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
 
-  <ng-template pTemplate="header">
-    <div class="position-relative w-100 text-center">
-      <span class="fw-bold" style="font-size: 16px;">Evaluation Results</span>
-      <i class="pi pi-times position-absolute" style="right: 0; top: 0; cursor: pointer; padding: 10px;"
-        (click)="CodingTestPopup = false"></i>
-    </div>
-  </ng-template>
-
-  <div *ngIf="parsedCodingFeedback.length > 1" class="d-flex justify-content-between align-items-center mb-3">
-
-    <button pButton type="button" label="Previous" (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)"
-      [disabled]="currentTestIndex === 0">
-    </button>
-
-    <div class="text-center flex-grow-1" style="font-weight: 600; font-size: 15px;">
-      Coding Test {{ currentTestIndex + 1 }}
-    </div>
-
-    <button pButton type="button" label="Next"
-      (click)="currentTestIndex = Math.min(currentTestIndex + 1, parsedCodingFeedback.length - 1)"
-      [disabled]="currentTestIndex === parsedCodingFeedback.length - 1">
-    </button>
+  <div *ngIf="parsedCodingFeedback.length > 1" class="text-center mb-3 position-relative" style="font-weight: 600; font-size: 15px;">
+    Coding Test {{ currentTestIndex + 1 }}
+    <i class="pi pi-times position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; padding: 5px; font-size: 16px;"
+      (click)="CodingTestPopup = false"></i>
   </div>
 
   <div class="d-flex justify-content-end mb-3">
@@ -749,6 +749,17 @@
         {{ test.message }}
       </div>
     </div>
+  </div>
+
+  <div *ngIf="parsedCodingFeedback.length > 1" class="d-flex justify-content-between align-items-center mt-3">
+    <button pButton type="button" label="Previous" class="coding-test-nav-btn" (click)="currentTestIndex = Math.max(currentTestIndex - 1, 0)"
+      [disabled]="currentTestIndex === 0">
+    </button>
+
+    <button pButton type="button" label="Next" class="coding-test-nav-btn"
+      (click)="currentTestIndex = Math.min(currentTestIndex + 1, parsedCodingFeedback.length - 1)"
+      [disabled]="currentTestIndex === parsedCodingFeedback.length - 1">
+    </button>
   </div>
 </p-dialog>
 }

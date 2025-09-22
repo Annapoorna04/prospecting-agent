@@ -20,7 +20,7 @@ import { TimezoneService } from '../../../shared/services/timezone.service';
 @Component({
   selector: 'hb-view-interview',
   templateUrl: './view-interview.component.html',
-  styleUrl: './view-interview.component.scss'
+  styleUrls: ['./view-interview.component.scss']
 })
 export class ViewInterviewComponent implements AfterViewInit {
 
@@ -185,6 +185,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       'DecisionPending': 'Decision Pending',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
+      'Inprogress': 'In Progress',
       'AppShortlisted': 'Shortlisted',
       'AppNotShortlisted': 'Not Shortlisted',
       'OnHold': 'On Hold',
@@ -297,6 +298,9 @@ export class ViewInterviewComponent implements AfterViewInit {
         this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
         if (this.selectedStep < 0) this.selectedStep = 0
         this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
+
+        // Auto-expand the round that matches the current interviewId
+        this.autoExpandCurrentInterviewRound();
 
         // Auto-expand the round that matches the current interviewId
         this.autoExpandCurrentInterviewRound();
@@ -887,7 +891,14 @@ export class ViewInterviewComponent implements AfterViewInit {
       return; // Don't allow collapsing the only round
     }
 
-    this.expandedRounds[roundIndex] = !this.expandedRounds[roundIndex];
+    // If the clicked round is already expanded, collapse it
+    if (this.expandedRounds[roundIndex]) {
+      this.expandedRounds[roundIndex] = false;
+    } else {
+      // If expanding a round, collapse all other rounds first
+      this.expandedRounds = {};
+      this.expandedRounds[roundIndex] = true;
+    }
 
     // If manually expanding, clear the auto-expanded flag
     if (this.expandedRounds[roundIndex]) {
@@ -928,13 +939,8 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   // Method to handle rounds data updates
   handleRoundsDataUpdate(): void {
-    const currentAutoExpandedIndex = this.selectedStep >= 0 ? this.selectedStep : null;
     this.resetExpandedState();
     this.autoExpandSingleRound();
-    if (currentAutoExpandedIndex !== null && currentAutoExpandedIndex < this.allInterviewRoundDetails.length) {
-      this.expandedRounds[currentAutoExpandedIndex] = true;
-      this.autoExpandedRounds[currentAutoExpandedIndex] = true;
-    }
   }
 
   // Method to auto-expand the round that matches the current interviewId
@@ -1037,7 +1043,21 @@ export class ViewInterviewComponent implements AfterViewInit {
     const status = this.getRoundStatus(roundIndex);
     const completedStatuses = [
       'InterviewCompleted',
-      'FeedbackPending', 
+      'FeedbackPending',
+      'Selected',
+      'Rejected',
+      'OnHold',
+      'DecisionPending',
+      'ActionNeeded'
+    ];
+    return status ? completedStatuses.includes(status) : false;
+  }
+
+  // Method to check if interviewer/jobseeker feedback should be shown (excludes FeedbackPending)
+  shouldShowInterviewerJobseekerFeedback(roundIndex: number): boolean {
+    const status = this.getRoundStatus(roundIndex);
+    const completedStatuses = [
+      'InterviewCompleted',
       'Selected',
       'Rejected',
       'OnHold',
@@ -1229,6 +1249,45 @@ export class ViewInterviewComponent implements AfterViewInit {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
     const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
     return !!(shortlistDetail?.reason && shortlistDetail.reason.trim() !== '');
+  }
+
+  // Method to check if a round is a special round
+  isSpecialRound(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    return !!(roundData?.isSpecialRound);
+  }
+
+  // Method to get special round reason
+  getSpecialRoundReason(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundReason) {
+      return roundData.specialRoundReason;
+    }
+    return null;
+  }
+
+  // Method to get special round reason from specialRoundDetail
+  getSpecialRoundReasonFromDetail(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundDetail?.reason) {
+      return roundData.specialRoundDetail.reason;
+    }
+    return null;
+  }
+
+  // Method to get special round scheduled by name
+  getSpecialRoundScheduledByName(roundIndex: number): string | null {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (roundData?.isSpecialRound && roundData?.specialRoundDetail?.sheduledByName) {
+      return roundData.specialRoundDetail.sheduledByName;
+    }
+    return null;
+  }
+
+  // Method to check if special round details exist
+  hasSpecialRoundDetails(roundIndex: number): boolean {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    return !!(roundData?.isSpecialRound && roundData?.specialRoundDetail);
   }
 
   getRoundInterviewerDetails(roundIndex: number): any[] | null {
@@ -1556,7 +1615,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       return 'status-shortlisted';
     } else if (statusLower.includes('completed') || statusLower.includes('done')) {
       return 'status-completed';
-    } else if (statusLower.includes('pending') || statusLower.includes('scheduled')) {
+    } else if (statusLower.includes('pending') || statusLower.includes('scheduled') || statusLower.includes('inprogress')) {
       return 'status-pending';
     } else if (statusLower.includes('failed') || statusLower.includes('rejected')) {
       return 'status-rejected';

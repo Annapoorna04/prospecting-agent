@@ -497,6 +497,7 @@ export class InterviewerProfileComponent implements OnInit {
       'DecisionPending': 'Decision Pending',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
+      'Inprogress': 'In Progress',
       'AppShortlisted': 'Shortlisted',
       'AppNotShortlisted': 'Not Shortlisted',
       'OnHold': 'On Hold',
@@ -681,6 +682,8 @@ export class InterviewerProfileComponent implements OnInit {
       case 'rescheduled':
         return 'status-rescheduled';
       case 'decisionpending':
+        return 'status-pending';
+      case 'inprogress':
         return 'status-pending';
       case 'cancelled':
         return 'status-cancelled';
