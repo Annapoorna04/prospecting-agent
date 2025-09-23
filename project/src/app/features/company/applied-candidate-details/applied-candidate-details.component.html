@@ -171,16 +171,19 @@
               <div class="dot-content">{{ i + 1 }}</div>
             </div>
             <div class="timeline-content">
-              <div class="timeline-header">
+              <div class="timeline-header" (click)="toggleRoundDetails(i)">
                 <div class="timeline-label">{{ round.label }}</div>
                 <div class="timeline-date" *ngIf="getRoundDate(i)">{{ getRoundDate(i) }}</div>
                 <div class="round-status" *ngIf="getRoundStatus(i)" [ngClass]="getStatusClass(getRoundStatus(i) || '')">
                   {{ formatStatusDisplayName(getRoundStatus(i)) }}
                 </div>
+                <div class="expand-icon" [ngClass]="{'expanded': expandedRounds[i]}">
+                  <i class="pi" [ngClass]="expandedRounds[i] ? 'pi-chevron-up' : 'pi-chevron-down'"></i>
+                </div>
               </div>
 
-              <!-- Interview Details - Integrated -->
-              <div class="timeline-details-wrapper" *ngIf="!round.needsScheduling">
+              <!-- Interview Details - Collapsible -->
+              <div class="timeline-details-wrapper" *ngIf="expandedRounds[i] && !round.needsScheduling">
                 <div class="w-100 d-flex flex-row justify-content-between flex-wrap" style="gap: 30px;">
                   
                   <!-- Left Side: Interview Details -->
@@ -384,14 +387,14 @@
     <button class="video-close-btn" (click)="closeVideoPopup()">
       <img src="assets/images-v2/x-close.svg" alt="Close" />
     </button>
-
+    
     <!-- Video Content -->
     <div class="video-content">
       <div class="video-layout-container" 
            [ngClass]="{'single-video': videoLinks && videoLinks.length === 1, 'multiple-videos': videoLinks && videoLinks.length > 1}">
         <!-- Main Video Section (Left) -->
-        <div class="main-video-section">
-          <div class="video-player-container">
+      <div class="main-video-section">
+        <div class="video-player-container">
             <!-- Show placeholder video area while video loads -->
             <div *ngIf="!videoLinks || videoLinks.length === 0" class="video-placeholder">
               <div class="placeholder-content">
@@ -401,68 +404,68 @@
                   </svg>
                 </div>
                 <p>Preparing video player...</p>
-              </div>
             </div>
-
-            <!-- Show video player only when we have video links -->
+          </div>
+          
+          <!-- Show video player only when we have video links -->
             <video *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" #interviewVideo class="main-video" controls
               [src]="videoLink()" (loadedmetadata)="onLoadedMetadata()" (timeupdate)="onTimeUpdate()" (play)="onPlay()"
               (pause)="onPause()" (error)="onVideoError($event)">
-              Your browser does not support the video tag.
-            </video>
-
-            <!-- Custom Speed Control -->
-            <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
-              <span class="speed-text">{{ playbackRate }}x</span>
-            </div>
-
-            <!-- Video Control Overlays -->
+            Your browser does not support the video tag.
+          </video>
+          
+          <!-- Custom Speed Control -->
+          <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink()" class="custom-speed-control">
+            <span class="speed-text">{{ playbackRate }}x</span>
+          </div>
+          
+          <!-- Video Control Overlays -->
             <div *ngIf="videoLinks && videoLinks.length > 0 && videoLink() && isVideoPaused"
               class="video-control-overlays">
-              <!-- 10s Back Button -->
-              <button class="video-control-btn back-10s-btn" (click)="skipBackward()" title="Skip 10 seconds backward">
-                <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
+            <!-- 10s Back Button -->
+            <button class="video-control-btn back-10s-btn" (click)="skipBackward()" title="Skip 10 seconds backward">
+              <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
                   <path
                     d="M25.6314 14.9166C30.3847 13.3252 35.5139 13.2433 40.3156 14.6822C45.1173 16.1211 49.3562 19.0103 52.451 22.9535C55.5458 26.8967 57.3449 31.7008 57.6016 36.7069C57.8582 41.7129 56.5598 46.6758 53.8844 50.9148C51.2091 55.1538 47.2878 58.4613 42.6584 60.3836C38.0291 62.306 32.9183 62.749 28.0272 61.652C23.1361 60.555 18.7041 57.9717 15.3392 54.2563C11.9742 50.541 9.84113 45.8756 9.23243 40.9L12.7749 40.4666C13.2942 44.7111 15.1139 48.6911 17.9844 51.8605C20.855 55.03 24.6358 57.2338 28.8082 58.1696C32.9807 59.1054 37.3406 58.7275 41.2898 57.0876C45.2389 55.4477 48.5841 52.6262 50.8664 49.01C53.1486 45.3938 54.2563 41.1601 54.0373 36.8896C53.8184 32.619 52.2837 28.5208 49.6436 25.1569C47.0035 21.7931 43.3873 19.3284 39.2912 18.1009C35.195 16.8734 30.8194 16.9433 26.7644 18.3008L25.6314 14.9166Z"
                     fill="white" />
                   <path d="M33.9974 5.1296L24.0976 17.2931L37.5757 24.8899" stroke="white" stroke-width="3"
                     stroke-linecap="round" />
-                </svg>
-                <span class="skip-text">10</span>
-              </button>
-
-              <!-- Pause Button (Center) -->
-              <button class="video-control-btn pause-btn" (click)="togglePlayPause()" title="Play/Pause">
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="38" viewBox="0 0 26 38" fill="none">
+              </svg>
+              <span class="skip-text">10</span>
+            </button>
+            
+            <!-- Pause Button (Center) -->
+            <button class="video-control-btn pause-btn" (click)="togglePlayPause()" title="Play/Pause">
+              <svg xmlns="http://www.w3.org/2000/svg" width="26" height="38" viewBox="0 0 26 38" fill="none">
                   <rect x="0.210938" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
                   <rect x="17.6484" y="0.404785" width="7.62801" height="37.5952" rx="1.85159" fill="white" />
-                </svg>
-              </button>
-
-              <!-- 10s Forward Button -->
-              <button class="video-control-btn forward-10s-btn" (click)="skipForward()" title="Skip 10 seconds forward">
-                <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
+              </svg>
+            </button>
+            
+            <!-- 10s Forward Button -->
+            <button class="video-control-btn forward-10s-btn" (click)="skipForward()" title="Skip 10 seconds forward">
+              <svg xmlns="http://www.w3.org/2000/svg" width="65" height="69" viewBox="0 0 65 69" fill="none">
                   <path
                     d="M38.9545 14.8802C34.2012 13.2888 29.072 13.2069 24.2703 14.6458C19.4686 16.0847 15.2297 18.9739 12.1349 22.9171C9.04009 26.8603 7.24099 31.6644 6.98437 36.6705C6.72774 41.6766 8.02614 46.6394 10.7015 50.8784C13.3769 55.1174 17.2981 58.4249 21.9275 60.3473C26.5569 62.2696 31.6676 62.7127 36.5587 61.6156C41.4499 60.5186 45.8818 57.9353 49.2468 54.2199C52.6117 50.5046 54.7448 45.8392 55.3535 40.8636L51.811 40.4303C51.2917 44.6748 49.472 48.6547 46.6015 51.8242C43.731 54.9936 39.9502 57.1974 35.7777 58.1332C31.6052 59.0691 27.2454 58.6911 23.2962 57.0512C19.347 55.4113 16.0019 52.5898 13.7196 48.9736C11.4373 45.3574 10.3297 41.1237 10.5486 36.8532C10.7675 32.5826 12.3023 28.4844 14.9424 25.1206C17.5825 21.7567 21.1986 19.292 25.2948 18.0645C29.391 16.8371 33.7666 16.9069 37.8215 18.2645L38.9545 14.8802Z"
                     fill="white" />
                   <path d="M30.5885 5.09298L40.4883 17.2565L27.0102 24.8533" stroke="white" stroke-width="3"
                     stroke-linecap="round" />
-                </svg>
-                <span class="skip-text">10</span>
-              </button>
-            </div>
-
+              </svg>
+              <span class="skip-text">10</span>
+            </button>
           </div>
-        </div>
+          
+          </div>
+            </div>
 
         <!-- Recordings Cards (Right) -->
         <div class="recordings-container" 
              [ngClass]="{'show-scrollbar': videoLinks && videoLinks.length > 2}"
              *ngIf="videoLinks && videoLinks.length > 1">
-          <div *ngFor="let video of videoLinks; let i = index" 
+              <div *ngFor="let video of videoLinks; let i = index" 
                class="recording-card"
-               [ngClass]="{'active': selectedVideoOption === i}"
-               (click)="onClickVideo(video, i)">
+                   [ngClass]="{'active': selectedVideoOption === i}"
+                   (click)="onClickVideo(video, i)">
             <div class="recording-thumbnail">
               <video class="thumbnail-video" [src]="video" muted preload="metadata">
                 Your browser does not support the video tag.

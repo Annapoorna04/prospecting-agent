@@ -3016,6 +3016,8 @@ const control = data.get(controlName);
         return 'In Progress';
       case 'Applied':
         return 'Applied';
+      case 'ActionNeeded':
+        return 'Action Needed';
       default:
         return statusName;
     }
@@ -3169,7 +3171,8 @@ const control = data.get(controlName);
   }
 
   getStatus(statusName: string) {
-    return this.jobStatus.find((status: any) => status?.value == statusName)?.name || statusName;
+    const jobStatusItem = this.jobStatus.find((status: any) => status?.value == statusName);
+    return jobStatusItem?.name || this.getStatusDisplayName(statusName);
   }
 
   getStatusColors(status: any): { background: string; text: string } {
@@ -3211,6 +3214,8 @@ const control = data.get(controlName);
         return { background: '#FFF8E1', text: '#FFB300' }; // yellow for feedback pending
       case 'specialinterviewscheduled':
         return { background: '#E3F2FD', text: '#0465CB' }; // blue for special interview scheduled
+      case 'actionneeded':
+        return { background: '#FFF8E1', text: '#FFB300' }; // yellow for action needed
       default:
         return { background: '#F3F6FB', text: '#004D73' }; // fallback: light blue bg, dark blue text
     }

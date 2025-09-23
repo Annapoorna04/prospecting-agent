@@ -441,6 +441,8 @@ export class RoundWiseSummaryComponent {
         return 'Rejected';
       case 'OnHold':
         return 'On Hold';
+      case 'ActionNeeded':
+        return 'Action Needed';
       default:
         return statusName;
     }

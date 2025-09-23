@@ -76,6 +76,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   customPlaybackRate: number = 1;
   showVideoSelection: boolean = false; // Add this property
   isVideoPaused: boolean = true; // Add this property to track video pause state
+  
+  // New properties for collapsible rounds
+  expandedRounds: { [key: number]: boolean } = {};
+  autoExpandedRounds: { [key: number]: boolean } = {}; // Track auto-expanded rounds
+  
   botResultPopup: boolean = false;
   botResultData: any = {};
   CodingTestPopup: boolean = false;
@@ -522,6 +527,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
                 detail: 'Interview details successfully loaded.'
               });
             }
+            
+            // Auto-expand the round based on interviewScheduleID
+            this.autoExpandRoundByInterviewScheduleID();
           } else {
             this.loadingService.hideLoading();
             this.toastService.add({
@@ -693,6 +701,16 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   openCodingTestDialog(): void {
+    // Check if codingFeedback is empty
+    if (!this.interviewRoundDetails?.codingFeedback?.length) {
+      this.toastService.add({ 
+        summary: 'Information', 
+        severity: 'info', 
+        detail: 'Coding test result is not present.' 
+      });
+      return;
+    }
+    
     this.CodingTestPopup = true;
     this.currentTestIndex = 0;
   }
@@ -2020,6 +2038,21 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         return 'status-specialinterviewscheduled';
       case 'notshortlisted':
         return 'status-notshortlisted';
+      case 'cancelledbycompany':
+      case 'cancelled by company':
+        return 'status-cancelledbycompany';
+      case 'cancelledbycandidate':
+      case 'cancelled by candidate':
+        return 'status-cancelledbycandidate';
+      case 'cancelledbyinterviewer':
+      case 'cancelled by interviewer':
+        return 'status-cancelledbyinterviewer';
+      case 'decisionpending':
+      case 'decision pending':
+        return 'status-decisionpending';
+      case 'actionneeded':
+      case 'action needed':
+        return 'status-actionneeded';
       default:
         return 'status-pending';
     }
@@ -2123,7 +2156,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       'Selected': 'Selected',
       'EmailSent': 'Email Sent',
       'Pending': 'Pending',
-      'Rescheduled': 'Rescheduled'
+      'Rescheduled': 'Rescheduled',
+      'ActionNeeded': 'Action Needed'
     };
     
     // Check if we have a direct mapping
@@ -2351,22 +2385,29 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
-      'ActionNeeded'
+      'ActionNeeded',
+      'Shortlisted'
     ];
     return status ? completedStatuses.includes(status) : false;
   }
 
-  // Method to check if interviewer/jobseeker feedback should be shown (excludes FeedbackPending)
+  // Method to check if interviewer/jobseeker feedback should be shown (for completed interviews)
   shouldShowInterviewerJobseekerFeedback(roundIndex: number): boolean {
     const status = this.getRoundStatus(roundIndex);
+    
+    // Show feedback for any status that indicates the interview has been conducted
     const completedStatuses = [
       'InterviewCompleted',
+      'FeedbackPending',
       'Selected',
       'Rejected',
       'OnHold',
       'DecisionPending',
-      'ActionNeeded'
+      'ActionNeeded',
+      'Shortlisted'  // Add Shortlisted to show feedback for completed interviews
     ];
+    
+    // Show feedback for any of these statuses (they indicate the interview has been conducted)
     return status ? completedStatuses.includes(status) : false;
   }
 
@@ -2594,5 +2635,96 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         this.showShareDialog = false;
       }
     });
+  }
+
+  // Collapsible rounds methods (copied from view-interview component)
+  toggleRoundDetails(roundIndex: number): void {
+    // Prevent collapsing if there's only one round and it's currently expanded
+    if (this.hasOnlyOneRound() && this.expandedRounds[roundIndex]) {
+      return; // Don't allow collapsing the only round
+    }
+
+    // If the clicked round is already expanded, collapse it
+    if (this.expandedRounds[roundIndex]) {
+      this.expandedRounds[roundIndex] = false;
+    } else {
+      // Allow expanding multiple rounds - don't collapse others
+      this.expandedRounds[roundIndex] = true;
+    }
+
+    // If manually expanding, clear the auto-expanded flag
+    if (this.expandedRounds[roundIndex]) {
+      this.autoExpandedRounds[roundIndex] = false;
+    }
+  }
+
+  // Helper method to check if there's only one round
+  hasOnlyOneRound(): boolean {
+    return this.items && this.items.length === 1;
+  }
+
+  // Method to auto-expand single round
+  autoExpandSingleRound(): void {
+    if (this.hasOnlyOneRound()) {
+      this.expandedRounds[0] = true;
+      this.autoExpandedRounds[0] = true; // Mark as auto-expanded
+    }
+  }
+
+  // Helper method to check if a round is expanded
+  isRoundExpanded(roundIndex: number): boolean {
+    return this.expandedRounds[roundIndex] === true;
+  }
+
+  // Method to reset expanded state
+  resetExpandedState(): void {
+    this.expandedRounds = {};
+    this.autoExpandedRounds = {}; // Also reset auto-expanded tracking
+  }
+
+  // Method to handle rounds data updates
+  handleRoundsDataUpdate(): void {
+    this.resetExpandedState();
+    this.autoExpandRoundByInterviewScheduleID();
+  }
+
+  // Method to auto-expand round based on interviewScheduleID
+  autoExpandRoundByInterviewScheduleID(): void {
+    if (this.interviewId && this.allInterviewRoundDetails) {
+      const targetIndex = this.allInterviewRoundDetails.findIndex((interview: any) => 
+        interview.interviewDetails?.interviewScheduleID === Number(this.interviewId)
+      );
+      
+      if (targetIndex >= 0) {
+        this.expandedRounds[targetIndex] = true;
+        this.autoExpandedRounds[targetIndex] = true;
+      } else {
+        // Fallback to single round auto-expand if no specific interviewScheduleID found
+        this.autoExpandSingleRound();
+      }
+    } else {
+      // Fallback to single round auto-expand if no interviewId
+      this.autoExpandSingleRound();
+    }
+  }
+
+  // Method to auto-expand current interview round
+  autoExpandCurrentInterviewRound(): void {
+    if (this.selectedStep >= 0 && this.selectedStep < this.items.length) {
+      this.expandedRounds[this.selectedStep] = true;
+      this.autoExpandedRounds[this.selectedStep] = true; // Mark as auto-expanded
+    }
+  }
+
+  // Method to check if a round was auto-expanded
+  isRoundAutoExpanded(roundIndex: number): boolean {
+    return this.autoExpandedRounds[roundIndex] === true;
+  }
+
+  // Method to expand a specific round
+  expandRound(roundIndex: number): void {
+    if (roundIndex >= 0 && roundIndex < this.items.length) {
+      this.expandedRounds[roundIndex] = true;
+    }
   }
 }

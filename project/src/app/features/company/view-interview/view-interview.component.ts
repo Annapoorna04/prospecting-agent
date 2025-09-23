@@ -58,6 +58,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   isDownloadingPDF: boolean = false;
   videoDuration: number | null = null;
   candidateCountryID?: number;
+  isDescriptionExpanded: boolean = false;
 
   // New properties for collapsible rounds
   expandedRounds: { [key: number]: boolean } = {};
@@ -193,7 +194,8 @@ export class ViewInterviewComponent implements AfterViewInit {
       'Selected': 'Selected',
       'EmailSent': 'Email Sent',
       'Pending': 'Pending',
-      'Rescheduled': 'Rescheduled'
+      'Rescheduled': 'Rescheduled',
+      'ActionNeeded': 'Action Needed'
     };
 
     if (statusMap[status]) {
@@ -878,6 +880,16 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   openCodingTestDialog(): void {
+    // Check if codingFeedback is empty
+    if (!this.interviewRoundDetails?.codingFeedback?.length) {
+      this.toastService.add({ 
+        summary: 'Information', 
+        severity: 'info', 
+        detail: 'Coding test result is not present.' 
+      });
+      return;
+    }
+    
     this.CodingTestPopup = true;
     this.currentTestIndex = 0;
   }
@@ -895,8 +907,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (this.expandedRounds[roundIndex]) {
       this.expandedRounds[roundIndex] = false;
     } else {
-      // If expanding a round, collapse all other rounds first
-      this.expandedRounds = {};
+      // Allow expanding multiple rounds - don't collapse others
       this.expandedRounds[roundIndex] = true;
     }
 
@@ -1048,22 +1059,29 @@ export class ViewInterviewComponent implements AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
-      'ActionNeeded'
+      'ActionNeeded',
+      'Shortlisted'
     ];
     return status ? completedStatuses.includes(status) : false;
   }
 
-  // Method to check if interviewer/jobseeker feedback should be shown (excludes FeedbackPending)
+  // Method to check if interviewer/jobseeker feedback should be shown (for completed interviews)
   shouldShowInterviewerJobseekerFeedback(roundIndex: number): boolean {
     const status = this.getRoundStatus(roundIndex);
+    
+    // Show feedback for any status that indicates the interview has been conducted
     const completedStatuses = [
       'InterviewCompleted',
+      'FeedbackPending',
       'Selected',
       'Rejected',
       'OnHold',
       'DecisionPending',
-      'ActionNeeded'
+      'ActionNeeded',
+      'Shortlisted'  // Add Shortlisted to show feedback for completed interviews
     ];
+    
+    // Show feedback for any of these statuses (they indicate the interview has been conducted)
     return status ? completedStatuses.includes(status) : false;
   }
 
@@ -1472,7 +1490,34 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   viewMoreDescription(): void {
-    // TODO: Implement view more description functionality
+    this.isDescriptionExpanded = !this.isDescriptionExpanded;
+  }
+
+  // Test method to verify property access
+  getDescriptionExpanded(): boolean {
+    return this.isDescriptionExpanded;
+  }
+
+  // Method to get truncated description with proper word boundary
+  getTruncatedDescription(): string {
+    if (!this.jobDetails?.description) return '';
+    
+    const description = this.jobDetails.description;
+    const maxLength = 200; // Adjust this value based on your needs
+    
+    if (description.length <= maxLength) {
+      return description;
+    }
+    
+    // Find the last complete word within the max length
+    const truncated = description.substring(0, maxLength);
+    const lastSpaceIndex = truncated.lastIndexOf(' ');
+    
+    if (lastSpaceIndex > 0) {
+      return truncated.substring(0, lastSpaceIndex);
+    }
+    
+    return truncated;
   }
 
   isDescriptionLong(descriptionElement: HTMLElement): boolean {
@@ -1493,8 +1538,6 @@ export class ViewInterviewComponent implements AfterViewInit {
   viewFullProfile(): void {
     if (this.candidateDetails?.userID) {
       this.router.navigateByUrl(`company/job-seeker-profile-tab/${this.candidateDetails.userID}?activeTab=0`);
-    } else {
-      console.error('Candidate userID not available for navigation');
     }
   }
 
@@ -1608,19 +1651,60 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   getStatusClass(status: string): string {
-    if (!status) return '';
-
-    const statusLower = status.toLowerCase();
-    if (statusLower.includes('shortlisted') || statusLower.includes('passed')) {
+    switch (status?.toLowerCase()) {
+      case 'shortlisted':
       return 'status-shortlisted';
-    } else if (statusLower.includes('completed') || statusLower.includes('done')) {
-      return 'status-completed';
-    } else if (statusLower.includes('pending') || statusLower.includes('scheduled') || statusLower.includes('inprogress')) {
+      case 'no show':
+      case 'noshow':
+        return 'status-noshow';
+      case 'pending':
       return 'status-pending';
-    } else if (statusLower.includes('failed') || statusLower.includes('rejected')) {
+      case 'inprogress':
+        return 'status-pending';
+      case 'rejected':
+      case 'reject':
       return 'status-rejected';
+      case 'selected':
+      case 'success':
+      case 'interviewcompleted':
+        return 'status-selected';
+      case 'completed':
+        return 'status-completed';
+      case 'onhold':
+      case 'on hold':
+        return 'status-onhold';
+      case 'rescheduled':
+        return 'status-rescheduled';
+      case 'interviewscheduled':
+        return 'status-interviewscheduled';
+      case 'applied':
+        return 'status-applied';
+      case 'emailsent':
+        return 'status-emailsent';
+      case 'feedbackpending':
+        return 'status-feedbackpending';
+      case 'specialinterviewscheduled':
+        return 'status-specialinterviewscheduled';
+      case 'notshortlisted':
+        return 'status-notshortlisted';
+      case 'cancelledbycompany':
+      case 'cancelled by company':
+        return 'status-cancelledbycompany';
+      case 'cancelledbycandidate':
+      case 'cancelled by candidate':
+        return 'status-cancelledbycandidate';
+      case 'cancelledbyinterviewer':
+      case 'cancelled by interviewer':
+        return 'status-cancelledbyinterviewer';
+      case 'decisionpending':
+      case 'decision pending':
+        return 'status-decisionpending';
+      case 'actionneeded':
+      case 'action needed':
+        return 'status-actionneeded';
+      default:
+        return 'status-pending';
     }
-    return '';
   }
 
 

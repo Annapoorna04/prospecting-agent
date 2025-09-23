@@ -51,10 +51,12 @@
 
         <div class="job-description-section">
           <div class="section-title">Job Description</div>
-          <div class="job-description-text" #jobDescriptionText [innerHTML]="jobDetails.description">
+          <div class="job-description-text" #jobDescriptionText 
+               [innerHTML]="getDescriptionExpanded() ? jobDetails.description : getTruncatedDescription()" 
+               [class.expanded]="getDescriptionExpanded()">
           </div>
           <button *ngIf="shouldShowViewMore()" class="view-more-btn" (click)="viewMoreDescription()">
-            View more
+            {{ getDescriptionExpanded() ? 'View less' : 'View more' }}
           </button>
         </div>
 

@@ -160,6 +160,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         return 'In Progress';
       case 'NoShow':
         return 'No Show';
+      case 'ActionNeeded':
+        return 'Action Needed';
       default:
         return statusName;
     }
