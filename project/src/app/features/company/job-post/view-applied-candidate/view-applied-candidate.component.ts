@@ -61,10 +61,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   paginationArray: any[] = []
   totalPages: number = 1
   totalRecords: number = 0
-  allCandidates: any[] = [] // Store all candidates for client-side filtering
-  filteredCandidates: any[] = [] // Store filtered candidates
+  allCandidates: any[] = []
+  filteredCandidates: any[] = []
   isSubmitting = false;
-  isLoadingCandidates = false; // Prevent infinite loop in candidate fetching
+  isLoadingCandidates = false;
   minSelectableTime: Date | null = new Date();
   hourFormat: string = '12'
   showConfirmationDialog: boolean = false;
@@ -162,7 +162,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   selectedJobPostID: number | undefined;
   currentCompany: ICompany | null = getDefaultCompany();
 
-  pageSize: any = 1000 // Fetch all records in one go
+  pageSize: any = 1000
   pageSizeList = [
     { value: 10 },
     { value: 20 },
@@ -271,7 +271,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
 
-  // Interview Status filter properties
   interviewStatusList: any = []
   interviewStatusListMaster: any = []
   showExtraStatus = false
@@ -759,10 +758,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.duplicateEmailFound = false;
     this.phoneCountryCodeSet = false;
     this.stablePhoneCountryCode = '+91';
-
     this.createInitialForms();
     this.setPageOneValuesFromParser();
-    
     this.waitForFormDataAndOpenModal();
   }
 
@@ -879,8 +876,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         stateID: new FormControl(''),
         cityID: new FormControl(''),
       });
-      
-      // Mark email field as touched if it's prefilled to show validation errors immediately
+
       if (this.initialEmail && this.initialEmail.trim() !== '') {
         setTimeout(() => {
           this.candidateFormGroup.get('email')?.markAsTouched();
@@ -1187,7 +1183,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.locationDropdown.searchText = selectedCity.name;
           this.locationDropdown.writeValue(cityID?.toString());
 
-          // Trigger onLocationChange to ensure countryID is set properly
           this.onLocationChange({ value: cityID });
         }
       }
@@ -1271,8 +1266,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.autoFill = true;
     this.cd.detectChanges();
     this.formDataPopulationComplete = true;
-    
-    // Mark email field as touched if it's prefilled to show validation errors immediately
+
     if (this.initialEmail && this.initialEmail.trim() !== '') {
       setTimeout(() => {
         this.candidateFormGroup.get('email')?.markAsTouched();
@@ -1385,11 +1379,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
 
   getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
-const control = data.get(controlName);
+    const control = data.get(controlName);
     return control as FormControl;
   }
 
-  minimumExperienceValidator(control: AbstractControl): {[key: string]: any} | null {
+  minimumExperienceValidator(control: AbstractControl): { [key: string]: any } | null {
     const value = control.value;
     if (value === null || value === undefined || value === 0) {
       return { 'minimumExperience': { value: value, message: 'Experience must be greater than 0' } };
@@ -1735,10 +1729,10 @@ const control = data.get(controlName);
 
   validateAndSubmitForm() {
     this.markFormGroupTouched(this.candidateFormGroup);
-    
+
     if (this.keySkillsFormGroup) {
       this.markFormGroupTouched(this.keySkillsFormGroup);
-      
+
       const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       if (skillsArray) {
         skillsArray.controls.forEach(skillControl => {
@@ -1803,7 +1797,7 @@ const control = data.get(controlName);
           if (skillControl instanceof FormGroup) {
             const skillName = skillControl.get('skillID')?.invalid && skillControl.get('skillID')?.touched;
             const yearsExp = skillControl.get('yearsOfExperience')?.invalid && skillControl.get('yearsOfExperience')?.touched;
-            
+
             if (skillName) {
               missingFields.push(`Skill ${index + 1} Name`);
             }
@@ -1912,7 +1906,6 @@ const control = data.get(controlName);
               const country = this.masterData.countries?.find(c => c.countryName === countryName);
               if (country) {
                 finalCountryID = country.countryID;
-                // Update the form with the correct countryID
                 this.candidateFormGroup.get('countryID')?.setValue(country.countryID);
               }
             }
@@ -2172,15 +2165,12 @@ const control = data.get(controlName);
         const candidateName = (candidate.name || '').toLowerCase();
         const candidateEmail = (candidate.email || '').toLowerCase();
 
-        // Search in skills
         const skills = candidate.skills || [];
         const skillNames = skills.map((skill: any) => (skill.skillName || '').toLowerCase()).join(' ');
 
-        // Search in location
         const currentLocation = this.getLocationName(candidate.currentLocationCityID).toLowerCase();
         const preferredLocation = this.getLocationName(candidate.preferedLocationCityID).toLowerCase();
 
-        // Search in education
         const educations = candidate.educations || [];
         const educationInfo = educations.map((edu: any) => {
           const degreeName = this.getDegreeName(edu.degreeID).toLowerCase();
@@ -2188,7 +2178,6 @@ const control = data.get(controlName);
           return `${degreeName} ${schoolName}`;
         }).join(' ');
 
-        // Search in employment details
         const employments = candidate.employments || [];
         const employmentInfo = employments.map((emp: any) => {
           const companyName = (emp.companyName || '').toLowerCase();
@@ -2196,15 +2185,12 @@ const control = data.get(controlName);
           return `${companyName} ${jobTitle}`;
         }).join(' ');
 
-        // Search in professional summary
         const professionalSummary = (candidate.professionalSummary || '').toLowerCase();
 
-        // Search in experience
         const experience = (candidate.experience || 0).toString().toLowerCase();
         const experienceText = `${experience} year${parseInt(experience) > 1 ? 's' : ''}`;
         const fresherTerms = ['fresher', 'fresh', 'entry level', '0 year', '0 years', 'no experience'];
 
-        // Check if search term matches any of these fields
         return candidateName.includes(searchLower) ||
           candidateEmail.includes(searchLower) ||
           skillNames.includes(searchLower) ||
@@ -2218,11 +2204,9 @@ const control = data.get(controlName);
           (fresherTerms.some(term => term.includes(searchLower)) && experience === '0');
       });
     } else {
-      // No search term, show all candidates
       this.filteredCandidates = [...this.allCandidates];
     }
 
-    // Apply education filter
     const educationFilter = this.filterForm.get('education')?.value;
     if (educationFilter && educationFilter.trim() !== '') {
       const educationLower = educationFilter.toLowerCase().trim();
@@ -2238,7 +2222,6 @@ const control = data.get(controlName);
       });
     }
 
-    // Apply designation filter
     const designationFilter = this.filterForm.get('designation')?.value;
     if (designationFilter && designationFilter.trim() !== '') {
       const designationLower = designationFilter.toLowerCase().trim();
@@ -2253,7 +2236,6 @@ const control = data.get(controlName);
       });
     }
 
-    // Apply interview status filter
     const interviewStatusFilter = this.filterForm.get('interviewStatus')?.value;
     if (interviewStatusFilter && interviewStatusFilter.length > 0) {
       this.filteredCandidates = this.filteredCandidates.filter((candidate: any) => {
@@ -2266,24 +2248,20 @@ const control = data.get(controlName);
       });
     }
 
-    // Apply pagination to filtered results
     this.applyClientSidePagination();
   }
 
   applyClientSidePagination() {
-    const pageSize = 10; // Fixed page size for client-side pagination
+    const pageSize = 10;
     const currentPage = this.filterForm.value.pageOffSet || 1;
 
-    // For client-side pagination, calculate based on filtered candidates
     this.totalRecords = this.filteredCandidates.length;
     this.totalPages = Math.ceil(this.totalRecords / pageSize);
 
-    // Apply pagination to filtered candidates
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     this.candidateList = this.filteredCandidates.slice(startIndex, endIndex);
 
-    // Build pagination array
     this.paginationArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
 
@@ -2301,7 +2279,6 @@ const control = data.get(controlName);
     this.candidateName = '';
     this.buildForm()
     this.filterForm.get('pageOffSet')?.setValue(1)
-    // Reset filtered candidates to show all
     this.filteredCandidates = [...this.allCandidates];
     this.applyClientSidePagination();
   }
@@ -2322,16 +2299,14 @@ const control = data.get(controlName);
       this.filterForm.patchValue({ sortBy: 'AppliedDate_Asc' });
     }
 
-    // Prevent infinite loop - only fetch if we haven't already tried recently
     if (this.allCandidates.length === 0 && !this.isLoadingCandidates) {
       this.isLoadingCandidates = true;
 
-      // Safety timeout to reset loading flag in case of issues
       setTimeout(() => {
         if (this.isLoadingCandidates) {
           this.isLoadingCandidates = false;
         }
-      }, 10000); // 10 second timeout
+      }, 10000);
     } else if (this.isLoadingCandidates) {
       return;
     }
@@ -2341,10 +2316,8 @@ const control = data.get(controlName);
       localStorage.setItem("job-seekers-applied-filter", JSON.stringify(this.filterForm.value));
     }
 
-    // Process payload similar to job-seeker-list component
     const backendPayload = { ...this.filterForm.value };
 
-    // Ensure arrays are properly initialized
     if (!backendPayload.location || !Array.isArray(backendPayload.location)) {
       backendPayload.location = [];
     }
@@ -2361,16 +2334,13 @@ const control = data.get(controlName);
       backendPayload.industry = [];
     }
 
-    // Remove empty interviewStatus array from payload
     if (!backendPayload.interviewStatus || !Array.isArray(backendPayload.interviewStatus) || backendPayload.interviewStatus.length === 0) {
       delete backendPayload.interviewStatus;
     }
 
-    // Clear search parameter for server call - we'll do client-side filtering
     const searchTerm = backendPayload.searchParameter || '';
     backendPayload.searchParameter = '';
 
-    // Remove empty string fields from payload
     if (!backendPayload.currentCompany || backendPayload.currentCompany.trim() === '') {
       delete backendPayload.currentCompany;
     }
@@ -2387,7 +2357,6 @@ const control = data.get(controlName);
       delete backendPayload.designation;
     }
 
-    // Handle numeric values - set to null if 0 or falsy
     if (!backendPayload.minExp || backendPayload.minExp === 0) {
       backendPayload.minExp = null;
     }
@@ -2404,17 +2373,14 @@ const control = data.get(controlName);
       backendPayload.maxSal = null;
     }
 
-    // Handle sortBy
     if (backendPayload.sortBy && typeof backendPayload.sortBy === 'object' && backendPayload.sortBy.value) {
       backendPayload.sortBy = backendPayload.sortBy.value;
     } else if (!backendPayload.sortBy) {
       backendPayload.sortBy = 'AppliedDate_Asc';
     }
 
-    // Enforce fetching all records in one call for client-side pagination
     backendPayload.pageSize = 1000;
-    backendPayload.pageOffSet = 1; // always fetch from first page
-
+    backendPayload.pageOffSet = 1;
 
     this.service.getAppliedJobSeeker(backendPayload).subscribe({
       next: (data: any) => {
@@ -2428,11 +2394,9 @@ const control = data.get(controlName);
         this.candidateList = []
         let allCandidates = data.data.appliedCandidates
 
-        // Set server-side pagination data from API response
         this.totalRecords = data.data.totalRecords || allCandidates.length;
         this.totalPages = data.data.totalPages || Math.ceil(this.totalRecords / (this.filterForm.value.pageSize || 10));
 
-        // Apply client-side search filtering
         if (searchTerm && searchTerm.trim() !== '') {
           const searchLower = searchTerm.toLowerCase().trim();
           allCandidates = allCandidates.filter((candidate: any) => {
@@ -2442,14 +2406,9 @@ const control = data.get(controlName);
           });
         }
 
-        // Store all candidates for client-side filtering and pagination
         this.allCandidates = allCandidates;
-        this.filteredCandidates = [...allCandidates]; // Initialize filtered candidates with all candidates
-
-        // Apply client-side filters (Education, Designation, and search)
+        this.filteredCandidates = [...allCandidates];
         this.applyClientSideSearch();
-
-        // Populate interview status counts from candidates
         this.populateInterviewStatusFromCandidates();
 
         this.candidateList = this.candidateList.map((e: any) => {
@@ -2506,23 +2465,45 @@ const control = data.get(controlName);
           return formObject
         })
 
-        // Populate interview status list based on actual candidate data
         this.populateInterviewStatusFromCandidates();
 
-        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail && !this.resumeUploadInProgress) {
+        if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail) {
           const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
           const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
 
           if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
             this.currentUploadedUserID = matched.userID;
-            this.resumeUploadInProgress = true;
 
-            setTimeout(() => {
-              this.uploadParsedResumeFile(this.currentUploadedUserID);
-            }, 1000);
+            if (this.file && this.file instanceof File) {
+              this.resumeUploadInProgress = true;
+
+              setTimeout(() => {
+                this.uploadParsedResumeFile(this.currentUploadedUserID);
+              }, 1000);
+            } else {
+              setTimeout(() => {
+                this.ensureResumeUpload();
+              }, 2000);
+            }
+          } else {
+            if (this.currentUploadedUserID && this.file && this.file instanceof File) {
+              this.resumeUploadInProgress = true;
+              setTimeout(() => {
+                this.uploadParsedResumeFile(this.currentUploadedUserID);
+              }, 1000);
+            } else {
+              setTimeout(() => {
+                this.ensureResumeUpload();
+              }, 3000);
+            }
           }
         }
-        this.isLoadingCandidates = false; // Reset loading flag
+
+        setTimeout(() => {
+          this.ensureResumeUpload();
+        }, 2000);
+
+        this.isLoadingCandidates = false;
         this.loader.hideLoading()
       },
       error: (err: any) => {
@@ -2533,23 +2514,58 @@ const control = data.get(controlName);
           summary: 'User list',
           life: 3000
         });
-        this.isLoadingCandidates = false; // Reset loading flag
+        this.isLoadingCandidates = false;
         this.loader.hideLoading()
       }
     })
   }
 
   uploadParsedResumeFile(userID: number | null, retryCount: number = 0) {
-    if (!this.file || !userID) {
+    if (!this.file) {
+      if (retryCount < 5) {
+        setTimeout(() => {
+          this.uploadParsedResumeFile(userID, retryCount + 1);
+        }, 2000);
+        return;
+      }
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
+      return;
+    }
+
+    if (!userID || typeof userID !== 'number' || userID <= 0) {
+      if (retryCount < 5) {
+        setTimeout(() => {
+          this.uploadParsedResumeFile(userID, retryCount + 1);
+        }, 2000);
+        return;
+      }
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
       return;
     }
 
     if (!(this.file instanceof File)) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Upload Failed',
-        detail: 'Invalid file object. Please try uploading again.'
-      });
+      if (retryCount < 5) {
+        setTimeout(() => {
+          this.uploadParsedResumeFile(userID, retryCount + 1);
+        }, 2000);
+        return;
+      }
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
+      return;
+    }
+
+    if (this.file.size === 0) {
+      if (retryCount < 5) {
+        setTimeout(() => {
+          this.uploadParsedResumeFile(userID, retryCount + 1);
+        }, 2000);
+        return;
+      }
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
       return;
     }
 
@@ -2560,6 +2576,8 @@ const control = data.get(controlName);
         summary: 'Upload Failed',
         detail: 'File size should be less than 5MB.'
       });
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
       return;
     }
 
@@ -2570,6 +2588,8 @@ const control = data.get(controlName);
         summary: 'Upload Failed',
         detail: 'Only PDF and DOCX files are allowed.'
       });
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
       return;
     }
 
@@ -2589,6 +2609,7 @@ const control = data.get(controlName);
 
         this.clearFileInput();
         this.isFromResumeParse = false;
+        this.resumeUploadInProgress = false;
       },
       error: (error: any) => {
         let errorMessage = 'Unknown error';
@@ -2609,6 +2630,7 @@ const control = data.get(controlName);
           });
           this.clearFileInput();
           this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false;
           return;
         }
 
@@ -2630,9 +2652,9 @@ const control = data.get(controlName);
                 summary: 'Success',
                 detail: 'Candidate information has been saved successfully. Resume upload will be handled by the server administrator.'
               });
-              // Clear file after successful processing
               this.clearFileInput();
               this.isFromResumeParse = false;
+              this.resumeUploadInProgress = false;
             }
           } else {
             this.toastService.add({
@@ -2642,13 +2664,38 @@ const control = data.get(controlName);
             });
             this.clearFileInput();
             this.isFromResumeParse = false;
+            this.resumeUploadInProgress = false;
           }
+        } else if (error.status === 0 || !error.status) {
+          if (retryCount < 5) {
+            const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
+            setTimeout(() => {
+              this.uploadParsedResumeFile(userID, retryCount + 1);
+            }, delay);
+            return;
+          }
+          this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false;
+        } else if (error.status >= 500) {
+          if (retryCount < 5) {
+            const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
+            setTimeout(() => {
+              this.uploadParsedResumeFile(userID, retryCount + 1);
+            }, delay);
+            return;
+          }
+          this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false;
         } else {
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Upload Failed',
-            detail: `Upload failed: ${errorMessage} (Status: ${error.status})`
-          });
+          // Other errors - retry a few times
+          if (retryCount < 3) {
+            setTimeout(() => {
+              this.uploadParsedResumeFile(userID, retryCount + 1);
+            }, 3000);
+            return;
+          }
+          this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false;
         }
       },
       complete: () => {
@@ -2657,6 +2704,71 @@ const control = data.get(controlName);
         this.loader.hideLoading();
       }
     });
+  }
+
+  private ensureResumeUpload(retryCount: number = 0) {
+    if (this.isFromResumeParse &&
+      this.lastUploadedCandidateEmail &&
+      this.validateFileState() &&
+      !this.resumeUploadInProgress) {
+
+      const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
+      const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
+
+      if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
+        this.currentUploadedUserID = matched.userID;
+        this.resumeUploadInProgress = true;
+
+        setTimeout(() => {
+          this.uploadParsedResumeFile(this.currentUploadedUserID);
+        }, 1000);
+      } else if (this.currentUploadedUserID && typeof this.currentUploadedUserID === 'number' && this.currentUploadedUserID > 0) {
+        this.resumeUploadInProgress = true;
+
+        setTimeout(() => {
+          this.uploadParsedResumeFile(this.currentUploadedUserID);
+        }, 1000);
+      } else {
+        if (retryCount < 10) {
+          setTimeout(() => {
+            this.ensureResumeUpload(retryCount + 1);
+          }, 5000);
+        } else {
+          this.isFromResumeParse = false;
+          this.resumeUploadInProgress = false;
+        }
+      }
+    }
+  }
+
+  public retryResumeUpload() {
+    this.resumeUploadInProgress = false;
+    this.ensureResumeUpload();
+  }
+
+  private validateFileState(): boolean {
+    if (!this.file) {
+      return false;
+    }
+
+    if (!(this.file instanceof File)) {
+      return false;
+    }
+
+    if (this.file.size === 0) {
+      return false;
+    }
+
+    if (this.file.size > 5 * 1024 * 1024) {
+      return false;
+    }
+
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (!allowedTypes.includes(this.file.type)) {
+      return false;
+    }
+
+    return true;
   }
 
   setValueCount(data: any) {
@@ -2713,7 +2825,6 @@ const control = data.get(controlName);
         }
       });
 
-      // After API data is processed, ensure we also show statuses from actual candidate data
       this.populateInterviewStatusFromCandidates();
     }
 
@@ -2754,7 +2865,6 @@ const control = data.get(controlName);
       this.filterForm.get('location')?.setValue(temp)
     }
   }
-
 
   getDepartmentCount() {
     let count = 0
@@ -2911,7 +3021,6 @@ const control = data.get(controlName);
     this.sortCheckedSkillsToTop();
   }
 
-  // Interview Status filter methods
   getStatusCount() {
     let count = 0
     if (this.interviewStatusList.length > 0) {
@@ -3024,26 +3133,20 @@ const control = data.get(controlName);
   }
 
   populateInterviewStatusFromCandidates() {
-
-    // Reset all statuses to not displayed with count 0
     this.interviewStatusList.forEach((status: any) => {
       status.display = false;
       status.count = 0;
     });
 
-    // Get all unique statuses from candidate data
     const allCandidateStatuses = this.candidateList.map((candidate: any) => candidate.status || 'Applied');
     const uniqueStatuses: string[] = [...new Set(allCandidateStatuses)] as string[];
 
-    // For each unique status, find and enable the corresponding filter option
     uniqueStatuses.forEach((candidateStatus: string) => {
 
-      // Try exact match first
       let matchingStatus = this.interviewStatusList.find((status: any) =>
         status.name.toLowerCase() === candidateStatus.toLowerCase()
       );
 
-      // If no exact match, try variations
       if (!matchingStatus) {
         const statusVariations: { [key: string]: string } = {
           'Inprogress': 'Inprogress',
@@ -3068,13 +3171,8 @@ const control = data.get(controlName);
         matchingStatus.count = allCandidateStatuses.filter((s: string) => s.toLowerCase() === candidateStatus.toLowerCase()).length;
       }
     });
-
-    // Update the master list
     this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
-
-    // Filter the list to only include displayed statuses for the template
     this.interviewStatusList = this.interviewStatusList.filter((status: any) => status.display);
-
   }
 
   isImageValid(imageUrl: string): Promise<boolean> {
@@ -3183,41 +3281,41 @@ const control = data.get(controlName);
       case 'cancelledbycandidate':
       case 'cancelledbyinterviewer':
       case 'cancelledbycompany':
-        return { background: '#FFE9EA', text: '#9C080A' }; // light red bg, dark red text
+        return { background: '#FFE9EA', text: '#9C080A' };
       case 'inprogress':
       case 'pending':
-        return { background: '#FFF8E1', text: '#FFB300' }; // light yellow bg, dark yellow text
+        return { background: '#FFF8E1', text: '#FFB300' };
       case 'selected':
       case 'success':
       case 'interviewcompleted':
-        return { background: '#EBF9FF', text: '#1273A2' }; // light green bg, dark green text
+        return { background: '#EBF9FF', text: '#1273A2' };
       case 'noshow':
-        return { background: '#FFF8CF', text: '#AC9203' }; // light blue bg, dark blue text
+        return { background: '#FFF8CF', text: '#AC9203' };
       case 'shortlisted':
-        return { background: '#E3F2FD', text: '#0465CB' }; // light blue bg, blue text
+        return { background: '#E3F2FD', text: '#0465CB' };
       case 'notshortlisted':
-        return { background: '#F3F6FB', text: '#7B7EB4' }; // light gray bg, muted blue text
+        return { background: '#F3F6FB', text: '#7B7EB4' };
       case 'onhold':
-        return { background: '#FFF8E1', text: '#FFB300' }; // yellow
+        return { background: '#FFF8E1', text: '#FFB300' };
       case 'rescheduled':
-        return { background: '#E3F2FD', text: '#0465CB' }; // blue
+        return { background: '#E3F2FD', text: '#0465CB' };
       case 'decisonpending':
       case 'decisionpending':
         return { background: '#FFF8E1', text: '#FFB300' };
       case 'interviewscheduled':
         return { background: '#E3F2FD', text: '#0465CB' };
       case 'applied':
-        return { background: '#E3F2FD', text: '#0465CB' }; // blue for applied
+        return { background: '#E3F2FD', text: '#0465CB' };
       case 'emailsent':
-        return { background: '#E3F2FD', text: '#0465CB' }; // blue for email sent
+        return { background: '#E3F2FD', text: '#0465CB' };
       case 'feedbackpending':
-        return { background: '#FFF8E1', text: '#FFB300' }; // yellow for feedback pending
+        return { background: '#FFF8E1', text: '#FFB300' };
       case 'specialinterviewscheduled':
-        return { background: '#E3F2FD', text: '#0465CB' }; // blue for special interview scheduled
+        return { background: '#E3F2FD', text: '#0465CB' }; 
       case 'actionneeded':
-        return { background: '#FFF8E1', text: '#FFB300' }; // yellow for action needed
+        return { background: '#FFF8E1', text: '#FFB300' };
       default:
-        return { background: '#F3F6FB', text: '#004D73' }; // fallback: light blue bg, dark blue text
+        return { background: '#F3F6FB', text: '#004D73' };
     }
   }
 
@@ -3652,10 +3750,10 @@ const control = data.get(controlName);
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
     this.scheduledDateTime = new Date();
-    this.currentMonth = new Date(); // Set current month to today
+    this.currentMonth = new Date();
     this.dateTimeError = false;
     this.showConfirmationDialog = true;
-    this.calendarView = 'date'; // Reset to date view
+    this.calendarView = 'date';
     this.generateAvailableTimes();
     this.generateCalendar();
     this.initializeMonthYearData();
@@ -3681,7 +3779,6 @@ const control = data.get(controlName);
   }
 
   initializeMonthYearData() {
-    // Initialize months
     this.months = [
       { label: 'Jan', value: 0 },
       { label: 'Feb', value: 1 },
@@ -3697,7 +3794,6 @@ const control = data.get(controlName);
       { label: 'Dec', value: 11 }
     ];
 
-    // Initialize years (current year + 5 years)
     const currentYear = new Date().getFullYear();
     this.years = [];
     for (let year = currentYear; year <= currentYear + 5; year++) {
@@ -3775,7 +3871,6 @@ const control = data.get(controlName);
       const [hours, minutes] = this.selectedTime.split(':');
       this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
     } else if (this.selectedTime && !this.scheduledDateTime) {
-      // If no date is selected, use today's date
       this.scheduledDateTime = new Date();
       const [hours, minutes] = this.selectedTime.split(':');
       this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
@@ -3788,7 +3883,6 @@ const control = data.get(controlName);
     const today = new Date();
     const selectedDate = new Date(this.scheduledDateTime);
 
-    // If selected date is today, check if time is in the past
     if (selectedDate.toDateString() === today.toDateString()) {
       const [hours, minutes] = timeValue.split(':');
       const timeDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(hours), parseInt(minutes));
@@ -3802,18 +3896,11 @@ const control = data.get(controlName);
     this.calendarDates = [];
     const year = this.currentMonth.getFullYear();
     const month = this.currentMonth.getMonth();
-
-    // Get first day of the month
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-
-    // Get the day of week for first day (0 = Sunday, 1 = Monday, etc.)
     const firstDayOfWeek = firstDay.getDay();
-
-    // Get the last date of previous month
     const lastDayOfPrevMonth = new Date(year, month, 0);
 
-    // Add dates from previous month to fill the first week
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
       const day = lastDayOfPrevMonth.getDate() - i;
       this.calendarDates.push({
@@ -3825,7 +3912,6 @@ const control = data.get(controlName);
       });
     }
 
-    // Add dates of current month
     for (let day = 1; day <= lastDay.getDate(); day++) {
       const date = new Date(year, month, day);
       const today = new Date();
@@ -3835,7 +3921,6 @@ const control = data.get(controlName);
         date.getMonth() === this.scheduledDateTime.getMonth() &&
         date.getDate() === this.scheduledDateTime.getDate();
 
-      // Check if date is in the past
       const isPastDate = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
       this.calendarDates.push({
@@ -3848,8 +3933,7 @@ const control = data.get(controlName);
       });
     }
 
-    // Add dates from next month to fill the remaining weeks (only up to 5 rows = 35 days total)
-    const totalDaysNeeded = 35; // 5 rows * 7 days = 35
+    const totalDaysNeeded = 35;
     const remainingDays = totalDaysNeeded - this.calendarDates.length;
 
     if (remainingDays > 0) {
@@ -3868,15 +3952,12 @@ const control = data.get(controlName);
   selectDate(dateInfo: any) {
     if (dateInfo.otherMonth || dateInfo.disabled) return;
 
-    // Update selected state for all dates
     this.calendarDates.forEach(date => {
       date.selected = false;
     });
 
-    // Set selected date
     dateInfo.selected = true;
 
-    // Update scheduled date time
     if (this.scheduledDateTime) {
       this.scheduledDateTime.setFullYear(dateInfo.date.getFullYear());
       this.scheduledDateTime.setMonth(dateInfo.date.getMonth());
@@ -3885,7 +3966,6 @@ const control = data.get(controlName);
       this.scheduledDateTime = new Date(dateInfo.date);
     }
 
-    // Update the time if it's already set
     if (this.selectedTime) {
       this.onTimeChange(null);
     }
@@ -4082,8 +4162,8 @@ const control = data.get(controlName);
     const payload = {
       userID: appliedData.userID,
       round: appliedData.currentRound || 1,
-      reason: '',  // match the example payload format
-      jobPostID: (this.jobId || this.jobData?.jobPostID)?.toString(),  // fallback to jobData.jobPostID if jobId is undefined
+      reason: '',
+      jobPostID: (this.jobId || this.jobData?.jobPostID)?.toString(),
       shortlistedBy: this.loginData.email,
     };
     this.loadingService.showLoading();
@@ -4099,8 +4179,6 @@ const control = data.get(controlName);
           life: 3000
         });
         this.fetchAllCandidate();
-
-        // Close the dropdown menu after successful shortlisting
         this.closeMenu();
       },
       error: () => {
@@ -4112,7 +4190,6 @@ const control = data.get(controlName);
           life: 3000
         });
 
-        // Close the dropdown menu even on error
         this.closeMenu();
       }
     });
@@ -4249,15 +4326,12 @@ const control = data.get(controlName);
     event?.stopPropagation();
     if (item?.disabled) { return; }
 
-    // Prefer the item's command if present (this carries the candidate `data` via closure)
     if (typeof item?.command === 'function') {
       item.command();
     } else {
-      // Fallback: keep supporting label-driven actions
       this.onActionClick(item?.label, data);
     }
 
-    // Close after execution
     this.closeMenu();
   }
 
@@ -4316,7 +4390,6 @@ const control = data.get(controlName);
       this.redirectToManualScheduler(data);
     }
 
-    // Close the dropdown menu after any action is selected
     this.closeMenu();
   }
 
@@ -4486,7 +4559,6 @@ const control = data.get(controlName);
   }
 
   candiateItems(data: any) {
-    // Get interview type name
     const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
