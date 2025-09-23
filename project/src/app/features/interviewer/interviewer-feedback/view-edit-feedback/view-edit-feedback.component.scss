@@ -981,6 +981,9 @@
 }
 
 @media screen and (max-width: 768px) {
+   .main-div {
+      padding: 20px !important;
+   }
    .banner-content {
       display: ruby;
       flex-direction: column;

@@ -552,7 +552,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   select(event: any) {
     this.feedFormCandidate.patchValue({
-      overallopinion: [event ? 'Shortlisted' : '']
+      overallopinion: [event ? 'Shortlist' : '']
     })
     this.enableRatingFields();
   }
@@ -1437,7 +1437,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       'NoShow': 0,
       'Reject': 1,
       'OnHold': 2,
-      'Shortlisted': 3
+      'Shortlist': 3
     };
 
     // Define the mapping for special interviews (matches backend enum exactly)
@@ -1445,7 +1445,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       'NoShow': 0,
       'Reject': 1,
       'OnHold': 2,
-      'Shortlisted': 3,
+      'Shortlist': 3,
       'Onboard': 4
     };
 
@@ -1568,7 +1568,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         { value: 0, label: 'No Show', backendValue: 'NoShow' },
         { value: 1, label: 'Reject', backendValue: 'Reject' },
         { value: 2, label: 'On Hold', backendValue: 'OnHold' },
-        { value: 3, label: 'Shortlisted', backendValue: 'Shortlisted' },
+        { value: 3, label: 'Shortlist', backendValue: 'Shortlist' },
         { value: 4, label: 'Onboard', backendValue: 'Onboard' }
       ];
     } else {
@@ -1576,7 +1576,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         { value: 0, label: 'No Show', backendValue: 'NoShow' },
         { value: 1, label: 'Reject', backendValue: 'Reject' },
         { value: 2, label: 'On Hold', backendValue: 'OnHold' },
-        { value: 3, label: 'Shortlisted', backendValue: 'Shortlisted' }
+        { value: 3, label: 'Shortlist', backendValue: 'Shortlist' }
       ];
     }
   }
