@@ -331,7 +331,7 @@ export class CalendarNewComponent implements OnInit {
           ]
         }
       ];
-      console.log('Test data created with 4 slots for View more testing');
+   
     }
 
     if (this.inputData?.data12) {
@@ -497,8 +497,7 @@ export class CalendarNewComponent implements OnInit {
 
   convertAvailabilityToEvents(val?: any): EventInput[] {
     const events: EventInput[] = [];
-    console.log('convertAvailabilityToEvents called with userAvailabilityDateTime:', this.userAvailabilityDateTime);
-    console.log('Current timezone data:', this.apiTimezoneData);
+
     
     // Process events regardless of timezone data (data is already processed)
 
@@ -581,19 +580,17 @@ export class CalendarNewComponent implements OnInit {
 
         // Check if the event date is within the selected date range
         shouldIncludeEvent = date >= new Date(utcStartDate) && date <= new Date(utcEndDate);
-        console.log(`Date filtering: ${date.toISOString().split('T')[0]} - shouldIncludeEvent: ${shouldIncludeEvent}, utcStartDate: ${utcStartDate}, utcEndDate: ${utcEndDate}`);
       }
       */
 
       if (shouldIncludeEvent) {
         const totalSlots = dateAvailability.availabilityTimeDTO.length;
-        console.log(`Processing date ${date.toISOString().split('T')[0]} with ${totalSlots} slots`);
+
         
         // Limit to show only first 3 slots, add "View more" button if more than 3
         const maxSlotsToShow = 3;
         const slotsToShow = totalSlots > maxSlotsToShow ? maxSlotsToShow : totalSlots;
         
-        console.log(`Will show ${slotsToShow} slots, maxSlotsToShow: ${maxSlotsToShow}, totalSlots: ${totalSlots}`);
         
         // Create events for visible slots
         for (let index = 0; index < slotsToShow; index++) {
@@ -627,7 +624,6 @@ export class CalendarNewComponent implements OnInit {
         
         // Add "View more" button if there are more than 3 slots
         if (totalSlots > maxSlotsToShow) {
-          console.log(`Creating View more button for date ${date.toISOString().split('T')[0]} with ${totalSlots - maxSlotsToShow} hidden slots`);
           const lastSlot = dateAvailability.availabilityTimeDTO[maxSlotsToShow - 1];
           
           // API times are already in user's timezone
@@ -657,16 +653,13 @@ export class CalendarNewComponent implements OnInit {
             }
           };
           
-          console.log('View more event created:', viewMoreEvent);
           events.push(viewMoreEvent);
         }
       }
     });
 
-    console.log('convertAvailabilityToEvents returning events:', events.length);
     events.forEach(event => {
       if (event.extendedProps?.['isViewMoreButton']) {
-        console.log('View more event in return:', event.title, event.extendedProps);
       }
     });
     
@@ -1012,7 +1005,6 @@ export class CalendarNewComponent implements OnInit {
       this.openAddAvailabilityWithSelectedTime(selectInfo);
     } else {
       // For other views (month, day), handle differently if needed
-      console.log('Date selected in', currentView, 'view:', selectInfo.startStr, 'to', selectInfo.endStr);
     }
     
     // Unselect the date range
@@ -1033,7 +1025,6 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleEventClick(clickInfo: EventClickArg) {
-    // ////console.log("handle event click", clickInfo);
     // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
     //   clickInfo.event.remove();
     // }
@@ -1074,13 +1065,12 @@ export class CalendarNewComponent implements OnInit {
   }
 
   handleEvents(events: EventApi[]) {
-    console.log('handleEvents called with events:', events.length);
+
     
     // Check for View more buttons
     const viewMoreEvents = events.filter(event => event.extendedProps?.['isViewMoreButton']);
-    console.log('View more events found:', viewMoreEvents.length);
+
     viewMoreEvents.forEach(event => {
-      console.log('View more event:', event.title, event.extendedProps);
     });
     
     const eventInputs: EventInput[] = events.map(event => ({
@@ -1566,8 +1556,6 @@ export class CalendarNewComponent implements OnInit {
     let data = this.inputData
     this.dateWiseTime = []
     
-    console.log('Starting availability fetch process with data:', data);
-    
     // Extract timezone data from inputData (already provided by company-set-availability)
     if (data?.utcOffset) {
       this.apiTimezoneData = {
@@ -1575,8 +1563,8 @@ export class CalendarNewComponent implements OnInit {
         utcOffset: data.utcOffset
       };
       this.currentTiemZone = this.apiTimezoneData.timeZoneName || 'UTC';
+    } else {
       
-      console.log('Timezone data from inputData:', this.apiTimezoneData);
     }
     
     // Process availability data directly (no additional API calls needed)
@@ -1592,8 +1580,6 @@ export class CalendarNewComponent implements OnInit {
    * No additional API calls - uses data already provided by parent component
    */
   processAvailabilityData(data: any) {
-    console.log('Processing availability data:', data);
-    console.log('UTC Offset for conversion:', this.apiTimezoneData.utcOffset);
     
     // Initialize calendar
     this.showCalendar = true;
@@ -1627,8 +1613,6 @@ export class CalendarNewComponent implements OnInit {
             this.apiTimezoneData.utcOffset || "+00:00"
           );
           
-          console.log(`Converting UTC to user timezone: ${timeSlot.startTime}-${timeSlot.endTime} -> ${convertedStartTime}-${convertedEndTime}`);
-          
           formObject.data.push({
             ...timeSlot,
             startTime: convertedStartTime,
@@ -1659,8 +1643,6 @@ export class CalendarNewComponent implements OnInit {
                 timeSlot.endTime, 
                 this.apiTimezoneData.utcOffset || "+00:00"
               );
-              
-              console.log(`Converting weekly UTC to user timezone: ${timeSlot.startTime}-${timeSlot.endTime} -> ${convertedStartTime}-${convertedEndTime}`);
               
               this.addData(this.weekDays[dayIndex], {
                 ...timeSlot,
@@ -1714,7 +1696,6 @@ export class CalendarNewComponent implements OnInit {
    * @deprecated - Use processAvailabilityData instead
    */
   fetchAvailabilityDataWithTimezone(data: any) {
-    console.log('Fetching availability data with timezone enrichment...');
     
     // Initialize calendar with timezone data
     this.showCalendar = true;
@@ -1736,8 +1717,6 @@ export class CalendarNewComponent implements OnInit {
           // Convert UTC to local time using unified converter
           const localStartTime = this.utcToLocal(timeSlot.startTime, this.apiTimezoneData?.utcOffset || "+00:00");
           const localEndTime = this.utcToLocal(timeSlot.endTime, this.apiTimezoneData?.utcOffset || "+00:00");
-          
-          console.log(`Converting UTC to local: ${timeSlot.startTime}-${timeSlot.endTime} -> ${localStartTime}-${localEndTime}`);
           
           return {
             ...timeSlot,
@@ -1770,8 +1749,6 @@ export class CalendarNewComponent implements OnInit {
                 try {
                   const localStartTime = this.utcToLocal(innerData.startTime, this.apiTimezoneData?.utcOffset || "+00:00");
                   const localEndTime = this.utcToLocal(innerData.endTime, this.apiTimezoneData?.utcOffset || "+00:00");
-                  
-                  console.log(`Converting weekly UTC to local: ${innerData.startTime}-${innerData.endTime} -> ${localStartTime}-${localEndTime}`);
                   
                   const timeSlot = {
                     ...innerData,
@@ -1815,7 +1792,6 @@ export class CalendarNewComponent implements OnInit {
     
     this.loadingService.hideLoading()
     
-    console.log('Availability data fetch and enrichment completed');
   }
 
   // Update calendar events with processed data
@@ -1877,8 +1853,6 @@ export class CalendarNewComponent implements OnInit {
           const normalizedStartTime = this.normalizeTimeTo24Hour(timeSlot.startTime);
           const normalizedEndTime = this.normalizeTimeTo24Hour(timeSlot.endTime);
           
-          console.log(`Fallback: Normalizing API time: ${timeSlot.startTime}-${timeSlot.endTime} to 24hr: ${normalizedStartTime}-${normalizedEndTime}`);
-          
           return {
             ...timeSlot,
             startTime: normalizedStartTime,
@@ -1908,8 +1882,6 @@ export class CalendarNewComponent implements OnInit {
                 try {
                   const normalizedStartTime = this.normalizeTimeTo24Hour(innerData.startTime);
                   const normalizedEndTime = this.normalizeTimeTo24Hour(innerData.endTime);
-                  
-                  console.log(`Fallback: Normalizing weekly API time: ${innerData.startTime}-${innerData.endTime} to 24hr: ${normalizedStartTime}-${normalizedEndTime}`);
                   
                   const timeSlot = {
                     ...innerData,
@@ -2283,7 +2255,7 @@ export class CalendarNewComponent implements OnInit {
       this.dayVisibility[code] = false
     }
     
-    // Emit payload to trigger setAvailability API call after removing weekly availability
+    // Emit payload to parent component for proper UTC conversion and API call
     this.emitAvailabilityPayload();
   }
 
@@ -2403,15 +2375,11 @@ export class CalendarNewComponent implements OnInit {
   }
 
   fetchPopupData(date: any, range: any, event: MouseEvent) {
-    console.log('fetchPopupData called with:', { date, range, event });
     
     // Use API timezone offset instead of browser timezone
     const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
     const inputDate = new Date(date?.event?._instance?.range?.start.getTime() + (offsetMinutes * 60000));
     const formattedInputDate = this.formatDateForAPITimezone(inputDate);
-
-    console.log('Formatted input date:', formattedInputDate);
-    console.log('Range:', range);
 
     // First, check if this slot has interview data in current userAvailabilityDateTime
     let hasInterviewData = false;
@@ -2429,7 +2397,6 @@ export class CalendarNewComponent implements OnInit {
             if (dat.isInterviewScheduled === true && dat.interviewScheduleID) {
               hasInterviewData = true;
               interviewData = dat;
-              console.log('Found interview data in current data:', dat);
             }
           }
         });
@@ -2438,7 +2405,6 @@ export class CalendarNewComponent implements OnInit {
 
     // If not found in current data, check initialData (previous/interview data)
     if (!hasInterviewData && this.initialData) {
-      console.log('Checking initialData for interview information...');
       this.initialData.forEach((e: any) => {
         // Use API timezone for comparison
         const entryDate = new Date(e.date);
@@ -2450,7 +2416,6 @@ export class CalendarNewComponent implements OnInit {
               if (dat.isInterviewScheduled === true && dat.interviewScheduleID) {
                 hasInterviewData = true;
                 interviewData = dat;
-                console.log('Found interview data in initialData:', dat);
               }
             }
           });
@@ -2480,21 +2445,17 @@ export class CalendarNewComponent implements OnInit {
 
     // Only show tooltip if there's interview data
     if (hasInterviewData && interviewData) {
-      console.log('Found interview data, showing tooltip:', interviewData);
       this.currentInterview = interviewData;
       this.showTooltip = true;
       
       const tipDate = this.returnTipDate(date, range);
-      console.log('tipDate:', tipDate);
       this.showDiv(tipDate);
       
       this.tooltipPosition = this.calculateTooltipPosition(event.target as HTMLElement);
-      console.log('tooltipPosition:', this.tooltipPosition);
       
       // Force change detection
       this.changeDetector.detectChanges();
     } else {
-      console.log('No interview data found, not showing tooltip');
       this.showTooltip = false;
       this.currentInterview = null;
     }
@@ -2544,14 +2505,10 @@ export class CalendarNewComponent implements OnInit {
   @ViewChildren('dynamicDiv') dynamicDivs!: QueryList<ElementRef>;
 
   showDiv(id: string) {
-    console.log('showDiv called with id:', id);
-    console.log('dynamicDivs length:', this.dynamicDivs.length);
     
     this.dynamicDivs.forEach((div) => {
       const element = div.nativeElement;
-      console.log('Checking element with id:', element.id, 'against target id:', id);
       if (element.id === id) {
-        console.log('Found matching element, setting display to block');
         this.renderer.setStyle(element, 'display', 'block');
       } else {
         this.renderer.setStyle(element, 'display', 'none');
@@ -2561,7 +2518,6 @@ export class CalendarNewComponent implements OnInit {
 
 
   hideTooltip(date: any, extraParam: any) {
-    console.log('hideTooltip called with:', { date, extraParam });
     this.showTooltip = false; // Hide the tooltip for this interview
     this.displayPopdate = null
     this.hideDiv(this.returnTipDate(date, extraParam))
@@ -2571,13 +2527,10 @@ export class CalendarNewComponent implements OnInit {
   }
 
   hideDiv(id: string) {
-    console.log('hideDiv called with id:', id);
     const div = this.dynamicDivs.find((div) => div.nativeElement.id === id);
     if (div) {
-      console.log('Found div to hide, setting display to none');
       this.renderer.setStyle(div.nativeElement, 'display', 'none');
     } else {
-      console.log('No div found with id:', id);
     }
   }
 
@@ -2641,6 +2594,19 @@ export class CalendarNewComponent implements OnInit {
     // Create date-wise availability data
     this.dateWiseTime = [];
     
+    // Get the UTC offset from apiTimezoneData (stored from API on page load)
+    const utcOffset = this.apiTimezoneData?.utcOffset || '+00:00';
+    
+    if (!this.apiTimezoneData?.utcOffset) {
+      console.warn('⚠️ No UTC offset available! Using default +00:00');
+    }
+    
+    // Test conversion with a sample time to verify it's working
+    if (this.apiTimezoneData?.utcOffset) {
+      const testTime = '10:00';
+      const testUtcTime = this.convertLocalTimeToUTC(testTime, new Date());
+    }
+    
     this.selectedDateCalendar.forEach((date: any) => {
       let formObject: any = {};
       formObject.date = date;
@@ -2648,9 +2614,9 @@ export class CalendarNewComponent implements OnInit {
       formObject.data = this.selectedTimeSlots.map(timeSlot => {
         const [startTime, endTime] = timeSlot.split('-');
         
-        // Convert local times to UTC before saving using API timezone offset
         const utcStartTime = this.convertLocalTimeToUTC(startTime, date);
         const utcEndTime = this.convertLocalTimeToUTC(endTime, date);
+
         
         return { 
           startTime: utcStartTime, 
@@ -2674,8 +2640,8 @@ export class CalendarNewComponent implements OnInit {
     // Trigger the weekly-hours component's preparePayload method
     this.availabilityCommunicationService.triggerSaveAvailability();
     
-    // Also emit the payload directly to trigger the API call
-    this.emitAvailabilityPayload();
+    // Emit payload to parent component for proper UTC conversion and API call
+    this.preparePayload();
     
     // Show success message
     this.toastService.add({
@@ -2742,7 +2708,7 @@ export class CalendarNewComponent implements OnInit {
       this.dateWiseTime[index].data.splice(innerIndex, 1)
     }
     
-    // Emit payload to trigger setAvailability API call after removing date-specific availability
+    // Emit payload to parent component for proper UTC conversion and API call
     this.emitAvailabilityPayload();
   }
 
@@ -2762,7 +2728,7 @@ export class CalendarNewComponent implements OnInit {
    * Converts all availability data from user's timezone to UTC
    */
   preparePayload() {
-    console.log('Preparing payload for setAvailability API...');
+
     
     let logdata: any = localStorage.getItem('loginData');
     let loginData: any = logdata ? JSON.parse(logdata) : null;
@@ -2787,12 +2753,14 @@ export class CalendarNewComponent implements OnInit {
     // Process the data with timezone conversion
     let fp = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
     
-    // Convert all times to UTC before sending to API
-    formObject.userAvailabilityDateTime = this.convertAvailabilityToUTC(fp.userAvailabilityDateTime);
-    formObject.userAvailabilityDayTime = this.convertWeeklyAvailabilityToUTC(fp.userAvailabilityDayTime);
+    // Data is already converted to UTC in saveDateWiseTime(), so use it directly
+    formObject.userAvailabilityDateTime = fp.userAvailabilityDateTime;
+    formObject.userAvailabilityDayTime = fp.userAvailabilityDayTime;
     
     // Mark that data has been converted to UTC
     formObject.dataChangedToUtc = true
+    
+
 
     this.currentStatus.emit({ month: this.currentActiveMonth, year: this.currentActiveYear })
     if (this.isDateEmpty && formObject.userAvailabilityDateTime.length == 0 && formObject.userAvailabilityDayTime.length == 0) {
@@ -2806,64 +2774,86 @@ export class CalendarNewComponent implements OnInit {
       }
       formObject.userAvailabilityDateTime.push(fo);
     }
-    
-    console.log('Payload prepared with UTC conversion:', formObject);
+
     this.payload.emit(formObject);
   }
 
   finalPayload(newDateData: any, newDayData: any, initialDateData: any, initialDayData: any) {
 
-    let initialData: any = { userAvailabilityDateTime: initialDateData, userAvailabilityDayTime: [] }
-    let finlaData: any = { userAvailabilityDateTime: newDateData, userAvailabilityDayTime: [] }
+    let initialData: any = { userAvailabilityDateTime: initialDateData || [], userAvailabilityDayTime: [] }
+    let finlaData: any = { userAvailabilityDateTime: newDateData || [], userAvailabilityDayTime: [] }
 
-    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.availabilityTimeDTO = fo.data
-      delete fo.data
-      return fo
-    })
+    // Add null check for initialData.userAvailabilityDateTime
+    if (initialData.userAvailabilityDateTime && Array.isArray(initialData.userAvailabilityDateTime)) {
+      initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.availabilityTimeDTO = fo.data
+        delete fo.data
+        return fo
+      })
+    } else {
+      initialData.userAvailabilityDateTime = []
+    }
 
-    Object.keys(initialDayData).forEach((val: any) => {
-      if (!val.startsWith('avail')) {
-        let innerFormObject = <any>{}
-        innerFormObject.availabilityTimeDTO = initialDayData[val]
-        innerFormObject.day = val
-        initialData.userAvailabilityDayTime.push(innerFormObject)
-      }
-    })
+    // Add null check for initialDayData
+    if (initialDayData && typeof initialDayData === 'object') {
+      Object.keys(initialDayData).forEach((val: any) => {
+        if (!val.startsWith('avail')) {
+          let innerFormObject = <any>{}
+          innerFormObject.availabilityTimeDTO = initialDayData[val]
+          innerFormObject.day = val
+          initialData.userAvailabilityDayTime.push(innerFormObject)
+        }
+      })
+    }
 
-    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.availabilityTimeDTO = fo.data
-      delete fo.data
-      return fo
-    })
+    // Add null check for finlaData.userAvailabilityDateTime
+    if (finlaData.userAvailabilityDateTime && Array.isArray(finlaData.userAvailabilityDateTime)) {
+      finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.availabilityTimeDTO = fo.data
+        delete fo.data
+        return fo
+      })
+    } else {
+      finlaData.userAvailabilityDateTime = []
+    }
 
-    Object.keys(newDayData).forEach((val: any) => {
-      if (!val.startsWith('avail')) {
-        let innerFormObject = <any>{}
-        innerFormObject.availabilityTimeDTO = newDayData[val]
-        innerFormObject.day = val
-        finlaData.userAvailabilityDayTime.push(innerFormObject)
-      }
-    })
+    // Add null check for newDayData
+    if (newDayData && typeof newDayData === 'object') {
+      Object.keys(newDayData).forEach((val: any) => {
+        if (!val.startsWith('avail')) {
+          let innerFormObject = <any>{}
+          innerFormObject.availabilityTimeDTO = newDayData[val]
+          innerFormObject.day = val
+          finlaData.userAvailabilityDayTime.push(innerFormObject)
+        }
+      })
+    }
 
 
 
-    initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(e?.date)
-      return fo
-    })
+    // Add null check for initialData.userAvailabilityDateTime before second map
+    if (initialData.userAvailabilityDateTime && Array.isArray(initialData.userAvailabilityDateTime)) {
+      initialData.userAvailabilityDateTime = initialData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.date = this.convertToDateISOString(e?.date)
+        return fo
+      })
+    }
 
+    // Add null check for finlaData.userAvailabilityDateTime before second map
+    if (finlaData.userAvailabilityDateTime && Array.isArray(finlaData.userAvailabilityDateTime)) {
+      finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
+        let fo = { ...e }
+        fo.date = this.convertToDateISOString(e?.date)
+        return fo
+      })
+    }
 
-    finlaData.userAvailabilityDateTime = finlaData.userAvailabilityDateTime.map((e: any) => {
-      let fo = { ...e }
-      fo.date = this.convertToDateISOString(e?.date)
-      return fo
-    })
-
-    initialData.userAvailabilityDateTime.forEach((userAvailability: any, initialIndex: any) => {
+    // Add null check for forEach
+    if (initialData.userAvailabilityDateTime && Array.isArray(initialData.userAvailabilityDateTime)) {
+      initialData.userAvailabilityDateTime.forEach((userAvailability: any, initialIndex: any) => {
       const { availabilityTimeDTO, date } = userAvailability;
 
       availabilityTimeDTO?.forEach((timeSlot: any, outerIndex: any) => {
@@ -2894,6 +2884,7 @@ export class CalendarNewComponent implements OnInit {
         }
       });
     });
+    } // Close the null check for forEach
 
     // Use our own API timezone-based conversion instead of service's browser timezone method
     let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(finlaData))
@@ -3039,8 +3030,6 @@ export class CalendarNewComponent implements OnInit {
       const normalizedTime = this.normalizeTimeTo24Hour(time)
       const [hours, minutes] = normalizedTime.split(':').map(Number)
       
-      console.log(`Converting local time to UTC: ${time} (${hours}:${minutes})`);
-      
       // Convert UTC offset string to minutes (e.g., "+05:30" -> 330 minutes)
       let offsetMinutes = 0;
       if (typeof this.apiTimezoneData.utcOffset === 'string') {
@@ -3086,8 +3075,6 @@ export class CalendarNewComponent implements OnInit {
       }
       
       const utcTimeString = `${utcHour.toString().padStart(2, '0')}:${utcMinute.toString().padStart(2, '0')}`;
-      
-      console.log(`Local: ${time} -> UTC: ${utcTimeString} (offset: ${this.apiTimezoneData.utcOffset})`);
       
       return utcTimeString;
       
@@ -3838,7 +3825,6 @@ export class CalendarNewComponent implements OnInit {
 
   // Get existing availability for display
   getExistingAvailability(): any[] {
-    console.log('Getting existing availability with normalized times...');
     const now = Date.now();
     
     // Return cached data if it's still valid
@@ -4067,7 +4053,7 @@ export class CalendarNewComponent implements OnInit {
         // Trigger the availability communication service to ensure API call
         this.availabilityCommunicationService.triggerSaveAvailability();
         
-        // Also emit the payload directly to trigger the API call (for consistency with saveDateWiseTime)
+        // Emit payload to parent component for proper UTC conversion and API call
         this.emitAvailabilityPayload();
       } catch (error) {
         // Handle any errors in payload preparation/emission
@@ -4125,8 +4111,6 @@ export class CalendarNewComponent implements OnInit {
    * Refresh all data with proper timezone conversion
    */
   refreshAllDataWithTimezone(): void {
-    console.log('Refreshing all data with timezone conversion...');
-    console.log('Current API timezone data:', this.apiTimezoneData);
     
     // Ensure data structures are synchronized
     this.syncDataStructures();
@@ -4148,163 +4132,23 @@ export class CalendarNewComponent implements OnInit {
     // Force change detection
     this.changeDetector.detectChanges();
     
-    console.log('All data refreshed with timezone conversion');
+
   }
 
   /**
    * Debug method to log all availability data
    */
   debugAvailabilityData(): void {
-    console.log('=== DEBUG: Availability Data ===');
-    console.log('API Timezone Data:', this.apiTimezoneData);
-    console.log('Current Timezone:', this.currentTiemZone);
-    console.log('User Availability Day Time:', this.userAvailabilityDayTime);
-    console.log('User Availability Date Time:', this.userAvailabilityDateTime);
-    console.log('Date Wise Time:', this.dateWiseTime);
-    console.log('Existing Availability List:', this.existingAvailabilityList);
-    console.log('Weekly Hours Form Group:', this.weeklyHoursFormGroup.value);
-    console.log('=== END DEBUG ===');
   }
 
-  /**
-   * Save availability data using setAvailability API
-   * Converts all data to UTC before sending
-   */
-  saveAvailabilityData(): void {
-    console.log('Saving availability data...');
-    
-    // Check if user is authenticated
-    let logdata: any = localStorage.getItem('loginData');
-    let loginData: any = logdata ? JSON.parse(logdata) : null;
-    
-    if (!loginData) {
-      console.error('No login data found');
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Authentication Error',
-        detail: 'Please log in again to save availability',
-        life: 3000
-      });
-      return;
-    }
-    
-    // Check if token is available for token-based authentication
-    if (this.fromRedirection && !this.token) {
-      console.error('No token found for redirected user');
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Authentication Error',
-        detail: 'Invalid or missing token. Please try again.',
-        life: 3000
-      });
-      return;
-    }
-    
-    console.log('Login data found:', loginData);
-    console.log('Token available:', !!this.token);
-    console.log('From redirection:', this.fromRedirection);
-    
-    try {
-      // Prepare payload with UTC conversion
-      this.preparePayload();
-      
-      // Get the prepared payload
-      let logdata: any = localStorage.getItem('loginData');
-      let loginData: any = logdata ? JSON.parse(logdata) : null;
-      if (this.isCandidate && loginData) {
-        loginData = loginData.user
-      }
-      
-      let formObject = <any>{}
-      formObject.userAvailabilityDateTime = []
-      formObject.userAvailabilityDayTime = []
-      formObject.createdDate = new Date()
-      if (this.fromRedirection) {
-        formObject.token = this.token;
-      }
-      formObject.userId = loginData?.userID;
-      formObject.createdBy = loginData?.email
-
-      // Process the data with timezone conversion
-      let fp = this.finalPayload(this.dateWiseTime, this.weeklyHoursFormGroup.value, this.fetchedDateWiseData, this.fetchedDayWiseDate)
-      
-      // Use unified timezone converter for SET operation (local → UTC)
-      const utcOffset = this.apiTimezoneData?.utcOffset || "+00:00";
-      formObject.userAvailabilityDateTime = this.convertForSetOperation(fp.userAvailabilityDateTime, utcOffset);
-      formObject.userAvailabilityDayTime = this.convertForSetOperation(fp.userAvailabilityDayTime, utcOffset);
-      
-      // Mark that data has been converted to UTC
-      formObject.dataChangedToUtc = true
-
-      // Call setAvailability API
-      this.loadingService.showLoading();
-      
-      console.log('Sending formObject to setAvailability:', formObject);
-      console.log('User ID:', formObject.userId);
-      console.log('Token:', formObject.token);
-      
-      // Use appropriate API based on authentication method
-      const apiCall = this.fromRedirection && this.token 
-        ? this.availabilitySrvc.setAvailabilityWithToken(formObject)
-        : this.availabilitySrvc.setAvailability(formObject);
-      
-      apiCall.subscribe({
-        next: (response: any) => {
-          this.loadingService.hideLoading();
-          console.log('Availability saved successfully:', response);
-          
-          this.toastService.add({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Availability saved successfully',
-            life: 3000
-          });
-          
-          // Refresh the data after successful save
-          this.fetchAvailability();
-        },
-        error: (error: any) => {
-          this.loadingService.hideLoading();
-          console.error('Error saving availability:', error);
-          console.error('Error status:', error.status);
-          console.error('Error message:', error.message);
-          console.error('Error details:', error.error);
-          
-          let errorMessage = 'Failed to save availability. Please try again.';
-          if (error.status === 401) {
-            errorMessage = 'Authentication failed. Please log in again.';
-          } else if (error.error?.message) {
-            errorMessage = error.error.message;
-          }
-          
-          this.toastService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: errorMessage,
-            life: 3000
-          });
-        }
-      });
-      
-    } catch (error) {
-      this.loadingService.hideLoading();
-      console.error('Error preparing availability data:', error);
-      
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to prepare availability data',
-        life: 3000
-      });
-    }
-  }
+  // Removed saveAvailabilityData method - now handled by parent component for proper UTC conversion
 
   /**
    * Convert initialData with timezone conversion
    */
   convertInitialDataWithTimezone(): void {
     if (this.initialData && this.apiTimezoneData?.utcOffset) {
-      console.log('Converting initialData with timezone...');
+
       
       this.initialData = this.initialData.map((item: any) => {
         if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
@@ -4312,8 +4156,7 @@ export class CalendarNewComponent implements OnInit {
             if (timeSlot.startTime && timeSlot.endTime) {
               const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, this.apiTimezoneData?.utcOffset || 0);
               const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, this.apiTimezoneData?.utcOffset || 0);
-              
-              console.log(`Converting initialData UTC time: ${timeSlot.startTime}-${timeSlot.endTime} to local: ${localStartTime}-${localEndTime}`);
+
               
               return {
                 ...timeSlot,
@@ -4334,7 +4177,6 @@ export class CalendarNewComponent implements OnInit {
         return item;
       });
       
-      console.log('InitialData converted with timezone');
     }
   }
 
@@ -4348,7 +4190,6 @@ export class CalendarNewComponent implements OnInit {
       return [];
     }
 
-    console.log('Converting date-specific availability to UTC...');
     
     return availabilityData.map((item: any) => {
       if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
@@ -4357,8 +4198,6 @@ export class CalendarNewComponent implements OnInit {
             // Convert local times to UTC
             const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime, new Date(item.date));
             const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime, new Date(item.date));
-            
-            console.log(`Converting to UTC: ${timeSlot.startTime}-${timeSlot.endTime} -> ${utcStartTime}-${utcEndTime}`);
             
             return {
               ...timeSlot,
@@ -4388,7 +4227,6 @@ export class CalendarNewComponent implements OnInit {
       return [];
     }
 
-    console.log('Converting weekly availability to UTC...');
     
     return availabilityData.map((item: any) => {
       if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
@@ -4397,8 +4235,6 @@ export class CalendarNewComponent implements OnInit {
             // Convert local times to UTC (using a reference date)
             const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime, new Date());
             const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime, new Date());
-            
-            console.log(`Converting weekly to UTC: ${timeSlot.startTime}-${timeSlot.endTime} -> ${utcStartTime}-${utcEndTime}`);
             
             return {
               ...timeSlot,
@@ -4443,7 +4279,7 @@ export class CalendarNewComponent implements OnInit {
    * userAvailabilityDateTime/userAvailabilityDayTime and dateWiseTime/weeklyHoursFormGroup
    */
   syncDataStructures(): void {
-    console.log('Syncing data structures...');
+
     
     // Sync date-specific data: userAvailabilityDateTime <-> dateWiseTime
     if (this.userAvailabilityDateTime && this.userAvailabilityDateTime.length > 0) {
@@ -4473,11 +4309,6 @@ export class CalendarNewComponent implements OnInit {
       });
     }
     
-    console.log('Data structures synchronized');
-    console.log('userAvailabilityDateTime:', this.userAvailabilityDateTime);
-    console.log('userAvailabilityDayTime:', this.userAvailabilityDayTime);
-    console.log('dateWiseTime:', this.dateWiseTime);
-    console.log('weeklyHoursFormGroup:', this.weeklyHoursFormGroup.value);
   }
 
   // Refresh calendar events after data changes
@@ -5101,7 +4932,8 @@ export class CalendarNewComponent implements OnInit {
       
       // Check if API timezone data is available
       if (!this.apiTimezoneData?.utcOffset) {
-        console.warn('No API timezone offset available, returning original time');
+        console.warn('❌ No API timezone offset available, returning original time');
+        console.warn('❌ apiTimezoneData:', this.apiTimezoneData);
         return localTime;
       }
       
@@ -5189,8 +5021,6 @@ export class CalendarNewComponent implements OnInit {
       }
       
       const utcTimeString = `${utcHour.toString().padStart(2, '0')}:${utcMinute.toString().padStart(2, '0')}`;
-      
-      console.log(`Local: ${localTime} -> UTC: ${utcTimeString} (offset: ${this.apiTimezoneData.utcOffset})`);
       
       return utcTimeString;
       
@@ -5543,13 +5373,12 @@ export class CalendarNewComponent implements OnInit {
 
   /**
    * Emit availability payload to trigger API call
-   * Now uses the new saveAvailabilityData method for proper UTC conversion
+   * Now only prepares payload and emits to parent component for proper UTC conversion
    */
   emitAvailabilityPayload(): void {
-    console.log('Emitting availability payload...');
     
-    // Use the new saveAvailabilityData method which handles UTC conversion properly
-    this.saveAvailabilityData();
+    // Prepare payload and emit to parent component for proper UTC conversion
+    this.preparePayload();
   }
   
   
@@ -5691,9 +5520,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @param utcOffset The user's UTC offset (e.g., "+05:30", "-05:00")
    */
   debugAPIDataConversion(apiData: any, utcOffset: string = "+05:30") {
-    console.log('=== API Data Conversion Debug ===');
-    console.log('User UTC Offset:', utcOffset);
-    console.log('Original API Data:', apiData);
     
     // Convert UTC offset to minutes
     let offsetMinutes = 0;
@@ -5706,14 +5532,12 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
       }
     }
     
-    console.log('Offset in minutes:', offsetMinutes);
     
     // Process date-specific availability
     if (apiData.userAvailabilityDateTime && apiData.userAvailabilityDateTime.length > 0) {
-      console.log('\n=== Date-Specific Availability Conversion ===');
+
       
       apiData.userAvailabilityDateTime.forEach((dateData: any, index: number) => {
-        console.log(`\nDate ${index + 1}: ${dateData.date}`);
         
         if (dateData.availabilityTimeDTO && dateData.availabilityTimeDTO.length > 0) {
           dateData.availabilityTimeDTO.forEach((timeSlot: any, slotIndex: number) => {
@@ -5724,16 +5548,8 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
             const normalizedStartTime = this.normalizeTimeTo24Hour(originalStartTime);
             const normalizedEndTime = this.normalizeTimeTo24Hour(originalEndTime);
             
-            console.log(`  Slot ${slotIndex + 1}:`);
-            console.log(`    Original: ${originalStartTime} - ${originalEndTime}`);
-            console.log(`    Normalized (24hr): ${normalizedStartTime} - ${normalizedEndTime}`);
-            
             // Show interview data if present
             if (timeSlot.isInterviewScheduled) {
-              console.log(`    Interview: ${timeSlot.interviewScheduleTitle}`);
-              console.log(`    Company: ${timeSlot.companyName}`);
-              console.log(`    Job: ${timeSlot.jobPostTitle}`);
-              console.log(`    Status: ${timeSlot.interviewStatus}`);
             }
           });
         }
@@ -5742,10 +5558,8 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
     
     // Process weekly availability
     if (apiData.userAvailabilityDayTime && apiData.userAvailabilityDayTime.length > 0) {
-      console.log('\n=== Weekly Availability Conversion ===');
       
       apiData.userAvailabilityDayTime.forEach((dayData: any, index: number) => {
-        console.log(`\nDay: ${dayData.day}`);
         
         if (dayData.availabilityTimeDTO && dayData.availabilityTimeDTO.length > 0) {
           dayData.availabilityTimeDTO.forEach((timeSlot: any, slotIndex: number) => {
@@ -5755,20 +5569,11 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
             // Normalize to 24-hour format (API times are already in user's timezone)
             const normalizedStartTime = this.normalizeTimeTo24Hour(originalStartTime);
             const normalizedEndTime = this.normalizeTimeTo24Hour(originalEndTime);
-            
-            console.log(`  Slot ${slotIndex + 1}:`);
-            console.log(`    Original: ${originalStartTime} - ${originalEndTime}`);
-            console.log(`    Normalized (24hr): ${normalizedStartTime} - ${normalizedEndTime}`);
           });
         }
       });
     }
-    
-    console.log('\n=== Conversion Summary ===');
-    console.log('✅ API times are treated as already in user\'s timezone');
-    console.log('✅ Times are normalized to 24-hour format');
-    console.log('✅ No additional timezone conversion needed');
-    console.log('✅ Display format: HH:MM (24-hour)');
+
     }
 
   /**
@@ -5777,9 +5582,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @param utcOffset UTC offset (e.g., "+05:30")
    */
   debugUTCConversion(localTime: string, utcOffset: string = "+05:30") {
-    console.log('=== UTC Conversion Debug ===');
-    console.log('Local Time:', localTime);
-    console.log('UTC Offset:', utcOffset);
+
     
     // Store original API timezone data
     const originalTimezoneData = this.apiTimezoneData;
@@ -5793,12 +5596,8 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
     // Test the conversion
     const utcTime = this.convertLocalTimeToUTC(localTime, new Date('2025-09-24T00:00:00.000Z'));
     
-    console.log('Conversion Result:', utcTime);
-    
     // Restore original timezone data
     this.apiTimezoneData = originalTimezoneData;
-    
-    console.log('=== End UTC Conversion Debug ===');
     }
 
   /**
@@ -5807,9 +5606,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @param utcOffset UTC offset (e.g., "+05:30")
    */
   debugAPITimezoneConversion(localTime: string, utcOffset: string = "+05:30") {
-    console.log('=== API Timezone Conversion Debug ===');
-    console.log('Local Time:', localTime);
-    console.log('UTC Offset:', utcOffset);
+ 
     
     // Store original API timezone data
     const originalTimezoneData = this.apiTimezoneData;
@@ -5823,12 +5620,12 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
     // Test the conversion
     const utcTime = this.convertTimeToApiTimezone(localTime);
     
-    console.log('API Conversion Result:', utcTime);
+
     
     // Restore original timezone data
     this.apiTimezoneData = originalTimezoneData;
     
-    console.log('=== End API Timezone Conversion Debug ===');
+
   }
 
   /**
@@ -5840,7 +5637,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    */
   async deleteAvailabilitySlot(timeSlot: any, date: string, slotType: 'date' | 'weekly' = 'date', dayName?: string) {
     try {
-      console.log('Starting delete operation for slot:', { timeSlot, date, slotType, dayName });
       
       // Show loading indicator
       this.loadingService.showLoading();
@@ -5848,9 +5644,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
       // Convert local time to UTC for backend
       const utcOffset = this.apiTimezoneData?.utcOffset || "+00:00";
       const convertedTimeSlot = this.convertForDeleteOperation(timeSlot, utcOffset);
-      
-      console.log('Original slot (local):', timeSlot);
-      console.log('Converted slot (UTC):', convertedTimeSlot);
+
       
       // Prepare the payload for deletion
       const deletePayload = await this.prepareDeletePayload(convertedTimeSlot, date, slotType, dayName);
@@ -5859,13 +5653,13 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
         throw new Error('Failed to prepare delete payload');
       }
       
-      console.log('Delete payload prepared:', deletePayload);
+
       
       // Make the API call with retry logic
       const result = await this.executeDeleteWithRetry(deletePayload);
       
       if (result.success) {
-        console.log('Slot deleted successfully');
+
         
         // Update local data structures
         this.removeSlotFromLocalData(timeSlot, date, slotType, dayName);
@@ -5982,7 +5776,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
   private async executeDeleteWithRetry(payload: any, maxRetries: number = 3): Promise<{ success: boolean; error?: string }> {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
-        console.log(`Delete attempt ${attempt}/${maxRetries}`);
+
         
         // Determine which API to call based on authentication
         const loginData = this.userService.getLoginData();
@@ -5999,7 +5793,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
         }
         
         if (result && result.success !== false) {
-          console.log('Delete operation successful on attempt', attempt);
+
           return { success: true };
         } else {
           throw new Error(result?.message || 'Delete operation failed');
@@ -6098,7 +5892,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    */
   private showSuccessMessage(message: string) {
     // You can implement your preferred notification system here
-    console.log('Success:', message);
     // Example: this.toastr.success(message);
   }
 
@@ -6107,7 +5900,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    */
   private showErrorMessage(message: string) {
     // You can implement your preferred notification system here
-    console.error('Error:', message);
+
     // Example: this.toastr.error(message);
   }
 
@@ -6200,7 +5993,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
       
       const utcTimeString = `${utcHour.toString().padStart(2, '0')}:${utcMinute.toString().padStart(2, '0')}`;
       
-      console.log(`Local to UTC: ${localTime} -> ${utcTimeString} (offset: ${utcOffset})`);
       return utcTimeString;
       
     } catch (error) {
@@ -6251,7 +6043,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
       
       const localTimeString = `${localHour.toString().padStart(2, '0')}:${localMinute.toString().padStart(2, '0')}`;
       
-      console.log(`UTC to Local: ${utcTime} -> ${localTimeString} (offset: ${utcOffset})`);
       return localTimeString;
       
     } catch (error) {
@@ -6267,7 +6058,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @returns Converted data ready for backend
    */
   convertForSetOperation(availabilityData: any[], utcOffset: string): any[] {
-    console.log('Converting availability data for SET operation (local → UTC)');
+
     
     return availabilityData.map((item: any) => {
       if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
@@ -6298,7 +6089,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @returns Converted data ready for display
    */
   convertForGetOperation(availabilityData: any[], utcOffset: string): any[] {
-    console.log('Converting availability data for GET operation (UTC → local)');
+
     
     return availabilityData.map((item: any) => {
       if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
@@ -6332,7 +6123,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
    * @returns Converted time slot ready for backend
    */
   convertForDeleteOperation(timeSlot: any, utcOffset: string): any {
-    console.log('Converting time slot for DELETE operation (local → UTC)');
+
     
     if (timeSlot.startTime && timeSlot.endTime) {
       return {

@@ -55,10 +55,10 @@ export class AvailabilityService {
         return this.http.get<any>(url).pipe(
             map(response => {
                 // Extract utcOffset from API response and set timezone
-                if (response?.utcOffset) {
+                if (response?.data?.utcOffset) {
                     const timezoneData = {
-                        timeZoneName: response?.timeZoneName || 'UTC',
-                        utcOffset: response.utcOffset
+                        timeZoneName: response?.data?.timeZoneName || 'UTC',
+                        utcOffset: response.data.utcOffset
                     };
                     this.setTimezoneFromApi(timezoneData);
                 }
@@ -74,6 +74,11 @@ export class AvailabilityService {
                 })
                 finalResult.data12 = data12
                 finalResult.data = this.cleanAndMergeAvailability(finalResult.data)
+                
+                // Include timezone data in the response for calendar component
+                finalResult.utcOffset = response?.data?.utcOffset || '+00:00';
+                finalResult.timeZoneName = response?.data?.timeZoneName || 'UTC';
+                
                 return finalResult;
             })
         );
@@ -99,7 +104,6 @@ export class AvailabilityService {
     convertToUtc(data: any) {
         try {
             let temp = this.convertToTargetTimeZoneInterviews(data)
-            console.log(temp);
 
             return { time: temp?.time, date: temp?.date }
         } catch (e) {
@@ -171,8 +175,6 @@ export class AvailabilityService {
             });
         });
 
-        console.log({ temp });
-
         return temp;
     }
 
@@ -220,7 +222,6 @@ export class AvailabilityService {
     }
 
     remove12Data(data: any) {
-        console.log('function triggered');
         let data12: any = []
         let temp: any = <any>{}
         let newDataWeek = data?.data.userAvailabilityDayTime.map((e: any, index: any) => {
@@ -264,7 +265,6 @@ export class AvailabilityService {
 
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }
-        console.log(temp);
 
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
@@ -600,7 +600,6 @@ export class AvailabilityService {
             let originalTemp = JSON.parse(JSON.stringify(payload))
             temp = this.ChangeToUTC(payload)
             temp = { ...originalTemp, ...temp }
-            console.log(temp);
         }
         
         // Ensure userID is properly set for authentication
@@ -611,9 +610,189 @@ export class AvailabilityService {
             temp.userID = `${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
         }
         
+        // Convert to UTC using stored utcOffset if data is not already converted
+        let finalPayload = payload?.dataChangedToUtc ? payload : temp;
+        if (!payload?.dataChangedToUtc && this.currentUtcOffset) {
+            finalPayload = this.convertPayloadToUTC(finalPayload, this.currentUtcOffset);
+        }
+        
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setavailability`;
-        console.log('Sending payload to setAvailability:', payload?.dataChangedToUtc ? payload : temp);
-        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
+        return this.http.post<any>(url, finalPayload);
+    }
+
+    /**
+     * Convert payload times to UTC using stored utcOffset
+     * @param payload - The payload to convert
+     * @param utcOffset - UTC offset string (e.g., "+05:30")
+     * @returns Converted payload with UTC times
+     */
+    convertPayloadToUTC(payload: any, utcOffset: string): any {
+        
+        const convertedPayload = JSON.parse(JSON.stringify(payload));
+        
+        // Convert date-wise availability times to UTC
+        if (convertedPayload.userAvailabilityDateTime && convertedPayload.userAvailabilityDateTime.length > 0) {
+            convertedPayload.userAvailabilityDateTime = convertedPayload.userAvailabilityDateTime.map((dateItem: any) => {
+                if (dateItem.availabilityTimeDTO && dateItem.availabilityTimeDTO.length > 0) {
+                    const utcTimeSlots = dateItem.availabilityTimeDTO.map((timeSlot: any) => {
+                        if (timeSlot.startTime && timeSlot.endTime) {
+                            const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime, utcOffset);
+                            const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime, utcOffset);
+                            
+                            return {
+                                ...timeSlot,
+                                startTime: utcStartTime,
+                                endTime: utcEndTime
+                            };
+                        }
+                        return timeSlot;
+                    });
+                    
+                    return {
+                        ...dateItem,
+                        availabilityTimeDTO: utcTimeSlots
+                    };
+                }
+                return dateItem;
+            });
+        }
+
+        // Convert weekly availability times to UTC
+        if (convertedPayload.userAvailabilityDayTime && convertedPayload.userAvailabilityDayTime.length > 0) {
+            convertedPayload.userAvailabilityDayTime = convertedPayload.userAvailabilityDayTime.map((dayItem: any) => {
+                if (dayItem.availabilityTimeDTO && dayItem.availabilityTimeDTO.length > 0) {
+                    const utcTimeSlots = dayItem.availabilityTimeDTO.map((timeSlot: any) => {
+                        if (timeSlot.startTime && timeSlot.endTime) {
+                            const utcStartTime = this.convertLocalTimeToUTC(timeSlot.startTime, utcOffset);
+                            const utcEndTime = this.convertLocalTimeToUTC(timeSlot.endTime, utcOffset);
+                            
+                            return {
+                                ...timeSlot,
+                                startTime: utcStartTime,
+                                endTime: utcEndTime
+                            };
+                        }
+                        return timeSlot;
+                    });
+                    
+                    return {
+                        ...dayItem,
+                        availabilityTimeDTO: utcTimeSlots
+                    };
+                }
+                return dayItem;
+            });
+        }
+
+        // Mark that data has been converted to UTC
+        convertedPayload.dataChangedToUtc = true;
+        
+        return convertedPayload;
+    }
+
+    /**
+     * Convert local time to UTC using utcOffset
+     * @param localTime - Time string in local timezone (e.g., "10:00")
+     * @param utcOffset - UTC offset string (e.g., "+05:30")
+     * @returns UTC time string (e.g., "04:30" for +05:30 offset)
+     */
+    convertLocalTimeToUTC(localTime: string, utcOffset: string): string {
+        try {
+            if (!localTime || !utcOffset) {
+                console.warn('Invalid localTime or utcOffset for conversion');
+                return localTime;
+            }
+
+            let hourNum: number, minuteNum: number;
+            
+            // Handle 12-hour format with AM/PM first
+            if (localTime.includes('AM') || localTime.includes('PM')) {
+                const match = localTime.match(/(\d+):(\d+) (AM|PM)/);
+                if (match) {
+                    const [hours, minutes, period] = match.slice(1);
+                    hourNum = parseInt(hours);
+                    minuteNum = parseInt(minutes);
+                    
+                    // Convert to 24-hour format
+                    if (period === 'PM' && hourNum < 12) {
+                        hourNum += 12;
+                    } else if (period === 'AM' && hourNum === 12) {
+                        hourNum = 0;
+                    }
+                } else {
+                    console.warn('Unable to parse 12-hour time format:', localTime);
+                    return localTime;
+                }
+            } else {
+                // Handle 24-hour format
+                if (localTime.includes(':')) {
+                    const [hours, minutes] = localTime.split(':').map(Number);
+                    hourNum = hours;
+                    minuteNum = minutes;
+                    
+                    if (isNaN(hourNum) || isNaN(minuteNum) || hourNum < 0 || hourNum > 23 || minuteNum < 0 || minuteNum > 59) {
+                        console.warn('Invalid 24-hour time format:', localTime);
+                        return localTime;
+                    }
+                } else {
+                    console.warn('Unable to parse time format:', localTime);
+                    return localTime;
+                }
+            }
+
+            // Convert UTC offset string to minutes (e.g., "+05:30" -> 330 minutes)
+            let offsetMinutes = 0;
+            if (typeof utcOffset === 'string') {
+                const match = utcOffset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+                if (match) {
+                    const [_, sign, hours, minutes] = match;
+                    offsetMinutes = parseInt(hours) * 60 + parseInt(minutes);
+                    if (sign === '-') offsetMinutes = -offsetMinutes;
+                } else {
+                    // Handle other formats like "+530", "-330", etc.
+                    const cleanOffset = utcOffset.replace(/^UTC/i, '').trim();
+                    const offsetMatch = cleanOffset.match(/^([+-])?(\d{1,2})(?::?(\d{2}))?$/);
+                    if (offsetMatch) {
+                        const sign = (offsetMatch[1] === '-') ? -1 : 1;
+                        const hh = parseInt(offsetMatch[2] || '0', 10);
+                        const mi = parseInt(offsetMatch[3] || '0', 10);
+                        offsetMinutes = sign * (hh * 60 + mi);
+                    }
+                }
+            } else {
+                offsetMinutes = utcOffset;
+            }
+            
+            // Calculate UTC time by subtracting the offset
+            // Formula: UTC = local time - utcOffset
+            let utcHour = hourNum - Math.floor(offsetMinutes / 60);
+            let utcMinute = minuteNum - (offsetMinutes % 60);
+            
+            // Handle negative minutes (borrow from hours)
+            if (utcMinute < 0) {
+                utcHour -= 1;
+                utcMinute += 60;
+            }
+            
+            // Handle negative hours (wrap around to previous day)
+            if (utcHour < 0) {
+                utcHour += 24;
+            }
+            
+            // Handle hours >= 24 (wrap around to next day)
+            if (utcHour >= 24) {
+                utcHour -= 24;
+            }
+            
+            const utcTimeString = `${utcHour.toString().padStart(2, '0')}:${utcMinute.toString().padStart(2, '0')}`;
+            
+
+            return utcTimeString;
+            
+        } catch (error) {
+            console.error('Error converting local time to UTC:', error);
+            return localTime;
+        }
     }
 
     setAvailabilityWithToken(payload: any) {
@@ -622,12 +801,17 @@ export class AvailabilityService {
             let originalTemp = JSON.parse(JSON.stringify(payload))
             temp = this.ChangeToUTC(payload)
             temp = { ...originalTemp, ...temp }
-            console.log(temp);
+
+        }
+        
+        // Convert to UTC using stored utcOffset if data is not already converted
+        let finalPayload = payload?.dataChangedToUtc ? payload : temp;
+        if (!payload?.dataChangedToUtc && this.currentUtcOffset) {
+            finalPayload = this.convertPayloadToUTC(finalPayload, this.currentUtcOffset);
         }
         
         const url = `${environment.aggBaseUrl}/ScheduleInterview/setuseravailability`;
-        console.log('Sending payload to setuseravailability:', payload?.dataChangedToUtc ? payload : temp);
-        return this.http.post<any>(url, payload?.dataChangedToUtc ? payload : temp);
+        return this.http.post<any>(url, finalPayload);
     }
 
 
