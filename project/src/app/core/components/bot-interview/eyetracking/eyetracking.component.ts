@@ -118,16 +118,33 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   
   // Gaze direction violation thresholds - Made less sensitive to reduce false positives and looping
   private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = 0.20; // Increased further to reduce false positives
-  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = 8; // Increased for more stable detection
+  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = 4; // Reduced for faster detection
   private readonly GAZE_DIRECTION_WARNING_COOLDOWN = 5000; // Increased to prevent spam and looping
   // Calibration and stability tracking
   private calibrationData: { x: number; y: number }[] = [];
   private calibrationCenter: { x: number; y: number } = { x: 0, y: 0 };
   private readonly CALIBRATION_SAMPLES = 30; // Number of samples for calibration
   private readonly CALIBRATION_THRESHOLD_MULTIPLIER = 1.5; // Multiplier for calibrated threshold
+  
+  // Head-pose based violation thresholds with hysteresis (degrees)
+  private readonly HEAD_YAW_VIOLATION_DEG_ENTER = 18;
+  private readonly HEAD_YAW_VIOLATION_DEG_EXIT = 12;
+  private readonly HEAD_PITCH_VIOLATION_DEG_ENTER = 12; // for down
+  private readonly HEAD_PITCH_VIOLATION_DEG_EXIT = 8;  // for down
+  // More sensitive thresholds for UP (pitch negative)
+  private readonly HEAD_PITCH_UP_VIOLATION_DEG_ENTER = 6;
+  private readonly HEAD_PITCH_UP_VIOLATION_DEG_EXIT = 3;
+  private readonly HEAD_DIRECTION_VIOLATION_FRAMES = 4; // faster detection
   private dataProcessingInterval: any;
   private trackingInterval: any;
   private animationFrame: any;
+  
+  // Processing cadence and temporal smoothing
+  private readonly PROCESSING_INTERVAL_MS = 66; // ~15 FPS for stability and accuracy
+  private readonly SMOOTHING_ALPHA = 0.35; // More responsive smoothing
+  private readonly HEAD_SMOOTHING_ALPHA = 0.25; // Separate, even more responsive for head pose
+  private smoothedGazeDirection: { x: number; y: number } = { x: 0, y: 0 };
+  private smoothedHeadPose: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
   
   public showWarning: boolean = false;
   public currentWarning: string = '';
@@ -680,12 +697,22 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         const landmarks = faces[0];
         
         const gazeData = this.calculateProductionGaze(landmarks);
+
+        // Temporal smoothing to reduce jitter
+        this.smoothedGazeDirection = {
+          x: this.SMOOTHING_ALPHA * this.smoothedGazeDirection.x + (1 - this.SMOOTHING_ALPHA) * gazeData.direction.x,
+          y: this.SMOOTHING_ALPHA * this.smoothedGazeDirection.y + (1 - this.SMOOTHING_ALPHA) * gazeData.direction.y
+        };
+        this.smoothedHeadPose = {
+          yaw: this.HEAD_SMOOTHING_ALPHA * this.smoothedHeadPose.yaw + (1 - this.HEAD_SMOOTHING_ALPHA) * gazeData.headPose.yaw,
+          pitch: this.HEAD_SMOOTHING_ALPHA * this.smoothedHeadPose.pitch + (1 - this.HEAD_SMOOTHING_ALPHA) * gazeData.headPose.pitch
+        };
         
-        newData.gazeDirection = gazeData.direction;
+        newData.gazeDirection = this.smoothedGazeDirection;
         newData.eyesOpen = gazeData.eyesOpen;
         newData.confidence = gazeData.confidence;
         newData.gazeDeviation = gazeData.gazeDeviation;
-        newData.headPose = gazeData.headPose;
+        newData.headPose = this.smoothedHeadPose;
 
         if (!this.isCalibrated) {
           this.updateCalibration(gazeData.direction);
@@ -693,10 +720,16 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         this.updateAdvancedBlinkDetection(gazeData.eyesOpen, gazeData.confidence);
         
-        // Direct violation detection for better responsiveness
-        this.detectGazeDirectionViolations(gazeData.direction);
+        // Prefer head-pose-based detection to reduce eye-jitter false positives
+        this.detectHeadDirectionViolations(this.smoothedHeadPose, gazeData.confidence, newData.faceDetected);
 
-        newData.isLookingAtScreen = this.isLookingAtScreenProduction(gazeData) && !this.isBlinking && this.isCalibrated;
+        const smoothedGazeData = {
+          ...gazeData,
+          direction: this.smoothedGazeDirection,
+          headPose: this.smoothedHeadPose
+        };
+        // For attentiveness, prefer head pose; gaze used secondarily
+        newData.isLookingAtScreen = this.isLookingAtScreenProduction(smoothedGazeData) && !this.isBlinking;
 
         this.updateFaceMetrics(landmarks, gazeData);
 
@@ -862,9 +895,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                   return;
                 }
 
-                // Non-blocking MediaPipe processing to prevent freezing
+                // Non-blocking MediaPipe processing at a stable cadence
                 const now = Date.now();
-                if (now - this.lastMediaPipeProcessTime > 2000) { // Increased to 2 seconds to prevent blinking
+                if (now - this.lastMediaPipeProcessTime > this.PROCESSING_INTERVAL_MS) {
                   this.lastMediaPipeProcessTime = now;
                   
                   // Non-blocking processing using setTimeout
@@ -879,7 +912,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
                     } catch (error) {
                       console.error('MediaPipe processing error:', error);
                     }
-                  }, 100); // Small delay to prevent rapid processing
+                  }, 0);
                 }
               } catch (error) {
                 console.error('Camera frame processing error:', error);
@@ -1045,19 +1078,19 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     
     switch (violation) {
       case 'up':
-        warningMessage = 'Please look at the screen. Looking up is not allowed during the assessment.';
+        warningMessage = 'Please look at the screen. Looking away is not allowed during the assessment.';
         violationType = 'looking-up';
         break;
       case 'down':
-        warningMessage = 'Please look at the screen. Looking down is not allowed during the assessment.';
+        warningMessage = 'Please look at the screen. Looking away is not allowed during the assessment.';
         violationType = 'looking-down';
         break;
       case 'left':
-        warningMessage = 'Please look at the screen. Looking left is not allowed during the assessment.';
+        warningMessage = 'Please look at the screen. Looking away is not allowed during the assessment.';
         violationType = 'looking-left';
         break;
       case 'right':
-        warningMessage = 'Please look at the screen. Looking right is not allowed during the assessment.';
+        warningMessage = 'Please look at the screen. Looking away is not allowed during the assessment.';
         violationType = 'looking-right';
         break;
       default:
@@ -1070,6 +1103,90 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       
       // Reset the specific violation counter to prevent immediate re-triggering
       this.resetSpecificGazeDirectionCounter(violation);
+    }
+  }
+
+  // New: head pose based directional violations
+  private detectHeadDirectionViolations(headPose: { yaw: number; pitch: number }, confidence: number, faceDetected: boolean): void {
+    const now = Date.now();
+    if (now - this.lastViolationCheckTime < 100) { // check more frequently
+      return;
+    }
+    this.lastViolationCheckTime = now;
+
+    // Early exit if confidence is low or face is not detected
+    if (!faceDetected || confidence < 0.6) {
+      this.consecutiveFramesLookingUp = 0;
+      this.consecutiveFramesLookingDown = 0;
+      this.consecutiveFramesLookingLeft = 0;
+      this.consecutiveFramesLookingRight = 0;
+      return;
+    }
+
+    // Determine current head direction violation based on yaw/pitch
+    let violation: 'up' | 'right' | 'down' | 'left' | 'none' = 'none';
+
+    // Yaw: positive -> left turn (subject's left), negative -> right
+    const yawAbs = Math.abs(headPose.yaw);
+    const yawEntering = yawAbs >= this.HEAD_YAW_VIOLATION_DEG_ENTER;
+    const yawExiting = yawAbs <= this.HEAD_YAW_VIOLATION_DEG_EXIT;
+    if (yawEntering) {
+      if (headPose.yaw > 0) {
+        this.consecutiveFramesLookingLeft++;
+        this.consecutiveFramesLookingRight = 0;
+        violation = 'left';
+      } else {
+        this.consecutiveFramesLookingRight++;
+        this.consecutiveFramesLookingLeft = 0;
+        violation = 'right';
+      }
+    } else if (yawExiting) {
+      this.consecutiveFramesLookingLeft = 0;
+      this.consecutiveFramesLookingRight = 0;
+    }
+
+    // Pitch: positive -> down, negative -> up
+    const pitchAbs = Math.abs(headPose.pitch);
+    // Enter/exit thresholds depend on direction (up uses more sensitive thresholds)
+    const pitchEnteringDown = headPose.pitch > 0 && pitchAbs >= this.HEAD_PITCH_VIOLATION_DEG_ENTER;
+    const pitchExitingDown = headPose.pitch > 0 && pitchAbs <= this.HEAD_PITCH_VIOLATION_DEG_EXIT;
+    const pitchEnteringUp = headPose.pitch < 0 && pitchAbs >= this.HEAD_PITCH_UP_VIOLATION_DEG_ENTER;
+    const pitchExitingUp = headPose.pitch < 0 && pitchAbs <= this.HEAD_PITCH_UP_VIOLATION_DEG_EXIT;
+    if (pitchEnteringDown || pitchEnteringUp) {
+      if (headPose.pitch > 0) {
+        this.consecutiveFramesLookingDown++;
+        this.consecutiveFramesLookingUp = 0;
+        violation = 'down';
+      } else {
+        this.consecutiveFramesLookingUp++;
+        this.consecutiveFramesLookingDown = 0;
+        violation = 'up';
+      }
+    } else if (pitchExitingDown || pitchExitingUp) {
+      this.consecutiveFramesLookingUp = 0;
+      this.consecutiveFramesLookingDown = 0;
+    }
+
+    // Stability for head-based detection
+    const consecutiveFrames = Math.max(
+      this.consecutiveFramesLookingUp,
+      this.consecutiveFramesLookingDown,
+      this.consecutiveFramesLookingLeft,
+      this.consecutiveFramesLookingRight
+    );
+
+    // Near-threshold aid: if close to enter threshold and gaze deviation is high, count as violation
+    const nearYaw = yawAbs >= (this.HEAD_YAW_VIOLATION_DEG_ENTER - 3);
+    const nearPitch = headPose.pitch > 0
+      ? pitchAbs >= (this.HEAD_PITCH_VIOLATION_DEG_ENTER - 2)
+      : pitchAbs >= (this.HEAD_PITCH_UP_VIOLATION_DEG_ENTER - 2);
+    const gazeDeviation = this.eyeTrackingData.value.gazeDeviation ?? 0;
+    // Aid for UP detection: if gaze Y indicates looking up (negative), lower requirement
+    const gazeY = this.eyeTrackingData.value.gazeDirection?.y ?? 0;
+    const combinedEligible = (nearYaw || nearPitch) && (gazeDeviation > (gazeY < -0.02 ? 0.05 : 0.08));
+
+    if (violation !== 'none' && (consecutiveFrames >= this.HEAD_DIRECTION_VIOLATION_FRAMES || combinedEligible)) {
+      this.checkGazeDirectionViolations(violation);
     }
   }
 
@@ -1254,26 +1371,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   private isLookingAtScreenProduction(gazeData: any): boolean {
-    const referenceGaze = this.centerGaze;
-    
-    if (!this.isCalibrated) {
-      referenceGaze.x = 0.5;
-      referenceGaze.y = 0.5;
-    }
+    // Our gaze direction is a delta around 0, so default reference must be {0,0}
+    const referenceGaze = this.isCalibrated ? this.calibrationCenter : { x: 0, y: 0 };
     
     const horizontalDeviation = Math.abs(gazeData.direction.x - referenceGaze.x);
     const verticalDeviation = Math.abs(gazeData.direction.y - referenceGaze.y);
 
+    // Prefer head pose for attentiveness; allow relaxed gaze if head is centered
     const headTurnedAway = Math.abs(gazeData.headPose.yaw) > this.HEAD_TURN_THRESHOLD || 
                           Math.abs(gazeData.headPose.pitch) > this.HEAD_TURN_THRESHOLD;
 
-    const horizontalOK = horizontalDeviation < this.HORIZONTAL_GAZE_THRESHOLD;
-    const verticalOK = verticalDeviation < this.VERTICAL_GAZE_THRESHOLD;
+    const horizontalOK = horizontalDeviation < (this.HORIZONTAL_GAZE_THRESHOLD * (headTurnedAway ? 1 : 1.8));
+    const verticalOK = verticalDeviation < (this.VERTICAL_GAZE_THRESHOLD * (headTurnedAway ? 1 : 1.8));
+
+    // Require eyes open OR high confidence to avoid spurious no-movement alerts
+    const eyeOrConfidenceOK = gazeData.eyesOpen || gazeData.confidence > 0.8;
 
     return horizontalOK && 
            verticalOK && 
-           gazeData.eyesOpen && 
-           gazeData.confidence > 0.7 && 
+           eyeOrConfidenceOK && 
            !headTurnedAway;
   }
 
