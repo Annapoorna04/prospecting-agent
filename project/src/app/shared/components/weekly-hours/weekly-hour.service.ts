@@ -10,6 +10,7 @@ import { UserService } from '../../services/user.service';
 export class AvailabilityService {
     // Remove browser timezone - will be set from API timezone data
     currentTiemZone: string = 'UTC'
+    currentUtcOffset: string = '+00:00' // Store UTC offset from API
     loginData: any
     constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: Object, private userService: UserService, private datePipe: DatePipe) {
         // Remove browser timezone initialization - will be set from API
@@ -53,6 +54,15 @@ export class AvailabilityService {
         const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
         return this.http.get<any>(url).pipe(
             map(response => {
+                // Extract utcOffset from API response and set timezone
+                if (response?.utcOffset) {
+                    const timezoneData = {
+                        timeZoneName: response?.timeZoneName || 'UTC',
+                        utcOffset: response.utcOffset
+                    };
+                    this.setTimezoneFromApi(timezoneData);
+                }
+
                 let result = this.remove12Data(response)
                 let data12 = result.data12
                 result = this.getCurrentTimezoneDateTime(result)
@@ -80,6 +90,11 @@ export class AvailabilityService {
      */
     setTimezoneFromApi(timezoneData: { timeZoneName?: string; utcOffset?: string }) {
         this.currentTiemZone = timezoneData?.timeZoneName || 'UTC';
+        this.currentUtcOffset = timezoneData?.utcOffset || '+00:00';
+        console.log('Timezone set from API:', {
+            timeZoneName: this.currentTiemZone,
+            utcOffset: this.currentUtcOffset
+        });
     }
     convertToUtc(data: any) {
         try {
@@ -437,6 +452,23 @@ export class AvailabilityService {
     }
 
     convertToTargetTimeZone(time: string) {
+        // If we have a specific UTC offset from API, avoid double conversion
+        if (this.currentUtcOffset && this.currentUtcOffset !== '+00:00') {
+            // Times from API are already in user's timezone, just format them
+            const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+            let parsedTime: any;
+            for (const format of formats) {
+                parsedTime = DateTime.fromFormat(time, format);
+                if (parsedTime.isValid) {
+                    break;
+                }
+            }
+            if (parsedTime && parsedTime.isValid) {
+                return parsedTime.toFormat('h:mm a');
+            }
+        }
+
+        // Fallback to original conversion logic for UTC or when no offset is available
         const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
         let timeUTC: any;
         for (const format of formats) {
@@ -806,6 +838,23 @@ export class AvailabilityService {
     }
 
     convertToTargetTimeZoneSet(time: string) {
+        // If we have a specific UTC offset from API, avoid double conversion
+        if (this.currentUtcOffset && this.currentUtcOffset !== '+00:00') {
+            // Times from API are already in user's timezone, just format them
+            const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
+            let parsedTime: any;
+            for (const format of formats) {
+                parsedTime = DateTime.fromFormat(time, format);
+                if (parsedTime.isValid) {
+                    break;
+                }
+            }
+            if (parsedTime && parsedTime.isValid) {
+                return parsedTime.toFormat('h:mm a');
+            }
+        }
+
+        // Fallback to original conversion logic for UTC or when no offset is available
         const formats = time.includes(':') ? ['h:mm', 'h:mm a'] : ['h', 'h a'];
         let timeUTC: any;
         for (const format of formats) {

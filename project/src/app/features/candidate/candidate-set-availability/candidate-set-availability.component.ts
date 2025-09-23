@@ -69,6 +69,14 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
         this.fetchedData = data;
+        
+        // Log timezone information for debugging
+        console.log('Candidate Availability data received:', {
+          timezone: this.availabilitySrvc.currentTiemZone,
+          utcOffset: this.availabilitySrvc.currentUtcOffset,
+          data: data
+        });
+        
         this.activatedRoute.queryParams.subscribe((params: any) => {
           if (params?.type) {
             this.index = 1;

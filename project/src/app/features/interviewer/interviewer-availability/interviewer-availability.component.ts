@@ -69,6 +69,14 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
     this.availabilitySrvc.getAvailabilityByUser().subscribe({
       next: (data: any) => {
         this.fetchedData = data;
+        
+        // Log timezone information for debugging
+        console.log('Interviewer Availability data received:', {
+          timezone: this.availabilitySrvc.currentTiemZone,
+          utcOffset: this.availabilitySrvc.currentUtcOffset,
+          data: data
+        });
+        
         this.activatedRoute.queryParams.subscribe((params: any) => {
           if (params?.type) {
             this.index = 1;

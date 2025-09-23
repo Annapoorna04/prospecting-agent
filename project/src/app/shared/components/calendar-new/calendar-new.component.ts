@@ -500,11 +500,7 @@ export class CalendarNewComponent implements OnInit {
     console.log('convertAvailabilityToEvents called with userAvailabilityDateTime:', this.userAvailabilityDateTime);
     console.log('Current timezone data:', this.apiTimezoneData);
     
-    // If no timezone data is available yet, return empty events
-    if (!this.apiTimezoneData?.utcOffset) {
-      console.log('No timezone data available yet, returning empty events');
-      return events;
-    }
+    // Process events regardless of timezone data (data is already processed)
 
     // Always process weekly/recurring availability (like "Every Thursday")
     if (this.userAvailabilityDayTime && this.userAvailabilityDayTime.length > 0) {
@@ -513,10 +509,8 @@ export class CalendarNewComponent implements OnInit {
 
         if (day !== undefined) {
           dayAvailability.availabilityTimeDTO.forEach((timeSlot: AvailabilityTimeDTO) => {
-            // API times are already in user's timezone, just format for display
-            const formattedStartTime = this.formatTimeForDisplay(timeSlot.startTime);
-            const formattedEndTime = this.formatTimeForDisplay(timeSlot.endTime);
-            const eventTitle = `Week: ${formattedStartTime} - ${formattedEndTime}`;
+            // Times are already in 24-hour format from processAvailabilityData
+            const eventTitle = `Week: ${timeSlot.startTime} - ${timeSlot.endTime}`;
             
             // Set start date to beginning of current month
             const startDate = this.selectedStartDate ? new Date(this.selectedStartDate) : new Date();
@@ -605,14 +599,12 @@ export class CalendarNewComponent implements OnInit {
         for (let index = 0; index < slotsToShow; index++) {
           const timeSlot = dateAvailability.availabilityTimeDTO[index];
           
-          // API times are already in user's timezone, just format for display
+          // Times are already in 24-hour format from processAvailabilityData
           const startDateTime = this.getDateTimeForDate(date, timeSlot.startTime);
           const endDateTime = this.getDateTimeForDate(date, timeSlot.endTime);
           
           // Create title for each individual slot
-          const formattedStartTime = this.formatTimeForDisplay(timeSlot.startTime);
-          const formattedEndTime = this.formatTimeForDisplay(timeSlot.endTime);
-          const eventTitle = `Avail: ${formattedStartTime}-${formattedEndTime}` + 
+          const eventTitle = `Avail: ${timeSlot.startTime}-${timeSlot.endTime}` + 
             `${this.checkForScheduledInterview(date, { startTime: timeSlot.startTime, endTime: timeSlot.endTime }) ? ' Interview' : ''}`;
           
           events.push({
@@ -1574,44 +1566,152 @@ export class CalendarNewComponent implements OnInit {
     let data = this.inputData
     this.dateWiseTime = []
     
-    // Get login data from localStorage
-    const logdata: any = localStorage.getItem('loginData');
-    const loginData: any = logdata ? JSON.parse(logdata) : null;
-    const userId = loginData?.userID || loginData?.user?.userID;
+    console.log('Starting availability fetch process with data:', data);
     
-    console.log('Starting availability fetch process...');
-    console.log('User ID:', userId);
+    // Extract timezone data from inputData (already provided by company-set-availability)
+    if (data?.utcOffset) {
+      this.apiTimezoneData = {
+        timeZoneName: data?.timeZoneName || 'UTC',
+        utcOffset: data.utcOffset
+      };
+      this.currentTiemZone = this.apiTimezoneData.timeZoneName || 'UTC';
+      
+      console.log('Timezone data from inputData:', this.apiTimezoneData);
+    }
     
-    // Step 1: Get timezone data from getAvailabilityV2 API
-    this.availabilitySrvc.getCandidateAvailabilityV2(userId, new Date().toISOString().split('T')[0]).subscribe({
-      next: (userOffsetData: any) => {
-        console.log('Timezone data received from getAvailabilityV2:', userOffsetData);
-        
-        // Store API timezone data for UI display
-        this.apiTimezoneData = {
-          timeZoneName: userOffsetData?.data?.timeZoneName,
-          utcOffset: userOffsetData?.data?.utcOffset
-        };
-        
-        // Update current timezone with API data
-        this.currentTiemZone = this.apiTimezoneData.timeZoneName || 'UTC';
-        
-        console.log('Calendar timezone set to:', this.currentTiemZone);
-        console.log('User UTC Offset:', this.apiTimezoneData.utcOffset);
-        
-        // Step 2: Get availability data from getAvailability API
-        this.fetchAvailabilityDataWithTimezone(data);
-      },
-      error: (offsetErr: any) => {
-        console.error('Error fetching timezone data from getAvailabilityV2:', offsetErr);
-        // Fallback to browser timezone if user offset fails
-        this.fetchAvailabilityFallback(data);
+    // Process availability data directly (no additional API calls needed)
+    // Data structure: { utcOffset: "+05:30", userAvailabilityDateTime: [...], userAvailabilityDayTime: [...] }
+    this.processAvailabilityData(data);
+    
+    this.loadingService.hideLoading();
+  }
+
+  /**
+   * Process availability data for display
+   * Convert times based on utcOffset from API
+   * No additional API calls - uses data already provided by parent component
+   */
+  processAvailabilityData(data: any) {
+    console.log('Processing availability data:', data);
+    console.log('UTC Offset for conversion:', this.apiTimezoneData.utcOffset);
+    
+    // Initialize calendar
+    this.showCalendar = true;
+    
+    this.calendarOptions.update((options) => ({
+      ...options,
+      initialEvents: this.convertAvailabilityToEvents(),
+      dayCellDidMount: this.dayCellDidMount.bind(this)
+    }));
+    
+    // Store the processed data for calendar events
+    this.userAvailabilityDateTime = data?.userAvailabilityDateTime || [];
+    this.userAvailabilityDayTime = data?.userAvailabilityDayTime || [];
+    
+    // Process date-specific availability - convert times based on utcOffset
+    data?.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
+      let formObject: any = {
+        date: dateAvailability.date,
+        data: []
+      };
+      
+      // Convert times based on utcOffset (API times are in UTC, convert to user's timezone)
+      dateAvailability.availabilityTimeDTO?.forEach((timeSlot: any) => {
+        if (timeSlot.startTime && timeSlot.endTime) {
+          const convertedStartTime = this.convertUTCToUserTimezone(
+            timeSlot.startTime, 
+            this.apiTimezoneData.utcOffset || "+00:00"
+          );
+          const convertedEndTime = this.convertUTCToUserTimezone(
+            timeSlot.endTime, 
+            this.apiTimezoneData.utcOffset || "+00:00"
+          );
+          
+          console.log(`Converting UTC to user timezone: ${timeSlot.startTime}-${timeSlot.endTime} -> ${convertedStartTime}-${convertedEndTime}`);
+          
+          formObject.data.push({
+            ...timeSlot,
+            startTime: convertedStartTime,
+            endTime: convertedEndTime,
+            originalStartTime: timeSlot.startTime, // Keep original UTC time
+            originalEndTime: timeSlot.endTime      // Keep original UTC time
+          });
+        }
+      });
+      
+      if (formObject.data.length > 0) {
+        this.dateWiseTime.push(formObject);
       }
-    })
+    });
+    
+    // Process weekly availability - convert times based on utcOffset
+    data?.userAvailabilityDayTime?.forEach((dayAvailability: any) => {
+      if (dayAvailability.day && dayAvailability.availabilityTimeDTO) {
+        const dayIndex = this.weekDays.findIndex(d => d.name === dayAvailability.day);
+        if (dayIndex !== -1) {
+          dayAvailability.availabilityTimeDTO.forEach((timeSlot: any) => {
+            if (timeSlot.startTime && timeSlot.endTime) {
+              const convertedStartTime = this.convertUTCToUserTimezone(
+                timeSlot.startTime, 
+                this.apiTimezoneData.utcOffset || "+00:00"
+              );
+              const convertedEndTime = this.convertUTCToUserTimezone(
+                timeSlot.endTime, 
+                this.apiTimezoneData.utcOffset || "+00:00"
+              );
+              
+              console.log(`Converting weekly UTC to user timezone: ${timeSlot.startTime}-${timeSlot.endTime} -> ${convertedStartTime}-${convertedEndTime}`);
+              
+              this.addData(this.weekDays[dayIndex], {
+                ...timeSlot,
+                startTime: convertedStartTime,
+                endTime: convertedEndTime,
+                originalStartTime: timeSlot.startTime, // Keep original UTC time
+                originalEndTime: timeSlot.endTime      // Keep original UTC time
+              });
+            }
+          });
+        }
+      }
+    });
+    
+    // Update calendar events
+    this.updateCalendarEvents();
+  }
+
+  /**
+   * Format time to 24-hour format for display
+   */
+  formatTimeTo24Hour(time: string): string {
+    if (!time) return '';
+    
+    // If already in 24-hour format, return as-is
+    if (time.match(/^\d{2}:\d{2}$/)) {
+      return time;
+    }
+    
+    // Convert 12-hour format to 24-hour format
+    const match = time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    if (match) {
+      let hours = parseInt(match[1]);
+      const minutes = match[2];
+      const period = match[3].toUpperCase();
+      
+      if (period === 'PM' && hours < 12) {
+        hours += 12;
+      } else if (period === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      return `${hours.toString().padStart(2, '0')}:${minutes}`;
+    }
+    
+    return time;
   }
 
   /**
    * Fetch availability data and enrich with timezone information
+   * @deprecated - Use processAvailabilityData instead
    */
   fetchAvailabilityDataWithTimezone(data: any) {
     console.log('Fetching availability data with timezone enrichment...');
