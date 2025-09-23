@@ -103,7 +103,12 @@
                     </app-custom-dropdown>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Point of Contact</label>
+                    <label class="form-label">Point of Contact
+                      <hb-custom-tooltip>
+                        The Point of Contact is the person who can manage this job posting. They will receive
+                        notifications and updates regarding applications and interview schedules.
+                      </hb-custom-tooltip>
+                    </label>
                     <app-custom-dropdown [options]="companyUsers" [selectedOption]="null"
                       [placeholder]="'Select Point of Contact'" [optionLabel]="'poc'" [optionValue]="'userID'"
                       [searchable]="true" (selectionChange)="addPOC($event)" [clearOnSelect]="true">
@@ -128,7 +133,12 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Watchers</label>
+                    <label class="form-label">Watchers
+                      <hb-custom-tooltip>
+                        Watchers will receive email notifications with details of the completed interview rounds,
+                        including candidate performance, interviewer feedback, and next steps.
+                      </hb-custom-tooltip>
+                    </label>
                     <app-custom-dropdown [options]="companyUsers" [selectedOption]="null"
                       [placeholder]="'Select Watchers'" [optionLabel]="'poc'" [optionValue]="'userID'"
                       [searchable]="true" (selectionChange)="addWatcher($event)" [clearOnSelect]="true">
@@ -139,7 +149,8 @@
                           {{ getWatcherName(userID) }}
                           <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
                         </span>
-                        <span *ngIf="selectedWatcherIDs.length > 1" class="tag more-tag" (click)="showAllWatchers = true">
+                        <span *ngIf="selectedWatcherIDs.length > 1" class="tag more-tag"
+                          (click)="showAllWatchers = true">
                           +{{ selectedWatcherIDs.length - 1 }} more
                         </span>
                       </ng-container>
@@ -710,8 +721,8 @@
         *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
         <label for="facial-tracking" style="display: block; margin-bottom: 8px;">Facial expression tracking</label>
         <label class="switch">
-          <input type="checkbox" id="facial-tracking" [(ngModel)]="isFacialTracking" (ngModelChange)="onFacialTrackingToggleChange()"
-            [ngModelOptions]="{standalone: true}">
+          <input type="checkbox" id="facial-tracking" [(ngModel)]="isFacialTracking"
+            (ngModelChange)="onFacialTrackingToggleChange()" [ngModelOptions]="{standalone: true}">
           <div class="slider round">
           </div>
         </label>
