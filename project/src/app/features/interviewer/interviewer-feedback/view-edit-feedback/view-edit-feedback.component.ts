@@ -48,6 +48,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   selectedInterviewerIndex: number = 0;
   showTabs: boolean = false;
 
+  fitAssessmentOptions: any[] = [];
+  backgroundExperienceCharCount: number = 0;
+  improvementsCharCount: number = 0;
+  readonly MIN_CHAR_COUNT = 200;
+
   rating = [{
     value: 1,
     label: '1'
@@ -126,6 +131,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       if (this.token) {
         this.isSpecRound = params['IsSpecialRound'] === 'true';
         this.queryParams = params;
+        this.interviewRoundType = this.isSpecRound ? 'special' : 'virtual';
+        this.initializeFitAssessmentOptions();
       }
     });
 
@@ -142,6 +149,9 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     } else {
       this.initializeForEdit();
     }
+    if (this.fitAssessmentOptions.length === 0) {
+      this.initializeFitAssessmentOptions();
+    }    
     this.reinitializeSliders();
   }
 
@@ -283,16 +293,16 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         return;
       }
 
-      let candidateName = this.roomDetails.userList.find((u: any) => u?.userType?.toLowerCase() === 'candidate')?.userName;
+      let candidateName = this.decodeName(this.roomDetails.userList.find((u: any) => u?.userType?.toLowerCase() === 'candidate')?.userName);
       let candidateID = this.roomDetails.userList.find((u: any) => u?.userType?.toLowerCase() === 'candidate')?.userID;
-      let interviewer = this.roomDetails.userList.find((u: any) => u?.userID === this.roomDetails?.userID)?.userName;
+      let interviewer = this.decodeName(this.roomDetails.userList.find((u: any) => u?.userID === this.roomDetails?.userID)?.userName);
       let interviewerID = this.roomDetails.userList.find((u: any) => u?.userID === this.roomDetails?.userID)?.userID;
 
       if (this.userType.toLowerCase() === 'interviewer') {
         this.feedFormCandidate = this.formBuilder.group({
           interviewScheduleID: [this.roomDetails?.interviewScheduleID || this.interviewId || this.queryParams?.['InterviewScheduleID'] || null],
-          evaluator: [interviewer || this.localStorageInterviewData?.interviewer || this.queryParams?.['InterviewerName'] || ''],
-          jobseekerName: [candidateName || this.localStorageInterviewData?.candidate || this.queryParams?.['CandidateName'] || ''],
+          evaluator: [interviewer || this.decodeName(this.localStorageInterviewData?.interviewer) || this.decodeName(this.queryParams?.['InterviewerName']) || ''],
+          jobseekerName: [candidateName || this.decodeName(this.localStorageInterviewData?.candidate) || this.decodeName(this.queryParams?.['CandidateName']) || ''],
           candidateID: [candidateID || this.localStorageInterviewData?.candidateID || this.queryParams?.['CandidateID'] || null],
           date: [this.localStorageInterviewData?.inteviewDate ? new Date(this.localStorageInterviewData.inteviewDate) : new Date()],
           overallopinions: [this.feedbackData?.overallopinions || null],
@@ -303,8 +313,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           presentation: [this.feedbackData?.presentation || null, Validators.required],
           personalityFeedback: [this.feedbackData?.personalityFeedback || null],
           skillsFeedback: [this.feedbackData?.skillsFeedback || null],
-          backgroundExperience: [this.feedbackData?.backgroundExperience || null, Validators.required],
-          fitAssessment: [this.feedbackData?.fitAssessment || null, Validators.required],
+           backgroundExperience: [this.feedbackData?.backgroundExperience || null, [Validators.required, this.minLengthValidator.bind(this)]],
+          fitAssessment: [this.feedbackData?.fitAssessment ? this.convertFitAssessmentToNumeric(this.feedbackData.fitAssessment) : null, Validators.required],
           isActive: true,
           isDeleted: false,
           token: [this.token || ''],
@@ -326,6 +336,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.feedFormCandidate.get('evaluator')?.disable();
         this.feedFormCandidate.get('jobseekerName')?.disable();
         this.feedFormCandidate.get('date')?.disable();
+         this.backgroundExperienceCharCount = this.feedFormCandidate.get('backgroundExperience')?.value?.length || 0;
 
         if (this.mode === 'view' || this.feedbackData) {
           this.disableCandidateFeedbackFields();
@@ -344,10 +355,11 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           relevanceRating: [this.feedbackData?.relevanceRating || null, Validators.required],
           interestLevel: [this.feedbackData?.interestLevel || null, Validators.required],
           processSmoothness: [this.feedbackData?.processSmoothness || null, Validators.required],
-          improvements: [this.feedbackData?.improvements || null, Validators.required],
+           improvements: [this.feedbackData?.improvements || null, [Validators.required, this.minLengthValidator.bind(this)]],
           interviewScheduleID: [this.roomDetails?.interviewScheduleID || this.interviewId || null],
           token: [this.token || '']
         })
+         this.improvementsCharCount = this.feedForm.get('improvements')?.value?.length || 0;
 
         if (this.mode === 'view' || this.feedbackData) {
           this.disableInterviewerFeedbackFields();
@@ -435,7 +447,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     return formErrors;
   }
 
-  updateValidationBasedOnFitAssessment(fitValue: number) {
+  updateValidationBasedOnFitAssessment(fitValue: number | null) {
     const communicationControl = this.feedFormCandidate.get('communication');
     const technicalControl = this.feedFormCandidate.get('technicalAbilty');
     const attitudeControl = this.feedFormCandidate.get('attitude');
@@ -448,7 +460,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     presentationControl?.clearValidators();
     backgroundControl?.clearValidators();
 
-    if (fitValue === 0) {
+    if (fitValue === null || fitValue === 0) {
     } else {
       const starValidator = (control: any) => {
         const value = control.value;
@@ -649,6 +661,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     delete formDataToSend.evaluator;
     delete formDataToSend.jobseekerName;
     delete formDataToSend.date;
+    delete formDataToSend.overallopinions;
 
     formDataToSend.createdDate = new Date();
     formDataToSend.modifiedBy = this.loginData?.user?.email || '';
@@ -669,20 +682,22 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     formDataToSend.personalityFeedback = formDataToSend.personalityFeedback || '';
     formDataToSend.skillsFeedback = formDataToSend.skillsFeedback || '';
     formDataToSend.overallopinion = formDataToSend.overallopinion || '';
-    formDataToSend.overallopinions = formDataToSend.overallopinions || '';
     formDataToSend.backgroundExperience = formDataToSend.backgroundExperience || '';
     formDataToSend.token = formDataToSend.token || '';
     formDataToSend.modifiedBy = formDataToSend.modifiedBy || '';
 
     const fitAssessmentValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
-    const fitAssessmentLabels = this.interviewRoundType === 'special'
-      ? ['No Show', 'Rejected', 'Onhold', 'Shortlisted', 'Onboard']
-      : ['No Show', 'Rejected', 'Onhold', 'Shortlisted'];
-    formDataToSend.fitAssessment = fitAssessmentLabels[fitAssessmentValue] || 'No Show';
+    const selectedOption = this.fitAssessmentOptions.find(option => option.value === fitAssessmentValue);
+    formDataToSend.fitAssessment = selectedOption?.backendValue || 'NoShow';
 
     this.showSpinner.emit();
 
-    this.interviewerService.candidatefeedback(formDataToSend).subscribe({
+    const hasLinkToken = !!(this.token || this.queryParams?.['token']);
+    const submit$ = hasLinkToken
+      ? this.interviewerService.candidatefeedback(formDataToSend)
+      : this.interviewerService.interviewerfeedback(formDataToSend);
+
+    submit$.subscribe({
       next: (res: any) => {
         this.hideSpinner.emit();
         if (res.success) {
@@ -1059,8 +1074,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   private initializeFormFromLocalStorageForEdit() {
     if (this.localStorageInterviewData) {
       if (this.userType.toLowerCase() === 'interviewer') {
-        const evaluator = this.queryParams['InterviewerName'] || this.localStorageInterviewData.interviewer || '';
-        const jobseekerName = this.queryParams['CandidateName'] || this.localStorageInterviewData.candidate || this.localStorageInterviewData.jobseekerName || '';
+        const evaluator = this.decodeName(this.queryParams['InterviewerName']) || this.decodeName(this.localStorageInterviewData.interviewer) || '';
+        const jobseekerName = this.decodeName(this.queryParams['CandidateName']) || this.decodeName(this.localStorageInterviewData.candidate) || this.decodeName(this.localStorageInterviewData.jobseekerName) || '';
         const interviewerID = this.queryParams['InterviewerID'] ? Number(this.queryParams['InterviewerID']) : (this.localStorageInterviewData.interviewerID || null);
         const candidateID = this.queryParams['CandidateID'] ? Number(this.queryParams['CandidateID']) : (this.localStorageInterviewData.candidateID || null);
         const interviewScheduleID = this.queryParams['InterviewScheduleID'] ? Number(this.queryParams['InterviewScheduleID']) : (this.localStorageInterviewData.interviewScheduleID || this.interviewId || null);
@@ -1087,8 +1102,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           presentation: [this.localStorageInterviewData.presentation || null, Validators.required],
           personalityFeedback: [this.localStorageInterviewData.personalityFeedback || null],
           skillsFeedback: [this.localStorageInterviewData.skillsFeedback || null],
-          backgroundExperience: [this.localStorageInterviewData.backgroundExperience || null, Validators.required],
-          fitAssessment: [fitAssessmentValue, Validators.required],
+           backgroundExperience: [this.localStorageInterviewData.backgroundExperience || null, [Validators.required, this.minLengthValidator.bind(this)]],
+          fitAssessment: [fitAssessmentValue || null, Validators.required],
           isActive: true,
           isDeleted: false,
           token: [this.token || ''],
@@ -1108,7 +1123,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
           relevanceRating: [this.localStorageInterviewData.relevanceRating || null],
           interestLevel: [this.localStorageInterviewData.interestLevel || null],
           processSmoothness: [this.localStorageInterviewData.processSmoothness || null],
-          improvements: [this.localStorageInterviewData.improvements || null],
+           improvements: [this.localStorageInterviewData.improvements || null, [Validators.required, this.minLengthValidator.bind(this)]],
           interviewScheduleID: [this.localStorageInterviewData.interviewScheduleID || this.interviewId || null],
           token: [this.token || '']
         });
@@ -1125,8 +1140,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       if (this.userType.toLowerCase() === 'interviewer') {
         this.feedFormCandidate = this.formBuilder.group({
           interviewScheduleID: [{ value: this.localStorageInterviewData.interviewScheduleID || this.interviewId || null, disabled: true }],
-          evaluator: [{ value: this.localStorageInterviewData.interviewer || '', disabled: true }],
-          jobseekerName: [{ value: this.localStorageInterviewData.candidate || this.localStorageInterviewData.jobseekerName || '', disabled: true }],
+          evaluator: [{ value: this.decodeName(this.localStorageInterviewData.interviewer) || '', disabled: true }],
+          jobseekerName: [{ value: this.decodeName(this.localStorageInterviewData.candidate) || this.decodeName(this.localStorageInterviewData.jobseekerName) || '', disabled: true }],
           candidateID: [{ value: this.localStorageInterviewData.candidateID || null, disabled: true }],
           date: [{ value: this.localStorageInterviewData.date ? new Date(this.localStorageInterviewData.date) : new Date(), disabled: true }],
           overallopinions: [{ value: this.localStorageInterviewData.overallopinion ? [this.localStorageInterviewData.overallopinion] : null, disabled: true }],
@@ -1266,8 +1281,8 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       try {
         this.feedFormCandidate = this.formBuilder.group({
           interviewScheduleID: [{ value: this.feedbackData.interviewScheduleID || this.interviewId || null, disabled: true }],
-          evaluator: [{ value: this.feedbackData.interviewerName || this.feedbackData.evaluator || '', disabled: true }],
-          jobseekerName: [{ value: this.feedbackData.jobseekerName || '', disabled: true }],
+          evaluator: [{ value: this.decodeName(this.feedbackData.interviewerName) || this.decodeName(this.feedbackData.evaluator) || '', disabled: true }],
+          jobseekerName: [{ value: this.decodeName(this.feedbackData.jobseekerName) || '', disabled: true }],
           candidateID: [{ value: this.feedbackData.candidateID || null, disabled: true }],
           date: [{ value: this.feedbackData.date ? new Date(this.feedbackData.date) : new Date(), disabled: true }],
           overallopinions: [{ value: this.feedbackData.overallopinions || (this.feedbackData.overallopinion ? [this.feedbackData.overallopinion] : null), disabled: true }],
@@ -1412,9 +1427,9 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     }, 2000);
   }
 
-  private convertFitAssessmentToNumeric(fitAssessment: string): number {
+  private convertFitAssessmentToNumeric(fitAssessment: string): number | null {
     if (!fitAssessment) {
-      return 0;
+      return null;
     }
 
     // Define the mapping for virtual interviews (matches backend enum exactly)
@@ -1422,7 +1437,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       'NoShow': 0,
       'Reject': 1,
       'OnHold': 2,
-      'Approve': 3
+      'Shortlisted': 3
     };
 
     // Define the mapping for special interviews (matches backend enum exactly)
@@ -1430,13 +1445,13 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       'NoShow': 0,
       'Reject': 1,
       'OnHold': 2,
-      'Approve': 3,
+      'Shortlisted': 3,
       'Onboard': 4
     };
 
     const mapping = this.interviewRoundType === 'special' ? specialMapping : virtualMapping;
     const numericValue = mapping[fitAssessment];
-    return numericValue !== undefined ? numericValue : 0;
+    return numericValue !== undefined ? numericValue : null;
   }
 
   // New methods for handling multiple interviewers
@@ -1474,9 +1489,9 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   getCurrentInterviewerName(): string {
     if (this.showTabs && this.multipleInterviewers.length > 0) {
-      return this.multipleInterviewers[this.selectedInterviewerIndex]?.interviewerName || 'N/A';
+      return this.decodeName(this.multipleInterviewers[this.selectedInterviewerIndex]?.interviewerName) || 'N/A';
     }
-    return this.feedbackData?.interviewerName || 'N/A';
+    return this.decodeName(this.feedbackData?.interviewerName) || 'N/A';
   }
 
   getCurrentInterviewerFeedback(): any {
@@ -1484,5 +1499,95 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       return this.multipleInterviewers[this.selectedInterviewerIndex];
     }
     return this.feedbackData;
+  }
+
+  private decodeName(name: string): string {
+    if (!name) return name;
+    return decodeURIComponent(name.replace(/\+/g, ' '));
+  }
+
+  onBackgroundExperienceChange(event: any): void {
+    const value = event.target.value || '';
+    this.backgroundExperienceCharCount = value.length;
+    this.updateTextareaValidation('backgroundExperience', value);
+  }
+
+  onImprovementsChange(event: any): void {
+    const value = event.target.value || '';
+    this.improvementsCharCount = value.length;
+    this.updateTextareaValidation('improvements', value);
+  }
+
+  private updateTextareaValidation(fieldName: string, value: string): void {
+    const control = fieldName === 'backgroundExperience' 
+      ? this.feedFormCandidate.get('backgroundExperience')
+      : this.feedForm.get('improvements');
+    
+    if (control) {
+      const isValid = value.length >= this.MIN_CHAR_COUNT;
+      control.clearValidators();
+      if (isValid) {
+        control.setValidators([Validators.required]);
+      } else {
+        control.setValidators([Validators.required, this.minLengthValidator.bind(this)]);
+      }      
+      control.updateValueAndValidity();
+    }
+  }
+
+  private minLengthValidator(control: any): {[key: string]: any} | null {
+    const value = control.value || '';
+    return value.length >= this.MIN_CHAR_COUNT ? null : { minLength: true };
+  }
+
+  getCharCountDisplay(fieldName: string): string {
+    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    return `${count} / ${this.MIN_CHAR_COUNT} Word limit`;
+  }
+
+  getCharCountColor(fieldName: string): string {
+    const count = fieldName === 'backgroundExperience' ? this.backgroundExperienceCharCount : this.improvementsCharCount;
+    
+    if (count === 0) {
+      return '#797979';
+    } else if (count < this.MIN_CHAR_COUNT) {
+      return '#dc3545';
+    } else {
+      return '#797979';
+    }
+  }
+
+  private initializeFitAssessmentOptions(): void {
+    const isSpecialRound = this.interviewRoundType === 'special' || 
+                         this.isSpecRound || 
+                         this.localStorageInterviewData?.isSpecialRound ||
+                         this.queryParams?.['IsSpecialRound'] === 'true';
+    
+    if (isSpecialRound) {
+      this.fitAssessmentOptions = [
+        { value: 0, label: 'No Show', backendValue: 'NoShow' },
+        { value: 1, label: 'Reject', backendValue: 'Reject' },
+        { value: 2, label: 'On Hold', backendValue: 'OnHold' },
+        { value: 3, label: 'Shortlisted', backendValue: 'Shortlisted' },
+        { value: 4, label: 'Onboard', backendValue: 'Onboard' }
+      ];
+    } else {
+      this.fitAssessmentOptions = [
+        { value: 0, label: 'No Show', backendValue: 'NoShow' },
+        { value: 1, label: 'Reject', backendValue: 'Reject' },
+        { value: 2, label: 'On Hold', backendValue: 'OnHold' },
+        { value: 3, label: 'Shortlisted', backendValue: 'Shortlisted' }
+      ];
+    }
+  }
+
+  onFitAssessmentChange(value: number): void {
+    if (this.mode === 'view') {
+      return;
+    }
+    
+    this.feedFormCandidate.get('fitAssessment')?.setValue(value);
+    this.feedFormCandidate.get('fitAssessment')?.markAsTouched();
+    this.updateValidationBasedOnFitAssessment(value);
   }
 }

@@ -105,8 +105,7 @@
               <span class="detail-value">{{ user.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
             </div>
 
-            <!-- Skills Section - Show when All Interviews tab is active -->
-            <div class="detail-item skills-item" id="skills-item" *ngIf="activeTabIndex === 1 && userSkills?.length">
+            <div class="detail-item skills-item" id="skills-item" *ngIf="activeTabIndex === 0 && userSkills?.length">
               <span class="detail-label">Skills:</span>
               <div class="skills-grid">
                 <div *ngFor="let skill of userSkills" class="skill-chip">
@@ -126,17 +125,64 @@
           <div class="card-header" id="details-header">
             <div class="tab-container">
               <button class="tab-button" [class.active]="activeTabIndex === 0" (click)="setActiveTab(0)">
+                Resume
+              </button>
+              <button class="tab-button" [class.active]="activeTabIndex === 1" (click)="setActiveTab(1)">
                 Details
               </button>
-              <button class="tab-button" [class.active]="activeTabIndex === 1"
-                (click)="checkAllInterviewsPermissions() ? setActiveTab(1) : showUnauthorizedMessage()">
+              <button class="tab-button" [class.active]="activeTabIndex === 2"
+                (click)="checkAllInterviewsPermissions() ? setActiveTab(2) : showUnauthorizedMessage()">
                 All Interviews
               </button>
             </div>
           </div>
+          <div class="card-content" *ngIf="activeTabIndex === 0" id="resume-content">
+            <div class="resume-container">
+              <div *ngIf="hasResume(); else noResumeMessage" class="resume-viewer">
+                <div class="resume-preview" *ngIf="isResumeLoaded()">
+                  <div *ngIf="resumeFileType === 'pdf'; else nonPdfViewer">
+                    <iframe [src]="getSafePdfUrl()" width="100%" height="600px" frameborder="0"></iframe>
+                  </div>
+                  <ng-template #nonPdfViewer>
+                    <div class="non-pdf-viewer">
+                      <div class="file-info">
+                        <i class="pi pi-file" style="font-size: 2rem;
+                        color: #577391;
+                        margin-bottom: 0.5rem;"></i>
+                        <h3>{{ resumeFileType.toUpperCase() }} Resume Available</h3>
+                        <div class="download-message">
+                          <p class="file-description">This resume is in {{ resumeFileType.toUpperCase() }} format and cannot be previewed directly in the browser.</p>
+                          <button class="btn btn-primary download-btn" (click)="downloadDocument()" [disabled]="!isResumeLoaded()">
+                            <i class="pi pi-download"></i> Download Resume
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </div>
+                
+                <!-- Loading state -->
+                <div class="resume-loading" *ngIf="hasResume() && !isResumeLoaded()">
+                  <div class="loading-content">
+                    <i class="pi pi-spin pi-spinner" style="font-size: 2rem; color: #577391; margin-bottom: 1rem;"></i>
+                    <p>Loading resume...</p>
+                  </div>
+                </div>
+              </div>
+              
+              <ng-template #noResumeMessage>
+                <div class="no-resume-container">
+                  <div class="no-resume-content">
+                    <i class="pi pi-file" style="font-size: 3rem; color: #577391; margin-bottom: 1rem;"></i>
+                    <h3>No Resume Available</h3>
+                  </div>
+                </div>
+              </ng-template>
+            </div>
+          </div>
 
           <!-- Details Tab Content -->
-          <div class="card-content" *ngIf="activeTabIndex === 0" id="details-content">
+          <div class="card-content" *ngIf="activeTabIndex === 1" id="details-content">
 
             <!-- Skills Section -->
             <div class="content-section" *ngIf="userSkills?.length">
@@ -210,7 +256,7 @@
           </div>
 
           <!-- Interviews Tab Content -->
-          <div class="card-content" *ngIf="activeTabIndex === 1" id="interviews-content">
+          <div class="card-content" *ngIf="activeTabIndex === 2" id="interviews-content">
             <div *ngIf="checkAllInterviewsPermissions(); else unauthorizedMessage" class="interviews-container">
               <div class="search-filters">
                 <div class="search-box">

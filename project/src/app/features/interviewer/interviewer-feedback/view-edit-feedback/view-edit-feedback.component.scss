@@ -70,13 +70,13 @@
        font-family: 'Poppins', sans-serif !important;
        font-weight: 400 !important;
        font-style: normal !important;
-       font-size: 12px !important;
+       font-size: 11px !important;
        line-height: 130% !important;
        letter-spacing: 0% !important;
        color: #797979 !important;
        // max-width: 600px;
        margin: 0 auto !important;
-       white-space: nowrap;
+      //  white-space: nowrap;
        overflow: hidden !important;
        text-overflow: ellipsis !important;
     }
@@ -108,7 +108,7 @@
     .banner-content {
        position: relative;
        z-index: 2;
-       padding: 10px 20px;
+       padding: 10px 10px;
        display: flex;
        justify-content: space-between;
        align-items: center;
@@ -355,15 +355,106 @@
     }
  }
  
- .fit-assessment {
-    margin-left: 55px;
-    
-         .slider-container {
-         display: flex;
-         flex-direction: column;
-         align-items: flex-start;
-         width: 100%;
-       //   overflow: hidden;
+.fit-assessment {
+   // margin-left: 55px;
+   
+  .radio-button-container {
+     display: flex;
+     flex-direction: row;
+     gap: 12px;
+     flex-wrap: nowrap;
+     width: 100%;
+     justify-content: space-between;
+     
+     .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 10px;
+        border: 1px solid #E9E9E9;
+        border-radius: 12px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 0; /* allow shrink so all fit in one row */
+        flex: 1 1 0; /* equal width columns */
+        box-shadow: 0px 4px 4px 0px #0000000A;
+         
+         &:hover {
+            border-color: #E9E9E9;
+            background: #EBF9FF;
+         }
+         
+         &.selected {
+            border-color: #E9E9E9;
+            background: #FFFFFF;
+         }
+         
+         &.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            
+            &:hover {
+               border-color: #E1E1E1;
+               background: white;
+            }
+         }
+         
+         .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #004D73;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            // background: #F9F5FF;
+            
+            .radio-dot {
+               width: 10px;
+               height: 10px;
+               border-radius: 50%;
+               background: #004D73;
+            }
+         }
+         
+         .radio-label {
+            font-size: 14px;
+            font-weight: 400;
+            color: #444444;
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+         }
+      }
+   }
+
+   /* Tablet: wrap into two columns if needed */
+   @media screen and (max-width: 992px) {
+      .radio-button-container {
+         flex-wrap: wrap;
+         gap: 12px;
+
+         .radio-option {
+            flex: 1 1 calc(50% - 12px);
+         }
+      }
+   }
+
+   /* Mobile: stack full width */
+   @media screen and (max-width: 576px) {
+      .radio-button-container {
+         .radio-option {
+            flex: 1 1 100%;
+         }
+      }
+   }
+   
+        .slider-container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+      //   overflow: hidden;
        
        .fit-slider {
           width: 100%;
@@ -886,5 +977,16 @@
             font-size: 12px;
          }
       }
+   }
+}
+
+@media screen and (max-width: 768px) {
+   .banner-content {
+      display: ruby;
+      flex-direction: column;
+      gap: 10px;
+      padding: 1px 2px;
+      align-items: normal;
+      justify-content: normal;
    }
 }

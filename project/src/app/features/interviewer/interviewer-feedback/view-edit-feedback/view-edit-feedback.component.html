@@ -2,7 +2,7 @@
 <hb-spinner></hb-spinner>
 <ng-container *ngIf="!showConfirmPopup">
     <ng-container *ngIf="userType.toLowerCase() === 'interviewer' || userType.toLowerCase() === 'client'">
-       <div class="main-div" style="padding: 20px;">
+       <div class="main-div" style="padding: 20px 175px;">
           <div [formGroup]="feedFormCandidate" (ngSubmit)="onFeedbackCandidateSubmit()">
              <!-- Header Section -->
              <!-- <div class="page-bar">
@@ -57,7 +57,7 @@
                       </div>
                       <div class="detail-content">
                          <span class="detail-label">Interviewer</span>
-                         <span class="detail-value">{{getCurrentInterviewerName()}}</span>
+                         <span class="detail-value">{{mode === 'edit' ? (feedFormCandidate.get('evaluator')?.value || 'N/A') : getCurrentInterviewerName()}}</span>
                       </div>
                    </div>
                    <div class="detail-item">
@@ -143,19 +143,28 @@
                       <h3 class="section-title">How the candidate's background and work experience align with job requirements?</h3>
                    </div>
                    
-                   <p class="section-hint">Share your thoughts (AI will help expand them).</p>
+                   <p class="section-hint">Share your thoughts.</p>
                    
                    <div class="textarea-container">
                       <textarea 
                          class="feedback-textarea" 
                          placeholder="eg interface is easy to use but navigation can be. I really liked the video and audio quality etc."
                          formControlName="backgroundExperience"
-                         rows="4">
+                         rows="4"
+                         (input)="onBackgroundExperienceChange($event)">
                       </textarea>
                       
-                      <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">
+                      <!-- Character count display -->
+                      <div class="character-count" 
+                           [style.color]="getCharCountColor('backgroundExperience')"
+                           style="font-size: 12px; font-weight: 400;"
+                           *ngIf="mode === 'edit'">
+                         {{getCharCountDisplay('backgroundExperience')}}
+                      </div>
+                      
+                      <!-- <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">
                          <img src="assets/images-v2/writewithai.svg" alt="Write with AI" class="ai-btn-icon">
-                      </button>
+                      </button> -->
                    </div>
                 </div>
     
@@ -167,24 +176,16 @@
                    </div>
                    
                    <div class="fit-assessment">
-                      <div class="slider-container">
-                         <input 
-                            type="range" 
-                            [min]="0" 
-                            [max]="interviewRoundType === 'special' ? 4 : 3" 
-                            step="1"
-                            class="fit-slider"
-                            [class.disabled-slider]="mode === 'view'"
-                            id="fitAssessmentSlider"
-                            formControlName="fitAssessment"
-                            (input)="onFitSliderChange($event)">
-                         
-                         <div class="slider-labels" [ngClass]="{'fit-assessment-labels': interviewRoundType !== 'special'}">
-                            <span class="slider-label">No Show</span>
-                            <span class="slider-label">Reject</span>
-                            <span class="slider-label">On Hold</span>
-                            <span class="slider-label">Approve</span>
-                            <span class="slider-label" *ngIf="interviewRoundType === 'special'">Onboard</span>
+                      <div class="radio-button-container">
+                         <div class="radio-option" 
+                              *ngFor="let option of fitAssessmentOptions" 
+                              [class.selected]="feedFormCandidate.get('fitAssessment')?.value === option.value"
+                              [class.disabled]="mode === 'view'"
+                              (click)="mode === 'edit' ? onFitAssessmentChange(option.value) : null">
+                            <div class="radio-circle">
+                               <div class="radio-dot" *ngIf="feedFormCandidate.get('fitAssessment')?.value === option.value"></div>
+                            </div>
+                            <span class="radio-label">{{ option.label }}</span>
                          </div>
                       </div>
                    </div>
@@ -344,19 +345,28 @@
                       <div class="section-number">6</div>
                       <h3 class="section-title">What did you like most about the interview experience? What could be improved in the interview process?</h3>
                    </div>
-                   <p class="section-hint">Share your thoughts (AI will help expand them).</p>
+                   <p class="section-hint">Share your thoughts.</p>
     
                    <div class="textarea-container">
                       <textarea 
                          class="feedback-textarea" 
                          placeholder="eg interface is easy to use but navigation can be. i really liked the video and audio quality etc."
                          formControlName="improvements"
-                         rows="4">
+                         rows="4"
+                         (input)="onImprovementsChange($event)">
                       </textarea>
                       
-                      <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">
+                      <!-- Character count display -->
+                      <div class="character-count" 
+                           [style.color]="getCharCountColor('improvements')"
+                           style="font-size: 12px; font-weight: 400;"
+                           *ngIf="mode === 'edit'">
+                         {{getCharCountDisplay('improvements')}}
+                      </div>
+                      
+                      <!-- <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">
                          <img src="assets/images-v2/writewithai.svg" alt="Write with AI" class="ai-btn-icon">
-                      </button>
+                      </button> -->
                    </div>
                 </div>
     

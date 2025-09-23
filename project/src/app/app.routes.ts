@@ -20,12 +20,12 @@ import { CandidateJobDetailsComponent } from './features/candidate/candidate-job
 import { BotInterviewComponent } from './core/components/bot-interview/bot-interview.component';
 import { MultiFactorAuthenticationComponent } from './core/components/multi-factor-authentication/multi-factor-authentication.component';
 import { MfAuthenticatorComponent } from './core/components/mf-authenticator/mf-authenticator.component';
-import { InterviewerFeedbackComponent } from './features/interviewer/interviewer-feedback/interviewer-feedback.component';
 import { ViewRecordingComponent } from './features/company/view-recording/view-recording.component';
 import { MaintenanceComponent } from './features/company/maintenance/maintenance.component';
 import { LinkedinCallbackComponent } from './features/company/linkedin-callback/linkedin-callback.component';
 import { ViewAllNotificationsComponent } from './shared/components/view-all-notifications/view-all-notifications.component';
 import { VirtualInterviewLoginComponent } from './features/company/virtual-interview-login/virtual-interview-login.component';
+import { ViewEditFeedbackComponent } from './features/interviewer/interviewer-feedback/view-edit-feedback/view-edit-feedback.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -113,7 +113,7 @@ export const routes: Routes = [
     path: 'SetUserAvailability', component: RedirectedSetAvailability,
   },
   {
-    path: 'submit-interviewer-feedback', component: InterviewerFeedbackComponent,
+    path: 'submit-interviewer-feedback', component: ViewEditFeedbackComponent,
   },
   {
     path: 'reschedule-set-availability', component: RedirectedSetAvailability,

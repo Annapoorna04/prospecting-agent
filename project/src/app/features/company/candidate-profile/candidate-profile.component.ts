@@ -182,7 +182,9 @@ export class CandidateProfileViewComponent implements OnInit {
   // Tab management
   setActiveTab(index: number) {
     this.activeTabIndex = index;
-    if (index === 1) { // All Interviews tab
+    if (index === 0) { // Resume tab
+      this.loadResume();
+    } else if (index === 2) { // All Interviews tab
       // Ensure interviewSearch is initialized before loading interviews
       if (!this.filterForm.get('interviewSearch')?.value) {
         this.filterForm.patchValue({ 
@@ -421,7 +423,7 @@ export class CandidateProfileViewComponent implements OnInit {
         }
 
         this.userDetails = this.candidatePayload.data.userDetails;
-        this.pdfUrl = candidatePayload.data?.user?.resume
+        this.pdfUrl = candidatePayload.data?.user?.resume;
         this.userSkills = this.candidatePayload.data.userSkills;
         this.updateExperience();
         this.userEmployments = this.candidatePayload.data.userEmployments;
@@ -439,8 +441,12 @@ export class CandidateProfileViewComponent implements OnInit {
         
         this.spinnerService.hideLoading();
         
+        // Load resume if we're on the resume tab
+        if (this.activeTabIndex === 0) {
+          this.loadResume();
+        }
         // Load interviews if we're on the interviews tab
-        if (this.activeTabIndex === 1) {
+        else if (this.activeTabIndex === 2) {
           this.loadInterviews();
         }
       },
@@ -506,22 +512,58 @@ export class CandidateProfileViewComponent implements OnInit {
 
   pdfUrl!: any
   pdf: any
-  viewResume() {
-    if (!this.pdfUrl) return;
+  resumeBlob: Blob | null = null;
+  resumeFileType: string = '';
+
+  loadResume() {
+    if (!this.pdfUrl) {
+      return;
+    }
+    
+    this.spinnerService.showLoading();
     this.commonService.getFiles(this.pdfUrl).subscribe({
       next: (res: Blob) => {
+        this.resumeBlob = res;
+        this.resumeFileType = this.getFileTypeFromBlob(res);
         const url = URL.createObjectURL(res);
         this.pdf = url;
-      }, error: (err: Error) => {
+        this.spinnerService.hideLoading();
+      }, 
+      error: (err: Error) => {
+        this.spinnerService.hideLoading();
         this.toastService.add({
           summary: 'Error',
           severity: 'error',
-          detail: 'Failed to view resume.',
+          detail: 'Failed to load resume.',
         });
       }
-    })
-    this.showPdfDialog = true;
+    });
   }
+
+
+  getSafePdfUrl(): SafeResourceUrl {
+    if (this.pdf) {
+      return this.sanitizer.bypassSecurityTrustResourceUrl(this.pdf);
+    }
+    return '';
+  }
+
+  getFileTypeFromBlob(blob: Blob): string {
+    const mimeType = blob.type;
+    if (mimeType.includes('pdf')) return 'pdf';
+    if (mimeType.includes('word') || mimeType.includes('document')) return 'doc';
+    if (mimeType.includes('sheet') || mimeType.includes('excel')) return 'xls';
+    return 'unknown';
+  }
+
+  hasResume(): boolean {
+    return !!this.pdfUrl;
+  }
+
+  isResumeLoaded(): boolean {
+    return !!this.pdf;
+  }
+
 
   downloadDocument() {
     if (typeof document !== 'undefined') {

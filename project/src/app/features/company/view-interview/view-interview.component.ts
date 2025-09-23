@@ -27,6 +27,11 @@ export class ViewInterviewComponent implements AfterViewInit {
   recipientEmail: string = '';
   copied: boolean = false;
   showShareDialog = false;
+  searchText: string = '';
+  showSearchDropdown: boolean = false;
+  searchResults: any[] = [];
+  isSearching: boolean = false;
+  noInterviewersFound: boolean = false;
   interviewId: number | null = null;
   companyID: any;
   companyName: string = '';
@@ -785,6 +790,73 @@ export class ViewInterviewComponent implements AfterViewInit {
         this.showShareDialog = false;
       }
     });
+  }
+  onSearchTextChange(): void {
+    const query = this.searchText?.trim();
+    if (query && query.length > 0) {
+      this.searchInterviewersByAPI(query);
+    } else {
+      this.showSearchDropdown = false;
+      this.searchResults = [];
+      this.noInterviewersFound = false;
+    }
+  }
+
+  private searchInterviewersByAPI(searchText: string): void {
+    if (!this.companyID) {
+      return;
+    }
+    this.isSearching = true;
+    this.showSearchDropdown = true;
+    this.noInterviewersFound = false;
+    this.companyService.getAllInterviewers(this.companyID, searchText).subscribe({
+      next: (response: any) => {
+        this.isSearching = false;
+        if (response && response.data) {
+          if (response.data.length === 0 && response.message === 'No interviewers found') {
+            this.noInterviewersFound = true;
+            this.searchResults = [];
+          } else {
+            this.noInterviewersFound = false;
+            this.searchResults = this.processSearchResults(response.data);
+          }
+        } else {
+          this.noInterviewersFound = false;
+          this.searchResults = [];
+        }
+      },
+      error: () => {
+        this.isSearching = false;
+        this.noInterviewersFound = false;
+        this.searchResults = [];
+      }
+    });
+  }
+
+  private processSearchResults(results: any[]): any[] {
+    return (results || []).map((item: any) => ({
+      name: item.name || item.fullName || item.displayName || item.email,
+      email: item.email,
+      id: item.userID || item.interviewerID || item.id
+    }));
+  }
+
+  onSearchResultSelect(interviewer: any): void {
+    if (!interviewer || !interviewer.email) {
+      return;
+    }
+    this.recipientEmail = interviewer.email;
+    this.showSearchDropdown = false;
+    this.searchText = interviewer.email;
+    this.searchResults = [];
+    this.noInterviewersFound = false;
+  }
+
+  onSearchInputBlur(): void {
+    setTimeout(() => {
+      this.showSearchDropdown = false;
+      this.noInterviewersFound = false;
+    }, 200);
   }
 
   downloadCodingTestReportPDF() {

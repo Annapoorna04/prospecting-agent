@@ -789,8 +789,40 @@
           Enter the recipient's email to generate and send a secure link.
        </p>
  
-       <input type="email" pInputText [(ngModel)]="recipientEmail" placeholder="Recipient's Email"
-              style="width: 100%; margin-bottom: 1rem;" />
+      <div class="search">
+        <span class="material-symbols-outlined">search</span>
+        <input type="text" placeholder="Search by name or email" [(ngModel)]="searchText"
+               (ngModelChange)="onSearchTextChange()" (blur)="onSearchInputBlur()" style="width: 100%; margin-bottom: 0.rem;">
+
+        <div class="search-dropdown" *ngIf="showSearchDropdown && (searchResults.length > 0 || isSearching || noInterviewersFound)">
+          <div class="search-results">
+            <div *ngIf="isSearching" class="search-loading">
+              <span class="material-symbols-outlined rotating">refresh</span>
+              Searching...
+            </div>
+
+            <div *ngIf="!isSearching && noInterviewersFound && searchText.trim()" class="no-results">
+              No interviewers found. Search with email or name.
+            </div>
+
+            <div *ngIf="!isSearching && !noInterviewersFound && searchResults.length === 0 && searchText.trim()" class="no-results">
+              No interviewers found for "{{ searchText }}"
+            </div>
+
+            <div *ngFor="let interviewer of searchResults" class="search-result-item"
+                 (click)="onSearchResultSelect(interviewer)"
+                 (mousedown)="$event.preventDefault()">
+              <div class="result-email">
+                <span class="email-text">{{ interviewer.name }}</span>
+                <span class="email-subtext">{{ interviewer.email }}</span>
+              </div>
+              <div class="result-action">
+                <span class="material-symbols-outlined add-icon">add</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
  
        <ng-template pTemplate="footer">
           <button pButton type="button" label="Cancel" class="p-button-secondary"
