@@ -5,15 +5,17 @@
   justify-content: flex-start;
   align-items: flex-start;
   background: #fff;
-  border-radius: 32px;
+  border-radius: 24px;
   padding: 12px;
   max-width: 480px;
   border: 1px solid #e6e6e6;
+  height: 334px;
+  font-family: Poppins !important;
 }
 
 .pixel-perfect-left {
   background: url("/assets/app-images/wave.png") no-repeat center/cover;
-  border-radius: 32px;
+  border-radius: 16px;
   width: 290px;
   padding: 24px;
   display: flex;
@@ -33,7 +35,7 @@
 .pixel-perfect-left h2 {
   margin: 0 0 8px 0;
   color: #FFF;
-  font-family: Poppins;
+  font-family: Poppins !important;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
@@ -47,13 +49,14 @@
   font-weight: 400;
   border: none;
   border-radius: 32px;
-  padding: 12px 30px;
+  padding: 8px 26px;
   cursor: pointer;
   box-shadow: 0 2px 8px 0 rgba(25, 194, 11, 0.1);
   display: flex;
   align-items: center;
   gap: 12px;
   transition: background 0.2s;
+  font-family: "Poppins" !important;
 }
 
 .pixel-perfect-btn:hover {

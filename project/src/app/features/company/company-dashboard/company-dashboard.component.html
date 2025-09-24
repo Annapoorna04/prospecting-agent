@@ -37,7 +37,7 @@
                 </div>
             </ng-container>
             <ng-template #dashboardContent>
-                <div class="d-flex flex-wrap gap-2" style="padding: 12px;" *ngIf="isCompanyAdmin">
+                <div class="d-flex flex-wrap gap-2" style="padding: 12px 0px 0px 4px; justify-content: space-between;" *ngIf="isCompanyAdmin">
                     <div *ngIf="currentUser$ | async as user">
                         <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
                             user.lastname | customtitlecase }}!</span>
@@ -45,7 +45,7 @@
                             candidate search from one place.</p>
                     </div>
                     <!-- Search and Date Filter Section - Only for COMPANY_ADMIN -->
-                    <div class="filters-row d-flex justify-content-start align-items-end flex-wrap gap-3 mb-3">
+                    <div class="filters-row d-flex justify-content-end align-items-end flex-wrap gap-3 mb-3" style="margin-top: -4px;">
                         <!-- Search Dropdown -->
                         <div class="search-filter-container">
                             <label class="filter-label">View as</label>
@@ -79,17 +79,18 @@
                                 [showButtonBar]="true" (onSelect)="onDateRangeChange($event)">
                             </p-calendar>
                         </div>
-                    </div>
+                   
                     
                     <!-- Profile Information - Always visible -->
-                    <div class="d-flex gap-2" style="align-items: center;">
+                    <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
                         <div> <hb-pending-profile-information></hb-pending-profile-information></div>
                         <!-- <div style="cursor: pointer;">
                             <img src="/assets/images/widget-icon.svg" alt="widget-icon">
                         </div> -->
                     </div>
                 </div>
-                <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px;" *ngIf="!isCompanyAdmin">
+                </div>
+                <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px; justify-content: space-between;" *ngIf="!isCompanyAdmin">
                     <div *ngIf="currentUser$ | async as user">
                         <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
                             user.lastname | customtitlecase }}!</span>
@@ -97,7 +98,7 @@
                             candidate search from one place.</p>
                     </div>                    
                     <!-- Profile Information - Always visible -->
-                    <div class="d-flex gap-2" style="align-items: center;">
+                    <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
                         <div> <hb-pending-profile-information></hb-pending-profile-information></div>
                         <!-- <div style="cursor: pointer;">
                             <img src="/assets/images/widget-icon.svg" alt="widget-icon">

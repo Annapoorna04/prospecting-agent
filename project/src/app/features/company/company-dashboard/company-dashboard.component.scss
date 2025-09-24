@@ -2,12 +2,14 @@
   display: flex;
   flex-wrap: nowrap;
   height: 100vh;
+  font-family: Poppins !important;
 }
 
 .page-content {
   width: 100%;
   height: 100%;
   overflow: auto;
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state {
@@ -17,6 +19,7 @@
   /* a little shorter than full screen to match mock */
   min-height: calc(100vh - 220px);
   // padding: 24px 16px 40px;
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state .empty-hero {
@@ -25,6 +28,7 @@
   align-items: center;
   text-align: center;
   width: 100%;
+  font-family: Poppins !important;
 }
 
 /* Art (cloud + chair) */
@@ -33,12 +37,14 @@
   width: min(640px, 86vw);
   margin: 8px auto 0;
   aspect-ratio: 1280 / 640; /* keeps cloud ratio */
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state .empty-art .bg {
   width: 100%;
   height: 100%;
   display: block;
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state .empty-art .illustration {
@@ -47,6 +53,7 @@
   top: 44%;
   transform: translate(-50%, -50%);
   width: min(300px, 54%);
+  font-family: Poppins !important;
 }
 
 /* NEW: text overlay */
@@ -59,6 +66,7 @@
   max-width: 720px;
   text-align: center;
   padding: 0 16px;
+  font-family: Poppins !important;
 }
 
 /* Typography */
@@ -74,6 +82,7 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin-top: -258px;
+  font-family: Poppins !important;
 }
 
 
@@ -86,6 +95,7 @@
   font-weight: 400;
   line-height: 150%; /* 21px */
   margin-top: 2px;
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state .empty-caption {
@@ -97,10 +107,12 @@
   font-weight: 400;
   line-height: 150%; /* 21px */
   margin-top: 200px;
+  font-family: Poppins !important;
 }
 
 .dashboard-empty-state .empty-actions {
   margin-top: 12px;
+  font-family: Poppins !important;
 }
 
 /* CTA button: compact green pill with right arrow */
@@ -122,38 +134,41 @@
 ::ng-deep .dashboard-empty-state .p-button.cta .p-button-icon-right {
   margin-left: 8px;
   font-size: 0.95rem;                  /* subtle arrow */
+  font-family: Poppins !important;
 }
 
 .dashboard-container {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  font-family: Poppins !important;
 }
 
 .inner-title {
   color: #333;
-  font-family: Poppins;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
   line-height: 130%;
+  font-family: Poppins !important;
 }
 
 .inner-title-description {
   margin-bottom: 0;
   color: #797979;
-  font-family: Poppins;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
   line-height: 130%;
   margin-top: 5px;
+  font-family: Poppins !important;
 }
 
 .dashboard-cardlist-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  font-family: Poppins !important;
 }
 
 .dashboard-graph-section {
@@ -162,15 +177,17 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  font-family: Poppins !important;
 }
 
 .dashboard-summary-container {
   background: #fff;
-  border-radius: 32px;
+  border-radius: 24px;
   padding: 14px;
   max-width: 1200px;
   margin: 0 auto;
   border: 1px solid #e6e6e6;
+  font-family: Poppins !important;
 }
 
 .dashboard-summary-row {
@@ -178,6 +195,7 @@
   justify-content: space-between;
   align-items: stretch;
   gap: 12px;
+  font-family: Poppins !important;
 }
 
 .dashboard-summary-col {
@@ -191,6 +209,7 @@
 
 .dashboard-summary-col:not(:last-child) {
   border-right: 1px solid #E9E9E9;
+  padding-right: 10px;
 }
 
 .summary-total-card {
@@ -207,21 +226,22 @@
   gap: 0.5rem;
   justify-content: center;
   align-items: center;
+  font-family: Poppins !important;
 }
 
 .summary-total-value {
   color: #004d73;
-  font-family: Poppins;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
   line-height: 130%;
+  font-family: Poppins !important;
 }
 
 .summary-total-label {
   color: #004d73;
   text-align: center;
-  font-family: Poppins;
+  font-family: Poppins !important;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -280,6 +300,13 @@
     width: 56%;
     top: 46%;
   }
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
+  }
 }
 
 @media only screen and (max-width: 600px) {
@@ -294,6 +321,13 @@
   .dashboard-graph-section {
     margin-top: 20px;
     width: 100%;
+  }
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
   }
 }
 
@@ -310,6 +344,13 @@
     margin-top: 20px;
     width: 100%;
   }
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
+  }
 }
 
 @media only screen and (min-width: 769px) and (max-width: 992px) {
@@ -325,6 +366,13 @@
     margin-top: 20px;
     width: 100%;
   }
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
+  }
 }
 
 @media only screen and (min-width: 993px) and (max-width: 1200px) {
@@ -335,6 +383,13 @@
   .dashboard-graph-section {
     margin-top: unset;
     width: 35%;
+  }
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
   }
 }
 
@@ -367,6 +422,14 @@
   .dashboard-summary-col {
     border-right: none !important;
     padding-right: 0;
+  }
+
+  .inner-title {
+    font-size: 18px;
+  }
+  
+  .inner-title-description {
+    font-size: 10px;
   }
 }
 
@@ -440,9 +503,9 @@
 }
 
 .filter-label {
-  color: #333;
+  color: #444444;
   font-family: Poppins;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   margin-bottom: 4px;
 }
@@ -501,6 +564,8 @@
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 8px 12px;
+    font-family: "Poppins" !important;
+    font-size: 11px !important;
     // min-width: 220px;
     
     &:focus {
@@ -518,13 +583,16 @@
       background: #f8f9fa;
       border-bottom: 1px solid #e0e0e0;
       border-radius: 8px 8px 0 0;
+      font-family: Poppins !important;
     }
     
     .p-highlight {
       background: #22BD52 !important;
+      font-family: Poppins !important;
     .p-datepicker-today {
       background: rgba(34, 189, 82, 0.1);
       color: #22BD52;
+      font-family: Poppins !important;
     }
   }
 }
@@ -590,7 +658,8 @@
 }
 
 ::ng-deep .p-dropdown {
-  width: 212px !important;
+  width: 178px !important;
+  height: 31px !important;
 }
 
 ::ng-deep .p-datepicker {
@@ -601,4 +670,14 @@
     min-width: 564px !important;
     max-width: 587px !important;
     left: 424.708px !important;
+}
+::ng-deep .p-dropdown .p-dropdown-label.p-placeholder{
+  color: #797979 !important;
+  font-family: Poppins !important;
+  font-size: 11px !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  border: none !important;
+  padding: 0px 0px 0px 10px !important;
+  align-content: center !important;
 }

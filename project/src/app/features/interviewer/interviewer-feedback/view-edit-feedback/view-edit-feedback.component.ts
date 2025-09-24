@@ -52,6 +52,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
   backgroundExperienceCharCount: number = 0;
   improvementsCharCount: number = 0;
   readonly MIN_CHAR_COUNT = 200;
+  private readonly TOAST_LIFE_MS = 6000;
 
   rating = [{
     value: 1,
@@ -97,6 +98,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     private interviewerService: InterviewerService,
     private candidateService: CandidateService,
     private userService: UserService,
+    private messageService: MessageService,
     private loadingService: LoadingSpinnerService,
     private route: ActivatedRoute,
     private router: Router,
@@ -220,11 +222,10 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         },
         error: (err: any) => {
           this.loadingService.hideLoading();
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: `Failed to load interviewer feedback: ${err.message || 'Unknown error'}`
-          });
+          const msg = err?.error?.message || err?.message;
+          if (msg) {
+            this.notifyToast('error', 'Error', msg);
+          }
           this.handleViewModeFallback('interviewer');
         }
       });
@@ -258,11 +259,10 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         },
         error: (err: any) => {
           this.loadingService.hideLoading();
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: `Failed to load candidate feedback: ${err.message || 'Unknown error'}`
-          });
+          const msg = err?.error?.message || err?.message;
+          if (msg) {
+            this.notifyToast('error', 'Error', msg);
+          }
           this.handleViewModeFallback('candidate');
         }
       });
@@ -392,21 +392,13 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   public onFeedbackCandidateSubmit(): void {
     if (this.feedbackData) {
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Feedback form has already been submitted!'
-      });
+      this.notifyToast('error', 'Error', 'Feedback form has already been submitted!');
       return;
     }
 
 
     if (!this.feedFormCandidate.valid) {
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Please fill all required fields. Check the form for missing information.'
-      });
+      this.notifyToast('error', 'Error', 'Please fill all required fields. Check the form for missing information.');
       return;
     }
     this.pendingSubmitType = 'interviewer';
@@ -489,21 +481,13 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
 
   public feedFormSubmit(): void {
     if (this.feedbackData) {
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Feedback form has already been submitted!'
-      });
+      this.notifyToast('error', 'Error', 'Feedback form has already been submitted!');
       return;
     }
 
 
     if (!this.feedForm.valid) {
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Please fill all the fields.'
-      });
+      this.notifyToast('error', 'Error', 'Please fill all the fields.');
       return;
     }
 
@@ -628,30 +612,28 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     this.candidateService.candidatefeedback(this.feedForm.getRawValue()).subscribe((res: any) => {
       this.hideSpinner.emit();
       if (res.success) {
-        this.toastMessage.emit({
-          severity: 'success',
-          summary: 'Success',
-          detail: 'Interviewer feedback recorded successfully.'
-        });
+        if (res.message) {
+          this.notifyToast('success', 'Success', res.message);
+        }
         sessionStorage.setItem('interviewer-feedback', JSON.stringify(this.feedForm.value));
         this.disableInterviewerFeedbackFields();
         setTimeout(() => {
-          window.history.back();
+          this.redirectAfterSuccess();
         }, 1500);
-      } else {
-        this.toastMessage.emit({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'Interviewer feedback failed.'
-        });
+        } else {
+          if (res.message) {
+            this.notifyToast('error', 'Error', res.message);
+          }
+          if (this.isAlreadySubmittedMessage(res?.message)) {
+            setTimeout(() => this.redirectAfterSuccess(), this.TOAST_LIFE_MS);
+          }
       }
     }, (error: any) => {
       this.hideSpinner.emit();
-      this.toastMessage.emit({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Interviewer feedback failed.'
-      });
+      const msg = error?.error?.message || error?.message;
+      if (msg) {
+        this.notifyToast('error', 'Error', msg);
+      }
     });
   }
 
@@ -703,20 +685,19 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         if (res.success) {
           sessionStorage.setItem('candidate-feedback', JSON.stringify(this.feedFormCandidate.value));
           this.disableCandidateFeedbackFields();
-          this.toastMessage.emit({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Candidate feedback recorded successfully.'
-          });
+          if (res.message) {
+            this.notifyToast('success', 'Success', res.message);
+          }
           setTimeout(() => {
-            window.history.back();
+            this.redirectAfterSuccess();
           }, 1500);
         } else {
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Candidate feedback failed.'
-          });
+          if (res.message) {
+            this.notifyToast('error', 'Error', res.message);
+          }
+          if (this.isAlreadySubmittedMessage(res?.message)) {
+            setTimeout(() => this.redirectAfterSuccess(), this.TOAST_LIFE_MS);
+          }
         }
       },
       error: (error: any) => {
@@ -725,11 +706,10 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         if (error.status === 401) {
           this.handleTokenExpiration();
         } else {
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Candidate feedback failed.'
-          });
+          const msg = error?.error?.message || error?.message;
+          if (msg) {
+            this.notifyToast('error', 'Error', msg);
+          }
         }
       }
     });
@@ -757,20 +737,19 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         if (res.success) {
           sessionStorage.setItem('interviewer-feedback', JSON.stringify(this.feedForm.value));
           this.disableInterviewerFeedbackFields();
-          this.toastMessage.emit({
-            severity: 'success',
-            summary: 'Success',
-            detail: 'Candidate feedback recorded successfully.'
-          });
+          if (res.message) {
+            this.notifyToast('success', 'Success', res.message);
+          }
           setTimeout(() => {
-            window.history.back();
+            this.redirectAfterSuccess();
           }, 1500);
         } else {
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Candidate feedback failed.'
-          });
+          if (res.message) {
+            this.notifyToast('error', 'Error', res.message);
+          }
+          if (this.isAlreadySubmittedMessage(res?.message)) {
+            setTimeout(() => this.redirectAfterSuccess(), this.TOAST_LIFE_MS);
+          }
         }
       },
       error: (error: any) => {
@@ -779,11 +758,10 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         if (error.status === 401) {
           this.handleTokenExpiration();
         } else {
-          this.toastMessage.emit({
-            severity: 'error',
-            summary: 'Error',
-            detail: 'Candidate feedback failed.'
-          });
+          const msg = error?.error?.message || error?.message;
+          if (msg) {
+            this.notifyToast('error', 'Error', msg);
+          }
         }
       }
     });
@@ -1218,11 +1196,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     if (this.localStorageInterviewData && Object.keys(this.localStorageInterviewData).length > 0) {
       this.initializeFormFromLocalStorage();
     } else {
-      this.toastMessage.emit({
-        severity: 'warn',
-        summary: 'No Data Available',
-        detail: 'No feedback data found. Please ensure the interview ID is correct and try again.'
-      });
+      this.notifyToast('warn', 'No Data Available', 'No feedback data found. Please ensure the interview ID is correct and try again.');
 
       if (userType === 'interviewer') {
         this.initializeEmptyInterviewerForm();
@@ -1337,11 +1311,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         }, 100);
 
       } catch (error) {
-        this.toastMessage.emit({
-          severity: 'error',
-          summary: 'Form Error',
-          detail: 'Error populating interviewer feedback form'
-        });
+        this.notifyToast('error', 'Form Error', 'Error populating interviewer feedback form');
       }
     } else {
       this.handleViewModeFallback('interviewer');
@@ -1368,11 +1338,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         }, 100);
 
       } catch (error) {
-        this.toastMessage.emit({
-          severity: 'error',
-          summary: 'Form Error',
-          detail: 'Error populating candidate feedback form'
-        });
+        this.notifyToast('error', 'Form Error', 'Error populating candidate feedback form');
       }
     } else {
       this.handleViewModeFallback('candidate');
@@ -1425,6 +1391,24 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     setTimeout(() => {
       window.location.href = '/login/company';
     }, 2000);
+  }
+
+  private redirectAfterSuccess() {
+    const hasLinkToken = !!(this.token || this.queryParams?.['token']);
+    if (hasLinkToken) {
+      this.router.navigate(['/home']);
+    } else {
+      window.history.back();
+    }
+  }
+
+  private notifyToast(severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string, life: number = 6000) {
+    this.toastMessage.emit({ severity, summary, detail, life });
+    this.messageService.add({ severity, summary, detail, life });
+  }
+
+  private isAlreadySubmittedMessage(message?: string): boolean {
+    return !!(message && message.toLowerCase().includes('already submitted'));
   }
 
   private convertFitAssessmentToNumeric(fitAssessment: string): number | null {
