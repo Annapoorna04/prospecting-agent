@@ -1,0 +1,26 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Large sparkle (center-right) -->
+  <path d="M20 2L22.5 10L30 12.5L22.5 15L20 23L17.5 15L10 12.5L17.5 10L20 2Z" fill="url(#gradient1)"/>
+  
+  <!-- Medium sparkle (top-left) -->
+  <path d="M8 8L9.5 12L13 13.5L9.5 15L8 19L6.5 15L3 13.5L6.5 12L8 8Z" fill="url(#gradient2)"/>
+  
+  <!-- Small sparkle (bottom-left) -->
+  <path d="M6 24L7 26.5L9.5 27.5L7 28.5L6 31L5 28.5L2.5 27.5L5 26.5L6 24Z" fill="url(#gradient3)"/>
+  
+  <!-- Gradients -->
+  <defs>
+    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22BD52;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1E40AF;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22BD52;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1E40AF;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#22BD52;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1E40AF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+</svg>

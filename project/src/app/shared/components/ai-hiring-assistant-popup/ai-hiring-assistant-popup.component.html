@@ -1,0 +1,110 @@
+<div class="ai-hiring-popup-overlay" *ngIf="visible" (click)="closePopup()">
+  <div class="ai-hiring-popup" (click)="$event.stopPropagation()">
+    <!-- Close button -->
+    <button class="close-btn" (click)="closePopup()">
+      <img src="assets/images-v2/x-image.svg" alt="Close" />
+    </button>
+
+    <!-- Header with icon and title -->
+    <div class="popup-header">
+      <div class="sparkle-icon">
+        <img src="assets/images-v2/sparkle-icon.svg" alt="AI Sparkle" />
+      </div>
+      <h1 class="popup-title">Find Your Next Great Hire</h1>
+      <p class="popup-subtitle">Your AI hiring assistant: fast, simple, accurate.</p>
+    </div>
+
+    <!-- Main content -->
+    <div class="popup-content">
+      <p class="content-question">Let us know what kind of jobseeker are you looking for?</p>
+
+      <div class="input-sections">
+        <div class="input-layout">
+          <!-- Left side: Structured form fields -->
+          <div class="structured-fields" [formGroup]="jobForm">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Job Title</label>
+                <input 
+                  type="text" 
+                  formControlName="jobTitle"
+                  placeholder="Write Job Title"
+                  class="form-input text-input"
+                />
+              </div>
+              <div class="form-field">
+                <label>Years of Experience</label>
+                <input 
+                  type="number" 
+                  formControlName="yearsOfExperience"
+                  placeholder="Enter years of experience"
+                  class="form-input text-input"
+                  min="0"
+                  max="100"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Work mode</label>
+                <app-custom-dropdown 
+                  [options]="workModeOptions"
+                  [selectedOption]="jobForm.get('workMode')?.value"
+                  [placeholder]="'Select Work Mode'"
+                  [optionLabel]="'workplaceType'"
+                  [optionValue]="'workplaceCode'"
+                  (selectionChange)="onWorkModeChange($event)">
+                </app-custom-dropdown>
+              </div>
+              <div class="form-field" *ngIf="showLocationField">
+                <label>Location</label>
+                <app-custom-dropdown 
+                  [options]="locationOptions"
+                  [selectedOption]="jobForm.get('location')?.value"
+                  [placeholder]="'Select Location'"
+                  [optionLabel]="'name'"
+                  [optionValue]="'id'"
+                  [searchable]="true"
+                  (selectionChange)="onLocationChange($event)">
+                </app-custom-dropdown>
+              </div>
+            </div>
+          </div>
+
+          <!-- OR separator -->
+          <div class="or-separator">
+            <div class="separator-line"></div>
+            <span class="or-text">OR</span>
+            <div class="separator-line"></div>
+          </div>
+
+          <!-- Right side: Free-form prompt -->
+          <div class="prompt-section">
+            <label class="prompt-label">Write a prompt</label>
+            <textarea 
+              [(ngModel)]="freeFormPrompt"
+              placeholder="E.g. Sales Manager, 5+ years experience, Dubai, hybrid role."
+              class="prompt-textarea"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-buttons">
+        <button 
+          class="continue-ai-btn" 
+          (click)="onContinueWithAI()"
+          [disabled]="!canContinueWithAI()"
+        >
+          <span *ngIf="isLoading" class="spinner"></span>
+          <span *ngIf="!isLoading">Continue with AI</span>
+          <span *ngIf="isLoading">Processing...</span>
+        </button>
+        <button class="manual-job-btn" (click)="onAddJobManually()">
+          Add job post manually
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

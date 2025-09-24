@@ -15,7 +15,7 @@
                         style="width: 18px; height: 18px; margin-right: 6px;" /> Share job board
                   </button>
                   <button *ngIf="companySerice.getRoleManagementPrivilege(2,'Job Create') " type="button"
-                     class="btn btn-success me-1" (click)="postJob()">
+                     class="btn btn-success me-1" (click)="showAiHiringPopup()">
                      Post New Job
                   </button>
                </div>
@@ -434,3 +434,10 @@
       </div>
    </div>
 </p-dialog>
+
+<!-- AI Hiring Assistant Popup -->
+<hb-ai-hiring-assistant-popup 
+   [(visible)]="showAiHiringAssistantPopup"
+   (continueWithAI)="onContinueWithAI($event)"
+   (addJobManually)="onAddJobManually()">
+</hb-ai-hiring-assistant-popup>

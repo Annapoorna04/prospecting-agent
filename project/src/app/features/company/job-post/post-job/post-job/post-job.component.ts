@@ -339,6 +339,10 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.getJobPostInterviewDetailsFormGroup();
     this.bindMasterData();
     this.setValidators();
+    
+    // Check for AI mode and load copilot data
+    this.checkForAIModeAndLoadData();
+    
     if (this.companyyID) {
       this.fetchClientConfigurations(this.companyyID);
     }
@@ -2618,6 +2622,289 @@ export class PostJobComponent implements OnInit {
       this.jobPostService.getInterviewingRolesMasterData();
     this.categories = this.jobPostService.getCatagoriesMasterData();
   }
+
+  /**
+   * Checks for AI mode and loads copilot data to prepopulate the form
+   */
+  checkForAIModeAndLoadData(): void {
+    // Check if AI mode is enabled via query parameters
+    const aiMode = this.activatedRoute.snapshot.queryParams['aiMode'];
+    
+    if (aiMode === 'true') {
+      // Get mapped job data from sessionStorage
+      const mappedJobData = sessionStorage.getItem('mappedJobData');
+      
+      if (mappedJobData) {
+        try {
+          const jobData = JSON.parse(mappedJobData);
+          this.prepopulateFormWithCopilotData(jobData);
+          
+          // Clear the sessionStorage data after use
+          sessionStorage.removeItem('mappedJobData');
+          sessionStorage.removeItem('copilotJobData');
+        } catch (error) {
+          console.error('Error parsing mapped job data:', error);
+        }
+      }
+    }
+  }
+
+  /**
+   * Prepopulates the job post form with copilot data
+   */
+  private prepopulateFormWithCopilotData(jobData: any): void {
+    // Wait for master data to be loaded before prepopulating
+    this.store.pipe(
+      select(selectMasterData),
+      take(1)
+    ).subscribe((masterData) => {
+      if (masterData) {
+        // Set master data for location mapping
+        this.masterData = masterData;
+        
+        // Map basic job details
+        if (jobData.jobTitle) {
+          this.jobPostFormGroup.patchValue({
+            jobTitle: jobData.jobTitle
+          });
+        }
+        
+        if (jobData.jobDescription) {
+          this.jobPostFormGroup.patchValue({
+            jobDescription: jobData.jobDescription
+          });
+        }
+        
+        if (jobData.compensation) {
+          this.jobPostFormGroup.patchValue({
+            compensation: jobData.compensation
+          });
+        }
+        
+        if (jobData.payScalePeriod) {
+          this.jobPostFormGroup.patchValue({
+            payScalePeriod: jobData.payScalePeriod
+          });
+        }
+        
+        if (jobData.joiningPeriod) {
+          this.jobPostFormGroup.patchValue({
+            joiningPeriod: jobData.joiningPeriod
+          });
+        }
+        
+        if (jobData.interviewRound) {
+          this.jobPostFormGroup.patchValue({
+            interviewRound: jobData.interviewRound
+          });
+        }
+        
+        if (jobData.requirement) {
+          this.jobPostFormGroup.patchValue({
+            requirement: jobData.requirement
+          });
+        }
+        
+        // Map industry
+        if (jobData.industry) {
+          this.jobPostFormGroup.patchValue({
+            industry: jobData.industry
+          });
+        }
+        
+        // Map department
+        if (jobData.departmentID) {
+          this.jobPostFormGroup.patchValue({
+            departmentID: jobData.departmentID
+          });
+        }
+        
+        // Map job type
+        if (jobData.jobType) {
+          this.jobPostFormGroup.patchValue({
+            jobType: jobData.jobType
+          });
+        }
+        
+        // Map work place
+        if (jobData.workPlace) {
+          this.jobPostFormGroup.patchValue({
+            workPlace: jobData.workPlace
+          });
+        }
+        
+        // Map expiry date with delay to ensure calendar component is ready
+        if (jobData.expiryDate) {
+          console.log('Setting expiry date:', jobData.expiryDate);
+          console.log('Date type:', typeof jobData.expiryDate);
+          console.log('Date string:', jobData.expiryDate.toString());
+          
+          // Ensure we have a proper Date object
+          let expiryDate: Date;
+          if (jobData.expiryDate instanceof Date) {
+            expiryDate = jobData.expiryDate;
+          } else {
+            expiryDate = new Date(jobData.expiryDate);
+          }
+          
+          // Validate the date
+          if (isNaN(expiryDate.getTime())) {
+            console.log('Invalid date format, using default');
+            expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 30);
+          }
+          
+          // Ensure date is not before minimum date
+          if (expiryDate < this.minDate) {
+            console.log('Date is before minimum date, using minimum date');
+            expiryDate = new Date(this.minDate);
+          }
+          
+          // Add delay to ensure calendar component is initialized
+          setTimeout(() => {
+            const expiryControl = this.jobPostFormGroup.get('expiryDate');
+            console.log('Expiry control before setting:', expiryControl?.value);
+            console.log('Control valid:', expiryControl?.valid);
+            console.log('Control errors:', expiryControl?.errors);
+            console.log('Min date:', this.minDate);
+            console.log('Final expiry date:', expiryDate);
+            
+            // Set the date value
+            expiryControl?.setValue(expiryDate);
+            
+            console.log('Expiry date set in form:', expiryControl?.value);
+            console.log('Form expiry date:', this.jobPostFormGroup.get('expiryDate')?.value);
+            
+            // Trigger change detection and validation
+            expiryControl?.markAsTouched();
+            expiryControl?.updateValueAndValidity();
+            
+            // Force change detection
+            this.cdr.detectChanges();
+          }, 500);
+        } else {
+          console.log('No expiry date to set');
+        }
+        
+        // Map skills
+        if (jobData.requiredSkills && jobData.requiredSkills.length > 0) {
+          console.log('Mapping required skills:', jobData.requiredSkills);
+          this.mapSkillsToForm(jobData.requiredSkills, 'required');
+        }
+        
+        if (jobData.desiredSkills && jobData.desiredSkills.length > 0) {
+          console.log('Mapping desired skills:', jobData.desiredSkills);
+          this.mapSkillsToForm(jobData.desiredSkills, 'desired');
+        }
+        
+        // Map locations
+        if (jobData.jobPostLocations && jobData.jobPostLocations.length > 0) {
+          console.log('Mapping locations:', jobData.jobPostLocations);
+          // Add a small delay to ensure master data is fully processed
+          setTimeout(() => {
+            this.mapLocationsToForm(jobData.jobPostLocations);
+          }, 100);
+        }
+        
+        // Map qualifications
+        if (jobData.qualification || jobData.specialization) {
+          this.mapQualificationsToForm(jobData.qualification, jobData.specialization);
+        }
+      }
+    });
+  }
+
+  /**
+   * Maps skills to the form
+   */
+  private mapSkillsToForm(skills: any[], type: 'required' | 'desired'): void {
+    if (!skills || skills.length === 0) {
+      console.log(`No ${type} skills to map`);
+      return;
+    }
+    
+    console.log(`Mapping ${type} skills:`, skills);
+    
+    // Convert skills to the format expected by mapISkillsToSkillRows
+    const skillsForMapping = skills.map(skill => ({
+      skillID: skill.skillID || 0,
+      experience: skill.yearsOfExperience || 0
+    }));
+    
+    console.log(`Converted skills for mapping:`, skillsForMapping);
+    
+    // Use the existing mapISkillsToSkillRows method
+    const skillRows = this.mapISkillsToSkillRows(skillsForMapping);
+    
+    console.log(`Generated skill rows:`, skillRows);
+    
+    if (type === 'required') {
+      this.reqSkillSelectionList = skillRows;
+      console.log('Set reqSkillSelectionList:', this.reqSkillSelectionList);
+    } else {
+      this.desSkillSelectionList = skillRows;
+      console.log('Set desSkillSelectionList:', this.desSkillSelectionList);
+    }
+  }
+
+  /**
+   * Maps locations to the form
+   */
+  private mapLocationsToForm(locations: any[]): void {
+    if (locations && locations.length > 0) {
+      console.log('Processing locations for form:', locations);
+      
+      // Clear existing locations
+      this.locations = [];
+      this.companyLocations = [];
+      this.jobPostLocations = [];
+      
+      locations.forEach((location, index) => {
+        console.log(`Processing location ${index + 1}:`, location);
+        
+        // Create form control data (same as existing pattern)
+        const newFormControlData: any = {
+          country: new FormControl<number | null>(location.countryID || 0),
+          state: new FormControl<number | null>(location.stateID || 0),
+          city: new FormControl<number | null>(location.cityID || 0),
+          streetAddress: new FormControl<string | null>(location.streetAddress || ''),
+          zipCode: new FormControl<string | null>(location.zipCode || ''),
+          countryOptions: this.masterData?.countries ?? [],
+          stateOptions: this.masterData?.states ?? [],
+          cityOptions: this.masterData?.cities ?? [],
+        };
+        
+        console.log(`Created form control data for location ${index + 1}:`, newFormControlData);
+        this.locations.push(newFormControlData);
+        
+        // Also populate the data arrays (same as existing pattern)
+        this.companyLocations.push(location);
+        this.jobPostLocations.push(location);
+      });
+      
+      console.log('Final locations array:', this.locations);
+      console.log('Final companyLocations array:', this.companyLocations);
+      console.log('Final jobPostLocations array:', this.jobPostLocations);
+    }
+  }
+
+  /**
+   * Maps qualifications to the form
+   */
+  private mapQualificationsToForm(qualificationId: number, specializationId: number): void {
+    if (qualificationId || specializationId) {
+      this.qualifications = [];
+      
+      const newFormControlData: any = {
+        qualification: new FormControl(qualificationId || null, Validators.required),
+        specialization: new FormControl<number | null>(specializationId || null),
+        qualificationOptions: this.masterData?.qualifications ?? [],
+        specializationOptions: this.masterData?.specializations ?? [],
+      };
+      this.qualifications.push(newFormControlData);
+    }
+  }
+
   checkExistingData(data: any) {
     for (const e of this.companyLocations) {
       if (

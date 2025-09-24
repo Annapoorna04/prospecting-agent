@@ -88,6 +88,8 @@ import { FileSizePipe } from './pipes/file-size.pipe';
 import { CustomPaginationComponent } from '../shared/components/custom-pagination/custom-pagination.component';
 import { ViewAllNotificationsComponent } from './components/view-all-notifications/view-all-notifications.component';
 import { ChangePasswordComponent } from '../core/components/change-password/change-password.component';
+import { AiHiringAssistantPopupComponent } from './components/ai-hiring-assistant-popup/ai-hiring-assistant-popup.component';
+import { PostJobService } from '../features/company/job-post/post-job.service';
 @NgModule({
   declarations: [
     CountryPickerComponent,
@@ -158,7 +160,8 @@ import { ChangePasswordComponent } from '../core/components/change-password/chan
     FileSizePipe,
     CustomPaginationComponent,
     ViewAllNotificationsComponent,
-    ChangePasswordComponent
+    ChangePasswordComponent,
+    AiHiringAssistantPopupComponent
   ],
   imports: [
     FullCalendarModule,
@@ -266,8 +269,9 @@ import { ChangePasswordComponent } from '../core/components/change-password/chan
     FileSizePipe,
     CustomPaginationComponent,
     ViewAllNotificationsComponent,
-    ChangePasswordComponent
+    ChangePasswordComponent,
+    AiHiringAssistantPopupComponent
   ],
-  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, provideNgxMask()]
+  providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, PostJobService, provideNgxMask()]
 })
 export class SharedModule { }

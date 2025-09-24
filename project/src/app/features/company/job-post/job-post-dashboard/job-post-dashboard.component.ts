@@ -68,6 +68,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   isSufficientCreditJobModal = false;
   showShareModal: boolean = false;
   shareEmail: string = '';
+  showAiHiringAssistantPopup: boolean = false;
   filterFormGroup: any;
   loginData: any = '';
   selectDate: string | null | undefined = '';
@@ -586,6 +587,40 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         this.loadingService.hideLoading();
       });
     }, 10);
+  }
+
+  showAiHiringPopup(): void {
+    this.showAiHiringAssistantPopup = true;
+  }
+
+  onContinueWithAI(data: any): void {
+    // Handle AI job creation logic here
+    // For now, we'll navigate to the regular job post flow with AI data
+    console.log('AI Job Creation Data:', data);
+    
+    // You can store the AI data in sessionStorage or pass it as query params
+    if (data.type === 'structured') {
+      sessionStorage.setItem('aiJobData', JSON.stringify(data.data));
+    } else if (data.type === 'prompt') {
+      sessionStorage.setItem('aiJobPrompt', data.data);
+    }
+    
+    // Navigate to job post with AI flag
+    this.loadingService.showLoading();
+    setTimeout(() => {
+      this.router.navigate(['/company/jobs/post-job'], { 
+        queryParams: { aiMode: 'true' } 
+      }).then(() => {
+        this.loadingService.hideLoading();
+      }).catch((error) => {
+        this.loadingService.hideLoading();
+      });
+    }, 10);
+  }
+
+  onAddJobManually(): void {
+    // Navigate to regular job post flow
+    this.postJob();
   }
 
   onChangeJobStatus(jobStatus: any, event: Event) {

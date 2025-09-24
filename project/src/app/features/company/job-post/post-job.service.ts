@@ -736,4 +736,449 @@ export class PostJobService {
     return difficultyLevels;
   }
 
+  getCopilotJobPost(payload: any): Observable<any> {
+    return this.http.post(`${environment.apiUrl}/Common/getcopilotjobpost`, payload);
+  }
+
+  /**
+   * Maps copilot API response to job post form data
+   * @param copilotResponse - Response from getCopilotJobPost API
+   * @param masterData - Master data from store
+   * @returns Mapped job post data for form population
+   */
+  mapCopilotResponseToJobPostForm(copilotResponse: any, masterData: any): any {
+    const mappedData: any = {};
+
+    // Map basic job details
+    mappedData.jobTitle = copilotResponse.title || '';
+    mappedData.jobDescription = copilotResponse.description || '';
+    mappedData.compensation = copilotResponse.maxPay || copilotResponse.minPay || 0;
+    mappedData.payScalePeriod = copilotResponse.payScalePeriod || 1;
+    mappedData.joiningPeriod = copilotResponse.joiningPeriod || null;
+    mappedData.interviewRound = copilotResponse.rounds || 0;
+    mappedData.requirement = copilotResponse.requirement || 1;
+
+    // Map industry
+    mappedData.industry = this.findIndustryByIdOrName(copilotResponse.industryID, masterData);
+
+    // Map department
+    mappedData.departmentID = this.findDepartmentByIdOrName(copilotResponse.departmentID, masterData);
+
+    // Map job type
+    mappedData.jobType = this.findJobTypeByName(copilotResponse.jobType, masterData);
+
+    // Map work mode
+    mappedData.workPlace = this.mapWorkModeFromResponse(copilotResponse.modeOfWork, masterData);
+
+    // Map skills with experience from API response
+    console.log('Original required skills:', copilotResponse.requiredSkills);
+    console.log('Original desired skills:', copilotResponse.desiredSkills);
+    
+    // Get experience from API response (assuming it's in months)
+    const experienceInMonths = this.getExperienceFromResponse(copilotResponse);
+    
+    mappedData.requiredSkills = this.mapSkillsToFormData(copilotResponse.requiredSkills, masterData, experienceInMonths);
+    mappedData.desiredSkills = this.mapSkillsToFormData(copilotResponse.desiredSkills, masterData, experienceInMonths);
+    
+    console.log('Mapped required skills:', mappedData.requiredSkills);
+    console.log('Mapped desired skills:', mappedData.desiredSkills);
+
+    // Map qualification and specialization
+    mappedData.qualification = this.findQualificationByName(copilotResponse.qualification, masterData);
+    mappedData.specialization = this.findSpecializationByName(copilotResponse.specialization, masterData);
+
+    // Map expiry date
+    console.log('Original expiry date:', copilotResponse.expiryDate);
+    if (copilotResponse.expiryDate) {
+      try {
+        const expiryDate = new Date(copilotResponse.expiryDate);
+        console.log('Parsed expiry date:', expiryDate);
+        console.log('Is valid date:', !isNaN(expiryDate.getTime()));
+        
+        if (!isNaN(expiryDate.getTime())) {
+          // Ensure the date is not in the past
+          const today = new Date();
+          today.setHours(0, 0, 0, 0); // Reset time to start of day
+          
+          if (expiryDate < today) {
+            console.log('Expiry date is in the past, using default');
+            const defaultDate = new Date();
+            defaultDate.setDate(defaultDate.getDate() + 30);
+            mappedData.expiryDate = defaultDate;
+          } else {
+            mappedData.expiryDate = expiryDate;
+          }
+        } else {
+          console.log('Invalid date format, using default');
+          // Set default expiry date (30 days from now)
+          const defaultDate = new Date();
+          defaultDate.setDate(defaultDate.getDate() + 30);
+          mappedData.expiryDate = defaultDate;
+        }
+      } catch (error) {
+        console.log('Error parsing expiry date:', error);
+        // Set default expiry date (30 days from now)
+        const defaultDate = new Date();
+        defaultDate.setDate(defaultDate.getDate() + 30);
+        mappedData.expiryDate = defaultDate;
+      }
+    } else {
+      console.log('No expiry date provided in API response, using default');
+      // Set default expiry date (30 days from now)
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 30);
+      mappedData.expiryDate = defaultDate;
+    }
+
+    // Map locations
+    console.log('Original job post locations:', copilotResponse.jobPostLocations);
+    mappedData.jobPostLocations = this.mapLocationsFromResponse(copilotResponse.jobPostLocations, masterData);
+    console.log('Mapped job post locations:', mappedData.jobPostLocations);
+
+    return mappedData;
+  }
+
+  /**
+   * Finds industry by ID or name from master data
+   */
+  private findIndustryByIdOrName(industryId: number, masterData: any): number {
+    if (!masterData?.industries) return 0;
+    
+    const industry = masterData.industries.find((ind: any) => 
+      ind.industryID === industryId || 
+      ind.industryName?.toLowerCase().includes('information technology')
+    );
+    
+    return industry ? industry.industryID : 0;
+  }
+
+  /**
+   * Finds department by ID or name from master data
+   */
+  private findDepartmentByIdOrName(departmentId: number, masterData: any): number {
+    if (!masterData?.departments) return 0;
+    
+    const department = masterData.departments.find((dept: any) => 
+      dept.departmentID === departmentId
+    );
+    
+    return department ? department.departmentID : 0;
+  }
+
+  /**
+   * Finds job type by name from master data
+   */
+  private findJobTypeByName(jobTypeName: string, masterData: any): number {
+    if (!jobTypeName) return 0;
+    
+    // If jobTypes are available in master data, use them
+    if (masterData?.jobTypes) {
+      const jobType = masterData.jobTypes.find((type: any) => 
+        type.jobTypeName?.toLowerCase() === jobTypeName.toLowerCase()
+      );
+      
+      if (jobType) {
+        return jobType.jobTypeID;
+      }
+    }
+    
+    // Fallback: Map common job type names to default values
+    const jobTypeLower = jobTypeName.toLowerCase();
+    if (jobTypeLower.includes('full time') || jobTypeLower.includes('fulltime')) {
+      return 1; // Assuming 1 is Full Time
+    } else if (jobTypeLower.includes('part time') || jobTypeLower.includes('parttime')) {
+      return 2; // Assuming 2 is Part Time
+    } else if (jobTypeLower.includes('contract')) {
+      return 3; // Assuming 3 is Contract
+    }
+    
+    return 1; // Default to Full Time
+  }
+
+  /**
+   * Maps work mode from API response to form value
+   */
+  private mapWorkModeFromResponse(modeOfWork: number, masterData: any): number {
+    // modeOfWork: 2 typically means Remote, 1 means Onsite
+    // Map directly to enum values
+    if (modeOfWork === 2) {
+      return 2; // Remote
+    } else if (modeOfWork === 1) {
+      return 1; // Onsite
+    }
+    
+    return 1; // Default to Onsite
+  }
+
+  /**
+   * Maps skills array to form data format
+   */
+  private mapSkillsToFormData(skills: string[], masterData: any, experienceInMonths: number = 0): any[] {
+    if (!skills || !Array.isArray(skills)) return [];
+    
+    return skills.map(skillName => {
+      // Find matching skill in master data using 50% similarity
+      const matchedSkill = this.findMatchingSkill(skillName, masterData?.skills);
+      
+      return {
+        skillID: matchedSkill ? matchedSkill.skillID : null,
+        skillName: skillName,
+        yearsOfExperience: experienceInMonths, // Use experience from API response
+        isRequired: true
+      };
+    }).filter(skill => skill.skillID !== null); // Only include skills that were matched
+  }
+
+  /**
+   * Gets experience from API response and converts to months
+   */
+  private getExperienceFromResponse(copilotResponse: any): number {
+    // Look for experience in various possible fields
+    let experience = copilotResponse.experience || 
+                    copilotResponse.yearsOfExperience || 
+                    copilotResponse.requiredExperience ||
+                    copilotResponse.desiredExperience ||
+                    0;
+    
+    // If experience is in years, convert to months
+    if (experience > 0 && experience < 50) { // Assuming if it's less than 50, it's in years
+      experience = experience * 12; // Convert years to months
+    }
+    
+    console.log(`Experience from API: ${experience} months`);
+    return experience;
+  }
+
+  /**
+   * Finds matching skill in master data using 50% similarity
+   */
+  private findMatchingSkill(skillName: string, masterSkills: any[]): any {
+    if (!masterSkills || !Array.isArray(masterSkills)) return null;
+    
+    const skillNameLower = skillName.toLowerCase();
+    
+    // First try exact match
+    let exactMatch = masterSkills.find(skill => 
+      skill.skillName?.toLowerCase() === skillNameLower
+    );
+    if (exactMatch) return exactMatch;
+    
+    // Then try 50% similarity match
+    for (const skill of masterSkills) {
+      if (skill.skillName) {
+        const masterSkillLower = skill.skillName.toLowerCase();
+        const similarity = this.calculateSimilarity(skillNameLower, masterSkillLower);
+        
+        if (similarity >= 0.5) {
+          console.log(`Matched skill: "${skillName}" -> "${skill.skillName}" (${(similarity * 100).toFixed(1)}% similarity)`);
+          return skill;
+        }
+      }
+    }
+    
+    console.log(`No matching skill found for: "${skillName}"`);
+    return null;
+  }
+
+  /**
+   * Calculates similarity between two strings (0-1 scale)
+   */
+  private calculateSimilarity(str1: string, str2: string): number {
+    const longer = str1.length > str2.length ? str1 : str2;
+    const shorter = str1.length > str2.length ? str2 : str1;
+    
+    if (longer.length === 0) return 1.0;
+    
+    // Check if one string contains the other
+    if (longer.includes(shorter)) {
+      return shorter.length / longer.length;
+    }
+    
+    // Use Levenshtein distance for more complex matching
+    const distance = this.levenshteinDistance(longer, shorter);
+    return (longer.length - distance) / longer.length;
+  }
+
+  /**
+   * Calculates Levenshtein distance between two strings
+   */
+  private levenshteinDistance(str1: string, str2: string): number {
+    const matrix = [];
+    
+    for (let i = 0; i <= str2.length; i++) {
+      matrix[i] = [i];
+    }
+    
+    for (let j = 0; j <= str1.length; j++) {
+      matrix[0][j] = j;
+    }
+    
+    for (let i = 1; i <= str2.length; i++) {
+      for (let j = 1; j <= str1.length; j++) {
+        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j] + 1
+          );
+        }
+      }
+    }
+    
+    return matrix[str2.length][str1.length];
+  }
+
+  /**
+   * Finds qualification by name from master data
+   */
+  private findQualificationByName(qualificationName: string, masterData: any): number {
+    if (!qualificationName) return 0;
+    
+    // If qualifications are available in master data, use them
+    if (masterData?.qualifications) {
+      const qualification = masterData.qualifications.find((qual: any) => 
+        qual.qualificationName?.toLowerCase().includes(qualificationName.toLowerCase())
+      );
+      
+      if (qualification) {
+        return qualification.qualificationID;
+      }
+    }
+    
+    // Fallback: Map common qualification names to default values
+    const qualLower = qualificationName.toLowerCase();
+    if (qualLower.includes('bachelor') || qualLower.includes('undergraduate')) {
+      return 1; // Assuming 1 is Bachelor's degree
+    } else if (qualLower.includes('master') || qualLower.includes('graduate')) {
+      return 2; // Assuming 2 is Master's degree
+    } else if (qualLower.includes('diploma')) {
+      return 3; // Assuming 3 is Diploma
+    }
+    
+    return 1; // Default to Bachelor's degree
+  }
+
+  /**
+   * Finds specialization by name from master data
+   */
+  private findSpecializationByName(specializationName: string, masterData: any): number {
+    if (!specializationName) return 0;
+    
+    // If specializations are available in master data, use them
+    if (masterData?.specializations) {
+      const specialization = masterData.specializations.find((spec: any) => 
+        spec.specializationName?.toLowerCase().includes(specializationName.toLowerCase())
+      );
+      
+      if (specialization) {
+        return specialization.specializationID;
+      }
+    }
+    
+    // Fallback: Map common specialization names to default values
+    const specLower = specializationName.toLowerCase();
+    if (specLower.includes('computer science') || specLower.includes('computer')) {
+      return 1; // Assuming 1 is Computer Science
+    } else if (specLower.includes('engineering')) {
+      return 2; // Assuming 2 is Engineering
+    } else if (specLower.includes('business')) {
+      return 3; // Assuming 3 is Business
+    }
+    
+    return 1; // Default to Computer Science
+  }
+
+  /**
+   * Maps locations from API response to form data
+   */
+  private mapLocationsFromResponse(locations: string[], masterData: any): any[] {
+    console.log('mapLocationsFromResponse called with:', { locations, masterDataCities: masterData?.cities });
+    console.log('Master data states:', masterData?.states);
+    
+    if (!locations || !Array.isArray(locations)) {
+      console.log('No locations array provided');
+      return [];
+    }
+    
+    if (!masterData?.cities) {
+      console.log('No master data cities available');
+      return [];
+    }
+    
+    return locations.map(locationName => {
+      // Handle "Remote" location specially
+      if (locationName.toLowerCase() === 'remote') {
+        return {
+          countryID: 0,
+          stateID: 0,
+          cityID: 0,
+          streetAddress: '',
+          zipCode: '',
+          isRemote: true
+        };
+      }
+      
+      // Find matching city in master data using 50% similarity
+      const matchedCity = this.findMatchingCity(locationName, masterData.cities);
+      
+      if (matchedCity) {
+        console.log(`Matched location: "${locationName}" -> "${matchedCity.cityName}" (City ID: ${matchedCity.cityID})`);
+        
+        // Get country ID from state data
+        const stateID = matchedCity.stateID;
+        console.log(`Looking for state with ID: ${stateID}`);
+        const matchedState = masterData.states?.find((state: any) => state.stateID === stateID);
+        console.log(`Found state:`, matchedState);
+        const countryID = matchedState?.countryID || 0;
+        
+        console.log(`State ID: ${stateID}, Country ID: ${countryID}`);
+        
+        return {
+          countryID: countryID,
+          stateID: matchedCity.stateID || 0,
+          cityID: matchedCity.cityID || 0,
+          streetAddress: '',
+          zipCode: '',
+          isRemote: false
+        };
+      } else {
+        console.log(`No matching city found for: "${locationName}"`);
+        return null;
+      }
+    }).filter(location => location !== null); // Only include locations that were matched
+  }
+
+  /**
+   * Finds matching city in master data using 50% similarity
+   */
+  private findMatchingCity(cityName: string, masterCities: any[]): any {
+    if (!masterCities || !Array.isArray(masterCities)) return null;
+    
+    const cityNameLower = cityName.toLowerCase();
+    
+    // First try exact match
+    let exactMatch = masterCities.find(city => 
+      city.cityName?.toLowerCase() === cityNameLower
+    );
+    if (exactMatch) return exactMatch;
+    
+    // Then try 50% similarity match
+    for (const city of masterCities) {
+      if (city.cityName) {
+        const masterCityLower = city.cityName.toLowerCase();
+        const similarity = this.calculateSimilarity(cityNameLower, masterCityLower);
+        
+        if (similarity >= 0.5) {
+          console.log(`Matched city: "${cityName}" -> "${city.cityName}" (${(similarity * 100).toFixed(1)}% similarity)`);
+          return city;
+        }
+      }
+    }
+    
+    console.log(`No matching city found for: "${cityName}"`);
+    return null;
+  }
+
 }
