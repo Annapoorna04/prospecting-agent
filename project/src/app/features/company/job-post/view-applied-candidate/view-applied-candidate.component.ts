@@ -14,7 +14,7 @@ import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
 import { CompanyService } from '../../services/company.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonService } from '../../../../shared/services/common.service';
-import { Subscription, debounceTime, distinctUntilChanged, lastValueFrom, takeUntil, forkJoin } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged, lastValueFrom, firstValueFrom, takeUntil, forkJoin } from 'rxjs';
 import { UserService } from '../../../../shared/services/user.service';
 import { JobPostService } from '../job-post.service';
 import { saveAs } from 'file-saver';
@@ -24,7 +24,6 @@ import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { SkillMappingService } from '../../../../shared/constants/skill-mapping.constants';
-
 @Component({
   selector: 'hb-view-applied-candidate',
   templateUrl: './view-applied-candidate.component.html',
@@ -38,13 +37,11 @@ import { SkillMappingService } from '../../../../shared/constants/skill-mapping.
   ]
 })
 export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChanges {
-
   @Input() isJobExpired: boolean = false;
   @Input() jobId!: any;
   @Input() jobData!: any;
   @Input() jobPostCode!: any;
   @Input() candidateName!: any;
-
   @ViewChild('toggleablePanel') toggleablePanel: Panel | any;
   @ViewChild('toggleablePanel1') toggleablePanel1: Panel | any;
   @ViewChild('toggleablePane2') toggleablePane2: Panel | any;
@@ -56,7 +53,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   @ViewChild('globalMenu') globalMenu: any;
   @ViewChild('locationDropdown') locationDropdown: any;
   @ViewChild('userResume') userResume: any;
-
   candidateList: any = []
   paginationArray: any[] = []
   totalPages: number = 1
@@ -103,7 +99,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   isMobileValid = false
   showSuggestionDropdown = false
   locationSuggestionList: any = []
-
   parsingSteps = [
     { text: 'Please wait', done: false },
     { text: 'Loading your resume', done: false },
@@ -132,12 +127,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   private stablePhoneCountryCode: string = '+91';
   private animationCompleted: boolean = false;
   private formDataPopulationComplete: boolean = false;
-
   showLoadingScreen = false;
   loadingScreenMessage = 'Preparing your resume review, just a second...';
   loadingScreenProgress = 0;
   private loadingScreenTimer: any;
-
   gender: any[] = [
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
@@ -161,7 +154,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   };
   selectedJobPostID: number | undefined;
   currentCompany: ICompany | null = getDefaultCompany();
-
   pageSize: any = 1000
   pageSizeList = [
     { value: 10 },
@@ -169,12 +161,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { value: 30 },
     { value: 40 }
   ]
-
   dummyDropdown = [
     { name: "some Filter name", value: 1, count: 1 },
     { name: "Some filter name 2", value: 1, count: 2 },
   ]
-
   sortBy: any = 10
   sortByList = [
     { name: 'Applied date asc', value: 'AppliedDate_Asc' },
@@ -182,7 +172,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Total experience asc', value: 'Experience_Asc' },
     { name: 'Total experience desc', value: 'Experience_Dsc' },
   ]
-
   jobStatus = [
     { name: 'Applied', value: 'Applied' },
     { name: 'Interview Scheduled', value: 'InterviewScheduled' },
@@ -198,7 +187,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Rescheduled', value: 'Rescheduled' },
     { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
   ]
-
   interviewStatus = [
     { name: 'Shortlisted', value: 'AppShortlisted' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
@@ -214,12 +202,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'On Hold', value: 'OnHold' },
-    { name: 'No Show', value: 'NowShow' },
+    { name: 'No Show', value: 'NoShow' },
     { name: 'Decision Pending', value: 'DecisionPending' },
     { name: 'In Progress', value: 'Inprogress' },
     { name: 'Applied', value: 'Applied' },
   ]
-
   selectedStatus: any
   checkboxValue: any
   descModal = false
@@ -234,21 +221,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       label: 'Send email',
       command: (data: any) => { },
     },
-
   ];
-
   parsedEmail: string = '';
   showEmailExistsDialog: boolean = false;
   showResumeSuccess: boolean = false;
   showUserExistsDialog: boolean = false;
   userExistsData: any = null;
   updateUserFlag: boolean = false;
-
   selectedCountryDetail: any = null;
   isPhoneVerified: boolean = false;
   verifiedPhoneNumber: string = '';
   verifiedCountryDetail: any = null;
-
   rescheduleBotPopup: boolean = false;
   departmentFilterListMaster: any = []
   departmentFilterList: any = []
@@ -267,14 +250,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { status: 'Shortlisted' },
     { status: 'Rejected' }
   ];
-
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
-
   interviewStatusList: any = []
   interviewStatusListMaster: any = []
   showExtraStatus = false
-
   images = {
     dummy: `/assets/app-images/dummy-user.png`
   };
@@ -316,7 +296,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   years: number[] = [];
   yearRange: string = '';
   currentYearPage: number = 0;
-
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private router: Router,
@@ -338,13 +317,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     private newSkillUtilService: NewSkillUtilService) {
     this.minDateTime = new Date();
   }
-
   focusStreet() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(
         debounceTime(200))
       .subscribe((data: any) => {
-
         if (this.currentSelectedLocation?.name === data) {
           this.showSuggestionDropdown = false
           return
@@ -370,7 +347,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.currentMenuModel = [];
     this.route.paramMap.subscribe(params => {
       this.selectedJobPostID = Number(params.get('jobpost_id'));
-
       if (this.selectedJobPostID && this.masterData?.skills?.length > 0) {
         this.fetchAllCandidate();
       }
@@ -386,7 +362,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return temp
       })
       this.departmentFilterListMaster = JSON.parse(JSON.stringify(this.departmentFilterList))
-
       this.IndustryFilterList = JSON.parse(JSON.stringify(this.masterData.industries))
       this.IndustryFilterList = this.IndustryFilterList.map((industry: any) => {
         let temp = { ...industry }
@@ -395,9 +370,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return temp
       })
       this.IndustryFilterListMaster = JSON.parse(JSON.stringify(this.IndustryFilterList))
-
       this.initializeLocationFilter();
-
       if (this.jobData && this.jobData.jobPostSkills && Array.isArray(this.jobData.jobPostSkills)) {
         const jobSkillIDs = this.jobData.jobPostSkills.map((s: any) => s.skillID);
         this.skillsFilterList = (this.masterData.skills || []).filter((skill: any) => jobSkillIDs.includes(skill.skillID));
@@ -413,7 +386,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return temp
       })
       this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
-
       this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus))
       this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
         let temp = { ...interviewstatus }
@@ -422,7 +394,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return temp
       })
       this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
-
       this.masterData.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) => {
           return stateData.stateID == cityData.stateID
@@ -432,12 +403,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         })
         this.formattedCity.push({ name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`, id: cityData.cityID, city: cityData.cityName })
       })
-
       if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
         this.fetchAllCandidate();
       }
     })
-
     this.buildForm()
     if (isPlatformBrowser(this.platformId)) {
       const savedForm = localStorage.getItem('job-seekers-applied-filter');
@@ -447,13 +416,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
     this.addressDropdown();
-
     if (this.masterData?.skills?.length > 0 && (this.jobId || this.selectedJobPostID)) {
       this.fetchAllCandidate();
     }
-
     this.sortCheckedSkillsToTop();
-
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
         debounceTime(500),
@@ -463,10 +429,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
         this.applyClientSideSearch();
       });
-
     const serverFilterFields = ['minExp', 'maxExp', 'minSal', 'maxSal', 'currentCompany', 'currentDesignation', 'location', 'skills', 'departmentAndRole', 'industry'];
     const clientFilterFields = ['education', 'designation', 'interviewStatus'];
-
     serverFilterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -481,7 +445,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.filterSubscriptions.push(subscription);
       }
     });
-
     clientFilterFields.forEach(fieldName => {
       const subscription = this.filterForm.get(fieldName)?.valueChanges
         .pipe(
@@ -496,7 +459,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.filterSubscriptions.push(subscription);
       }
     });
-
     if (isPlatformBrowser(this.platformId)) {
       document.addEventListener('click', (event) => {
         const target = event.target as HTMLElement;
@@ -505,7 +467,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       });
     }
-
     this.routerSubscription = this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.handleNavigation(event.url);
@@ -519,17 +480,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       );
     }
   }
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes['jobData'] && changes['jobData'].currentValue && this.masterData?.cities?.length > 0) {
       this.initializeLocationFilter();
     }
   }
-
   buildForm() {
-
     const jobPostID = this.jobId || this.selectedJobPostID || this.jobData?.jobPostID;
-
     this.filterForm = this.fb.group({
       searchParameter: [this.candidateName],
       location: [[]],
@@ -550,10 +507,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       jobPostID: [jobPostID],
       sortBy: ['']
     })
-
     this.initializeInterviewStatusList();
   }
-
   private initializeInterviewStatusList() {
     this.interviewStatusList = JSON.parse(JSON.stringify(this.interviewStatus));
     this.interviewStatusList = this.interviewStatusList.map((interviewstatus: any) => {
@@ -565,7 +520,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     });
     this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
   }
-
   private checkAppliedStatusFilter() {
     if (isPlatformBrowser(this.platformId)) {
       const appliedFilter = localStorage.getItem('pendingApprovalFilter');
@@ -573,7 +527,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         try {
           const filter = JSON.parse(appliedFilter);
           if (filter.filterType === 'applied' && filter.jobPostID === this.jobId) {
-
             this.applyAppliedStatusFilter(filter.interviewStatus);
             localStorage.removeItem('pendingApprovalFilter');
           }
@@ -582,25 +535,20 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           localStorage.removeItem('pendingApprovalFilter');
         }
       }
-
       this.route.queryParams.subscribe((params: any) => {
         if (params['filter'] === 'Applied' && params['status'] === 'Applied') {
-
           this.applyAppliedStatusFilter(['Applied']);
         }
       });
     }
   }
-
   private applyAppliedStatusFilter(interviewStatuses: string[]) {
     if (this.candidateList && this.candidateList.length > 0) {
       const originalCount = this.candidateList.length;
       this.candidateList = this.candidateList.filter((candidate: any) => {
         return candidate.status === 'Applied';
       });
-
       const filteredCount = this.candidateList.length;
-
       if (filteredCount < originalCount) {
         this.toastService.add({
           severity: 'info',
@@ -611,25 +559,19 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   onFileSelected(event: any) {
     const fileInput = event.dataTransfer ? event.dataTransfer.files[0] : event.target.files[0];
-
     if (!fileInput) {
       return;
     }
-
     this.inputFileName = fileInput.name;
     this.file = fileInput;
-
     if (!this.validateFileUpload()) {
       this.clearFileInput();
       return;
     }
-
     this.checkForDuplicateEmailBeforeParsing();
   }
-
   onUploadResumeClick() {
     this.clearFileInput();
     this.isParsing = false;
@@ -640,56 +582,43 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.formDataPopulationComplete = false;
     this.toastService.clear();
     this.hideLoadingScreen();
-
     if (this.userResume && this.userResume.nativeElement) {
       this.userResume.nativeElement.click();
     }
   }
-
   private clearFileInput() {
     this.file = null;
     this.inputFileName = '';
-
     if (this.userResume && this.userResume.nativeElement) {
       this.userResume.nativeElement.value = '';
     }
-
     const fileInputElement = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInputElement) {
       fileInputElement.value = '';
     }
   }
-
   private validateFileUpload(): boolean {
     const fileSize = this.file?.size;
     const mime = this.file?.type;
-
     if (fileSize > 5 * 1024 * 1024) {
       this.showError('Resume file size should be less than 5MB.');
       return false;
     }
-
     if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
       this.showError('Only PDF, DOC, and DOCX files are allowed.');
       return false;
     }
-
     return true;
   }
-
   private checkForDuplicateEmailBeforeParsing() {
     this.startParsingAnimation();
-
     this.isFromResumeParse = true;
     this.candidateService.parseResume(this.file).subscribe({
       next: (res: any) => {
-
         this.parserDetails = res;
         this.loginData.userDetail ||= {};
         this.loginData.userDetail.userProfileID = 0;
-
         const parsedEmail = res?.basicDetails?.email;
-
         if (parsedEmail) {
           this.performParallelChecks(parsedEmail, res);
         } else {
@@ -704,17 +633,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   private performParallelChecks(parsedEmail: string, res: any) {
     const filterValue = { ...this.filterForm.value };
     if (!filterValue.jobPostID && (this.jobId || this.selectedJobPostID)) {
       filterValue.jobPostID = this.jobId || this.selectedJobPostID;
     }
-
     const appliedJobCheck$ = this.service.getAppliedJobSeeker(filterValue);
-
     const userExistsCheck$ = this.cs.checkUserExistsByEmail(parsedEmail);
-
     forkJoin({
       appliedJobCheck: appliedJobCheck$,
       userExistsCheck: userExistsCheck$
@@ -724,7 +649,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const emailExists = appliedCandidates.some((c: any) =>
           c?.email?.toLowerCase().trim() === parsedEmail.toLowerCase().trim()
         );
-
         if (emailExists) {
           this.duplicateEmailFound = true;
           this.endParsingAnimation();
@@ -733,7 +657,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.clearFileInput();
           return;
         }
-
         if (results.userExistsCheck?.success && results.userExistsCheck?.data === true) {
           this.userExistsData = { email: parsedEmail };
           this.endParsingAnimation();
@@ -741,7 +664,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.proceedWithFormPopulation(res);
           return;
         }
-
         this.proceedWithFormPopulation(res);
       },
       error: (error) => {
@@ -753,7 +675,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   private proceedWithFormPopulation(res: any) {
     this.duplicateEmailFound = false;
     this.phoneCountryCodeSet = false;
@@ -762,9 +683,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.setPageOneValuesFromParser();
     this.waitForFormDataAndOpenModal();
   }
-
-
-
   private showError(detail: string) {
     this.toastService.add({
       summary: 'Error',
@@ -774,13 +692,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       key: 'duplicate-email-error'
     });
   }
-
   onEmailExistsOk() {
     this.showEmailExistsDialog = false;
     this.toastService.add({ severity: 'info', summary: 'Cancelled', detail: 'Upload cancelled.' });
     this.clearFileInput();
   }
-
   onUserExistsUpdate() {
     this.showUserExistsDialog = false;
     this.userExistsData = null;
@@ -788,7 +704,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.showLoadingScreen = true;
     this.loadingScreenProgress = 0;
     this.cd.detectChanges();
-
     this.loadingScreenTimer = setInterval(() => {
       this.loadingScreenProgress += Math.random() * 15;
       if (this.loadingScreenProgress >= 100) {
@@ -796,21 +711,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       this.cd.detectChanges();
     }, 200);
-
     this.createInitialForms();
     this.setPageOneValuesFromParser();
     this.updateUserFlag = true;
-
     this.waitForFormDataAndOpenModal();
   }
-
   onUserExistsContinue() {
     this.showUserExistsDialog = false;
     this.userExistsData = null;
     this.hideLoadingScreen();
     this.sendCandidateInvitationWithoutForm();
   }
-
   private sendCandidateInvitationWithoutForm() {
     const email = this.parserDetails?.basicDetails?.email;
     if (!email) {
@@ -821,14 +732,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       });
       return;
     }
-
     const payload = {
       email: email,
       updateUser: false,
       jobPostID: this.selectedJobPostID || 0,
       companyID: this.loginData?.companyID || 0
     };
-
     this.loader.showLoading();
     this.cs.postCandidateInvitation2(payload).subscribe({
       next: (response: any) => {
@@ -851,12 +760,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   closeResumeSuccess() {
     this.showResumeSuccess = false;
     this.clearFileInput();
   }
-
   createInitialForms() {
     if (!this.candidateFormGroup) {
       this.initialEmail = this.parserDetails?.basicDetails?.email || '';
@@ -876,7 +783,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         stateID: new FormControl(''),
         cityID: new FormControl(''),
       });
-
       if (this.initialEmail && this.initialEmail.trim() !== '') {
         setTimeout(() => {
           this.candidateFormGroup.get('email')?.markAsTouched();
@@ -884,7 +790,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }, 100);
       }
     }
-
     if (!this.professionalDetailsFormGroup) {
       this.professionalDetailsFormGroup = new FormGroup({
         gender: new FormControl(''),
@@ -892,18 +797,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         dateOfBirth: new FormControl(null)
       });
     }
-
     if (!this.keySkillsFormGroup) {
       this.keySkillsFormGroup = new FormGroup({
         keySkillData: new FormArray([])
       });
     }
-
     if (!this.candidateFormGroup || !this.professionalDetailsFormGroup || !this.keySkillsFormGroup) {
       this.cd.detectChanges();
     }
   }
-
   updateMobileValue(e: any) {
     if (!e || !e.number) {
       this.isVerified = '';
@@ -912,39 +814,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.candidateFormGroup?.get('mobileISDCode')?.setValue('');
       return;
     }
-
     if (!e.validNumber) {
       this.isVerified = '';
     }
-
     setTimeout(() => {
       this.changedCountryCode = e.countryCode;
     }, 0);
-
     let cleanedNumber = e.number.replace(/\D/g, '');
     if (cleanedNumber.length > 10) {
       cleanedNumber = cleanedNumber.slice(-10);
     }
-
     this.candidateFormGroup?.get('mobile')?.setValue(cleanedNumber);
     this.candidateFormGroup?.get('mobileISDCode')?.setValue(e.countryCode);
     this.isMobileValid = e.validNumber;
-
     const countryObj = this.masterData?.countries?.find(c => c.isdCode === e.countryCode);
     if (countryObj) {
       this.selectedCountry = countryObj?.isdCode;
     }
-
     this.cd.detectChanges();
   }
-
-
   addressDropdown() {
     this.obs = this.candidateFormGroup?.controls['address']?.valueChanges
       .pipe(debounceTime(200))
       .subscribe((data: any) => {
         if (this.currentSelectedLocation?.name === data) {
-
           this.showSuggestionDropdown = false
           return
         }
@@ -952,7 +845,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.serachLocations(temp)
       });
   }
-
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data
     this.candidateFormGroup.get('countryID')?.setValue(this.parserDetails.basicDetails.countryID)
@@ -969,7 +861,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.showSuggestionDropdown = false
       this.currentSelectedLocation = result?.result
       this.candidateFormGroup.get('address')?.setValue(result?.result?.name)
-
       let temp = result?.result
       let countryListTemp: any = this.masterData?.countries
       let selectedCountryTemp: any
@@ -984,11 +875,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         }
       })
-
       let stateListTemp: any = this.masterData?.states?.filter((dat: any) => {
         return dat?.countryID == selectedCountryTemp[0]?.countryID
       })
-
       let selectedState: any
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes("administrative_area_level_1")) {
@@ -1001,11 +890,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         }
       })
-
       let cityList: any = this.masterData?.cities?.filter((dat: any) => {
         return dat?.stateID == selectedState[0]?.stateID
       })
-
       let selectedCity: any
       for (const e of temp.address_components) {
         if (e?.types && (e?.types?.includes("administrative_area_level_2") || e?.types?.includes("administrative_area_level_3") || e?.types?.includes("locality"))) {
@@ -1018,55 +905,44 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         }
       }
-
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes("postal_code")) {
           this.candidateFormGroup.get('postalCode')?.setValue(e?.long_name)
         }
       })
     } catch {
-
     } finally {
       this.loadingService.hideLoading()
     }
   }
-
   async serachLocations(data: any) {
     if (!data) return
     let result = await lastValueFrom(this.companyService.searchLocationsLocal(data.replace(/,/g, '%2c').replace(/ /g, '%20')))
     this.showSuggestionDropdown = true
     this.locationSuggestionList = result.predictions
   }
-
   obs: Subscription = new Subscription
-
   hideDropdown() {
     setTimeout(() => {
       this.showSuggestionDropdown = false;
       this.obs?.unsubscribe();
     }, 200);
   }
-
   clearPostalCode() {
     this.candidateFormGroup?.get('postalCode')?.setValue('')
   }
-
   setPageOneValuesFromParser() {
-
     if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
       this.createInitialForms();
     }
-
     if (!this.candidateFormGroup) {
       return;
     }
-
     const p = this.parserDetails;
     const b = p?.basicDetails || {};
     const countryNameLower = (b.countryName ?? '').toLowerCase().trim();
     const stateNameLower = (b.stateName ?? '').toLowerCase().trim();
     const cityNameLower = (b.cityName ?? '').toLowerCase().trim();
-
     const countryID = this.masterData?.countries
       ?.find(c => (c.countryName ?? '').toLowerCase().includes(countryNameLower))
       ?.countryID;
@@ -1074,7 +950,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       const countryObj = this.masterData?.countries?.find(c => c.countryID === countryID);
       this.selectedCountry = countryObj?.isdCode || '';
     }
-
     let stateID: number | null = null;
     if (countryID && stateNameLower) {
       const stateObj = this.masterData?.states
@@ -1082,7 +957,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         ?.find(s => (s.stateName ?? '').toLowerCase().includes(stateNameLower));
       stateID = stateObj?.stateID ?? null;
     }
-
     let cityID: number | null = null;
     if (stateID) {
       this.setCities(stateID);
@@ -1091,17 +965,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         ?.find(x => (x.cityName ?? '').toLowerCase().includes(cityNameLower))
         ?.cityID ?? null;
     }
-
     if (!cityID && cityNameLower) {
-
-
       const exactMatch = this.masterData?.cities?.find(x =>
         (x.cityName ?? '').toLowerCase() === cityNameLower
       );
-
       if (exactMatch) {
         cityID = exactMatch.cityID;
-
         if (!stateID && exactMatch.stateID) {
           stateID = exactMatch.stateID;
         }
@@ -1110,10 +979,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           (x.cityName ?? '').toLowerCase().includes(cityNameLower) ||
           cityNameLower.includes((x.cityName ?? '').toLowerCase())
         );
-
         if (partialMatch) {
           cityID = partialMatch.cityID;
-
           if (!stateID && partialMatch.stateID) {
             stateID = partialMatch.stateID;
           }
@@ -1121,41 +988,30 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
     }
-
     const overallExp = typeof b.overallExperience === 'string'
       ? parseInt(b.overallExperience.match(/\d+/)?.[0] ?? '0', 10)
       : b.overallExperience ?? 0;
-
     let mobileNumber = b.Mobile || '';
     let mobileISDCode = '+91';
-
     if (mobileNumber) {
-
       const phoneData = this.parsePhoneNumber(mobileNumber);
       if (phoneData) {
-
         const validatedData = this.validateNumberAgainstCountries(phoneData.number);
         if (validatedData) {
-
           mobileNumber = validatedData.number;
           mobileISDCode = validatedData.countryCode;
-
           this.stablePhoneCountryCode = validatedData.countryCode;
           this.changedCountryCode = validatedData.countryCode;
-
           this.selectedCountry = validatedData.countryCode.replace('+', '');
-
           this.candidateFormGroup.patchValue({
             mobileISDCode: validatedData.countryCode
           });
         }
       }
     }
-
     if (!this.candidateFormGroup) {
       this.createInitialForms();
     }
-
     try {
       const formValues = {
         firstName: b.FirstName || '',
@@ -1173,27 +1029,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         cityID,
         locationID: cityID?.toString(),
       };
-
       this.candidateFormGroup.patchValue(formValues);
-
       if (cityID && this.formattedCity?.length > 0) {
         const selectedCity = this.formattedCity?.find(c => c.id === cityID);
         if (selectedCity && this.locationDropdown) {
           this.locationDropdown.selectedOption = selectedCity;
           this.locationDropdown.searchText = selectedCity.name;
           this.locationDropdown.writeValue(cityID?.toString());
-
           this.onLocationChange({ value: cityID });
         }
       }
-
       if (mobileISDCode) {
         this.stablePhoneCountryCode = mobileISDCode;
         this.changedCountryCode = mobileISDCode;
       }
-
       this.cd.detectChanges();
-
       if (mobileNumber) {
         setTimeout(() => {
           this.updateMobileValue({
@@ -1203,10 +1053,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           });
         }, 50);
       }
-
     } catch (error) {
     }
-
     const pd = p?.personalDetails || {};
     if (typeof pd.language === 'string') {
       pd.language = pd.language
@@ -1218,55 +1066,42 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       language: pd.language || [],
       dateOfBirth: pd.dateOfBirth ? new Date(pd.dateOfBirth) : null
     });
-
     if (!this.keySkillsFormGroup) {
       this.createInitialForms();
     }
-
     const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     if (!skillsFA) {
       this.createInitialForms();
       return;
     }
-
     skillsFA.clear();
-
     const parsedSkills = p.skills || [];
-
     for (let i = 0; i < parsedSkills.length; i++) {
       const skillObj = parsedSkills[i];
       const skillName = (skillObj.skill ?? '').trim();
       if (!skillName) continue;
-
       const fg = this.createKeySkillFormArray();
       const expStr = skillObj.yearsOfExperience?.toString() ?? '0';
       const [yPart, mPart] = expStr.split('.');
       const years = parseInt(yPart, 10) || 0;
       const months = mPart ? parseInt(mPart.charAt(0), 10) : 0;
-
       fg.patchValue({
         skillID: `custom_${i}`,
         skillName,
         yearsOfExperience: years,
         monthsOfExperience: months,
       });
-
       skillsFA.push(fg);
     }
-
     if (skillsFA.length === 0) {
       skillsFA.push(this.createKeySkillFormArray());
     }
-
     skillsFA.controls.forEach((control, index) => {
-
     });
-
     this.cleanupEmptySkills();
     this.autoFill = true;
     this.cd.detectChanges();
     this.formDataPopulationComplete = true;
-
     if (this.initialEmail && this.initialEmail.trim() !== '') {
       setTimeout(() => {
         this.candidateFormGroup.get('email')?.markAsTouched();
@@ -1274,23 +1109,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }, 200);
     }
   }
-
   private testSkillsMatching() {
-
     const testSkills = [
       'Angular', 'JavaScript', 'TypeScript', 'React', 'Node.js', 'Python',
       'fu ad', 'presto', 'premiere pro', 'console', 'check', 'what', 'getting'
     ];
-
     testSkills.forEach(skill => {
       let bestMatch = null;
       let bestConfidence = 0;
-
       for (const s of this.masterData?.skills || []) {
         const masterSkillName = s.skillName?.toLowerCase() || '';
         const parsedSkillName = skill.toLowerCase();
         let confidence = 0;
-
         if (masterSkillName === parsedSkillName) {
           confidence = 100;
         }
@@ -1305,7 +1135,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           const lengthDiff = Math.abs(masterSkillName.length - parsedSkillName.length);
           const maxLength = Math.max(masterSkillName.length, parsedSkillName.length);
           const lengthRatio = lengthDiff / maxLength;
-
           if (lengthRatio <= 0.3) {
             if (masterSkillName.includes(parsedSkillName) || parsedSkillName.includes(masterSkillName)) {
               confidence = Math.round(90 - (lengthRatio * 100));
@@ -1315,74 +1144,56 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         else if (confidence === 0) {
           const masterWords = masterSkillName.split(/\s+/).filter((w: string) => w.length > 2);
           const parsedWords = parsedSkillName.split(/\s+/).filter((w: string) => w.length > 2);
-
           if (masterWords.length > 1 || parsedWords.length > 1) {
             const commonWords = masterWords.filter((mw: string) => parsedWords.some((pw: string) =>
               mw === pw || (mw.length > 3 && pw.length > 3 && (mw.includes(pw) || pw.includes(mw)))
             ));
-
             if (commonWords.length > 0 && commonWords.length >= Math.min(masterWords.length, parsedWords.length) * 0.7) {
               confidence = Math.round(60 + (commonWords.length / Math.max(masterWords.length, parsedWords.length)) * 20);
             }
           }
         }
-
         if (confidence > bestConfidence) {
           bestConfidence = confidence;
           bestMatch = s;
         }
       }
-
       if (bestMatch && bestConfidence >= 60) {
       } else {
       }
     });
   }
-
   get keySkillsFormArray(): FormArray | null {
     if (!this.keySkillsFormGroup) {
       this.createInitialForms();
     }
-
     const formArray = this.keySkillsFormGroup?.get('keySkillData') as FormArray;
-
     if (formArray && formArray.length === 0 && !this.parserDetails) {
       formArray.push(this.createKeySkillFormArray());
     }
-
     return formArray || null;
   }
-
   isSkillsFormReady(): boolean {
     const candidateForm = this.candidateFormGroup;
     const skillsFormGroup = this.keySkillsFormGroup;
     const formArray = this.keySkillsFormArray;
     const controls = formArray?.controls;
-
     const isReady = !!(candidateForm && skillsFormGroup && formArray && controls && controls.length > 0);
-
-
     return isReady;
   }
-
   getSkillsFormArray(): AbstractControl[] {
     const formArray = this.keySkillsFormArray;
     const controls = formArray?.controls;
-
-
     return controls || [];
   }
-
   getFormControl(formGroup: AbstractControl, controlName: string): FormControl {
     const control = formGroup.get(controlName);
     return control as FormControl;
   }
-
   getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
     const control = data.get(controlName);
     return control as FormControl;
   }
-
   minimumExperienceValidator(control: AbstractControl): { [key: string]: any } | null {
     const value = control.value;
     if (value === null || value === undefined || value === 0) {
@@ -1390,7 +1201,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return null;
   }
-
   createKeySkillFormArray() {
     return new FormGroup({
       skillID: new FormControl<string>('', {
@@ -1405,7 +1215,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       userProfileID: new FormControl<number | null>(
         this.parserDetails?.basicDetails?.userProfileID ?? null
       ),
-
       yearsOfExperience: new FormControl<number>(0, {
         nonNullable: true,
         validators: [Validators.required, this.minimumExperienceValidator]
@@ -1418,8 +1227,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }),
     });
   }
-
-
   addKeySkill() {
     const formArray = this.keySkillsFormArray;
     if (formArray) {
@@ -1430,7 +1237,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       formArray.push(this.createKeySkillFormArray());
     }
   }
-
   removekeySkillData(index: any) {
     const formArray = this.keySkillsFormArray;
     if (formArray) {
@@ -1440,44 +1246,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   private cleanupEmptySkills(): void {
     const formArray = this.keySkillsFormArray;
     if (!formArray) return;
-
     for (let i = formArray.length - 1; i >= 0; i--) {
       const skillControl = formArray.at(i);
       if (skillControl && !skillControl.get('skillID')?.value && !skillControl.get('skillName')?.value) {
         formArray.removeAt(i);
       }
     }
-
     if (formArray.length === 0) {
       formArray.push(this.createKeySkillFormArray());
     }
   }
-
   getFilteredSkills(index: number): { skillID: string; skillName: string }[] {
     const formArray = this.keySkillsFormArray;
     if (!formArray || !formArray.controls || index >= formArray.controls.length) {
       return [];
     }
-
     const masterSkills = this.masterData?.skills || [];
     const currentSkillControl = formArray.controls[index];
-
     if (!currentSkillControl) {
       return [];
     }
-
     const currentSkillID = currentSkillControl.get('skillID')?.value;
     const currentSkillName = currentSkillControl.get('skillName')?.value;
-
     const allSkills = masterSkills.map((skill: any) => ({
       skillID: skill.skillID?.toString() || '',
       skillName: skill.skillName?.trim() || ''
     })).filter(skill => skill.skillName);
-
     const customSkills: { skillID: string; skillName: string }[] = formArray.controls
       .map((control, idx) => {
         const skillID = control.get('skillID')?.value;
@@ -1491,31 +1288,23 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return null;
       })
       .filter((skill): skill is { skillID: string; skillName: string } => skill !== null);
-
     const combinedSkills = [...allSkills, ...customSkills];
-
     const selectedSkillIDs = formArray.controls
       .map((control, idx) => idx !== index ? control.get('skillID')?.value : null)
       .filter(id => id && id !== '');
-
     let filteredSkills = combinedSkills.filter(skill =>
       skill && (!selectedSkillIDs.includes(skill.skillID) || skill.skillID === currentSkillID)
     );
-
     if (currentSkillName && !filteredSkills.find(s => s && s.skillName === currentSkillName)) {
       filteredSkills.unshift({
         skillID: currentSkillID || `custom_${index}`,
         skillName: currentSkillName
       });
     }
-
     if (index < 3) {
-
     }
-
     return filteredSkills;
   }
-
   getSkillDisplayName(skill: any): string {
     if (skill?.skillName) {
       return skill.skillName;
@@ -1527,12 +1316,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return 'Unknown Skill';
   }
-
   onFileChange(pFileList: any) {
     this.inputFileName = pFileList[0].name;
     this.file = pFileList[0];
   }
-
   onDOBChange() {
     if (!this.commonService.isEighteenOrOlder(this.professionalDetailsFormGroup.get('dateOfBirth').value)) {
       this.toastService.add({
@@ -1544,21 +1331,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.professionalDetailsFormGroup.get('dateOfBirth')?.setValue(null);
     }
   }
-
   setValue(e: any, formControl: AbstractControl | null, index?: any) {
     if (!formControl) {
       return;
     }
-
     setTimeout(() => {
       formControl.setValue(e.target.valueAsNumber)
       formControl.updateValueAndValidity();
     }, 100)
   }
-
   private filterValidSkills(inputSkills: string): string[] {
     const skillsArray = inputSkills.split(',').map(skill => skill.trim().toLowerCase());
-
     return skillsArray.map(inputSkill => {
       const match = this.masterData.skills.find(s =>
         s.skillName.toLowerCase().includes(inputSkill)
@@ -1566,47 +1349,35 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       return match ? match.skillName : null;
     }).filter(skill => skill !== null) as any;
   }
-
   setCities(stateId: any): void {
     this.cities = this.masterData?.cities
       ?.filter(s => s.stateID === stateId)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
   }
-
   onCountryChange(): void {
     const controls = this.candidateFormGroup.controls;
-
     controls.postalCode.setValue('');
     controls.postalCode.markAsPristine();
     controls.postalCode.markAsUntouched();
     controls.postalCode.updateValueAndValidity();
-
     controls.cityID.setValue(null);
     controls.stateID.setValue(null);
     this.cities = [];
     this.states = [];
-
     const countryId = controls['countryID'].value;
-
     if (countryId != null) {
       this.setStates(countryId);
       this.updatePostalCodeValidators(countryId);
-
       this.syncMobileCountryCode(countryId);
     }
   }
-
   syncMobileCountryCode(countryId: number): void {
     const selectedCountry = this.masterData?.countries?.find(c => c.countryID === countryId);
     if (selectedCountry && selectedCountry.isdCode) {
       this.selectedCountry = selectedCountry.isdCode;
-
       this.candidateFormGroup?.get('mobileISDCode')?.setValue(selectedCountry.isdCode);
-
-
     }
   }
-
   onStateChange(): void {
     const stateId = this.candidateFormGroup.controls['stateID'].value;
     this.candidateFormGroup.controls['cityID'].setValue(null);
@@ -1616,11 +1387,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.cities = [];
     }
   }
-
   updatePostalCodeValidators(countryId: number): void {
     const postalControl = this.candidateFormGroup.controls.postalCode;
     postalControl.clearValidators();
-
     if (countryId === 39) {
       postalControl.setValidators([
         Validators.pattern(/^[A-Za-z0-9\s\-]{5,10}$/)
@@ -1632,13 +1401,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         Validators.pattern(/^\d+$/)
       ]);
     }
-
     postalControl.updateValueAndValidity();
   }
-
   onPostalCodeKeyPress(event: KeyboardEvent): void {
     const selectedCountryId = this.candidateFormGroup.controls['countryID'].value;
-
     if (selectedCountryId !== 39) {
       const isDigit = /^[0-9]$/.test(event.key);
       if (!isDigit) {
@@ -1646,14 +1412,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   setStates(countryId: any): void {
     this.states = this.masterData?.states
       ?.filter(s => s.countryID === countryId)
       .sort((a, b) => a.stateName.localeCompare(b.stateName));
     if (this.states?.length) this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
   }
-
   getFormattedCityNames(selectedItems: any[]) {
     if (selectedItems) {
       return selectedItems.map(item => item.name.split('-')[0]).join(', ')
@@ -1662,22 +1426,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       return ''
     }
   }
-
   getFormattedCityName(city: any): string {
     return city.name.split('-')[0];
   }
-
   onClose() {
     this.filledFormPopup = false;
     this.autoFill = false;
     this.resumeUploadInProgress = false;
     this.hideLoadingScreen();
     this.addressDropdown();
-
     if (!this.isFromResumeParse) {
       this.clearFileInput();
     }
-
     if (this.candidateFormGroup) {
       this.candidateFormGroup.reset();
     }
@@ -1686,16 +1446,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     if (this.keySkillsFormGroup) {
       this.keySkillsFormGroup.reset();
-
       const skillsFA = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       if (skillsFA) {
         skillsFA.clear();
         skillsFA.push(this.createKeySkillFormArray());
       }
     }
-
     this.parserDetails = null;
-
     this.isParsing = false;
     this.visibleParsingSteps = [];
     this.currentParsingStep = 0;
@@ -1704,12 +1461,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.formDataPopulationComplete = false;
     this.updateUserFlag = false;
   }
-
   filterLanguage(event: AutoCompleteCompleteEvent) {
     let temp: any = this.languages
     this.Languageitemss = []
     let matchFound = 0
-
     temp.forEach((data: any) => {
       if (data.toLowerCase().startsWith(event.query.toLowerCase())) {
         matchFound++
@@ -1724,15 +1479,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         detail: `Language not available`
       });
     }
-
   }
-
   validateAndSubmitForm() {
     this.markFormGroupTouched(this.candidateFormGroup);
-
     if (this.keySkillsFormGroup) {
       this.markFormGroupTouched(this.keySkillsFormGroup);
-
       const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       if (skillsArray) {
         skillsArray.controls.forEach(skillControl => {
@@ -1744,7 +1495,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         });
       }
     }
-
     if (this.isFormValid()) {
       this.postCandidateInvitation();
     } else {
@@ -1756,7 +1506,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       });
     }
   }
-
   private markFormGroupTouched(formGroup: FormGroup | FormArray) {
     Object.keys(formGroup.controls).forEach(key => {
       const control = formGroup.get(key);
@@ -1770,10 +1519,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   private getMissingFieldNames(): string[] {
     const missingFields: string[] = [];
-
     if (this.candidateFormGroup.get('firstName')?.invalid && this.candidateFormGroup.get('firstName')?.touched) {
       missingFields.push('First Name');
     }
@@ -1789,7 +1536,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (this.candidateFormGroup.get('locationID')?.invalid && this.candidateFormGroup.get('locationID')?.touched) {
       missingFields.push('Location');
     }
-
     if (this.keySkillsFormGroup) {
       const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
       if (skillsArray) {
@@ -1797,7 +1543,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           if (skillControl instanceof FormGroup) {
             const skillName = skillControl.get('skillID')?.invalid && skillControl.get('skillID')?.touched;
             const yearsExp = skillControl.get('yearsOfExperience')?.invalid && skillControl.get('yearsOfExperience')?.touched;
-
             if (skillName) {
               missingFields.push(`Skill ${index + 1} Name`);
             }
@@ -1810,20 +1555,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return missingFields;
   }
-
   postCandidateInvitation() {
     if (this.isSubmitting) {
       return;
     }
-
     this.validateAndFixFormData();
-
     if (this.candidateFormGroup.valid) {
       this.isSubmitting = true;
       this.loadingService.showLoading();
       const parsed = this.parserDetails?.basicDetails;
       const skills = this.keySkillsFormGroup?.value?.keySkillData || [];
-
       if (!parsed) {
         this.toastService.add({
           severity: 'error',
@@ -1835,13 +1576,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return;
       }
       const email = this.candidateFormGroup?.value?.email;
-
       const cleanedSkills = skills.map((skill: any) => {
         let skillID = parseInt(skill.skillID) || 0;
         const skillName = skill.skillName || '';
         const yearsOfExperience = parseInt(skill.yearsOfExperience) || 0;
         const monthsOfExperience = parseInt(skill.monthsOfExperience) || 0;
-
         if (skillID === 0 && skillName) {
           const masterSkill = this.masterData?.skills?.find(s =>
             s.skillName?.toLowerCase() === skillName.toLowerCase()
@@ -1851,7 +1590,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           } else {
           }
         }
-
         return {
           userSkillID: 0,
           skillName: skillName,
@@ -1866,7 +1604,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           isDeleted: false
         };
       }).filter((skill: any) => skill.skillName && skill.skillName.trim() !== '');
-
       if (!this.candidateFormGroup?.value?.firstName || !this.candidateFormGroup?.value?.lastName || !this.candidateFormGroup?.value?.email) {
         this.toastService.add({
           severity: 'error',
@@ -1877,23 +1614,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       let finalStateID = this.candidateFormGroup?.value?.stateID || 0;
       const finalCityID = this.candidateFormGroup?.value?.cityID || 0;
-
       if (finalStateID === 0 && finalCityID > 0) {
         const cityData = this.masterData?.cities?.find(c => c.cityID === finalCityID);
         if (cityData && cityData.stateID) {
           finalStateID = cityData.stateID;
         }
       }
-
       const countryID = this.candidateFormGroup?.value?.countryID;
       const mobile = this.candidateFormGroup?.value?.mobile || '';
       const firstName = this.candidateFormGroup?.value?.firstName || '';
       const lastName = this.candidateFormGroup?.value?.lastName || '';
-
-
       let finalCountryID = countryID;
       if (!finalCountryID || finalCountryID === 0 || finalCountryID === '') {
         const locationID = this.candidateFormGroup?.value?.locationID;
@@ -1912,7 +1644,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         }
       }
-
       if (!finalCountryID || finalCountryID === 0 || finalCountryID === '') {
         this.toastService.add({
           severity: 'error',
@@ -1923,7 +1654,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (finalStateID === 0) {
         this.toastService.add({
           severity: 'error',
@@ -1934,7 +1664,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (finalCityID === 0) {
         this.toastService.add({
           severity: 'error',
@@ -1945,7 +1674,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (!firstName || firstName.trim() === '') {
         this.toastService.add({
           severity: 'error',
@@ -1956,7 +1684,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (!lastName || lastName.trim() === '') {
         this.toastService.add({
           severity: 'error',
@@ -1967,7 +1694,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (!email || email.trim() === '') {
         this.toastService.add({
           severity: 'error',
@@ -1978,7 +1704,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       if (!mobile || mobile.trim() === '') {
         this.toastService.add({
           severity: 'error',
@@ -1989,7 +1714,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         return;
       }
-
       const payload = {
         countryID: finalCountryID,
         mobile: mobile,
@@ -2012,7 +1736,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         userSkills: cleanedSkills,
         updateUser: this.updateUserFlag
       };
-
       this.cs.postCandidateInvitation2(payload).subscribe({
         next: (response: any) => {
           this.toastService.add({
@@ -2024,7 +1747,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             FirstName: payload.firstName,
             LastName: payload.lastName
           };
-
           this.onClose();
           if (this.isFromResumeParse) {
             this.lastUploadedCandidateEmail = payload.email;
@@ -2050,18 +1772,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.loadingService.hideLoading();
     }
   }
-
   validateAndFixFormData(): void {
     const currentStateID = this.candidateFormGroup?.get('stateID')?.value;
     const currentCityID = this.candidateFormGroup?.get('cityID')?.value;
-
     if ((!currentStateID || currentStateID === 0 || currentStateID === '') && currentCityID && currentCityID > 0) {
       const cityData = this.masterData?.cities?.find(c => c.cityID === currentCityID);
       if (cityData && cityData.stateID) {
         this.candidateFormGroup?.get('stateID')?.setValue(cityData.stateID);
       }
     }
-
     const locationID = this.candidateFormGroup?.get('locationID')?.value;
     if ((!currentCityID || currentCityID === 0 || currentCityID === '') && locationID) {
       const cityData = this.masterData?.cities?.find(c => c.cityID === parseInt(locationID));
@@ -2073,7 +1792,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   markAllAsTouched(formGroup: FormGroup): void {
     Object.values(formGroup.controls).forEach(control => {
       control.markAsTouched();
@@ -2082,20 +1800,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   rescheduleInterview(indd: number) {
     this.interviewForm.patchValue({
       candidateEmail: this.candidateList[indd].email,
       round: this.candidateList[indd].currentRound,
       jobPostCode: this.jobData.jobPostCode
     })
-
     if (this.candidateList[indd].interviewType != 1 && !this.candidateList[indd].currentRound) {
       this.interviewForm.patchValue({
         round: 1
       })
     }
-
     if (this.interviewForm.get('interviewerType')?.value && this.filteredInterviewers?.length > 0) {
       this.interviewForm.get('interviewerEmail')?.enable();
     } else {
@@ -2105,9 +1820,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.interviewForm.controls['startTime'].valueChanges.subscribe(val => {
       this.updateMinSelectableTime(val);
     })
-
   }
-
   ngAfterViewInit(): void {
     if (this.toggleablePanel) {
       this.toggleablePanel.collapseIcon = 'pi pi-chevron-down';
@@ -2142,55 +1855,44 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.toggleablePanel7.expandIcon = 'pi pi-chevron-up';
     }
   }
-
   onApplyFilterClick() {
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.filterForm.get('searchParameter')?.setValue(this.filterForm.get('searchParameter')?.value?.trim() || '');
     this.applyClientSideSearch();
   }
-
   applyClientSideSearch() {
     const searchTerm = this.filterForm.get('searchParameter')?.value || '';
-
     if (this.allCandidates.length === 0) {
       if (!this.isLoadingCandidates) {
         this.fetchAllCandidate();
       }
       return;
     }
-
     if (searchTerm && searchTerm.trim() !== '') {
       const searchLower = searchTerm.toLowerCase().trim();
       this.filteredCandidates = this.allCandidates.filter((candidate: any) => {
         const candidateName = (candidate.name || '').toLowerCase();
         const candidateEmail = (candidate.email || '').toLowerCase();
-
         const skills = candidate.skills || [];
         const skillNames = skills.map((skill: any) => (skill.skillName || '').toLowerCase()).join(' ');
-
         const currentLocation = this.getLocationName(candidate.currentLocationCityID).toLowerCase();
         const preferredLocation = this.getLocationName(candidate.preferedLocationCityID).toLowerCase();
-
         const educations = candidate.educations || [];
         const educationInfo = educations.map((edu: any) => {
           const degreeName = this.getDegreeName(edu.degreeID).toLowerCase();
           const schoolName = (edu.school || '').toLowerCase();
           return `${degreeName} ${schoolName}`;
         }).join(' ');
-
         const employments = candidate.employments || [];
         const employmentInfo = employments.map((emp: any) => {
           const companyName = (emp.companyName || '').toLowerCase();
           const jobTitle = (emp.jobTitle || '').toLowerCase();
           return `${companyName} ${jobTitle}`;
         }).join(' ');
-
         const professionalSummary = (candidate.professionalSummary || '').toLowerCase();
-
         const experience = (candidate.experience || 0).toString().toLowerCase();
         const experienceText = `${experience} year${parseInt(experience) > 1 ? 's' : ''}`;
         const fresherTerms = ['fresher', 'fresh', 'entry level', '0 year', '0 years', 'no experience'];
-
         return candidateName.includes(searchLower) ||
           candidateEmail.includes(searchLower) ||
           skillNames.includes(searchLower) ||
@@ -2206,7 +1908,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     } else {
       this.filteredCandidates = [...this.allCandidates];
     }
-
     const educationFilter = this.filterForm.get('education')?.value;
     if (educationFilter && educationFilter.trim() !== '') {
       const educationLower = educationFilter.toLowerCase().trim();
@@ -2221,7 +1922,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return matches;
       });
     }
-
     const designationFilter = this.filterForm.get('designation')?.value;
     if (designationFilter && designationFilter.trim() !== '') {
       const designationLower = designationFilter.toLowerCase().trim();
@@ -2235,7 +1935,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return matches;
       });
     }
-
     const interviewStatusFilter = this.filterForm.get('interviewStatus')?.value;
     if (interviewStatusFilter && interviewStatusFilter.length > 0) {
       this.filteredCandidates = this.filteredCandidates.filter((candidate: any) => {
@@ -2247,31 +1946,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return matchesStatus;
       });
     }
-
     this.applyClientSidePagination();
   }
-
   applyClientSidePagination() {
     const pageSize = 10;
     const currentPage = this.filterForm.value.pageOffSet || 1;
-
     this.totalRecords = this.filteredCandidates.length;
     this.totalPages = Math.ceil(this.totalRecords / pageSize);
-
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
     this.candidateList = this.filteredCandidates.slice(startIndex, endIndex);
-
     this.paginationArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
   }
-
   paginateList(page: number) {
     if (page >= 1 && page <= this.totalPages) {
       this.filterForm.get('pageOffSet')?.setValue(page);
       this.applyClientSidePagination();
     }
   }
-
   onClearFilterClick() {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("job-seekers-applied-filter");
@@ -2282,26 +1974,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.filteredCandidates = [...this.allCandidates];
     this.applyClientSidePagination();
   }
-
   fetchAllCandidate(triggerResumeUpload: boolean = false) {
     if (!this.filterForm.get('jobPostID')?.value && this.jobId) {
       this.filterForm.patchValue({ jobPostID: this.jobId });
     }
-
     const jobPostID = this.filterForm.get('jobPostID')?.value;
     if (!jobPostID) {
       this.loader.hideLoading();
       return;
     }
-
     const currentSortBy = this.filterForm.get('sortBy')?.value;
     if (!currentSortBy || currentSortBy === '') {
       this.filterForm.patchValue({ sortBy: 'AppliedDate_Asc' });
     }
-
     if (this.allCandidates.length === 0 && !this.isLoadingCandidates) {
       this.isLoadingCandidates = true;
-
       setTimeout(() => {
         if (this.isLoadingCandidates) {
           this.isLoadingCandidates = false;
@@ -2310,78 +1997,59 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     } else if (this.isLoadingCandidates) {
       return;
     }
-
     this.loader.showLoading()
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-seekers-applied-filter", JSON.stringify(this.filterForm.value));
     }
-
     const backendPayload = { ...this.filterForm.value };
-
     if (!backendPayload.location || !Array.isArray(backendPayload.location)) {
       backendPayload.location = [];
     }
-
     if (!backendPayload.skills || !Array.isArray(backendPayload.skills)) {
       backendPayload.skills = [];
     }
-
     if (!backendPayload.departmentAndRole || !Array.isArray(backendPayload.departmentAndRole)) {
       backendPayload.departmentAndRole = [];
     }
-
     if (!backendPayload.industry || !Array.isArray(backendPayload.industry)) {
       backendPayload.industry = [];
     }
-
     if (!backendPayload.interviewStatus || !Array.isArray(backendPayload.interviewStatus) || backendPayload.interviewStatus.length === 0) {
       delete backendPayload.interviewStatus;
     }
-
     const searchTerm = backendPayload.searchParameter || '';
     backendPayload.searchParameter = '';
-
     if (!backendPayload.currentCompany || backendPayload.currentCompany.trim() === '') {
       delete backendPayload.currentCompany;
     }
-
     if (!backendPayload.currentDesignation || backendPayload.currentDesignation.trim() === '') {
       delete backendPayload.currentDesignation;
     }
-
     if (!backendPayload.education || backendPayload.education.trim() === '') {
       delete backendPayload.education;
     }
-
     if (!backendPayload.designation || backendPayload.designation.trim() === '') {
       delete backendPayload.designation;
     }
-
     if (!backendPayload.minExp || backendPayload.minExp === 0) {
       backendPayload.minExp = null;
     }
-
     if (!backendPayload.maxExp || backendPayload.maxExp === 0) {
       backendPayload.maxExp = null;
     }
-
     if (!backendPayload.minSal || backendPayload.minSal === 0) {
       backendPayload.minSal = null;
     }
-
     if (!backendPayload.maxSal || backendPayload.maxSal === 0) {
       backendPayload.maxSal = null;
     }
-
     if (backendPayload.sortBy && typeof backendPayload.sortBy === 'object' && backendPayload.sortBy.value) {
       backendPayload.sortBy = backendPayload.sortBy.value;
     } else if (!backendPayload.sortBy) {
       backendPayload.sortBy = 'AppliedDate_Asc';
     }
-
     backendPayload.pageSize = 1000;
     backendPayload.pageOffSet = 1;
-
     this.service.getAppliedJobSeeker(backendPayload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
@@ -2389,14 +2057,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             this.setValueCount(data.data[key])
           }
         })
-
         this.paginationArray = []
         this.candidateList = []
         let allCandidates = data.data.appliedCandidates
-
         this.totalRecords = data.data.totalRecords || allCandidates.length;
         this.totalPages = data.data.totalPages || Math.ceil(this.totalRecords / (this.filterForm.value.pageSize || 10));
-
         if (searchTerm && searchTerm.trim() !== '') {
           const searchLower = searchTerm.toLowerCase().trim();
           allCandidates = allCandidates.filter((candidate: any) => {
@@ -2405,20 +2070,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             return candidateName.includes(searchLower) || candidateEmail.includes(searchLower);
           });
         }
-
         this.allCandidates = allCandidates;
         this.filteredCandidates = [...allCandidates];
         this.applyClientSideSearch();
         this.populateInterviewStatusFromCandidates();
-
         this.candidateList = this.candidateList.map((e: any) => {
-
           if (e.skills && Array.isArray(e.skills) && this.masterData?.skills) {
             e.skills = e.skills.map((skill: any) => {
               if (skill.skillName && skill.skillName.trim() !== '') {
                 return skill;
               }
-
               const masterSkill = this.masterData.skills.find((ms: any) => ms.skillID === skill.skillID);
               return {
                 ...skill,
@@ -2426,11 +2087,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
               };
             });
           }
-
           const selectedInterviewType = this.masterData.interviewTypes.find(
             type => type.interviewTypeID === e.currentRound
           );
-
           if (selectedInterviewType && ["Virtual", "Coding Test"].includes(selectedInterviewType.interviewTypeName)) {
             e.interviewType = selectedInterviewType.interviewTypeID;
             e.interviewTypeName = selectedInterviewType.interviewTypeName;
@@ -2464,21 +2123,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           formObject['status'] = formObject['status'] == '' ? 'Applied' : formObject['status']
           return formObject
         })
-
         this.populateInterviewStatusFromCandidates();
-
         if (triggerResumeUpload && this.isFromResumeParse && this.lastUploadedCandidateEmail) {
           const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
           const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
-
           if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
             this.currentUploadedUserID = matched.userID;
-
             if (this.file && this.file instanceof File) {
               this.resumeUploadInProgress = true;
-
-              setTimeout(() => {
-                this.uploadParsedResumeFile(this.currentUploadedUserID);
+              setTimeout(async () => {
+                await this.uploadParsedResumeFile(this.currentUploadedUserID);
               }, 1000);
             } else {
               setTimeout(() => {
@@ -2488,8 +2142,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           } else {
             if (this.currentUploadedUserID && this.file && this.file instanceof File) {
               this.resumeUploadInProgress = true;
-              setTimeout(() => {
-                this.uploadParsedResumeFile(this.currentUploadedUserID);
+              setTimeout(async () => {
+                await this.uploadParsedResumeFile(this.currentUploadedUserID);
               }, 1000);
             } else {
               setTimeout(() => {
@@ -2498,11 +2152,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             }
           }
         }
-
         setTimeout(() => {
           this.ensureResumeUpload();
         }, 2000);
-
         this.isLoadingCandidates = false;
         this.loader.hideLoading()
       },
@@ -2519,56 +2171,43 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     })
   }
-
-  uploadParsedResumeFile(userID: number | null, retryCount: number = 0) {
+  async uploadParsedResumeFile(userID: number | null, retryCount: number = 0): Promise<void> {
     if (!this.file) {
       if (retryCount < 5) {
-        setTimeout(() => {
-          this.uploadParsedResumeFile(userID, retryCount + 1);
-        }, 2000);
-        return;
+        await this.delay(2000);
+        return this.uploadParsedResumeFile(userID, retryCount + 1);
       }
       this.isFromResumeParse = false;
       this.resumeUploadInProgress = false;
       return;
     }
-
     if (!userID || typeof userID !== 'number' || userID <= 0) {
       if (retryCount < 5) {
-        setTimeout(() => {
-          this.uploadParsedResumeFile(userID, retryCount + 1);
-        }, 2000);
-        return;
+        await this.delay(2000);
+        return this.uploadParsedResumeFile(userID, retryCount + 1);
       }
       this.isFromResumeParse = false;
       this.resumeUploadInProgress = false;
       return;
     }
-
     if (!(this.file instanceof File)) {
       if (retryCount < 5) {
-        setTimeout(() => {
-          this.uploadParsedResumeFile(userID, retryCount + 1);
-        }, 2000);
-        return;
+        await this.delay(2000);
+        return this.uploadParsedResumeFile(userID, retryCount + 1);
       }
       this.isFromResumeParse = false;
       this.resumeUploadInProgress = false;
       return;
     }
-
     if (this.file.size === 0) {
       if (retryCount < 5) {
-        setTimeout(() => {
-          this.uploadParsedResumeFile(userID, retryCount + 1);
-        }, 2000);
-        return;
+        await this.delay(2000);
+        return this.uploadParsedResumeFile(userID, retryCount + 1);
       }
       this.isFromResumeParse = false;
       this.resumeUploadInProgress = false;
       return;
     }
-
     const maxSize = 5 * 1024 * 1024;
     if (this.file.size > maxSize) {
       this.toastService.add({
@@ -2580,7 +2219,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.resumeUploadInProgress = false;
       return;
     }
-
     const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!allowedTypes.includes(this.file.type)) {
       this.toastService.add({
@@ -2592,37 +2230,61 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.resumeUploadInProgress = false;
       return;
     }
-
     const fileName = this.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     if (fileName !== this.file.name) {
       this.file = new File([this.file], fileName, { type: this.file.type });
     }
-
-    this.cs.uploadCanddiateResume(userID, this.file).subscribe({
-      next: (uploadRes: any) => {
-        this.uploadedFileName = this.file.name;
+    try {
+      const uploadRes = await firstValueFrom(this.cs.uploadCanddiateResume(userID, this.file));
+      this.uploadedFileName = this.file.name;
+      this.toastService.add({
+        severity: 'success',
+        summary: 'Success',
+        detail: 'Resume uploaded successfully!'
+      });
+      this.clearFileInput();
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
+    } catch (error: any) {
+      let errorMessage = 'Unknown error';
+      if (error.error && typeof error.error === 'object') {
+        errorMessage = error.error.message || error.error.error || JSON.stringify(error.error);
+      } else if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      if (error.status === 405) {
         this.toastService.add({
           severity: 'success',
           summary: 'Success',
-          detail: 'Resume uploaded successfully!'
+          detail: 'Candidate information has been saved successfully.'
         });
-
         this.clearFileInput();
         this.isFromResumeParse = false;
         this.resumeUploadInProgress = false;
-      },
-      error: (error: any) => {
-        let errorMessage = 'Unknown error';
-
-        if (error.error && typeof error.error === 'object') {
-          errorMessage = error.error.message || error.error.error || JSON.stringify(error.error);
-        } else if (error.error && typeof error.error === 'string') {
-          errorMessage = error.error;
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-
-        if (error.status === 405) {
+        return;
+      }
+      if (error.status === 400) {
+        const isFolderError = errorMessage.toLowerCase().includes('folder not exist') ||
+          errorMessage.toLowerCase().includes('folder not exits') ||
+          errorMessage.toLowerCase().includes('folder does not exist') ||
+          errorMessage.toLowerCase().includes('directory not found');
+        if (isFolderError) {
+          if (retryCount < 3) {
+            await this.delay(3000);
+            return this.uploadParsedResumeFile(userID, retryCount + 1);
+          } else {
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Candidate information has been saved successfully. Resume upload will be handled by the server administrator.'
+            });
+            this.clearFileInput();
+            this.isFromResumeParse = false;
+            this.resumeUploadInProgress = false;
+          }
+        } else {
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -2631,102 +2293,58 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.clearFileInput();
           this.isFromResumeParse = false;
           this.resumeUploadInProgress = false;
-          return;
         }
-
-        if (error.status === 400) {
-          const isFolderError = errorMessage.toLowerCase().includes('folder not exist') ||
-            errorMessage.toLowerCase().includes('folder not exits') ||
-            errorMessage.toLowerCase().includes('folder does not exist') ||
-            errorMessage.toLowerCase().includes('directory not found');
-
-          if (isFolderError) {
-            if (retryCount < 3) {
-              setTimeout(() => {
-                this.uploadParsedResumeFile(userID, retryCount + 1);
-              }, 3000);
-              return;
-            } else {
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Success',
-                detail: 'Candidate information has been saved successfully. Resume upload will be handled by the server administrator.'
-              });
-              this.clearFileInput();
-              this.isFromResumeParse = false;
-              this.resumeUploadInProgress = false;
-            }
-          } else {
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Candidate information has been saved successfully.'
-            });
-            this.clearFileInput();
-            this.isFromResumeParse = false;
-            this.resumeUploadInProgress = false;
-          }
-        } else if (error.status === 0 || !error.status) {
-          if (retryCount < 5) {
-            const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
-            setTimeout(() => {
-              this.uploadParsedResumeFile(userID, retryCount + 1);
-            }, delay);
-            return;
-          }
-          this.isFromResumeParse = false;
-          this.resumeUploadInProgress = false;
-        } else if (error.status >= 500) {
-          if (retryCount < 5) {
-            const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
-            setTimeout(() => {
-              this.uploadParsedResumeFile(userID, retryCount + 1);
-            }, delay);
-            return;
-          }
-          this.isFromResumeParse = false;
-          this.resumeUploadInProgress = false;
-        } else {
-          // Other errors - retry a few times
-          if (retryCount < 3) {
-            setTimeout(() => {
-              this.uploadParsedResumeFile(userID, retryCount + 1);
-            }, 3000);
-            return;
-          }
-          this.isFromResumeParse = false;
-          this.resumeUploadInProgress = false;
+      } else if (error.status === 0 || !error.status) {
+        if (retryCount < 5) {
+          const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
+          await this.delay(delay);
+          return this.uploadParsedResumeFile(userID, retryCount + 1);
         }
-      },
-      complete: () => {
         this.isFromResumeParse = false;
         this.resumeUploadInProgress = false;
-        this.loader.hideLoading();
+      } else if (error.status >= 500) {
+        if (retryCount < 5) {
+          const delay = Math.min(2000 * Math.pow(2, retryCount), 30000); // Max 30 seconds
+          await this.delay(delay);
+          return this.uploadParsedResumeFile(userID, retryCount + 1);
+        }
+        this.isFromResumeParse = false;
+        this.resumeUploadInProgress = false;
+      } else {
+        // Other errors - retry a few times
+        if (retryCount < 3) {
+          await this.delay(3000);
+          return this.uploadParsedResumeFile(userID, retryCount + 1);
+        }
+        this.isFromResumeParse = false;
+        this.resumeUploadInProgress = false;
       }
-    });
+    } finally {
+      this.isFromResumeParse = false;
+      this.resumeUploadInProgress = false;
+      this.loader.hideLoading();
+    }
   }
-
+  private delay(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
   private ensureResumeUpload(retryCount: number = 0) {
     if (this.isFromResumeParse &&
       this.lastUploadedCandidateEmail &&
       this.validateFileState() &&
       !this.resumeUploadInProgress) {
-
       const parsedEmail = this.lastUploadedCandidateEmail.toLowerCase();
       const matched = this.candidateList.find((c: any) => c.email?.toLowerCase() === parsedEmail);
-
       if (matched?.userID && typeof matched.userID === 'number' && matched.userID > 0) {
         this.currentUploadedUserID = matched.userID;
         this.resumeUploadInProgress = true;
-
-        setTimeout(() => {
-          this.uploadParsedResumeFile(this.currentUploadedUserID);
+        setTimeout(async () => {
+          await this.uploadParsedResumeFile(this.currentUploadedUserID);
         }, 1000);
       } else if (this.currentUploadedUserID && typeof this.currentUploadedUserID === 'number' && this.currentUploadedUserID > 0) {
         this.resumeUploadInProgress = true;
-
-        setTimeout(() => {
-          this.uploadParsedResumeFile(this.currentUploadedUserID);
+        setTimeout(async () => {
+          await this.uploadParsedResumeFile(this.currentUploadedUserID);
         }, 1000);
       } else {
         if (retryCount < 10) {
@@ -2740,37 +2358,29 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   public retryResumeUpload() {
     this.resumeUploadInProgress = false;
     this.ensureResumeUpload();
   }
-
   private validateFileState(): boolean {
     if (!this.file) {
       return false;
     }
-
     if (!(this.file instanceof File)) {
       return false;
     }
-
     if (this.file.size === 0) {
       return false;
     }
-
     if (this.file.size > 5 * 1024 * 1024) {
       return false;
     }
-
     const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (!allowedTypes.includes(this.file.type)) {
       return false;
     }
-
     return true;
   }
-
   setValueCount(data: any) {
     if (data.length == 0) return
     let temp = Object.keys(data[0])[0]
@@ -2786,7 +2396,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       });
     }
-
     if (temp.startsWith('industry')) {
       data.forEach((element: any) => {
         let indexTemp = this.IndustryFilterList.findIndex((industry: any) => element.industryID === industry.industryID)
@@ -2799,7 +2408,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       });
     }
-
     if (temp.startsWith('location')) {
       data.forEach((element: any) => {
         let indexTemp = this.locationFilterList.findIndex((cities: any) => element.locationID === cities.cityID)
@@ -2812,7 +2420,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       });
     }
-
     if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
         let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
@@ -2824,12 +2431,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList))
         }
       });
-
       this.populateInterviewStatusFromCandidates();
     }
-
   }
-
   getLocationCount() {
     let count = 0
     if (this.locationFilterList.length > 0) {
@@ -2841,7 +2445,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return count
   }
-
   getCheckedLocation(id: any) {
     let temp = this.filterForm.value.location
     let ind = 0
@@ -2851,7 +2454,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return false
   }
-
   locationClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.location
     if (e.target.checked) {
@@ -2865,7 +2467,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.filterForm.get('location')?.setValue(temp)
     }
   }
-
   getDepartmentCount() {
     let count = 0
     if (this.departmentFilterList.length > 0) {
@@ -2877,7 +2478,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return count
   }
-
   getCheckedDepartment(id: any) {
     let temp = this.filterForm.value.departmentAndRole
     let ind = 0
@@ -2887,7 +2487,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return false
   }
-
   DepartmentClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.departmentAndRole
     if (e.target.checked) {
@@ -2901,7 +2500,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.filterForm.get('departmentAndRole')?.setValue(temp)
     }
   }
-
   searchDepartment(e: any) {
     let temp = JSON.parse(JSON.stringify(this.departmentFilterListMaster))
     if (temp.length == 0) {
@@ -2920,7 +2518,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.departmentFilterList = this.departmentFilterListMaster
     }
   }
-
   getIndustryCount() {
     let count = 0
     if (this.IndustryFilterList.length > 0) {
@@ -2932,7 +2529,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return count
   }
-
   getCheckedIndustry(id: any) {
     let temp = this.filterForm.value.industry
     let ind = 0
@@ -2942,7 +2538,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return false
   }
-
   IndustryClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.industry
     if (e.target.checked) {
@@ -2956,7 +2551,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.filterForm.get('industry')?.setValue(temp)
     }
   }
-
   searchIndustry(e: any) {
     let temp = JSON.parse(JSON.stringify(this.IndustryFilterListMaster))
     if (temp.length == 0) {
@@ -2975,7 +2569,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.IndustryFilterList = this.IndustryFilterListMaster
     }
   }
-
   SkillsClicked(e: any, data: any) {
     let temp: any = this.filterForm.value.skills;
     if (e.target.checked) {
@@ -2987,7 +2580,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.filterForm.get('skills')?.setValue(temp);
     this.sortCheckedSkillsToTop();
   }
-
   sortCheckedSkillsToTop() {
     this.skillsFilterList.sort((a: any, b: any) => {
       const aChecked = this.getCheckedSkills(a.skillID);
@@ -2995,12 +2587,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       return Number(bChecked) - Number(aChecked);
     });
   }
-
   getCheckedSkills(id: any) {
     let temp = this.filterForm.value.skills;
     return temp.includes(id);
   }
-
   searchSkills(e: any) {
     let temp = JSON.parse(JSON.stringify(this.skillsFilterListMaster))
     if (temp.length == 0) {
@@ -3020,7 +2610,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.sortCheckedSkillsToTop();
   }
-
   getStatusCount() {
     let count = 0
     if (this.interviewStatusList.length > 0) {
@@ -3032,7 +2621,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return count
   }
-
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus;
     if (!temp || !Array.isArray(temp)) {
@@ -3045,7 +2633,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return false;
   }
-
   statusChecked(e: any, data: any) {
     let temp: any = this.filterForm.value.interviewStatus || [];
     if (e.target.checked) {
@@ -3058,7 +2645,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.filterForm.get('interviewStatus')?.setValue(temp);
     }
   }
-
   searchStatus(e: any) {
     let temp = JSON.parse(JSON.stringify(this.interviewStatusListMaster))
     if (e?.target?.value.length >= 1) {
@@ -3074,11 +2660,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.interviewStatusList = this.interviewStatusListMaster
     }
   }
-
   toggleStatus(data: any): void {
     let temp: any = this.filterForm.value.interviewStatus || [];
     const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
-
     if (index === -1) {
       temp.push(data.name.toLowerCase());
     } else {
@@ -3086,7 +2670,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.filterForm.get('interviewStatus')?.setValue([...temp]);
   }
-
   getStatusDisplayName(statusName: any): string {
     switch (statusName) {
       case 'Shortlisted':
@@ -3131,22 +2714,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return statusName;
     }
   }
-
   populateInterviewStatusFromCandidates() {
     this.interviewStatusList.forEach((status: any) => {
       status.display = false;
       status.count = 0;
     });
-
     const allCandidateStatuses = this.candidateList.map((candidate: any) => candidate.status || 'Applied');
     const uniqueStatuses: string[] = [...new Set(allCandidateStatuses)] as string[];
-
     uniqueStatuses.forEach((candidateStatus: string) => {
-
       let matchingStatus = this.interviewStatusList.find((status: any) =>
         status.name.toLowerCase() === candidateStatus.toLowerCase()
       );
-
       if (!matchingStatus) {
         const statusVariations: { [key: string]: string } = {
           'Inprogress': 'Inprogress',
@@ -3159,13 +2737,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           'NoShow': 'NoShow',
           'No Show': 'NoShow'
         };
-
         const mappedStatus = statusVariations[candidateStatus] || candidateStatus;
         matchingStatus = this.interviewStatusList.find((status: any) =>
           status.name.toLowerCase() === mappedStatus.toLowerCase()
         );
       }
-
       if (matchingStatus) {
         matchingStatus.display = true;
         matchingStatus.count = allCandidateStatuses.filter((s: string) => s.toLowerCase() === candidateStatus.toLowerCase()).length;
@@ -3174,7 +2750,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.interviewStatusListMaster = JSON.parse(JSON.stringify(this.interviewStatusList));
     this.interviewStatusList = this.interviewStatusList.filter((status: any) => status.display);
   }
-
   isImageValid(imageUrl: string): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       const img = new Image();
@@ -3187,9 +2762,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       img.src = imageUrl;
     });
   }
-
   candiateAppliedStatusChanged(event: any, data: any) {
-
     let formObject = <any>{}
     formObject.jobPostID = this.jobId
     formObject.userID = data.userID
@@ -3197,14 +2770,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     formObject.status = event.value
     formObject.modifiedBy = this.loginData.email
     formObject.modifiedDate = new Date()
-
   }
-
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
     this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}&interviewScheduleID=${data.interviewScheduleID}`);
   }
-
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
@@ -3231,9 +2801,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     })
   }
-
   redirectToManualScheduler(data: any) {
-
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));
     const titleToSend = this.jobData?.jobPostTitle || this.jobData?.jobTitle || this.jobData?.title || null;
     if (titleToSend) {
@@ -3243,7 +2811,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (designationToSend) {
       sessionStorage.setItem('scheduleCurrentDesignation', designationToSend);
     }
-
     const navigationParams = {
       queryParams: {
         userID: data.userID,
@@ -3259,20 +2826,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         backUrl: this.router.url
       }
     };
-
-
     this.router.navigate([`/company/jobs/schedule-interview-tzv02`], navigationParams)
       .then(() => {
       })
       .catch((error) => {
       });
   }
-
   getStatus(statusName: string) {
     const jobStatusItem = this.jobStatus.find((status: any) => status?.value == statusName);
     return jobStatusItem?.name || this.getStatusDisplayName(statusName);
   }
-
   getStatusColors(status: any): { background: string; text: string } {
     switch ((status || '').toLowerCase()) {
       case 'rejected':
@@ -3311,29 +2874,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       case 'feedbackpending':
         return { background: '#FFF8E1', text: '#FFB300' };
       case 'specialinterviewscheduled':
-        return { background: '#E3F2FD', text: '#0465CB' }; 
+        return { background: '#E3F2FD', text: '#0465CB' };
       case 'actionneeded':
         return { background: '#FFF8E1', text: '#FFB300' };
       default:
         return { background: '#F3F6FB', text: '#004D73' };
     }
   }
-
   handleNavigation(targetUrl: string): void {
     const allowedRoutes = [
       '/company/job-seeker-profile',
       '/company/jobs/view-jobs',
     ];
-
     const isAllowed = allowedRoutes.some((route) =>
       targetUrl.startsWith(route)
     );
-
     if (!isAllowed) {
       localStorage.removeItem('filterData');
     }
   }
-
   ngOnDestroy(): void {
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
@@ -3352,41 +2911,33 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.resumeUploadInProgress = false;
   }
-
   private getLocationName(cityID: number): string {
     if (!cityID) return 'N/A';
     const city = this.masterData.cities?.find((c: any) => c.cityID === cityID);
     return city?.cityName || 'N/A';
   }
-
   private getDegreeName(degreeID: number): string {
     if (!degreeID) return 'N/A';
     const degree = this.masterData.qualifications?.find((q: any) => q.qualificationID === degreeID);
     return degree?.qualificationName || 'N/A';
   }
-
   startParsingAnimation(): void {
     if (this.animationTimer) clearInterval(this.animationTimer);
-
     this.visibleParsingSteps = [];
     this.isParsing = true;
     this.resumeParsingCompleted = false;
     this.currentParsingStep = 0;
     this.animationCompleted = false;
-
     this.visibleParsingSteps = [];
     this.cd.detectChanges();
-
     this.animateNextStep();
   }
-
   private animateNextStep(): void {
     const nextStepIndex = this.currentParsingStep;
     if (nextStepIndex >= this.parsingSteps.length) {
       this.completeAllSteps();
       return;
     }
-
     const newStep = {
       ...this.parsingSteps[nextStepIndex],
       status: 'spawning',
@@ -3396,12 +2947,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     };
     this.visibleParsingSteps.push(newStep);
     this.cd.detectChanges();
-
     setTimeout(() => {
       if (newStep) {
         newStep.status = 'sliding-to-pos3';
         newStep.position = 'pos3';
-
         this.visibleParsingSteps.forEach((step, index) => {
           if (index < this.visibleParsingSteps.length - 1) {
             if (step.position === 'pos3') {
@@ -3411,29 +2960,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             }
           }
         });
-
         this.cd.detectChanges();
       }
     }, 50);
-
     setTimeout(() => {
       if (newStep) {
         newStep.status = 'settled';
         newStep.position = 'pos3';
         newStep.settled = true;
         newStep.checkmarkFilled = true;
-
         this.cd.detectChanges();
       }
     }, 1200);
-
     setTimeout(() => {
       if (this.visibleParsingSteps.length > 3) {
         const pos1Row = this.visibleParsingSteps[0];
         if (pos1Row && pos1Row.position === 'pos1') {
           pos1Row.status = 'fading-out';
         }
-
         setTimeout(() => {
           if (this.visibleParsingSteps.length > 3) {
             this.visibleParsingSteps.shift();
@@ -3442,61 +2986,48 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }, 600);
       }
     }, 1250);
-
     setTimeout(() => {
       this.currentParsingStep++;
       this.animateNextStep();
     }, 2000);
   }
-
   private completeAllSteps(): void {
     this.visibleParsingSteps.forEach(step => {
       step.status = 'settled';
       step.settled = true;
       step.checkmarkFilled = true;
     });
-
     this.cd.detectChanges();
-
     setTimeout(() => {
       this.resumeParsingCompleted = true;
       this.endParsingAnimation();
     }, 1000);
   }
-
   endParsingAnimation(): void {
     if (this.animationCompleted) {
       return;
     }
-
     this.animationCompleted = true;
-
     if (this.animationTimer) {
       clearInterval(this.animationTimer);
     }
-
     if (!this.duplicateEmailFound) {
       this.startLoadingScreen();
     }
-
     setTimeout(() => {
       this.isParsing = false;
       this.visibleParsingSteps = [];
       this.currentParsingStep = 0;
       this.cd.detectChanges();
     }, 100);
-
     this.duplicateEmailFound = false;
   }
-
   startLoadingScreen(): void {
     this.showLoadingScreen = true;
     this.loadingScreenProgress = 0;
     this.loadingScreenMessage = 'Preparing your resume review, just a second...';
     this.cd.detectChanges();
-
     this.preInitializeForms();
-
     this.loadingScreenTimer = setInterval(() => {
       this.loadingScreenProgress += Math.random() * 15;
       if (this.loadingScreenProgress >= 100) {
@@ -3504,9 +3035,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       this.cd.detectChanges();
     }, 200);
-
   }
-
   private preInitializeForms(): void {
     if (!this.candidateFormGroup) {
       this.candidateFormGroup = new FormGroup({
@@ -3526,7 +3055,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         cityID: new FormControl(''),
       });
     }
-
     if (!this.professionalDetailsFormGroup) {
       this.professionalDetailsFormGroup = new FormGroup({
         gender: new FormControl(''),
@@ -3534,68 +3062,54 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         dateOfBirth: new FormControl(null)
       });
     }
-
     if (!this.keySkillsFormGroup) {
       this.keySkillsFormGroup = new FormGroup({
         keySkillData: new FormArray([this.createKeySkillFormArray()])
       });
     }
   }
-
   private openModalOptimized(): void {
     this.hideLoadingScreen();
-
     this.filledFormPopup = true;
-
     requestAnimationFrame(() => {
       this.cd.detectChanges();
     });
   }
-
   private waitForFormDataAndOpenModal(retryCount: number = 0): void {
     if (this.userExistsData && this.userExistsData.email) {
       this.hideLoadingScreen();
       this.showUserExistsDialog = true;
       return;
     }
-
     if (retryCount > 50) {
       console.warn('Form data preparation timeout - opening form anyway');
       this.hideLoadingScreen();
       this.openModalOptimized();
       return;
     }
-
     const isFormReady = this.isFormDataReady();
-
     if (isFormReady) {
       this.openModalOptimized();
     } else {
       this.loadingScreenMessage = 'Preparing form data, please wait...';
       this.cd.detectChanges();
-
       setTimeout(() => {
         this.waitForFormDataAndOpenModal(retryCount + 1);
       }, 100);
     }
   }
-
   private isFormDataReady(): boolean {
     if (!this.formDataPopulationComplete) {
       return false;
     }
-
     if (!this.candidateFormGroup || !this.professionalDetailsFormGroup || !this.keySkillsFormGroup) {
       return false;
     }
-
     const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     const hasSkills = skillsArray && skillsArray.length > 0;
     const hasParserDetails = this.parserDetails && this.parserDetails.basicDetails;
-
     return hasParserDetails;
   }
-
   hideLoadingScreen(): void {
     this.showLoadingScreen = false;
     if (this.loadingScreenTimer) {
@@ -3605,28 +3119,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.loadingScreenProgress = 0;
     this.cd.detectChanges();
   }
-
   onInterviewerTypeChange(event: any): void {
     const selectedType = event.value;
     if (selectedType === 'internal') {
-
     } else {
       this.isinternal = false
-
     }
   }
-
   showExtraLocation = false
   showExtraSkills = false
   showExtraDepartment = false
   showExtraInductry = false
-
   onReinitiateInterview() {
     const formData = this.interviewForm.value;
     let startTime: string | null = this.interviewForm.value.date3;
     let startDate = this.interviewForm.value.startTime;
-
-
     if (startDate && startTime) {
       const timeOnly: any = new Date(startTime).toTimeString();
       const timeWithOffset = timeOnly.split(' ')[0] + ' ' + timeOnly.match(/GMT([+-]\d{4})/)[1];
@@ -3646,8 +3153,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     delete payload.interviewerType;
     delete payload.date3;
     this.loadingService.showLoading();
-
-
     this.companyService.updateInterviewDetails(payload).subscribe({
       next: (response) => {
         this.loadingService.hideLoading();
@@ -3678,9 +3183,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
       },
     });
-
   }
-
   forceSchedule(payload: any, message: string) {
     this.confirmationService.confirm({
       message: message.slice(7),
@@ -3714,17 +3217,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           }
         })
       }, reject: () => {
-
       }
     })
-
   }
-
   disableInterviewerEmail(): void {
     this.interviewForm.get('interviewerEmail')?.disable();
     this.interviewForm.get('interviewerEmail')?.reset();
   }
-
   reinitiateBot(interviewID: number) {
     this.loader.showLoading()
     this.companySerice.reschedulebot(interviewID).subscribe({
@@ -3742,11 +3241,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     })
   }
-
   onDateSelected(event: Date) {
     this.scheduledDateTime = event;
   }
-
   openConfirmationDialog(appliedListData: any) {
     this.selectedApplicantData = appliedListData;
     this.scheduledDateTime = new Date();
@@ -3758,13 +3255,11 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.generateCalendar();
     this.initializeMonthYearData();
   }
-
   closeBotInterviewPopup() {
     this.showConfirmationDialog = false;
     this.selectedApplicantData = null;
     this.scheduledDateTime = null;
   }
-
   generateAvailableTimes() {
     this.availableTimes = [];
     for (let hour = 0; hour <= 23; hour++) {
@@ -3777,7 +3272,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   initializeMonthYearData() {
     this.months = [
       { label: 'Jan', value: 0 },
@@ -3793,7 +3287,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       { label: 'Nov', value: 10 },
       { label: 'Dec', value: 11 }
     ];
-
     const currentYear = new Date().getFullYear();
     this.years = [];
     for (let year = currentYear; year <= currentYear + 5; year++) {
@@ -3801,19 +3294,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
   }
-
   switchToDateView() {
     this.calendarView = 'date';
   }
-
   switchToMonthView() {
     this.calendarView = 'month';
   }
-
   switchToYearView() {
     this.calendarView = 'year';
   }
-
   goToPrevious() {
     if (this.calendarView === 'date') {
       this.goToPreviousMonth();
@@ -3823,7 +3312,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.goToPreviousYear();
     }
   }
-
   goToNext() {
     if (this.calendarView === 'date') {
       this.goToNextMonth();
@@ -3833,19 +3321,16 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.goToNextYear();
     }
   }
-
   selectMonth(monthValue: number) {
     this.currentMonth = new Date(this.currentMonth.getFullYear(), monthValue, 1);
     this.calendarView = 'date';
     this.generateCalendar();
   }
-
   selectYear(year: number) {
     this.currentMonth = new Date(year, this.currentMonth.getMonth(), 1);
     this.calendarView = 'date';
     this.generateCalendar();
   }
-
   goToPreviousYear() {
     const firstYear = this.years[0];
     const lastYear = this.years[this.years.length - 1];
@@ -3855,7 +3340,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
   }
-
   goToNextYear() {
     const firstYear = this.years[0];
     const lastYear = this.years[this.years.length - 1];
@@ -3865,7 +3349,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.yearRange = `${this.years[0]} - ${this.years[this.years.length - 1]}`;
   }
-
   onTimeChange(event: any) {
     if (this.scheduledDateTime && this.selectedTime) {
       const [hours, minutes] = this.selectedTime.split(':');
@@ -3876,22 +3359,17 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.scheduledDateTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
     }
   }
-
   isTimeDisabled(timeValue: string): boolean {
     if (!this.scheduledDateTime) return false;
-
     const today = new Date();
     const selectedDate = new Date(this.scheduledDateTime);
-
     if (selectedDate.toDateString() === today.toDateString()) {
       const [hours, minutes] = timeValue.split(':');
       const timeDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(hours), parseInt(minutes));
       return timeDate <= today;
     }
-
     return false;
   }
-
   generateCalendar() {
     this.calendarDates = [];
     const year = this.currentMonth.getFullYear();
@@ -3900,7 +3378,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const lastDay = new Date(year, month + 1, 0);
     const firstDayOfWeek = firstDay.getDay();
     const lastDayOfPrevMonth = new Date(year, month, 0);
-
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
       const day = lastDayOfPrevMonth.getDate() - i;
       this.calendarDates.push({
@@ -3911,7 +3388,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         today: false
       });
     }
-
     for (let day = 1; day <= lastDay.getDate(); day++) {
       const date = new Date(year, month, day);
       const today = new Date();
@@ -3920,9 +3396,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         date.getFullYear() === this.scheduledDateTime.getFullYear() &&
         date.getMonth() === this.scheduledDateTime.getMonth() &&
         date.getDate() === this.scheduledDateTime.getDate();
-
       const isPastDate = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
       this.calendarDates.push({
         day: day,
         date: date,
@@ -3932,10 +3406,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         disabled: isPastDate
       });
     }
-
     const totalDaysNeeded = 35;
     const remainingDays = totalDaysNeeded - this.calendarDates.length;
-
     if (remainingDays > 0) {
       for (let day = 1; day <= remainingDays; day++) {
         this.calendarDates.push({
@@ -3948,16 +3420,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   selectDate(dateInfo: any) {
     if (dateInfo.otherMonth || dateInfo.disabled) return;
-
     this.calendarDates.forEach(date => {
       date.selected = false;
     });
-
     dateInfo.selected = true;
-
     if (this.scheduledDateTime) {
       this.scheduledDateTime.setFullYear(dateInfo.date.getFullYear());
       this.scheduledDateTime.setMonth(dateInfo.date.getMonth());
@@ -3965,32 +3433,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     } else {
       this.scheduledDateTime = new Date(dateInfo.date);
     }
-
     if (this.selectedTime) {
       this.onTimeChange(null);
     }
   }
-
   goToPreviousMonth() {
     this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() - 1, 1);
     this.generateCalendar();
   }
-
   goToNextMonth() {
     this.currentMonth = new Date(this.currentMonth.getFullYear(), this.currentMonth.getMonth() + 1, 1);
     this.generateCalendar();
   }
-
   confirmSchedule() {
     if (!this.scheduledDateTime) {
       this.dateTimeError = true;
       return;
     }
-
     this.dateTimeError = false;
-
     const utcDate = new Date(this.scheduledDateTime.toISOString());
-
     const interviewData = {
       userID: this.selectedApplicantData.userID,
       jobPostID: this.jobId,
@@ -3998,11 +3459,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       createdBY: this.loginData.email,
       startTime: utcDate.toISOString()
     };
-
     this.scheduleBotInterviewManually(interviewData);
     this.showConfirmationDialog = false;
   }
-
   scheduleBotInterviewManually(interviewData: any) {
     this.loader.showLoading();
     this.companySerice.botManualSchedule(interviewData).subscribe({
@@ -4025,12 +3484,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   onRescheduleBotInterview() {
     this.rescheduleBotPopup = false;
     this.fetchAllCandidate();
   }
-
   fetchAllInterviewers(event: any) {
     const isInternal = event.value === 'internal';
     const email = this.interviewForm.get('interviewerEmail')?.value;
@@ -4052,12 +3509,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   cancelManualSchedule() {
     this.visible = false;
     this.resetManualInterviewForm();
   }
-
   resetManualInterviewForm() {
     this.filteredInterviewers = [];
     this.interviewForm.get('interviewerType')?.reset();
@@ -4066,7 +3521,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.interviewForm.get('startTime')?.reset();
     this.interviewForm.get('date3')?.reset();
   }
-
   updateMinSelectableTime(selectedDate?: Date): void {
     const now = new Date();
     if (selectedDate) {
@@ -4076,7 +3530,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         this.interviewForm.controls['date3'].setValue(null);
       } else if (selectedDate > now) {
         this.minSelectableTime = null;
-
       } else {
         this.minSelectableTime = now;
       }
@@ -4084,7 +3537,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.minSelectableTime = now;
     }
   }
-
   isSameDay(date1: Date, date2: Date): boolean {
     return (
       date1.getFullYear() === date2.getFullYear() &&
@@ -4092,7 +3544,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       date1.getDate() === date2.getDate()
     );
   }
-
   onChangeTime(event: any) {
     if (this.interviewForm.controls['date3'].value) {
       let selectedDate = this.interviewForm.get('startTime')?.value;
@@ -4104,7 +3555,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   initializeLocationFilter() {
     if (this.jobData && this.jobData.jobPostLocations && Array.isArray(this.jobData.jobPostLocations) && this.jobData.jobPostLocations.length > 0) {
       const jobLocationIDs = this.jobData.jobPostLocations.map((l: any) => l.cityID);
@@ -4115,7 +3565,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.locationFilterListMaster = [];
     }
   }
-
   setFilterLocation() {
     let locations = this.filterForm.value.location;
     if (locations && Array.isArray(locations)) {
@@ -4129,7 +3578,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.locationFilterList = this.locationFilterListMaster;
     }
   }
-
   setFilterIndustry() {
     let industries = this.filterForm.value.industry;
     if (industries && Array.isArray(industries)) {
@@ -4143,7 +3591,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.IndustryFilterList = this.IndustryFilterListMaster;
     }
   }
-
   setFilterDepartment() {
     let departments = this.filterForm.value.departmentAndRole;
     if (departments && Array.isArray(departments)) {
@@ -4157,7 +3604,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.departmentFilterList = this.departmentFilterListMaster;
     }
   }
-
   onManualShortlistForApplied(appliedData: any) {
     const payload = {
       userID: appliedData.userID,
@@ -4167,7 +3613,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       shortlistedBy: this.loginData.email,
     };
     this.loadingService.showLoading();
-
     this.companyService.manualShortlist(payload).subscribe({
       next: (response) => {
         this.manuallyShortlistedUserIds.add(appliedData.userID);
@@ -4189,27 +3634,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           detail: this.userService.getErrorMassage(),
           life: 3000
         });
-
         this.closeMenu();
       }
     });
   }
-
   showRejectConfirmation(appliedData: any) {
     this.selectedCandidateForReject = appliedData;
     this.showRejectPopup = true;
   }
-
   closeRejectPopup() {
     this.showRejectPopup = false;
     this.selectedCandidateForReject = null;
   }
-
   confirmReject() {
     if (!this.selectedCandidateForReject) {
       return;
     }
-
     const payload = {
       userID: this.selectedCandidateForReject.userID,
       jobPostID: this.jobId || this.jobData?.jobPostID,
@@ -4218,9 +3658,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       modifiedBy: this.loginData.email,
       modifiedDate: new Date()
     };
-
     this.loadingService.showLoading();
-
     this.service.appliedJobseekerChangeStatus(payload).subscribe({
       next: (response) => {
         this.loadingService.hideLoading();
@@ -4244,7 +3682,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   onRejectCandidate(appliedData: any) {
     const payload = {
       userID: appliedData.userID,
@@ -4254,9 +3691,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       modifiedBy: this.loginData.email,
       modifiedDate: new Date()
     };
-
     this.loadingService.showLoading();
-
     this.service.appliedJobseekerChangeStatus(payload).subscribe({
       next: (response) => {
         this.loadingService.hideLoading();
@@ -4279,7 +3714,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
-
   onManualShortlist(input: any) {
     let request: any = { ...input }
     request.reason = this.reason
@@ -4294,7 +3728,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       });
       return
     }
-
     this.loader.showLoading()
     this.companyService.manualShortlist(request).subscribe({
       next: (response) => {
@@ -4317,32 +3750,25 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           detail: this.userService.getErrorMassage(),
           life: 3000
         });
-
       },
     });
   }
-
   handleMenuItemClick(item: any, data: any, event?: MouseEvent) {
     event?.stopPropagation();
     if (item?.disabled) { return; }
-
     if (typeof item?.command === 'function') {
       item.command();
     } else {
       this.onActionClick(item?.label, data);
     }
-
     this.closeMenu();
   }
-
   onActionClick(mode: string, data: any) {
-
     this.manualScheduleData.userID = data.userID
     this.manualScheduleData.name = data.name
     this.manualScheduleData.email = data.email
     this.manualScheduleData.currentDesignation = data?.currentDesignation || data?.employments?.[0]?.jobTitle || null;
     this.manualScheduleData.currentRound = data.currentRound;
-
     if (mode === 'Push to next round') {
       if (['rejected', 'notshortlisted'].includes(data.status.toLowerCase())) {
         if (data.currentRound === data.totalRounds) {
@@ -4354,7 +3780,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           });
           return
         }
-
         this.descModal = true
         this.manualScheduleData.currentRound = data.currentRound + 1;
       } else {
@@ -4389,30 +3814,24 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (mode === 'Schedule Manual Interview') {
       this.redirectToManualScheduler(data);
     }
-
     this.closeMenu();
   }
-
   validateInput() {
     this.isInvalid = !this.reasonForSpecialRound.trim();
   }
-
   addReasonForSpecialRound() {
     if (!this.isInvalid) {
       this.redirectToScheduler()
       this.isInvalid = true;
     }
   }
-
   showReasonForSpecialRoundPopupPage(appliedListData: any) {
     this.appliedListData = appliedListData;
     this.showReasonForSpecialRoundPopup = true
   }
-
   closesReasonForSpecialRoundPopup() {
     this.showReasonForSpecialRoundPopup = false
   }
-
   checkCreditBalance() {
     this.jobPostService?.checkCreditSufficient(this.loginData.companyCode, 'CREATEJOB').subscribe({
       next: (res: any) => {
@@ -4446,7 +3865,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     );
   }
-
   toggleLocation(cityID: any) {
     const locations = this.filterForm.get('location')?.value || [];
     const idx = locations.indexOf(cityID);
@@ -4457,7 +3875,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.filterForm.get('location')?.setValue([...locations]);
   }
-
   toggleSkill(skillID: any) {
     const skills = this.filterForm.get('skills')?.value || [];
     const idx = skills.indexOf(skillID);
@@ -4468,16 +3885,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     this.filterForm.get('skills')?.setValue([...skills]);
   }
-
   getSkillsDisplay(appliedListData: any): string {
-
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
       return '';
     }
-
     const isExpanded = this.expandedSkillsCandidates.has(appliedListData.userID);
     const skillsToShow = isExpanded ? appliedListData.skills : appliedListData.skills.slice(0, 7);
-
     const skillNames = skillsToShow.map((s: any) => {
       if (typeof s === 'string') return s;
       if (s && typeof s === 'object') {
@@ -4485,43 +3898,33 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       return 'Unknown Skill';
     });
-
     const result = skillNames.join(', ');
     return result;
   }
-
   isSkillsExpanded(appliedListData: any): boolean {
     return this.expandedSkillsCandidates.has(appliedListData.userID);
   }
-
   onLocationChange(event: any) {
     const selectedCityId = event?.value || event?.id;
-
     if (event && selectedCityId) {
       const selectedCity = this.formattedCity.find(city => city.id == selectedCityId || city.id === selectedCityId.toString());
-
       if (selectedCity) {
         const parts = selectedCity.name.split('-');
         if (parts.length >= 3) {
           const cityName = parts[0];
           const stateName = parts[1];
           const countryName = parts[2];
-
           const country = this.masterData.countries?.find(c => c.countryName === countryName);
           const state = this.masterData.states?.find(s => s.stateName === stateName && s.countryID === country?.countryID);
           const city = this.masterData.cities?.find(c => c.cityName === cityName && c.stateID === state?.stateID);
-
           if (country && state && city) {
             this.candidateFormGroup.get('countryID')?.setValue(country.countryID);
             this.candidateFormGroup.get('stateID')?.setValue(state.stateID);
             this.candidateFormGroup.get('cityID')?.setValue(city.cityID);
             this.candidateFormGroup.get('locationID')?.setValue(city.cityID.toString());
             this.candidateFormGroup.get('address')?.setValue(cityName);
-
             this.setCities(state.stateID);
-
             this.syncMobileCountryCode(country.countryID);
-
             this.candidateFormGroup.get('locationID')?.markAsTouched();
             this.candidateFormGroup.get('countryID')?.markAsTouched();
             this.candidateFormGroup.get('stateID')?.markAsTouched();
@@ -4532,7 +3935,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     }
   }
-
   toggleSkillsExpand(appliedListData: any): void {
     if (this.expandedSkillsCandidates.has(appliedListData.userID)) {
       this.expandedSkillsCandidates.delete(appliedListData.userID);
@@ -4540,7 +3942,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       this.expandedSkillsCandidates.add(appliedListData.userID);
     }
   }
-
   getInterviewTypeName(interviewTypeId: number): string {
     if (this.masterData?.interviewTypes) {
       const interviewType = this.masterData.interviewTypes.find(
@@ -4550,19 +3951,15 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return 'N/A';
   }
-
   isBotInterview(appliedListData: any): boolean {
     if (!appliedListData?.interviewType) return false;
-
     const interviewTypeName = this.getInterviewTypeName(appliedListData.interviewType);
     return interviewTypeName?.toLowerCase().includes('bot');
   }
-
   candiateItems(data: any) {
     const interviewTypeName = this.getInterviewTypeName(data?.interviewType);
     const isBot = interviewTypeName?.toLowerCase().includes('bot');
     const isCodingTest = interviewTypeName?.toLowerCase().includes('coding test');
-
     const menuItems = [
       {
         label: 'Push to next round',
@@ -4579,17 +3976,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         disabled: data?.status === 'SpecialInterviewScheduled',
       },
     ];
-
     const filteredItems = menuItems.filter(item => !item.disabled);
     return filteredItems;
   }
-
   getFirstSkills(appliedListData: any): string {
-
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
       return '';
     }
-
     const skills = appliedListData.skills.slice(0, 7);
     const skillNames = skills.map((s: any) => {
       if (typeof s === 'string') return s;
@@ -4598,17 +3991,13 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       return 'Unknown Skill';
     });
-
     const result = skillNames.join(', ');
     return result;
   }
-
   getExtraSkills(appliedListData: any): string {
-
     if (!appliedListData?.skills || !Array.isArray(appliedListData.skills)) {
       return '';
     }
-
     const skills = appliedListData.skills.slice(7);
     const skillNames = skills.map((s: any) => {
       if (typeof s === 'string') return s;
@@ -4617,51 +4006,39 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
       return 'Unknown Skill';
     });
-
     const result = skillNames.join(', ');
     return result;
   }
-
   openMenu(event: MouseEvent, appliedListData: any) {
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-
     const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
-
     this.currentMenuModel = this.candiateItems(appliedListData);
-
     if (this.isMenuOpen && this.currentMenuData !== appliedListData) {
       this.isMenuOpen = false;
       this.currentMenuData = null;
     }
-
     if (this.isMenuOpen && this.currentMenuData === appliedListData) {
       this.isMenuOpen = false;
       this.currentMenuData = null;
     } else {
       this.isMenuOpen = true;
       this.currentMenuData = appliedListData;
-
       const cardElement = (event.currentTarget as HTMLElement).closest('.applied-candidate-box') as HTMLElement;
       if (cardElement) {
         cardElement.style.overflow = 'visible';
       }
-
       const button = event.currentTarget as HTMLElement;
       const candidateCard = button.closest('.applied-candidate-box') as HTMLElement;
-
-
       if (candidateCard) {
         const buttonOffsetLeft = button.offsetLeft;
         const buttonOffsetTop = button.offsetTop;
         const buttonHeight = button.offsetHeight;
-
         this.menuPosition = {
           x: -146,
           y: buttonOffsetTop + buttonHeight + 5
         };
-
       } else {
         const rect = button.getBoundingClientRect();
         this.menuPosition = {
@@ -4670,38 +4047,31 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         };
       }
     }
-
     if (this.globalMenu && this.globalMenu.toggle) {
       this.globalMenu.toggle(event);
     }
-
     setTimeout(() => {
       window.scrollTo(0, currentScrollTop);
     }, 0);
   }
-
   onMenuClick(event: MouseEvent, menu: any) {
     event.preventDefault();
     event.stopPropagation();
     menu.toggle(event);
   }
-
   isMenuVisible(): boolean {
     return this.globalMenu && this.globalMenu.visible;
   }
-
   closeMenu() {
     this.isMenuOpen = false;
     this.currentMenuData = null;
   }
-
   getInitials(name: string): string {
     if (!name) return '';
     const parts = name.trim().split(' ');
     if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
     return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
   }
-
   getAvatarColor(data: any): string {
     const colors = ['#F59E42', '#4F8A8B', '#A28089', '#6A89CC', '#F6C90E', '#FF6F61', '#6B4226', '#22BD52'];
     let str = data?.name || data?.userID || '';
@@ -4711,11 +4081,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return colors[Math.abs(hash) % colors.length];
   }
-
   isDummyPhoto(photoUrl: string): boolean {
     return photoUrl?.includes('/assets/app-images/dummy-user.png');
   }
-
   getRoundsArray(appliedListData: any): string[] {
     const rounds = ['Applied'];
     const totalRounds = appliedListData?.totalRounds || 0;
@@ -4725,29 +4093,23 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     if (appliedListData?.status === 'SpecialInterviewScheduled' || appliedListData?.hasSpecialRound) {
       rounds.push('Special Round');
     }
-
     return rounds;
   }
-
   getDotClass(round: string, i: number, appliedListData: any): string {
     const current = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
     const rounds = this.getRoundsArray(appliedListData);
     const isLastRound = i === rounds.length - 1;
-
     if (i === 0) {
       return current > 0 ? 'dot-completed' : 'dot-applied';
     }
-
     if (status === 'applied') {
       return 'dot-upcoming';
     }
-
     if (round === 'Special Round') {
       return appliedListData?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
     }
-
     if (isLastRound) {
       if (i < current) {
         return 'dot-completed';
@@ -4760,26 +4122,21 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return 'dot-upcoming';
       }
     }
-
     if (i === current) {
       if (status === 'applied') {
         return 'dot-upcoming';
       }
       return 'dot-current';
     }
-
     if (i < current) {
       return 'dot-completed';
     }
-
     return 'dot-upcoming';
   }
-
   getDotPosition(i: number, total: number): number {
     if (total <= 1) return 0;
     return (i / (total - 1)) * 100;
   }
-
   getLabelPosition(i: number, total: number): number {
     if (total <= 1) return 0;
     const basePosition = (i / (total - 1)) * 100;
@@ -4788,129 +4145,98 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return basePosition;
   }
-
   getFinalLineColor(appliedListData: any): string {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
     const rounds = this.getRoundsArray(appliedListData);
     const isLastRound = currentRound === rounds.length - 1;
-
     if (isLastRound && status === 'decisionpending') {
       return '#52ABD7';
     }
-
     return '#E9E9E9';
   }
-
   getLineColorForSegment(segmentIndex: number, appliedListData: any): string {
     const currentRound = appliedListData?.currentRound || 0;
     const totalRounds = appliedListData?.totalRounds || 0;
     const status = (appliedListData?.status || '').toLowerCase();
     const rounds = this.getRoundsArray(appliedListData);
-
     if (status === 'applied') {
       if (segmentIndex === 0) {
         return '#52ABD7';
       }
       return '#E9E9E9';
     }
-
     if (segmentIndex < currentRound) {
       return '#52ABD7';
     }
-
     if (segmentIndex === currentRound) {
       return '#E9E9E9';
     }
-
     if (segmentIndex === rounds.length - 2) {
       return '#E9E9E9';
     }
-
     return '#E9E9E9';
   }
-
   getPartialLinePosition(segmentIndex: number, appliedListData: any): number {
     const status = (appliedListData?.status || '').toLowerCase();
     const rounds = this.getRoundsArray(appliedListData);
-
     if (status === 'applied' && segmentIndex === 0) {
       const startPos = this.getDotPosition(0, rounds.length);
       const endPos = this.getDotPosition(1, rounds.length);
       const segmentLength = endPos - startPos;
       return startPos + (segmentLength * 0.05);
     }
-
     return this.getDotPosition(segmentIndex + 1, rounds.length);
   }
-
   shouldShowBlueSegment(segmentIndex: number, appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     return status === 'applied' && segmentIndex === 0;
   }
-
   shouldShowGreySegment(segmentIndex: number, appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     return status === 'applied' && segmentIndex === 0;
   }
-
-
-
   private isInterviewScheduled(appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
-
     const interviewScheduledStatuses = [
       'interviewscheduled', 'specialinterviewscheduled', 'botinterviewscheduled',
       'round1scheduled', 'round2scheduled', 'round3scheduled', 'round4scheduled', 'round5scheduled'
     ];
-
     const hasMovedFromApplied = currentRound > 0;
-
     const hasInterviewScheduled = interviewScheduledStatuses.includes(status) ||
       appliedListData?.interviewScheduled ||
       appliedListData?.scheduledDateTime ||
       appliedListData?.roundScheduled;
-
     return hasMovedFromApplied && hasInterviewScheduled;
   }
-
   private hasMovedToNextRound(appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
-
     const nextRoundStatuses = [
       'pushedtonextround', 'shortlistedfornextround', 'movedtonextround'
     ];
-
     return nextRoundStatuses.includes(status) ||
       appliedListData?.movedToNextRound ||
       appliedListData?.nextRoundScheduled;
   }
-
   private isLastRoundDecisionPending(appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
     const rounds = this.getRoundsArray(appliedListData);
     const isLastRound = currentRound === rounds.length - 1;
-
     return isLastRound && status === 'decisionpending';
   }
-
   isFormValid(): boolean {
     if (!this.candidateFormGroup || !this.keySkillsFormGroup) {
       return false;
     }
-
     const candidateValid = this.candidateFormGroup.valid;
-
     const skillsArray = this.keySkillsFormGroup.get('keySkillData') as FormArray;
     const hasValidSkills = skillsArray && skillsArray.length > 0;
-
     let allSkillsValid = true;
     let hasAtLeastOneValidSkill = false;
-
     if (skillsArray) {
       for (let i = 0; i < skillsArray.length; i++) {
         const skillControl = skillsArray.at(i);
@@ -4918,7 +4244,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           const skillID = skillControl.get('skillID')?.value;
           const skillName = skillControl.get('skillName')?.value;
           const yearsOfExperience = skillControl.get('yearsOfExperience')?.value;
-
           if (skillID && skillName && yearsOfExperience && yearsOfExperience > 0) {
             hasAtLeastOneValidSkill = true;
           } else if (skillID || skillName || yearsOfExperience) {
@@ -4928,70 +4253,53 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         }
       }
     }
-
     return candidateValid && hasValidSkills && allSkillsValid && hasAtLeastOneValidSkill;
   }
-
   get defaultPhoneCountryCode(): string {
     return this.stablePhoneCountryCode;
   }
-
   set defaultPhoneCountryCode(value: string) {
     if (value && value !== this.stablePhoneCountryCode) {
       this.stablePhoneCountryCode = value;
       this.changedCountryCode = value;
     }
   }
-
   onMobileVerified(status: boolean): void {
     this.isPhoneVerified = status;
   }
-
   getSelectedCountryName(): string {
     if (this.selectedCountryDetail && this.selectedCountryDetail.name) {
       return this.selectedCountryDetail.name;
     }
     return '';
   }
-
   isCurrentCountryCanada(): boolean {
     return this.selectedCountryDetail?.name === 'Canada' || this.changedCountryCode === '+1';
   }
-
   getStableCountryCode(): string {
     return this.stablePhoneCountryCode;
   }
-
   async onSkillChange(event: any, index: number) {
-
     const formArray = this.keySkillsFormArray;
     if (!formArray || !formArray.controls[index]) {
       return;
     }
-
     if (event?.isNew) {
       try {
         const newSkill = await this.newSkillUtilService.addSkillAndUpdateMasterData(event.label, this.loginData);
-
         if (newSkill) {
           const skillControl = formArray.controls[index];
-
           const skillObject = {
             skillID: newSkill.skillID.toString(),
             skillName: newSkill.skillName
           };
-
           skillControl.get('skillID')?.setValue(skillObject);
           skillControl.get('skillName')?.setValue(newSkill.skillName);
-
           this.updateSkillsListWithNewSkill(newSkill);
-
           this.cd.detectChanges();
-
           setTimeout(() => {
             this.cd.detectChanges();
           }, 100);
-
           this.toastService.add({
             severity: 'success',
             summary: 'Success',
@@ -5011,22 +4319,18 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     } else {
       const skillName = event?.skillName || event?.label || '';
       const skillID = event?.skillID || event?.value || '';
-
       formArray.controls[index].patchValue({
         skillID: skillID,
         skillName: skillName
       });
     }
   }
-
   private updateSkillsListWithNewSkill(newSkill: { skillID: number; skillName: string }) {
-
     if (this.masterData?.skills && Array.isArray(this.masterData.skills)) {
       const existingSkill = this.masterData.skills.find((skill: any) =>
         skill.skillID === newSkill.skillID ||
         skill.skillName.toLowerCase() === newSkill.skillName.toLowerCase()
       );
-
       if (!existingSkill) {
         const skillObject = {
           skillID: newSkill.skillID,
@@ -5038,92 +4342,69 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           isActive: true,
           isDeleted: false
         };
-
         this.masterData.skills.unshift(skillObject);
-
         this.store.dispatch(loadMasterDataAction({ masterData: this.masterData }));
-
         this.cd.detectChanges();
       }
     }
   }
-
   onYearsChange(event: any, index: number) {
     const formArray = this.keySkillsFormArray;
     if (formArray && formArray.controls[index]) {
       formArray.controls[index].get('yearsOfExperience')?.setValue(event);
     }
   }
-
   onMonthsChange(event: any, index: number) {
     const formArray = this.keySkillsFormArray;
     if (formArray && formArray.controls[index]) {
       formArray.controls[index].get('monthsOfExperience')?.setValue(event);
     }
   }
-
   experienceOptions = Array.from({ length: 99 }, (_, i) => ({ label: (i + 1).toString(), value: i + 1 }));
   monthOptions = Array.from({ length: 12 }, (_, i) => ({ label: i.toString(), value: i }));
-
   private parsePhoneNumber(mobileNumber: string): { countryCode: string; number: string } | null {
     if (!mobileNumber) return null;
-
-
     const match = mobileNumber.match(/^\+(\d+)-(.+)$/);
     if (match) {
       const countryCode = `+${match[1]}`;
       const number = match[2].replace(/[^0-9]/g, '');
-
       return { countryCode, number };
     }
-
     const spaceMatch = mobileNumber.match(/^\+(\d+)\s+(.+)$/);
     if (spaceMatch) {
       const countryCode = `+${spaceMatch[1]}`;
       const number = spaceMatch[2].replace(/[^0-9]/g, '');
-
       return { countryCode, number };
     }
-
     const noSeparatorMatch = mobileNumber.match(/^\+(\d{1,3})(.+)$/);
     if (noSeparatorMatch) {
       const countryCode = `+${noSeparatorMatch[1]}`;
       const number = noSeparatorMatch[2].replace(/[^0-9]/g, '');
-
       return { countryCode, number };
     }
-
     const numberOnly = mobileNumber.replace(/[^0-9]/g, '');
-
     if (numberOnly.length === 12 && numberOnly.startsWith('91')) {
       const countryCode = '+91';
       const number = numberOnly.substring(2);
-
       return { countryCode, number };
     }
-
     if (numberOnly.length === 11 && numberOnly.startsWith('0')) {
       const countryCode = '+91';
       const number = numberOnly.substring(1);
-
       return { countryCode, number };
     }
-
     if (numberOnly.length === 10) {
       if (/^[6-9]/.test(numberOnly)) {
         const countryCode = '+91';
         return { countryCode, number: numberOnly };
       }
-
       if (/^[2-9]/.test(numberOnly)) {
         const countryCode = '+1';
         return { countryCode, number: numberOnly };
       }
     }
-
     if (numberOnly.length > 10) {
       const firstTenDigits = numberOnly.substring(0, 10);
-
       if (firstTenDigits.startsWith('91')) {
         const indianNumber = numberOnly.substring(2, 12);
         if (indianNumber.length === 10 && /^[6-9]/.test(indianNumber)) {
@@ -5132,7 +4413,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       } else if (/^[2-9]/.test(firstTenDigits)) {
         return { countryCode: '+1', number: firstTenDigits };
       }
-
       const validatedResult = this.validateNumberAgainstCountries(firstTenDigits);
       if (validatedResult) {
         return {
@@ -5141,7 +4421,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         };
       }
     }
-
     if (numberOnly.length >= 10) {
       const validatedResult = this.validateNumberAgainstCountries(numberOnly);
       if (validatedResult) {
@@ -5153,18 +4432,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     return null;
   }
-
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;
-
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
     const selectedStateID = this.candidateFormGroup?.get('stateID')?.value;
-
     const validationRules = [
       { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
       { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
     ];
-
     for (const rule of validationRules) {
       if (rule.pattern.test(phoneNumber)) {
         if (rule.countryCode === '+1') {
@@ -5174,7 +4449,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             '548', '579', '581', '587', '604', '613', '639', '647', '705', '709',
             '778', '780', '782', '807', '819', '825', '867', '873', '902', '905'
           ];
-
           const usAreaCodes = [
             '201', '202', '203', '205', '206', '207', '208', '209', '210', '212',
             '213', '214', '215', '216', '217', '218', '219', '220', '223', '224',
@@ -5208,13 +4482,10 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
             '947', '949', '951', '952', '954', '956', '959', '970', '971', '972',
             '973', '975', '978', '979', '980', '984', '985', '989'
           ];
-
           const areaCode = phoneNumber.substring(0, 3);
-
           if (selectedCountryID) {
             const selectedCountry = this.masterData.countries.find((c: any) => c.countryID === selectedCountryID);
             if (selectedCountry) {
-
               if (selectedCountry.countryName === 'Canada') {
                 return {
                   countryCode: '+1',
@@ -5230,7 +4501,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
               }
             }
           }
-
           if (canadianAreaCodes.includes(areaCode)) {
             return {
               countryCode: '+1',
@@ -5244,14 +4514,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
               preferredCountry: 'United States'
             };
           }
-
           return {
             countryCode: '+1',
             number: phoneNumber,
             preferredCountry: 'United States'
           };
         }
-
         return {
           countryCode: rule.countryCode,
           number: phoneNumber,
