@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
 import * as forge from 'node-forge';
@@ -18,7 +18,7 @@ import { RegisterValidators } from '../../../shared/validators/register-validato
 @Component({
   selector: 'hb-virtual-interview-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, SharedModule],
+  imports: [ReactiveFormsModule, CommonModule, SharedModule, RouterModule],
   templateUrl: './virtual-interview-login.component.html',
   styleUrl: './virtual-interview-login.component.scss'
 })

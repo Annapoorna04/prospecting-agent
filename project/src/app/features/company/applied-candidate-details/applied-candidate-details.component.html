@@ -337,7 +337,7 @@
                       <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i)" (click)="viewInterviewScore()">
                         View detailed analysis
                       </button>
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && getRoundInterviewType(i) === 'Coding Test'" (click)="openCodingTestDialog()">
+                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))" (click)="openCodingTestDialog()">
                         View Coding Test Result
                       </button>
                     </div>
@@ -711,14 +711,19 @@
 <p-dialog [(visible)]="CodingTestPopup" [modal]="true" [resizable]="true" [draggable]="true" [closable]="false"
   [style]="{ width: '50vw', minHeight: '55vh' }" [contentStyle]="{ 'overflow': 'auto' }">
 
-  <div *ngIf="parsedCodingFeedback.length > 1" class="text-center mb-3 position-relative" style="font-weight: 600; font-size: 15px;">
-    Coding Test {{ currentTestIndex + 1 }}
-    <i class="pi pi-times position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; padding: 5px; font-size: 16px;"
-      (click)="CodingTestPopup = false"></i>
+  <div class="text-center mb-3 position-relative" style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 15px;">
+    <span *ngIf="parsedCodingFeedback.length > 1">Coding Test {{ currentTestIndex + 1 }}</span>
+    <span *ngIf="parsedCodingFeedback.length === 1">Coding Test Result</span>
+    <div class="position-absolute" style="right: 15px; top: 50%; transform: translateY(-50%); display: flex; gap: 8px; align-items: center;">
+      <img src="assets/images-v2/Download_Resume.svg" alt="Download" style="cursor: pointer; width: 16px; height: 16px;" 
+           (click)="downloadCodingTestReportPDF()" title="Download Coding Test Report">
+      <i class="pi pi-times" style="cursor: pointer; padding: 5px; font-size: 16px;"
+         (click)="CodingTestPopup = false"></i>
+    </div>
   </div>
 
   <div class="d-flex justify-content-end mb-3">
-    <div class="badge text-primary bg-light rounded-pill px-3 py-1" style="font-size: 14px;">
+    <div class="badge text-primary bg-light rounded-pill px-3 py-1" style="font-family: 'Poppins', sans-serif; font-size: 14px;">
       Score: {{ parsedCodingFeedback[currentTestIndex]?.score }}/{{
       parsedCodingFeedback[currentTestIndex]?.totalScore }}
       <span *ngIf="parsedCodingFeedback[currentTestIndex]?.score === parsedCodingFeedback[currentTestIndex]?.totalScore"
@@ -727,28 +732,28 @@
   </div>
 
   <div class="mb-4">
-    <strong>Feedback:</strong>
-    <div style="font-size: 14px;">{{ parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
+    <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Feedback:</span>
+    <div style="font-family: 'Poppins', sans-serif; font-size: 12px;">{{ parsedCodingFeedback[currentTestIndex]?.feedback }}</div>
   </div>
 
   <div class="mb-2">
-    <strong>Test Results:</strong>
+    <span style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 14px;">Test Results:</span>
   </div>
 
   <div style="max-height: 351px; overflow: auto;">
     <div *ngFor="let test of parsedCodingFeedback[currentTestIndex]?.testCases" class="mb-3">
-      <div class="fw-bold mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'">
+      <div class="mb-1 d-flex align-items-center" [ngClass]="test.passed ? 'text-success' : 'text-danger'" style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
         {{ test.passed ? 'Passed' : 'Failed' }}
         <i class="pi ms-2" [ngClass]="test.passed ? 'pi-check-circle' : 'pi-times'" style="font-size: 1rem;"></i>
       </div>
 
-      <div class="fw-semibold text-primary mb-1" style="font-size: 14px;">
+      <div class="text-primary mb-1" style="font-family: 'Poppins', sans-serif; font-weight: 500; font-size: 12px;">
         {{ test.name }}
       </div>
 
       <div class="border rounded p-3" [ngClass]="test.passed
-          ? 'bg-success bg-opacity-10 text-success border-success'
-          : 'bg-danger bg-opacity-10 text-danger border-danger'" style="font-size: 14px;">
+        ? 'bg-success bg-opacity-10 text-success border-success'
+        : 'bg-danger bg-opacity-10 text-danger border-danger'" style="font-family: 'Poppins', sans-serif; font-size: 12px;">
         {{ test.message }}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
@@ -14,12 +14,24 @@ import { validateEmailWithTwoDotsMax } from '../../../shared/validators/email-va
 export class ForgotPasswordComponent {
   showPassword: boolean = true;
   showConfirmPassword: boolean = true;
+  interviewId: string | null = null;
+  
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private commonService: CommonService,
     private loadingService: LoadingSpinnerService,
     private toastService: MessageService
-  ) { }
+  ) {
+    // Capture interview ID from query parameters and store it
+    this.route.queryParams.subscribe(params => {
+      this.interviewId = params['interviewId'] || null;
+      if (this.interviewId) {
+        // Use localStorage for persistence across browser sessions
+        localStorage.setItem('virtualInterviewId', this.interviewId);
+      }
+    });
+  }
 
   images = {
     fp: `/assets/app-images}/forgot-password.png`,

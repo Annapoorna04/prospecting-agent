@@ -43,6 +43,7 @@ export class ResetPasswordComponent {
       this.token = params['token'];
       this.email = params['email'];
       this.userType = params['userType']
+      
       if (this.token) {
         this.token = this.token.replace(/ /g, '+');
 
@@ -160,6 +161,19 @@ export class ResetPasswordComponent {
   visible: boolean = false;
   showDialog() {
     this.visible = false;
+    
+    // Check if user came from virtual interview login - this takes priority over userType
+    const virtualInterviewId = localStorage.getItem('virtualInterviewId');
+    
+    if (virtualInterviewId) {
+      // Clear the stored interview ID
+      localStorage.removeItem('virtualInterviewId');
+      // Redirect to virtual interview login with the interview ID
+      this.rotuer.navigateByUrl(`/virtual-interview-login/${virtualInterviewId}`);
+      return;
+    }
+    
+    // Default behavior for regular login flows (only if not from virtual interview)
     if (this.userType == 'CANDIDATE') {
       this.rotuer.navigateByUrl(`/login/candidate`);
     } else if (this.userType == 'EXTERNAL_INTERVIEWER') {

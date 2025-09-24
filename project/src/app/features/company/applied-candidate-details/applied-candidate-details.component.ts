@@ -18,6 +18,7 @@ import { environment } from '../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { Clipboard } from '@angular/cdk/clipboard';
+import jsPDF from 'jspdf';
 
 @Component({
   selector: 'hb-applied-candidate-details',
@@ -88,6 +89,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   currentTestIndex: number = 0;
   Math = Math;
   difficulty: string = 'Medium';
+  isDownloadingPDF: boolean = false;
   numberOfQuestions: number = 0;
   programmingLanguage: string = '';
   user!: UserData;
@@ -713,6 +715,98 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     
     this.CodingTestPopup = true;
     this.currentTestIndex = 0;
+  }
+
+  downloadCodingTestReportPDF() {
+    this.isDownloadingPDF = true;
+
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const marginLeft = 14;
+    let currentY = 15;
+
+    const codingFeedbackRaw = this.interviewRoundDetails?.codingFeedback;
+    if (!codingFeedbackRaw?.length) {
+      this.toastService.add({ summary: 'Error', severity: 'warn', detail: 'No coding feedback found.' });
+      this.isDownloadingPDF = false;
+      return;
+    }
+
+    const feedbackList = codingFeedbackRaw.map((entry: string) => {
+      try {
+        const parsed = JSON.parse(entry);
+        parsed.userCode = parsed.userCode || 'N/A';
+        parsed.testCases = (parsed.testCases || []).map((tc: any) => ({
+          name: tc.name || 'N/A',
+          message: tc.message || `Input: ${tc.input || 'N/A'}, Expected Output: ${tc.expectedOutput || 'N/A'}, Actual Output: ${tc.actualOutput || 'N/A'}`
+        }));
+        return parsed;
+      } catch {
+        return null;
+      }
+    }).filter(Boolean);
+
+    const difficulty = feedbackList[0]?.difficulty || 'easy';
+    const programmingLanguage = feedbackList[0]?.programmingLanguage || '';
+
+    doc.setFontSize(14);
+    doc.text('Coding Questions Report', marginLeft, currentY);
+    currentY += 10;
+
+    doc.setFontSize(11);
+    doc.text(`Candidate: ${this.candidateDetails?.name || 'N/A'}`, marginLeft, currentY);
+    currentY += 6;
+    doc.text(`Job Post: ${this.jobDetails?.title || 'N/A'}`, marginLeft, currentY);
+    currentY += 6;
+    doc.text(`Total Score: ${this.calculateTotalScore(feedbackList)}`, marginLeft, currentY);
+    currentY += 10;
+
+    const addWrappedText = (label: string, text: string) => {
+      const lines = doc.splitTextToSize(text || 'N/A', 180);
+      doc.text(`${label}:`, marginLeft, currentY);
+      currentY += 5;
+      doc.text(lines, marginLeft + 5, currentY);
+      currentY += lines.length * 5 + 3;
+    };
+
+    for (let i = 0; i < feedbackList.length; i++) {
+      const fb = feedbackList[i];
+
+      const blockLines = [
+        doc.splitTextToSize(fb.description || '', 180),
+        doc.splitTextToSize(fb.expectedOutput || '', 180),
+        doc.splitTextToSize(fb.userCode || '', 180),
+        doc.splitTextToSize((fb.testCases || []).map((tc: any, j: number) => `TC${j + 1}: ${tc.message}`).join('\n') || '', 180)
+      ];
+      const estimatedBlockHeight = blockLines.reduce((sum, lines) => sum + lines.length * 5 + 5, 20);
+      if (currentY + estimatedBlockHeight > 280) {
+        doc.addPage();
+        currentY = 15;
+      }
+
+      doc.setFontSize(12);
+      doc.setTextColor(0, 0, 128);
+      doc.text(`Q${i + 1}: ${fb.title || 'Untitled'}`, marginLeft, currentY);
+      currentY += 7;
+      doc.setFontSize(10);
+      doc.setTextColor(0, 0, 0);
+
+      addWrappedText('Description', fb.description);
+      addWrappedText('Expected Output', fb.expectedOutput);
+      addWrappedText('Submitted Code', fb.userCode || 'N/A');
+
+      const testCaseResults = (fb.testCases || []).map((tc: any, j: number) => `TC${j + 1}: ${tc.message}`).join('\n');
+      addWrappedText('Test Cases', testCaseResults);
+
+      doc.text(`Score: ${fb.score || 0}`, marginLeft, currentY);
+      currentY += 10;
+    }
+
+    doc.save('CodingQuestionsReport.pdf');
+    this.isDownloadingPDF = false;
+  }
+
+  calculateTotalScore(feedbackArray: any[]): number {
+    return feedbackArray.reduce((sum, item) => sum + (item.score || 0), 0);
   }
   // Method to get interview details by job and candidate
   getInterviewDetailsByJobAndCandidate(): void {
