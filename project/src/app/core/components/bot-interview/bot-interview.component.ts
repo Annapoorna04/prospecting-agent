@@ -76,6 +76,7 @@ export class BotInterviewComponent implements OnDestroy {
   enableVideoConversion: boolean = true;
   private isFullscreen: boolean = false;
   private preventFullscreenExit: boolean = false;
+  isLoadingQuestions: boolean = false;
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
     this.synchronousRecordingCapture();
@@ -273,6 +274,7 @@ export class BotInterviewComponent implements OnDestroy {
     }
     this.timerStarted = false;
     this.interviewStarted = false;
+    this.isLoadingQuestions = false;
     this.exitFullscreen();
     if (this.isFacialTracking) {
       try {
@@ -355,56 +357,8 @@ export class BotInterviewComponent implements OnDestroy {
     this.isFullscreen = isCurrentlyFullscreen;
   };
   async ngAfterViewInit() {
-    this.token = this.route.snapshot.queryParams['token'];
-    this.commonService.getbotquestions(this.token).subscribe({
-      next: async (res: any) => {
-        if (res.success) {
-          this.fetchQuestionSet(res)
-          this.totalMinutes = res.data.timeLeft;
-          this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
-          this.interviewScheduleID = res.data.interviewScheduleID;
-          this.isFacialTracking = res.data.isFacialTracking || false;
-          this.candidateId = res.data.candidateId || res.data.userID || this.userService.loggedInUser?.userID?.toString() || `candidate_${Date.now()}`;
-          this.sessionId = res.data.sessionId || `session_${Date.now()}_${this.interviewScheduleID}`;
-          if (!this.viewTermAndConditions) {
-            setTimeout(async () => {
-              await this.setupDevicesid();
-            }, 2000);
-          }
-          if (this.interviewStarted && !this.interval && !this.timerStarted) {
-            this.startCountdown();
-            this.timerStarted = true;
-          }
-        }
-      }, error: (err: any) => {
-        if (isPlatformBrowser(this.platformId)) {
-          if (err.status == 401) {
-            this.loadingService.hideLoading()
-            if (isPlatformBrowser(this.platformId)) {
-              window.location.href = '/home';
-            } else {
-              this.rotuer.navigate(['/home']);
-            }
-            if (!this.isExpiredToastDisplayed) {
-              setTimeout(() => {
-                this.toastService.add({
-                  summary: 'Error',
-                  severity: 'error',
-                  detail: 'Token has expired'
-                });
-                this.isExpiredToastDisplayed = true;
-              })
-            }
-          } else {
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error: Bot Interview',
-              detail: this.userService.getErrorMassage()
-            });
-          }
-        }
-      }
-    })
+    // API call moved to acceptTandC method
+    // This method is now simplified since session starts only after terms acceptance
   }
   fetchQuestionSet(apiresponse: any) {
     this.apiresponse = apiresponse
@@ -859,27 +813,78 @@ export class BotInterviewComponent implements OnDestroy {
   }
   async acceptTandC() {
     this.loadingService.showLoading()
+    this.isLoadingQuestions = true;
     this.viewTermAndConditions = false;
     this.visible = false
-    if (this.isFacialTracking) {
-      this.showFacialTrackingTerms = true;
-      this.commonService.getTermsAndConditions('FacialTracking')
-        .subscribe((res: any) => {
-          if (res?.data?.termsAndConditions) {
-            this.facialTrackingTermsContent = res.data.termsAndConditions;
-            this.processTermsIntoRules();
+    this.token = this.route.snapshot.queryParams['token'];
+    this.commonService.getbotquestions(this.token).subscribe({
+      next: async (res: any) => {
+        if (res.success) {
+          this.fetchQuestionSet(res)
+          this.totalMinutes = res.data.timeLeft;
+          this.timeLeft = this.commonService.convertTimeToSeconds(this.totalMinutes);
+          this.interviewScheduleID = res.data.interviewScheduleID;
+          this.isFacialTracking = res.data.isFacialTracking || false;
+          this.candidateId = res.data.candidateId || res.data.userID || this.userService.loggedInUser?.userID?.toString() || `candidate_${Date.now()}`;
+          this.sessionId = res.data.sessionId || `session_${Date.now()}_${this.interviewScheduleID}`;
+          
+          this.isLoadingQuestions = false;
+          this.loadingService.hideLoading();
+          
+          setTimeout(async () => {
+            await this.setupDevicesid();
+          }, 2000);
+          
+          if (this.isFacialTracking) {
+            this.showFacialTrackingTerms = true;
+            this.commonService.getTermsAndConditions('FacialTracking')
+              .subscribe((res: any) => {
+                if (res?.data?.termsAndConditions) {
+                  this.facialTrackingTermsContent = res.data.termsAndConditions;
+                  this.processTermsIntoRules();
+                } else {
+                  this.facialTrackingTermsContent = '';
+                  this.processTermsIntoRules();
+                }
+              }, (error) => {
+                this.facialTrackingTermsContent = '';
+                this.processTermsIntoRules();
+              });
           } else {
-            this.facialTrackingTermsContent = '';
-            this.processTermsIntoRules();
+            await this.proceedToInterview();
           }
-        }, (error) => {
-          this.facialTrackingTermsContent = '';
-          this.processTermsIntoRules();
-        });
-    } else {
-      await this.proceedToInterview();
-    }
-    this.loadingService.hideLoading();
+        }
+      }, error: (err: any) => {
+        this.isLoadingQuestions = false;
+        this.loadingService.hideLoading();
+        
+        if (isPlatformBrowser(this.platformId)) {
+          if (err.status == 401) {
+            if (isPlatformBrowser(this.platformId)) {
+              window.location.href = '/home';
+            } else {
+              this.rotuer.navigate(['/home']);
+            }
+            if (!this.isExpiredToastDisplayed) {
+              setTimeout(() => {
+                this.toastService.add({
+                  summary: 'Error',
+                  severity: 'error',
+                  detail: 'Token has expired'
+                });
+                this.isExpiredToastDisplayed = true;
+              })
+            }
+          } else {
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error: Bot Interview',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        }
+      }
+    });
   }
   private async proceedToInterview() {
     this.startScreenRecordingIfNeeded()

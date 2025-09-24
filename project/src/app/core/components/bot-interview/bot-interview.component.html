@@ -37,6 +37,14 @@
             <div class="agg my-2">Your Agreement</div>
             <p [innerHTML]="termsContent"></p>
          </div>
+         } @else if(isLoadingQuestions) {
+         <div class="loading-container">
+            <div class="loading-spinner">
+               <div class="spinner"></div>
+               <div class="loading-text">Loading Questions...</div>
+               <div class="loading-subtext">Please wait while we prepare your interview</div>
+            </div>
+         </div>
          } @else {
          <div class="main-body">
             <div class="left-column">
