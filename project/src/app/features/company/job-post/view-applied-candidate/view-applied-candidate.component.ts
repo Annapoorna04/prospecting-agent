@@ -3616,6 +3616,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     this.companyService.manualShortlist(payload).subscribe({
       next: (response) => {
         this.manuallyShortlistedUserIds.add(appliedData.userID);
+        // Update the candidate's currentRound to 1 and status to Shortlisted after successful shortlisting
+        appliedData.currentRound = 1;
+        appliedData.status = 'Shortlisted';
         this.loadingService.hideLoading();
         this.toastService.add({
           severity: 'success',
@@ -3623,7 +3626,6 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           detail: 'Candidate has been shortlisted manually.',
           life: 3000
         });
-        this.fetchAllCandidate();
         this.closeMenu();
       },
       error: () => {

@@ -13,7 +13,7 @@
             <!-- <span class="me-3">Total Marks : {{apiresponse?.data?.totalMarks}}</span> <span>Pass Marks : {{apiresponse?.data?.passMarks}}</span> -->
          </div>
          <!-- Timer moved to top right corner -->
-         <div class="top-right-timer" *ngIf="!viewTermAndConditions">
+         <div class="top-right-timer" *ngIf="!viewTermAndConditions && !isLoadingQuestions">
             <div class="timer-container">
                <div class="tag">
                   <img [src]="images.stopwatch_icon" class="timer-icon" alt="Timer">
