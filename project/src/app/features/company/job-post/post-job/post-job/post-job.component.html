@@ -746,7 +746,7 @@
         <app-custom-dropdown [options]="DifficultyLevels"
           [selectedOption]="jobPostInterviewFormGroup.controls.difficultyLevels.value"
           [placeholder]="'Select Difficulty Level'" [optionLabel]="'label'" [optionValue]="'value'"
-          (selectionChange)="onDifficultyLevelChange($event); jobPostInterviewFormGroup.controls.difficultyLevels.setValue($event)"></app-custom-dropdown>
+          (selectionChange)="onDifficultyLevelChange($event); jobPostInterviewFormGroup.controls.difficultyLevels.setValue($event?.value)"></app-custom-dropdown>
         <small class="block text-danger" *ngIf="jobPostInterviewFormGroup.controls.difficultyLevels?.invalid &&
                 jobPostInterviewFormGroup.controls.difficultyLevels?.touched">
           Please select a difficulty level.

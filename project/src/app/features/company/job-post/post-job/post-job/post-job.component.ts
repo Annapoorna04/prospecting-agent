@@ -6356,7 +6356,9 @@ export class PostJobComponent implements OnInit {
   }
   onDifficultyLevelChange(selectedLevel: any): void {
     if (selectedLevel) {
-      this.updatePassPercentageForDifficultyLevel(selectedLevel);
+      // Extract value from the selected object if it contains both label and value
+      const difficultyValue = selectedLevel.value || selectedLevel;
+      this.updatePassPercentageForDifficultyLevel(difficultyValue);
     }
   }
   onBotDifficultyLevelChange(selectedLevel: any): void {
