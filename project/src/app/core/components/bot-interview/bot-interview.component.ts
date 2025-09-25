@@ -1097,12 +1097,13 @@ export class BotInterviewComponent implements OnDestroy {
   }
   async submitInterviewAndStopRecording() {
     try {
-      this.loadingService.showLoading();
+      this.loadingService.showLoading(); 
       this.toastService.add({
         severity: 'info',
         summary: 'Uploading Recording',
         detail: 'Please wait while we upload your recording...'
       });
+      await new Promise(resolve => setTimeout(resolve, 3000));    
       const multipartCompleteSuccess = await this.ensureAllChunksUploadedAndComplete();
       if (multipartCompleteSuccess) {
         this.submitBotInterview();
