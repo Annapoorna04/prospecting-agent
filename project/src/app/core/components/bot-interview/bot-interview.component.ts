@@ -31,6 +31,11 @@ export class BotInterviewComponent implements OnDestroy {
   }
   @ViewChild("videoElement") public videoElement!: ElementRef;
   @ViewChild("trackingIntegration") trackingIntegration!: any;
+  
+  // MediaPipe preloading properties
+  private mediaPipeLoaded = false;
+  private faceMesh: any;
+  private readonly MEDIAPIPE_FACEMESH_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619';
   private stream: MediaStream | null = null;
   private cameraStream: MediaStream | null = null;
   private screenStream: MediaStream | null = null;
@@ -68,6 +73,7 @@ export class BotInterviewComponent implements OnDestroy {
   isExpiredToastDisplayed: boolean = false;
   showWarningPopup: boolean = false;
   warningMessage: string = 'Warning! Unusual activity detected. Please avoid switching tabs or pasting content.';
+  private warningAutoHideTimer: any;
   interviewScheduleID: number = 0;
   showSubmitConfirmation: boolean = false;
   isFacialTracking: boolean = false;
@@ -210,6 +216,9 @@ export class BotInterviewComponent implements OnDestroy {
       this.document.addEventListener('MSFullscreenChange', this.handleFullscreenChange);
       this.videoConversionService.preInitializeFFmpeg().catch(error => {
       });
+      
+      // Start MediaPipe preloading immediately when component loads
+      this.preloadMediaPipe();
     }
     this.commonService.getTermsAndConditions('Bot')
       .subscribe(async (res: any) => {
@@ -304,13 +313,11 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   handlePasteEvent = (event: ClipboardEvent): void => {
-    this.warningMessage = 'Warning! Pasting content is not allowed.';
-    this.showWarningPopup = true;
+    this.triggerWarningBanner('Warning! Pasting content is not allowed.');
   };
   handleBrowserEvents = (event: any): void => {
     if (this.document.hidden) {
-      this.warningMessage = 'Warning! Tab switched or browser minimized';
-      this.showWarningPopup = true;
+      this.triggerWarningBanner('Warning! Tab switched or browser minimized');
     }
   };
   handleKeyDown = (event: KeyboardEvent): void => {
@@ -595,7 +602,7 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
   private checkAndStartTrackingComponents(): void {
-    if (this.isFacialTracking && this.selectedSkillId) {
+    if (this.isFacialTracking ) {
       this.cdr.detectChanges();
       setTimeout(() => {
         if (this.trackingIntegration) {
@@ -1884,13 +1891,23 @@ export class BotInterviewComponent implements OnDestroy {
     } else {
       this.warningMessage = 'Warning! A violation has been detected. Please follow the interview guidelines.';
     }
-    this.showWarningPopup = true;
+    this.triggerWarningBanner(this.warningMessage);
   }
   onTrackingWarning(warning: string): void {
-    this.warningMessage = warning || 'Warning! Unusual activity detected. Please follow the interview guidelines.';
-    this.showWarningPopup = true;
+    this.triggerWarningBanner(warning || 'Warning! Unusual activity detected. Please follow the interview guidelines.');
   }
   onTrackingStatusChanged(status: any): void {
+  }
+
+  private triggerWarningBanner(message: string): void {
+    this.warningMessage = message;
+    this.showWarningPopup = true;
+    if (this.warningAutoHideTimer) {
+      clearTimeout(this.warningAutoHideTimer);
+    }
+    this.warningAutoHideTimer = setTimeout(() => {
+      this.showWarningPopup = false;
+    }, 5000);
   }
   private startProctoringSystem(): void {
     if (this.trackingIntegration) {
@@ -2625,5 +2642,116 @@ export class BotInterviewComponent implements OnDestroy {
         detail: 'Please press F11 to enter fullscreen mode for the best interview experience.'
       });
     }
+  }
+
+  // MediaPipe preloading methods
+  private async preloadMediaPipe(): Promise<void> {
+    try {
+      console.log('Starting MediaPipe preloading...');
+      await this.loadMediaPipeScripts();
+      await this.ensureMediaPipeModelsLoaded();
+      this.mediaPipeLoaded = true;
+      console.log('MediaPipe preloaded successfully');
+    } catch (error) {
+      console.error('MediaPipe preload failed:', error);
+      this.mediaPipeLoaded = false;
+      
+      // Retry after 3 seconds
+      setTimeout(() => {
+        console.log('Retrying MediaPipe preload...');
+        this.preloadMediaPipe();
+      }, 3000);
+    }
+  }
+
+  private async loadMediaPipeScripts(): Promise<void> {
+    const scripts = [
+      'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js',
+      'https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.6.1675466862/control_utils.js',
+      'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466862/drawing_utils.js',
+      `${this.MEDIAPIPE_FACEMESH_BASE}/face_mesh.js`
+    ];
+
+    for (const src of scripts) {
+      await this.loadScript(src);
+    }
+  }
+
+  private loadScript(src: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // Check if script is already loaded
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => {
+        console.log(`MediaPipe script loaded: ${src}`);
+        resolve();
+      };
+      script.onerror = () => {
+        console.error(`Failed to load MediaPipe script: ${src}`);
+        reject(new Error(`Failed to load script: ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  private async ensureMediaPipeModelsLoaded(): Promise<void> {
+    if (this.mediaPipeLoaded && this.faceMesh) {
+      return;
+    }
+
+    return new Promise((resolve, reject) => {
+      const maxAttempts = 50;
+      let attempts = 0;
+
+      const checkMediaPipe = () => {
+        attempts++;
+        
+        if (typeof window !== 'undefined' && window.FaceMesh && window.Camera) {
+          try {
+            this.faceMesh = new window.FaceMesh({
+              locateFile: (file: string) => {
+                return `${this.MEDIAPIPE_FACEMESH_BASE}/${file}`;
+              }
+            });
+
+            this.faceMesh.setOptions({
+              maxNumFaces: 2,
+              refineLandmarks: true,
+              minDetectionConfidence: 0.8,
+              minTrackingConfidence: 0.8
+            });
+
+            console.log('MediaPipe FaceMesh initialized successfully');
+            this.mediaPipeLoaded = true;
+            resolve();
+          } catch (error) {
+            console.error('Error initializing MediaPipe models:', error);
+            reject(error);
+          }
+        } else if (attempts >= maxAttempts) {
+          const error = new Error('MediaPipe models failed to load within timeout period');
+          console.error(error.message);
+          reject(error);
+        } else {
+          setTimeout(checkMediaPipe, 100);
+        }
+      };
+
+      checkMediaPipe();
+    });
+  }
+
+  // Public methods to access preloaded MediaPipe
+  public getPreloadedMediaPipe(): any {
+    return this.faceMesh;
+  }
+
+  public isMediaPipePreloaded(): boolean {
+    return this.mediaPipeLoaded;
   }
 }

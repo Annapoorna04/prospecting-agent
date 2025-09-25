@@ -1,4 +1,9 @@
 <div class="h-100 d-flex flex-col justify-content-between">
+   <!-- Top warning banner -->
+   <div *ngIf="showWarningPopup" class="warning-top-banner">
+      <span class="material-symbols-outlined warning-icon">warning</span>
+      <span class="warning-text">{{ warningMessage }}</span>
+   </div>
    <div>
       <header class="d-flex justify-between align-items-center">
          <div class="header-left">
@@ -181,6 +186,7 @@
                       [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
                       [isFacialTracking]="isFacialTracking"
                       [examDurationMinutes]="totalMinutes"
+                      [preloadedMediaPipe]="getPreloadedMediaPipe()"
                       (violationDetected)="onTrackingViolation($event)"
                       (warningTriggered)="onTrackingWarning($event)"
                       (trackingStatusChanged)="onTrackingStatusChanged($event)"
@@ -351,24 +357,7 @@
    </div>
 </p-dialog>
 }
-<p-dialog [(visible)]="showWarningPopup"
-          header="Warning"
-          [style]="{ width: '35vw' }"
-          [modal]="true"
-          [closable]="false"
-          [dismissableMask]="false"
-          [contentStyle]="{'text-align': 'center'}"
->
-  <div class="text-center">
-    <span class="material-symbols-outlined" style="color: #e74c3c; font-size: 48px;">warning</span>
-    <p style="margin-top: 10px;">{{ warningMessage }}</p>
-    <button pButton type="button"
-            label="OK"
-            class="p-button-danger mt-3"
-            (click)="showWarningPopup = false">
-    </button>
-  </div>
-</p-dialog>
+<!-- Removed warning dialog in favor of top banner -->
 
 <!-- Submit Confirmation Dialog -->
 <p-dialog [(visible)]="showSubmitConfirmation"

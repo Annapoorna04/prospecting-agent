@@ -33,6 +33,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   @Input() sessionId: string = '';
   @Input() isFacialTracking: boolean = false;
   @Input() examDurationMinutes: number = 30;
+  @Input() preloadedMediaPipe: any = null;
   
   @Output() violationDetected = new EventEmitter<ProctoringViolationEvent>();
   @Output() warningTriggered = new EventEmitter<string>();
@@ -622,6 +623,12 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     if (this.eyeTrackingComponent) {
       try {
         this.eyeTrackingComponent.isEnabled = true;
+        
+        // Pass preloaded MediaPipe if available
+        if (this.preloadedMediaPipe) {
+          this.eyeTrackingComponent.setPreloadedMediaPipe(this.preloadedMediaPipe);
+        }
+        
         const videoElement = document.querySelector('video') as HTMLVideoElement;
         if (videoElement) {
           // console.log('Starting eye tracking with video element:', videoElement);
