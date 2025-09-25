@@ -92,6 +92,42 @@ header {
    }
 }
 
+.warning-top-banner {
+   position: fixed;
+   top: 20px; /* gap from top */
+   left: 50%; /* center horizontally */
+   transform: translateX(-50%);
+   z-index: 1000;
+
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   padding: 10px 16px;
+
+   background: #FFE9EA;
+   border: 1px solid #F5C2C7;
+   border-radius: 8px; /* optional for a cleaner look */
+   color: #9C080A;
+
+   font-family: 'Poppins';
+   font-size: 14px;
+   font-weight: 500;
+
+   max-width: 600px; /* adjust as needed */
+   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.warning-top-banner .warning-icon {
+   color: #E74C3C;
+   font-size: 20px;
+   line-height: 1;
+}
+
+.warning-top-banner .warning-text {
+   flex: 1;
+}
+
+
 footer {
    position: fixed;
    bottom: 0;
