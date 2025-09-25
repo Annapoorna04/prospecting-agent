@@ -35,7 +35,7 @@ export class ErrorInterceptor implements HttpInterceptor {
               detail: 'Session expired, please login again.'
             });
             this.userService.clearLoginUser();
-            this.router.navigate(['/login/company']);
+            this.router.navigate(['/home']);
             errorMessage = `Error: Invalid token`;
           }else if ( error.error instanceof ErrorEvent ) {
             const newError: IError = {

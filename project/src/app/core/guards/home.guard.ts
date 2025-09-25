@@ -13,9 +13,9 @@ export class HomeGuard implements CanActivate {
             if (typeof window !== "undefined") {
         let loginData: any = sessionStorage.getItem('auth-token');
         if (!loginData) {
-            this.userService.clearLoginUser();
-            // Store the current URL for redirect after login
+            // Store the current URL for redirect after login BEFORE clearing session
             sessionStorage.setItem('redirectAfterLogin', state.url);
+            this.userService.clearLoginUser();
             this.router.navigateByUrl("/home");
                 return false;
         }

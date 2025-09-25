@@ -280,6 +280,10 @@ export class UserService {
     for (const key in valuesToKeep) {
       sessionStorage.setItem(key, valuesToKeep[key]);
     }
+    
+    if (valuesToKeep['redirectAfterLogin']) {
+      // console.log('UserService: Preserved redirectAfterLogin:', valuesToKeep['redirectAfterLogin']);
+    }
   }
 
   signUp(formGroup: FormGroup<ISignUpFormGroup>) {
