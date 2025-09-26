@@ -1941,7 +1941,59 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         const candidateStatus = (candidate.status || '').toLowerCase();
         const matchesStatus = interviewStatusFilter.some((status: string) => {
           const statusLower = status.toLowerCase();
-          return candidateStatus === statusLower;
+          
+          // Direct match
+          if (candidateStatus === statusLower) {
+            return true;
+          }
+          
+          // Handle status variations - comprehensive mapping
+          const statusVariations: { [key: string]: string[] } = {
+            'decision pending': ['decisionpending', 'decision pending'],
+            'decisionpending': ['decision pending', 'decisionpending'],
+            'feedback pending': ['feedbackpending', 'feedback pending'],
+            'feedbackpending': ['feedback pending', 'feedbackpending'],
+            'interview completed': ['interviewcompleted', 'interview completed'],
+            'interviewcompleted': ['interview completed', 'interviewcompleted'],
+            'cancelled by company': ['cancelledbycompany', 'cancelled by company'],
+            'cancelledbycompany': ['cancelled by company', 'cancelledbycompany'],
+            'cancelled by candidate': ['cancelledbycandidate', 'cancelled by candidate'],
+            'cancelledbycandidate': ['cancelled by candidate', 'cancelledbycandidate'],
+            'cancelled by interviewer': ['cancelledbyinterviewer', 'cancelled by interviewer'],
+            'cancelledbyinterviewer': ['cancelled by interviewer', 'cancelledbyinterviewer'],
+            'email sent': ['emailsent', 'email sent'],
+            'emailsent': ['email sent', 'emailsent'],
+            'not shortlisted': ['notshortlisted', 'not shortlisted'],
+            'notshortlisted': ['not shortlisted', 'notshortlisted'],
+            'shortlisted': ['appshortlisted', 'shortlisted'],
+            'appshortlisted': ['shortlisted', 'appshortlisted'],
+            'on hold': ['onhold', 'on hold'],
+            'onhold': ['on hold', 'onhold'],
+            'no show': ['noshow', 'no show'],
+            'noshow': ['no show', 'noshow'],
+            'interview scheduled': ['interviewscheduled', 'interview scheduled'],
+            'interviewscheduled': ['interview scheduled', 'interviewscheduled'],
+            'special interview scheduled': ['specialinterviewscheduled', 'special interview scheduled'],
+            'specialinterviewscheduled': ['special interview scheduled', 'specialinterviewscheduled'],
+            'in progress': ['inprogress', 'in progress'],
+            'inprogress': ['in progress', 'inprogress'],
+            'rescheduled': ['rescheduletriggered', 'rescheduled'],
+            'rescheduletriggered': ['rescheduled', 'rescheduletriggered'],
+            'reschedule triggered': ['rescheduletriggered', 'reschedule triggered'],
+            'linkresent': ['link resent', 'linkresent'],
+            'link resent': ['linkresent', 'link resent'],
+            'positioncancelled': ['position cancelled', 'positioncancelled'],
+            'position cancelled': ['positioncancelled', 'position cancelled']
+          };
+          
+          // Check if candidate status matches any variation of the filter status
+          const candidateVariations = statusVariations[candidateStatus] || [candidateStatus];
+          const filterVariations = statusVariations[statusLower] || [statusLower];
+          
+          // Check if any variation of candidate status matches any variation of filter status
+          return candidateVariations.some(candidateVar => 
+            filterVariations.some(filterVar => candidateVar === filterVar)
+          );
         });
         return matchesStatus;
       });
@@ -2422,7 +2474,32 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     }
     if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
+        // First try exact match
         let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        
+        // If no exact match, try matching with value field
+        if (indexTemp === -1) {
+          indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.value.toLowerCase())
+        }
+        
+        // If still no match, try some common variations
+        if (indexTemp === -1) {
+          const statusVariations: { [key: string]: string } = {
+            'onhold': 'On Hold',
+            'rescheduletriggered': 'Rescheduled',
+            'linkresent': 'Email Sent',
+            'positioncancelled': 'Cancelled By Company',
+            'nowshow': 'No Show'
+          };
+          
+          const normalizedApiStatus = element.interviewStatus.toLowerCase();
+          const mappedStatus = statusVariations[normalizedApiStatus];
+          
+          if (mappedStatus) {
+            indexTemp = this.interviewStatusList.findIndex((statusData: any) => statusData.name.toLowerCase() === mappedStatus.toLowerCase())
+          }
+        }
+        
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
           formObject[indexTemp].count = element.count
@@ -2662,6 +2739,8 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   toggleStatus(data: any): void {
     let temp: any = this.filterForm.value.interviewStatus || [];
+    
+    // Check if the status is already in the array (by name in lowercase)
     const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
     if (index === -1) {
       temp.push(data.name.toLowerCase());
@@ -2710,6 +2789,14 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return 'Applied';
       case 'ActionNeeded':
         return 'Action Needed';
+      case 'LinkResent':
+        return 'Link Resent';
+      case 'RescheduleTriggered':
+        return 'Reschedule Triggered';
+      case 'PositionCancelled':
+        return 'Position Cancelled';
+      case 'AppShortlisted':
+        return 'Shortlisted';
       default:
         return statusName;
     }
@@ -2727,15 +2814,39 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       );
       if (!matchingStatus) {
         const statusVariations: { [key: string]: string } = {
-          'Inprogress': 'Inprogress',
-          'In Progress': 'Inprogress',
-          'In-Progress': 'Inprogress',
-          'InterviewScheduled': 'InterviewScheduled',
-          'Interview Scheduled': 'InterviewScheduled',
+          'Inprogress': 'In Progress',
+          'In Progress': 'In Progress',
+          'In-Progress': 'In Progress',
+          'InterviewScheduled': 'Interview Scheduled',
+          'Interview Scheduled': 'Interview Scheduled',
           'SpecialInterviewScheduled': 'Special Interview Scheduled',
           'Special Interview Scheduled': 'Special Interview Scheduled',
-          'NoShow': 'NoShow',
-          'No Show': 'NoShow'
+          'NoShow': 'No Show',
+          'No Show': 'No Show',
+          'DecisionPending': 'Decision Pending',
+          'Decision Pending': 'Decision Pending',
+          'FeedbackPending': 'Feedback Pending',
+          'Feedback Pending': 'Feedback Pending',
+          'InterviewCompleted': 'Interview Completed',
+          'Interview Completed': 'Interview Completed',
+          'CancelledByCompany': 'Cancelled By Company',
+          'Cancelled By Company': 'Cancelled By Company',
+          'CancelledByCandidate': 'Cancelled By Candidate',
+          'Cancelled By Candidate': 'Cancelled By Candidate',
+          'CancelledByInterviewer': 'Cancelled By Interviewer',
+          'Cancelled By Interviewer': 'Cancelled By Interviewer',
+          'EmailSent': 'Email Sent',
+          'Email Sent': 'Email Sent',
+          'NotShortlisted': 'Not Shortlisted',
+          'Not Shortlisted': 'Not Shortlisted',
+          'AppShortlisted': 'Shortlisted',
+          'Shortlisted': 'Shortlisted',
+          'OnHold': 'On Hold',
+          'On Hold': 'On Hold',
+          'Rescheduled': 'Rescheduled',
+          'RescheduleTriggered': 'Reschedule Triggered',
+          'LinkResent': 'Link Resent',
+          'PositionCancelled': 'Position Cancelled'
         };
         const mappedStatus = statusVariations[candidateStatus] || candidateStatus;
         matchingStatus = this.interviewStatusList.find((status: any) =>

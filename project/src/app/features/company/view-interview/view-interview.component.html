@@ -157,15 +157,15 @@
         <div class="skills-section">
           <div class="section-title">Skills</div>
           <div class="skills-container">
-            <ng-container *ngIf="candidateDetails.skills && candidateDetails.skills !== 'N/A'; else noSkills">
-              <div *ngFor="let skill of getCandidateSkills()" class="skill-chip">
-                <span class="skill-name">{{ skill }}</span>
-                <span class="skill-exp" *ngIf="getCandidateSkillExperience(skill)">{{
-                  applyMonthsToYearAndMonths((getCandidateSkillExperience(skill) || 0) * 12) }}</span>
+            <ng-container *ngIf="candidateDetails?.userSkills && candidateDetails?.userSkills?.length! > 0; else noSkills">
+              <div *ngFor="let skill of candidateDetails?.userSkills" class="skill-chip">
+                <span class="skill-name">{{ skill.skillName }}</span>
+                <span class="skill-exp" *ngIf="skill.yearsOfExperience">{{
+                  applyMonthsToYearAndMonths(skill.yearsOfExperience) }}</span>
               </div>
             </ng-container>
             <ng-template #noSkills>
-              <span class="no-skills-text">{{ candidateDetails.skills || 'N/A' }}</span>
+              <span class="no-skills-text">No Skills Added</span>
             </ng-template>
           </div>
         </div>
@@ -358,18 +358,21 @@
                   </div>
 
                   <div class="feedback-buttons-container">
-                    <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'" (click)="viewInterviewerFeedback(i)">
-                      View interviewer(s) feedback
-                    </button>
-                    <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewJobseekerFeedback(i)">
-                      View jobseeker feedback
-                    </button>
-                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'" (click)="viewInterviewScore()">
+                    <img class="feedback-btn interviewer-feedback-btn"
+                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'"
+                      (click)="viewInterviewerFeedback(i)" title="View interviewer(s) feedback"
+                      src="assets/images-v2/interviewerfeedback.svg" alt="Interviewer Feedback">
+                    <img class="feedback-btn jobseeker-feedback-btn"
+                      *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewJobseekerFeedback(i)"
+                      title="View jobseeker feedback" src="assets/images-v2/jobseekerfeeback.svg" alt="Jobseeker Feedback">
+                    <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'"
+                      (click)="viewInterviewScore()">
                       View detailed analysis
                     </button>
-                    <button class="feedback-btn" *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))" (click)="openCodingTestDialog()">
-                      View Coding Test Result
-                    </button>
+                    <img class="feedback-btn coding-test-btn"
+                      *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))"
+                      (click)="openCodingTestDialog()" title="View Coding Test Result" src="assets/images-v2/codingtestresult.svg"
+                      alt="Coding Test Result">
                   </div>
                            </div>
                         </div>

@@ -256,6 +256,13 @@ export interface CandidateDetails {
   profilePhoto?: string;
   phone?: string;
   appliedDate?: string;
+  userSkills?: Array<{
+    userSkillID: number;
+    skillID: number;
+    skillName: string;
+    userProfileID: number;
+    yearsOfExperience: number;
+  }>;
 }
 
 export interface JobDetails {

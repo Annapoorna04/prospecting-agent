@@ -257,6 +257,10 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.updateTimelineLineHeight();
     // Set playback rate for video
     this.setPlaybackRate();
+    // Calculate dynamic height for job description
+    setTimeout(() => {
+      this.calculateDynamicHeight();
+    }, 100);
   }
 
   decrypt(text: string): string[] {
@@ -294,6 +298,11 @@ export class ViewInterviewComponent implements AfterViewInit {
         if (jobPostID) {
           this.fetchJobSkills(jobPostID);
         }
+
+        // Calculate dynamic height after job details are loaded
+        setTimeout(() => {
+          this.calculateDynamicHeight();
+        }, 200);
 
         data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
         this.allInterviewRoundDetails = data?.data?.interviewRoundDetails || []; // Store all rounds
@@ -511,7 +520,9 @@ export class ViewInterviewComponent implements AfterViewInit {
             ...candidatePayload.data.user,
             ...candidatePayload.data.userDetails,
             // Map mobile to phone for display
-            phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone
+            phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone,
+            // Map userSkills from the payload
+            userSkills: candidatePayload.data.userSkills || []
           };
 
           // Set timezone based on country (simplified approach)
@@ -1563,6 +1574,19 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   viewMoreDescription(): void {
     this.isDescriptionExpanded = !this.isDescriptionExpanded;
+    
+    // Recalculate height when toggling
+    setTimeout(() => {
+      if (this.isDescriptionExpanded) {
+        // When expanded, remove max-height constraint
+        if (this.jobDescriptionText?.nativeElement) {
+          this.jobDescriptionText.nativeElement.style.maxHeight = 'none';
+        }
+      } else {
+        // When collapsed, recalculate the dynamic height
+        this.calculateDynamicHeight();
+      }
+    }, 50);
   }
 
   // Test method to verify property access
@@ -1570,41 +1594,177 @@ export class ViewInterviewComponent implements AfterViewInit {
     return this.isDescriptionExpanded;
   }
 
-  // Method to get truncated description with proper word boundary
+
+  // Method to get truncated description showing exactly 32 words
   getTruncatedDescription(): string {
     if (!this.jobDetails?.description) return '';
     
     const description = this.jobDetails.description;
-    const maxLength = 200; // Adjust this value based on your needs
     
-    if (description.length <= maxLength) {
+    // Extract text content from HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = description;
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Clean up the text content - add spaces between words that are concatenated
+    let cleanedText = textContent
+      .replace(/([a-z])([A-Z])/g, '$1 $2') // Add space between camelCase words
+      .replace(/([a-zA-Z])(\d)/g, '$1 $2') // Add space between letters and numbers
+      .replace(/(\d)([a-zA-Z])/g, '$1 $2') // Add space between numbers and letters
+      .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+      .trim();
+    
+    // Split into words and filter out empty strings
+    const words = cleanedText.split(/\s+/).filter((word: string) => word.length > 0);
+    
+    // If we have 32 or fewer words, show all content
+    if (words.length <= 32) {
       return description;
     }
     
-    // Find the last complete word within the max length
-    const truncated = description.substring(0, maxLength);
-    const lastSpaceIndex = truncated.lastIndexOf(' ');
+    // Take first 32 words and join them
+    const truncatedWords = words.slice(0, 32);
+    let truncatedText = truncatedWords.join(' ');
     
-    if (lastSpaceIndex > 0) {
-      return truncated.substring(0, lastSpaceIndex);
+    // Try to end at a sentence boundary if possible
+    const lastSentenceEnd = Math.max(
+      truncatedText.lastIndexOf('.'),
+      truncatedText.lastIndexOf('!'),
+      truncatedText.lastIndexOf('?')
+    );
+    
+    // If we can end at a sentence boundary and it's not too far back, use it
+    if (lastSentenceEnd > truncatedText.length * 0.7) {
+      truncatedText = truncatedText.substring(0, lastSentenceEnd + 1);
     }
     
-    return truncated;
+    return truncatedText;
+  }
+
+  // Method to dynamically calculate height based on content
+  calculateDynamicHeight(): void {
+    if (!this.jobDescriptionText?.nativeElement || !this.jobDetails?.description) return;
+    
+    const element = this.jobDescriptionText.nativeElement;
+    const description = this.jobDetails.description;
+    
+    console.log('calculateDynamicHeight called with description:', description.substring(0, 100) + '...');
+    
+    // Check if we need to truncate (more than 32 words)
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = description;
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Clean up the text content - add spaces between words that are concatenated
+    let cleanedText = textContent
+      .replace(/([a-z])([A-Z])/g, '$1 $2') // Add space between camelCase words
+      .replace(/([a-zA-Z])(\d)/g, '$1 $2') // Add space between letters and numbers
+      .replace(/(\d)([a-zA-Z])/g, '$1 $2') // Add space between numbers and letters
+      .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+      .trim();
+    
+    const words = cleanedText.split(/\s+/).filter((word: string) => word.length > 0);
+    
+    if (words.length <= 32) {
+      // Content is short enough, no truncation needed
+      element.style.maxHeight = 'none';
+      console.log('Content is short enough, no truncation needed');
+      return;
+    }
+    
+    // Content needs truncation, measure the truncated height
+    const truncatedContent = this.getTruncatedDescription();
+    
+    // Create temporary element to measure height with proper styling
+    const tempElement = document.createElement('div');
+    
+    // Copy all computed styles from the original element
+    const computedStyle = window.getComputedStyle(element);
+    const styleProps = [
+      'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing',
+      'word-spacing', 'text-align', 'text-indent', 'padding', 'margin',
+      'border', 'box-sizing', 'width', 'color', 'background'
+    ];
+    
+    styleProps.forEach(prop => {
+      tempElement.style.setProperty(prop, computedStyle.getPropertyValue(prop));
+    });
+    
+    // Set positioning and visibility properties
+    tempElement.style.position = 'absolute';
+    tempElement.style.visibility = 'hidden';
+    tempElement.style.height = 'auto';
+    tempElement.style.maxHeight = 'none';
+    tempElement.style.overflow = 'visible';
+    tempElement.style.top = '-9999px';
+    tempElement.style.left = '-9999px';
+    
+    // Set the same width as the original element
+    tempElement.style.width = computedStyle.width;
+    
+    tempElement.innerHTML = truncatedContent;
+    
+    document.body.appendChild(tempElement);
+    const truncatedHeight = tempElement.offsetHeight;
+    
+    console.log('Truncated height:', truncatedHeight);
+    console.log('Truncated content:', truncatedContent.substring(0, 100) + '...');
+    console.log('Original element width:', computedStyle.width);
+    
+    // Clean up
+    document.body.removeChild(tempElement);
+    
+    // Set max-height to the truncated height
+    element.style.maxHeight = `${truncatedHeight}px`;
+    console.log('Set max-height to:', truncatedHeight + 'px');
   }
 
   isDescriptionLong(descriptionElement: HTMLElement): boolean {
-    if (!descriptionElement) return false;
-    const computedStyle = window.getComputedStyle(descriptionElement);
-    const lineHeight = parseFloat(computedStyle.lineHeight);
-    const actualLineHeight = isNaN(lineHeight) ? 20 : lineHeight;
-    const contentHeight = descriptionElement.scrollHeight;
-    const numberOfLines = Math.ceil(contentHeight / actualLineHeight);
-    return numberOfLines > 3;
+    if (!descriptionElement || !this.jobDetails?.description) return false;
+    
+    const description = this.jobDetails.description;
+    
+    // Extract text content from HTML
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = description;
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Clean up the text content - add spaces between words that are concatenated
+    let cleanedText = textContent
+      .replace(/([a-z])([A-Z])/g, '$1 $2') // Add space between camelCase words
+      .replace(/([a-zA-Z])(\d)/g, '$1 $2') // Add space between letters and numbers
+      .replace(/(\d)([a-zA-Z])/g, '$1 $2') // Add space between numbers and letters
+      .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+      .trim();
+    
+    // Split into words and filter out empty strings
+    const words = cleanedText.split(/\s+/).filter((word: string) => word.length > 0);
+    
+    // Show "View more" if we have more than 32 words
+    return words.length > 32;
   }
 
   shouldShowViewMore(): boolean {
-    if (!this.jobDescriptionText?.nativeElement) return false;
-    return this.isDescriptionLong(this.jobDescriptionText.nativeElement);
+    if (!this.jobDescriptionText?.nativeElement || !this.jobDetails?.description) return false;
+    const shouldShow = this.isDescriptionLong(this.jobDescriptionText.nativeElement);
+    
+    // Get word count for logging
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = this.jobDetails.description;
+    const textContent = tempDiv.textContent || tempDiv.innerText || '';
+    
+    // Clean up the text content - add spaces between words that are concatenated
+    let cleanedText = textContent
+      .replace(/([a-z])([A-Z])/g, '$1 $2') // Add space between camelCase words
+      .replace(/([a-zA-Z])(\d)/g, '$1 $2') // Add space between letters and numbers
+      .replace(/(\d)([a-zA-Z])/g, '$1 $2') // Add space between numbers and letters
+      .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+      .trim();
+    
+    const words = cleanedText.split(/\s+/).filter((word: string) => word.length > 0);
+    
+    console.log('shouldShowViewMore:', shouldShow, 'wordCount:', words.length);
+    return shouldShow;
   }
 
   viewFullProfile(): void {

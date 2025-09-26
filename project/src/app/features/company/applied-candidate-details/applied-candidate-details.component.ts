@@ -50,6 +50,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   interviewerID: number | null = null;
   allInterviewRoundDetails: any[] = []; // Store all rounds data - same as view-interview
   items: any[] = []; // Items array for timeline - same as view-interview (updated)
+  userType: string = ''; // Add userType property like view-interview component
   
   // Add loading state to prevent multiple simultaneous API calls
   isLoadingInterviewDetails: boolean = false;
@@ -139,6 +140,9 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    // Initialize userType from localStorage like view-interview component
+    const storedData = JSON.parse(localStorage.getItem('loginData') || '{}');
+    this.userType = storedData.userType[0] || '';
     
     // Get candidateID from route params (the :id parameter is the candidateID, not interviewId)
     if (!this.candidateID) {

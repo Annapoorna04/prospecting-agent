@@ -105,7 +105,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     },
   ];
   interviewStatus = [
-    { name: 'Shortlisted', value: 'AppShortlisted' },
+    { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Not Shortlisted', value: 'NotShortlisted' },
     { name: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
     { name: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
@@ -162,6 +162,12 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         return 'No Show';
       case 'ActionNeeded':
         return 'Action Needed';
+      case 'LinkResent':
+        return 'Link Resent';
+      case 'RescheduleTriggered':
+        return 'Reschedule Triggered';
+      case 'PositionCancelled':
+        return 'Position Cancelled';
       default:
         return statusName;
     }
@@ -738,7 +744,31 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     }
     if (temp.startsWith('interviewStatus')) {
       data.forEach((element: any) => {
+        // First try exact match
         let indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.name.toLowerCase())
+        
+        // If no exact match, try matching with value field
+        if (indexTemp === -1) {
+          indexTemp = this.interviewStatusList.findIndex((statusData: any) => element.interviewStatus.toLowerCase() === statusData.value.toLowerCase())
+        }
+        
+        // If still no match, try some common variations
+        if (indexTemp === -1) {
+          const statusVariations: { [key: string]: string } = {
+        'onhold': 'On Hold',
+        'rescheduletriggered': 'Reschedule Triggered',
+        'linkresent': 'Link Resent',
+        'positioncancelled': 'Position Cancelled'
+          };
+          
+          const normalizedApiStatus = element.interviewStatus.toLowerCase();
+          const mappedStatus = statusVariations[normalizedApiStatus];
+          
+          if (mappedStatus) {
+            indexTemp = this.interviewStatusList.findIndex((statusData: any) => statusData.name.toLowerCase() === mappedStatus.toLowerCase())
+          }
+        }
+        
         if (indexTemp != -1) {
           let formObject: any = JSON.parse(JSON.stringify(this.interviewStatusList))
           formObject[indexTemp].count = element.count
@@ -764,6 +794,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.interviewStatusList.sort((a: any, b: any) => b?.count - a?.count);
     this.interviewRoundList.sort((a: any, b: any) => b?.count - a?.count);
   }
+
   getStatusCount() {
     let count = 0
     if (this.interviewStatusList.length > 0) {
@@ -777,8 +808,22 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   getCheckedStatus(id: any) {
     let temp = this.filterForm.value.interviewStatus
-    let ind = 0
-    ind = temp.findIndex((element: any) => element.toLowerCase() === id.toLowerCase())
+    if (!temp || !Array.isArray(temp)) {
+      return false;
+    }
+    
+    // Find the status object to get both name and value
+    const statusObj = this.interviewStatusList.find((status: any) => status.name.toLowerCase() === id.toLowerCase());
+    if (!statusObj) {
+      return false;
+    }
+    
+    // Check if either the name or value is in the filter array
+    let ind = temp.findIndex((element: any) => 
+      element.toLowerCase() === id.toLowerCase() || 
+      element.toLowerCase() === statusObj.value.toLowerCase()
+    );
+    
     if (ind != -1) {
       return true
     }
@@ -787,14 +832,22 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   statusChecked(e: any, data: any) {
     let temp: any = this.filterForm.value.interviewStatus
     if (e.target.checked) {
-      temp.push(data.name.toLowerCase())
+      // Use the value field for API compatibility
+      temp.push(data.value || data.name)
       this.filterForm.get('interviewStatus')?.setValue(temp)
     }
     else {
       let ind = 0
-      ind = temp.findIndex((element: any) => element === data.name.toLowerCase())
-      temp.splice(ind, 1)
-      this.filterForm.get('interviewStatus')?.setValue(temp)
+      // Check for both name and value when removing
+      ind = temp.findIndex((element: any) => 
+        element === data.name.toLowerCase() || 
+        element === data.value || 
+        element === data.name
+      )
+      if (ind !== -1) {
+        temp.splice(ind, 1)
+        this.filterForm.get('interviewStatus')?.setValue(temp)
+      }
     }
   }
   searchStatus(e: any) {
@@ -1288,11 +1341,22 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   toggleStatus(data: any): void {
     let temp: any = this.filterForm.value.interviewStatus || [];
-    const index = temp.findIndex((element: any) => element.toLowerCase() === data.name.toLowerCase());
-    if (index === -1) {
-      temp.push(data.name.toLowerCase());
+    
+    // Check if the status is already in the array (by name or value)
+    const indexByName = temp.findIndex((element: any) => 
+      element.toLowerCase() === data.name.toLowerCase()
+    );
+    const indexByValue = temp.findIndex((element: any) => 
+      element.toLowerCase() === (data.value || data.name).toLowerCase()
+    );
+    
+    const existingIndex = indexByName !== -1 ? indexByName : indexByValue;
+    
+    if (existingIndex === -1) {
+      // Use the value field for API compatibility
+      temp.push(data.value || data.name);
     } else {
-      temp.splice(index, 1);
+      temp.splice(existingIndex, 1);
     }
     this.filterForm.get('interviewStatus')?.setValue([...temp]);
     this.onApplyFilterClick();

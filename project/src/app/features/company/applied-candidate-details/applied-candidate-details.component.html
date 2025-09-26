@@ -328,18 +328,29 @@
 
 
                     <div class="feedback-buttons-container">
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewInterviewerFeedback(i)">
-                        View interviewer(s) feedback
-                      </button>
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" (click)="viewJobseekerFeedback(round)">
-                        View jobseeker feedback
-                      </button>
-                      <button class="feedback-btn" *ngIf="isBotInterview(i) && isInterviewCompleted(i)" (click)="viewInterviewScore()">
-                        View detailed analysis
-                      </button>
-                      <button class="feedback-btn" *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))" (click)="openCodingTestDialog()">
-                        View Coding Test Result
-                      </button>
+                      <button class="feedback-btn" 
+                            *ngIf="isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE'" 
+                            (click)="viewInterviewScore()">
+                      View detailed analysis
+                    </button>
+                      <img class="feedback-btn interviewer-feedback-btn" 
+                           *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i) && userType !== 'CANDIDATE'" 
+                           (click)="viewInterviewerFeedback(i)"
+                           title="View interviewer(s) feedback"
+                           src="assets/images-v2/interviewerfeedback.svg" 
+                           alt="Interviewer Feedback">
+                      <img class="feedback-btn jobseeker-feedback-btn" 
+                           *ngIf="!isBotInterview(i) && shouldShowInterviewerJobseekerFeedback(i)" 
+                           (click)="viewJobseekerFeedback(round)"
+                           title="View jobseeker feedback"
+                           src="assets/images-v2/jobseekerfeeback.svg" 
+                           alt="Jobseeker Feedback">
+                      <img class="feedback-btn coding-test-btn" 
+                           *ngIf="!isBotInterview(i) && isInterviewCompleted(i) && userType !== 'CANDIDATE' && (getRoundInterviewType(i) === 'Coding Test' || (getRoundInterviewType(i) === 'Virtual' && allInterviewRoundDetails[i]?.codingFeedback?.length))" 
+                           (click)="openCodingTestDialog()"
+                           title="View Coding Test Result"
+                           src="assets/images-v2/codingtestresult.svg" 
+                           alt="Coding Test Result">
                     </div>
                   </div>
 
