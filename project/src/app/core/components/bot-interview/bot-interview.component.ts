@@ -40,6 +40,7 @@ export class BotInterviewComponent implements OnDestroy {
   private cameraStream: MediaStream | null = null;
   private screenStream: MediaStream | null = null;
   private isScreenSharingActive: boolean = false;
+  private recordingStartTime: number = 0;
   viewTermAndConditions: boolean = true;
   TandCChecked: boolean = false;
   termsContent: string = ''
@@ -107,14 +108,26 @@ export class BotInterviewComponent implements OnDestroy {
       if (!this.isRecording || !this.mediaRecorder) {
         return;
       }
+      
+      // For refresh scenarios, attempt immediate upload regardless of size/time constraints
+      if (this.bufferChunks.length > 0) {
+        const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
+        const recordingDuration = (Date.now() - this.recordingStartTime) / 1000;
+        
+        // Allow upload on refresh even if under 7MB or 30 seconds
+        if (recordingBlob.size > 0) {
+          this.uploadOnRefresh(recordingBlob, recordingDuration);
+        }
+      }
+      
       this.storeRecordingInSessionStorage();
     } catch (error) {
     }
   }
-  private async sendRecordingViaBeacon(): Promise<void> {
+  private async sendRecordingViaBeacon(): Promise<boolean> {
     try {
       if (this.bufferChunks.length === 0) {
-        return;
+        return false;
       }
       const recordingBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
       let finalBlob: Blob;
@@ -135,7 +148,9 @@ export class BotInterviewComponent implements OnDestroy {
         `${this.commonService.aggBaseUrl}/ScheduleInterview/uploadrcordingtoS3`,
         formData
       );
+      return success;
     } catch (error) {
+      return false;
     }
   }
   private async sendRecordingViaSyncXHR(): Promise<void> {
@@ -166,6 +181,23 @@ export class BotInterviewComponent implements OnDestroy {
     } catch (error) {
     }
   }
+  private async uploadOnRefresh(recordingBlob: Blob, recordingDuration: number): Promise<void> {
+    try {
+      // Simple approach: just use the same beacon/sync methods as before
+      const beaconSuccess = await this.sendRecordingViaBeacon();
+      if (beaconSuccess) {
+        return;
+      }
+      
+      // Fallback to synchronous XHR
+      await this.sendRecordingViaSyncXHR();
+    } catch (error) {
+      // If both fail, store in session storage as backup
+      this.storeRecordingInSessionStorage();
+    }
+  }
+
+
   private storeRecordingInSessionStorage(): void {
     try {
       if (this.bufferChunks.length === 0) {
@@ -1184,6 +1216,8 @@ export class BotInterviewComponent implements OnDestroy {
   recordingStooppedByUser: boolean = false;
   private bufferChunks: Blob[] = [];
   private readonly MIN_CHUNK_SIZE = 5 * 1024 * 1024;
+  private readonly MIN_VIDEO_SIZE_FOR_UPLOAD = 7 * 1024 * 1024; // 7MB minimum for AWS S3
+  private readonly MIN_RECORDING_TIME_SECONDS = 30; // 30 seconds minimum recording time
   private uploadCompleted: boolean = false;
   async startRecording() {
     if (this.isScreenSharingActive && this.screenStream && this.screenStream.active) {
@@ -1289,7 +1323,14 @@ export class BotInterviewComponent implements OnDestroy {
           const clonedData = new Blob([event.data], { type: 'video/webm' });
           this.bufferChunks.push(clonedData);
           const bufferedBlob = new Blob(this.bufferChunks, { type: 'video/webm' });
-          if (bufferedBlob.size >= 7 * 1024 * 1024) {
+          
+          // Check if we have enough data and recording time for upload
+          const recordingDuration = (Date.now() - this.recordingStartTime) / 1000;
+          const canUpload = bufferedBlob.size >= this.MIN_VIDEO_SIZE_FOR_UPLOAD && 
+                           recordingDuration >= this.MIN_RECORDING_TIME_SECONDS;
+          
+          // For normal recording (not refresh), maintain the 7MB/30s threshold to prevent flickering
+          if (canUpload) {
             this.uploadChunkToS3Async(bufferedBlob, this.chunkIndex++);
             this.bufferChunks = [];
           }
@@ -1313,6 +1354,7 @@ export class BotInterviewComponent implements OnDestroy {
       };
       this.mediaRecorder.start(8000);
       this.isRecording = true;
+      this.recordingStartTime = Date.now();
     } catch (error) {
       this.toastService.add({
         severity: 'error',
@@ -2048,6 +2090,7 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       const validation = this.validateUploadData();
       if (!validation.isValid) {
+        console.error('❌ Multipart completion validation failed:', validation.issues);
         return false;
       }
       const validParts = this.uploadedParts.filter(part =>
@@ -2059,18 +2102,31 @@ export class BotInterviewComponent implements OnDestroy {
         part.ETag.length > 0
       );
       if (validParts.length === 0) {
+        console.error('❌ No valid parts for multipart completion');
         return false;
       }
       if (validParts.length !== this.uploadedParts.length) {
+        console.warn('⚠️ Some parts were filtered out during validation');
       }
       validParts.sort((a, b) => a.PartNumber - b.PartNumber);
+      
+      console.log('🔄 Attempting multipart completion with:', {
+        uploadId: this.uploadId,
+        key: this.uploadKey,
+        partsCount: validParts.length,
+        parts: validParts
+      });
+      
       const success = await this.tryDifferentPayloadFormats(validParts);
       if (success) {
+        console.log('✅ Multipart completion successful');
         return true;
       } else {
+        console.error('❌ All multipart completion attempts failed');
         return false;
       }
     } catch (completeError) {
+      console.error('❌ Multipart completion error:', completeError);
       return false;
     }
   }
@@ -2125,19 +2181,32 @@ export class BotInterviewComponent implements OnDestroy {
         }
       }
     ];
+    
     for (const format of payloadFormats) {
       try {
-        const completeRes = await firstValueFrom(this.commonService
+        console.log(`🔄 Trying ${format.name}...`);
+        
+        // Add timeout to prevent hanging requests
+        const completionPromise = firstValueFrom(this.commonService
           .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
+        
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Completion timeout')), 30000)
+        );
+        
+        const completeRes = await Promise.race([completionPromise, timeoutPromise]);
+        console.log(`✅ ${format.name} succeeded:`, completeRes);
         return true;
       } catch (error) {
+        console.error(`❌ ${format.name} failed:`, error);
         if (error && typeof error === 'object') {
           const errorObj = error as any;
           if (errorObj.status !== 400) {
+            console.error(`❌ Non-400 error for ${format.name}:`, errorObj.status, errorObj.message);
           }
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 1000)); // Increased delay between attempts
     }
     return false;
   }
