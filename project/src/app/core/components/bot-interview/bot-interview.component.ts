@@ -1472,7 +1472,6 @@ export class BotInterviewComponent implements OnDestroy {
       
       // Prevent uploads after multipart upload is completed
       if (this.uploadCompleted) {
-        console.log('Upload skipped - multipart upload already completed');
         return;
       }
       
@@ -2090,7 +2089,6 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       const validation = this.validateUploadData();
       if (!validation.isValid) {
-        console.error('❌ Multipart completion validation failed:', validation.issues);
         return false;
       }
       const validParts = this.uploadedParts.filter(part =>
@@ -2102,31 +2100,19 @@ export class BotInterviewComponent implements OnDestroy {
         part.ETag.length > 0
       );
       if (validParts.length === 0) {
-        console.error('❌ No valid parts for multipart completion');
         return false;
       }
       if (validParts.length !== this.uploadedParts.length) {
-        console.warn('⚠️ Some parts were filtered out during validation');
       }
       validParts.sort((a, b) => a.PartNumber - b.PartNumber);
       
-      console.log('🔄 Attempting multipart completion with:', {
-        uploadId: this.uploadId,
-        key: this.uploadKey,
-        partsCount: validParts.length,
-        parts: validParts
-      });
-      
       const success = await this.tryDifferentPayloadFormats(validParts);
       if (success) {
-        console.log('✅ Multipart completion successful');
         return true;
       } else {
-        console.error('❌ All multipart completion attempts failed');
         return false;
       }
     } catch (completeError) {
-      console.error('❌ Multipart completion error:', completeError);
       return false;
     }
   }
@@ -2184,8 +2170,6 @@ export class BotInterviewComponent implements OnDestroy {
     
     for (const format of payloadFormats) {
       try {
-        console.log(`🔄 Trying ${format.name}...`);
-        
         // Add timeout to prevent hanging requests
         const completionPromise = firstValueFrom(this.commonService
           .completeMultipartUpload(format.payload.uploadId, format.payload.key, format.payload.parts));
@@ -2195,14 +2179,11 @@ export class BotInterviewComponent implements OnDestroy {
         );
         
         const completeRes = await Promise.race([completionPromise, timeoutPromise]);
-        console.log(`✅ ${format.name} succeeded:`, completeRes);
         return true;
       } catch (error) {
-        console.error(`❌ ${format.name} failed:`, error);
         if (error && typeof error === 'object') {
           const errorObj = error as any;
           if (errorObj.status !== 400) {
-            console.error(`❌ Non-400 error for ${format.name}:`, errorObj.status, errorObj.message);
           }
         }
       }
