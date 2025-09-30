@@ -39,6 +39,8 @@
     min-height: 100vh;
     padding: 20px;
     font-family: 'Poppins';
+    scroll-behavior: auto;
+    overflow-anchor: none;
  }
  
  // New styles for redesigned feedback form
@@ -316,12 +318,23 @@
        border-radius: 24px;
        padding: 10px;
        font-size: 14px;
-       resize: vertical;
-       min-height: 100px;
+       resize: none;
+       overflow: hidden;
+       min-height: 50px;
        transition: border-color 0.3s ease;
        font-family: 'Poppins', sans-serif;
        font-weight: 400;
        color: #000000;
+       line-height: 1.4;
+       
+       &.auto-resize {
+          height: auto;
+          min-height: 80px;
+          overflow: hidden;
+          scroll-margin: 0;
+          scroll-padding: 0;
+          contain: layout;
+       }
        
        &:focus {
           outline: none;

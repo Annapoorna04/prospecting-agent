@@ -1,26 +1,22 @@
 <div class="upcoming-interviews-container">
     <div class="job-postings-header">
         <h2>Pending Action</h2>
-        <a class="view-all-link" (click)="onViewAll()">View all</a>
+        <a class="view-all-link" *ngIf="interviews.length > 0" (click)="onViewAll()">View all</a>
     </div>
     <div class="interview-cards-container">
         <div class="interview-card" *ngFor="let interview of interviews">
             <div class="candidate-header">
-                <div class="candidate-name-section">
-                    <div class="candidate-name">{{ interview.candidate }}</div>
-                </div>
-                <span class="interview-id">#{{ interview.jobPostCode }}</span>
+                <div class="candidate-name">{{ interview.candidate }} <span class="interview-id">#{{ interview.jobPostCode }}</span></div>
+                
                 <span class="reminder-badge">{{ interview.status }}</span>
             </div>
             <div class="details-grid">
                 <div class="details-left">
                     <div class="details-row">
-                        <span class="details-label">Interview Type :</span>
-                        <span class="details-value">{{ interview.interviewType === 2 ? 'Virtual' : 'In-Person' }}</span>
-                    </div>
+                        <span class="details-label">Interview Type :<span class="details-value">{{ interview.interviewType === 2 ? 'Virtual' : 'In-Person' }}</span>
+                    </span></div>
                     <div class="details-row">
-                        <span class="details-label">Round :</span>
-                        <span class="details-value">{{ interview.currentRound }}</span>
+                        <span class="details-label">Round :<span class="details-value">{{ interview.currentRound }}</span></span>
                     </div>
                     <div class="details-row mt-2">
                         <button
@@ -62,10 +58,11 @@
                 </div>
             </div>
         </div>
-        <div class="interview-card" *ngIf="interviews.length === 0">
-            <div class="interview-card-content">
-                <div class="interview-card-text">No Pending Action</div>
+        <div class="empty-state" *ngIf="interviews.length === 0">
+            <div class="empty-state-icon">
+                <img src="assets/images-v2/No-Tasks-Pending.svg" alt="No Tasks Pending" />
             </div>
+            <div class="empty-state-text">No Tasks Pending</div>
         </div>
     </div>
 </div>

@@ -1,15 +1,15 @@
 <div class="performance-statistics-container">
   <div class="chart-header">
-    <h3 class="chart-title">Performance Statistics</h3>
-    <div class="chart-legend">
-      <div class="legend-item">
-        <div class="legend-dot scheduled"></div>
-        <span>Scheduled</span>
-      </div>
-      <div class="legend-item">
-        <div class="legend-dot completed"></div>
-        <span>Completed</span>
-      </div>
+    <h3 class="chart-title">Interview Statistics</h3>
+  </div>
+  <div class="chart-legend" *ngIf="performanceData.length > 0">
+    <div class="legend-item">
+      <div class="legend-dot scheduled"></div>
+      <span>Scheduled</span>
+    </div>
+    <div class="legend-item">
+      <div class="legend-dot completed"></div>
+      <span>Completed</span>
     </div>
   </div>
 
@@ -27,7 +27,10 @@
                  [title]="'Completed: ' + item.completed">
             </div>
           </div>
-          <div class="bar-label">{{ item.category }}</div>
+          <div class="bar-label">
+            <div class="label-line1">{{ item.categoryLine1 }}</div>
+            <div class="label-line2">{{ item.categoryLine2 }}</div>
+          </div>
         </div>
       </div>
     </div>
@@ -35,5 +38,12 @@
 
   <div class="loading-overlay" *ngIf="isLoading">
     <div class="spinner"></div>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && (!performanceData || performanceData.length === 0)">
+    <div class="empty-state-icon">
+      <img src="assets/images-v2/Stats-in-Hibernation.svg" alt="Stats in Hibernation" />
+    </div>
+    <div class="empty-state-text">Stats in Hibernation!</div>
   </div>
 </div>

@@ -21,6 +21,14 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
 export class UpcomingInterviewsComponent implements OnInit {
   interviews: ExtendedInterviewSchedule[] = [];
   @Input() selectedUser: any = null;
+  hoveredInterviewerIndex: { [key: string]: number } = {};
+  private avatarColors = [
+    '#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', 
+    '#8E44AD', '#E67E22', '#E74C3C', '#3498DB',
+    '#2ECC71', '#F39C12', '#9B59B6', '#1ABC9C',
+    '#34495E', '#E91E63', '#FF9800', '#607D8B'
+  ];
+
   constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
 
   ngOnInit(): void {
@@ -109,21 +117,23 @@ export class UpcomingInterviewsComponent implements OnInit {
     const msToEnd = endLocal.getTime() - nowLocal.getTime();
 
     const showJoinNow = !!interview.joinLink && msToEnd > 0;
-    const showReminder = !!interview.joinLink && msToStart > 0 && msToStart <= 24 * 60 * 60 * 1000;
-
-    let reminderText = '';
-    if (showReminder) {
-      const totalMinutes = Math.ceil(msToStart / 60000);
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      if (hours > 0 && minutes > 0) {
-        reminderText = `Starts in ${hours}h ${minutes}m`;
-      } else if (hours > 0) {
-        reminderText = `Starts in ${hours} hour${hours !== 1 ? 's' : ''}`;
-      } else {
-        reminderText = `Starts in ${minutes} minute${minutes !== 1 ? 's' : ''}`;
-      }
+    const showReminder =
+    !!interview.joinLink &&
+    msToStart > 0 &&
+    msToStart <= 60 * 60 * 1000;
+  
+  let reminderText = '';
+  if (showReminder) {
+    const totalMinutes = Math.ceil(msToStart / 60000);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;  
+    if (hours === 1 && minutes === 0) {
+      reminderText = `Starts in 1 hour`;
+    } else {
+      reminderText = `Starts in ${minutes} minute${minutes !== 1 ? 's' : ''}`;
     }
+  }
+  
 
     return { showJoinNow, showReminder, reminderText };
   }
@@ -222,5 +232,65 @@ export class UpcomingInterviewsComponent implements OnInit {
     } else {
       return 'status-default';
     }
+  }
+  getInitials(user: any): string {
+    if (!user?.name) return '?';
+    const names = user.name.trim().split(' ');
+    if (names.length >= 2) {
+      return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+    }
+    return names[0].charAt(0).toUpperCase();
+  }
+
+  getAvatarColor(user: any): string {
+    const index = user?.userID ? user.userID % this.avatarColors.length : 0;
+    return this.avatarColors[index];
+  }
+
+  isDummyPhoto(photoUrl: string | null | undefined): boolean {
+    return !photoUrl || 
+           photoUrl.includes('dummy') || 
+           photoUrl.includes('default') ||
+           photoUrl === 'null' ||
+           photoUrl === 'undefined';
+  }
+
+  getVisibleInterviewers(interviewers: any[], maxVisible: number = 4): any[] {
+    return interviewers.slice(0, maxVisible);
+  }
+
+  getRemainingCount(interviewers: any[], maxVisible: number = 4): number {
+    return Math.max(0, interviewers.length - maxVisible);
+  }
+
+  onInterviewerMouseEnter(interviewId: string, index: number): void {
+    this.hoveredInterviewerIndex[interviewId] = index;
+  }
+
+  onInterviewerMouseLeave(interviewId: string): void {
+    this.hoveredInterviewerIndex[interviewId] = -1;
+  }
+
+  getAvatarStyle(interviewId: string, index: number, baseSize: number = 24): any {
+    const isHovered = this.hoveredInterviewerIndex[interviewId] === index;
+    const isExpanded = this.hoveredInterviewerIndex[interviewId] !== -1 && this.hoveredInterviewerIndex[interviewId] !== index;
+    
+    return {
+      'width.px': isHovered ? baseSize * 1.2 : baseSize,
+      'height.px': isHovered ? baseSize * 1.2 : baseSize,
+      'margin-left.px': index > 0 ? (isHovered ? -8 : -12) : 0,
+      'z-index': isHovered ? 10 : (isExpanded ? 1 : 5),
+      'opacity': isExpanded ? 0.6 : 1,
+      'transition': 'all 0.3s ease',
+      'cursor': 'pointer'
+    };
+  }
+
+  getTooltipText(user: any): string {
+    let text = user.name || 'Unknown User';
+    if (user.userType === 'Client') {
+      text += ' (client)';
+    }
+    return text;
   }
 }

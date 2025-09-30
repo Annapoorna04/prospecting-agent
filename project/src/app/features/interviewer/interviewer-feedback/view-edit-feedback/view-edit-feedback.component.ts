@@ -114,6 +114,12 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
         this.populateInterviewerFormForView();
       }
     }
+    
+    if (changes['mode']) {
+      setTimeout(() => {
+        this.initializeTextareaHeights();
+      }, 100);
+    }
   }
 
   ngOnInit() {
@@ -377,6 +383,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     setTimeout(() => {
       this.initializeSliderBackground();
       this.initializeCandidateSlidersDefault();
+      this.initializeTextareaHeights();
 
       const currentFitValue = this.feedFormCandidate.get('fitAssessment')?.value || 0;
       this.updateValidationBasedOnFitAssessment(currentFitValue);
@@ -1501,6 +1508,32 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
     this.improvementsCharCount = value.length;
     this.updateTextareaValidation('improvements', value);
   }
+
+  autoResize(event: any): void {
+    const textarea = event.target;
+    this.resizeTextarea(textarea);
+  }
+
+  private resizeTextarea(textarea: HTMLTextAreaElement): void {
+    const currentScrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const currentScrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+    const originalScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    textarea.style.height = 'auto';
+    textarea.style.height = textarea.scrollHeight + 'px';
+    window.scrollTo(currentScrollLeft, currentScrollTop);
+    document.documentElement.style.scrollBehavior = originalScrollBehavior;
+  }
+  private initializeTextareaHeights(): void {
+    setTimeout(() => {
+      const textareas = document.querySelectorAll('.feedback-textarea.auto-resize');
+      textareas.forEach((textarea: any) => {
+        this.resizeTextarea(textarea);
+      });
+    }, 100);
+  }
+
+
 
   private updateTextareaValidation(fieldName: string, value: string): void {
     const control = fieldName === 'backgroundExperience' 

@@ -1,6 +1,6 @@
 <div class="top-recruiters-container">
     <div class="job-postings-header">Top Recruiters</div>
-    <div class="recruiter-list">
+    <div class="recruiter-list" *ngIf="recruiters && recruiters.length > 0">
         <div class="recruiter-row" *ngFor="let recruiter of recruiters">
             <div class="recruiter-avatar">
                 <div class="profile-picture" *ngIf="!recruiter.avatarUrl">
@@ -21,5 +21,12 @@
                 </svg>
             </div>
         </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!recruiters || recruiters.length === 0">
+        <div class="empty-state-icon">
+            <img src="assets/images-v2/No-Rankings-Yet.svg" alt="No Rankings Yet" />
+        </div>
+        <div class="empty-state-text">No Rankings Yet!</div>
     </div>
 </div>

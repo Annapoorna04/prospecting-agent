@@ -147,11 +147,10 @@
                    
                    <div class="textarea-container">
                       <textarea 
-                         class="feedback-textarea" 
+                         class="feedback-textarea auto-resize" 
                          placeholder="eg interface is easy to use but navigation can be. I really liked the video and audio quality etc."
                          formControlName="backgroundExperience"
-                         rows="4"
-                         (input)="onBackgroundExperienceChange($event)">
+                         (input)="onBackgroundExperienceChange($event); autoResize($event)">
                       </textarea>
                       
                       <!-- Character count display -->
@@ -349,11 +348,10 @@
     
                    <div class="textarea-container">
                       <textarea 
-                         class="feedback-textarea" 
+                         class="feedback-textarea auto-resize" 
                          placeholder="eg interface is easy to use but navigation can be. i really liked the video and audio quality etc."
                          formControlName="improvements"
-                         rows="4"
-                         (input)="onImprovementsChange($event)">
+                         (input)="onImprovementsChange($event); autoResize($event)">
                       </textarea>
                       
                       <!-- Character count display -->

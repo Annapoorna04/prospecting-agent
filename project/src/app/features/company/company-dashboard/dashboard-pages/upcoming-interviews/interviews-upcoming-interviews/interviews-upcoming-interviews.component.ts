@@ -107,10 +107,11 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit {
 
   getInterviewTypeText(interviewType: number): string {
     switch (interviewType) {
-      case 1: return 'In-Person';
-      case 2: return 'Video Call';
-      case 3: return 'Phone Call';
-      default: return 'In-Person';
+      case 1: return 'E-bot';
+      case 2: return 'Virtual';
+      case 3: return 'In-Person';
+      case 4: return 'Coding Test';
+      default: return '';
     }
   }
 

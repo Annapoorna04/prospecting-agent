@@ -21,8 +21,13 @@
                                 <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
                                 <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
                                 <div class="empty-actions">
-                                    <button pButton label="Post new job" icon="pi pi-arrow-right" iconPos="right"
-                                        class="cta" (click)="goToPostJob()"></button>
+                                    <button pButton
+                                        class="cta cta-job-post" (click)="goToPostJob()">
+                                        Post new job
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M5 12h14M13 6l6 6-6 6" />
+                                        </svg>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -219,10 +224,10 @@
                         </div>
                             <hb-dashboard-job-postings [selectedUser]="selectedUser"></hb-dashboard-job-postings>             
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-6 pending-action-card">
                                     <hb-pending-action [selectedUser]="selectedUser"></hb-pending-action>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-6 statistics-card">
                                     <hb-performance-statistics [selectedUser]="selectedUser"></hb-performance-statistics>
                                 </div>
                             </div>

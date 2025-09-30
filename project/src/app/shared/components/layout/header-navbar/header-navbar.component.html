@@ -1,10 +1,10 @@
-<nav class="navbar sticky-top topnavbar c-panel-overlay custom-expand navbar-expand-lg" style="z-index: 999; padding:10px 30px; background-color: #ffffff !important;
+<nav class="navbar sticky-top topnavbar c-panel-overlay custom-expand navbar-expand-lg" style="z-index: 999; padding:2px 18px 10px 0px; background-color: #ffffff !important;
     border-bottom: 1px solid #E9E9E9;"
     [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
     [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar || feature === 'SUPER_ADMIN') && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
-    <div style="display: flex; justify-content: space-between; gap: 10px;   align-items: start; width: 100%;">
-        <div class="main-nav-wrapper" style="display: flex; gap: 10px;justify-content: space-between;width: 100%;">
-            <div class="navbar-wrapper">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div class="main-nav-wrapper" style="display: flex; gap: 10px; justify-content: space-between; width: 100%; align-items: center;">
+            <div class="navbar-wrapper" style="display: flex; align-items: center;">
                 <div class="navbar-toggle-wrapper"
                     [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}">
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" 
@@ -30,10 +30,10 @@
                 </div> -->
                
             </div>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; flex-wrap: wrap;justify-content: space-between;">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
                 <div class="nav-label-section" >
                     <ul class="navbar-nav" *ngIf="Temppage !== '/change-password/temp-password'"
-                        style="display: flex; justify-content: center; align-items: center;gap: 15px;margin: 0;">
+                        style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 0;">
                         <ng-container *ngFor="let data of getRoleBasedList(loggedInUser?.userType)" >
                             <li class="nav-item" *ngIf="loggedInUser?.userType">
                                 <a class="nav-link" aria-current="page" routerLinkActive="activeRoute" [routerLink]="data.route">{{data.name}}</a>
@@ -41,13 +41,14 @@
                         </ng-container>
                     </ul>
                 </div>
+                <div style="display: flex; align-items: center; gap: 0; margin-left: auto;">
                 <div class="credit-balance" *ngIf="loggedInUser?.userType?.toLowerCase() == 'company_admin' || (loggedInUser?.userType?.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))" routerLink="/company/credit-point">
                     <img src="assets/images/credit-balance.svg" alt="credit-balance">
                     <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span>
                     <!-- <span class="label">Credit Balance</span> -->
                 </div>
                 <ul class="navbar-nav"
-                    style="display: flex; align-items: center;gap:14px;justify-content: center; flex-direction: row;margin: auto;">
+                    style="display: flex; align-items: center; gap: 0; flex-direction: row; margin: 0;">
                     <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                         <a class="nav-link active" aria-current="page" href="#"></a>
                     </li>
@@ -273,6 +274,7 @@
                         </div>
                     </li>
                 </ul>
+            </div>
             </div>
         </div>
     </div>

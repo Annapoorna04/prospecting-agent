@@ -1,18 +1,32 @@
     <div class="job-postings-container">
         <div class="job-postings-header">
             <span>My Job Postings</span>
-            <a class="view-all-link" (click)="onViewAll()">View all</a>
+            <a class="view-all-link" *ngIf="interviewData.length > 0" (click)="onViewAll()">View all</a>
         </div>
         <div class="job-postings-list">
             <div *ngIf="loading" class="loading-spinner">Loading...</div>
             <div *ngIf="!loading && interviewData.length === 0" class="no-results">No job postings found.</div>
-            <div *ngFor="let interview of interviewData" class="job-card">
+            <div *ngFor="let interview of interviewData; let i = index" class="job-card">
                 <div class="job-card-header">
                     <div>
-                        <div class="job-title">{{ interview.jobPostCode || 'N/A' }}</div>
-                        <div class="job-id">#{{ interview.jobPostID }}</div>
+                        <div class="job-title">{{ interview.title }}</div>
+                        <div class="job-id">#{{ interview.jobPostCode }}</div>
                     </div>
-                    <div class="job-card-menu">⋮</div>
+                    <ng-container *ngIf="interview?.menuItemList?.length > 0">
+                        <div class="menu-container" style="position: relative; display: inline-block;">
+                            <div (click)="toggleMenu(i)" style="cursor: pointer; padding: 4px; border: none; background: none;">
+                                <span class="material-symbols-outlined">more_vert</span>
+                            </div>
+                            <div *ngIf="openMenuIndex === i" class="menu-list" style="position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; min-width: 120px;">
+                                <div *ngFor="let item of interview.menuItemList" 
+                                     (click)="onActionClick(item.label, interview)"
+                                     style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
+                                     class="menu-item">
+                                    {{ item.label }}
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
                 </div>
                 <div class="job-card-details">
                     <div class="job-card-detail-row">
@@ -31,6 +45,21 @@
                     <a (click)="candidateAppliedClick(interview)">Applies : {{ interview.appliedCount }}</a>
                     <a (click)="shortListedClick(interview)">Shortlisted : {{ interview.shortListedCount }} </a>
                     <a (click)="interviewScheduledClick(interview)">Interview Scheduled : {{ interview.interviewCount }} </a>
+                </div>
+            </div>
+            <div *ngIf="!loading && interviewData.length === 1" class="cta-section">
+                <div class="cta-content">
+                    <div class="cta-header">One is Great,<br>More is Better!</div>
+                    <div class="cta-text">Let's not stop there.<br>Post more and watch the applications roll in.</div>
+                    <button class="cta-button" (click)="onPostNewJob()">
+                        Post new job
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="cta-icon">
+                    <img src="assets/images-v2/job-Inbox_empty.svg" alt="Job Inbox Empty" />
                 </div>
             </div>
         </div>

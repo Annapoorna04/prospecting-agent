@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -9,25 +9,113 @@ import { ICompany } from '../../../../../core/interfaces/company';
 import { ICurrentUser } from '../../../../../core/interfaces/current-user';
 import { JobPostService } from '../../../job-post/job-post.service';
 import { Router } from '@angular/router';
+import { CompanyService } from '../../../services/company.service';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { LoadingSpinnerService } from '../../../../../shared/services/loading-spinner.service';
 
 @Component({
   selector: 'hb-dashboard-job-postings',
   templateUrl: './dashboard-job-postings.component.html',
   styleUrl: './dashboard-job-postings.component.scss'
 })
-export class DashboardJobPostingsComponent implements OnInit {
+export class DashboardJobPostingsComponent implements OnInit, OnDestroy {
   @Input() selectedUser: any = null;
   interviewData: any[] = [];
   loading = false;
   pageOffSet = 1;
   pageSize = 10;
   sortDirection = 'desc'; // or 'asc' as needed
+  currentJobPostID = 0;
+  loginData: any = '';
+  openMenuIndex: number | null = null;
+  private clickOutsideHandler?: (event: Event) => void;
+
+  items: any = {
+    OPEN: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => {
+        },
+      },
+    ],
+    ACTIVE: [
+      {
+        label: 'Edit',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Clone',
+        command: (data: any) => { },
+      },
+      {
+        label: 'Onhold',
+        command: () => { },
+      },
+      {
+        label: 'Close',
+        command: (data: any) => {
+        },
+      },
+    ],
+    CLOSED: [
+      {
+        label: 'Clone',
+        command: () => { },
+      }
+    ],
+    DRAFTED: [
+      {
+        label: 'Edit',
+        command: () => { },
+      },
+      {
+        label: 'Delete',
+        command: () => { },
+      }
+    ],
+    ONHOLD: [
+      {
+        label: 'Clone',
+        command: () => { }
+      },
+      {
+        label: 'Edit',
+        command: () => { }
+      },
+      {
+        label: 'Reopen',
+        command: () => { }
+      },
+    ],
+    CANCELLED: [
+      {
+        label: 'Clone',
+        command: () => { },
+      }
+    ],
+  };
 
   constructor(
     private postJobService: PostJobService,
     private store: Store,
     private jobPostService: JobPostService,
-    private router: Router
+    private router: Router,
+    private companyService: CompanyService,
+    private confirmationService: ConfirmationService,
+    private toastService: MessageService,
+    private loadingService: LoadingSpinnerService
   ) {}
 
   candidateAppliedClick(data: any) {
@@ -53,6 +141,104 @@ export class DashboardJobPostingsComponent implements OnInit {
     this.router.navigateByUrl('/company/jobs');
   }
 
+  onPostNewJob() {
+    this.router.navigateByUrl('/company/jobs/post-job');
+  }
+
+  toggleMenu(index: number) {
+    // Close other menus and toggle current one
+    if (this.openMenuIndex === index) {
+      this.openMenuIndex = null;
+    } else {
+      this.openMenuIndex = index;
+    }
+  }
+
+
+
+  onActionClick(mode: string, data: any) {
+    this.openMenuIndex = null; // Close menu
+    this.currentJobPostID = data?.jobPostID
+    sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
+    if (mode === 'Edit') {
+      this.router.navigate(['company', 'jobs', 'view-jobs', data?.jobPostID], {
+        queryParams: { showEditJobs: 'true' }
+      });
+    } else if (mode === 'Clone') {
+      this.loadingService.showLoading();
+      setTimeout(() => {
+        this.router.navigate(['company', 'jobs', 'clone-jobs', data?.jobPostID]).then(() => {
+          this.loadingService.hideLoading();
+        }).catch((error) => {
+          this.loadingService.hideLoading();
+        });
+      }, 10);
+    } else if (mode === 'Close') {
+      this.closeJob(data.title);
+    } else if (mode === 'Delete') {
+      this.deleteJobPost(data?.jobPostID);
+    } else {
+      if (mode === 'Reopen') mode = 'REOPEN';
+      if (mode === 'Onhold') mode = 'ONHOLD'
+      this.onJobPostUpdateStatus(mode)
+    }
+  }
+
+  deleteJobPost(jobPostID: number) {
+    this.confirmationService.confirm({
+      message: "Are you sure you want to delete this Job?",
+      header: 'Confirmation',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.loadingService.showLoading();
+        this.jobPostService.deleteJobPost(jobPostID).subscribe({
+          next: (response: any) => {
+            this.loadingService.hideLoading();
+            if (response.success) {
+              this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Job deleted successfully' });
+              this.ngOnInit(); // Refresh the data
+            } else {
+              this.toastService.add({ severity: 'error', summary: 'Error', detail: response.message || 'Failed to delete job' });
+            }
+          },
+          error: (error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete job' });
+          }
+        });
+      }
+    });
+  }
+
+  closeJob(title: string) {
+    // Implementation for closing job - you may need to add this method based on your requirements
+    console.log('Closing job:', title);
+  }
+
+  onJobPostUpdateStatus(status: string) {
+    this.loadingService.showLoading();
+    const payload = {
+      jobPostID: this.currentJobPostID,
+      status: status
+    };
+    
+    this.jobPostService.updateJobPost(payload).subscribe({
+      next: (response: any) => {
+        this.loadingService.hideLoading();
+        if (response.success) {
+          this.toastService.add({ severity: 'success', summary: 'Success', detail: `Job status updated to ${status}` });
+          this.ngOnInit(); // Refresh the data
+        } else {
+          this.toastService.add({ severity: 'error', summary: 'Error', detail: response.message || 'Failed to update job status' });
+        }
+      },
+      error: (error: any) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to update job status' });
+      }
+    });
+  }
+
   formatPostedDate(dateString: string): string {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -65,6 +251,15 @@ export class DashboardJobPostingsComponent implements OnInit {
   // No need for formatExpiryTime, use formatPostedDate for both
 
   ngOnInit(): void {
+    // Add click outside listener to close menu
+    this.clickOutsideHandler = (event: Event) => {
+      const target = event.target as HTMLElement;
+      // Check if click is outside the menu container
+      if (!target.closest('.menu-container')) {
+        this.openMenuIndex = null;
+      }
+    };
+    document.addEventListener('click', this.clickOutsideHandler);
     this.loading = true;
     combineLatest([
       this.store.select(selectLoggedInUser),
@@ -75,6 +270,7 @@ export class DashboardJobPostingsComponent implements OnInit {
         map(([user, company]) => ({ user, company }))
       )
       .subscribe(({ user, company }) => {
+        this.loginData = user;
         const payload = {
           searchParameter: '',
           minDate: '',
@@ -91,8 +287,42 @@ export class DashboardJobPostingsComponent implements OnInit {
         this.jobPostService.getjobsdashboard(payload).subscribe({
           next: (res: any) => {
             if (res && res.success && res.data && Array.isArray(res.data.companySearchJobDatas)) {
-              this.interviewData = res.data.companySearchJobDatas.slice(0, 10).map((job: any) => ({
-                jobPostCode: job.jobPostCode || 'N/A',
+              let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
+              
+              // Add menu items based on job status and user permissions
+              jobData.forEach((e: any) => {
+                let itemList: any = [...this.items[e.status] || []]
+
+                if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+                  e.menuItemList = [...itemList]
+                  return
+                }
+
+                const companyClosePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Close');
+                const comapnyUpdatePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Update');
+
+                if (e?.postedBY != this.loginData?.email) {
+                  if (companyClosePrivilage && comapnyUpdatePrivilage) {
+                    e.menuItemList = [...itemList]
+                  }
+                  else if (comapnyUpdatePrivilage) {
+                    itemList = itemList.filter((item: any) => {
+                      return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
+                    });
+                  }
+                  else if (companyClosePrivilage) {
+                    itemList = itemList.filter((item: any) => {
+                      return item.label == 'Close' || item.label == 'Delete';
+                    });
+                  }
+                }
+                e.menuItemList = [...itemList]
+              });
+
+              this.interviewData = jobData.slice(0, 10).map((job: any) => ({
+                title: job.title,
+                companyName: job.companyName,
+                jobPostCode: job.jobPostCode,
                 jobPostID: job.jobPostID,
                 postedDate: job.postedDate,
                 formattedPostedDate: this.formatPostedDate(job.postedDate),
@@ -103,8 +333,12 @@ export class DashboardJobPostingsComponent implements OnInit {
                 location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
                 appliedCount: job.appliedCount,
                 shortListedCount: job.shortListedCount,
-                interviewCount: job.interviewCount
+                interviewCount: job.interviewCount,
+                status: job.status,
+                postedBY: job.postedBY,
+                menuItemList: job.menuItemList || []
               }));
+              
             } else {
               this.interviewData = [];
             }
@@ -116,5 +350,12 @@ export class DashboardJobPostingsComponent implements OnInit {
           }
         });
       });
+  }
+
+  ngOnDestroy(): void {
+    // Clean up event listener
+    if (this.clickOutsideHandler) {
+      document.removeEventListener('click', this.clickOutsideHandler);
+    }
   }
 }

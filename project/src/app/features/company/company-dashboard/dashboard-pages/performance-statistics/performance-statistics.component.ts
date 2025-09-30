@@ -6,6 +6,8 @@ import { Subscription } from 'rxjs';
 
 interface PerformanceData {
   category: string;
+  categoryLine1: string;
+  categoryLine2: string;
   scheduled: number;
   completed: number;
 }
@@ -93,11 +95,13 @@ export class PerformanceStatisticsComponent implements OnInit, OnDestroy {
     
     // Initialize performance data with empty values
     this.performanceData = [
-      { category: 'Ebot Interview', scheduled: 0, completed: 0 },
-      { category: 'Coding Test', scheduled: 0, completed: 0 },
-      { category: 'Virtual Technical', scheduled: 0, completed: 0 },
-      { category: 'Virtual Non-technical', scheduled: 0, completed: 0 }
+      { category: 'Ebot Interview', categoryLine1: 'Ebot', categoryLine2: 'Interview', scheduled: 0, completed: 0 },
+      { category: 'Coding Test', categoryLine1: 'Coding', categoryLine2: 'Test', scheduled: 0, completed: 0 },
+      { category: 'Virtual Technical', categoryLine1: 'Virtual', categoryLine2: 'Technical', scheduled: 0, completed: 0 },
+      { category: 'Virtual Non-technical', categoryLine1: 'Virtual', categoryLine2: 'Non-technical', scheduled: 0, completed: 0 }
     ];
+
+    let hasData = false;
 
     // Process the interview type data to populate scheduled and completed counts
     if (interviewTypeCounts.length > 0) {
@@ -108,6 +112,11 @@ export class PerformanceStatisticsComponent implements OnInit, OnDestroy {
         latestData.interviewTypeWithCounts.forEach((item: any) => {
           const interviewType = item.interviewType?.toLowerCase();
           const count = item.count || 0;
+
+          // Only process if there's actual data
+          if (count > 0) {
+            hasData = true;
+          }
 
           // Map interview types to categories
           if (interviewType === 'botinterview') {
@@ -128,7 +137,10 @@ export class PerformanceStatisticsComponent implements OnInit, OnDestroy {
       }
     }
 
-    // No fallback or artificial data distribution - only use actual API data
+    // If no meaningful data, clear the performance data array to show empty state
+    if (!hasData) {
+      this.performanceData = [];
+    }
   }
 
   private handleError(message: string): void {

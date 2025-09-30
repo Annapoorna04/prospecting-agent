@@ -32,6 +32,9 @@
         </div>
     </div>
     <div *ngIf="!isLoading && !hasError && pipelineStages.length === 0" class="empty-state">
-        <div class="empty-text">No pipeline data available</div>
+        <div class="empty-state-icon">
+            <img src="assets/images-v2/Pipeline-is-Empty.png" alt="Pipeline is Empty" />
+        </div>
+        <div class="empty-state-text">Pipeline is Empty</div>
     </div>
 </div>

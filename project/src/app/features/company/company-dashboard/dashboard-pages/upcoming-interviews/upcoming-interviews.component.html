@@ -1,40 +1,73 @@
 <div class="upcoming-interviews-container">
     <div class="job-postings-header">
         <h2>Upcoming Interviews</h2>
-        <a class="view-all-link" (click)="onViewAll()">View all</a>
+        <a class="view-all-link" *ngIf="interviews.length > 0" (click)="onViewAll()">View all</a>
     </div>
     <div class="interview-cards-container">
         <div class="interview-card" *ngFor="let interview of interviews">
             <div class="candidate-header">
                 <div class="candidate-name-section">
-                    <div class="candidate-name">{{ interview.candidate }}</div>
-                </div>
-                <span class="interview-id">#{{ interview.jobPostCode }}</span>
-                <span *ngIf="interview.showReminder" class="reminder-badge">{{ interview.reminderText }}</span>
+                    <div class="candidate-name">{{ interview.candidate }}<span class="interview-id">#{{ interview.jobPostCode }}</span>
+                  
+                    <span *ngIf="interview.showReminder" class="reminder-badge">{{ interview.reminderText }}</span>
+                </div></div>
             </div>
             <div class="details-grid">
                 <div class="details-left">
                     <div class="details-row">
-                        <span class="details-label">Interview Type :</span>
-                        <span class="details-value">{{ interview.interviewType === 2 ? 'Virtual' : 'In-Person' }}</span>
+                        <span class="details-label">Interview Type :<span class="details-value">{{ interview.interviewType === 2 ? '' : '' }}</span></span>
+                        
                     </div>
                     <div class="details-row">
-                        <span class="details-label">Round :</span>
-                        <span class="details-value">{{ interview.currentRound }}</span>
+                        <span class="details-label">Round :
+                            <span class="details-value">{{ interview.currentRound }}</span></span>
                     </div>
-                    <div class="details-row">
-                        <span class="details-label">Interviewer:</span>
-                        <ng-container *ngIf="(interview.interviewerDetails?.length || 0) > 0; else noInterviewer">
-                            <span class="details-value" *ngFor="let interviewer of interview.interviewerDetails; let last = last">
-                                <span 
-                                    [ngStyle]="{'cursor': interviewer.userID !== 0 ? 'pointer' : 'default','text-decoration': 'underline', 'color': '#7c8194' }"
-                                    (click)="interviewer.userID !== 0 && redirectToInterviewer(interviewer)">
-                                    {{ interviewer.name || ' ' | customtitlecase }}
-                                    <span *ngIf="interviewer.userType === 'Client'"> (client)</span>
-                                </span>{{ last ? '' : ', ' }}
-                            </span>
-                        </ng-container>
-                        <ng-template #noInterviewer></ng-template>
+                    <div class="details-row interviewer-list-container">
+                        <span class="details-label  interviewer-list">Interviewer:</span>
+                        <div class="details-value">
+                            <ng-container *ngIf="(interview.interviewerDetails?.length || 0) > 0; else noInterviewer">
+                                <div class="avatar-list">
+                                    <div 
+                                        *ngFor="let interviewer of getVisibleInterviewers(interview.interviewerDetails, 4); let i = index"
+                                        class="avatar-item"
+                                        [ngStyle]="getAvatarStyle(interview.jobPostCode, i, 24)"
+                                        (mouseenter)="onInterviewerMouseEnter(interview.jobPostCode, i)"
+                                        (mouseleave)="onInterviewerMouseLeave(interview.jobPostCode)"
+                                        (click)="redirectToInterviewer(interviewer)"
+                                        [title]="getTooltipText(interviewer)">
+                                        <ng-container *ngIf="!isDummyPhoto(interviewer.profilePhoto) && interviewer.profilePhoto; else initialsAvatar">
+                                            <img 
+                                                [src]="interviewer.profilePhoto" 
+                                                [alt]="interviewer.name || 'User'"
+                                                class="avatar-image"
+                                                (error)="interviewer.profilePhoto = undefined" />
+                                        </ng-container>
+                                        <ng-template #initialsAvatar>
+                                            <div 
+                                                class="avatar-initials"
+                                                [ngStyle]="{'background-color': getAvatarColor(interviewer)}">
+                                                {{ getInitials(interviewer) }}
+                                            </div>
+                                        </ng-template>
+                                    </div>
+                                    <div 
+                                        *ngIf="getRemainingCount(interview.interviewerDetails, 4) > 0"
+                                        class="avatar-item avatar-remaining"
+                                        [ngStyle]="{
+                                            'width.px': 24,
+                                            'height.px': 24,
+                                            'margin-left.px': interview.interviewerDetails.length > 1 ? -12 : 0
+                                        }">
+                                        <div class="remaining-count">
+                                            +{{ getRemainingCount(interview.interviewerDetails, 4) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            <ng-template #noInterviewer>
+                                <span class="no-interviewer"></span>
+                            </ng-template>
+                        </div>
                     </div>
                 </div>
                 <div class="details-right">
@@ -56,10 +89,11 @@
                 </div>
             </div>
         </div>
-        <div class="interview-card" *ngIf="interviews.length === 0">
-            <div class="interview-card-content">
-                <div class="interview-card-text">No upcoming interviews</div>
+        <div class="empty-state" *ngIf="interviews.length === 0">
+            <div class="empty-state-icon">
+                <img src="assets/images-v2/No-Interviews-Scheduled-Yet.svg" alt="No Interviews Scheduled" />
             </div>
+            <div class="empty-state-text">No Interviews Scheduled Yet</div>
         </div>
     </div>
 </div>
