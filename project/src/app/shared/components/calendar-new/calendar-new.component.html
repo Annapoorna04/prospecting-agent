@@ -106,7 +106,16 @@
             </ng-template>
             
             <ng-template #eventContent let-arg let-index="index">
-              <div class="flex flex-col gap-2">
+              <!-- View More Button - Outside slots container -->
+              <div *ngIf="arg?.event?.extendedProps?.isViewMoreButton" class="view-more-outside-container">
+                <span class="view-more-text-only" 
+                      (click)="showAllSlots(arg?.event?.extendedProps?.date, $event)">
+                  View more 
+                </span>
+              </div>
+              
+              <!-- Regular Slots Container -->
+              <div *ngIf="!arg?.event?.extendedProps?.isViewMoreButton" class="slots-container">
                 <span *ngIf="arg?.index == 0" class="flex justify-end edit-dots-container">
                   <span class="material-symbols-outlined edit-dots" (click)="showEditOptions($event, arg)">
                     more_horiz
@@ -114,31 +123,41 @@
                 </span>
                 <span class="flex flex-row gap-4">
                   <span class="flex flex-col gap-2">
-                    <!-- View More Button -->
-                    <span *ngIf="arg?.event?.extendedProps?.isViewMoreButton" class="view-more-button" 
-                          (click)="showAllSlots(arg?.event?.extendedProps?.date, $event)">
-                      <span class="view-more-text">View more ({{ arg?.event?.extendedProps?.hiddenSlots }} more)</span>
-                    </span>
-                    
-                    <!-- Debug info -->
-                    <span *ngIf="arg?.event?.extendedProps?.isViewMoreButton" style="font-size: 10px; color: red;">
-                      DEBUG: View more button should show
-                    </span>
-                    
-                    <!-- Regular Availability Slots -->
-                    <span *ngIf="!arg?.event?.extendedProps?.isViewMoreButton" 
-                          [ngStyle]="{'color': hasInterviewDataForSlot(arg, arg?.event?.title) ? '#18B90A' : '#333'}"
+                    <!-- Green slot for interview scheduled -->
+                    <span *ngIf="hasInterviewDataForSlot(arg, arg?.event?.title)" 
+                          class="green-slot"
                           (mouseenter)="fetchPopupData(arg, arg?.event?.title, $event)"
                           (mouseleave)="hideTooltip(arg, arg?.event?.title)"
                           style="cursor: pointer;"
-                          [title]="hasInterviewDataForSlot(arg, arg?.event?.title) ? 'Hover for interview details' : 'Availability slot'">
+                          title="Hover for interview details">
                       <!-- Week view: Show Available heading + time -->
-                      <div *ngIf="currentView === 'week'" class="week-event-content">
-                        <span class="available-text">Available</span>
-                        <span class="time-range-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      <div *ngIf="currentView === 'week'" class="week-event-content green-content">
+                        <span class="available-text green-text">Available</span>
+                        <span class="time-range-text green-text">{{ filterAvail(arg?.event?.title) }}</span>
                       </div>
                       <!-- Month view: Show only time -->
-                      <span *ngIf="currentView !== 'week'" class="slot-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      <span *ngIf="currentView !== 'week'" class="slot-text green-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      <div style="position: absolute; z-index: 10000; top: 0; left: 0;" [id]="returnTipDate(arg, arg?.event?.title)" #dynamicDiv>
+                        <ng-container *ngIf="showTooltip && currentInterview">
+                          <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>
+                        </ng-container>
+                      </div>
+                    </span>
+                    
+                    <!-- Blue slot for regular availability -->
+                    <span *ngIf="!hasInterviewDataForSlot(arg, arg?.event?.title)" 
+                          class="blue-slot"
+                          (mouseenter)="fetchPopupData(arg, arg?.event?.title, $event)"
+                          (mouseleave)="hideTooltip(arg, arg?.event?.title)"
+                          style="cursor: pointer;"
+                          title="Availability slot">
+                      <!-- Week view: Show Available heading + time -->
+                      <div *ngIf="currentView === 'week'" class="week-event-content blue-content">
+                        <span class="available-text blue-text">Available</span>
+                        <span class="time-range-text blue-text">{{ filterAvail(arg?.event?.title) }}</span>
+                      </div>
+                      <!-- Month view: Show only time -->
+                      <span *ngIf="currentView !== 'week'" class="slot-text blue-text">{{ filterAvail(arg?.event?.title) }}</span>
                       <div style="position: absolute; z-index: 10000; top: 0; left: 0;" [id]="returnTipDate(arg, arg?.event?.title)" #dynamicDiv>
                         <ng-container *ngIf="showTooltip && currentInterview">
                           <app-tooltip [interview]="currentInterview" [position]="tooltipPosition"></app-tooltip>

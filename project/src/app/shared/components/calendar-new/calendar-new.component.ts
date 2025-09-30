@@ -265,6 +265,18 @@ export class CalendarNewComponent implements OnInit {
     // Day header format for month view (shows only day abbreviations)
     dayHeaderFormat: {
       weekday: 'short'
+    },
+    // Ensure View more buttons appear at the bottom
+    eventOrder: (a: any, b: any) => {
+      // If one is a View more button and the other isn't, View more goes last
+      const aIsViewMore = a.extendedProps?.isViewMoreButton;
+      const bIsViewMore = b.extendedProps?.isViewMoreButton;
+      
+      if (aIsViewMore && !bIsViewMore) return 1; // a (View more) comes after b
+      if (!aIsViewMore && bIsViewMore) return -1; // a comes before b (View more)
+      
+      // If both are View more buttons or both are regular slots, sort by start time
+      return new Date(a.start).getTime() - new Date(b.start).getTime();
     }
   });
 
@@ -624,14 +636,20 @@ export class CalendarNewComponent implements OnInit {
         
         // Add "View more" button if there are more than 3 slots
         if (totalSlots > maxSlotsToShow) {
-          const lastSlot = dateAvailability.availabilityTimeDTO[maxSlotsToShow - 1];
+          // Find the latest end time among all slots for this date to position View more at the bottom
+          let latestEndTime = new Date(0); // Initialize with earliest possible time
           
-          // API times are already in user's timezone
-          const lastSlotEndTime = this.getDateTimeForDate(date, lastSlot.endTime);
+          dateAvailability.availabilityTimeDTO.forEach((slot: AvailabilityTimeDTO) => {
+            const slotEndTimeString = this.getDateTimeForDate(date, slot.endTime);
+            const slotEndTime = new Date(slotEndTimeString);
+            if (slotEndTime > latestEndTime) {
+              latestEndTime = new Date(slotEndTime);
+            }
+          });
           
-          // Create a "View more" event that appears immediately after the last visible slot
-          const viewMoreStartTime = new Date(lastSlotEndTime);
-          // No gap - start immediately after the last slot ends
+          // Position View more button after the latest slot ends
+          const viewMoreStartTime = new Date(latestEndTime);
+          viewMoreStartTime.setMinutes(viewMoreStartTime.getMinutes() + 5); // Small gap after last slot
           
           const viewMoreEndTime = new Date(viewMoreStartTime);
           viewMoreEndTime.setMinutes(viewMoreEndTime.getMinutes() + 15); // 15 minutes duration
@@ -882,6 +900,16 @@ export class CalendarNewComponent implements OnInit {
     }
 
     return false;
+  }
+
+  /**
+   * Get CSS class for event based on interview status
+   * @param date - The date to check
+   * @param timeRange - The time range to check
+   * @returns CSS class string
+   */
+  getEventClass(date: any, timeRange: string): string {
+    return this.hasInterviewDataForSlot(date, timeRange) ? 'interview-scheduled' : '';
   }
 
 
