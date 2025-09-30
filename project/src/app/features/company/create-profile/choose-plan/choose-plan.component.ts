@@ -28,7 +28,7 @@ export class ChoosePlanComponent implements OnInit {
     PREMIUM: []
   }
   selectedTab = this.SubscriptionPlanConstants.PREMIUM
-  newSelectedTab: any = 10;
+  newSelectedTab: any = 8;
   selectedSubscriptionType = 'monthly'
   fromPaymentPlan = false
   loginData: any
