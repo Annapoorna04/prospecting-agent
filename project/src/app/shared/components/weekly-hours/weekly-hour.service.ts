@@ -903,8 +903,9 @@ export class AvailabilityService {
                 let convertedStartTime = null
                 let convertedEndTime = null
                 if (te?.startTime !== te?.endTime) {
-                    convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
-                    convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+                    // Use UTC times if available, otherwise convert from local time
+                    convertedStartTime = te?.utcStartTime || this.convertToTargetTimeZoneSet(te?.startTime)
+                    convertedEndTime = te?.utcEndTime || this.convertToTargetTimeZoneSet(te?.endTime)
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)
                     let innerFo: any = {}
@@ -959,8 +960,9 @@ export class AvailabilityService {
             fo.availabilityTimeDTO = []
             e.availabilityTimeDTO.forEach((te: any, innerIndex: any) => {
                 if (te?.startTime !== te?.endTime) {
-                    let convertedStartTime = this.convertToTargetTimeZoneSet(te?.startTime)
-                    let convertedEndTime = this.convertToTargetTimeZoneSet(te?.endTime)
+                    // Use UTC times if available, otherwise convert from local time
+                    let convertedStartTime = te?.utcStartTime || this.convertToTargetTimeZoneSet(te?.startTime)
+                    let convertedEndTime = te?.utcEndTime || this.convertToTargetTimeZoneSet(te?.endTime)
 
                     convertedStartTime = this.roundTime(convertedStartTime)
                     convertedEndTime = this.roundTime(convertedEndTime)

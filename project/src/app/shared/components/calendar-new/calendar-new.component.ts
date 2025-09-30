@@ -68,6 +68,7 @@ export class CalendarNewComponent implements OnInit {
 
 
   @Input() inputData: any
+  @Input() apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {}
   @Output() payload: EventEmitter<ISetAvailability> = new EventEmitter<ISetAvailability>();
   @Output() currentStatus: EventEmitter<any> = new EventEmitter<any>();
   @Input() apiCallMade: boolean = false
@@ -76,9 +77,6 @@ export class CalendarNewComponent implements OnInit {
   @Input() isCandidate: boolean = false
   showDateAvailability = false
   showWeekAvailability = false
-  
-    // Store API timezone data instead of browser timezone
-  apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
   
   // Left panel collapse functionality
   isLeftPanelCollapsed = true; // Default to collapsed state
@@ -1584,15 +1582,16 @@ export class CalendarNewComponent implements OnInit {
     let data = this.inputData
     this.dateWiseTime = []
     
-    // Extract timezone data from inputData (already provided by company-set-availability)
-    if (data?.utcOffset) {
-      this.apiTimezoneData = {
-        timeZoneName: data?.timeZoneName || 'UTC',
-        utcOffset: data.utcOffset
-      };
-      this.currentTiemZone = this.apiTimezoneData.timeZoneName || 'UTC';
+    // Use timezone data from input (provided by company-set-availability)
+    if (this.apiTimezoneData?.timeZoneName && this.apiTimezoneData?.utcOffset) {
+      this.currentTiemZone = this.apiTimezoneData.timeZoneName;
     } else {
-      
+      // Set default timezone data if not provided
+      this.apiTimezoneData = {
+        timeZoneName: 'UTC',
+        utcOffset: '+00:00'
+      };
+      this.currentTiemZone = 'UTC';
     }
     
     // Process availability data directly (no additional API calls needed)
@@ -2646,13 +2645,22 @@ export class CalendarNewComponent implements OnInit {
         const utcEndTime = this.convertLocalTimeToUTC(endTime, date);
 
         
-        return { 
+        const result = { 
           startTime: utcStartTime, 
           endTime: utcEndTime,
           originalLocalTime: `${startTime}-${endTime}`, // Keep original for reference
           utcStartTime: utcStartTime,
           utcEndTime: utcEndTime
         };
+        
+        console.log('🔍 saveDateWiseTime - Created time slot:', {
+          input: `${startTime}-${endTime}`,
+          utcStartTime,
+          utcEndTime,
+          result
+        });
+        
+        return result;
       });
       this.dateWiseTime.push(formObject);
     });
@@ -2803,6 +2811,7 @@ export class CalendarNewComponent implements OnInit {
       formObject.userAvailabilityDateTime.push(fo);
     }
 
+    console.log('🔍 preparePayload - Final payload being emitted:', formObject);
     this.payload.emit(formObject);
   }
 
@@ -2966,9 +2975,9 @@ export class CalendarNewComponent implements OnInit {
         
         e.availabilityTimeDTO.forEach((te: any) => {
           if (te?.startTime !== te?.endTime) {
-            // Convert times using API timezone offset
-            const convertedStartTime = this.convertTimeToApiTimezone(te?.startTime)
-            const convertedEndTime = this.convertTimeToApiTimezone(te?.endTime)
+            // Use UTC times if available, otherwise convert from local time
+            const convertedStartTime = te?.utcStartTime || this.convertTimeToApiTimezone(te?.startTime)
+            const convertedEndTime = te?.utcEndTime || this.convertTimeToApiTimezone(te?.endTime)
             
             if (convertedStartTime && convertedEndTime) {
               let innerFo: any = {
@@ -2978,6 +2987,14 @@ export class CalendarNewComponent implements OnInit {
                 interviewScheduleID: te?.interviewScheduleID,
                 interviewScheduleTitle: te?.interviewScheduleTitle
               }
+              
+              console.log('🔍 convertToApiTimezone - Processing time slot:', {
+                input: te,
+                convertedStartTime,
+                convertedEndTime,
+                output: innerFo
+              });
+              
               fo.availabilityTimeDTO.push(innerFo)
             }
           }
@@ -2998,9 +3015,9 @@ export class CalendarNewComponent implements OnInit {
         
         e.availabilityTimeDTO.forEach((te: any) => {
           if (te?.startTime !== te?.endTime) {
-            // Convert times using API timezone offset
-            const convertedStartTime = this.convertTimeToApiTimezone(te?.startTime)
-            const convertedEndTime = this.convertTimeToApiTimezone(te?.endTime)
+            // Use UTC times if available, otherwise convert from local time
+            const convertedStartTime = te?.utcStartTime || this.convertTimeToApiTimezone(te?.startTime)
+            const convertedEndTime = te?.utcEndTime || this.convertTimeToApiTimezone(te?.endTime)
             
             if (convertedStartTime && convertedEndTime) {
               let innerFo: any = {
@@ -3010,6 +3027,14 @@ export class CalendarNewComponent implements OnInit {
                 interviewScheduleID: te?.interviewScheduleID,
                 interviewScheduleTitle: te?.interviewScheduleTitle
               }
+              
+              console.log('🔍 convertToApiTimezone - Processing time slot:', {
+                input: te,
+                convertedStartTime,
+                convertedEndTime,
+                output: innerFo
+              });
+              
               fo.availabilityTimeDTO.push(innerFo)
             }
           }
@@ -4644,7 +4669,7 @@ export class CalendarNewComponent implements OnInit {
   getCurrentTimezone(): string {
     try {
       // If we have API timezone data, use it
-      if (this.apiTimezoneData.timeZoneName && this.apiTimezoneData.utcOffset) {
+      if (this.apiTimezoneData?.timeZoneName && this.apiTimezoneData?.utcOffset) {
         return `${this.apiTimezoneData.timeZoneName} (GMT${this.apiTimezoneData.utcOffset})`;
       }
       

@@ -48,6 +48,9 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
   
   // Store UTC offset from availability service for time conversion
   utcOffset: string = '+00:00';
+  
+  // Global timezone data for calendar component
+  apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
     private companyService: CompanyService,
@@ -88,6 +91,15 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
           data.timeZoneName = this.availabilitySrvc.currentTiemZone;
         }
         
+        // Set global timezone data for calendar component
+        this.apiTimezoneData = {
+          timeZoneName: this.availabilitySrvc.currentTiemZone,
+          utcOffset: this.utcOffset
+        };
+        
+        // Also set in service for consistency
+        this.availabilitySrvc.setTimezoneFromApi(this.apiTimezoneData);
+
         // Calendar is now the default view, no need to check tab index
         // Always navigate to calendar view since it's the only view now
         this.router.navigate([], {
