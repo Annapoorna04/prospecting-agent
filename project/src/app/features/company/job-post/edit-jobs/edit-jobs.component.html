@@ -106,7 +106,8 @@
                         <div class="job-text">
                             <ng-container *ngIf="selectedWatcherIDs?.length; else noWatchers">
                                 <ng-container *ngFor="let userID of selectedWatcherIDs; let i = index">
-                                    {{ getWatcherName(userID) }}<span *ngIf="i < selectedWatcherIDs.length - 1">, </span>
+                                    {{ getWatcherName(userID) }}<span *ngIf="i < selectedWatcherIDs.length - 1">,
+                                    </span>
                                 </ng-container>
                             </ng-container>
                             <ng-template #noWatchers>
@@ -445,21 +446,22 @@
                                         </hb-multi-select>
                                     </div>
                                 </div>
-                                
+
                                 <!-- Row 5: Watchers -->
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label class="form-label">Watchers</label>
                                         <app-custom-dropdown class="custom-dropdown" [options]="companyUsers || []"
-                                            [selectedOption]="null" [placeholder]="'Select Watchers'" [optionLabel]="'poc'"
-                                            [optionValue]="'userID'" [searchable]="true" (selectionChange)="addWatcher($event)"
-                                            [clearOnSelect]="true">
+                                            [selectedOption]="null" [placeholder]="'Select Watchers'"
+                                            [optionLabel]="'poc'" [optionValue]="'userID'" [searchable]="true"
+                                            (selectionChange)="addWatcher($event)" [clearOnSelect]="true">
                                         </app-custom-dropdown>
                                         <div class="selected-tags" *ngIf="selectedWatcherIDs?.length">
                                             <ng-container *ngIf="!showAllWatchers">
                                                 <span class="tag" *ngFor="let userID of selectedWatcherIDs | slice:0:1">
                                                     {{ getWatcherName(userID) }}
-                                                    <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                                                    <span class="tag-close"
+                                                        (click)="removeWatcher(userID)">&times;</span>
                                                 </span>
                                                 <span *ngIf="selectedWatcherIDs.length > 1" class="tag more-tag"
                                                     (click)="showAllWatchers = true">
@@ -469,7 +471,8 @@
                                             <ng-container *ngIf="showAllWatchers">
                                                 <span class="tag" *ngFor="let userID of selectedWatcherIDs">
                                                     {{ getWatcherName(userID) }}
-                                                    <span class="tag-close" (click)="removeWatcher(userID)">&times;</span>
+                                                    <span class="tag-close"
+                                                        (click)="removeWatcher(userID)">&times;</span>
                                                 </span>
                                                 <span class="tag more-tag" (click)="showAllWatchers = false">
                                                     Show less
@@ -783,6 +786,17 @@
                         <label class="switch">
                             <input type="checkbox" id="togBtn" [(ngModel)]="byPassSkillSet"
                                 (ngModelChange)="byPassSkillToggle()" [ngModelOptions]="{standalone: true}">
+                            <div class="slider round">
+                            </div>
+                        </label>
+                    </div>
+                    <div class="col-lg-3 col-md-6 d-flex flex-column justify-content-end h-100"
+                        *ngIf="jobPostInterviewFormGroup.get('interviewType')?.value == 1">
+                        <label for="facial-tracking" style="display: block; margin-bottom: 8px;">Facial expression
+                            tracking</label>
+                        <label class="switch">
+                            <input type="checkbox" id="facial-tracking" [(ngModel)]="isFacialTracking"
+                                (ngModelChange)="onFacialTrackingToggleChange()" [ngModelOptions]="{standalone: true}">
                             <div class="slider round">
                             </div>
                         </label>
@@ -1179,22 +1193,22 @@
                                         <td>
                                             <input type="number" class="form-control" formControlName="beginner"
                                                 placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex])" />
+                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                         </td>
                                         <td>
                                             <input type="number" class="form-control" formControlName="intermediate"
                                                 placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex])" />
+                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                         </td>
                                         <td>
                                             <input type="number" class="form-control" formControlName="expert"
                                                 placeholder="Enter number of questions" min="0" step="1"
-                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex])" />
+                                                (input)="handleBotQuestionInput($event, botInterviewRoundFromArray.controls[pointIndex]); onProblemSolvingFieldChange(pointIndex)" />
                                         </td>
                                         <td>
                                             <input type="number" class="form-control" formControlName="passPercentage"
                                                 placeholder="Enter percentage" min="0" step="1"
-                                                (input)="handleNumberInput($event)" />
+                                                (input)="handleNumberInput($event); onProblemSolvingFieldChange(pointIndex)" />
                                         </td>
                                     </tr>
                                 </ng-container>
@@ -1243,8 +1257,7 @@
                         <button type="button" class="btn btn-outline" (click)="closePopup()">Cancel</button>
                     </div>
                     <div>
-                        <button type="submit" class="btn btn-success"
-                            [disabled]="checkskill(interviewRoundFromArray.value) || (jobPostInterviewFormGroup.get('interviewType')?.value === 1 && !validateBotInterviewSkills().isValid)">
+                        <button type="submit" class="btn btn-success" [disabled]="isSaveButtonDisabled()">
                             Save
                         </button>
                     </div>
@@ -1263,11 +1276,13 @@
                     <small class="block text-danger" *ngIf="interviewerRateResp?.data === 0">
                         No interviewers available. Please update the max accepted rate.
                     </small>
-                    <small class="block text-danger" *ngIf="interviewerRateResp?.data > 0 && interviewerRateResp?.data < 3">
+                    <small class="block text-danger"
+                        *ngIf="interviewerRateResp?.data > 0 && interviewerRateResp?.data < 3">
                         Very few interviewers available within selected max rate. Please update the max accepted rate.
                     </small>
                 </ng-container>
-                <button type="button" class="close-btn" (click)="interviewerRateModelDisplay = false" aria-label="Close">
+                <button type="button" class="close-btn" (click)="interviewerRateModelDisplay = false"
+                    aria-label="Close">
                     <img src="../../../assets/images-v2/x-image.svg" alt="Close" />
                 </button>
             </div>
