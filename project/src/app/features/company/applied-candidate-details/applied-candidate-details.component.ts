@@ -1542,7 +1542,71 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  viewJobseekerFeedback(round: any): void {
+  viewJobseekerFeedback(roundIndex: number): void {
+    const roundData = this.allInterviewRoundDetails?.[roundIndex];
+
+    if (roundData?.interviewDetails?.interviewScheduleID) {
+      const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
+
+      if (roundData?.interviewFeedback) {
+        const candidateFeedback = roundData.interviewFeedback;
+
+        const feedbackData = {
+          ...candidateFeedback,
+          jobseekerName: this.candidateDetails?.name || 'N/A',
+          date: roundData.interviewDetails?.inteviewDate || new Date(),
+          interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+          interviewScheduleID: interviewScheduleID,
+          round: roundData.round || roundIndex + 1,
+          candidateID: this.candidateDetails?.userID || null,
+          interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+          isSpecialRound: roundData.isSpecialRound || false,
+          // Map the feedback data to match the form structure
+          rating: candidateFeedback.rating || null,
+          experienceRating: candidateFeedback.experienceRating || null,
+          relevanceRating: candidateFeedback.relevanceRating || null,
+          interestLevel: candidateFeedback.interestLevel || null,
+          processSmoothness: candidateFeedback.processSmoothness || null,
+          backgroundExperience: candidateFeedback.feedback || null, // Map feedback to backgroundExperience
+          question: candidateFeedback.question || null,
+          improvements: candidateFeedback.improvements || null
+        };
+
+        localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+      } else {
+        // If no feedback data exists for this round, create a minimal structure
+        const feedbackData = {
+          jobseekerName: this.candidateDetails?.name || 'N/A',
+          date: roundData.interviewDetails?.inteviewDate || new Date(),
+          interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+          interviewScheduleID: interviewScheduleID,
+          round: roundData.round || roundIndex + 1,
+          candidateID: this.candidateDetails?.userID || null,
+          interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+          // Set default values to indicate no feedback exists yet
+          question: null,
+          backgroundExperience: null, // Map feedback to backgroundExperience
+          rating: null,
+          experienceRating: null,
+          relevanceRating: null,
+          interestLevel: null,
+          processSmoothness: null,
+          improvements: null,
+          isSpecialRound: roundData.isSpecialRound || false
+        };
+
+        localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
+      }
+
+      this.router.navigateByUrl(`company/view-edit-feedback/${interviewScheduleID}?mode=view&userType=candidate`);
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Error',
+        detail: 'No interview schedule ID found for this round',
+        life: 3000
+      });
+    }
   }
 
   viewVideo(roundIndex: number): void {

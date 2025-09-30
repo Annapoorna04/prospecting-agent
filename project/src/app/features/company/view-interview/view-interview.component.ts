@@ -2105,12 +2105,9 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (roundData?.interviewDetails?.interviewScheduleID) {
       const interviewScheduleID = roundData.interviewDetails.interviewScheduleID;
 
-      if (roundData?.feedback && roundData.feedback.length > 0) {
-        const candidateFeedback = roundData.feedback.find((f: any) =>
-          f.interviewScheduleID === interviewScheduleID && f.candidateID
-        ) || roundData.feedback.find((f: any) => f.candidateID) || roundData.feedback[0];
+      if (roundData?.interviewFeedback) {
+        const candidateFeedback = roundData.interviewFeedback;
 
-        if (candidateFeedback) {
           const feedbackData = {
             ...candidateFeedback,
             jobseekerName: this.candidateDetails?.name || 'N/A',
@@ -2120,11 +2117,19 @@ export class ViewInterviewComponent implements AfterViewInit {
             round: roundData.round || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
-            isSpecialRound: roundData.isSpecialRound || false
+          isSpecialRound: roundData.isSpecialRound || false,
+          // Map the feedback data to match the form structure
+          rating: candidateFeedback.rating || null,
+          experienceRating: candidateFeedback.experienceRating || null,
+          relevanceRating: candidateFeedback.relevanceRating || null,
+          interestLevel: candidateFeedback.interestLevel || null,
+          processSmoothness: candidateFeedback.processSmoothness || null,
+          backgroundExperience: candidateFeedback.feedback || null, // Map feedback to backgroundExperience
+          question: candidateFeedback.question || null,
+          improvements: candidateFeedback.improvements || null
           };
 
           localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
-        }
       } else {
         // If no feedback data exists for this round, create a minimal structure
         const feedbackData = {
@@ -2137,7 +2142,7 @@ export class ViewInterviewComponent implements AfterViewInit {
           interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
           // Set default values to indicate no feedback exists yet
           question: null,
-          feedback: null,
+          backgroundExperience: null, // Map feedback to backgroundExperience
           rating: null,
           experienceRating: null,
           relevanceRating: null,

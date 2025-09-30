@@ -350,16 +350,16 @@
                       <textarea 
                          class="feedback-textarea auto-resize" 
                          placeholder="eg interface is easy to use but navigation can be. i really liked the video and audio quality etc."
-                         formControlName="improvements"
-                         (input)="onImprovementsChange($event); autoResize($event)">
+                         formControlName="backgroundExperience"
+                         (input)="onBackgroundExperienceChange($event); autoResize($event)">
                       </textarea>
                       
                       <!-- Character count display -->
                       <div class="character-count" 
-                           [style.color]="getCharCountColor('improvements')"
+                           [style.color]="getCharCountColor('backgroundExperience')"
                            style="font-size: 12px; font-weight: 400;"
                            *ngIf="mode === 'edit'">
-                         {{getCharCountDisplay('improvements')}}
+                         {{getCharCountDisplay('backgroundExperience')}}
                       </div>
                       
                       <!-- <button type="button" class="ai-write-btn" *ngIf="mode === 'edit'" (click)="writeWithAI()">

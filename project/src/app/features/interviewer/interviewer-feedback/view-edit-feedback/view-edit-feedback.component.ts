@@ -1330,7 +1330,7 @@ export class ViewEditFeedbackComponent implements OnInit, AfterViewInit, OnChang
       try {
         this.feedForm = this.formBuilder.group({
           question: [{ value: this.feedbackData.question || null, disabled: true }],
-          feedback: [{ value: this.feedbackData.feedback || null, disabled: true }],
+          backgroundExperience: [{ value: this.feedbackData.backgroundExperience || null, disabled: true }],
           rating: [{ value: this.feedbackData.rating || null, disabled: true }],
           experienceRating: [{ value: this.feedbackData.experienceRating || null, disabled: true }],
           relevanceRating: [{ value: this.feedbackData.relevanceRating || null, disabled: true }],
