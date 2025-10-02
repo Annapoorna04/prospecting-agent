@@ -75,12 +75,6 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
       next: (data: any) => {
         this.fetchedData = data;
         
-        // Log timezone information for debugging
-        console.log('Availability data received:', {
-          timezone: this.availabilitySrvc.currentTiemZone,
-          utcOffset: this.availabilitySrvc.currentUtcOffset,
-          data: data
-        });
         
         // Assign utcOffset to component variable for use in setAvailability
         this.utcOffset = this.availabilitySrvc.currentUtcOffset || '+00:00';
@@ -316,6 +310,11 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
    */
   convertAvailabilityToUTC(availabilityData: ISetAvailability): ISetAvailability {
     const convertedData = { ...availabilityData };
+    
+    // Skip conversion if data is already converted to UTC
+    if (availabilityData.dataChangedToUtc) {
+      return convertedData;
+    }
     
     // Convert date-wise availability times to UTC
     if (convertedData.userAvailabilityDateTime && convertedData.userAvailabilityDateTime.length > 0) {

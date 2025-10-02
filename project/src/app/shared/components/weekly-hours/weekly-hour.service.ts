@@ -65,7 +65,10 @@ export class AvailabilityService {
 
                 let result = this.remove12Data(response)
                 let data12 = result.data12
-                result = this.getCurrentTimezoneDateTime(result)
+                
+                // Convert UTC dates and slots to timezone based on utcOffset
+                result = this.convertUtcToTimezone(result, response?.data?.utcOffset || '+00:00')
+                
                 let finalResult: any = { data: result }
                 finalResult = { data: this.mergeSameDateData(finalResult) }
 
@@ -101,6 +104,226 @@ export class AvailabilityService {
             utcOffset: this.currentUtcOffset
         });
     }
+
+    /**
+     * Convert UTC dates and slots to timezone based on utcOffset
+     * @param data - Data containing UTC dates and time slots
+     * @param utcOffset - UTC offset string (e.g., "+05:30", "-08:00")
+     * @returns Converted data with timezone-adjusted dates and slots
+     */
+    convertUtcToTimezone(data: any, utcOffset: string): any {
+        if (!utcOffset || utcOffset === '+00:00') {
+            return data; // No conversion needed for UTC
+        }
+
+        const convertedData = JSON.parse(JSON.stringify(data));
+
+        // Convert userAvailabilityDateTime (specific dates)
+        if (convertedData.data?.userAvailabilityDateTime) {
+            convertedData.data.userAvailabilityDateTime = convertedData.data.userAvailabilityDateTime.map((dateItem: any) => {
+                const convertedDateItem = { ...dateItem };
+                
+                // Convert date from UTC to timezone
+                convertedDateItem.date = this.convertUtcDateToTimezone(dateItem.date, utcOffset);
+                
+                // Convert time slots from UTC to timezone (24-hour format)
+                if (convertedDateItem.availabilityTimeDTO) {
+                    convertedDateItem.availabilityTimeDTO = convertedDateItem.availabilityTimeDTO.map((timeSlot: any) => {
+                        const convertedTimeSlot = { ...timeSlot };
+                        
+                        // Convert start time from UTC to timezone (24-hour format)
+                        if (timeSlot.startTime) {
+                            convertedTimeSlot.startTime = this.convertUtcTimeToTimezone(timeSlot.startTime, utcOffset);
+                        }
+                        
+                        // Convert end time from UTC to timezone (24-hour format)
+                        if (timeSlot.endTime) {
+                            convertedTimeSlot.endTime = this.convertUtcTimeToTimezone(timeSlot.endTime, utcOffset);
+                        }
+                        
+                        return convertedTimeSlot;
+                    });
+                }
+                
+                return convertedDateItem;
+            });
+        }
+
+        // Convert userAvailabilityDayTime (weekly recurring)
+        if (convertedData.data?.userAvailabilityDayTime) {
+            convertedData.data.userAvailabilityDayTime = convertedData.data.userAvailabilityDayTime.map((dayItem: any) => {
+                const convertedDayItem = { ...dayItem };
+                
+                // Convert time slots from UTC to timezone (24-hour format)
+                if (convertedDayItem.availabilityTimeDTO) {
+                    convertedDayItem.availabilityTimeDTO = convertedDayItem.availabilityTimeDTO.map((timeSlot: any) => {
+                        const convertedTimeSlot = { ...timeSlot };
+                        
+                        // Convert start time from UTC to timezone (24-hour format)
+                        if (timeSlot.startTime) {
+                            convertedTimeSlot.startTime = this.convertUtcTimeToTimezone(timeSlot.startTime, utcOffset);
+                        }
+                        
+                        // Convert end time from UTC to timezone (24-hour format)
+                        if (timeSlot.endTime) {
+                            convertedTimeSlot.endTime = this.convertUtcTimeToTimezone(timeSlot.endTime, utcOffset);
+                        }
+                        
+                        return convertedTimeSlot;
+                    });
+                }
+                
+                return convertedDayItem;
+            });
+        }
+
+        return convertedData;
+    }
+
+    /**
+     * Convert UTC date to timezone date
+     * @param utcDate - UTC date string
+     * @param utcOffset - UTC offset string
+     * @returns Converted date string
+     */
+    convertUtcDateToTimezone(utcDate: string, utcOffset: string): string {
+        try {
+            if (!utcDate || !utcOffset) {
+                return utcDate;
+            }
+
+            // Parse UTC offset to minutes
+            const offsetMinutes = this.parseUtcOffsetToMinutes(utcOffset);
+            
+            // Create UTC date
+            const utcDateTime = new Date(utcDate);
+            
+            // Apply offset to get local time
+            const localDateTime = new Date(utcDateTime.getTime() + (offsetMinutes * 60 * 1000));
+            
+            return localDateTime.toISOString();
+        } catch (error) {
+            console.error('Error converting UTC date to timezone:', error);
+            return utcDate;
+        }
+    }
+
+    /**
+     * Convert UTC time to timezone time (24-hour format)
+     * @param utcTime - UTC time string (can be 12-hour or 24-hour format)
+     * @param utcOffset - UTC offset string
+     * @returns Converted time string in 24-hour format (HH:mm)
+     */
+    convertUtcTimeToTimezone(utcTime: string, utcOffset: string): string {
+        try {
+            if (!utcTime || !utcOffset) {
+                return utcTime;
+            }
+
+            // Parse UTC offset to minutes
+            const offsetMinutes = this.parseUtcOffsetToMinutes(utcOffset);
+            
+            let hour24: number, minute: number;
+            
+            // Handle 12-hour format with AM/PM
+            if (utcTime.includes('AM') || utcTime.includes('PM')) {
+                const match = utcTime.match(/(\d+):(\d+) (AM|PM)/);
+                if (match) {
+                    const [_, hours, minutes, period] = match;
+                    hour24 = parseInt(hours);
+                    minute = parseInt(minutes);
+                    
+                    // Convert to 24-hour format
+                    if (period === 'PM' && hour24 < 12) {
+                        hour24 += 12;
+                    } else if (period === 'AM' && hour24 === 12) {
+                        hour24 = 0;
+                    }
+                } else {
+                    console.warn('Unable to parse 12-hour time format:', utcTime);
+                    return utcTime;
+                }
+            } else {
+                // Handle 24-hour format
+                if (utcTime.includes(':')) {
+                    const [hours, minutes] = utcTime.split(':').map(Number);
+                    hour24 = hours;
+                    minute = minutes;
+                    
+                    if (isNaN(hour24) || isNaN(minute) || hour24 < 0 || hour24 > 23 || minute < 0 || minute > 59) {
+                        console.warn('Invalid 24-hour time format:', utcTime);
+                        return utcTime;
+                    }
+                } else {
+                    console.warn('Unable to parse time format:', utcTime);
+                    return utcTime;
+                }
+            }
+
+            // Apply offset to get local time
+            // Formula: local time = UTC time + utcOffset
+            let localHour = hour24 + Math.floor(offsetMinutes / 60);
+            let localMinute = minute + (offsetMinutes % 60);
+            
+            // Handle minute overflow
+            if (localMinute >= 60) {
+                localHour += 1;
+                localMinute -= 60;
+            } else if (localMinute < 0) {
+                localHour -= 1;
+                localMinute += 60;
+            }
+            
+            // Handle hour overflow (wrap around to next/previous day)
+            if (localHour >= 24) {
+                localHour -= 24;
+            } else if (localHour < 0) {
+                localHour += 24;
+            }
+            
+            // Format as 24-hour string (HH:mm)
+            const formattedTime = `${localHour.toString().padStart(2, '0')}:${localMinute.toString().padStart(2, '0')}`;
+            
+            return formattedTime;
+            
+        } catch (error) {
+            console.error('Error converting UTC time to timezone:', error);
+            return utcTime;
+        }
+    }
+
+    /**
+     * Parse UTC offset string to minutes
+     * @param utcOffset - UTC offset string (e.g., "+05:30", "-08:00")
+     * @returns Offset in minutes
+     */
+    parseUtcOffsetToMinutes(utcOffset: string): number {
+        try {
+            if (typeof utcOffset === 'string') {
+                const match = utcOffset.match(/^([+-])(\d{1,2}):(\d{2})$/);
+                if (match) {
+                    const [_, sign, hours, minutes] = match;
+                    let offsetMinutes = parseInt(hours) * 60 + parseInt(minutes);
+                    if (sign === '-') offsetMinutes = -offsetMinutes;
+                    return offsetMinutes;
+                } else {
+                    // Handle other formats like "+530", "-330", etc.
+                    const cleanOffset = utcOffset.replace(/^UTC/i, '').trim();
+                    const offsetMatch = cleanOffset.match(/^([+-])?(\d{1,2})(?::?(\d{2}))?$/);
+                    if (offsetMatch) {
+                        const sign = (offsetMatch[1] === '-') ? -1 : 1;
+                        const hh = parseInt(offsetMatch[2] || '0', 10);
+                        const mi = parseInt(offsetMatch[3] || '0', 10);
+                        return sign * (hh * 60 + mi);
+                    }
+                }
+            }
+            return 0; // Default to UTC if parsing fails
+        } catch (error) {
+            console.error('Error parsing UTC offset:', error);
+            return 0;
+        }
+    }
     convertToUtc(data: any) {
         try {
             let temp = this.convertToTargetTimeZoneInterviews(data)
@@ -135,7 +358,7 @@ export class AvailabilityService {
         });
 
         // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
-        temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
+        temp.userAvailabilityDayTime = temp.data?.userAvailabilityDayTime.filter((entry: any) => {
             return entry.availabilityTimeDTO.length > 0;
         });
 
@@ -266,7 +489,7 @@ export class AvailabilityService {
     mergeSameDateData(data: any) {
         let temp = { ...data?.data }
 
-        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
+        temp.userAvailabilityDateTime = temp.data?.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
             fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
             return fo

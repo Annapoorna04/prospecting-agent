@@ -1238,7 +1238,7 @@ export class CompanyService {
       url += `&clientId=${clientId}`;
     }
     return this.http.put<any>(url, formData);
-  }  
+  }
 
   downloadBulkJobOrderErrorDetails(fileID: number): Observable<Blob> {
     const url = `${environment.aggBaseUrl}/Company/download-file-errordetails?fileID=${fileID}`;

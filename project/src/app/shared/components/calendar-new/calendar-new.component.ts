@@ -1603,7 +1603,7 @@ export class CalendarNewComponent implements OnInit {
 
   /**
    * Process availability data for display
-   * Convert times based on utcOffset from API
+   * Use data as-is without any conversions since it's already converted in the service
    * No additional API calls - uses data already provided by parent component
    */
   processAvailabilityData(data: any) {
@@ -1621,31 +1621,20 @@ export class CalendarNewComponent implements OnInit {
     this.userAvailabilityDateTime = data?.userAvailabilityDateTime || [];
     this.userAvailabilityDayTime = data?.userAvailabilityDayTime || [];
     
-    // Process date-specific availability - convert times based on utcOffset
+    // Process date-specific availability - use data as-is (already converted in service)
     data?.userAvailabilityDateTime?.forEach((dateAvailability: any) => {
       let formObject: any = {
         date: dateAvailability.date,
         data: []
       };
       
-      // Convert times based on utcOffset (API times are in UTC, convert to user's timezone)
+      // Use times as-is since they're already converted to timezone in the service
       dateAvailability.availabilityTimeDTO?.forEach((timeSlot: any) => {
         if (timeSlot.startTime && timeSlot.endTime) {
-          const convertedStartTime = this.convertUTCToUserTimezone(
-            timeSlot.startTime, 
-            this.apiTimezoneData.utcOffset || "+00:00"
-          );
-          const convertedEndTime = this.convertUTCToUserTimezone(
-            timeSlot.endTime, 
-            this.apiTimezoneData.utcOffset || "+00:00"
-          );
-          
           formObject.data.push({
             ...timeSlot,
-            startTime: convertedStartTime,
-            endTime: convertedEndTime,
-            originalStartTime: timeSlot.startTime, // Keep original UTC time
-            originalEndTime: timeSlot.endTime      // Keep original UTC time
+            startTime: timeSlot.startTime, // Already in 24-hour format and timezone-adjusted
+            endTime: timeSlot.endTime      // Already in 24-hour format and timezone-adjusted
           });
         }
       });
@@ -1655,28 +1644,17 @@ export class CalendarNewComponent implements OnInit {
       }
     });
     
-    // Process weekly availability - convert times based on utcOffset
+    // Process weekly availability - use data as-is (already converted in service)
     data?.userAvailabilityDayTime?.forEach((dayAvailability: any) => {
       if (dayAvailability.day && dayAvailability.availabilityTimeDTO) {
         const dayIndex = this.weekDays.findIndex(d => d.name === dayAvailability.day);
         if (dayIndex !== -1) {
           dayAvailability.availabilityTimeDTO.forEach((timeSlot: any) => {
             if (timeSlot.startTime && timeSlot.endTime) {
-              const convertedStartTime = this.convertUTCToUserTimezone(
-                timeSlot.startTime, 
-                this.apiTimezoneData.utcOffset || "+00:00"
-              );
-              const convertedEndTime = this.convertUTCToUserTimezone(
-                timeSlot.endTime, 
-                this.apiTimezoneData.utcOffset || "+00:00"
-              );
-              
               this.addData(this.weekDays[dayIndex], {
                 ...timeSlot,
-                startTime: convertedStartTime,
-                endTime: convertedEndTime,
-                originalStartTime: timeSlot.startTime, // Keep original UTC time
-                originalEndTime: timeSlot.endTime      // Keep original UTC time
+                startTime: timeSlot.startTime, // Already in 24-hour format and timezone-adjusted
+                endTime: timeSlot.endTime      // Already in 24-hour format and timezone-adjusted
               });
             }
           });
@@ -1975,14 +1953,11 @@ export class CalendarNewComponent implements OnInit {
                 
                 formObject.data = dat.availabilityTimeDTO.map((timeSlot: any) => {
                   if (timeSlot.startTime && timeSlot.endTime) {
-                    // Convert UTC times to user's timezone
-                    const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, userUtcOffset);
-                    const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, userUtcOffset);
-                    
+                    // Use times as-is since they're already converted to timezone in the service
                     return {
                       ...timeSlot,
-                      startTime: localStartTime,
-                      endTime: localEndTime,
+                      startTime: timeSlot.startTime, // Already in 24-hour format and timezone-adjusted
+                      endTime: timeSlot.endTime,     // Already in 24-hour format and timezone-adjusted
                       utcStartTime: timeSlot.startTime,
                       utcEndTime: timeSlot.endTime
                     };
@@ -2004,14 +1979,11 @@ export class CalendarNewComponent implements OnInit {
                   let index = this.weekDays.findIndex(d => d.name === dataaa.day)
                   dataaa.availabilityTimeDTO.forEach((innerData: any) => {
                     if (innerData.startTime && innerData.endTime) {
-                      // Convert UTC times to user's timezone
-                      const localStartTime = this.convertUTCToUserTimezone(innerData.startTime, userUtcOffset);
-                      const localEndTime = this.convertUTCToUserTimezone(innerData.endTime, userUtcOffset);
-                      
+                      // Use times as-is since they're already converted to timezone in the service
                       const timeSlot = {
                         ...innerData,
-                        startTime: localStartTime,
-                        endTime: localEndTime,
+                        startTime: innerData.startTime, // Already in 24-hour format and timezone-adjusted
+                        endTime: innerData.endTime,     // Already in 24-hour format and timezone-adjusted
                         utcStartTime: innerData.startTime,
                         utcEndTime: innerData.endTime
                       };
@@ -2228,14 +2200,11 @@ export class CalendarNewComponent implements OnInit {
         if (typeof fetchedValue.startTime === 'string' && typeof fetchedValue.endTime === 'string') {
           // If the times are already in UTC (from API), convert them to local for display
           if (fetchedValue.utcStartTime && fetchedValue.utcEndTime) {
-            // Use the original UTC times and convert to local for display
-            const localStartTime = this.convertUTCToUserTimezone(fetchedValue.utcStartTime, this.apiTimezoneData?.utcOffset || 0);
-            const localEndTime = this.convertUTCToUserTimezone(fetchedValue.utcEndTime, this.apiTimezoneData?.utcOffset || 0);
-            
+            // Use times as-is since they're already converted to timezone in the service
             const localTimeSlot = {
               ...fetchedValue,
-              startTime: localStartTime,
-              endTime: localEndTime,
+              startTime: fetchedValue.startTime, // Already in 24-hour format and timezone-adjusted
+              endTime: fetchedValue.endTime,     // Already in 24-hour format and timezone-adjusted
               utcStartTime: fetchedValue.utcStartTime,
               utcEndTime: fetchedValue.utcEndTime
             };
@@ -2367,8 +2336,8 @@ export class CalendarNewComponent implements OnInit {
   tooltipPosition = 'top';
 
   interviews = {
-    startTime: "9:15 AM",
-    endTime: "11:15 AM",
+    startTime: "09:15",
+    endTime: "11:15",
     isInterviewScheduled: true,
     interviewScheduleID: 471087,
     interviewScheduleTitle: "new test job updated and cloned interview for round 1",
@@ -2646,19 +2615,14 @@ export class CalendarNewComponent implements OnInit {
 
         
         const result = { 
-          startTime: utcStartTime, 
-          endTime: utcEndTime,
+          startTime: startTime, // Keep original local time
+          endTime: endTime,     // Keep original local time
           originalLocalTime: `${startTime}-${endTime}`, // Keep original for reference
           utcStartTime: utcStartTime,
-          utcEndTime: utcEndTime
+          utcEndTime: utcEndTime,
+          isConvertedToUtc: true // Flag to indicate this data is ready for UTC conversion
         };
         
-        console.log('🔍 saveDateWiseTime - Created time slot:', {
-          input: `${startTime}-${endTime}`,
-          utcStartTime,
-          utcEndTime,
-          result
-        });
         
         return result;
       });
@@ -2803,8 +2767,8 @@ export class CalendarNewComponent implements OnInit {
       let fo = {
         date: this.convertToDateISOString(this.selectedCalendarDate),
         availabilityTimeDTO: [{
-          startTime: '12:00 AM',
-          endTime: '12:00 AM'
+          startTime: '00:00',
+          endTime: '00:00'
         }],
         weeklyReset: false
       }
@@ -2923,9 +2887,25 @@ export class CalendarNewComponent implements OnInit {
     });
     } // Close the null check for forEach
 
-    // Use our own API timezone-based conversion instead of service's browser timezone method
-    let finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(finlaData))
-    let initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(initialData))
+    // Check if data is already converted to UTC in saveDateWiseTime()
+    const isDataConvertedToUtc = finlaData.userAvailabilityDateTime?.some((item: any) => 
+      item.availabilityTimeDTO?.some((slot: any) => slot.isConvertedToUtc)
+    );
+
+    let finalUtc, initialUtc;
+    
+    if (isDataConvertedToUtc) {
+      // Data is already converted to UTC, clean up structure and merge
+      
+      // Clean up the data structure to only include startTime, endTime, and required fields
+      const cleanedFinlaData = this.cleanConvertedDataStructure(finlaData);
+      finalUtc = this.availabilitySrvc.mergeSameDateDataSet(cleanedFinlaData);
+      initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(initialData));
+    } else {
+      // Use our own API timezone-based conversion for regular data
+      finalUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(finlaData));
+      initialUtc = this.availabilitySrvc.mergeSameDateDataSet(this.convertToApiTimezone(initialData));
+    }
 
     finalUtc.userAvailabilityDateTime = finalUtc.userAvailabilityDateTime.filter((e: any) => {
       return !e?.isInterviewScheduled
@@ -2953,6 +2933,82 @@ export class CalendarNewComponent implements OnInit {
       return fo
     })
     return filteredData
+  }
+
+  /**
+   * Clean up converted data structure to only include required fields
+   * @param data - Data with utcStartTime, utcEndTime, etc.
+   * @returns Cleaned data with only startTime, endTime, and required fields
+   */
+  cleanConvertedDataStructure(data: any) {
+    let result: any = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: []
+    }
+
+    // Clean date-specific availability
+    if (data.userAvailabilityDateTime) {
+      data.userAvailabilityDateTime.forEach((e: any) => {
+        let fo: any = {}
+        fo.date = JSON.parse(JSON.stringify(e?.date))
+        fo.availabilityTimeDTO = []
+        
+        e.availabilityTimeDTO.forEach((te: any) => {
+          if (te?.startTime !== te?.endTime) {
+            // Use UTC times and create clean structure
+            const cleanTimeSlot: any = {
+              startTime: te?.utcStartTime || te?.startTime,  // Use UTC time as startTime
+              endTime: te?.utcEndTime || te?.endTime,        // Use UTC time as endTime
+              isInterviewScheduled: te?.isInterviewScheduled,
+              interviewScheduleID: te?.interviewScheduleID,
+              interviewScheduleTitle: te?.interviewScheduleTitle
+            }
+            
+            // Only add if we have valid times
+            if (cleanTimeSlot.startTime && cleanTimeSlot.endTime) {
+              fo.availabilityTimeDTO.push(cleanTimeSlot)
+            }
+          }
+        })
+        
+        if (fo.availabilityTimeDTO.length > 0) {
+          result.userAvailabilityDateTime.push(fo)
+        }
+      })
+    }
+
+    // Clean weekly availability
+    if (data.userAvailabilityDayTime) {
+      data.userAvailabilityDayTime.forEach((e: any) => {
+        let fo: any = {}
+        fo.day = JSON.parse(JSON.stringify(e.day))
+        fo.availabilityTimeDTO = []
+        
+        e.availabilityTimeDTO.forEach((te: any) => {
+          if (te?.startTime !== te?.endTime) {
+            // Use UTC times and create clean structure
+            const cleanTimeSlot: any = {
+              startTime: te?.utcStartTime || te?.startTime,  // Use UTC time as startTime
+              endTime: te?.utcEndTime || te?.endTime,        // Use UTC time as endTime
+              isInterviewScheduled: te?.isInterviewScheduled,
+              interviewScheduleID: te?.interviewScheduleID,
+              interviewScheduleTitle: te?.interviewScheduleTitle
+            }
+            
+            // Only add if we have valid times
+            if (cleanTimeSlot.startTime && cleanTimeSlot.endTime) {
+              fo.availabilityTimeDTO.push(cleanTimeSlot)
+            }
+          }
+        })
+        
+        if (fo.availabilityTimeDTO.length > 0) {
+          result.userAvailabilityDayTime.push(fo)
+        }
+      })
+    }
+
+    return result
   }
 
   /**
@@ -2988,12 +3044,6 @@ export class CalendarNewComponent implements OnInit {
                 interviewScheduleTitle: te?.interviewScheduleTitle
               }
               
-              console.log('🔍 convertToApiTimezone - Processing time slot:', {
-                input: te,
-                convertedStartTime,
-                convertedEndTime,
-                output: innerFo
-              });
               
               fo.availabilityTimeDTO.push(innerFo)
             }
@@ -3028,12 +3078,6 @@ export class CalendarNewComponent implements OnInit {
                 interviewScheduleTitle: te?.interviewScheduleTitle
               }
               
-              console.log('🔍 convertToApiTimezone - Processing time slot:', {
-                input: te,
-                convertedStartTime,
-                convertedEndTime,
-                output: innerFo
-              });
               
               fo.availabilityTimeDTO.push(innerFo)
             }
@@ -3990,11 +4034,7 @@ export class CalendarNewComponent implements OnInit {
   // Delete availability
   deleteAvailability(availability: any): void {
     try {
-      // Clear cache immediately when deletion starts
-      this._cachedAvailabilityList = [];
-      this._lastCacheUpdate = 0;
-      
-      // Check if there are scheduled interviews for this availability
+      // 1. Prevent deletion if interviews exist
       if (this.hasScheduledInterviews(availability)) {
         this.toastService.add({
           severity: 'error',
@@ -4004,142 +4044,122 @@ export class CalendarNewComponent implements OnInit {
         });
         return;
       }
-      
+  
+    let logdata: any = localStorage.getItem('loginData');
+    let loginData: any = logdata ? JSON.parse(logdata) : null;
+    if (this.isCandidate && loginData) {
+      loginData = loginData.user;
+    }
+
+    let formObject: any = {
+      userAvailabilityDateTime: [],
+      userAvailabilityDayTime: [],
+      createdDate: new Date(),
+      userId: loginData?.userID,
+      createdBy: loginData?.email,
+      dataChangedToUtc: true
+    };
+  
+      // 2. Weekly slot deletion
       if (availability.type === 'weekly') {
-        // Remove from weekly availability
         const dayData = this.weeklyHoursFormGroup.value[availability.day];
         if (dayData && dayData.length > 0) {
-          // Find the slot by comparing normalized times
           const [utcStartTime, utcEndTime] = availability.utcTime.split('-');
-          const normalizedUtcStart = this.normalizeTimeTo24Hour(utcStartTime);
-          const normalizedUtcEnd = this.normalizeTimeTo24Hour(utcEndTime);
-          
+          const convertedUtcStart = this.convertTimeToApiTimezone(utcStartTime);
+          const convertedUtcEnd = this.convertTimeToApiTimezone(utcEndTime);
+  
           const index = dayData.findIndex((slot: any) => {
-            if (!slot.startTime || !slot.endTime) return false;
-            
-            const slotStartNormalized = this.normalizeTimeTo24Hour(slot.startTime);
-            const slotEndNormalized = this.normalizeTimeTo24Hour(slot.endTime);
-            
-            return slotStartNormalized === normalizedUtcStart && 
-                   slotEndNormalized === normalizedUtcEnd;
+            const slotStartUTC = this.convertTimeToApiTimezone(slot.startTime);
+            const slotEndUTC = this.convertTimeToApiTimezone(slot.endTime);
+            return slotStartUTC === convertedUtcStart && slotEndUTC === convertedUtcEnd;
           });
-          
+  
           if (index !== -1) {
             this.getFromarrayControls(availability.day).removeAt(index);
-            
-            // If no more slots for this day, hide the day
-            if (this.getFromarrayControls(availability.day).value.length === 0) {
-              this.dayVisibility[this.weekDays.find(d => d.name === availability.day)?.code || ''] = false;
-            }
           }
         }
-      } else if (availability.type === 'date-specific') {
-        // Remove from date-specific availability
+  
+        // Build payload for this one weekday with UTC converted times
+        const availableDayTimes = this.getFromarrayControls(availability.day).value || [];
+        const utcAvailableDayTimes = availableDayTimes.map((slot: any) => ({
+          ...slot,
+          startTime: this.convertTimeToApiTimezone(slot.startTime),
+          endTime: this.convertTimeToApiTimezone(slot.endTime)
+        }));
+        
+        formObject.userAvailabilityDayTime.push({
+          day: availability.day,
+          availabilityTimeDTO: utcAvailableDayTimes
+        });
+      }
+  
+      // 3. Date-specific slot deletion
+      else if (availability.type === 'date-specific') {
         const dateIndex = this.dateWiseTime.findIndex((dateData: any) => {
-          // Compare dates properly
           const availabilityDate = new Date(availability.date);
           const dataDate = new Date(dateData.date);
           return availabilityDate.toDateString() === dataDate.toDateString();
         });
-        
+  
         if (dateIndex !== -1) {
           const [utcStartTime, utcEndTime] = availability.utcTime.split('-');
-          const normalizedUtcStart = this.normalizeTimeTo24Hour(utcStartTime);
-          const normalizedUtcEnd = this.normalizeTimeTo24Hour(utcEndTime);
-          
+          const convertedUtcStart = this.convertTimeToApiTimezone(utcStartTime);
+          const convertedUtcEnd = this.convertTimeToApiTimezone(utcEndTime);
+  
           const timeIndex = this.dateWiseTime[dateIndex].data.findIndex((slot: any) => {
-            if (!slot.startTime || !slot.endTime) return false;
-            
-            const slotStartNormalized = this.normalizeTimeTo24Hour(slot.startTime);
-            const slotEndNormalized = this.normalizeTimeTo24Hour(slot.endTime);
-            
-            return slotStartNormalized === normalizedUtcStart && 
-                   slotEndNormalized === normalizedUtcEnd;
+            const slotStartUTC = this.convertTimeToApiTimezone(slot.startTime);
+            const slotEndUTC = this.convertTimeToApiTimezone(slot.endTime);
+            return slotStartUTC === convertedUtcStart && slotEndUTC === convertedUtcEnd;
           });
-          
+  
           if (timeIndex !== -1) {
             this.dateWiseTime[dateIndex].data.splice(timeIndex, 1);
-            
-            // If no more slots for this date, remove the entire date entry
+  
+            // If no slots remain for this date, remove the date entry
             if (this.dateWiseTime[dateIndex].data.length === 0) {
               this.dateWiseTime.splice(dateIndex, 1);
             }
           }
+  
+          // Build payload for this one date with UTC converted times
+          const singleDate = this.dateWiseTime.find(
+            (dateData: any) =>
+              new Date(dateData.date).toDateString() === new Date(availability.date).toDateString()
+          );
+  
+          if (singleDate) {
+            const utcAvailabilityTimeDTO = singleDate.data.map((slot: any) => ({
+              ...slot,
+              startTime: this.convertTimeToApiTimezone(slot.startTime),
+              endTime: this.convertTimeToApiTimezone(slot.endTime)
+            }));
+            
+            formObject.userAvailabilityDateTime.push({
+              date: singleDate.date,
+              availabilityTimeDTO: utcAvailabilityTimeDTO
+            });
+          } else {
+            // If all slots deleted, send empty list for that date
+            formObject.userAvailabilityDateTime.push({
+              date: availability.date,
+              availabilityTimeDTO: []
+            });
+          }
         }
       }
-
-      // Clean up empty date entries
-      this.cleanupEmptyDateEntries();
-      
-      // Sync data structures
-      this.syncDataStructures();
-      
-      // Refresh the existing availability list
+  
+      // 4. Update UI
       this.refreshExistingAvailability();
-      
-      // Refresh calendar events
-      this.refreshCalendarEvents();
-      
-      // Force multiple change detection cycles to ensure UI updates
-      setTimeout(() => {
-        this.changeDetector.detectChanges();
-        // Force another refresh after change detection
-        this.forceRefreshAvailabilityList();
-      }, 50);
-      
-      setTimeout(() => {
-        this.changeDetector.detectChanges();
-        // Force another refresh after change detection
-        this.forceRefreshAvailabilityList();
-      }, 150);
-      
-      // Final refresh after all operations
-      setTimeout(() => {
-        this.forceRefreshAvailabilityList();
-        this.verifyDataIntegrity();
-      }, 300);
-      
-      // Prepare and emit payload to trigger setAvailability API call
-      try {
-        this.preparePayload();
-        
-        // Trigger the availability communication service to ensure API call
-        this.availabilityCommunicationService.triggerSaveAvailability();
-        
-        // Emit payload to parent component for proper UTC conversion and API call
-        this.emitAvailabilityPayload();
-      } catch (error) {
-        // Handle any errors in payload preparation/emission
-        this.toastService.add({
-          severity: 'warn',
-          summary: 'Warning',
-          detail: 'Availability deleted but there was an issue updating the backend. Please refresh the page.',
-          life: 5000
-        });
-      }
-      
-
-      
-      // Final update of the availability list
-      this.existingAvailabilityList = this.getExistingAvailability();
-      
-      // Show success message
-      this.toastService.add({
-        severity: 'success',
-        summary: 'Availability Deleted',
-        detail: 'The availability has been removed successfully and backend updated',
-        life: 3000
-      });
+      this.changeDetector.detectChanges();
+  
+      // 5. Emit updated single-date/day payload
+      this.payload.emit(formObject);
+  
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error',
-        detail: 'Failed to delete availability. Please try again.',
-        life: 3000
-      });
+      console.error("Delete failed:", error);
     }
   }
-
+  
   // Refresh existing availability list
   refreshExistingAvailability(): void {
     // Clear the cache to force a fresh calculation
@@ -4207,14 +4227,11 @@ export class CalendarNewComponent implements OnInit {
         if (item.availabilityTimeDTO && item.availabilityTimeDTO.length > 0) {
           const convertedTimeSlots = item.availabilityTimeDTO.map((timeSlot: any) => {
             if (timeSlot.startTime && timeSlot.endTime) {
-              const localStartTime = this.convertUTCToUserTimezone(timeSlot.startTime, this.apiTimezoneData?.utcOffset || 0);
-              const localEndTime = this.convertUTCToUserTimezone(timeSlot.endTime, this.apiTimezoneData?.utcOffset || 0);
-
-              
+              // Use times as-is since they're already converted to timezone in the service
               return {
                 ...timeSlot,
-                startTime: localStartTime,
-                endTime: localEndTime,
+                startTime: timeSlot.startTime, // Already in 24-hour format and timezone-adjusted
+                endTime: timeSlot.endTime,     // Already in 24-hour format and timezone-adjusted
                 utcStartTime: timeSlot.startTime,
                 utcEndTime: timeSlot.endTime
               };
@@ -5718,7 +5735,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
         this.removeSlotFromLocalData(timeSlot, date, slotType, dayName);
         
         // Refresh UI
-        await this.refreshDataAfterDelete();
+        this.refreshExistingAvailability();
         
         // Show success message
         this.showSuccessMessage('Slot deleted successfully');
@@ -5731,7 +5748,7 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
       this.showErrorMessage('Failed to delete slot. Please try again.');
       
       // Revert any local changes
-      await this.refreshAllDataWithTimezone();
+      this.refreshExistingAvailability();
       
     } finally {
       // Hide loading indicator
@@ -5921,24 +5938,6 @@ private localToUtc(localDateYYYYMMDD: string, localHHmm: string, offset: string|
     }
   }
 
-  /**
-   * Refresh data after successful delete
-   */
-  private async refreshDataAfterDelete() {
-    try {
-      // Refresh calendar events
-      this.updateCalendarEvents();
-      
-      // Refresh existing availability list
-      this.refreshExistingAvailability();
-      
-      // Force change detection
-      this.changeDetector.detectChanges();
-      
-    } catch (error: any) {
-      console.error('Error refreshing data after delete:', error);
-    }
-  }
 
   /**
    * Show success message
