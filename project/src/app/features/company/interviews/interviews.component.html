@@ -257,7 +257,7 @@
                            </ng-container>
                            
                            <!-- Show Failed/Passed status for completed interviews with percentage -->
-                           <ng-container *ngIf="isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null">
+                           <ng-container *ngIf="isInterviewCompleted(interviewData?.status) && getBotInterviewPercentage(interviewData) !== null && getBotInterviewPercentage(interviewData) !== undefined">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">{{ getBotInterviewOverallStatus(interviewData) || 'Failed' }}</div>
                                  <div style="font-size: 12px;">
@@ -267,7 +267,7 @@
                            </ng-container>
                            
                            <!-- Show Rejected/Selected status for completed interviews without percentage -->
-                           <ng-container *ngIf="(interviewData?.status && (interviewData?.status?.toLowerCase()?.includes('rejected') || interviewData?.status?.toLowerCase()?.includes('selected'))) && !getBotInterviewPercentage(interviewData)">
+                           <ng-container *ngIf="(interviewData?.status && (interviewData?.status?.toLowerCase()?.includes('rejected') || interviewData?.status?.toLowerCase()?.includes('selected'))) && (getBotInterviewPercentage(interviewData) === null || getBotInterviewPercentage(interviewData) === undefined)">
                               <div>
                                  <div style="font-size: 11px; color: #797979;">{{ interviewData?.status }}</div>
                                  <div style="font-size: 12px;">

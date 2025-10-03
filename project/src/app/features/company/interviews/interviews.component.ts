@@ -588,6 +588,9 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     const sortByValue = this.filterForm.get('sortBy')?.value;
     const needsGlobalSorting = sortByValue !== undefined && sortByValue !== null;
     const needsAllData = needsClientSideFiltering || needsGlobalSorting;
+    
+    // Always apply sorting for proper time-based ordering
+    const shouldApplySorting = needsGlobalSorting;
     let apiPayload: any;
     if (needsAllData) {
       apiPayload = { ...this.filterForm.value, pageSize: 10000, pageOffSet: 1 };
@@ -597,6 +600,17 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     } else {
       apiPayload = this.filterForm.value;
     }
+    
+    // Fix date range filtering - always set end date to end of day to include all interviews
+    if (apiPayload.minDate && apiPayload.maxDate) {
+      const startDate = new Date(apiPayload.minDate);
+      const endDate = new Date(apiPayload.maxDate);
+      
+      // Always set end date to end of day to include all interviews for that day
+      endDate.setHours(23, 59, 59, 999);
+      apiPayload.maxDate = endDate;
+    }
+    
     apiPayload.sortBy = null;
     this.service.getinterviewsforcompany(apiPayload).subscribe({
       next: (data: any) => {
@@ -614,6 +628,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           }
         }
         if (needsAllData) {
+          // Convert times before any processing
+          allInterviews = allInterviews.map((interviewData: any) => {
+            let formData = { ...interviewData }
+            let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+            formData.localDate = utcTime.date
+            formData.localTime = utcTime.time
+            return formData
+          })
+          
           if (needsClientSideFiltering) {
             const searchTermLower = searchTerm.toLowerCase();
             allInterviews = allInterviews.filter((interview: any) => {
@@ -632,31 +655,37 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           const endIndex = startIndex + pageSize;
           allInterviews = allInterviews.slice(startIndex, endIndex);
         } else {
+          // Apply sorting even when not fetching all data
+          if (shouldApplySorting) {
+            this.applyGlobalSorting(allInterviews);
+          } else {
+          }
           this.totalRecords = data.data.totalRecords || 0;
         }
+        // Convert times before sorting to ensure we sort by the same time we display
         if (allInterviews && allInterviews.length > 0) {
-          this.interviewList = allInterviews.map((interviewData: any) => {
+          allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
             let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
             formData.localDate = utcTime.date
             formData.localTime = utcTime.time
             return formData
           })
+          
+          // Apply sorting after time conversion
+          if (shouldApplySorting) {
+            this.applyGlobalSorting(allInterviews);
+          }
+          
+          this.interviewList = allInterviews;
         } else {
           this.interviewList = [];
         }
         
-        this.interviewList = allInterviews.map((interviewData: any) => {
-          let formData = { ...interviewData }
-          let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-          formData.localDate = utcTime.date
-          formData.localTime = utcTime.time
-          
-          // Fetch bot interview percentage for completed bot interviews
-          this.fetchBotInterviewPercentage(formData);
-          
-          return formData
-        })
+        // Fetch bot interview percentage for completed bot interviews
+        this.interviewList.forEach((interviewData: any) => {
+          this.fetchBotInterviewPercentage(interviewData);
+        });
         
         this.currentPage = this.filterForm.value.pageOffSet || 1;
         this.rows = this.filterForm.value.pageSize || 10;
@@ -1405,10 +1434,14 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       const timeB = this.getTimeForSorting(b);
       const dateComparison = this.compareDates(dateA, dateB);
       if (dateComparison !== 0) {
-        return sortByValue ? dateComparison : -dateComparison;
+        const result = sortByValue ? dateComparison : -dateComparison;
+        return result;
       }
+      
+      // When dates are the same, sort by time in descending order (PM first, then AM)
       const timeComparison = this.compareTimes(timeA, timeB);
-      return sortByValue ? timeComparison : -timeComparison;
+      const result = sortByValue ? timeComparison : -timeComparison;
+      return result;
     });
   }
   private getPrimaryDate(interview: any): Date | null {
@@ -1427,7 +1460,9 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     if (interview.interviewType === 1) {
       return null;
     }
-    return interview.startTime || interview.localTime || null;
+    // Prioritize localTime since we're now converting times before sorting
+    const timeValue = interview.localTime || interview.startTime || null;
+    return timeValue;
   }
   private compareDates(dateA: Date | null, dateB: Date | null): number {
     if (!dateA && !dateB) return 0;
@@ -1441,7 +1476,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     if (!timeB) return 1;
     const timeValueA = this.parseTimeString(timeA);
     const timeValueB = this.parseTimeString(timeB);
-    return timeValueA - timeValueB;
+    const result = timeValueA - timeValueB;
+    return result;
   }
   private parseTimeString(timeStr: string): number {
     if (!timeStr) return 0;
@@ -1456,13 +1492,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       } else if (ampm === 'AM' && hours === 12) {
         hours = 0;
       }
-      return hours * 60 + minutes;
+      const result = hours * 60 + minutes;
+      return result;
     }
     const timeMatch = time.match(/^(\d{1,2}):(\d{2})$/);
     if (timeMatch) {
       const hours = parseInt(timeMatch[1]);
       const minutes = parseInt(timeMatch[2]);
-      return hours * 60 + minutes;
+      const result = hours * 60 + minutes;
+      return result;
     }
     return 0;
   }
@@ -1519,7 +1557,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
 
   // Get bot interview percentage for display
   getBotInterviewPercentage(interviewData: any): number | null {
-    return this.botInterviewData[interviewData.interviewScheduleID]?.percentage || null;
+    const percentage = this.botInterviewData[interviewData.interviewScheduleID]?.percentage;
+    return percentage !== undefined && percentage !== null ? percentage : null;
   }
 
   // Get bot interview overall status for display
