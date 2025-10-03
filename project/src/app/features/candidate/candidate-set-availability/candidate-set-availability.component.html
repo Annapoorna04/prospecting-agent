@@ -15,7 +15,7 @@
                 </div>
                 <div class="availability-content">
                     <hb-calendar-new [render]="true" (currentStatus)="setActiveData($event)" 
-                        (payload)="setAvailability($event,'calendar')" [inputData]="fetchedData"></hb-calendar-new>
+                        (payload)="setAvailability($event,'calendar')" [inputData]="fetchedData"  [apiTimezoneData]="apiTimezoneData"></hb-calendar-new>
                 </div>
             </div>
         </div>

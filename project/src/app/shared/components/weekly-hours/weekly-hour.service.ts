@@ -142,6 +142,9 @@ export class AvailabilityService {
                         }
                         
                         return convertedTimeSlot;
+                    }).filter((timeSlot: any) => {
+                        // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
+                        return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
                     });
                 }
                 
@@ -170,6 +173,9 @@ export class AvailabilityService {
                         }
                         
                         return convertedTimeSlot;
+                    }).filter((timeSlot: any) => {
+                        // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
+                        return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
                     });
                 }
                 
@@ -352,13 +358,33 @@ export class AvailabilityService {
     cleanAndMergeAvailability(data: any): any {
         let temp: any = JSON.parse(JSON.stringify(data));
 
+        // Filter out slots with both startTime and endTime as "00:00" in userAvailabilityDateTime
+        temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((entry: any) => {
+            const filteredEntry = { ...entry };
+            filteredEntry.availabilityTimeDTO = entry.availabilityTimeDTO.filter((timeSlot: any) => {
+                // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
+                return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+            });
+            return filteredEntry;
+        });
+
         // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDateTime
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.filter((entry: any) => {
             return entry.availabilityTimeDTO.length > 0;
         });
 
+        // Filter out slots with both startTime and endTime as "00:00" in userAvailabilityDayTime
+        temp.userAvailabilityDayTime = temp.data?.userAvailabilityDayTime.map((entry: any) => {
+            const filteredEntry = { ...entry };
+            filteredEntry.availabilityTimeDTO = entry.availabilityTimeDTO.filter((timeSlot: any) => {
+                // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
+                return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+            });
+            return filteredEntry;
+        });
+
         // Remove entries with empty availabilityTimeDTO arrays in userAvailabilityDayTime
-        temp.userAvailabilityDayTime = temp.data?.userAvailabilityDayTime.filter((entry: any) => {
+        temp.userAvailabilityDayTime = temp.userAvailabilityDayTime.filter((entry: any) => {
             return entry.availabilityTimeDTO.length > 0;
         });
 

@@ -47,6 +47,7 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
   loginData: any;
   
   // Store UTC offset from availability service for time conversion
+  apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
   utcOffset: string = '+00:00';
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
@@ -88,6 +89,11 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
           data.utcOffset = this.utcOffset;
           data.timeZoneName = this.availabilitySrvc.currentTiemZone;
         }
+
+        this.apiTimezoneData = {
+          timeZoneName: this.availabilitySrvc.currentTiemZone,
+          utcOffset: this.utcOffset
+        };
         
         this.activatedRoute.queryParams.subscribe((params: any) => {
           if (params?.type) {
@@ -138,9 +144,9 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
     this.loaderService.showLoading();
     
     // Convert local time to UTC before sending to API
-    const utcAvailabilityData = this.convertAvailabilityToUTC(ev);
+    //const utcAvailabilityData = this.convertAvailabilityToUTC(ev);
     
-    this.setAvailabilityNormal(utcAvailabilityData, mode);
+    this.setAvailabilityNormal(ev, mode);
   }
 
   setAvailabilityNormal(ev: ISetAvailability, mode:any){
