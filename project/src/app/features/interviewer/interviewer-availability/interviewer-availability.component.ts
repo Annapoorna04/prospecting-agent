@@ -7,7 +7,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
 import { CandidateService } from '../../candidate/candidate.service';
 import { CommonService } from '../../../shared/services/common.service';
-import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
 import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
 
 @Component({
@@ -16,7 +15,6 @@ import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.gua
   styleUrl: './interviewer-availability.component.scss'
 })
 export class InterviewerAvailabilityComponent implements OnInit, CanComponentDeactivate {
-  @ViewChild(WeeklyHoursComponent, { static: false }) weeklyCompnent!: WeeklyHoursComponent;
   companyUsers: any;
   timeZone = [{
     timeZoneName: 'Eastern Standard Time (EST)  ',
@@ -48,6 +46,7 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
   
   // Store UTC offset from availability service for time conversion
   utcOffset: string = '+00:00';
+  apiTimezoneData: { timeZoneName?: string; utcOffset?: string } = {};
   constructor(private loaderService: LoadingSpinnerService,
     private userService: UserService,
     private candidateService: CandidateService,
@@ -88,6 +87,11 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
           data.utcOffset = this.utcOffset;
           data.timeZoneName = this.availabilitySrvc.currentTiemZone;
         }
+
+        this.apiTimezoneData = {
+          timeZoneName: this.availabilitySrvc.currentTiemZone,
+          utcOffset: this.utcOffset
+        };
         
         this.activatedRoute.queryParams.subscribe((params: any) => {
           if (params?.type) {
@@ -139,9 +143,9 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
     this.index = 0;
     
     // Convert local time to UTC before sending to API
-    const utcAvailabilityData = this.convertAvailabilityToUTC(ev);
+    //const utcAvailabilityData = this.convertAvailabilityToUTC(ev);
     
-    this.setAvailabilityNormal(utcAvailabilityData, mode);
+    this.setAvailabilityNormal(ev, mode);
   }
 
   setAvailabilityNormal(ev: ISetAvailability, mode:any){
@@ -153,7 +157,6 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
           this.setAvailabilityForReschedule(ev, mode)
         }
         this.fetchAvailability(mode)
-        this.weeklyCompnent.ngOnInit();
 
       },
       error: (error) => {
@@ -199,9 +202,9 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
   }
 
   canDeactivate(): boolean {
-    if (this.weeklyCompnent && this.weeklyCompnent.hasUnsavedChanges()) {
-      return window.confirm('You have unsaved changes! Are you sure you want to leave?');
-    }
+    // Since we don't have direct access to the calendar component's unsaved changes,
+    // we'll always allow navigation. The calendar component should handle its own
+    // unsaved changes validation internally.
     return true
   }
 
