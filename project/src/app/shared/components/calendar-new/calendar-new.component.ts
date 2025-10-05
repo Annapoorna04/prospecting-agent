@@ -3184,9 +3184,14 @@ export class CalendarNewComponent implements OnInit {
   convertToDateISOString(dateString: any): string {
     if (typeof dateString == 'object') {
       let dateObj = new Date(dateString);
-      dateObj.setDate(dateObj.getDate() + 1);
-      dateObj.setUTCHours(0, 0, 0, 0);
-      let midnightUTCString = dateObj.toISOString();
+      // Preserve the original date components to avoid timezone shifts
+      let year = dateObj.getFullYear();
+      let month = dateObj.getMonth();
+      let date = dateObj.getDate();
+      
+      // Create a new date with the same date components but at midnight UTC
+      let normalizedDate = new Date(Date.UTC(year, month, date, 0, 0, 0, 0));
+      let midnightUTCString = normalizedDate.toISOString();
       return midnightUTCString;
     } else {
 
