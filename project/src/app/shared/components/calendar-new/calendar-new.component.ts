@@ -597,9 +597,9 @@ export class CalendarNewComponent implements OnInit {
         const totalSlots = dateAvailability.availabilityTimeDTO.length;
 
         
-        // Limit to show only first 3 slots, add "View more" button if more than 3
+        // In week view, show all slots; in month view, limit to first 3 slots
         const maxSlotsToShow = 3;
-        const slotsToShow = totalSlots > maxSlotsToShow ? maxSlotsToShow : totalSlots;
+        const slotsToShow = this.currentView === 'week' ? totalSlots : (totalSlots > maxSlotsToShow ? maxSlotsToShow : totalSlots);
         
         
         // Create events for visible slots
@@ -632,8 +632,8 @@ export class CalendarNewComponent implements OnInit {
           });
         }
         
-        // Add "View more" button if there are more than 3 slots
-        if (totalSlots > maxSlotsToShow) {
+        // Add "View more" button if there are more than 3 slots (only for month view)
+        if (totalSlots > maxSlotsToShow && this.currentView !== 'week') {
           // Find the latest end time among all slots for this date to position View more at the bottom
           let latestEndTime = new Date(0); // Initialize with earliest possible time
           

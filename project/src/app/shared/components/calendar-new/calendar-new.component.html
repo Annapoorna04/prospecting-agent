@@ -106,8 +106,8 @@
             </ng-template>
             
             <ng-template #eventContent let-arg let-index="index">
-              <!-- View More Button - Outside slots container -->
-              <div *ngIf="arg?.event?.extendedProps?.isViewMoreButton" class="view-more-outside-container">
+              <!-- View More Button - Only show in month view -->
+              <div *ngIf="arg?.event?.extendedProps?.isViewMoreButton && currentView !== 'week'" class="view-more-outside-container">
                 <span class="view-more-text-only" 
                       (click)="showAllSlots(arg?.event?.extendedProps?.date, $event)">
                   View more 

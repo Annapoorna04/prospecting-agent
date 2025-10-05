@@ -482,91 +482,91 @@
       }
     }
 
-    // Month calendar event styling - Light blue bars with dark blue left marker only
+    // Month calendar event styling - Remove default styling to prevent double cards
     .fc-daygrid-event {
-      // background: var(--Blue-50, #EBF9FF) !important;
-      border: 1px solid var(--Blue-100, #DFF1FA) !important;
-      border-radius: 8px !important;
-      // box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
       position: relative !important;
-      height: 32px !important;
-      margin: 3px 0 !important;
+      height: auto !important;
+      margin: 0 !important;
       padding: 0 !important;
       
-      // Dark blue marker only on the left side
-      &::before {
-        content: '' !important;
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 4px !important;
-        height: 100% !important;
-       // background: var(--Blue-400, #1273A2) !important;
-        border-top-left-radius: 8px !important;
-        border-bottom-left-radius: 8px !important;
-      }
-      
-      // Remove the right marker
+      // Remove all pseudo-elements
+      &::before,
       &::after {
         display: none !important;
       }
       
-      // Event text styling
+      // Remove default text styling
       .fc-event-title {
-        color: var(--Blue-400, #1273A2) !important;
-        font-family: Poppins !important;
-        font-size: 12px !important;
-        font-weight: 500 !important;
-        line-height: 32px !important;
-        padding: 0 8px !important;
-        overflow: hidden !important;
-        text-overflow: ellipsis !important;
-        white-space: nowrap !important;
-        text-align: center !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        height: 100% !important;
+        display: none !important;
       }
       
-      // Green styling for interview scheduled slots
+      // Remove any default event styling
       &.interview-scheduled {
-        background: var(--Green-50, #EBFFF1) !important;
-        border: 1px solid var(--Green-100, #D4F5DC) !important;
+        background: transparent !important;
+        border: none !important;
         
-        &::before {
-          background: var(--Green-400, #16963E) !important;
+        &::before,
+        &::after {
+          display: none !important;
         }
         
         .fc-event-title {
-          color: var(--Green-400, #16963E) !important;
+          display: none !important;
         }
       }
     }
 
-    // Current date event styling - White background for today's events
+    // Current date event styling - Remove default styling for today's events
     .fc-day-today .fc-daygrid-event {
-      background: #FFF !important;
-      border: 1px solid var(--Blue-100, #DFF1FA) !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       
       .fc-event-title {
-        color: var(--Blue-400, #1273A2) !important;
+        display: none !important;
       }
       
       // Green styling for interview scheduled slots on current date
       &.interview-scheduled {
-        background: #FFF !important;
-        border: 1px solid var(--Green-100, #D4F5DC) !important;
+        background: transparent !important;
+        border: none !important;
         
-        &::before {
-          background: var(--Green-400, #16963E) !important;
+        &::before,
+        &::after {
+          display: none !important;
         }
         
         .fc-event-title {
-          color: var(--Green-400, #16963E) !important;
+          display: none !important;
         }
       }
+    }
+
+    // Special styling for slots on current date - White background with consistent width
+    .fc-day-today .blue-slot {
+      background: #FFFFFF !important;
+      border: 1px solid #D0D7DE !important;
+      border-left: 4px solid #004D73 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    .fc-day-today .green-slot {
+      background: #FFFFFF !important;
+      border: 1px solid #D0D7DE !important;
+      border-left: 4px solid #22BD52 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
     }
 
     // Events spanning multiple days
@@ -704,18 +704,18 @@
       padding: 1px 3px !important;
     }
 
-    // Individual slot item
+    // Individual slot item - This is used in dialogs, keep the styling
     .slot-item {
-      background: var(--Blue-50, #EBF9FF);
-      border: 1px solid var(--Blue-100, #DFF1FA);
+      background: #FFFFFF;
+      border: 1px solid #D0D7DE;
       border-radius: 8px;
       padding: 0;
       font-size: 12px;
-      color: var(--Blue-400, #1273A2);
+      color: #004D73;
       font-weight: 500;
       margin: 3px 0;
       position: relative;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       height: 32px;
       display: flex;
       align-items: center;
@@ -729,7 +729,7 @@
         top: 0;
         width: 4px;
         height: 100%;
-        background: var(--Blue-400, #1273A2);
+        background: #004D73;
         border-top-left-radius: 8px;
         border-bottom-left-radius: 8px;
       }
@@ -742,7 +742,7 @@
 
     .slot-text {
       overflow: hidden;
-      color: var(--Blue-400, #1273A2);
+      color: #004D73;
       text-overflow: ellipsis;
       font-family: Poppins;
       font-size: 12px;
@@ -773,16 +773,18 @@
       }
     }
 
-    // Day grid events container styling
+    // Day grid events container styling - Fixed width consistency with visible gap
     ::ng-deep .fc .fc-daygrid-body-unbalanced .fc-daygrid-day-events {
       min-height: 2em !important;
       position: relative !important;
       padding: 8px !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 4px !important;
+      gap: 6px !important;
       justify-content: flex-end !important;
       align-items: stretch !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
     }
 
     // Edit dots styling (three horizontal dots)
@@ -863,123 +865,175 @@
       background: var(--Blue-25, #F5FCFF) !important;
     }
 
-    // Week view event styling
+    // Week view event styling - Remove default styling to prevent double cards
     ::ng-deep .fc-timegrid-event {
-      border-radius: 4px !important;
+      border-radius: 0 !important;
       border: none !important;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-      border-left: 4px solid #004D73 !important;
-      background: var(--Blue-50, #EBF9FF) !important;
-      padding: 12px 16px !important;
-      min-height: 60px !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      min-height: auto !important;
       
       // Green styling for interview scheduled slots in week view
       &.interview-scheduled {
-        background: var(--Green-50, #EBFFF1) !important;
-        border-left: 4px solid var(--Green-400, #16963E) !important;
+        background: transparent !important;
+        border: none !important;
       }
     }
 
-    // Current day events in week view (white background)
+    // Week view - Remove margins between slots to allow proper time grid positioning
+    ::ng-deep .fc-timegrid-col .blue-slot,
+    ::ng-deep .fc-timegrid-col .green-slot {
+      margin-bottom: 0 !important;
+      margin-top: 0 !important;
+    }
+
+    // Current day events in week view - Remove default styling
     ::ng-deep .fc-timegrid-col.fc-day-today .fc-timegrid-event {
-      background: #FFF !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
       
       // Green styling for interview scheduled slots on current day in week view
       &.interview-scheduled {
-        background: #FFF !important;
-        border-left: 4px solid var(--Green-400, #16963E) !important;
+        background: transparent !important;
+        border: none !important;
       }
     }
 
-    // Week view event text styling
+    // Special styling for week view slots on current date - White background with consistent width
+    ::ng-deep .fc-timegrid-col.fc-day-today .blue-slot {
+      background: #FFFFFF !important;
+      border: 1px solid #D0D7DE !important;
+      border-left: 4px solid #004D73 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    ::ng-deep .fc-timegrid-col.fc-day-today .green-slot {
+      background: #FFFFFF !important;
+      border: 1px solid #D0D7DE !important;
+      border-left: 4px solid #22BD52 !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15) !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    // Week view event text styling - Hide default FullCalendar text but show our custom text
     ::ng-deep .fc-timegrid-event .fc-event-title {
-      color: var(--Blue-400, #1273A2) !important;
-      font-family: Poppins !important;
-      font-size: 14px !important;
-      font-style: normal !important;
-      font-weight: 500 !important;
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      line-height: 1.4 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 4px !important;
+      display: none !important;
     }
 
-    // Available text styling (heading)
-    ::ng-deep .fc-timegrid-event .available-text {
-      color: var(--Blue-400, #1273A2) !important;
-      font-family: Poppins !important;
-      font-size: 12px !important;
-      font-weight: 400 !important;
-      line-height: 1.2 !important;
-    }
-
-    // Time range text styling (below heading)
+    // Show our custom text in week view
+    ::ng-deep .fc-timegrid-event .available-text,
     ::ng-deep .fc-timegrid-event .time-range-text {
+      display: block !important;
       color: var(--Blue-400, #1273A2) !important;
       font-family: Poppins !important;
       font-size: 12px !important;
       font-weight: 400 !important;
       line-height: 1.2 !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
     
-    // Green text styling for interview scheduled slots in week view
+    // Green text styling for interview scheduled slots in week view - Hide default text but show our custom text
     ::ng-deep .fc-timegrid-event.interview-scheduled .fc-event-title {
-      color: var(--Green-400, #16963E) !important;
+      display: none !important;
     }
     
-    ::ng-deep .fc-timegrid-event.interview-scheduled .available-text {
-      color: var(--Green-400, #16963E) !important;
-    }
-    
+    ::ng-deep .fc-timegrid-event.interview-scheduled .available-text,
     ::ng-deep .fc-timegrid-event.interview-scheduled .time-range-text {
-      color: var(--Green-400, #16963E) !important;
+      display: block !important;
+      color: var(--Green-600, #16963E) !important;
+      font-family: Poppins !important;
+      font-size: 12px !important;
+      font-weight: 400 !important;
+      line-height: 1.2 !important;
+      visibility: visible !important;
+      opacity: 1 !important;
     }
     
-    // Green slot styling for interview scheduled slots
+    // Green slot styling for interview scheduled slots - Fixed width consistency
     .green-slot {
       background: var(--Green-50, #EBFFF1) !important;
       border: 1px solid var(--Green-100, #D4F5DC) !important;
-      border-left: 4px solid var(--Green-400, #16963E) !important;
+      border-left: 4px solid #22BD52 !important;
       border-radius: 8px !important;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
       padding: 8px 12px !important;
       position: relative !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
       
       .green-text {
-        color: var(--Green-400, #16963E) !important;
+        color: #22BD52 !important;
         font-family: Poppins !important;
         font-weight: 500 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
       }
       
       .green-content {
         display: flex !important;
         flex-direction: column !important;
         gap: 4px !important;
+        width: 100% !important;
+        
+        .available-text,
+        .time-range-text {
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          white-space: nowrap !important;
+          width: 100% !important;
+        }
       }
     }
     
-    // Blue slot styling for regular availability slots
+    // Blue slot styling for regular availability slots - Fixed width consistency
     .blue-slot {
       background: var(--Blue-50, #EBF9FF) !important;
       border: 1px solid var(--Blue-100, #DFF1FA) !important;
-      border-left: 4px solid var(--Blue-400, #1273A2) !important;
+      border-left: 4px solid #004D73 !important;
       border-radius: 8px !important;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08) !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
       padding: 8px 12px !important;
       position: relative !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
       
       .blue-text {
-        color: var(--Blue-400, #1273A2) !important;
+        color: #004D73 !important;
         font-family: Poppins !important;
         font-weight: 500 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
       }
       
       .blue-content {
         display: flex !important;
         flex-direction: column !important;
         gap: 4px !important;
+        width: 100% !important;
+        
+        .available-text,
+        .time-range-text {
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          white-space: nowrap !important;
+          width: 100% !important;
+        }
       }
     }
 
@@ -989,6 +1043,7 @@
       flex-direction: column !important;
       gap: 4px !important;
       align-items: flex-start !important;
+      width: 100% !important;
     }
 
     // Available text styling (heading) - updated for week view
@@ -2065,7 +2120,7 @@
   }
 }
 
-// Remove spacing between calendar events
+// Remove spacing between calendar events - but allow gap to work
 :host ::ng-deep .fc-event {
   margin-bottom: 0 !important;
   margin-top: 0 !important;
@@ -2079,6 +2134,55 @@
 :host ::ng-deep .fc-timegrid-event {
   margin-bottom: 0 !important;
   margin-top: 0 !important;
+}
+
+// Add margin to slots for visible spacing (only for month view)
+:host ::ng-deep .fc-daygrid-day .blue-slot,
+:host ::ng-deep .fc-daygrid-day .green-slot {
+  margin-bottom: 6px !important;
+  margin-top: 0 !important;
+}
+
+// Remove margin from last slot to avoid extra space (only for month view)
+:host ::ng-deep .fc-daygrid-day .blue-slot:last-child,
+:host ::ng-deep .fc-daygrid-day .green-slot:last-child {
+  margin-bottom: 0 !important;
+}
+
+// Week view slots should not have margins to allow proper time positioning
+:host ::ng-deep .fc-timegrid-col .blue-slot,
+:host ::ng-deep .fc-timegrid-col .green-slot {
+  margin-bottom: 0 !important;
+  margin-top: 0 !important;
+}
+
+// Override any Tailwind gap classes that might interfere
+:host ::ng-deep .gap-2,
+:host ::ng-deep .gap-4 {
+  gap: 6px !important;
+}
+
+// Ensure flex containers use our gap
+:host ::ng-deep .flex.flex-col {
+  gap: 6px !important;
+}
+
+// Specific override for the slots container
+:host ::ng-deep .flex.flex-col.gap-2 {
+  gap: 6px !important;
+}
+
+// Ensure slots have proper spacing regardless of container
+:host ::ng-deep .fc-event .blue-slot,
+:host ::ng-deep .fc-event .green-slot {
+  margin-bottom: 6px !important;
+  display: block !important;
+}
+
+// Remove margin from the last slot in each container
+:host ::ng-deep .fc-event .blue-slot:last-child,
+:host ::ng-deep .fc-event .green-slot:last-child {
+  margin-bottom: 0 !important;
 }
 
 // Remove gaps between event containers
@@ -2110,11 +2214,13 @@
   border: 2px solid #19B00C !important;
 }
 
-// Slots Container - For regular time slots
+// Slots Container - For regular time slots with visible gap
 .slots-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 // View More Container - Outside slots container
@@ -2138,7 +2244,7 @@
 .view-more-text-only {
   display: inline !important;
   cursor: pointer !important;
-  color: var(--Primary-Blue, #004D73) !important;
+  color: #004D73 !important;
   font-family: 'Poppins', sans-serif !important;
   font-size: 12px !important;
   font-weight: 500 !important;
@@ -2157,7 +2263,7 @@
   width: auto !important;
   
   &:hover {
-    color: var(--Primary-Blue, #004D73) !important;
+    color: #004D73 !important;
     background: none !important;
     background-color: transparent !important;
     border: none !important;
@@ -2439,61 +2545,63 @@
 .all-slots-content {
   max-height: 300px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   
   .slot-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 12px;
-    margin-bottom: 8px;
-    background: var(--Blue-50, #EBF9FF);
-    border: 1px solid var(--Blue-100, #DFF1FA);
-    border-radius: 6px;
+    margin-bottom: 0;
+    background: #FFFFFF;
+    border: 1px solid #D0D7DE;
+    border-radius: 8px;
     transition: all 0.2s ease;
     position: relative;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     
-    // Dark blue markers at the ends
-    &::before,
-    &::after {
+    // Dark blue marker only on the left side
+    &::before {
       content: '';
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 8px;
-      height: 8px;
-      background: var(--Blue-400, #1273A2);
-      border-radius: 2px;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #004D73;
+      border-top-left-radius: 8px;
+      border-bottom-left-radius: 8px;
     }
     
-    &::before {
-      left: 8px;
-    }
-    
+    // Remove the right marker
     &::after {
-      right: 8px;
+      display: none;
     }
     
     &:hover {
-      background: var(--Blue-100, #DFF1FA);
-      border-color: var(--Blue-200, #B3E0F2);
+      background: #F8F9FA;
+      border-color: #D0D7DE;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     }
     
     .slot-time {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 0 16px;
+      padding: 0 16px 0 20px;
       
       .time-range {
         font-weight: 600;
-        color: var(--Blue-400, #1273A2);
+        color: #004D73;
         font-family: 'Poppins', sans-serif;
         font-size: 14px;
       }
       
       .slot-number {
         font-size: 12px;
-        color: var(--Blue-600, #0066CC);
+        color: #004D73;
         font-family: 'Poppins', sans-serif;
       }
     }
@@ -3220,7 +3328,7 @@
 .multiple-slots-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
   
   .slot-item {
@@ -3229,12 +3337,16 @@
     justify-content: center;
     padding: 0;
     border-radius: 8px;
-    background: var(--Blue-50, #EBF9FF);
-    border: 1px solid var(--Blue-100, #DFF1FA);
+    background: #FFFFFF;
+    border: 1px solid #D0D7DE;
     transition: all 0.2s ease;
     position: relative;
     height: 32px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
     
     // Dark blue marker only on the left side
     &::before {
@@ -3244,7 +3356,7 @@
       top: 0;
       width: 4px;
       height: 100%;
-      background: var(--Blue-400, #1273A2);
+      background: #004D73;
       border-top-left-radius: 8px;
       border-bottom-left-radius: 8px;
     }
@@ -3257,7 +3369,7 @@
     .slot-text {
       font-size: 12px;
       font-weight: 500;
-      color: var(--Blue-400, #1273A2);
+      color: #004D73;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -3268,10 +3380,11 @@
       align-items: center;
       justify-content: center;
       height: 100%;
+      width: 100%;
     }
     
     &.slot-expanded {
-      background: var(--Blue-50, #EBF9FF);
+      background: #FFFFFF;
     }
   }
   
@@ -3312,3 +3425,5 @@
     }
   }
 }
+
+
