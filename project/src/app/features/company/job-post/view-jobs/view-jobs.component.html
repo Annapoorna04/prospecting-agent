@@ -144,9 +144,9 @@
                       <div class="rectangle-content">
                         <span class="rectangle-text">Interview pending final results</span>
                       </div>
-                      <div class="right-arrow clickable-redirect" (click)="redirectToDecisionPendingInterviews()"
-                        title="View Decision Pending Interviews on double click">
-                        <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Decision Pending Interviews" />
+                      <div class="right-arrow clickable-redirect" (click)="redirectToFinalReviewInterviews()"
+                        title="View Final Review Interviews on double click">
+                        <img src="assets/images-v2/Redirecting.svg" alt="Redirect to Final Review Interviews" />
                       </div>
                     </div>
                   </div>
@@ -369,7 +369,7 @@
           <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
             header="Scheduled Interviews">
             <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
-              [isSpecial]="false"></hb-interviews>
+              [showSubTabs]="false" [isSpecial]="false"></hb-interviews>
           </p-tabPanel>
         </p-tabView>
       </div>

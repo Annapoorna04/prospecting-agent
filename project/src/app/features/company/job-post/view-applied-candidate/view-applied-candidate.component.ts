@@ -203,7 +203,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Rejected', value: 'Rejected' },
     { name: 'On Hold', value: 'OnHold' },
     { name: 'No Show', value: 'NoShow' },
-    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'Final Review', value: 'FinalReview' },
     { name: 'In Progress', value: 'Inprogress' },
     { name: 'Applied', value: 'Applied' },
   ]
@@ -1949,8 +1949,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           
           // Handle status variations - comprehensive mapping
           const statusVariations: { [key: string]: string[] } = {
-            'decision pending': ['decisionpending', 'decision pending'],
-            'decisionpending': ['decision pending', 'decisionpending'],
+            'final review': ['decisionpending', 'final review', 'finalreview'],
+            'decisionpending': ['final review', 'decisionpending', 'finalreview'],
+            'finalreview': ['final review', 'decisionpending', 'finalreview'],
             'feedback pending': ['feedbackpending', 'feedback pending'],
             'feedbackpending': ['feedback pending', 'feedbackpending'],
             'interview completed': ['interviewcompleted', 'interview completed'],
@@ -2780,7 +2781,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       case 'OnHold':
         return 'On Hold';
       case 'DecisionPending':
-        return 'Decision Pending';
+        return 'Final Review';
+      case 'FinalReview':
+        return 'Final Review';
       case 'NoShow':
         return 'No Show';
       case 'Inprogress':
@@ -2823,8 +2826,9 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
           'Special Interview Scheduled': 'Special Interview Scheduled',
           'NoShow': 'No Show',
           'No Show': 'No Show',
-          'DecisionPending': 'Decision Pending',
-          'Decision Pending': 'Decision Pending',
+          'DecisionPending': 'Final Review',
+          'FinalReview': 'Final Review',
+          'Final Review': 'Final Review',
           'FeedbackPending': 'Feedback Pending',
           'Feedback Pending': 'Feedback Pending',
           'InterviewCompleted': 'Interview Completed',
@@ -2975,6 +2979,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
         return { background: '#E3F2FD', text: '#0465CB' };
       case 'decisonpending':
       case 'decisionpending':
+      case 'finalreview':
         return { background: '#FFF8E1', text: '#FFB300' };
       case 'interviewscheduled':
         return { background: '#E3F2FD', text: '#0465CB' };
@@ -4227,7 +4232,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       if (i < current) {
         return 'dot-completed';
       } else if (i === current) {
-        if (status === 'decisionpending') {
+        if (status === 'decisionpending' || status === 'finalreview') {
           return 'dot-completed';
         }
         return 'dot-current';
@@ -4264,7 +4269,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const totalRounds = appliedListData?.totalRounds || 0;
     const rounds = this.getRoundsArray(appliedListData);
     const isLastRound = currentRound === rounds.length - 1;
-    if (isLastRound && status === 'decisionpending') {
+    if (isLastRound && (status === 'decisionpending' || status === 'finalreview')) {
       return '#52ABD7';
     }
     return '#E9E9E9';
@@ -4334,12 +4339,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       appliedListData?.movedToNextRound ||
       appliedListData?.nextRoundScheduled;
   }
-  private isLastRoundDecisionPending(appliedListData: any): boolean {
+  private isLastRoundFinalReview(appliedListData: any): boolean {
     const status = (appliedListData?.status || '').toLowerCase();
     const currentRound = appliedListData?.currentRound || 0;
     const rounds = this.getRoundsArray(appliedListData);
     const isLastRound = currentRound === rounds.length - 1;
-    return isLastRound && status === 'decisionpending';
+    return isLastRound && (status === 'decisionpending' || status === 'finalreview');
   }
   isFormValid(): boolean {
     if (!this.candidateFormGroup || !this.keySkillsFormGroup) {

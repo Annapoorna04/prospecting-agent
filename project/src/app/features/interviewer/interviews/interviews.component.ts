@@ -101,7 +101,7 @@ export class InterviewsInterviewerComponent implements OnInit {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
-    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'FinalReview', value: 'FinalReview' },
     { name: 'NoShow', value: 'NoShow' },
   ]
 
@@ -120,7 +120,7 @@ export class InterviewsInterviewerComponent implements OnInit {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'OnHold', value: 'OnHold' },
-    { name: 'DecisionPending', value: 'DecisionPending' },
+    { name: 'FinalReview', value: 'FinalReview' },
     { name: 'NoShow', value: 'NoShow' },
   ]
 
@@ -155,7 +155,8 @@ export class InterviewsInterviewerComponent implements OnInit {
       case 'OnHold':
         return 'On Hold';
       case 'DecisionPending':
-        return 'Decision Pending';
+      case 'FinalReview':
+        return 'Final Review';
       case 'NoShow':
         return 'No Show';
       default:

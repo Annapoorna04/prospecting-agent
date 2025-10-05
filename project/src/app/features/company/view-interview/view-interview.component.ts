@@ -188,7 +188,8 @@ export class ViewInterviewComponent implements AfterViewInit {
       'CancelledByCandidate': 'Cancelled By Candidate',
       'CancelledByInterviewer': 'Cancelled By Interviewer',
       'FeedbackPending': 'Feedback Pending',
-      'DecisionPending': 'Decision Pending',
+      'DecisionPending': 'Final Review',
+      'FinalReview': 'Final Review',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
       'Inprogress': 'In Progress',
@@ -1929,8 +1930,8 @@ export class ViewInterviewComponent implements AfterViewInit {
       case 'cancelled by interviewer':
         return 'status-cancelledbyinterviewer';
       case 'decisionpending':
-      case 'decision pending':
-        return 'status-decisionpending';
+      case 'final review':
+        return 'status-finalreview';
       case 'actionneeded':
       case 'action needed':
         return 'status-actionneeded';

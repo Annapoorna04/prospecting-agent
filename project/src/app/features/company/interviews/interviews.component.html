@@ -2,9 +2,22 @@
    <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
    <div class="row m-0" [formGroup]="filterForm" style="padding: 1.25rem;">
       <div class="col-lg-9" style="padding: 0px !important">
-         <div style="gap: 20px;">
-            <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style=" justify-content: space-between;">
-               <div class="d-flex align-items-center gap-2" style="min-width: 270px;">
+         <!-- Interview Status Tabs - Only show when showSubTabs is true -->
+         <div *ngIf="showSubTabs" class="interview-status-tabs d-flex align-items-center">
+            <span *ngFor="let tab of interviewTabs; let idx = index"
+               (click)="onInterviewTabClick(tab.value)"
+               [class.active-tab]="activeTab === tab.value"
+               class="interview-status-tab">
+               {{ tab.label }}
+               <span class="tab-count">{{ getTabCount(tab.value) }}</span>
+            </span>
+         </div>
+         
+         <!-- Filter Bar - Below the separator line -->
+         <div class="tile dashboard mt-2 filter-bar" [formGroup]="filterForm">
+            <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 20px;">
+               <!-- Search input on the left -->
+               <div class="search-bar-container flex-grow-1" style="min-width: 250px;">
                   <div class="p-input-icon-right w-100">
                      <i class="pi pi-search" style="cursor:pointer" (click)="onApplyFilterClick()"></i>
                      <input pInputText type="text" formControlName="searchParameter" placeholder="Search by candidate or interviewer"
@@ -12,16 +25,13 @@
                         (keyup.enter)="onApplyFilterClick()" />
                   </div>
                </div>
-               <div class="d-flex flex-row align-items-center gap-4 flex-wrap" style="gap: 1px !important;">
-                  <div class="sort-container">
-                     <label class="sort-label">Sort by:</label>
-                     <div class="figma-sort-dropdown" style="min-width: 175px;">
-                        <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
-                           [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
-                           [optionValue]="'value'" (selectionChange)="onSortByChange($event)">
-                        </app-custom-dropdown>
-                     </div>
-                  </div>
+               <!-- Sort dropdown and special round toggle on the right -->
+               <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                  <span style="white-space: nowrap;">Sort by:</span>
+                  <app-custom-dropdown [options]="sortByList" [formControl]="sortByControl"
+                     [placeholder]="'Select'" [searchable]="false" [showCheckmark]="true" [optionLabel]="'name'"
+                     [optionValue]="'value'" (selectionChange)="onSortByChange($event)" style="width: 178px;">
+                  </app-custom-dropdown>
                   <div class="d-flex align-items-center gap-2 ms-3">
                      <label class="label-text mb-0">Special round only</label>
                      <div class="star-toggle" [class.active]="isChecked" (click)="onToggleSpecialRound()">
@@ -361,7 +371,7 @@
 
       <div class="col-lg-3" style="padding-right: 0px !important">
 
-         <div class="sticky-filter">
+         <div class="sticky-filter" style="margin-top: 50px;">
 
             <div class="tile1 filter-panel">
 

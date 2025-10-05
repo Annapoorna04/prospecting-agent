@@ -30,6 +30,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   @Input() companyID!: any;
   @Input() userID!: any;
   @Input() fromInnerTab = false
+  @Input() showSubTabs = true  // New property to control sub-tabs visibility
   @Input() isSpecial = false
   @Input() isJobSeekerProfileTab = false
   @Input() candidateID!: any;
@@ -119,7 +120,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'On Hold', value: 'OnHold' },
-    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'Final Review', value: 'FinalReview' },
     { name: 'No Show', value: 'NoShow' },
   ]
   getStatusDisplayName(statusName: any): string {
@@ -155,7 +156,9 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       case 'OnHold':
         return 'On Hold';
       case 'DecisionPending':
-        return 'Decision Pending';
+        return 'Final Review';
+      case 'FinalReview':
+        return 'Final Review';
       case 'Inprogress':
         return 'In Progress';
       case 'NoShow':
@@ -188,7 +191,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { name: 'Selected', value: 'Selected' },
     { name: 'Rejected', value: 'Rejected' },
     { name: 'On Hold', value: 'OnHold' },
-    { name: 'Decision Pending', value: 'DecisionPending' },
+    { name: 'Final Review', value: 'FinalReview' },
     { name: 'No Show', value: 'NoShow' },
   ]
   reschedulePopup: boolean = false;
@@ -227,6 +230,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   slotData: any;
   interviewData: any;
   botInterviewData: { [key: number]: { percentage: number; overallStatus: string } } = {};
+  
+  // Tab switching properties
+  activeTab: string = 'today'; // Default to Today's Interview tab
+  interviewTabs = [
+    { label: "Today's Interview", value: "today" },
+    { label: "Scheduled Interviews", value: "scheduled" },
+    { label: "Interview History", value: "history" }
+  ];
+  allInterviewTabCounts: { [key: string]: number } = {};
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -350,8 +362,12 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       }
     }
     this.checkFeedbackPendingFilter();
-    this.checkDecisionPendingFilter();
+    this.checkFinalReviewFilter();
     this.fetchAllInterviews();
+    // Only get tab counts when sub-tabs are shown
+    if (this.showSubTabs) {
+      this.getAllTabCounts();
+    }
     this.searchSubscription = this.filterForm.get('searchParameter')?.valueChanges
       .pipe(
         debounceTime(1000),
@@ -480,39 +496,39 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       });
     }
   }
-  private checkDecisionPendingFilter() {
+  private checkFinalReviewFilter() {
     if (isPlatformBrowser(this.platformId)) {
-      const decisionPendingFilter = localStorage.getItem('decisionPendingFilter');
-      if (decisionPendingFilter) {
+      const finalReviewFilter = localStorage.getItem('finalReviewFilter');
+      if (finalReviewFilter) {
         try {
-          const filter = JSON.parse(decisionPendingFilter);
-          if (filter.filterType === 'decision_pending' && filter.jobPostID === this.jobPostID) {
+          const filter = JSON.parse(finalReviewFilter);
+          if (filter.filterType === 'final_review' && filter.jobPostID === this.jobPostID) {
             this.filterForm.patchValue({
-              interviewStatus: ['DecisionPending']
+              interviewStatus: ['FinalReview']
             });
-            localStorage.removeItem('decisionPendingFilter');
+            localStorage.removeItem('finalReviewFilter');
             this.toastService.add({
               severity: 'info',
               summary: 'Filter Applied',
-              detail: 'Showing only interviews with Decision Pending status',
+              detail: 'Showing only interviews with Final Review status',
               life: 5000
             });
             this.fetchAllInterviews();
           }
         } catch (error) {
-          console.error('Error parsing decision pending filter:', error);
-          localStorage.removeItem('decisionPendingFilter');
+          console.error('Error parsing final review filter:', error);
+          localStorage.removeItem('finalReviewFilter');
         }
       }
       this.route.queryParams.subscribe((params: any) => {
-        if (params['filter'] === 'decision_pending' && params['status'] === 'decision_pending') {
+        if (params['filter'] === 'final_review' && params['status'] === 'final_review') {
           this.filterForm.patchValue({
             interviewStatus: ['DecisionPending']
           });
           this.toastService.add({
             severity: 'info',
             summary: 'Filter Applied',
-            detail: 'Showing only interviews with Decision Pending status',
+            detail: 'Showing only interviews with Final Review status',
             life: 5000
           });
           this.fetchAllInterviews();
@@ -580,6 +596,12 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       this.filterForm.value.isJobSeekerProfileTab = true
       this.filterForm.value.candidateId = this.candidateID
     }
+    
+    // Apply tab-based filtering only when sub-tabs are shown
+    if (this.showSubTabs) {
+      this.applyTabBasedFiltering();
+    }
+    
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("job-interviews-filter", JSON.stringify(this.filterForm.value));
     }
@@ -610,6 +632,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       endDate.setHours(23, 59, 59, 999);
       apiPayload.maxDate = endDate;
     }
+
     
     apiPayload.sortBy = null;
     this.service.getinterviewsforcompany(apiPayload).subscribe({
@@ -627,15 +650,26 @@ export class InterviewsComponent implements OnInit, OnDestroy {
             return;
           }
         }
-        if (needsAllData) {
-          // Convert times before any processing
+        // Convert times for ALL interviews BEFORE any processing to ensure consistent data for sorting and display
+        if (allInterviews && allInterviews.length > 0) {
           allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
+            
+            // Only convert if localTime doesn't already exist (avoid double conversion)
+            if (!formData.localTime) {
             let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
             formData.localDate = utcTime.date
             formData.localTime = utcTime.time
+            }
             return formData
           })
+        }
+
+        if (needsAllData) {
+          // Apply tab-based filtering first (only when sub-tabs are shown)
+          if (this.showSubTabs) {
+            allInterviews = this.filterInterviewsByTab(allInterviews);
+          }
           
           if (needsClientSideFiltering) {
             const searchTermLower = searchTerm.toLowerCase();
@@ -658,29 +692,26 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           // Apply sorting even when not fetching all data
           if (shouldApplySorting) {
             this.applyGlobalSorting(allInterviews);
-          } else {
           }
           this.totalRecords = data.data.totalRecords || 0;
         }
-        // Convert times before sorting to ensure we sort by the same time we display
+        
+        // Apply tab-based filtering for server-side pagination (only when sub-tabs are shown)
+        if (!needsAllData && this.showSubTabs) {
+          allInterviews = this.filterInterviewsByTab(allInterviews);
+        }
+        
+        // Set the final interview list
         if (allInterviews && allInterviews.length > 0) {
-          allInterviews = allInterviews.map((interviewData: any) => {
-            let formData = { ...interviewData }
-            let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
-            formData.localDate = utcTime.date
-            formData.localTime = utcTime.time
-            return formData
-          })
-          
-          // Apply sorting after time conversion
-          if (shouldApplySorting) {
-            this.applyGlobalSorting(allInterviews);
-          }
-          
           this.interviewList = allInterviews;
         } else {
           this.interviewList = [];
         }
+        
+        // Fetch bot interview percentage for completed bot interviews
+        this.interviewList.forEach((interviewData: any) => {
+          this.fetchBotInterviewPercentage(interviewData);
+        });
         
         // Fetch bot interview percentage for completed bot interviews
         this.interviewList.forEach((interviewData: any) => {
@@ -1424,44 +1455,80 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   private applyGlobalSorting(allInterviews: any[]): void {
     const sortByValue = this.filterForm.get('sortBy')?.value;
-    if (sortByValue === undefined || sortByValue === null) {
-      return;
-    }
+    
     allInterviews.sort((a: any, b: any) => {
+      // 1. FIRST: Sort by DATE (descending by default)
       const dateA = this.getPrimaryDate(a);
       const dateB = this.getPrimaryDate(b);
-      const timeA = this.getTimeForSorting(a);
-      const timeB = this.getTimeForSorting(b);
       const dateComparison = this.compareDates(dateA, dateB);
+      
       if (dateComparison !== 0) {
-        const result = sortByValue ? dateComparison : -dateComparison;
+        // Default to DESCENDING by date (newer dates first)
+        const result = -dateComparison;
         return result;
       }
       
-      // When dates are the same, sort by time in descending order (PM first, then AM)
+      // 2. SECOND: When dates are the same, sort by TIME (descending by default)
+      const timeA = this.getTimeForSorting(a);
+      const timeB = this.getTimeForSorting(b);
       const timeComparison = this.compareTimes(timeA, timeB);
-      const result = sortByValue ? timeComparison : -timeComparison;
+      
+      
+      if (timeComparison !== 0) {
+        // Default to DESCENDING by time (later times first)
+        const result = -timeComparison;
       return result;
+      }
+      
+      // 3. THIRD: When dates and times are the same, sort by interview type
+      // Bot interviews (type 2) come AFTER regular interviews (type 1)
+      const typeComparison = this.compareInterviewTypes(a, b);
+      return typeComparison;
     });
+    
   }
   private getPrimaryDate(interview: any): Date | null {
+    // Use consistent date field for all interview types for proper chronological sorting
+    // For bot interviews (type 1), use botScheduledTime as it's what's displayed
+    // For regular interviews, use inteviewDate as the primary source
+    let primaryDate: Date | null = null;
+    
     if (interview.interviewType === 1 && interview.botScheduledTime) {
-      return new Date(interview.botScheduledTime);
+      // For bot interviews (type 1), use botScheduledTime as it matches what's displayed
+      primaryDate = new Date(interview.botScheduledTime);
+      // Set time to start of day for consistent date-only comparison
+      primaryDate.setHours(0, 0, 0, 0);
+    } else if (interview.inteviewDate) {
+      // For regular interviews, use inteviewDate as the primary source
+      primaryDate = new Date(interview.inteviewDate);
+    } else if (interview.localDate) {
+      // Fallback to localDate if inteviewDate is not available
+      primaryDate = new Date(interview.localDate);
     }
-    if (interview.inteviewDate) {
-      return new Date(interview.inteviewDate);
-    }
-    if (interview.localDate) {
-      return new Date(interview.localDate);
-    }
-    return null;
+    
+    return primaryDate;
   }
   private getTimeForSorting(interview: any): string | null {
+    let timeValue: string | null = null;
+    
     if (interview.interviewType === 1) {
-      return null;
+      // For bot interviews (type 1), extract time from botScheduledTime
+      if (interview.botScheduledTime) {
+        const botDateTime = new Date(interview.botScheduledTime);
+        const hours = botDateTime.getHours();
+        const minutes = botDateTime.getMinutes();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        const displayHours = hours % 12 || 12;
+        const displayMinutes = minutes.toString().padStart(2, '0');
+        timeValue = `${displayHours}:${displayMinutes} ${ampm}`;
+      }
+    } else {
+      // For regular interviews, use localTime or startTime
+      timeValue = interview.localTime || interview.startTime || null;
     }
-    // Prioritize localTime since we're now converting times before sorting
-    const timeValue = interview.localTime || interview.startTime || null;
+    
+    
+    
     return timeValue;
   }
   private compareDates(dateA: Date | null, dateB: Date | null): number {
@@ -1477,6 +1544,8 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     const timeValueA = this.parseTimeString(timeA);
     const timeValueB = this.parseTimeString(timeB);
     const result = timeValueA - timeValueB;
+    
+    
     return result;
   }
   private parseTimeString(timeStr: string): number {
@@ -1503,6 +1572,22 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       return result;
     }
     return 0;
+  }
+
+  private compareInterviewTypes(a: any, b: any): number {
+    // Bot interviews (interviewType === 1) should come after regular interviews
+    // Return negative value if 'a' should come before 'b'
+    const aIsBot = a.interviewType === 1;
+    const bIsBot = b.interviewType === 1;
+    
+    
+    if (aIsBot && !bIsBot) {
+      return 1; // Bot interview comes after regular interview
+    }
+    if (!aIsBot && bIsBot) {
+      return -1; // Regular interview comes before bot interview
+    }
+    return 0; // Same type, maintain current order
   }
   isCurrentUserInInterviewerDetails(interviewerDetails: any[] | undefined): boolean {
     if (!interviewerDetails || !Array.isArray(interviewerDetails) || !this.loginData?.userID) {
@@ -1593,5 +1678,187 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.buildForm();
     this.resetPaginationState();
     this.fetchAllInterviews();
+  }
+
+  // Tab switching methods
+  onInterviewTabClick(tab: string): void {
+    this.activeTab = tab;
+    this.filterForm.get('pageOffSet')?.setValue(1);
+    this.fetchAllInterviews();
+    // Only get tab counts when sub-tabs are shown
+    if (this.showSubTabs) {
+      this.getAllTabCounts(); // Refresh tab counts
+    }
+  }
+
+  getTabCount(tab: string): number {
+    return this.allInterviewTabCounts[tab] || 0;
+  }
+
+  getAllTabCounts(): void {
+    // Fetch counts for all tabs without any status or date filtering
+    const basePayload = {
+      ...this.filterForm.value,
+      pageSize: 10000,
+      pageOffSet: 1,
+      interviewStatus: [], // No status filtering to get all interviews
+      minDate: null, // Remove date filtering to get all interviews
+      maxDate: null  // Remove date filtering to get all interviews
+    };
+
+    // Remove search parameter to get accurate counts
+    delete basePayload.searchParameter;
+
+    this.service.getinterviewsforcompany(basePayload).subscribe({
+      next: (data: any) => {
+        const allInterviews = data.data.interviewSearchData || [];
+        
+        // Count for Today's Interview (needs date filtering)
+        const todayCount = this.getTodayInterviewsCount(allInterviews);
+        
+        // Count for Scheduled Interviews (status-based, no date filtering needed)
+        const scheduledCount = this.getScheduledInterviewsCount(allInterviews);
+        
+        // Count for Interview History (all interviews, no filtering)
+        const historyCount = this.getHistoryInterviewsCount(allInterviews);
+        
+        this.allInterviewTabCounts = {
+          today: todayCount,
+          scheduled: scheduledCount,
+          history: historyCount
+        };
+      },
+      error: (err: any) => {
+        console.error('Error fetching tab counts:', err);
+      }
+    });
+  }
+
+  private getTodayInterviewsCount(interviews: any[]): number {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    return interviews.filter(interview => {
+      let interviewDate: Date | null = null;
+      
+      if (interview.interviewType === 1 && interview.botScheduledTime) {
+        interviewDate = new Date(interview.botScheduledTime);
+      } else if (interview.inteviewDate) {
+        interviewDate = new Date(interview.inteviewDate);
+      } else if (interview.localDate) {
+        interviewDate = new Date(interview.localDate);
+      }
+      
+      if (!interviewDate) return false;
+      
+      interviewDate.setHours(0, 0, 0, 0);
+      return interviewDate >= today && interviewDate < tomorrow;
+    }).length;
+  }
+
+  private getScheduledInterviewsCount(interviews: any[]): number {
+    const scheduledStatuses = [
+      'InterviewScheduled',
+      'Pending',
+      'Rescheduled',
+      'SpecialInterviewScheduled',
+      'LinkResent',
+      'RescheduleTriggered'
+    ];
+
+    return interviews.filter(interview => {
+      return scheduledStatuses.includes(interview.status);
+    }).length;
+  }
+
+  private getHistoryInterviewsCount(interviews: any[]): number {
+    // All interviews are considered history for this tab
+    return interviews.length;
+  }
+
+  private applyTabBasedFiltering(): void {
+    // Clear existing interview status filters when using tabs
+    if (this.activeTab !== 'history') {
+      this.filterForm.patchValue({ interviewStatus: [] });
+    }
+
+    // Apply tab-specific date filtering
+    if (this.activeTab === 'today') {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      this.filterForm.patchValue({
+        minDate: today,
+        maxDate: new Date(tomorrow.getTime() - 1) // End of today
+      });
+    } else if (this.activeTab === 'scheduled') {
+      // For scheduled interviews, we'll filter by status in the client-side logic
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+    } else {
+      // For history tab, remove date restrictions
+      this.filterForm.patchValue({
+        minDate: null,
+        maxDate: null
+      });
+    }
+  }
+
+  private filterInterviewsByTab(interviews: any[]): any[] {
+    switch (this.activeTab) {
+      case 'today':
+        return this.filterTodayInterviews(interviews);
+      case 'scheduled':
+        return this.filterScheduledInterviews(interviews);
+      case 'history':
+      default:
+        return interviews; // Return all interviews for history tab
+    }
+  }
+
+  private filterTodayInterviews(interviews: any[]): any[] {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const filtered = interviews.filter(interview => {
+      let interviewDate: Date | null = null;
+      
+      if (interview.interviewType === 1 && interview.botScheduledTime) {
+        interviewDate = new Date(interview.botScheduledTime);
+      } else if (interview.inteviewDate) {
+        interviewDate = new Date(interview.inteviewDate);
+      } else if (interview.localDate) {
+        interviewDate = new Date(interview.localDate);
+      }
+      
+      if (!interviewDate) return false;
+      
+      interviewDate.setHours(0, 0, 0, 0);
+      return interviewDate >= today && interviewDate < tomorrow;
+    }); 
+    return filtered;
+  }
+
+  private filterScheduledInterviews(interviews: any[]): any[] {
+    const scheduledStatuses = [
+      'InterviewScheduled',
+      'Pending',
+      'Rescheduled',
+      'SpecialInterviewScheduled',
+      'LinkResent',
+      'RescheduleTriggered'
+    ];
+
+    return interviews.filter(interview => {
+      return scheduledStatuses.includes(interview.status);
+    });
   }
 }

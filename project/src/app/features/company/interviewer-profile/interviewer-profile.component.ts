@@ -61,7 +61,7 @@ export class InterviewerProfileComponent implements OnInit {
     { label: 'Selected', value: 'Selected' },
     { label: 'Rejected', value: 'Rejected' },
     { label: 'On Hold', value: 'OnHold' },
-    { label: 'Decision Pending', value: 'DecisionPending' },
+    { label: 'Final Review', value: 'FinalReview' },
     { label: 'No Show', value: 'NoShow' },
   ]
 
@@ -84,7 +84,7 @@ export class InterviewerProfileComponent implements OnInit {
         { label: 'Selected', value: 'Selected' },
         { label: 'Rejected', value: 'Rejected' },
         { label: 'On Hold', value: 'OnHold' },
-        { label: 'Decision Pending', value: 'DecisionPending' },
+        { label: 'Final Review', value: 'FinalReview' },
         { label: 'No Show', value: 'NoShow' },
       ];
     }
@@ -494,7 +494,8 @@ export class InterviewerProfileComponent implements OnInit {
       'CancelledByCandidate': 'Cancelled By Candidate',
       'CancelledByInterviewer': 'Cancelled By Interviewer',
       'FeedbackPending': 'Feedback Pending',
-      'DecisionPending': 'Decision Pending',
+      'DecisionPending': 'Final Review',
+      'FinalReview': 'Final Review',
       'InterviewCompleted': 'Interview Completed',
       'InterviewScheduled': 'Interview Scheduled',
       'Inprogress': 'In Progress',

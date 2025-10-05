@@ -911,7 +911,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           let interviewCompletedCount = 0;
           let noShowCount = 0;
           let rescheduleTriggeredCount = 0;
-          let decisionPendingCount = 0;
+          let finalReviewCount = 0;
 
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
@@ -928,7 +928,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
             } else if (status.includes('reschedule')) {
               rescheduleTriggeredCount = count;
             } else if (status.includes('decision') && status.includes('pending')) {
-              decisionPendingCount = count;
+              finalReviewCount = count;
             }
           });
 
@@ -940,7 +940,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
 
-          this.interviewPendingFinalResults = decisionPendingCount;
+          this.interviewPendingFinalResults = finalReviewCount;
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
           this.calculateAverageResponseDays();
@@ -979,7 +979,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           let shortlistedCount = 0;
           let interviewScheduledCount = 0;
           let feedbackPendingCount = 0;
-          let decisionPendingCount = 0;
+          let finalReviewCount = 0;
 
           interviewStatusCount.forEach((statusItem: any) => {
             const status = statusItem.interviewStatus?.toLowerCase() || '';
@@ -990,7 +990,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
             } else if (status.includes('feedback') && status.includes('pending')) {
               feedbackPendingCount = count;
             } else if (status.includes('decision') && status.includes('pending')) {
-              decisionPendingCount = count;
+              finalReviewCount = count;
             }
           });
 
@@ -1003,7 +1003,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
           this.shortlistedCount = shortlistedCount;
           this.interviewScheduledCount = interviewScheduledCount;
           this.interviewPendingFeedback = feedbackPendingCount;
-          this.interviewPendingFinalResults = decisionPendingCount;
+          this.interviewPendingFinalResults = finalReviewCount;
           this.weeklyCandidatesApplied = Math.floor(this.totalCandidatesApplied * 0.2);
           this.applicationPendingApproval = this.getAppliedInterviewStatusCount();
           this.calculateAverageResponseDays();
@@ -1327,25 +1327,25 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
   }
 
-  redirectToDecisionPendingInterviews() {
+  redirectToFinalReviewInterviews() {
 
     this.activeTabIndex = 2;
 
-    const decisionPendingFilter = {
-      status: 'decision_pending',
+    const finalReviewFilter = {
+      status: 'final_review',
       jobPostID: this.jobPostID,
-      filterType: 'decision_pending',
-      interviewStatus: ['DecisionPending']
+      filterType: 'final_review',
+      interviewStatus: ['FinalReview']
     };
 
-    localStorage.setItem('decisionPendingFilter', JSON.stringify(decisionPendingFilter));
+    localStorage.setItem('finalReviewFilter', JSON.stringify(finalReviewFilter));
 
     this.router.navigate([], {
       relativeTo: this.activatedRoute,
       queryParams: {
         tab: 'scheduled-interviews',
-        filter: 'decision_pending',
-        status: 'decision_pending'
+        filter: 'final_review',
+        status: 'final_review'
       },
       queryParamsHandling: 'merge'
     });
