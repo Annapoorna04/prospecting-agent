@@ -127,6 +127,294 @@ header {
    flex: 1;
 }
 
+/* Interview Modal Styles - Fullscreen */
+.interview-modal-overlay {
+   position: fixed;
+   top: 0;
+   left: 0;
+   width: 100vw;
+   height: 100vh;
+   background: white;
+   z-index: 10000;
+   display: flex;
+   flex-direction: column;
+   margin: 0;
+   padding: 0;
+   border: none;
+   outline: none;
+   -ms-user-select: none !important;
+   -webkit-user-select: none !important;
+   user-select: none !important;
+   -webkit-touch-callout: none !important;
+}
+
+.interview-modal {
+   background: white;
+   width: 100vw;
+   height: 100vh;
+   display: flex;
+   flex-direction: column;
+   margin: 0;
+   padding: 0;
+   border: none;
+   border-radius: 0;
+   box-shadow: none;
+   overflow: hidden;
+   -ms-user-select: none !important;
+   -webkit-user-select: none !important;
+   user-select: none !important;
+   -webkit-touch-callout: none !important;
+
+   /* Allow selection and context menu for interactive elements */
+   button, input, select, textarea, a, .choiceTab, .pagination-dot, .question-text {
+      -ms-user-select: auto !important;
+      -webkit-user-select: auto !important;
+      user-select: auto !important;
+   }
+}
+
+.interview-modal-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   padding: 15px 20px;
+   border-bottom: 1px solid #e5e7eb;
+   background: #f9fafb;
+   flex-shrink: 0;
+   height: 60px;
+
+   h3 {
+      margin: 0;
+      color: #1f2937;
+      font-size: 20px;
+      font-weight: 600;
+   }
+
+   .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s;
+
+      &:hover {
+         background: #e5e7eb;
+      }
+
+      .material-symbols-outlined {
+         font-size: 24px;
+         color: #6b7280;
+      }
+   }
+}
+
+.interview-modal-content {
+   flex: 1;
+   overflow: hidden;
+   display: flex;
+   flex-direction: column;
+
+   .modal-interview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #f8f9fa;
+      flex-shrink: 0;
+      height: 70px;
+
+      .header-left {
+         display: flex;
+         align-items: center;
+         gap: 20px;
+
+         .logo-section {
+            .logo {
+               height: 40px;
+               width: auto;
+            }
+         }
+
+         .welcome-message {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+         }
+      }
+
+      .top-right-timer {
+         .timer-container {
+            .tag {
+               display: flex;
+               align-items: center;
+               gap: 8px;
+               background: #f3f4f6;
+               padding: 8px 12px;
+               border-radius: 8px;
+               border: 1px solid #d1d5db;
+
+               .timer-icon {
+                  width: 20px;
+                  height: 20px;
+               }
+
+               .timer-text {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 2px;
+
+                  .timer-label {
+                     font-size: 12px;
+                     color: #6b7280;
+                     font-weight: 500;
+                  }
+
+                  .timer-value {
+                     font-size: 14px;
+                     font-weight: 600;
+                     color: #1f2937;
+
+                     &.red {
+                        color: #dc2626;
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   .main-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+   }
+}
+
+/* Fullscreen Warning Dialog Styles */
+.fullscreen-warning-dialog {
+   text-align: center;
+   padding: 20px;
+
+   .warning-icon-container {
+      margin-bottom: 20px;
+
+      .warning-icon-large {
+         font-size: 64px;
+         color: #f59e0b;
+      }
+   }
+
+   .warning-title {
+      color: #1f2937;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 16px;
+   }
+
+   .warning-message {
+      color: #6b7280;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+   }
+
+   .warning-actions {
+      .return-fullscreen-btn {
+         background: #3b82f6;
+         border: none;
+         color: white;
+         padding: 12px 24px;
+         border-radius: 8px;
+         font-size: 16px;
+         font-weight: 600;
+         cursor: pointer;
+         transition: background-color 0.2s;
+
+         &:hover {
+            background: #2563eb;
+         }
+      }
+   }
+}
+
+/* Screen Permission Modal Styles */
+.screen-permission-dialog {
+   text-align: center;
+   padding: 20px;
+
+   .permission-icon-container {
+      margin-bottom: 20px;
+
+      .permission-icon-large {
+         font-size: 64px;
+         color: #3b82f6;
+      }
+   }
+
+   .permission-title {
+      color: #1f2937;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 16px;
+   }
+
+   .permission-message {
+      color: #6b7280;
+      font-size: 16px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+      
+      strong {
+         color: #1f2937;
+         font-weight: 600;
+      }
+   }
+
+   .permission-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+
+      .retry-btn {
+         background: #3b82f6;
+         border: none;
+         color: white;
+         padding: 12px 24px;
+         border-radius: 8px;
+         font-size: 16px;
+         font-weight: 600;
+         cursor: pointer;
+         transition: background-color 0.2s;
+
+         &:hover {
+            background: #2563eb;
+         }
+      }
+
+      .cancel-btn {
+         background: #6b7280;
+         border: none;
+         color: white;
+         padding: 12px 24px;
+         border-radius: 8px;
+         font-size: 16px;
+         font-weight: 600;
+         cursor: pointer;
+         transition: background-color 0.2s;
+
+         &:hover {
+            background: #4b5563;
+         }
+      }
+   }
+}
+
 
 footer {
    position: fixed;
@@ -1205,11 +1493,13 @@ background: #FFF;
    backdrop-filter: blur(20px) !important;
    -webkit-backdrop-filter: blur(20px) !important;
    background: rgba(0, 0, 0, 0.6) !important;
+   z-index: 10001 !important;
 }
 
 :host ::ng-deep .p-dialog {
    backdrop-filter: blur(20px) !important;
    -webkit-backdrop-filter: blur(20px) !important;
+   z-index: 10002 !important;
 }
 
 // Target the specific dialog wrapper to remove unwanted classes

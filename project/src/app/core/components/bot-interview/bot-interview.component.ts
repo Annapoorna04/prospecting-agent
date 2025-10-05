@@ -84,11 +84,47 @@ export class BotInterviewComponent implements OnDestroy {
   private isFullscreen: boolean = false;
   private preventFullscreenExit: boolean = false;
   isLoadingQuestions: boolean = false;
+  showInterviewModal: boolean = false;
+  showFullscreenWarning: boolean = false;
+  isInFullscreenMode: boolean = false;
+  showScreenPermissionModal: boolean = false;
+  screenPermissionMessage: string = '';
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
     this.synchronousRecordingCapture();
     this.stopRecording();
   }
+
+  @HostListener('document:contextmenu', ['$event'])
+  onContextMenu(event: Event): void {
+    if (this.showInterviewModal && this.interviewStarted) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onMouseDown(event: MouseEvent): void {
+    if (this.showInterviewModal && this.interviewStarted && event.button === 2) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onKeyDownGlobal(event: KeyboardEvent): void {
+    if (this.showInterviewModal && this.interviewStarted) {
+      // Disable F12, F5, Ctrl+F5, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source), Ctrl+S (save)
+      if (event.key === 'F12' || event.key === 'F5' || 
+          (event.ctrlKey && event.key === 'F5') ||
+          (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'C')) ||
+          (event.ctrlKey && (event.key === 'U' || event.key === 'S'))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+  }
+
   @HostListener('window:pagehide', ['$event'])
   onPageHide($event: any): void {
     this.synchronousRecordingCapture();
@@ -374,24 +410,17 @@ export class BotInterviewComponent implements OnDestroy {
   };
   handleFullscreenChange = (event: Event): void => {
     const isCurrentlyFullscreen = this.isInFullscreen();
+    this.isInFullscreenMode = isCurrentlyFullscreen;
+    
     if (!isCurrentlyFullscreen && this.preventFullscreenExit && this.interviewStarted) {
-      this.toastService.add({
-        severity: 'warn',
-        summary: 'Fullscreen Required',
-        detail: 'You cannot exit fullscreen mode during the interview. Please stay in fullscreen for the best experience.',
-        life: 5000
-      });
+      this.showFullscreenWarning = true;
       setTimeout(() => {
         this.enterFullscreen().catch((error) => {
-          this.toastService.add({
-            severity: 'info',
-            summary: 'Fullscreen Required',
-            detail: 'Please click anywhere on the page to enter fullscreen mode for the interview.',
-            life: 5000
-          });
           this.setupFullscreenClickHandler();
         });
       }, 1000);
+    } else if (isCurrentlyFullscreen) {
+      this.showFullscreenWarning = false;
     }
     this.isFullscreen = isCurrentlyFullscreen;
   };
@@ -926,9 +955,28 @@ export class BotInterviewComponent implements OnDestroy {
     });
   }
   private async proceedToInterview() {
+    this.showInterviewModal = true;
     this.startScreenRecordingIfNeeded()
     this.interviewStarted = true;
     this.preventFullscreenExit = true;
+    
+    // Disable right-click and developer tools access
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.body.style.userSelect = 'none';
+      this.document.body.style.webkitUserSelect = 'none';
+      (this.document.body.style as any).MozUserSelect = 'none';
+      (this.document.body.style as any).msUserSelect = 'none';
+      this.document.body.oncontextmenu = (event: Event) => {
+        event.preventDefault();
+        return false;
+      };
+    }
+    
+    // Enter fullscreen mode
+    setTimeout(() => {
+      this.enterFullscreen();
+    }, 100);
+    
     if (!this.timerStarted) {
       this.startCountdown();
       this.timerStarted = true;
@@ -947,9 +995,28 @@ export class BotInterviewComponent implements OnDestroy {
   acceptFacialTrackingTerms() {
     if (this.facialTrackingTermsChecked) {
       this.showFacialTrackingTerms = false;
+      this.showInterviewModal = true;
       if (!this.interviewStarted) {
         this.interviewStarted = true;
         this.preventFullscreenExit = true;
+        
+        // Disable right-click and developer tools access
+        if (isPlatformBrowser(this.platformId)) {
+          this.document.body.style.userSelect = 'none';
+          this.document.body.style.webkitUserSelect = 'none';
+          (this.document.body.style as any).MozUserSelect = 'none';
+          (this.document.body.style as any).msUserSelect = 'none';
+          this.document.body.oncontextmenu = (event: Event) => {
+            event.preventDefault();
+            return false;
+          };
+        }
+        
+        // Enter fullscreen mode
+        setTimeout(() => {
+          this.enterFullscreen();
+        }, 100);
+        
         if (!this.timerStarted) {
           this.startCountdown();
           this.timerStarted = true;
@@ -1039,6 +1106,12 @@ export class BotInterviewComponent implements OnDestroy {
       event.preventDefault();
       event.stopPropagation();
     }
+    
+    // Prevent answering if not in fullscreen
+    if (!this.isInFullscreenMode && this.interviewStarted) {
+      return;
+    }
+    
     if (this.apiresponse?.data?.tokenUsedCount > 0 && data?.isViewed) {
       this.toastService.add({
         severity: 'error',
@@ -1227,7 +1300,8 @@ export class BotInterviewComponent implements OnDestroy {
       let attempts = 0;
       const maxAttempts = 10;
       while (attempts < maxAttempts) {
-        alert("📢 Please select **'Entire Screen'** and allow **microphone access** to continue.");
+        this.screenPermissionMessage = "Please select 'Entire Screen' and allow microphone access to continue.";
+        this.showScreenPermissionModal = true;
         try {
           const constraints = {
             video: {
@@ -1287,17 +1361,25 @@ export class BotInterviewComponent implements OnDestroy {
           }
           [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
           this.screenStream = null;
-          if (!isEntireScreen) alert("⚠️ Please select **'Entire Screen'** (not window or tab).");
-          if (!hasDisplayAudio || !hasMicAudio) alert("⚠️ Please allow both **system audio** and **microphone access**.");
+          if (!isEntireScreen) {
+            this.screenPermissionMessage = "⚠️ Please select **'Entire Screen'** (not window or tab).";
+            this.showScreenPermissionModal = true;
+          }
+          if (!hasDisplayAudio || !hasMicAudio) {
+            this.screenPermissionMessage = "⚠️ Please allow both **system audio** and **microphone access**.";
+            this.showScreenPermissionModal = true;
+          }
           attempts++;
         } catch (err) {
-          alert("⚠️ You must allow **screen and microphone access** to proceed.");
+          this.screenPermissionMessage = "⚠️ You must allow **screen and microphone access** to proceed.";
+          this.showScreenPermissionModal = true;
           this.stream = null;
           attempts++;
         }
       }
       if (!this.screenStream) {
-        alert("❌ Unable to start screen sharing. Please try again.");
+        this.screenPermissionMessage = "❌ Unable to start screen sharing. Please try again.";
+        this.showScreenPermissionModal = true;
         return;
       }
       const fileName = `session-${Date.now()}.mp4`;
@@ -1880,6 +1962,10 @@ export class BotInterviewComponent implements OnDestroy {
       this.isRecording = false;
       this.isScreenSharingActive = false;
       this.isCameraOn = false;
+      if (this.showInterviewModal) {
+        this.closeInterviewModal();
+        return;
+      }
       if (isPlatformBrowser(this.platformId)) {
         window.location.href = '/home';
       } else {
@@ -2809,5 +2895,54 @@ export class BotInterviewComponent implements OnDestroy {
 
   public isMediaPipePreloaded(): boolean {
     return this.mediaPipeLoaded;
+  }
+
+  closeInterviewModal() {
+    this.showInterviewModal = false;
+    this.interviewCompleted = false;
+    this.timerStarted = false;
+    this.interviewStarted = false;
+    this.preventFullscreenExit = false;
+    this.showFullscreenWarning = false;
+    
+    // Restore right-click and text selection
+    if (isPlatformBrowser(this.platformId)) {
+      this.document.body.style.userSelect = 'auto';
+      this.document.body.style.webkitUserSelect = 'auto';
+      (this.document.body.style as any).MozUserSelect = 'auto';
+      (this.document.body.style as any).msUserSelect = 'auto';
+      this.document.body.oncontextmenu = null;
+    }
+    
+    // Exit fullscreen mode
+    this.exitFullscreen();
+    
+    if (this.isFacialTracking) {
+      try {
+        this.stopProctoringSystem();
+      } catch (error) {
+      }
+    }
+    this.stopRecording().catch(error => {
+    });
+    this.loadingService?.hideLoading?.();
+    this.forceCleanupAndNavigateHome();
+  }
+
+  returnToFullscreen() {
+    this.showFullscreenWarning = false;
+    this.enterFullscreen().catch((error) => {
+      // Modal handles the message
+    });
+  }
+
+  closeScreenPermissionModal() {
+    this.showScreenPermissionModal = false;
+    this.screenPermissionMessage = '';
+  }
+
+  retryScreenSharing() {
+    this.closeScreenPermissionModal();
+    this.startScreenRecordingIfNeeded();
   }
 }
