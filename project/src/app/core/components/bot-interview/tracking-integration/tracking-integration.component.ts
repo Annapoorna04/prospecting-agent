@@ -19,6 +19,7 @@ export interface ProctoringViolationEvent {
   severityLevel: 'low' | 'medium' | 'high' | 'critical';
   detectedAt: Date;
   violationData: any;
+  type?: string; // Add type field for bot-interview component compatibility
 }
 
 @Component({
@@ -747,7 +748,8 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       violationDescription: violation.violationDetails || violation.message || 'Violation detected',
       severityLevel: violation.severity || 'medium',
       detectedAt: new Date(),
-      violationData: violation
+      violationData: violation,
+      type: violation.type || violation.violationType || 'UNKNOWN' // Add type field for bot-interview component
     };
 
 
@@ -775,21 +777,79 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
   private captureViolationInBackend(violationEvent: ProctoringViolationEvent, serviceTrackingSystem: 'EYE_TRACKING' | 'VOICE_TRACKING' | 'KEYBOARD_TRACKING'): void {
     if (!this.candidateId || !this.sessionId) return;
 
-    // Comment: Using unified violation tracking service instead of individual services
-    const violationRequest = {
-      userID: this.userID,
-      candidateId: this.candidateId,
-      interviewScheduleID: this.interviewScheduleID,
-      sessionId: this.sessionId,
-      trackingSystem: serviceTrackingSystem,
+    console.log('📤 Tracking integration capturing violation in backend:', {
       violationType: violationEvent.violationType,
-      violationDescription: violationEvent.violationDescription,
-      severityLevel: violationEvent.severityLevel.toUpperCase() as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL',
-      detectedAt: violationEvent.detectedAt,
-      violationData: violationEvent.violationData
-    };
+      trackingSystem: serviceTrackingSystem,
+      severity: violationEvent.severityLevel
+    });
 
-    // console.log('Capturing violation in backend with unified service:', violationRequest);
+    // Create violation object based on tracking system
+    let violation: any;
+    
+    switch (serviceTrackingSystem) {
+      case 'EYE_TRACKING':
+        violation = {
+          violationType: violationEvent.violationType,
+          timestamp: violationEvent.detectedAt,
+          severity: violationEvent.severityLevel.toLowerCase() as 'low' | 'medium' | 'high' | 'critical',
+          confidenceScore: violationEvent.violationData?.confidence || 0.8,
+          eyePosition: violationEvent.violationData?.eyePosition || { x: 0, y: 0 },
+          facePosition: violationEvent.violationData?.facePosition || { x: 0, y: 0 },
+          eyeClosureRatio: violationEvent.violationData?.eyeClosureRatio || 1.0,
+          focusScore: violationEvent.violationData?.focusScore || 75
+        };
+        
+        // Call the unified violation tracking service
+        this.botViolationTrackingService.recordEyeTrackingViolation(violation).subscribe({
+          next: (response: any) => {
+            console.log('✅ Eye tracking violation recorded successfully:', response);
+          },
+          error: (error: any) => {
+            console.error('❌ Failed to record eye tracking violation:', error);
+          }
+        });
+        break;
+        
+      case 'VOICE_TRACKING':
+        violation = {
+          violationType: violationEvent.violationType,
+          timestamp: violationEvent.detectedAt,
+          severity: violationEvent.severityLevel.toLowerCase() as 'low' | 'medium' | 'high' | 'critical',
+          audioLevel: violationEvent.violationData?.audioLevel || 0,
+          confidence: violationEvent.violationData?.confidence || 0.8,
+          duration: violationEvent.violationData?.duration || 1.0
+        };
+        
+        this.botViolationTrackingService.recordVoiceTrackingViolation(violation).subscribe({
+          next: (response: any) => {
+            console.log('✅ Voice tracking violation recorded successfully:', response);
+          },
+          error: (error: any) => {
+            console.error('❌ Failed to record voice tracking violation:', error);
+          }
+        });
+        break;
+        
+      case 'KEYBOARD_TRACKING':
+        violation = {
+          violationType: violationEvent.violationType,
+          timestamp: violationEvent.detectedAt,
+          severity: violationEvent.severityLevel.toLowerCase() as 'low' | 'medium' | 'high' | 'critical',
+          keyCombination: violationEvent.violationData?.keyCombination || 'Unknown',
+          application: violationEvent.violationData?.application || 'Unknown',
+          url: violationEvent.violationData?.url || window.location.href
+        };
+        
+        this.botViolationTrackingService.recordKeyboardTrackingViolation(violation).subscribe({
+          next: (response: any) => {
+            console.log('✅ Keyboard tracking violation recorded successfully:', response);
+          },
+          error: (error: any) => {
+            console.error('❌ Failed to record keyboard tracking violation:', error);
+          }
+        });
+        break;
+    }
   }
 
   private showWarningPopup(message: string, type: string): void {

@@ -97,6 +97,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private lastAnalysisTime = 0;
   private lastWarningTime = 0;
   private lastViolationTime = 0;
+  private lastGazeDirectionViolationTime = 0;
   private readonly WARNING_COOLDOWN = 5000; // Increased to prevent excessive warnings and looping alerts
   
   private isCalibrated = false;
@@ -501,8 +502,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.faceMesh.setOptions({
           maxNumFaces: 2,
           refineLandmarks: true,
-          minDetectionConfidence: 0.8,
-          minTrackingConfidence: 0.8
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
         });
 
         this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
@@ -663,8 +664,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
             this.faceMesh.setOptions({
               maxNumFaces: 2,
               refineLandmarks: true,
-              minDetectionConfidence: 0.8,
-              minTrackingConfidence: 0.8
+              minDetectionConfidence: 0.5,
+              minTrackingConfidence: 0.5
             });
 
             this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
@@ -838,16 +839,24 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.consecutiveFramesMultipleFaces = 0;
         
       } else {
-        // Enhanced multiple faces detection and warning
+        // Enhanced multiple faces detection and warning - add threshold to prevent false positives
         this.consecutiveFramesMultipleFaces++;
         this.consecutiveFramesNoFace = 0;
         newData.isLookingAtScreen = false;
         
-        // Only trigger warning if multiple faces persist
-        if (!this.multipleFaceWarningActive) {
+        // Only trigger warning if multiple faces persist for enough consecutive frames (15 frames = ~0.5 second at 30fps)
+        if (!this.multipleFaceWarningActive && this.consecutiveFramesMultipleFaces > 15) {
           this.multipleFaceWarningActive = true;
           // Direct warning trigger for better responsiveness
           this.triggerWarning(`Multiple faces detected (${faces.length}). Please ensure only one person is visible.`);
+          
+          // Also emit violation for bot-interview component
+          if (this.candidateId && this.sessionId && this.interviewScheduleID) {
+            const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
+            if (isServiceSessionActive) {
+              this.captureEyeTrackingViolation(`Multiple faces detected (${faces.length}). Please ensure only one person is visible.`, 'multiple-faces');
+            }
+          }
           
           // Reset warning flag after 5 seconds
           setTimeout(() => {
@@ -876,6 +885,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         this.noFaceWarningActive = true;
         // Direct warning trigger for better responsiveness
         this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
+        
+        // Also emit violation for bot-interview component
+        if (this.candidateId && this.sessionId && this.interviewScheduleID) {
+          const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
+          if (isServiceSessionActive) {
+            this.captureEyeTrackingViolation('No face detected. Please ensure your face is visible in the camera.', 'no-face');
+          }
+        }
         
         // Reset warning flag after 5 seconds
         setTimeout(() => {
@@ -1391,8 +1408,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }, 5000);
     
     // Capture violation for backend - throttled to prevent spam
-    if (now - this.lastViolationTime > 2000) { // Increased to 2 seconds to prevent spam
-      this.lastViolationTime = now;
+    if (now - this.lastGazeDirectionViolationTime > 2000) { // Increased to 2 seconds to prevent spam
+      this.lastGazeDirectionViolationTime = now;
       if (this.candidateId && this.sessionId && this.interviewScheduleID) {
         const isServiceSessionActive = this.botViolationTrackingService.isSessionActive();
         
@@ -1406,7 +1423,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private checkAndTriggerWarnings(): void {
     const now = Date.now();
     
-    // Increased thresholds to prevent false positives and looping alerts
+    // FIXED: Only handle looking away warnings here
+    // Face detection warnings (noFace, multipleFaces) are handled directly in the face detection logic
+    // to prevent duplicate warnings and conflicts
     const current = this.eyeTrackingData.value;
     if (this.consecutiveFramesLookingAway >= 30 && !this.isBlinking && current.faceDetected && current.confidence >= 0.65) { // ~1 second at 30fps, gated
       if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
@@ -1416,21 +1435,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (this.consecutiveFramesNoFace >= 30) { // ~1 second at 30fps
-      if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
-        this.triggerWarning('Please ensure your face is visible in the camera frame.');
-        this.lastWarningTime = now;
-        this.consecutiveFramesNoFace = 0; // Reset counter after warning
-      }
-    }
-
-    if (this.consecutiveFramesMultipleFaces >= 30) { // ~1 second at 30fps
-      if (now - this.lastWarningTime > this.WARNING_COOLDOWN) {
-        this.triggerWarning('Please ensure you are alone during the assessment.');
-        this.lastWarningTime = now;
-        this.consecutiveFramesMultipleFaces = 0;
-      }
-    }
+    // REMOVED: Face detection warnings are handled directly in the face detection logic
+    // This prevents duplicate warnings and conflicts between the two warning systems
+    // - No face detection: handled in processFaceMeshResultsSmoothly() with proper cooldowns
+    // - Multiple faces detection: handled in processFaceMeshResultsSmoothly() with proper cooldowns
   }
 
   private calculateProductionGaze(landmarks: any[]): {
@@ -1653,7 +1661,46 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     this.lastViolationTime = now;
     const currentData = this.eyeTrackingData.value;
     
-    const { backendViolationType, severity } = this.mapWarningToBackendType(warningMessage);
+    // Map violation type to backend format - use violation type directly for all violations
+    let backendViolationType: string;
+    let severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    
+    switch (violationType) {
+      case 'looking-up':
+        backendViolationType = 'LOOKING_UP';
+        severity = 'MEDIUM';
+        break;
+      case 'looking-down':
+        backendViolationType = 'LOOKING_DOWN';
+        severity = 'MEDIUM';
+        break;
+      case 'looking-left':
+        backendViolationType = 'LOOKING_LEFT';
+        severity = 'MEDIUM';
+        break;
+      case 'looking-right':
+        backendViolationType = 'LOOKING_RIGHT';
+        severity = 'MEDIUM';
+        break;
+      case 'no-face':
+        backendViolationType = 'NO_FACE';
+        severity = 'MEDIUM';
+        break;
+      case 'multiple-faces':
+        backendViolationType = 'MULTIPLE_FACES';
+        severity = 'HIGH';
+        break;
+      case 'looking-away':
+        backendViolationType = 'LOOKING_AWAY';
+        severity = 'MEDIUM';
+        break;
+      default:
+        // Fallback to message-based mapping for unknown violation types
+        const mapped = this.mapWarningToBackendType(warningMessage);
+        backendViolationType = mapped.backendViolationType;
+        severity = mapped.severity;
+        break;
+    }
     
     console.log('🎯 Capturing eye tracking violation:', {
       warningMessage,
@@ -1723,14 +1770,41 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     
     this.sendViolationToBackend(violation);
     
-    this.violationDetected.emit(violation);
+    // Emit violation with correct structure for bot-interview component
+    const violationForBotInterview = {
+      type: this.mapViolationTypeToBotInterview(violationType),
+      message: warningMessage,
+      violationType: violation.violationType,
+      severity: violation.severity,
+      timestamp: violation.timestamp,
+      confidence: violation.confidenceScore
+    };
+    
+    this.violationDetected.emit(violationForBotInterview);
+  }
+
+  private mapViolationTypeToBotInterview(violationType: string): string {
+    switch (violationType) {
+      case 'no-face':
+        return 'face_not_visible';
+      case 'multiple-faces':
+        return 'multiple_faces';
+      case 'looking-away':
+      case 'looking-up':
+      case 'looking-down':
+      case 'looking-left':
+      case 'looking-right':
+        return 'looking_away'; // Map all gaze violations to looking_away for bot-interview
+      default:
+        return 'unknown';
+    }
   }
 
   private mapWarningToBackendType(warningMessage: string): { backendViolationType: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' } {
-    if (warningMessage.includes('maintain focus on the screen')) {
-      return { backendViolationType: 'LOOKING_AWAY', severity: 'MEDIUM' };
+    if (warningMessage.includes('maintain focus on the screen') || warningMessage.includes('Please look at the screen during the assessment')) {
+      return { backendViolationType: 'LOOKING_LEFT', severity: 'MEDIUM' };
     } else if (warningMessage.includes('looking away')) {
-      return { backendViolationType: 'LOOKING_AWAY', severity: 'MEDIUM' };
+      return { backendViolationType: 'LOOKING_LEFT', severity: 'MEDIUM' };
     } else if (warningMessage.includes('face not detected') || warningMessage.includes('face is visible') || warningMessage.includes('ensure your face is visible')) {
       return { backendViolationType: 'NO_FACE', severity: 'MEDIUM' };
     } else if (warningMessage.includes('multiple faces') || warningMessage.includes('alone')) {
@@ -1770,8 +1844,8 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }, 5000);
     
     let violationType = 'unknown';
-    if (message.includes('maintain focus on the screen')) violationType = 'looking-away';
-    else if (message.includes('looking away')) violationType = 'looking-away';
+    if (message.includes('maintain focus on the screen') || message.includes('Please look at the screen during the assessment')) violationType = 'looking-left';
+    else if (message.includes('looking away')) violationType = 'looking-left';
     else if (message.includes('face is visible') || message.includes('face not detected') || message.includes('ensure your face is visible')) violationType = 'no-face';
     else if (message.includes('alone') || message.includes('multiple faces')) violationType = 'multiple-faces';
     else if (message.includes('Looking up is not allowed')) violationType = 'looking-up';

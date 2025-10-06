@@ -278,38 +278,38 @@ export class BotViolationTrackingService {
       throw new Error('No active session to send violation data');
     }
     
-    // Create payload for immediate violation - send current cumulative counts
+    // Create payload for immediate violation - send 1 for the specific violation, 0 for others
     const payload: UnifiedViolationPayload = {
       InterviewScheduledID: this.currentSession.interviewScheduledID,
       
-      // Send current violation counters - this ensures database shows actual counts
-      LookingAway: this.violationCounters.LookingAway,
-      NoFace: this.violationCounters.NoFace,
-      MultipleFaces: this.violationCounters.MultipleFaces,
-      LookingUp: this.violationCounters.LookingUp,
-      LookingDown: this.violationCounters.LookingDown,
-      LookingLeft: this.violationCounters.LookingLeft,
-      LookingRight: this.violationCounters.LookingRight,
+      // Send 1 for the specific violation that was triggered, 0 for all others
+      LookingAway: violation.violationType === 'LOOKING_AWAY' ? 1 : 0,
+      NoFace: violation.violationType === 'NO_FACE' ? 1 : 0,
+      MultipleFaces: violation.violationType === 'MULTIPLE_FACES' ? 1 : 0,
+      LookingUp: violation.violationType === 'LOOKING_UP' ? 1 : 0,
+      LookingDown: violation.violationType === 'LOOKING_DOWN' ? 1 : 0,
+      LookingLeft: violation.violationType === 'LOOKING_LEFT' ? 1 : 0,
+      LookingRight: violation.violationType === 'LOOKING_RIGHT' ? 1 : 0,
       
-      VoiceDetected: this.violationCounters.VoiceDetected,
-      MultipleVoiceDetected: this.violationCounters.MultipleVoiceDetected,
+      VoiceDetected: violation.violationType === 'VOICE_DETECTED' ? 1 : 0,
+      MultipleVoiceDetected: violation.violationType === 'MULTIPLE_VOICE_DETECTED' ? 1 : 0,
       
-      CopyingAttempt: this.violationCounters.CopyingAttempt,
-      ScreenshotAttempt: this.violationCounters.ScreenshotAttempt,
-      TabSwitching: this.violationCounters.TabSwitching,
-      ForbiddenKey: this.violationCounters.ForbiddenKey,
+      CopyingAttempt: violation.violationType === 'COPYING_ATTEMPT' ? 1 : 0,
+      ScreenshotAttempt: violation.violationType === 'SCREENSHOT_ATTEMPT' ? 1 : 0,
+      TabSwitching: violation.violationType === 'TAB_SWITCHING' ? 1 : 0,
+      ForbiddenKey: violation.violationType === 'FORBIDDEN_KEY' ? 1 : 0,
       
       // Additional metadata
       SessionEndReason: 'IMMEDIATE_VIOLATION',
-      TotalViolations: this.getTotalViolationCount(), // Send actual total, not just 1
+      TotalViolations: this.getTotalViolationCount(), // Send 1 for each violation call
       SessionDurationMinutes: this.getSessionDurationMinutes()
     };
     
-    console.log('🚀 Sending immediate violation data to backend:', {
+    console.log('🚀 Sending immediate violation data to backend (count=1):', {
       trackingType,
       violationType: violation.violationType,
       currentCounters: { ...this.violationCounters },
-      totalViolations: this.getTotalViolationCount(),
+      sendingCount: 1,
       payload
     });
     

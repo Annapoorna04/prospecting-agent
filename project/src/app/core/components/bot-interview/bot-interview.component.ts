@@ -77,6 +77,9 @@ export class BotInterviewComponent implements OnDestroy {
   private warningAutoHideTimer: any;
   interviewScheduleID: number = 0;
   showSubmitConfirmation: boolean = false;
+  
+  // Debug flag - set to true to enable F12 dev tools access
+  private readonly DEBUG_MODE = false;
   isFacialTracking: boolean = false;
   candidateId: string = '';
   sessionId: string = '';
@@ -114,6 +117,11 @@ export class BotInterviewComponent implements OnDestroy {
   @HostListener('document:keydown', ['$event'])
   onKeyDownGlobal(event: KeyboardEvent): void {
     if (this.showInterviewModal && this.interviewStarted) {
+      // Allow F12 when debug mode is enabled
+      if (this.DEBUG_MODE && event.key === 'F12') {
+        return; // Allow F12 in debug mode
+      }
+      
       // Disable F12, F5, Ctrl+F5, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source), Ctrl+S (save)
       if (event.key === 'F12' || event.key === 'F5' || 
           (event.ctrlKey && event.key === 'F5') ||
@@ -272,6 +280,10 @@ export class BotInterviewComponent implements OnDestroy {
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
   ) {
+    // Debug mode notification
+    if (this.DEBUG_MODE && isPlatformBrowser(this.platformId)) {
+      console.log('🐛 DEBUG MODE ENABLED: F12 dev tools access is allowed');
+    }
   }
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
@@ -1203,13 +1215,17 @@ export class BotInterviewComponent implements OnDestroy {
   async submitInterviewAndStopRecording() {
     try {
       this.loadingService.showLoading(); 
+      
+      // Show analyzing message instead of uploading message
       this.toastService.add({
         severity: 'info',
-        summary: 'Uploading Recording',
-        detail: 'Please wait while we upload your recording...'
+        summary: 'Processing Interview',
+        detail: 'Analyzing the interview...'
       });
+      
       await new Promise(resolve => setTimeout(resolve, 3000));    
       const multipartCompleteSuccess = await this.ensureAllChunksUploadedAndComplete();
+      
       if (multipartCompleteSuccess) {
         this.submitBotInterview();
         if (this.isFacialTracking) {
@@ -1221,30 +1237,23 @@ export class BotInterviewComponent implements OnDestroy {
         await this.stopRecording();
         this.interviewStarted = false;
         this.interviewCompleted = true;
+        
+        // Hide loading and navigate to homepage after upload
         this.loadingService.hideLoading();
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Interview Submitted',
-          detail: 'Your interview has been submitted successfully!'
-        });
+        this.forceCleanupAndNavigateHome();
       } else {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Upload Failed',
-          detail: 'Failed to upload recording. Please try again.',
-          life: 10000
-        });
-        this.interviewStarted = true;
-        this.interviewCompleted = false;
+        // Still navigate to homepage even if upload fails (as requested)
+        this.interviewStarted = false;
+        this.interviewCompleted = true;
         this.loadingService.hideLoading();
+        this.forceCleanupAndNavigateHome();
       }
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Upload Error',
-        detail: 'Failed to complete interview submission: ' + (error as Error).message
-      });
+      // Navigate to homepage even on error (as requested)
+      this.interviewStarted = false;
+      this.interviewCompleted = true;
       this.loadingService.hideLoading();
+      this.forceCleanupAndNavigateHome();
     }
   }
   terminateTest() {
@@ -1539,11 +1548,8 @@ export class BotInterviewComponent implements OnDestroy {
     const uploadPromise = this.uploadChunkToS3(chunk, partNumber);
     this.pendingUploads.push(uploadPromise);
     uploadPromise.catch(error => {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Upload Error',
-        detail: `Failed to upload chunk ${partNumber}: ${error.message}`
-      });
+      // Hide upload error messages as requested
+      console.error(`Failed to upload chunk ${partNumber}:`, error);
     });
   }
   private async uploadChunkToS3(chunk: Blob, partNumber: number) {
@@ -1872,13 +1878,8 @@ export class BotInterviewComponent implements OnDestroy {
           } else {
             this.selectedSkillId = null;
             this.currentSelectedQuestion = 0;
-            if (isPlatformBrowser(this.platformId)) {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error: Bot Interview',
-                detail: res.message || 'Interview submission failed'
-              });
-            }
+            // Hide error messages as requested - just navigate to homepage
+            this.forceCleanupAndNavigateHome();
           }
         },
         error: (err: any) => {
@@ -1904,21 +1905,15 @@ export class BotInterviewComponent implements OnDestroy {
                 });
               }
             } else {
-              this.toastService.add({
-                severity: 'error',
-                summary: 'Error: Bot Interview',
-                detail: this.userService.getErrorMassage() || 'Failed to submit interview'
-              });
+              // Hide error messages as requested - just navigate to homepage
+              this.forceCleanupAndNavigateHome();
             }
           }
         }
       });
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Error: Bot Interview',
-        detail: 'Failed to submit interview: ' + (error as Error).message
-      });
+      // Hide error messages as requested - just navigate to homepage
+      this.forceCleanupAndNavigateHome();
     }
   }
   async onInterviewCompleted() {
@@ -2005,6 +2000,9 @@ export class BotInterviewComponent implements OnDestroy {
           break;
         case 'multiple_faces':
           this.warningMessage = 'Warning! Multiple faces detected. Please ensure only you are visible in the camera.';
+          break;
+        case 'looking_away':
+          this.warningMessage = 'Warning! Please look at the screen during the assessment.';
           break;
         case 'tab_switch':
           this.warningMessage = 'Warning! Tab switching detected. Please stay on the interview page.';
@@ -2366,11 +2364,8 @@ export class BotInterviewComponent implements OnDestroy {
         detail: 'Upload process test completed successfully'
       });
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Upload Test Failed',
-        detail: `Upload test failed: ${error}`
-      });
+      // Hide upload test error messages as requested
+      console.error('Upload test failed:', error);
     }
   }
   public getUploadStatus(): any {
@@ -2390,35 +2385,23 @@ export class BotInterviewComponent implements OnDestroy {
     try {
       const success = await this.ensureAllChunksUploadedAndComplete();
       if (success) {
-        this.toastService.add({
-          severity: 'success',
-          summary: 'Upload Complete',
-          detail: 'All uploads completed successfully'
-        });
+        // Hide upload success messages as requested
+        console.log('All uploads completed successfully');
       } else {
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Upload Failed',
-          detail: 'Failed to complete uploads'
-        });
+        // Hide upload failure messages as requested
+        console.error('Failed to complete uploads');
       }
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Upload Failed',
-        detail: `Failed to complete uploads: ${error}`
-      });
+      // Hide upload error messages as requested
+      console.error('Failed to complete uploads:', error);
     }
   }
   public async retrySubmitProcess(): Promise<void> {
     try {
       await this.submitInterviewAndStopRecording();
     } catch (error) {
-      this.toastService.add({
-        severity: 'error',
-        summary: 'Retry Failed',
-        detail: 'Failed to retry submission process'
-      });
+      // Hide retry error messages as requested
+      console.error('Failed to retry submission process:', error);
     }
   }
   public async testMultipartCompletionAPI(): Promise<boolean> {
