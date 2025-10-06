@@ -93,6 +93,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
   companyId: number | undefined;
   activeTabIndex = 0
   activeTabSubIndex = 1
+  isTabRefreshing = false
   jobDataMap: { [key: string]: { [key: number]: string } } = {
     payScalePeriodsMap: {
       1: 'Daily',
@@ -719,6 +720,9 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
     } else {
       this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=${index.index}`)
     }
+    
+    // Refresh data when switching tabs
+    this.refreshTabData(index.index);
   }
   changeSubIndex(event: any) {
     this.activeTabSubIndex = event.index
@@ -1431,5 +1435,91 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
       top: 0,
       behavior: 'smooth'
     });
+  }
+
+  // Refresh data based on active tab
+  refreshTabData(tabIndex: number) {
+    this.isTabRefreshing = true;
+    
+    switch (tabIndex) {
+      case 0: // Overview tab
+        this.refreshOverviewData();
+        break;
+      case 1: // Jobseekers Applied tab
+        this.refreshJobseekersAppliedData();
+        break;
+      case 2: // Scheduled Interviews tab
+        this.refreshScheduledInterviewsData();
+        break;
+      default:
+        this.isTabRefreshing = false;
+        break;
+    }
+  }
+
+  // Refresh Overview tab data
+  refreshOverviewData() {
+    // Refresh job summary statistics
+    this.getJobSummaryData();
+    
+    // Refresh job post data if needed
+    if (this.jobPostID) {
+      this.loadingService.showLoading();
+      const jobPostObservable = this.clientPage ? 
+        this.jobPostService.getJobPostByJobPostIdClient(this.jobPostID) : 
+        this.jobPostService.getJobPostByJobPostId(this.jobPostID);
+      
+      jobPostObservable.subscribe({
+        next: (response) => {
+          this.jobPostData = response.data;
+          this.jobPostData.jobPostInterviewDetails = this.jobPostData.jobPostInterviewDetails.map((detail: any) => {
+            const isCodingTestRound = detail.interviewType === 4 && detail.isCodeTest === true || (detail.interviewType === 2 && detail.isCodeTest === true);
+            if (isCodingTestRound && !detail.difficultyLevels) {
+              detail.difficultyLevels = 'Not Selected';
+            }
+            return detail;
+          });
+          this.loadingService.hideLoading();
+          this.isTabRefreshing = false;
+        },
+        error: (err) => {
+          this.loadingService.hideLoading();
+          this.isTabRefreshing = false;
+          this.toastService.add({
+            summary: 'Refresh Error',
+            severity: 'error',
+            detail: 'Failed to refresh job data',
+          });
+        }
+      });
+    } else {
+      this.isTabRefreshing = false;
+    }
+  }
+
+  // Refresh Jobseekers Applied tab data
+  refreshJobseekersAppliedData() {
+    // Clear any cached data for applied candidates
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("job-seekers-applied-filter");
+    }
+    
+    // Set a timeout to reset the loading state
+    setTimeout(() => {
+      this.isTabRefreshing = false;
+    }, 1000);
+  }
+
+  // Refresh Scheduled Interviews tab data
+  refreshScheduledInterviewsData() {
+    // Clear any cached data for interviews
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("job-summary-filter");
+    }
+    
+    // Set a timeout to reset the loading state
+    setTimeout(() => {
+      this.isTabRefreshing = false;
+    }, 1000);
   }
 }

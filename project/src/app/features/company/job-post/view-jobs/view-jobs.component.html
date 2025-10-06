@@ -13,7 +13,10 @@
         <!-- Job details============================================================================ -->
         <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
           <p-tabPanel header="Overview">
-            <ng-container *ngIf="checkRole()">
+            <div *ngIf="isTabRefreshing && activeTabIndex === 0" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+              <hb-spinner></hb-spinner>
+            </div>
+            <ng-container *ngIf="checkRole() && !(isTabRefreshing && activeTabIndex === 0)">
               <!-- Job Summary Section -->
               <div class="job-summary-box" *ngIf="checkJobSummaryPermissions()">
                 <div class="job-summary-heading">Job Summary</div>
@@ -361,14 +364,20 @@
           <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
             header="Jobseekers Applied">
             <div *ngIf="activeTabIndex == 1">
-              <hb-view-applied-candidate *ngIf="this.jobPostData" [jobId]="jobPostID" [jobPostCode]="jobPostCode"
+              <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+                <hb-spinner></hb-spinner>
+              </div>
+              <hb-view-applied-candidate *ngIf="this.jobPostData && !isTabRefreshing" [jobId]="jobPostID" [jobPostCode]="jobPostCode"
                 [jobData]="this.jobPostData" [candidateName]="this.searchParameter"
                 [isJobExpired]="isJobExpired"></hb-view-applied-candidate>
             </div>
           </p-tabPanel>
           <p-tabPanel *ngIf="checkPOC() || checkWatcher() || companySerice.getRoleManagementPrivilege(2,'Job Interview Details',true)"
             header="Scheduled Interviews">
-            <hb-interviews [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
+            <div *ngIf="isTabRefreshing" class="d-flex justify-content-center align-items-center" style="height: 200px;">
+              <hb-spinner></hb-spinner>
+            </div>
+            <hb-interviews *ngIf="!isTabRefreshing" [jobPostID]="jobPostID" [companyID]="companyID" [userID]="userID" [fromInnerTab]="true"
               [showSubTabs]="false" [isSpecial]="false"></hb-interviews>
           </p-tabPanel>
         </p-tabView>

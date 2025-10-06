@@ -1,6 +1,6 @@
 <div [ngClass]="fromInnerTab ? '' : 'page-container'">
    <hb-header-navbar *ngIf="!fromInnerTab" feature="company"></hb-header-navbar>
-   <div class="row m-0" [formGroup]="filterForm" style="padding: 1.25rem;">
+   <div class="row m-0" [formGroup]="filterForm" style="padding:0rem 1.25rem 1.25rem 1.25rem;">
       <div class="col-lg-9" style="padding: 0px !important">
          <!-- Interview Status Tabs - Only show when showSubTabs is true -->
          <div *ngIf="showSubTabs" class="interview-status-tabs d-flex align-items-center">
