@@ -2548,6 +2548,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
+      'FinalReview',
       'ActionNeeded',
       'Shortlisted'
     ];
@@ -2566,6 +2567,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
+      'FinalReview',
       'ActionNeeded',
       'Shortlisted'  // Add Shortlisted to show feedback for completed interviews
     ];

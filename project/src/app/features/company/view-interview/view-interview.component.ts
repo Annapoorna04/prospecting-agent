@@ -1143,6 +1143,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
+      'FinalReview',
       'ActionNeeded',
       'Shortlisted'
     ];
@@ -1161,6 +1162,7 @@ export class ViewInterviewComponent implements AfterViewInit {
       'Rejected',
       'OnHold',
       'DecisionPending',
+      'FinalReview',
       'ActionNeeded',
       'Shortlisted'  // Add Shortlisted to show feedback for completed interviews
     ];
