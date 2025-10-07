@@ -1,0 +1,879 @@
+// Material Design typography override
+:host ::ng-deep .mat-typography h1 {
+  font-family: Poppins !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  color: #222 !important;
+}
+
+.verification-container {
+  min-height: 100vh;
+  padding: 1rem 2rem;
+  max-width: 1041px;
+  margin: 0 auto;
+
+  // Header Section
+  .verification-header {
+    text-align: center;
+    margin-bottom: 1rem;
+
+    .header-icon {
+      width: 30px;
+      height: 30px;
+      background: #004D73;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0px auto 0.5rem auto;
+      box-shadow: 0 3px 10px rgba(0, 77, 115, 0.3);
+
+      img {
+        width: 50px;
+        height: 40px;
+        object-fit: contain;
+      }
+    }
+
+    h1 {
+      color: #222;
+      font-family: Poppins !important;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 500;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .header-description {
+      color: #797979;
+      font-family: Poppins !important;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 130%;
+      text-align: left;
+      margin: 0;
+    }
+  }
+
+  // Cards Container - aligns with subheading text boundaries
+  .cards-container {
+    margin-top: 0.5rem;
+  }
+
+  // Individual Verification Cards
+  .verification-card {
+    background: #FFF;
+    border-radius: 24px;
+    border: 1px solid #C6C6C6;
+    box-shadow: none;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    width: 100%;
+
+    .section-header {
+      display: flex;
+      align-items: center;
+
+      .step-badge {
+        width: 21px;
+        height: 21px;
+        background: #1e3a8a;
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.75rem;
+        margin-right: 0.5rem;
+      }
+
+      h2 {
+        color: #000;
+        font-family: Poppins !important;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        margin: 0;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+
+      .form-label {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+
+        .required {
+          color: #dc2626;
+          margin-left: 0.25rem;
+        }
+      }
+
+      .error-message {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+      }
+
+      // Upload Area Styling
+      .upload-area {
+        background: #F5FCFF;
+        border: 1px dashed #52ABD7;
+        border-radius: 8px;
+        padding: 1rem 0.75rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 0.5rem;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+          background: #f1f5f9;
+          border-color: #2563eb;
+        }
+
+        .upload-content {
+          .upload-icon {
+            width: 5.5rem;
+            height: 3.5rem;
+            margin-bottom: 0.75rem;
+            object-fit: contain;
+          }
+
+          .upload-text {
+            color: #004D73;
+            font-family: Poppins !important;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 400;
+            margin: 0 0 0.75rem 0;
+            line-height: 1.5;
+          }
+
+          .take-photo-btn {
+            margin-top: 0.25rem;
+          }
+        }
+      }
+
+      // Camera Interface Styles
+      .camera-interface {
+        .camera-container {
+          position: relative;
+          background: #000;
+          border-radius: 12px;
+          overflow: hidden;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+          margin-top: 0.5rem;
+
+          video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+          }
+
+          .camera-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+            padding: 1rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+
+            .capture-btn {
+              ::ng-deep .p-button {
+                background: #22BD52;
+                border: 1px solid #22BD52;
+                color: white;
+                padding: 0.75rem 1.5rem;
+                border-radius: 50px;
+                font-weight: 500;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+                font-family: Poppins;
+                font-size: 12px;
+
+                &:hover {
+                  background: #1ea848;
+                  transform: scale(1.05);
+                }
+
+                &:disabled {
+                  opacity: 0.6;
+                  cursor: not-allowed;
+                }
+              }
+            }
+
+            .cancel-btn {
+              ::ng-deep .p-button {
+                background: rgba(255, 255, 255, 0.2);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                color: white;
+                padding: 0.75rem 1.5rem;
+                border-radius: 50px;
+                font-weight: 500;
+                font-family: Poppins;
+                font-size: 12px;
+
+                &:hover {
+                  background: rgba(255, 255, 255, 0.3);
+                  transform: scale(1.05);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Image Preview Styles - Positioned like 2nd image
+      .image-preview {
+        position: relative;
+        display: inline-block; // Change from flex to inline-block
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+
+        .preview-image {
+          width: 250px;
+          height: 250px;
+          object-fit: cover;
+          border-radius: 12px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          transition: all 0.3s ease;
+          border: 2px solid transparent;
+          display: block; // Ensure image is block element
+        }
+
+        &:hover .preview-image {
+          filter: blur(3px); // Blur effect on hover
+          border: 2px solid #3b82f6; // Blue border on hover
+          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); // Blue shadow
+        }
+
+        .preview-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 250px; // Match image width exactly
+          height: 250px; // Match image height exactly
+          background: rgba(0, 0, 0, 0.3);
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          transition: opacity 0.3s ease;
+        }
+
+        &:hover .preview-overlay {
+          opacity: 1; // Show overlay when hovering over image container
+        }
+
+        .preview-overlay .delete-icon {
+          width: 40px;
+          height: 40px;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+
+          &:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+          }
+
+          &:active {
+            transform: scale(0.95);
+          }
+        }
+      }
+
+      // Take Photo Button
+      .take-photo-btn {
+        ::ng-deep .p-button {
+          background: #22BD52;
+          border: 1.6px solid #22BD52;
+          color: #ffffff;
+          padding: 10px 18px;
+          font-size: 1rem;
+          font-family: Poppins;
+          font-size: 12px;
+          font-weight: 500;
+          border-radius: 24px;
+          box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: #1ea848;
+            border-color: #1ea848;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+          }
+
+          &:focus {
+            box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
+          }
+        }
+      }
+    }
+
+    // PrimeNG specific styling
+    ::ng-deep {
+      .p-dropdown {
+        width: 100%;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        transition: border-color 0.3s ease;
+
+        &:hover {
+          border-color: #3b82f6;
+        }
+
+        &.p-focus {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+      }
+
+      .p-inputtext {
+        width: 100%;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 0.75rem;
+        font-size: 1rem;
+        transition: border-color 0.3s ease;
+
+        &:hover {
+          border-color: #3b82f6;
+        }
+
+        &:focus {
+          border-color: #3b82f6;
+          box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+          outline: none;
+        }
+      }
+    }
+  }
+
+  // Reference Verification Section
+  .reference-form-container {
+    .reference-inputs {
+      margin-bottom: 1rem;
+
+        .input-row {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: end;
+
+        .input-group {
+          position: relative;
+
+          .input-label {
+            color: #344054;
+            font-family: Poppins;
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.5rem;
+          }
+
+          .supervisor-input,
+          .email-input {
+            width: calc(100% - 2rem);
+            padding: 10px 14px;
+            border: 1px solid #D0D5DD;
+            border-radius: 8px;
+            background: #FFF;
+            font-family: Poppins, sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+            color: #101828;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+            &:focus {
+              outline: none;
+              border-color: #004D73;
+              box-shadow: 0 0 0 4px rgba(0, 77, 115, 0.1);
+            }
+
+            &::placeholder {
+              color: #667085;
+            }
+          }
+
+          .email-input {
+            padding-right: 2.5rem;
+          }
+
+          .delete-btn {
+            position: absolute;
+            right: 0.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+
+            &:hover {
+              background: #fef2f2;
+            }
+
+            img {
+              width: 16px;
+              height: 16px;
+              object-fit: contain;
+              margin-top: 27px;
+            }
+          }
+        }
+      }
+    }
+
+    .add-reference-btn {
+      ::ng-deep .p-button {
+        background: transparent;
+        border: 1.6px solid #19B00C;
+        color: #19B00C;
+        padding: 6px 22px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 24px;
+        box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: #19B00C;
+          border-color: #19B00C;
+          color: #ffffff;
+          transform: translateY(-1px);
+          box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+        }
+
+        &:focus {
+          box-shadow: 0 0 0 3px rgba(25, 176, 12, 0.2);
+        }
+      }
+    }
+  }
+
+    // Submit Section
+    .submit-section {
+      text-align: center;
+      margin-top: 2rem;
+      
+      .button-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .back-btn {
+        ::ng-deep .p-button {
+          background: #FFFFFF;
+          border: 1.6px solid #19B00C;
+          color: #19B00C;
+          padding: 10px 69px;
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 600;
+          border-radius: 24px;
+          box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: #f8f9fa;
+            border-color: #1ea848;
+            color: #1ea848;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+          }
+
+          &:focus {
+            box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
+          }
+        }
+      }
+
+      .submit-btn {
+        ::ng-deep .p-button {
+          background: #22BD52;
+          border: 1px solid #22BD52;
+          color: #FFF;
+          padding: 10px 69px;
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 600;
+          border-radius: 24px;
+          box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: #1ea848;
+            border-color: #1ea848;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+          }
+
+          &:focus {
+            box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
+          }
+        }
+      }
+    }
+
+  // Verified State
+  .verified-state {
+    .verification-success {
+      text-align: center;
+      padding: 2rem;
+      background: #f0fdf4;
+      border-radius: 16px;
+      border: 2px solid #10b981;
+
+      .success-icon {
+        font-size: 4rem;
+        color: #10b981;
+        margin-bottom: 1rem;
+      }
+
+      h3 {
+        color: #10b981;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      p {
+        color: #6b7280;
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .kyc-details {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+        border: 1px solid #e5e7eb;
+
+        h4 {
+          color: #1f2937;
+          font-size: 1.1rem;
+          font-weight: 600;
+          margin-bottom: 1rem;
+        }
+
+        .detail-item {
+          display: flex;
+          justify-content: space-between;
+          margin-bottom: 0.5rem;
+          padding: 0.5rem 0;
+          border-bottom: 1px solid #f3f4f6;
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          .label {
+            font-weight: 600;
+            color: #374151;
+          }
+
+          .value {
+            color: #6b7280;
+          }
+        }
+      }
+    }
+  }
+
+  // Action Buttons
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+
+    .proceed-btn {
+      ::ng-deep .p-button {
+        background: #3b82f6;
+        border-color: #3b82f6;
+        padding: 0.75rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: #2563eb;
+          border-color: #1d4ed8;
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+      }
+    }
+
+    }
+
+    // Action Buttons
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+
+      .proceed-btn {
+        ::ng-deep .p-button {
+          background: #3b82f6;
+          border-color: #3b82f6;
+          padding: 0.75rem 2rem;
+          font-size: 1rem;
+          font-weight: 600;
+          border-radius: 8px;
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: #2563eb;
+            border-color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+          }
+        }
+      }
+
+    }
+  }
+
+// Responsive design
+@media (max-width: 768px) {
+  .verification-container {
+    padding: 1rem;
+
+    .verification-header {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .header-description {
+        font-size: 1rem;
+      }
+    }
+
+    .verification-card {
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+
+      .reference-form-container {
+        .reference-inputs {
+          .input-row {
+            grid-template-columns: 1fr;
+          }
+        }
+      }
+    }
+
+    .action-buttons {
+      flex-direction: column;
+      align-items: center;
+
+      .proceed-btn {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+  }
+}
+
+// Camera Modal Styles
+.camera-modal {
+  ::ng-deep .p-dialog {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    z-index: 10000 !important; // Ensure modal is on top
+  }
+
+  ::ng-deep .p-dialog-header {
+    display: none;
+  }
+
+  ::ng-deep .p-dialog-content {
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .camera-modal-content {
+    position: relative;
+    background: #000;
+    border-radius: 16px;
+    overflow: hidden;
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.1);
+      }
+
+      i {
+        font-size: 16px;
+      }
+    }
+
+    .camera-view {
+      position: relative;
+      width: 100%;
+      height: 400px;
+
+      video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .camera-actions {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+        padding: 2rem 1rem 1rem;
+        display: flex;
+        justify-content: center;
+
+        .take-photo-modal-btn {
+          ::ng-deep .p-button {
+            background: #22BD52;
+            border: 1px solid #22BD52;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: Poppins;
+            font-size: 14px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: #1ea848;
+              transform: scale(1.05);
+              box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
+            }
+
+            &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+              transform: none;
+            }
+          }
+        }
+      }
+    }
+
+    .captured-image-view {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      display: flex;
+      flex-direction: column;
+
+      .captured-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .image-actions {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+        padding: 2rem 1rem 1rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+
+        .retake-modal-btn {
+          ::ng-deep .p-button {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #374151;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: Poppins;
+            font-size: 14px;
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: white;
+              transform: scale(1.05);
+            }
+          }
+        }
+
+        .proceed-modal-btn {
+          ::ng-deep .p-button {
+            background: #22BD52;
+            border: 1px solid #22BD52;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-family: Poppins;
+            font-size: 14px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: #1ea848;
+              transform: scale(1.05);
+              box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
+            }
+          }
+        }
+      }
+    }
+  }
+}

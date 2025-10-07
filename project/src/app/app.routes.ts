@@ -134,6 +134,9 @@ export const routes: Routes = [
     path: 'virtual-interview-login/:interviewId', component: VirtualInterviewLoginComponent,
   },
   {
+    path: 'user-idverification', canActivate: [HomeGuard], loadChildren: () => import('./features/user-idverification/user-idverification.module').then(m => m.UserIdverificationModule)
+  },
+  {
     path: '404', component: A404PageComponent
   },
   {

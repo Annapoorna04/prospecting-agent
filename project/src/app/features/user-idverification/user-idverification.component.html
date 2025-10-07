@@ -1,0 +1,233 @@
+<hb-navbar [hideLogout]="true"></hb-navbar>
+<div class="verification-container">
+  <div class="verification-header">
+    <div class="header-icon">
+      <img src="assets/images-v2/VerificationHeading.svg" alt="Verification Icon">
+    </div>
+    <h1>Account Verification</h1>
+    <p class="header-description">
+      Help us improve your experience by sharing your thoughts about the interview and our platform. 
+      Your feedback is valuable and will help us serve you better.
+    </p>
+  </div>
+
+  <!-- Cards Container -->
+  <div class="cards-container" *ngIf="!isKYCVerified">
+    <!-- Card 1: Identity Verification -->
+    <div class="verification-card">
+      <div class="section-header">
+        <div class="step-badge">1</div>
+        <h2>Verify your Identity</h2>
+      </div>
+      
+      <div class="kyc-form-container">
+        <form [formGroup]="kycForm" (ngSubmit)="submitKYCForm()">
+          
+          <!-- Selfie Image Upload Only -->
+          <div class="form-group">
+            <!-- Show captured image preview if available (outside blue border) -->
+            <div class="image-preview" *ngIf="capturedImage !== null && capturedImage !== '' && capturedImage !== undefined">
+              <img [src]="capturedImage" alt="Captured Selfie" class="preview-image">
+              <div class="preview-overlay" (click)="deleteCapturedImage()">
+                <img 
+                  src="assets/images-v2/delete.svg" 
+                  alt="Delete" 
+                  class="delete-icon">
+              </div>
+            </div>
+            
+            <!-- Upload Area (only for take photo interface) -->
+            <div class="upload-area" *ngIf="capturedImage === null || capturedImage === '' || capturedImage === undefined">
+              <!-- Show upload interface if no image captured -->
+              <div class="upload-content">
+                <img src="assets/images-v2/cameraicon.svg" alt="Camera" class="upload-icon">
+                <p class="upload-text">Take a photo of the front side of your face</p>
+                <p-button 
+                  label="Take photo" 
+                  type="button"
+                  severity="success"
+                  icon="pi pi-camera"
+                  (onClick)="openCamera()"
+                  class="take-photo-btn">
+                </p-button>
+              </div>
+            </div>
+            
+            <div class="error-message" *ngIf="kycForm.get('selfieImage')?.invalid && kycForm.get('selfieImage')?.touched">
+              Selfie image is required
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- Card 2: Reference Verification -->
+    <div class="verification-card">
+      <div class="section-header">
+        <div class="step-badge">2</div>
+        <h2>Reference Verification</h2>
+      </div>
+      
+      <div class="reference-form-container">
+        <div class="reference-inputs" *ngFor="let reference of references; let i = index">
+          <div class="input-row">
+            <div class="input-group">
+              <label class="input-label">Supervisor/ Reporting Manager</label>
+              <input 
+                type="text" 
+                pInputText 
+                placeholder="Type name"
+                [(ngModel)]="reference.supervisor"
+                class="supervisor-input">
+            </div>
+            
+            <div class="input-group">
+              <label class="input-label">Email id</label>
+              <input 
+                type="email" 
+                pInputText 
+                placeholder="Type email"
+                [(ngModel)]="reference.email"
+                class="email-input">
+              <button 
+                type="button" 
+                class="delete-btn"
+                (click)="removeReference(i)">
+                <img src="assets/images-v2/delete.svg" alt="Delete">
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <p-button 
+          label="+ Add Reference" 
+          type="button"
+          severity="success"
+          [outlined]="true"
+          (onClick)="addReference()"
+          class="add-reference-btn">
+        </p-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Already Verified State -->
+  <div class="verified-state" *ngIf="isKYCVerified">
+    <div class="verification-success">
+      <i class="pi pi-check-circle success-icon"></i>
+      <h3>ID Verification Completed</h3>
+      <p>Your identity has been successfully verified.</p>
+      
+      <div class="kyc-details" *ngIf="kycDetails">
+        <h4>Verification Details:</h4>
+        <div class="detail-item">
+          <span class="label">Document Type:</span>
+          <span class="value">{{ kycDetails.documentType }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Document Number:</span>
+          <span class="value">{{ kycDetails.documentNumber }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="submit-section" *ngIf="!isKYCVerified">
+    <div class="button-group">
+      <p-button 
+        label="Back" 
+        type="button"
+        (onClick)="goBack()"
+        class="back-btn">
+      </p-button>
+      <p-button 
+        label="Submit" 
+        type="submit"
+        severity="success"
+        (onClick)="submitKYCForm()"
+        [loading]="isSubmitting"
+        class="submit-btn">
+      </p-button>
+    </div>
+  </div>
+
+  <!-- Action Buttons for Verified State -->
+  <div class="action-buttons" *ngIf="isKYCVerified">
+    <p-button 
+      label="Proceed to ID Verification" 
+      type="button"
+      icon="pi pi-arrow-right"
+      (onClick)="router.navigate(['/id-verification'])"
+      class="proceed-btn">
+    </p-button>
+  </div>
+</div>
+
+<!-- Camera Modal -->
+<p-dialog 
+  [(visible)]="isCameraModalOpen" 
+  [modal]="true" 
+  [closable]="false"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '90vw', maxWidth: '500px'}"
+  [contentStyle]="{padding: '0'}"
+  (onHide)="closeCameraAndClearImage()"
+  class="camera-modal">
+  
+  <div class="camera-modal-content">
+    <!-- Close Button -->
+    <button class="close-btn" (click)="closeCameraAndClearImage()">
+      <i class="pi pi-times"></i>
+    </button>
+    
+    <!-- Camera View -->
+    <div class="camera-view" *ngIf="!showCapturedImage">
+      <video id="camera-video" autoplay muted playsinline></video>
+      <canvas id="camera-canvas" style="display: none;"></canvas>
+      
+      <!-- Take Photo Button -->
+      <div class="camera-actions">
+        <p-button 
+          label="Take Photo" 
+          type="button"
+          severity="success"
+          icon="pi pi-camera"
+          (onClick)="capturePhoto()"
+          [loading]="isCapturing"
+          class="take-photo-modal-btn">
+        </p-button>
+      </div>
+    </div>
+    
+
+    <!-- Captured Image View -->
+    <div class="captured-image-view" *ngIf="showCapturedImage === true && capturedImage !== null && capturedImage !== ''">
+      <img [src]="capturedImage" alt="Captured Photo" class="captured-image" (load)="onImageLoad()" (error)="onImageError()">
+      
+      <!-- Action Buttons -->
+      <div class="image-actions">
+        <p-button 
+          label="Retake" 
+          type="button"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-refresh"
+          (onClick)="retakePhoto()"
+          class="retake-modal-btn">
+        </p-button>
+        <p-button 
+          label="Proceed" 
+          type="button"
+          severity="success"
+          icon="pi pi-check"
+          (onClick)="proceedWithPhoto()"
+          [disabled]="isProcessingProceed"
+          class="proceed-modal-btn">
+        </p-button>
+      </div>
+    </div>
+  </div>
+</p-dialog>

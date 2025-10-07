@@ -13,6 +13,7 @@ export class NavbarComponent implements OnInit{
   @Input() fromVerified?:boolean = false;
   @Input() skipButton?:boolean = false;
   @Input() currentPlan?:any;
+  @Input() hideLogout?:boolean = false;
   
 constructor(private userService: UserService, private router: Router) {}
 

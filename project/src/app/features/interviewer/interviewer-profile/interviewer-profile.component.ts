@@ -1855,7 +1855,7 @@ export class InterviewerProfileComponent implements OnInit {
           let userDetailObject = { ...this.loginData, isKYC: false }
           localStorage.setItem('loginData', JSON.stringify(userDetailObject))
           this.loginData = userDetailObject
-          this.router.navigate(['/interviewer/registration/3'])
+          this.router.navigate(['/user-idverification'])
         }
       }, error: (err: Error) => {
         this.spinnerService.hideLoading();
