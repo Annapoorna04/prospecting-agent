@@ -79,7 +79,7 @@ export class CandidateProfileViewComponent implements OnInit {
   // Filter options for interviews - based on actual data
   statusOptions = [
     { label: 'All', value: 'all' },
-    { label: 'Shortlisted', value: 'AppShortlisted' },
+    { label: 'Shortlisted', value: 'Shortlisted' },
     { label: 'Not Shortlisted', value: 'NotShortlisted' },
     { label: 'Cancelled By Candidate', value: 'CancelledByCandidate' },
     { label: 'Cancelled By Interviewer', value: 'CancelledByInterviewer' },
@@ -808,6 +808,7 @@ export class CandidateProfileViewComponent implements OnInit {
       'InterviewScheduled': 'Interview Scheduled',
       'Inprogress': 'In Progress',
       'AppShortlisted': 'Shortlisted',
+      'Shortlisted': 'Shortlisted',
       'AppNotShortlisted': 'Not Shortlisted',
       'OnHold': 'On Hold',
       'Rejected': 'Rejected',
