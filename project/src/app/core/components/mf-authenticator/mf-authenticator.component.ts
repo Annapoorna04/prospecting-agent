@@ -13,6 +13,7 @@ import { setCurrentSessionAction } from '../../store/core.actions';
 import { CandidateService } from '../../../features/candidate/candidate.service';
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
+import { CompanyService } from '../../../features/company/services/company.service';
 @Component({
   selector: 'hb-mf-authenticator',
   templateUrl: './mf-authenticator.component.html',
@@ -41,7 +42,8 @@ export class MfAuthenticatorComponent implements OnDestroy {
     private store: Store,
     private candidateService: CandidateService,
     private interviewerService: InterviewerService,
-    private loadingService: LoadingSpinnerService
+    private loadingService: LoadingSpinnerService,
+    private companyService: CompanyService
   ) {
     this.route.params.subscribe((params: Params) => {
       this.page = (this.route.snapshot.url as UrlSegment[])[0].path;
@@ -82,10 +84,20 @@ export class MfAuthenticatorComponent implements OnDestroy {
               this.router.navigate(['/changetemppassword']);
               return;
             }
-            localStorage.setItem(
-              'loginData',
-              JSON.stringify(response?.data?.usersData)
-            );
+            localStorage.setItem('loginData', JSON.stringify(response?.data?.usersData));
+            const userId = response?.data?.usersData?.userID;
+            if (userId) {
+              this.companyService.getCompanyUser(userId).subscribe({
+                next: (roleResponse: any) => {
+                  const userRoles = roleResponse?.data?.userRoles || [];
+                  const usersData = {
+                    ...response?.data?.usersData,
+                    userRoles: userRoles
+                  };
+                  localStorage.setItem('loginData', JSON.stringify(usersData));
+                }
+              });
+            }
             this.userService.storeCompanyProfile(response?.data?.usersData);
             this.userService.storeCompanyUserProfile(response?.data?.usersData);
             this.store.dispatch(

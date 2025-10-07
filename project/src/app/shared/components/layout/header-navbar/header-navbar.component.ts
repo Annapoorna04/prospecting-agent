@@ -83,7 +83,10 @@ export class HeaderNavbarComponent implements OnInit {
   currentUserName$!: Observable<string>;
   currentUser$!: Observable<ICurrentUser | null>;
   Temppage?: string;
-  categoryList: any[] = []
+  categoryList: any[] = [];
+  isInterviewer: boolean = false;
+  private menuAlreadyFiltered: boolean = false;
+  
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
@@ -97,9 +100,53 @@ export class HeaderNavbarComponent implements OnInit {
     private elRef: ElementRef, private renderer: Renderer2
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
+
+    // ✅ IMMEDIATE SYNCHRONOUS CHECK - Filter menu before rendering
+    if (isPlatformBrowser(this.platformId)) {
+      const loginData: any = this.userService.getLoginData();
+      const storedRoles = loginData?.userRoles || [];
+      
+      if (storedRoles.includes('INTERVIEWER')) {
+        this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter(
+          (menu: any) => menu.name !== 'Bulk Upload'
+        );
+        this.isInterviewer = true;
+        this.menuAlreadyFiltered = true;
+      }
+    }
+
     this.store.select(selectLoggedInUser).subscribe(user => {
-      this.loggedInUser = user
-  });
+      this.loggedInUser = user || this.userService.getLoginData();
+
+      // ✅ Ensure we have a valid userID before API call
+      const userId = this.loggedInUser?.user?.userID || this.loggedInUser?.userID;
+
+      if (userId) {
+        this.companyService.getCompanyUser(userId).subscribe({
+          next: (res: any) => {
+            const roles = res?.data?.userRoles || [];
+            if (isPlatformBrowser(this.platformId)) {
+              let loginData: any = localStorage.getItem('loginData');
+              if (loginData) {
+                loginData = JSON.parse(loginData);
+                loginData.userRoles = roles;
+                localStorage.setItem('loginData', JSON.stringify(loginData));
+              }
+            }
+
+            // Hide Bulk Upload for Interviewer (if not already filtered)
+            if (roles.includes('INTERVIEWER') && !this.menuAlreadyFiltered) {
+              this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter(
+                (menu: any) => menu.name !== 'Bulk Upload'
+              );
+              this.isInterviewer = true;
+              this.menuAlreadyFiltered = true;
+            }
+          }
+        });
+      }
+    });
+
     this.clickListener = this.renderer.listen('document', 'click', this.onDocumentClick.bind(this));
 
     if (!this.loggedInUser) {

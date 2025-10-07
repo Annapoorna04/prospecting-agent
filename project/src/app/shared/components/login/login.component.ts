@@ -14,6 +14,7 @@ import { CandidateService } from "../../../features/candidate/candidate.service"
 import { InterviewerService } from '../../../features/interviewer/interviewer.service';
 import * as forge from 'node-forge';
 import { environment } from '../../../../environments/environment';
+import { CompanyService } from '../../../features/company/services/company.service';
 @Component({
   selector: 'hb-login',
   templateUrl: './login.component.html',
@@ -34,7 +35,8 @@ export class LoginComponent {
     private loadingService: LoadingSpinnerService,
     private elementRef: ElementRef,
     private candidateService: CandidateService,
-    private interviewerService: InterviewerService
+    private interviewerService: InterviewerService,
+    private companyService: CompanyService
   ) {
     afterRender(() => {
       this.elementRef.nativeElement.querySelector('hb-rich-text-editor')?.focus();
@@ -165,10 +167,20 @@ export class LoginComponent {
                 this.router.navigate(['/changetemppassword'])
                 return;
               }
-              localStorage.setItem(
-                'loginData',
-                JSON.stringify(response?.data?.usersData)
-              );
+              localStorage.setItem('loginData', JSON.stringify(response?.data?.usersData));
+              const userId = response?.data?.usersData?.userID;
+              if (userId) {
+                this.companyService.getCompanyUser(userId).subscribe({
+                  next: (roleResponse: any) => {
+                    const userRoles = roleResponse?.data?.userRoles || [];
+                    const usersData = {
+                      ...response?.data?.usersData,
+                      userRoles: userRoles
+                    };
+                    localStorage.setItem('loginData', JSON.stringify(usersData));
+                  }
+                });
+              }
               this.userService.storeCompanyProfile(response?.data?.usersData);
               this.userService.storeCompanyUserProfile(
                 response?.data?.usersData
