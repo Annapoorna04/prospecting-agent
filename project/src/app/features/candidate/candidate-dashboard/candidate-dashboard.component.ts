@@ -37,8 +37,8 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   userID!: number
   candidateAvailability: any;
   filterCandidateAvailability: any;
-  startDate: Date | '' = '';
-  endDate: Date | '' = '';
+  startDate: Date | null = null;
+  endDate: Date | null = null;
   @ViewChild("op") poverlayPanel !: OverlayPanel;
 
   images = {
@@ -112,15 +112,15 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   clearFilter() {
-    this.startDate = '';
-    this.endDate = '';
+    this.startDate = null;
+    this.endDate = null;
     this.getDashboardSummary();
     this.poverlayPanel.hide();
   }
 
-  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
+  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
     this.loaderService.showLoading();
-    this.candidateService.getCandidateApplicationCount(this.userID, startDate, endDate).subscribe((res) => {
+    this.candidateService.getCandidateApplicationCount(this.userID, startDate || undefined, endDate || undefined).subscribe((res) => {
       this.interviewDetail = res?.data || this.initialInterviewDetail
       this.loaderService.hideLoading();
     },
@@ -135,7 +135,7 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         });
       })
     this.loaderService.showLoading();
-    this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate, endDate).subscribe((res) => {
+    this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate || undefined, endDate || undefined).subscribe((res) => {
       this.interviews = res?.data;
       this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
       let formObject = { ...e }
@@ -193,7 +193,6 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   onMonthChange(event: any) {
-
     this.displayedMonth = event.month;
     this.displayedYear = event.year;
     this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability, new Date(`${this.displayedYear}-${this.displayedMonth}-15`));
@@ -357,23 +356,14 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
 
   }
 
-  onChangeEndDate(e: any) {
-    this.selectedDate = e
-    let dateFullYear = new Date(this.selectedDate).getFullYear();
-    let dateFullMonth = new Date(this.selectedDate).getMonth() + 1;
-    this.router.navigateByUrl(`jobseeker/set-availability?type=calendar&month=${dateFullMonth}&year=${dateFullYear}`)
-  }
 
-  navigateToInterviewView(scheduledId: number | undefined) {
-    this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
-  }
 
   scheduleInterview(){
     this.router.navigate(['/jobseeker/interviews'], {
       queryParams: {
         status: 'scheduled',
-        from: this.startDate as Date,
-        to: this.endDate as Date
+        from: this.startDate,
+        to: this.endDate
       }
     })
   }
@@ -381,9 +371,13 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   appliedJobs(){
     this.router.navigate(['/jobseeker/applied-jobs'], {
       queryParams: {
-        from: this.startDate as Date,
-        to: this.endDate as Date
+        from: this.startDate,
+        to: this.endDate
       }
     })
+  }
+
+  navigateToInterviewView(scheduledId: number | undefined) {
+    this.router.navigate([`jobseeker/view-interview/${scheduledId}`])
   }
 }

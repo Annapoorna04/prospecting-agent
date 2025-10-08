@@ -1,0 +1,52 @@
+<div class="upcoming-interviews-container">
+    <div class="job-postings-header">
+        <h2>Upcoming Interviews</h2>
+        <a class="view-all-link" *ngIf="allInterviews.length > 0" (click)="onViewAll()">View all</a>
+    </div>
+    <div class="interview-cards-container">
+        <div *ngIf="loading" class="loading-state">
+            <div class="loading-spinner">Loading interviews...</div>
+        </div>
+        <div *ngIf="!loading && allInterviews.length === 0" class="empty-state">
+            <div class="empty-state-icon">
+                <img src="assets/images-v2/No-Interviews-Scheduled-Yet.svg" alt="No Interviews Scheduled" />
+            </div>
+            <div class="empty-state-text">No Interviews Scheduled Yet</div>
+        </div>
+        <div *ngFor="let interview of allInterviews" class="interview-card" (click)="navigateToJobDetails(interview.jobPostID)">
+            <div class="candidate-header">
+                <div class="candidate-name-section">
+                    <div class="candidate-name">{{ getJobTitle(interview.jobRole) | titlecase }}<span class="job-post-id" *ngIf="interview.jobPostID">#{{ interview.jobPostID }}</span></div>
+                    <span *ngIf="interview.showReminder" class="reminder-badge">{{ interview.reminderText }}</span>
+                </div>
+            </div>
+            <div class="details-grid">
+                <div class="details-left">
+                    <div class="details-row">
+                        <span class="details-label">Interview Type :<span class="details-value">{{ getInterviewTypeText(interview.interviewType) }}</span></span>
+                    </div>
+                    <div class="details-row">
+                        <span class="details-label">Round :<span class="details-value">{{ getRoundText(interview.currentRound) }}</span></span>
+                    </div>
+                    <div class="details-row">
+                        <a *ngIf="interview.showJoinNow" class="view-all-btn" [href]="interview.joinLink" target="_blank" rel="noopener" (click)="$event.stopPropagation()">Join Now</a>
+                    </div>
+                </div>
+                <div class="details-right">
+                    <div class="details-row">
+                        <span class="icon">
+                            <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" width="16" height="16" />
+                        </span>
+                        <span>{{ interview.localDate }}</span>
+                    </div>
+                    <div class="details-row">
+                        <span class="icon">
+                            <img src="assets/images-v2/Clock_dash.svg" alt="Clock Icon" width="16" height="16" />
+                        </span>
+                        <span>{{ interview.localTime }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

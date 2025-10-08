@@ -1,0 +1,119 @@
+.calendar-container {
+  padding: 12px;
+  max-width: 480px;
+  font-family: "Poppins";
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  background: #FFF;
+  height: auto;
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 400;
+  color: #222222;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+
+  h3 {
+    margin: 0;
+    color: #222;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+}
+
+.calendar-section {
+  flex: 1;
+  padding: 8px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  overflow: hidden;
+  
+  .weekPicker {
+    .p-datepicker {
+      width: 100% !important;
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      
+      .p-datepicker-header {
+        padding: 8px 12px !important;
+        background: transparent !important;
+        border-bottom: 1px solid #e5e5e5 !important;
+        
+        .p-datepicker-title {
+          font-size: 14px !important;
+          font-weight: 500 !important;
+        }
+        
+        .p-datepicker-prev,
+        .p-datepicker-next {
+          width: 24px !important;
+          height: 24px !important;
+          font-size: 12px !important;
+        }
+      }
+      
+      .p-datepicker-calendar-container {
+        padding: 8px !important;
+      }
+      
+      .p-datepicker-calendar {
+        font-size: 12px !important;
+        
+        th {
+          padding: 4px !important;
+          font-size: 11px !important;
+          font-weight: 500 !important;
+        }
+        
+        td {
+          padding: 2px !important;
+          
+          span {
+            width: 24px !important;
+            height: 24px !important;
+            line-height: 24px !important;
+            font-size: 11px !important;
+            border-radius: 4px !important;
+            margin: 1px !important;
+            
+            &.available-date {
+              background-color: #e8f5e8 !important;
+              color: #22BD52 !important;
+              font-weight: 600 !important;
+            }
+
+            &.scheduled-date {
+              background-color: #fff3cd !important;
+              color: #856404 !important;
+              font-weight: 600 !important;
+            }
+
+            &.not-available-date {
+              background-color: #f8d7da !important;
+              color: #721c24 !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .calendar-container {
+    padding: 12px 6px;
+    max-width: 100%;
+  }
+}
