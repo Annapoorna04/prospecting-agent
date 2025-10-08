@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, HostListener, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -23,7 +23,7 @@ import { getDefaultMasterData } from '../../../../core/store/master-data/master-
   templateUrl: './create-profile-second-screen.component.html',
   styleUrls: ['./create-profile-second-screen.component.scss'],
 })
-export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit {
+export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit, OnDestroy {
   isVerified: string = '';
   selectedCountry: any;
   selectedStep = 0;
@@ -43,9 +43,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     departmentID: new FormControl(''),
     phoneISDCode: new FormControl(''),
     gender: new FormControl(''),
-    countryID: new FormControl(null, [Validators.required]),
-    stateID: new FormControl(null, [Validators.required]),
-    cityID: new FormControl(null, [Validators.required]),
+    countryID: new FormControl<any>(null, [Validators.required]),
+    stateID: new FormControl<any>(null, [Validators.required]),
+    cityID: new FormControl<any>(null, [Validators.required]),
     address: new FormControl('', []),
     zipCode: new FormControl(''),
     postalCode: new FormControl('', [
@@ -107,6 +107,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   dialCode: string = '';
   countryName: string = '';
   selectedCountryObj: any;
+  autoFillToastShown: boolean = false;
+  isManualSelection: boolean = false;
 
   constructor(
     private router: Router,
@@ -124,6 +126,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   ngAfterViewInit(): void {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
     this.createCompanyUserForm.controls.monthsOfExperience.setValue(0);
+    // Handle browser auto-fill detection
+    this.setupAutoFillDetection();
+    // Add document click listener for dropdown closing
+    document.addEventListener('click', this.onDocumentClick.bind(this));
   }
 
   ngOnInit() {
@@ -163,6 +169,23 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     if (this.otpVerified) {
       this.createCompanyUserForm.get('phoneNumber')?.disable();
     }
+
+    // Check form validation after a short delay to allow for any auto-filled values
+    setTimeout(() => {
+      this.checkFormValidation();
+    }, 1000);
+
+    // Also check after a longer delay to catch any delayed auto-fill
+    setTimeout(() => {
+      this.checkFormValidation();
+    }, 3000);
+
+    // Check when window loads (for cases where auto-fill happens after component init)
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        this.checkFormValidation();
+      }, 1000);
+    });
   }
 
   private initializeMasterData(): void {
@@ -258,12 +281,14 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
       setTimeout(() => {
         this.cdr.detectChanges();
+        this.checkFormValidation();
       }, 100);
     } else {
       this.selectedCountry = '1';
       this.selectedCountryNameInput = 'United States';
       this.createCompanyUserForm?.patchValue({ phoneISDCode: '1' });
       this.cdr.detectChanges();
+      this.checkFormValidation();
     }
   }
 
@@ -503,31 +528,48 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     if (!countryIdValue) {
       this.states = [];
       this.cities = [];
-      this.createCompanyUserForm.get('stateID')?.setValue(null);
-      this.createCompanyUserForm.get('cityID')?.setValue(null);
+      if (!this.isUpdatingFromPlaceDetails) {
+        this.createCompanyUserForm.get('stateID')?.setValue(null);
+        this.createCompanyUserForm.get('cityID')?.setValue(null);
+      }
       return;
     }
     this.states = (this.masterData?.statesRaw || this.masterData?.states || [])
       .filter((s: any) => s.countryID === countryIdValue)
       .map((s: any) => ({ label: s.stateName, value: s.stateID, countryID: s.countryID }))
       .sort((a: any, b: any) => a.label.localeCompare(b.label));
-    this.createCompanyUserForm.get('stateID')?.setValue(null);
-    this.createCompanyUserForm.get('cityID')?.setValue(null);
-    this.cities = [];
+    
+    // Only clear dependent fields if not updating from place details
+    if (!this.isUpdatingFromPlaceDetails) {
+      this.createCompanyUserForm.get('stateID')?.setValue(null);
+      this.createCompanyUserForm.get('cityID')?.setValue(null);
+      this.cities = [];
+    }
   }
 
   setCities(stateId: number | { label: string, value: number } | null): void {
     const stateIdValue = typeof stateId === 'object' && stateId !== null ? stateId.value : stateId;
     if (!stateIdValue) {
       this.cities = [];
-      this.createCompanyUserForm.get('cityID')?.setValue(null);
+      if (!this.isUpdatingFromPlaceDetails) {
+        this.createCompanyUserForm.get('cityID')?.setValue(null);
+      }
       return;
     }
     this.cities = (this.masterData?.citiesRaw || this.masterData?.cities || [])
       .filter((c: any) => c.stateID === stateIdValue)
       .map((c: any) => ({ label: c.cityName, value: c.cityID, stateID: c.stateID }))
       .sort((a: any, b: any) => a.label.localeCompare(b.label));
-    this.createCompanyUserForm.get('cityID')?.setValue(null);
+    
+    // Only clear city field if not updating from place details
+    if (!this.isUpdatingFromPlaceDetails) {
+      this.createCompanyUserForm.get('cityID')?.setValue(null);
+      
+      // After cities are loaded, try to auto-fill city if there's an auto-filled value
+      setTimeout(() => {
+        this.checkCityAutoFill();
+      }, 100);
+    }
   }
 
   updateValue(e: any) {
@@ -617,13 +659,11 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   currentSelectedLocation: any
+  private isUpdatingFromPlaceDetails = false;
 
   async getPlaceDetails(data: any) {
     this.currentSelectedLocation = data;
-    this.createCompanyUserForm.get('countryID')?.setValue(null);
-    this.createCompanyUserForm.get('stateID')?.setValue(null);
-    this.createCompanyUserForm.get('cityID')?.setValue(null);
-    this.createCompanyUserForm.get('postalCode')?.setValue(null);
+    this.isUpdatingFromPlaceDetails = true;
     this.loadingService.showLoading();
     try {
       let result = await lastValueFrom(
@@ -638,41 +678,61 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       let temp = result?.result;
       let countryListTemp: any = this.masterData?.countries;
       let selectedCountry: any;
+      let selectedState: any;
+      let selectedCity: any;
 
+      // Find country
       temp.address_components.forEach((e: any) => {
         if (e?.types?.includes('country')) {
           selectedCountry = countryListTemp.filter((daat: any) => {
-            return daat.label.toLowerCase() == e?.long_name.toLowerCase();
+            const match = daat.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
+            return match;
           });
+          
           if (selectedCountry.length > 0) {
+            // Clear dependent fields first to prevent cascading updates
+            this.createCompanyUserForm.get('stateID')?.setValue(null, { emitEvent: false });
+            this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
+            
+            // Set country value with emitEvent: true so dropdown updates
             this.createCompanyUserForm.get('countryID')?.setValue(selectedCountry[0]);
-            this.setStates(selectedCountry[0]);
+            
+            // Manually update states array without triggering form events
+            const countryIdValue = selectedCountry[0].value;
+            this.states = (this.masterData?.statesRaw || this.masterData?.states || [])
+              .filter((s: any) => s.countryID === countryIdValue)
+              .map((s: any) => ({ label: s.stateName, value: s.stateID, countryID: s.countryID }))
+              .sort((a: any, b: any) => a.label.localeCompare(b.label));
           }
         }
       });
 
-      let stateListTemp: any = (this.masterData?.states || []).filter((dat: any) => {
-        return dat?.countryID == selectedCountry[0]?.value;
-      });
-
-      let selectedState: any;
+      // Find state - use the updated states array
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('administrative_area_level_1')) {
-          selectedState = stateListTemp.filter((daat: any) => {
-            return daat.label.toLowerCase() == e?.long_name.toLowerCase();
+          selectedState = this.states?.filter((daat: any) => {
+            const match = daat.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
+            return match;
           });
-          if (selectedState.length > 0) {
+          
+          if (selectedState && selectedState.length > 0) {
+            // Clear dependent field first
+            this.createCompanyUserForm.get('cityID')?.setValue(null, { emitEvent: false });
+            
+            // Set state value with emitEvent: true so dropdown updates
             this.createCompanyUserForm.get('stateID')?.setValue(selectedState[0]);
-            this.setCities(selectedState[0]);
+            
+            // Manually update cities array without triggering form events
+            const stateIdValue = selectedState[0].value;
+            this.cities = (this.masterData?.citiesRaw || this.masterData?.cities || [])
+              .filter((c: any) => c.stateID === stateIdValue)
+              .map((c: any) => ({ label: c.cityName, value: c.cityID, stateID: c.stateID }))
+              .sort((a: any, b: any) => a.label.localeCompare(b.label));
           }
         }
       });
 
-      let cityList: any = (this.masterData?.cities || []).filter((dat: any) => {
-        return dat?.stateID == selectedState[0]?.value;
-      });
-
-      let selectedCity: any;
+      // Find city - use the updated cities array
       for (const e of temp.address_components) {
         if (
           e?.types &&
@@ -680,23 +740,33 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
             e?.types?.includes('administrative_area_level_3') ||
             e?.types?.includes('locality'))
         ) {
-          selectedCity = cityList.filter((data: any) => {
-            return data.label.toLowerCase() == e?.long_name.toLowerCase();
+          selectedCity = this.cities?.filter((data: any) => {
+            const match = data.label.toLowerCase().trim() === e?.long_name.toLowerCase().trim();
+            return match;
           });
-          if (selectedCity.length > 0) {
+          
+          if (selectedCity && selectedCity.length > 0) {
+            // Set city value with emitEvent: true so dropdown updates
             this.createCompanyUserForm.get('cityID')?.setValue(selectedCity[0]);
             break;
           }
         }
       }
 
+      // Find postal code
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('postal_code')) {
           this.createCompanyUserForm.get('postalCode')?.setValue(e?.long_name);
         }
       });
-    } catch { }
+
+      // Trigger change detection to update the UI
+      this.cdr.detectChanges();
+    } catch (error) {
+      console.error('Error in getPlaceDetails:', error);
+    }
     finally {
+      this.isUpdatingFromPlaceDetails = false;
       this.loadingService.hideLoading();
     }
   }
@@ -718,6 +788,19 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     setTimeout(() => {
       this.showSuggestionDropdown = false
     }, 200)
+  }
+
+  // Enhanced method to handle clicking outside the address dropdown
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement;
+    const addressGroup = target.closest('.form-group');
+    const isAddressField = target.id === 'street-address' || target.closest('#street-address');
+    const isDropdownItem = target.closest('[style*="background-color: white"]');
+    
+    // Close dropdown if clicking outside the address field and dropdown
+    if (!isAddressField && !isDropdownItem && !addressGroup) {
+      this.closeAddressDropdown();
+    }
   }
   calculateYearsOfExpInMonths(years: any, months: any) {
     if (years === undefined) {
@@ -968,5 +1051,490 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   isSkillDuplicate(index: number): boolean {
     return this.duplicateSkillIndices.includes(index);
+  }
+
+  ngOnDestroy(): void {
+    // Clean up event listeners
+    document.removeEventListener('click', this.onDocumentClick.bind(this));
+  }
+
+  private setupAutoFillDetection(): void {
+    // Set up interval to check for auto-filled values
+    const checkAutoFill = () => {
+      const form = this.createCompanyUserForm;
+      if (!form) return;
+
+      // Check if any required fields have been auto-filled
+      const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+      let hasAutoFilledValue = false;
+
+      requiredFields.forEach(fieldName => {
+        const control = form.get(fieldName);
+        if (control && control.value && !control.touched) {
+          // Field has a value but wasn't touched by user - likely auto-filled
+          control.markAsTouched();
+          control.updateValueAndValidity();
+          hasAutoFilledValue = true;
+        }
+      });
+
+      // Special handling for date field - check if it has a valid date value
+      const dateControl = form.get('dateOfBirth');
+      if (dateControl && dateControl.value && !dateControl.touched) {
+        dateControl.markAsTouched();
+        dateControl.updateValueAndValidity();
+        hasAutoFilledValue = true;
+      }
+
+      // If we detected auto-fill, trigger change detection
+      if (hasAutoFilledValue) {
+        this.cdr.detectChanges();
+      }
+    };
+
+    // Check immediately and then periodically
+    checkAutoFill();
+    const interval = setInterval(checkAutoFill, 200); // More frequent checking
+    
+    // Clean up interval when component is destroyed
+    setTimeout(() => {
+      clearInterval(interval);
+    }, 15000); // Stop checking after 15 seconds
+
+    // Add event listeners to detect auto-fill on input elements
+    this.addAutoFillEventListeners();
+  }
+
+  private addAutoFillEventListeners(): void {
+    // Wait for DOM to be ready
+    setTimeout(() => {
+      const formElement = document.querySelector('form.company-profile-form');
+      if (formElement) {
+        // Listen for animation events that browsers trigger on auto-fill
+        const inputs = formElement.querySelectorAll('input, select, textarea');
+        inputs.forEach((input: any) => {
+          // Listen for animation events that indicate auto-fill
+          input.addEventListener('animationstart', (e: any) => {
+            if (e.animationName === 'onAutoFillStart') {
+              this.handleAutoFillDetectedPrivate();
+            }
+          });
+          
+          input.addEventListener('animationend', (e: any) => {
+            if (e.animationName === 'onAutoFillEnd') {
+              this.handleAutoFillDetectedPrivate();
+            }
+          });
+
+          // Listen for input events that might indicate auto-fill
+          input.addEventListener('input', () => {
+            this.handleAutoFillDetectedPrivate();
+          });
+
+          // Listen for change events
+          input.addEventListener('change', () => {
+            this.handleAutoFillDetectedPrivate();
+          });
+        });
+
+        // Add mutation observer to watch for DOM changes
+        this.addMutationObserver(formElement);
+      }
+    }, 1000);
+  }
+
+  private addMutationObserver(formElement: Element): void {
+    const observer = new MutationObserver((mutations) => {
+      let shouldCheck = false;
+      
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes') {
+          // Check if any input attributes changed (like value)
+          const target = mutation.target as HTMLInputElement;
+          if (target.tagName === 'INPUT' && mutation.attributeName === 'value') {
+            shouldCheck = true;
+          }
+        }
+      });
+
+      if (shouldCheck) {
+        // Debounce the check to avoid too many calls
+        setTimeout(() => {
+          this.handleAutoFillDetectedPrivate();
+        }, 100);
+      }
+    });
+
+    observer.observe(formElement, {
+      attributes: true,
+      attributeFilter: ['value', 'style'],
+      subtree: true
+    });
+  }
+
+  private handleAutoFillDetectedPrivate(): void {
+    // Handle dropdown value mapping for auto-filled fields
+    this.handleDropdownAutoFill();
+    
+    // Also check for dropdown auto-fill using a different approach
+    this.checkDropdownAutoFill();
+    
+    // Close address suggestion dropdown if it's open
+    this.closeAddressDropdown();
+    
+    // Force form validation update
+    this.checkFormValidation();
+    
+    // Trigger change detection
+    this.cdr.detectChanges();
+  }
+
+  private checkDropdownAutoFill(): void {
+    // Check if we have auto-filled values that need to be mapped to dropdowns
+    // Look for any input that has a value but the corresponding form control is null
+    let hasAutoFillIssues = false;
+    
+    // Check state dropdown
+    const stateFormControl = this.createCompanyUserForm.get('stateID');
+    if (!stateFormControl?.value && this.states && this.states.length > 0) {
+      // Look for any input that might contain a state name
+      const allInputs = document.querySelectorAll('input');
+      allInputs.forEach((input: HTMLInputElement) => {
+        const inputValue = input.value?.trim();
+        if (inputValue && this.states) {
+          try {
+            const matchingState = this.states.find(state => 
+              state?.stateName?.toLowerCase() === inputValue.toLowerCase()
+            );
+            if (matchingState) {
+              const stateOption = { label: matchingState.stateName, value: matchingState.stateID, countryID: matchingState.countryID };
+              this.createCompanyUserForm.get('stateID')?.setValue(stateOption);
+              this.setCities(stateOption);
+              
+              // After setting cities, wait a bit and then try to auto-fill city
+              setTimeout(() => {
+                this.checkCityAutoFill();
+              }, 500);
+            } else {
+              hasAutoFillIssues = true;
+            }
+          } catch (error) {
+            console.error('Error in checkDropdownAutoFill state:', error);
+            hasAutoFillIssues = true;
+          }
+        }
+      });
+    }
+
+    // Check city dropdown
+    const cityFormControl = this.createCompanyUserForm.get('cityID');
+    if (!cityFormControl?.value && this.cities && this.cities.length > 0) {
+      // Look for any input that might contain a city name
+      const allInputs = document.querySelectorAll('input');
+      allInputs.forEach((input: HTMLInputElement) => {
+        const inputValue = input.value?.trim();
+        if (inputValue && this.cities) {
+          try {
+            const matchingCity = this.cities.find(city => 
+              city?.cityName?.toLowerCase() === inputValue.toLowerCase()
+            );
+            if (matchingCity) {
+              const cityOption = { label: matchingCity.cityName, value: matchingCity.cityID };
+              this.createCompanyUserForm.get('cityID')?.setValue(cityOption);
+            } else {
+              hasAutoFillIssues = true;
+            }
+          } catch (error) {
+            console.error('Error in checkDropdownAutoFill city:', error);
+            hasAutoFillIssues = true;
+          }
+        }
+      });
+    }
+
+    // Show toast message if there are autofill issues and form is not valid
+    // But only if user is not manually selecting
+    if (hasAutoFillIssues && !this.isFormValidForNext() && !this.isManualSelection) {
+      this.showAutoFillIssueToast();
+    }
+  }
+
+  private checkCityAutoFill(): void {
+    let hasAutoFillIssues = false;
+    
+    const cityFormControl = this.createCompanyUserForm.get('cityID');
+    if (!cityFormControl?.value && this.cities && this.cities.length > 0) {
+      // Look for any input that might contain a city name
+      const allInputs = document.querySelectorAll('input');
+      allInputs.forEach((input: HTMLInputElement) => {
+        const inputValue = input.value?.trim();
+        if (inputValue && this.cities) {
+          try {
+            const matchingCity = this.cities.find(city => 
+              city?.cityName?.toLowerCase() === inputValue.toLowerCase()
+            );
+            if (matchingCity) {
+              const cityOption = { label: matchingCity.cityName, value: matchingCity.cityID };
+              this.createCompanyUserForm.get('cityID')?.setValue(cityOption);
+            } else {
+              hasAutoFillIssues = true;
+            }
+          } catch (error) {
+            console.error('Error in checkCityAutoFill:', error);
+            hasAutoFillIssues = true;
+          }
+        }
+      });
+    }
+
+    // Show toast message if there are autofill issues and form is not valid
+    // But only if user is not manually selecting
+    if (hasAutoFillIssues && !this.isFormValidForNext() && !this.isManualSelection) {
+      this.showAutoFillIssueToast();
+    }
+  }
+
+  private handleDropdownAutoFill(): void {
+    // Get all input elements that might be auto-filled
+    const allInputs = document.querySelectorAll('input');
+    let hasAutoFillIssues = false;
+    
+    allInputs.forEach((input: HTMLInputElement) => {
+      const inputValue = input.value?.trim();
+      if (!inputValue) return;
+
+      // Try to find which dropdown this input belongs to by checking parent elements
+      const parentElement = input.closest('.form-group');
+      if (!parentElement) return;
+
+      const labelElement = parentElement.querySelector('label');
+      if (!labelElement) return;
+
+      const labelText = labelElement.textContent?.toLowerCase() || '';
+
+      // Handle state dropdown - check if it's not already set
+      if (labelText.includes('state') && (!this.createCompanyUserForm.get('stateID')?.value || this.createCompanyUserForm.get('stateID')?.value === null)) {
+        try {
+          const matchingState = this.states?.find(state => 
+            state?.stateName?.toLowerCase() === inputValue.toLowerCase()
+          );
+          
+          if (matchingState) {
+            // Create the proper dropdown object format
+            const stateOption = { label: matchingState.stateName, value: matchingState.stateID, countryID: matchingState.countryID };
+            this.createCompanyUserForm.get('stateID')?.setValue(stateOption);
+            this.setCities(stateOption);
+            input.value = matchingState.stateName;
+            
+            // Re-check city after states are loaded
+            setTimeout(() => {
+              this.handleDropdownAutoFill();
+              this.checkCityAutoFill();
+            }, 300);
+          } else {
+            // State not found in available states - potential autofill issue
+            hasAutoFillIssues = true;
+          }
+        } catch (error) {
+          console.error('Error in state autofill:', error);
+          hasAutoFillIssues = true;
+        }
+      }
+
+      // Handle city dropdown - check if it's not already set
+      if (labelText.includes('city') && (!this.createCompanyUserForm.get('cityID')?.value || this.createCompanyUserForm.get('cityID')?.value === null)) {
+        try {
+          const matchingCity = this.cities?.find(city => 
+            city?.cityName?.toLowerCase() === inputValue.toLowerCase()
+          );
+          
+          if (matchingCity) {
+            // Create the proper dropdown object format
+            const cityOption = { label: matchingCity.cityName, value: matchingCity.cityID };
+            this.createCompanyUserForm.get('cityID')?.setValue(cityOption);
+            input.value = matchingCity.cityName;
+          } else {
+            // City not found in available cities - potential autofill issue
+            hasAutoFillIssues = true;
+          }
+        } catch (error) {
+          console.error('Error in city autofill:', error);
+          hasAutoFillIssues = true;
+        }
+      }
+
+      // Handle country dropdown
+      if (labelText.includes('country') && !this.createCompanyUserForm.get('countryID')?.value) {
+        try {
+          const matchingCountry = this.masterData?.countries?.find((country: any) => 
+            country?.label?.toLowerCase() === inputValue.toLowerCase()
+          );
+          
+          if (matchingCountry) {
+            this.createCompanyUserForm.get('countryID')?.setValue(matchingCountry);
+            this.setStates(matchingCountry);
+            input.value = matchingCountry.label;
+          }
+        } catch (error) {
+          console.error('Error in country autofill:', error);
+        }
+      }
+    });
+
+    // Show toast message if there are autofill issues and form is not valid
+    // But only if user is not manually selecting
+    if (hasAutoFillIssues && !this.isFormValidForNext() && !this.isManualSelection) {
+      this.showAutoFillIssueToast();
+    }
+  }
+
+  private closeAddressDropdown(): void {
+    // Close the address suggestion dropdown
+    this.showSuggestionDropdown = false;
+    this.locationSuggestionList = [];
+  }
+
+  private showAutoFillIssueToast(): void {
+    // Don't show toast if user is manually selecting or if we've already shown it
+    if (this.isManualSelection || this.autoFillToastShown) {
+      return;
+    }
+
+    this.autoFillToastShown = true;
+    this.toastService.add({
+      severity: 'warn',
+      summary: 'Autofill Issue',
+      detail: 'Please reselect the State and City to proceed further',
+      life: 5000
+    });
+
+    // Don't reset the flag automatically - let it persist until user manually selects state/city
+    // This prevents multiple toasts from appearing
+  }
+
+  // Enhanced method to handle address field auto-fill and dropdown closing
+  onAddressAutoFill(): void {
+    // Close the dropdown when address is auto-filled
+    this.closeAddressDropdown();
+    
+    // Trigger auto-fill detection
+    this.handleAutoFillDetected();
+  }
+
+  // Public method that can be called from template
+  handleAutoFillDetected(): void {
+    this.handleAutoFillDetectedPrivate();
+  }
+
+  // Method to manually check and update form validation status
+  checkFormValidation(): void {
+    const form = this.createCompanyUserForm;
+    if (!form) return;
+
+    // Get all required fields
+    const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+    
+    // Force validation update for all controls
+    Object.keys(form.controls).forEach(key => {
+      const control = form.get(key);
+      if (control) {
+        // Mark as touched if it has a value (likely auto-filled)
+        if (control.value && !control.touched) {
+          control.markAsTouched();
+        }
+        control.updateValueAndValidity();
+      }
+    });
+
+    // Check if there are autofill issues with state/city specifically
+    const stateControl = form.get('stateID');
+    const cityControl = form.get('cityID');
+    const addressControl = form.get('address');
+    
+    // If address is filled but state or city is missing, and form is not valid, show toast
+    // But only if user is not manually selecting
+    if (addressControl?.value && (!stateControl?.value || !cityControl?.value) && !this.isFormValidForNext() && !this.isManualSelection) {
+      // Check if there are any input values that might indicate autofill
+      const allInputs = document.querySelectorAll('input');
+      let hasAutofilledInputs = false;
+      
+      allInputs.forEach((input: HTMLInputElement) => {
+        if (input.value?.trim()) {
+          hasAutofilledInputs = true;
+        }
+      });
+      
+      if (hasAutofilledInputs) {
+        this.showAutoFillIssueToast();
+      }
+    }
+
+    // Trigger change detection
+    this.cdr.detectChanges();
+  }
+
+  // Method to handle input events for auto-fill detection
+  onInput(event: any, fieldName: string): void {
+    const control = this.createCompanyUserForm.get(fieldName);
+    if (control && event.target.value) {
+      control.markAsTouched();
+      control.updateValueAndValidity();
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Method to force form validation check - can be called from template
+  forceFormValidation(): void {
+    this.checkFormValidation();
+  }
+
+  // Method to handle manual selection of state/city (reset toast flag)
+  onManualStateSelection(): void {
+    this.isManualSelection = true;
+    this.autoFillToastShown = false;
+    
+    // Reset the manual selection flag after a short delay
+    setTimeout(() => {
+      this.isManualSelection = false;
+    }, 1000);
+  }
+
+  onManualCitySelection(): void {
+    this.isManualSelection = true;
+    this.autoFillToastShown = false;
+    
+    // Reset the manual selection flag after a short delay
+    setTimeout(() => {
+      this.isManualSelection = false;
+    }, 1000);
+  }
+
+  // Method to manually trigger dropdown auto-fill detection
+  forceDropdownAutoFill(): void {
+    
+    this.handleDropdownAutoFill();
+    this.checkDropdownAutoFill();
+    this.checkCityAutoFill();
+    
+    
+    this.checkFormValidation();
+  }
+
+  // Method to check if form is valid for Next button
+  isFormValidForNext(): boolean {
+    const form = this.createCompanyUserForm;
+    if (!form) return false;
+    
+    // Check all required fields
+    const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+    
+    for (const field of requiredFields) {
+      const control = form.get(field);
+      if (!control || !control.value || !control.valid) {
+        return false;
+      }
+    }
+    
+    return true;
   }
 }

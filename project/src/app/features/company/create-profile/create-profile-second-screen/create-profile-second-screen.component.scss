@@ -510,3 +510,37 @@ p-toast,
     max-width: 100vw !important;
   }
 }
+
+// Auto-fill detection animations
+@keyframes onAutoFillStart {
+  from { /**/ }
+  to { /**/ }
+}
+
+@keyframes onAutoFillEnd {
+  from { /**/ }
+  to { /**/ }
+}
+
+// Apply animations to form inputs for auto-fill detection
+.company-profile-form {
+  input:-webkit-autofill {
+    animation-name: onAutoFillStart;
+    animation-duration: 0.001s;
+  }
+
+  input:not(:-webkit-autofill) {
+    animation-name: onAutoFillEnd;
+    animation-duration: 0.001s;
+  }
+
+  input:-webkit-autofill:focus {
+    animation-name: onAutoFillStart;
+    animation-duration: 0.001s;
+  }
+
+  input:not(:-webkit-autofill):focus {
+    animation-name: onAutoFillEnd;
+    animation-duration: 0.001s;
+  }
+}

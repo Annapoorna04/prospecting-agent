@@ -11,7 +11,7 @@
         <i class="dropdown-arrow" (mousedown)="toggleDropdown()"></i>
     </div>
     <div class="dropdown-menu" [class.show]="isDropdownOpen">
-        <div class="options-container" [style.max-height]="filteredOptions.length > 50 ? '300px' : 'auto'" [style.overflow-y]="filteredOptions.length > 50 ? 'auto' : 'visible'">
+        <div class="options-container" [style.max-height]="filteredOptions.length > 10 ? '250px' : 'auto'" [style.overflow-y]="filteredOptions.length > 10 ? 'auto' : 'visible'">
             <div class="option" *ngFor="let option of filteredOptions; let i = index; trackBy: trackByOption"
                 (mousedown)="selectOption(option); $event.stopPropagation()"
                 [ngClass]="{'selected': isSelected(option), 'highlighted': i === highlightedOptionIndex, 'disabled': disabled}">

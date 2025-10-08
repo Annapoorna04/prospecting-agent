@@ -75,6 +75,16 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
         this.filterOptions();
       }
     }
+    
+    // Handle selectedOption changes - this is crucial for searchable dropdowns
+    if (changes['selectedOption']) {
+      if (this.selectedObject && this.searchable) {
+        // For searchable dropdowns, update the searchText to show the selected value
+        this.searchText = this.selectedObject[this.optionLabel];
+      }
+    }
+    
+    // Handle both selectedOption and options changes
     if ((changes['selectedOption'] || changes['options']) && !this.searchText && this.selectedObject) {
       this.searchText = this.selectedObject[this.optionLabel];
     }
@@ -83,8 +93,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
   toggleDropdown() {
     this.isDropdownOpen = !this.isDropdownOpen;
     if (this.isDropdownOpen) {
-      // Don't clear search text when opening dropdown for searchable inputs
-      if (!this.searchable) {
+      // For numeric inputs (years/months), clear search text to show all options when dropdown opens
+      if (this.inputValidation === 'years' || this.inputValidation === 'months') {
+        this.searchText = '';
+      } else if (!this.searchable) {
+        // For non-searchable inputs, also clear search text
         this.searchText = '';
       }
       this.filterOptions();
@@ -125,6 +138,9 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
       const selectedObj = this.selectedObject;
       if (selectedObj) {
         this.searchText = selectedObj[this.optionLabel];
+      } else if (value && typeof value === 'object' && value[this.optionLabel]) {
+        // Handle case where value is already the object with label
+        this.searchText = value[this.optionLabel];
       }
     }
   }
@@ -309,6 +325,11 @@ export class CustomDropdownComponent implements OnInit, OnChanges, OnDestroy, Co
         this.selectedOption = null;
         this.onChange(null);
         this.onTouched();
+      } else {
+        // For numeric inputs, restore the selected value in the input field
+        if ((this.inputValidation === 'years' || this.inputValidation === 'months') && this.selectedObject) {
+          this.searchText = this.selectedObject[this.optionLabel];
+        }
       }
     }, 150);
   }
