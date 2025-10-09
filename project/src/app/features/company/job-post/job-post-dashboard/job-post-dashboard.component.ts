@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component,Inject,OnDestroy,OnInit,PLATFORM_ID,ViewChild} from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../../shared/services/loading-spinner.service';
@@ -81,6 +81,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   checkedJobPosted: { [key: string]: boolean } = {};
 
   jobPostedBy: any[] = [];
+  originalJobPostedBy: any[] = [];
   jobDashboardResponse: any;
   items: any = {
     OPEN: [
@@ -299,7 +300,6 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams.status.push(this.fethedJobStatus)
     }
 
-
     if (this.endDate && this.endDate != "") {
       this.filterParams.maxDate = new Date(this.endDate)
     }
@@ -442,6 +442,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
             }
           });
           this.jobPostedBy = response.data.createdByCount;
+          if (this.originalJobPostedBy.length === 0) {
+            this.originalJobPostedBy = JSON.parse(JSON.stringify(response.data.createdByCount));
+          }
           this.jobList = response.data.companySearchJobDatas;
           this.jobList.forEach(job => {
             if (job.status === "ACTIVE") {
@@ -594,22 +597,16 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   }
 
   onContinueWithAI(data: any): void {
-    // Handle AI job creation logic here
-    // For now, we'll navigate to the regular job post flow with AI data
-    console.log('AI Job Creation Data:', data);
-    
-    // You can store the AI data in sessionStorage or pass it as query params
     if (data.type === 'structured') {
       sessionStorage.setItem('aiJobData', JSON.stringify(data.data));
     } else if (data.type === 'prompt') {
       sessionStorage.setItem('aiJobPrompt', data.data);
     }
-    
-    // Navigate to job post with AI flag
+
     this.loadingService.showLoading();
     setTimeout(() => {
-      this.router.navigate(['/company/jobs/post-job'], { 
-        queryParams: { aiMode: 'true' } 
+      this.router.navigate(['/company/jobs/post-job'], {
+        queryParams: { aiMode: 'true' }
       }).then(() => {
         this.loadingService.hideLoading();
       }).catch((error) => {
@@ -677,8 +674,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       this.filterParams.jobPostedby = this.filterParams.jobPostedby.filter(
         (postedBy) => postedBy !== jobPostedBy.createdBy
       );
-      this.removeStatus(jobPostedBy.createdBy);
     }
+    this.filterParams.pageOffSet = 1;
+    this.getJobs();
   }
 
 
@@ -834,6 +832,8 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     this.checkedJobPosted = {};
     this.selectDate = '';
     this.dateMode = 'single';
+    this.filterParams.jobPostedby = [];
+    this.originalJobPostedBy = [];
     this.getJobs();
   }
 
@@ -850,7 +850,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     if (job.jobPostLocations && Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0) {
       return job.jobPostLocations[0];
     }
-    
+
     return 'Remote';
   }
 
@@ -957,20 +957,20 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   sendJobBoardEmail() {
     const email = (this.shareEmail || '').trim();
     if (!email) {
-      this.toastService.add({ 
-        summary: 'Error', 
-        severity: 'error', 
-        detail: 'Please enter a valid email address.' 
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Please enter a valid email address.'
       });
       return;
     }
-    
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      this.toastService.add({ 
-        summary: 'Error', 
-        severity: 'error', 
-        detail: 'Please enter a valid email address.' 
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Please enter a valid email address.'
       });
       return;
     }
@@ -991,26 +991,26 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
         next: (res) => {
           this.loadingService.hideLoading();
           if (res?.success) {
-            this.toastService.add({ 
-              summary: 'Success', 
-              severity: 'success', 
-              detail: `Sent to ${email}.` 
+            this.toastService.add({
+              summary: 'Success',
+              severity: 'success',
+              detail: `Sent to ${email}.`
             });
             this.shareEmail = '';
           } else {
-            this.toastService.add({ 
-              summary: 'Error', 
-              severity: 'error', 
-              detail: res?.message || 'Failed to send email.' 
+            this.toastService.add({
+              summary: 'Error',
+              severity: 'error',
+              detail: res?.message || 'Failed to send email.'
             });
           }
         },
         error: () => {
           this.loadingService.hideLoading();
-          this.toastService.add({ 
-            summary: 'Error', 
-            severity: 'error', 
-            detail: this.userService.getErrorMassage() 
+          this.toastService.add({
+            summary: 'Error',
+            severity: 'error',
+            detail: this.userService.getErrorMassage()
           });
         }
       });
@@ -1019,7 +1019,7 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
   shareOnSocial(platform: string) {
     const jobURL = `${window.location.origin}/jobs/career/${this.loginData.companyCode}`;
     let shareUrl = '';
-    
+
     switch (platform) {
       case 'linkedin':
         shareUrl = `https://www.linkedin.com/feed/?shareActive=true&shareUrl=${encodeURIComponent(jobURL)}`;
@@ -1118,5 +1118,4 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
     const index = data?.userID ? data.userID % colors.length : 0;
     return colors[index];
   }
-  
 }

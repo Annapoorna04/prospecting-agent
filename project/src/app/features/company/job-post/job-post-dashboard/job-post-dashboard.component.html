@@ -105,7 +105,7 @@
                      style="min-width: 220px; height: 100%; position: relative;">
                      <div style="width: 100%; display: flex; justify-content: flex-end;">
                         <button type="button" class="btn btn-outline-success" style="width: 130px;"
-                        (click)="onJobTitleClick(data)">View details</button>
+                           (click)="onJobTitleClick(data)">View details</button>
                         <ng-container *ngIf="data?.menuItemList?.length > 0">
                            <div (click)="menu.toggle($event)" style="cursor: pointer; margin-top: 4px;">
                               <span class="material-symbols-outlined">more_vert</span>
@@ -158,7 +158,7 @@
                            (click)="shareJobOnPlatform('twitter', data?.jobPostID)" />
                      </span>
                   </div>
-                 
+
                </div>
             </div>
             <div class="d-flex justify-content-center mb-2">
@@ -236,7 +236,7 @@
                            [formControl]="searchPostedByControl" />
                      </div>
                      <ul>
-                        <ng-container *ngFor="let jobPostedBy of jobPostedBy">
+                        <ng-container *ngFor="let jobPostedBy of originalJobPostedBy">
                            <li class="d-flex align-items-center mb-1 justify-items-center mt-2"><input id="-email"
                                  type="checkbox" [checked]="checkedJobPosted[jobPostedBy.createdBy]"
                                  class="me-2 checkbox" (change)="onChangeJobPostedBy(jobPostedBy, $event)">
@@ -371,27 +371,27 @@
 }
 
 <!-- Share Job Board Modal -->
-<p-dialog [(visible)]="showShareModal" [modal]="true" [style]="{width: '600px'}" [baseZIndex]="10000" 
+<p-dialog [(visible)]="showShareModal" [modal]="true" [style]="{width: '600px'}" [baseZIndex]="10000"
    [draggable]="false" [resizable]="false" [closable]="true" [header]="''" [styleClass]="'share-job-board-modal'">
    <div class="share-job-board-content">
       <button class="close-modal-btn" (click)="showShareModal = false">
          <img src="assets/images-v2/x-close.svg" alt="Close" />
       </button>
-      
+
       <div class="share-header">
          <h3 class="share-title">Share job board</h3>
          <p class="share-subtitle">Share your project collaborate with your team</p>
       </div>
-      
+
       <div class="separator-line"></div>
-      
+
       <div class="total-jobs-section">
          <div class="total-jobs-row">
             <span class="total-jobs-title">Total Job posts</span>
             <span class="total-jobs-count">{{jobDashboardResponse?.totalRecords || 0}}</span>
          </div>
       </div>
-      
+
       <div class="shareable-link-section">
          <div class="link-content-box">
             <div class="link-text-content">
@@ -404,18 +404,18 @@
             </button>
          </div>
       </div>
-      
+
       <div class="email-sharing-section">
          <h4 class="email-title">Send job board via email id</h4>
          <div class="email-input-container">
-            <input type="email" class="email-input" placeholder="Enter email address" 
-                   [(ngModel)]="shareEmail" (keyup.enter)="sendJobBoardEmail()" />
+            <input type="email" class="email-input" placeholder="Enter email address" [(ngModel)]="shareEmail"
+               (keyup.enter)="sendJobBoardEmail()" />
             <button class="send-btn" (click)="sendJobBoardEmail()">Send</button>
          </div>
       </div>
-      
+
       <div class="social-separator-line"></div>
-      
+
       <div class="social-sharing-section">
          <div class="social-content-row">
             <h4 class="social-title">Share via social media</h4>
@@ -436,8 +436,6 @@
 </p-dialog>
 
 <!-- AI Hiring Assistant Popup -->
-<hb-ai-hiring-assistant-popup 
-   [(visible)]="showAiHiringAssistantPopup"
-   (continueWithAI)="onContinueWithAI($event)"
+<hb-ai-hiring-assistant-popup [(visible)]="showAiHiringAssistantPopup" (continueWithAI)="onContinueWithAI($event)"
    (addJobManually)="onAddJobManually()">
 </hb-ai-hiring-assistant-popup>
