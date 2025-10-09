@@ -131,6 +131,11 @@ export class CandidateService {
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
     }
 
+    searchPostedJWithParamAppliedJobsOnly(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/searchPostedJWithParamAppliedJobsOnly`;
+        return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
     
     // getAppliedJobs(userID: number, pageNumber: number, pageSize: number = 8): Observable<SearchJobResponse> {
     //     const url = `${environment.aggBaseUrl}/Candidate/getcandidateappliedjobs?userID=${userID}&pageSize=${pageSize}&pageNumber=${pageNumber}`;

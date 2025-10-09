@@ -1,0 +1,96 @@
+<div class="application-tracker-container">
+    <div class="application-tracker-header">
+        <h2>Application tracker</h2>
+    </div>
+    
+    <div class="application-cards-container">
+        <div *ngIf="loading" class="loading-state">
+            <div class="loading-spinner">Loading applications...</div>
+        </div>
+        
+        <div *ngIf="!loading && applications.length === 0" class="empty-state">
+            <div class="empty-state-icon">
+                <img src="assets/images-v2/No-Applications-Yet.svg" alt="No Applications Yet" />
+            </div>
+            <div class="empty-state-text">No Applications Yet</div>
+        </div>
+        
+        <div *ngFor="let application of applications" class="application-card">
+            <div class="application-header">
+                <div class="company-avatar">
+                    <span class="avatar-text">{{ getCompanyInitials(application.companyName) }}</span>
+                </div>
+                <div class="job-info">
+                    <div class="job-title-row">
+                        <div class="job-title">{{ application.title }}</div>
+                        <span class="status-badge" [ngClass]="getStatusBadgeClass(application.status)">
+                            {{ application.status }}
+                        </span>
+                    </div>
+                    <div class="company-name">{{ application.companyName }}</div>
+                </div>
+                <div class="status-section">
+                   
+                    <button class="view-details-btn" (click)="navigateToJobDetails(application.jobPostID); $event.stopPropagation()">
+                        View details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="application-timeline">
+                <div class="candidate-progress-flex">
+                    <div class="progress-bar-container">
+                        <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <!-- Default background line -->
+                            <line x1="0" y1="1.5" x2="100" y2="1.5" stroke="#E9E9E9" stroke-width="3" stroke-linecap="round" />
+                            
+                            <!-- Dynamic line segments based on current round -->
+                            <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                                <!-- Blue line segment (5%) for Applied status -->
+                                <line
+                                    *ngIf="i < getRoundsArray(application).length - 1 && shouldShowBlueSegment(i, application)"
+                                    [attr.x1]="getDotPosition(i, getRoundsArray(application).length)" y1="1.5"
+                                    [attr.x2]="getPartialLinePosition(i, application)" y2="1.5" stroke="#52ABD7" stroke-width="3"
+                                    stroke-linecap="round" />
+
+                                <!-- Grey line segment (remaining 85%) for Applied status -->
+                                <line
+                                    *ngIf="i < getRoundsArray(application).length - 1 && shouldShowGreySegment(i, application)"
+                                    [attr.x1]="getPartialLinePosition(i, application)" y1="1.5"
+                                    [attr.x2]="getDotPosition(i + 1, getRoundsArray(application).length)" y2="1.5" stroke="#E9E9E9"
+                                    stroke-width="3" stroke-linecap="round" />
+
+                                <!-- Regular line segment for other statuses -->
+                                <line
+                                    *ngIf="i < getRoundsArray(application).length - 1 && !shouldShowBlueSegment(i, application) && !shouldShowGreySegment(i, application)"
+                                    [attr.x1]="getDotPosition(i, getRoundsArray(application).length)" y1="1.5"
+                                    [attr.x2]="getDotPosition(i + 1, getRoundsArray(application).length)" y2="1.5"
+                                    [attr.stroke]="getLineColorForSegment(i, application)" stroke-width="3" stroke-linecap="round" />
+                            </ng-container>
+                        </svg>
+                        <div class="progress-bar-dots">
+                            <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                                <div class="progress-dot" [ngClass]="getDotClass(round, i, application)"
+                                    [style.left.%]="getDotPosition(i, getRoundsArray(application).length)"></div>
+                            </ng-container>
+                        </div>
+                        <div class="progress-bar-labels">
+                            <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                                <div class="progress-label"
+                                    [style.left.%]="getLabelPosition(i, getRoundsArray(application).length)">
+                                    {{ round }}</div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div *ngIf="!loading && applications.length > 0" class="view-all-section">
+        <button class="view-all-btn" (click)="onViewAllApplications()">
+            View all {{ totalApplications }} matches
+        </button>
+    </div>
+</div>

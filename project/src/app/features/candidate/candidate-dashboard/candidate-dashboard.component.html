@@ -42,12 +42,14 @@
    </div>
 
    <div class="bottom-info-sections">
+      <hb-application-tracker-candidate 
+      [userId]="userID">
+      </hb-application-tracker-candidate>
       <hb-candidate-upcoming-interviews 
          [userId]="userID"
          [startDate]="startDate"
          [endDate]="endDate">
       </hb-candidate-upcoming-interviews>
-      
       <hb-candidate-dashboard-calendar 
          [selectedDateCalendar]="selectedDateCalendar"
          [displayedMonth]="displayedMonth"
