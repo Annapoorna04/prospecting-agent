@@ -244,7 +244,7 @@
                   <div class="form-group" style="grid-column: span 4;">
                     <label class="form-label" for="job-desc">Job description<span class="required">*</span></label>
                     <quill-editor class="quillText job-description-editor" formControlName="jobDescription"
-                      [style]="{width: '100%', height: '120px'}" placeholder="Enter job description"
+                      [style]="{width: '100%'}" placeholder="Enter job description"
                       [modules]="quillConfig" [ngClass]="{'error-border': validationErrors['jobDescription']}"
                       (onEditorChanged)="changedEditor($event); clearFieldError('jobDescription')">
                     </quill-editor>
