@@ -1,4 +1,5 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, HostListener, ElementRef, ViewChild, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { select, Store } from '@ngrx/store';
 import { MenuItem, MessageService } from 'primeng/api';
 import { Observable, Subscription, debounceTime, lastValueFrom } from 'rxjs';
@@ -64,8 +65,8 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     modifiedBy: new FormControl(''),
     modifiedDate: new FormControl(''),
     isActive: new FormControl(''),
-    dateOfBirth: new FormControl('', [Validators.required]),
-    overallExperience: new FormControl(0, [Validators.required]),
+    dateOfBirth: new FormControl(''),
+    overallExperience: new FormControl(0),
     yearsOfExperience: new FormControl(0),
     monthsOfExperience: new FormControl(0)
   });
@@ -121,15 +122,19 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     private newSkillUtilService: NewSkillUtilService,
     private loadingService: LoadingSpinnerService,
     private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: Object
     // private otpVerificationService: OtpVerificationService
   ) { }
   ngAfterViewInit(): void {
     this.createCompanyUserForm.controls.yearsOfExperience.setValue(0);
     this.createCompanyUserForm.controls.monthsOfExperience.setValue(0);
-    // Handle browser auto-fill detection
-    this.setupAutoFillDetection();
-    // Add document click listener for dropdown closing
-    document.addEventListener('click', this.onDocumentClick.bind(this));
+    
+    if (isPlatformBrowser(this.platformId)) {
+      // Handle browser auto-fill detection
+      this.setupAutoFillDetection();
+      // Add document click listener for dropdown closing
+      document.addEventListener('click', this.onDocumentClick.bind(this));
+    }
   }
 
   ngOnInit() {
@@ -181,18 +186,23 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     }, 3000);
 
     // Check when window loads (for cases where auto-fill happens after component init)
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        this.checkFormValidation();
-      }, 1000);
-    });
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          this.checkFormValidation();
+        }, 1000);
+      });
+    }
   }
 
   private initializeMasterData(): void {
     // Check if master data exists in localStorage first
-    let data: any = localStorage.getItem('hiperbrains-state');
-    if (data) {
-      data = JSON.parse(data);
+    let data: any = null;
+    if (isPlatformBrowser(this.platformId)) {
+      data = localStorage.getItem('hiperbrains-state');
+      if (data) {
+        data = JSON.parse(data);
+      }
     }
 
     if (!data?.core?.masterData) {
@@ -484,14 +494,16 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
     const nowISOString = new Date().toISOString();
 
-    const userSkills = (this.userSkills || []).map((skill: any) => ({
-      userProfileID: skill.userProfileID ?? 0,
-      skillID: extractValue(skill.skillID),
-      yearsOfExperience: skill.yearsOfExperience ?? 0,
-      modifiedBy: skill.modifiedBy ?? null,
-      modifiedDate: skill.modifiedDate ?? null,
-      isActive: skill.isActive ?? true,
-    }));
+    const userSkills = (this.userSkills || [])
+      .filter((skill: any) => skill.skillID && skill.skillID !== null && skill.skillID !== '')
+      .map((skill: any) => ({
+        userProfileID: skill.userProfileID ?? 0,
+        skillID: extractValue(skill.skillID),
+        yearsOfExperience: skill.yearsOfExperience ?? 0,
+        modifiedBy: skill.modifiedBy ?? null,
+        modifiedDate: skill.modifiedDate ?? null,
+        isActive: skill.isActive ?? true,
+      }));
 
     return {
       gender: this.createCompanyUserForm.controls.gender.value,
@@ -512,7 +524,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       mobile: this.number,
       countryID: extractValue(this.createCompanyUserForm.controls.countryID.value),
       userSkills: userSkills,
-      overallExperience: this.createCompanyUserForm.controls.overallExperience.value,
+      overallExperience: this.overallExperience?.value || this.createCompanyUserForm.controls.overallExperience.value || 0,
       createdBy: null,
       createdDate: nowISOString,
       modifiedBy: null,
@@ -586,6 +598,18 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     this.dialCode = e && e.countryCode ? e.countryCode : '';
     this.countryName = e && e.countryName ? e.countryName : '';
     this.isPhoneValid = e && e.validNumber ? e.validNumber : false;
+    
+    // If country is changed but no phone number is provided, don't trigger validation errors yet
+    if (!cleanNumber) {
+      // Clear any existing validation errors and mark as untouched when switching countries
+      const phoneControl = this.createCompanyUserForm.get('phoneNumber');
+      if (phoneControl) {
+        phoneControl.markAsUntouched();
+        phoneControl.markAsPristine();
+        phoneControl.setErrors(null);
+      }
+    }
+    
     // Optionally sync dropdown
     const countryObj = (this.masterData?.countries || []).find((c: any) => c.countryName === (e && e.countryName ? e.countryName : ''));
     if (countryObj) {
@@ -956,21 +980,30 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   isSecondStepValid(): boolean {
+    // If no overall experience is provided, allow skipping (return true)
     if (!this.overallExperience) {
-      return false;
+      return true;
     }
 
+    // If no skills are provided, allow skipping (return true)
     if (!this.userSkills || this.userSkills.length === 0) {
-      return false;
+      return true;
     }
 
+    // If there are duplicate skills, prevent submission
     if (this.duplicateSkillIndices.length > 0) {
       return false;
     }
 
+    // Validate skills only if they exist and have values
     for (const skill of this.userSkills) {
-      if (!skill.skillID || (skill.skillID === '' || skill.skillID === null) ||
-        ((!skill.years || skill.years === '' || skill.years === null) &&
+      // Skip validation for empty skills (allow partial completion)
+      if (!skill.skillID || (skill.skillID === '' || skill.skillID === null)) {
+        continue;
+      }
+
+      // If skill is selected, validate years and months
+      if (((!skill.years || skill.years === '' || skill.years === null) &&
           (!skill.months || skill.months === '' || skill.months === null))) {
         return false;
       }
@@ -1055,7 +1088,9 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
 
   ngOnDestroy(): void {
     // Clean up event listeners
-    document.removeEventListener('click', this.onDocumentClick.bind(this));
+    if (isPlatformBrowser(this.platformId)) {
+      document.removeEventListener('click', this.onDocumentClick.bind(this));
+    }
   }
 
   private setupAutoFillDetection(): void {
@@ -1065,7 +1100,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       if (!form) return;
 
       // Check if any required fields have been auto-filled
-      const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+      const requiredFields = ['phoneNumber', 'address', 'countryID', 'stateID', 'cityID'];
       let hasAutoFilledValue = false;
 
       requiredFields.forEach(fieldName => {
@@ -1106,6 +1141,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   private addAutoFillEventListeners(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     // Wait for DOM to be ready
     setTimeout(() => {
       const formElement = document.querySelector('form.company-profile-form');
@@ -1190,6 +1229,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   private checkDropdownAutoFill(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     // Check if we have auto-filled values that need to be mapped to dropdowns
     // Look for any input that has a value but the corresponding form control is null
     let hasAutoFillIssues = false;
@@ -1226,7 +1269,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
       });
     }
 
-    // Check city dropdown
+    // Check city dropdown (already in browser context check above)
     const cityFormControl = this.createCompanyUserForm.get('cityID');
     if (!cityFormControl?.value && this.cities && this.cities.length > 0) {
       // Look for any input that might contain a city name
@@ -1260,6 +1303,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   private checkCityAutoFill(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     let hasAutoFillIssues = false;
     
     const cityFormControl = this.createCompanyUserForm.get('cityID');
@@ -1295,6 +1342,10 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
   }
 
   private handleDropdownAutoFill(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     // Get all input elements that might be auto-filled
     const allInputs = document.querySelectorAll('input');
     let hasAutoFillIssues = false;
@@ -1432,7 +1483,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     if (!form) return;
 
     // Get all required fields
-    const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+    const requiredFields = ['phoneNumber', 'address', 'countryID', 'stateID', 'cityID'];
     
     // Force validation update for all controls
     Object.keys(form.controls).forEach(key => {
@@ -1454,18 +1505,20 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     // If address is filled but state or city is missing, and form is not valid, show toast
     // But only if user is not manually selecting
     if (addressControl?.value && (!stateControl?.value || !cityControl?.value) && !this.isFormValidForNext() && !this.isManualSelection) {
-      // Check if there are any input values that might indicate autofill
-      const allInputs = document.querySelectorAll('input');
-      let hasAutofilledInputs = false;
-      
-      allInputs.forEach((input: HTMLInputElement) => {
-        if (input.value?.trim()) {
-          hasAutofilledInputs = true;
+      if (isPlatformBrowser(this.platformId)) {
+        // Check if there are any input values that might indicate autofill
+        const allInputs = document.querySelectorAll('input');
+        let hasAutofilledInputs = false;
+        
+        allInputs.forEach((input: HTMLInputElement) => {
+          if (input.value?.trim()) {
+            hasAutofilledInputs = true;
+          }
+        });
+        
+        if (hasAutofilledInputs) {
+          this.showAutoFillIssueToast();
         }
-      });
-      
-      if (hasAutofilledInputs) {
-        this.showAutoFillIssueToast();
       }
     }
 
@@ -1526,7 +1579,7 @@ export class CreateProfileSecondScreenComponent implements OnInit, AfterViewInit
     if (!form) return false;
     
     // Check all required fields
-    const requiredFields = ['phoneNumber', 'dateOfBirth', 'address', 'countryID', 'stateID', 'cityID'];
+    const requiredFields = ['phoneNumber', 'address', 'countryID', 'stateID', 'cityID'];
     
     for (const field of requiredFields) {
       const control = form.get(field);

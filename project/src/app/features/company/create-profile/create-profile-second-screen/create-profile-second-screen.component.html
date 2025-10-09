@@ -60,7 +60,7 @@
                         placeholder="Select"></app-custom-dropdown>
                   </div>
                   <div class="form-group">
-                     <label class="form-label">Date of Birth<span class="required">*</span></label>
+                     <label class="form-label">Date of Birth</label>
                      <p-calendar formControlName="dateOfBirth" [showIcon]="true" placeholder="Select Date of Birth"
                         [maxDate]="maxDate" (ngModelChange)="onDOBChange()" (onSelect)="onDOBChange()" appendTo="body"
                         [monthNavigator]="true" [yearNavigator]="true" [yearRange]="'1900:' + maxDate.getFullYear()">
@@ -131,15 +131,14 @@
                   <span>Experience and Skills</span>
                </div>
                <div class="form-group" style="width: calc(20% - 1rem);">
-                  <label class="form-label">Total Experience<span class="required">*</span></label>
+                  <label class="form-label">Total Experience</label>
                   <app-custom-dropdown [options]="experienceOptions" [selectedOption]="overallExperience"
                      [searchable]="true" [placeholder]="'Select'" (selectionChange)="onOverallExperienceChange($event)">
                   </app-custom-dropdown>
                </div>
                <div class="skills-list">
                   <div class="skill-label-row skill-row">
-                     <label class="form-label experience-label" style="flex:1;">Skill Name<span
-                           class="required">*</span></label>
+                     <label class="form-label experience-label" style="flex:1;">Skill Name</label>
                      <label class="form-label experience-label" style="flex:1;">Experience (in years)</label>
                      <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
                      <label class="form-label skill-exp-mobile-label" style="display:none; flex:1;">Skill and

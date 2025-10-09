@@ -35,7 +35,7 @@
             }
         </div>
     </div>
-    <div *ngIf="fb.get('searchControl')?.touched || hasStoppedTyping">
+    <div *ngIf="!isChangingCountry && (fb.get('searchControl')?.touched || (hasStoppedTyping && fb.get('searchControl')?.value))">
         <span class="text-danger" *ngIf="fb.get('searchControl')?.errors?.['required'] && fb.get('searchControl')?.touched">
             Phone number is required.
         </span>

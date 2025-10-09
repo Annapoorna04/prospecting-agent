@@ -12,7 +12,10 @@ import {
   ViewChild,
   ViewEncapsulation,
   forwardRef,
+  Inject,
+  PLATFORM_ID,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { debounceTime, filter, Observable, Subject, take, takeUntil } from 'rxjs';
 import * as libphonenumber from 'google-libphonenumber';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -90,12 +93,14 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
   private isDisabled: boolean = false;
+  isChangingCountry: boolean = false;
 
   
   constructor(
     private http: HttpClient, 
     private interviewerService: InterviewerService, 
     private store: Store<IAppState>,
+    @Inject(PLATFORM_ID) private platformId: Object,
     // private otpVerificationService: OtpVerificationService,
     private toastService: MessageService,
     private userService: UserService,
@@ -210,6 +215,10 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   private preloadFlagImages(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+    
     this.countryList.forEach((country: any) => {
       if (country?.flags?.svg) {
         const img = new Image();
@@ -222,8 +231,14 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
   }
 
   onCountryChange(country: any) {
+    this.isChangingCountry = true;
     this.selectedCountry = country;
     this.focusTextField();
+    
+    // Reset the flag after a short delay to allow the country change to complete
+    setTimeout(() => {
+      this.isChangingCountry = false;
+    }, 300);
   }
 
   focusTextField() {
@@ -247,8 +262,20 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
         countryDetail: null,
       });
       this.buttonverify.set('notverified');
-      this.fb.get('searchControl')?.setValidators([Validators.required]);
-      this.fb.get('searchControl')?.updateValueAndValidity();
+      
+      // Clear any existing validation errors when switching countries
+      this.fb.get('searchControl')?.markAsUntouched();
+      this.fb.get('searchControl')?.markAsPristine();
+      
+      // Set validators but don't trigger validation immediately
+      if (this.isRequired) {
+        this.fb.get('searchControl')?.setValidators([Validators.required]);
+      } else {
+        this.fb.get('searchControl')?.clearValidators();
+      }
+      
+      // Clear validation errors without triggering validation
+      this.fb.get('searchControl')?.setErrors(null);
     }
     this.hasStoppedTyping = false;
     this.fb.get('searchControl')?.setValue(null)
@@ -313,7 +340,11 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
     }
     
     this.onChange(currentVal);
-    this.onTouched();
+    
+    // Don't mark as touched if we're in the middle of changing countries
+    if (!this.isChangingCountry) {
+      this.onTouched();
+    }
   }
   
   onSearch(e: any) {
@@ -369,9 +400,13 @@ export class CountryPickerComponent implements OnInit, OnChanges, ControlValueAc
 
   handleBlur(event: any) {
     this.elementBlurred = true;
-    this.fb.get('searchControl')?.markAsTouched();
-    this.fb.get('searchControl')?.updateValueAndValidity();
-    this.onTouched();
+    
+    // Don't mark as touched if we're in the middle of changing countries
+    if (!this.isChangingCountry) {
+      this.fb.get('searchControl')?.markAsTouched();
+      this.fb.get('searchControl')?.updateValueAndValidity();
+      this.onTouched();
+    }
 
     const value = this.fb.get('searchControl')?.value?.trim()
     setTimeout(() => {
