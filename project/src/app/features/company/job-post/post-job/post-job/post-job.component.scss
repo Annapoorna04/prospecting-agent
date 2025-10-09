@@ -525,18 +525,15 @@
   border-radius: 8px;
   border: 1px solid #D0D5DD;
   background: #FFF;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .job-description-editor ::ng-deep .ql-container {
-  height: auto !important;
-  min-height: 120px;
-}
-
-.job-description-editor ::ng-deep .ql-editor {
-  min-height: 120px;
-  max-height: 500px;
-  overflow-y: auto;
-  height: auto !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  height: 65% !important;
 }
 
 .job-description-editor ::ng-deep .ql-editor.ql-blank::before {
@@ -546,6 +543,41 @@
   font-style: normal;
   font-weight: 400;
   opacity: 1;
+}
+
+.job-description-editor ::ng-deep .ql-editor {
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  white-space: pre-wrap !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.job-description-editor ::ng-deep .ql-editor p {
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+.job-description-editor ::ng-deep .ql-editor ul,
+.job-description-editor ::ng-deep .ql-editor ol {
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+.job-description-editor ::ng-deep .ql-editor li {
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+  overflow-wrap: break-word !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
 }
 
 .job-description-editor ::ng-deep .ql-toolbar.ql-snow {
@@ -1421,20 +1453,20 @@
   height: 28px;
   min-width: 80px;
 
-    &:focus {
+  &:focus {
     outline: none;
     box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
     background-color: #fff;
   }
-  
+
   &:hover {
     box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
   }
-  
+
   &:invalid {
     border-color: #dc3545;
   }
-  
+
   &:empty {
     color: #6c757d;
   }
@@ -1618,7 +1650,7 @@ input:checked+.slider:before {
   }
 }
 
-.save-draft-btn{
+.save-draft-btn {
   background-color: #ffffff !important;
   border: none !important;
   box-shadow: none !important;
