@@ -246,3 +246,747 @@
       flex-direction: row;
       column-gap: 14px;
   }
+
+  // Profile Card Styles
+  .profile-card {
+    background: #FFF;
+    border-radius: 24px;
+    border: 1px solid #E6E6E6;
+    padding: 24px;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    margin-bottom: 24px;
+  }
+
+  .profile-card-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .profile-picture-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .profile-picture-wrapper {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .profile-picture {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .progress-ring {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    transform: rotate(-90deg);
+  }
+
+  .progress-ring-circle {
+    transition: stroke-dashoffset 0.35s;
+    transform-origin: 50% 50%;
+  }
+
+  .progress-ring-progress {
+    stroke-linecap: round;
+  }
+
+  .profile-completion {
+    font-size: 14px;
+    color: #FCD34D;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .profile-details {
+    flex: 1;
+    text-align: left;
+  }
+
+  .profile-name {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    margin: 0 0 16px 0;
+  }
+
+  .profile-info {
+    margin-bottom: 20px;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .info-icon {
+    font-size: 20px;
+    color: #6B7280;
+  }
+
+  .info-text {
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .verification-status {
+    margin-top: 16px;
+  }
+
+  .verified-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: #EBF8FF;
+    border-radius: 8px;
+    width: fit-content;
+  }
+
+  .verified-text {
+    font-size: 14px;
+    color: #3B82F6;
+    font-weight: 500;
+  }
+
+  .verify-button {
+    background: white;
+    border: 1px solid var(--Primary-Green, #22BD52);
+    color: var(--Primary-Green, #22BD52);
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: var(--Primary-Green, #22BD52);
+      color: white;
+    }
+  }
+
+  .resume-section {
+    margin-bottom: 24px;
+  }
+
+  // View Resume Card Styles
+  .view-resume-card {
+    border-radius: 12px;
+    border: 1px solid var(--Gray-Light, #E9E9E9);
+    background: #FFF;
+    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.12);
+    }
+  }
+
+  .view-resume-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .view-resume-text {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .view-resume-arrow {
+    font-size: 20px;
+    color: var(--Text-Heading, #101828);
+  }
+
+// Page Container - Make layout wider
+.page-container {
+  max-width: 1400px; // Increased max-width for wider layout
+  margin: 0 auto;
+  width: 100%; // Ensure full width usage
+  padding: 7px;
+}
+
+// Profile Header Styling
+.profile-header {
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+  gap: 4px;
+  padding: 0;
+}
+
+.back-button {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  z-index: 11;
+  flex-shrink: 0;
+  margin-bottom: 29px;
+  
+  &:hover {
+    background-color: #f5f5f5;
+    text-decoration: none;
+  }
+  
+  .back-arrow {
+    width: 20px;
+    height: 20px;
+    display: block;
+    object-fit: contain;
+    filter: none;
+  }
+}
+
+.profile-title {
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.2;
+  position: relative;
+  z-index: 10;
+  flex: 1;
+}
+
+// Row and Column Full Width
+.row {
+  width: 100%;
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+// Left column (Profile sidebar)
+.col-lg-4, .col-md-5 {
+  flex: 0 0 33.333333%;
+  max-width: 33.333333%;
+  padding-right: 12px;
+}
+
+// Right column (Main content)
+.col-lg-8, .col-md-7 {
+  flex: 0 0 66.666667%;
+  max-width: 66.666667%;
+  padding-left: 12px;
+}
+
+// Mobile responsive
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+  }
+  
+  .col-lg-4, .col-md-5, .col-lg-8, .col-md-7 {
+    flex: none;
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+// Left Side Column Spacing
+.col-lg-4.col-md-5.col-12 {
+  .view-resume-card {
+    margin-top: 16px; // Add spacing between profile card and view resume card
+  }
+}
+
+// Right Side Content Alignment
+.right-content-wrapper {
+  padding-top: 0; // Align with profile card top
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  width: 100%;
+  max-width: none; // Remove any max-width constraints
+  height: 100%; // Full height to match left column
+  min-height: calc(100vh - 100px); // Ensure minimum full height
+}
+
+// Navigation Tabs Styling
+.nav-tabs-container {
+  width: 100%;
+  background: #FFF;
+  border-radius: 24px 24px 0 0;
+  border: 5px solid #FFF;
+  border-bottom: none;
+  box-shadow: 0 -2px 8px 2px rgba(0, 0, 0, 0.08);
+  margin-bottom: 0;
+}
+
+.nav-tabs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 12px 24px 0 24px;
+  gap: 32px;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  padding: 8px 0;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  color: #6B7280;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    color: #374151;
+  }
+  
+  &.active {
+    color: #111827;
+    font-weight: 400;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #22BD52;
+      border-radius: 2px;
+    }
+  }
+}
+
+
+// Dynamic Header and Scrollable Content Styles
+.dynamic-header {
+  margin-bottom: 24px;
+  padding: 16px 0;
+  border-bottom: 1px solid #E6E6E6;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 10;
+  margin-top: 0; // Align with profile card top
+  width: 100%;
+}
+
+  .active-section-title {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .scrollable-content {
+    max-height: calc(100vh - 120px); // Full height scrollable area
+    overflow-y: auto;
+    padding-right: 8px;
+    width: 100%; // Ensure full width
+    border-radius: 0 0 24px 24px;
+    border: 5px solid #FFF;
+    border-top: none;
+    background: #FFF;
+    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+    padding: 24px;
+    
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+      
+      &:hover {
+        background: #a8a8a8;
+      }
+    }
+  }
+
+// Section Card Styles - Inside main scrollable card
+.section-card {
+  background: transparent; // Transparent since we're inside the main card
+  border: none; // No border needed
+  margin-bottom: 32px; // More spacing between sections
+  box-shadow: none; // No shadow needed
+  transition: all 0.2s ease;
+  width: 100%; // Ensure full width
+  max-width: none; // Remove any max-width constraints
+  padding: 0; // No padding needed
+  border-bottom: 1px solid #E6E6E6; // Add border at the end of each section
+  padding-bottom: 24px; // Add padding before border
+
+  &:hover {
+    box-shadow: none; // No hover effect needed
+  }
+  
+  &:last-child {
+    margin-bottom: 0; // No margin on last section
+    border-bottom: none; // No border on last section
+    padding-bottom: 0; // No padding on last section
+  }
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;// More spacing between header and content
+  padding-bottom: 0; // Remove bottom padding
+  background: transparent; // No background needed inside main card
+  border-radius: 0; // No border radius needed
+  padding: 0; // Reset padding
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+
+  h2 {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
+
+.edit-button {
+  margin: 0;
+  border-radius: 24px;
+  border: none;
+  box-shadow: none;
+  font-family: Poppins;
+  font-size: 12px;
+  font-weight: 500;
+  color: #222;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  
+  .edit-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+    object-fit: contain;
+  }
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+}
+
+.section-content {
+  padding: 0px 24px 24px 0px;
+}
+
+  .detail-row {
+    display: flex;
+    align-items: center;
+    gap: 139px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #F5F5F5;
+
+    &:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+  }
+
+  .detail-label {
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    width: 130px;
+    flex-shrink: 0;
+  }
+
+  .detail-value {
+    border-radius: 24px;
+    background: var(--Gray-Background, #F4F4F4);
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    padding: 8px 16px;
+    display: inline-block;
+    text-align: left;
+    max-width: 200px;
+  }
+
+  // Skills specific styles - Using company job-post component styles
+  .skilllist {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .skilllist li {
+    display: inline-flex;
+    margin-right: 10px;
+    margin-bottom: 3px;
+    background: #F4F4F4;
+    padding-left: 8px !important;
+    padding-right: 4px !important;
+    border-radius: 24px;
+    place-items: anchor-center;
+    padding: 3px 0;
+  }
+
+  .skilllist li strong {
+    color: #444;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+  }
+
+  .skilllist li .exp {
+    color: #797979;
+    font-family: Poppins;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 130%;
+    letter-spacing: -0.5px;
+    border-radius: 24px;
+    background: #E9E9E9;
+    padding: 6px 8px;
+    margin: 0px 5px 0px 5px;
+  }
+
+  .custom-cross {
+    color: #7b7b7b;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+
+    &:hover {
+      color: #FF1925;
+      background-color: rgba(255, 25, 37, 0.1);
+      border-radius: 50%;
+    }
+  }
+
+  // Timeline Styles for Education and Employment
+  .timeline-container {
+    position: relative;
+    padding-left: 30px;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #004D73, #B8D4E3);
+    }
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 40px;
+    
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -20px;
+    top: 0px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #004D73;
+    box-shadow: 0 0 0 1px #004D73;
+  }
+
+  .timeline-content {
+    padding-left: 20px;
+  }
+
+  .timeline-date {
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .timeline-title {
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .timeline-subtitle {
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  // Responsive adjustments
+  @media (max-width: 1200px) {
+    .detail-row {
+      gap: 100px;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .detail-row {
+      gap: 80px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .detail-row {
+      gap: 60px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .detail-label {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .detail-value {
+      max-width: 100%;
+    }
+
+    .profile-card {
+      margin-bottom: 16px;
+    }
+
+    .profile-card-content {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .profile-picture-container {
+      align-self: center;
+    }
+
+    .profile-details {
+      text-align: center;
+    }
+
+    .profile-name {
+      font-size: 20px;
+    }
+
+    .profile-picture {
+      width: 80px;
+      height: 80px;
+    }
+
+    .progress-ring {
+      width: 88px;
+      height: 88px;
+    }
+
+    .progress-ring circle {
+      cx: 44;
+      cy: 44;
+      r: 36;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .detail-row {
+      gap: 40px;
+    }
+
+    .detail-label {
+      font-size: 11px;
+    }
+
+    .detail-value {
+      font-size: 11px;
+      padding: 6px 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .detail-row {
+      gap: 20px;
+    }
+  }

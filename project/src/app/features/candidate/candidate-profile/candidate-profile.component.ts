@@ -78,6 +78,7 @@ export class CandidateProfileComponent implements OnInit {
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false;
+  activeSection: string = 'Basic details';
   modalType: any = null;
   modalFunctionality: any = null;
   user!: UserData;
@@ -107,6 +108,7 @@ export class CandidateProfileComponent implements OnInit {
   imageData: any;
   searchTerm: string = '';
   @ViewChild('newskilladded', { read: ElementRef }) newskilladdedRef!: ElementRef;
+  @ViewChild('menu', { static: false }) menu: any;
   userProfile = {
     userProfile: 'dGVzdA==',
     userProfileFileType: 'png',
@@ -446,6 +448,64 @@ export class CandidateProfileComponent implements OnInit {
         });
       },
     });
+  }
+
+  onScroll(event: any) {
+    const scrollTop = event.target.scrollTop;
+    const sections = [
+      { id: 'basic-details', title: 'Basic details' },
+      { id: 'personal-details', title: 'Personal Details' },
+      { id: 'key-skills', title: 'key Skills' },
+      { id: 'employment', title: 'Work Experience' },
+      { id: 'education', title: 'Education' },
+      { id: 'job-preference', title: 'Job Preference' },
+      { id: 'work-permits', title: 'Work Permits' }
+    ];
+
+    let currentSection = 'Basic details'; // Default to Basic details
+    
+    for (const section of sections) {
+      const element = document.getElementById(section.id);
+      if (element) {
+        const rect = element.getBoundingClientRect();
+        const containerRect = event.target.getBoundingClientRect();
+        const relativeTop = rect.top - containerRect.top;
+        
+        if (relativeTop <= 100) { // 100px offset from top
+          currentSection = section.title;
+        }
+      }
+    }
+    
+    this.activeSection = currentSection;
+  }
+
+  scrollToSection(sectionId: string) {
+    console.log('Scrolling to section:', sectionId);
+    
+    // Add a small delay to ensure DOM elements are rendered
+    setTimeout(() => {
+      const element = document.getElementById(sectionId);
+      const container = document.querySelector('.scrollable-content');
+      
+      console.log('Element found:', element);
+      console.log('Container found:', container);
+      
+      if (element && container) {
+        const containerRect = container.getBoundingClientRect();
+        const elementRect = element.getBoundingClientRect();
+        const scrollTop = container.scrollTop + (elementRect.top - containerRect.top) - 20; // 20px offset
+        
+        console.log('Scrolling to position:', scrollTop);
+        
+        container.scrollTo({
+          top: scrollTop,
+          behavior: 'smooth'
+        });
+      } else {
+        console.log('Element or container not found');
+      }
+    }, 100); // 100ms delay
   }
 
   updateValue(e: any) {
