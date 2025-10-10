@@ -123,8 +123,11 @@ export class AvailabilityService {
             convertedData.data.userAvailabilityDateTime = convertedData.data.userAvailabilityDateTime.map((dateItem: any) => {
                 const convertedDateItem = { ...dateItem };
                 
-                // Convert date from UTC to timezone
-                convertedDateItem.date = this.convertUtcDateToTimezone(dateItem.date, utcOffset);
+                // Get the first time slot's start time to check for date boundary crossing
+                const firstStartTime = dateItem.availabilityTimeDTO?.[0]?.startTime;
+                
+                // Convert date from UTC to timezone (only if time crosses date boundary)
+                convertedDateItem.date = this.convertUtcDateToTimezone(dateItem.date, utcOffset, firstStartTime);
                 
                 // Convert time slots from UTC to timezone (24-hour format)
                 if (convertedDateItem.availabilityTimeDTO) {
@@ -143,8 +146,8 @@ export class AvailabilityService {
                         
                         return convertedTimeSlot;
                     }).filter((timeSlot: any) => {
-                        // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
-                        return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+                        // Filter out slots where startTime equals endTime (invalid time slots)
+                        return !(timeSlot.startTime === timeSlot.endTime);
                     });
                 }
                 
@@ -174,8 +177,8 @@ export class AvailabilityService {
                         
                         return convertedTimeSlot;
                     }).filter((timeSlot: any) => {
-                        // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
-                        return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+                        // Filter out slots where startTime equals endTime (invalid time slots)
+                        return !(timeSlot.startTime === timeSlot.endTime);
                     });
                 }
                 
@@ -187,29 +190,60 @@ export class AvailabilityService {
     }
 
     /**
-     * Convert UTC date to timezone date
+     * Convert UTC date to timezone date only if time slot conversion crosses date boundary
      * @param utcDate - UTC date string
      * @param utcOffset - UTC offset string
-     * @returns Converted date string
+     * @param startTime - Optional start time to check if date boundary is crossed
+     * @returns Converted date string (only if time crosses date boundary)
      */
-    convertUtcDateToTimezone(utcDate: string, utcOffset: string): string {
+    convertUtcDateToTimezone(utcDate: string, utcOffset: string, startTime?: string): string {
         try {
             if (!utcDate || !utcOffset) {
                 return utcDate;
             }
 
-            // Parse UTC offset to minutes
+            // If no start time provided, don't convert the date
+            if (!startTime) {
+                return utcDate;
+            }
+
+            // Check if time conversion crosses date boundary
             const offsetMinutes = this.parseUtcOffsetToMinutes(utcOffset);
             
-            // Create UTC date
-            const utcDateTime = new Date(utcDate);
+            // Parse the start time to get hours
+            let hour24: number;
+            if (startTime.includes('AM') || startTime.includes('PM')) {
+                const match = startTime.match(/(\d+):(\d+) (AM|PM)/);
+                if (match) {
+                    const [_, hours, minutes, period] = match;
+                    hour24 = parseInt(hours);
+                    // Convert to 24-hour format
+                    if (period === 'PM' && hour24 < 12) {
+                        hour24 += 12;
+                    } else if (period === 'AM' && hour24 === 12) {
+                        hour24 = 0;
+                    }
+                } else {
+                    return utcDate;
+                }
+            } else {
+                const [hours] = startTime.split(':').map(Number);
+                hour24 = hours;
+            }
+
+            // Apply offset to check if it crosses date boundary
+            let localHour = hour24 + Math.floor(offsetMinutes / 60);
             
-            // Apply offset to get local time
-            const localDateTime = new Date(utcDateTime.getTime() + (offsetMinutes * 60 * 1000));
+            // Only convert date if time crosses date boundary (goes to previous or next day)
+            if (localHour < 0 || localHour >= 24) {
+                const utcDateTime = new Date(utcDate);
+                const localDateTime = new Date(utcDateTime.getTime() + (offsetMinutes * 60 * 1000));
+                return localDateTime.toISOString();
+            }
             
-            return localDateTime.toISOString();
+            // No date boundary crossed, return original date
+            return utcDate;
         } catch (error) {
-            console.error('Error converting UTC date to timezone:', error);
             return utcDate;
         }
     }
@@ -362,8 +396,8 @@ export class AvailabilityService {
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((entry: any) => {
             const filteredEntry = { ...entry };
             filteredEntry.availabilityTimeDTO = entry.availabilityTimeDTO.filter((timeSlot: any) => {
-                // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
-                return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+                // Filter out slots where startTime equals endTime (invalid time slots)
+                return !(timeSlot.startTime === timeSlot.endTime);
             });
             return filteredEntry;
         });
@@ -377,8 +411,8 @@ export class AvailabilityService {
         temp.userAvailabilityDayTime = temp.data?.userAvailabilityDayTime.map((entry: any) => {
             const filteredEntry = { ...entry };
             filteredEntry.availabilityTimeDTO = entry.availabilityTimeDTO.filter((timeSlot: any) => {
-                // Filter out slots where both startTime and endTime are "00:00" (24-hour format)
-                return !(timeSlot.startTime === "00:00" && timeSlot.endTime === "00:00");
+                // Filter out slots where startTime equals endTime (invalid time slots)
+                return !(timeSlot.startTime === timeSlot.endTime);
             });
             return filteredEntry;
         });
@@ -477,7 +511,8 @@ export class AvailabilityService {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if (dat?.startTime == "12:00 AM" && dat?.endTime == "12:00 AM") {
+                    // Filter out slots where startTime equals endTime (invalid time slots)
+                    if (dat?.startTime === dat?.endTime) {
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
@@ -493,8 +528,8 @@ export class AvailabilityService {
             let fo = { ...e }
             if (fo?.availabilityTimeDTO.length > 0) {
                 fo?.availabilityTimeDTO.forEach((dat: any, innerInd: any) => {
-                    if ((dat?.startTime == "12:00 AM" || dat?.startTime == "12:00 PM") && (dat?.endTime == "12:00 AM" || dat?.endTime == "12:00 PM")) {
-                        data12.push(JSON.parse(JSON.stringify(fo)))
+                    // Filter out slots where startTime equals endTime (invalid time slots)
+                    if (dat?.startTime === dat?.endTime) {
                         fo?.availabilityTimeDTO.splice(innerInd, 1)
                     }
                 })
@@ -1083,7 +1118,15 @@ export class AvailabilityService {
 
         temp.userAvailabilityDateTime = temp.userAvailabilityDateTime.map((e: any, index: any) => {
             let fo = { ...e }
-            fo.date = moment(fo.date).format("YYYY-MM-DDTHH:mm:ss[Z]")
+            // FIXED: Don't convert to UTC - keep the original date to prevent day shift
+            // Only format the date without timezone conversion
+            if (typeof fo.date === 'string' && fo.date.includes('T')) {
+                // If it's already an ISO string, just extract the date part
+                fo.date = fo.date.split('T')[0] + 'T00:00:00';
+            } else {
+                // Format without timezone conversion to preserve the original date
+                fo.date = moment(fo.date).format("YYYY-MM-DD") + 'T00:00:00';
+            }
             return fo
         })
 

@@ -1448,19 +1448,16 @@ export class CalendarNewComponent implements OnInit {
   hasDayAndDateAvailability(date?: any) {
     const targetDate = new Date(date);
     
-    // Use API timezone offset instead of browser timezone
-    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    // FIXED: Use the original date directly for day calculation to avoid timezone offset issues
+    // The day of the week should be calculated from the actual date, not from a timezone-adjusted date
+    const dayOfWeek = targetDate.toLocaleDateString('en-US', { weekday: 'long' });
     
-    // Create date using API timezone offset, not browser timezone
-    const apiDate = new Date(targetDate.getTime() + (offsetMinutes * 60000));
-    
-    // Get day of week using API timezone
-    const dayOfWeek = apiDate.toLocaleDateString('en-US', { weekday: 'long' });
     const dayAvailability = this.userAvailabilityDayTime?.find(dayTime => dayTime.day === dayOfWeek);
     const hasDayAvailability = !!dayAvailability;
     
-    // Get date string using API timezone, not browser timezone
-    // Don't use toISOString() as it converts to UTC using browser timezone
+    // Use API timezone offset for date availability lookup (but not for day calculation)
+    const offsetMinutes = this.offsetToMin(this.apiTimezoneData?.utcOffset || 0);
+    const apiDate = new Date(targetDate.getTime() + (offsetMinutes * 60000));
     const apiDateString = this.formatDateForAPITimezone(apiDate);
     const dateAvailability = this.userAvailabilityDateTime?.find(dateTime => dateTime.date.startsWith(apiDateString));
     const hasDateAvailability = !!dateAvailability;
@@ -4214,6 +4211,9 @@ export class CalendarNewComponent implements OnInit {
   }
 
   /**
+   
+
+  /**
    * Debug method to log all availability data
    */
   debugAvailabilityData(): void {
@@ -5371,8 +5371,8 @@ export class CalendarNewComponent implements OnInit {
             life: 3000
           });
           
-          // Refresh the data
-          this.fetchAvailability();
+          // Refresh the data without full page refresh
+          this.refreshAvailabilityData();
         },
         error: (error: any) => {
           this.loadingService.hideLoading();

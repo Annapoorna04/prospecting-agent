@@ -130,12 +130,7 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
   setAvailability(ev: ISetAvailability, mode: any) {
     this.loaderService.showLoading();
-    
-    // Convert local time to UTC before sending to API
-    const utcAvailabilityData = this.convertAvailabilityToUTC(ev);
-    
-    
-    this.setAvailabilityNormal(utcAvailabilityData, mode)
+    this.setAvailabilityNormal(ev, mode)
   }
 
   setAvailabilityNormal(ev: ISetAvailability, mode: any) {
@@ -146,9 +141,14 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
         if (this.isRescheduled) {
           this.setAvailabilityForReschedule(ev, mode)
         }
-        this.fetchAvailability(mode)
+       
         // Calendar is now the default view, no need to refresh weekly component
         
+        // Refresh the page after successful availability save
+        setTimeout(() => {
+          window.location.reload();
+          this.fetchAvailability(mode)
+        }, 100);
       },
       error: (error) => {
         this.loaderService.hideLoading();
