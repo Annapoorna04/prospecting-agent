@@ -1060,7 +1060,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           });
         } else {
           this.items.push({
-            label: `Round ${index + 1}`,
+            label: `Round ${item.interviewDetails?.currentRound || index + 1}`,
             command: (event: any) => {
               this.interviewRoundDetails = item;
               
@@ -1092,7 +1092,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       // Process each round detail to create interviewRounds array with detailed data
       this.interviewRounds = this.allInterviewRoundDetails.map((roundDetail: any, index: number) => {
         // Extract round information from the round detail
-        const round = roundDetail.round || (index + 1);
+        const round = roundDetail.interviewDetails?.currentRound || roundDetail.round || (index + 1);
         const isSpecialRound = roundDetail.isSpecialRound || false;
         const specialRound = roundDetail.specialRound || null;
         
@@ -1212,7 +1212,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       this.interviewRounds = roundDetails.map((roundDetail: any, index: number) => {
         
         // Extract round information from the round detail
-        const round = roundDetail.round || (index + 1);
+        const round = roundDetail.interviewDetails?.currentRound || roundDetail.round || (index + 1);
         const isSpecialRound = roundDetail.isSpecialRound || false;
         const specialRound = roundDetail.specialRound || null;
         
@@ -1424,7 +1424,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               date: roundData.interviewDetails?.inteviewDate || new Date(),
               interviewerName: interviewerDetails?.name || `Interviewer ${index + 1}`,
               interviewScheduleID: interviewScheduleID,
-              round: roundData.round || roundIndex + 1,
+              round: roundData.interviewDetails?.currentRound || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
               interviewerID: feedback.interviewerID || interviewerDetails?.userID || null,
               isSpecialRound: roundData.isSpecialRound || false
@@ -1436,7 +1436,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             jobseekerName: this.candidateDetails?.name || 'N/A',
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null
           };
 
@@ -1462,7 +1462,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
               date: roundData.interviewDetails?.inteviewDate || new Date(),
               interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
               interviewScheduleID: interviewScheduleID,
-              round: roundData.round || roundIndex + 1,
+              round: roundData.interviewDetails?.currentRound || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
               interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
               isSpecialRound: roundData.isSpecialRound || false
@@ -1480,7 +1480,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewerName: interviewer?.name || `Interviewer ${index + 1}`,
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: interviewer?.userID || null,
             communication: null,
@@ -1500,7 +1500,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             jobseekerName: this.candidateDetails?.name || 'N/A',
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null
           };
 
@@ -1512,7 +1512,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
             communication: null,
@@ -1551,26 +1551,26 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
       if (roundData?.interviewFeedback) {
         const candidateFeedback = roundData.interviewFeedback;
 
-        const feedbackData = {
-          ...candidateFeedback,
-          jobseekerName: this.candidateDetails?.name || 'N/A',
-          date: roundData.interviewDetails?.inteviewDate || new Date(),
-          interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
-          interviewScheduleID: interviewScheduleID,
-          round: roundData.round || roundIndex + 1,
-          candidateID: this.candidateDetails?.userID || null,
-          interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
-          isSpecialRound: roundData.isSpecialRound || false,
-          // Map the feedback data to match the form structure
-          rating: candidateFeedback.rating || null,
-          experienceRating: candidateFeedback.experienceRating || null,
-          relevanceRating: candidateFeedback.relevanceRating || null,
-          interestLevel: candidateFeedback.interestLevel || null,
-          processSmoothness: candidateFeedback.processSmoothness || null,
-          backgroundExperience: candidateFeedback.feedback || null, // Map feedback to backgroundExperience
-          question: candidateFeedback.question || null,
-          improvements: candidateFeedback.improvements || null
-        };
+          const feedbackData = {
+            ...candidateFeedback,
+            jobseekerName: this.candidateDetails?.name || 'N/A',
+            date: roundData.interviewDetails?.inteviewDate || new Date(),
+            interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
+            interviewScheduleID: interviewScheduleID,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
+            candidateID: this.candidateDetails?.userID || null,
+            interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
+            isSpecialRound: roundData.isSpecialRound || false,
+            // Map the feedback data to match the form structure
+            rating: candidateFeedback.rating || null,
+            experienceRating: candidateFeedback.experienceRating || null,
+            relevanceRating: candidateFeedback.relevanceRating || null,
+            interestLevel: candidateFeedback.interestLevel || null,
+            processSmoothness: candidateFeedback.processSmoothness || null,
+            backgroundExperience: candidateFeedback.feedback || null, // Map feedback to backgroundExperience
+            question: candidateFeedback.question || null,
+            improvements: candidateFeedback.improvements || null
+          };
 
         localStorage.setItem("interviewFeedDefaultValue", JSON.stringify(feedbackData));
       } else {
@@ -1580,7 +1580,7 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
           date: roundData.interviewDetails?.inteviewDate || new Date(),
           interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
           interviewScheduleID: interviewScheduleID,
-          round: roundData.round || roundIndex + 1,
+          round: roundData.interviewDetails?.currentRound || roundIndex + 1,
           candidateID: this.candidateDetails?.userID || null,
           interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
           // Set default values to indicate no feedback exists yet

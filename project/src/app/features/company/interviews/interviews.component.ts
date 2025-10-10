@@ -1610,6 +1610,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     'Selected',
     'Rejected',
     'Failed',
+    'Shortlisted',
   ];
 
   // Check if interview status is completed

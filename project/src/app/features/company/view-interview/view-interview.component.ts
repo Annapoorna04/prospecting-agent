@@ -365,7 +365,7 @@ export class ViewInterviewComponent implements AfterViewInit {
 
           } else {
             this.items.push({
-              label: `Round ${index + 1}`,
+              label: `Round ${item.interviewDetails?.currentRound || index + 1}`,
               command: (event: any) => {
                 this.interviewRoundDetails = item
                 let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
@@ -1984,7 +1984,7 @@ export class ViewInterviewComponent implements AfterViewInit {
               date: roundData.interviewDetails?.inteviewDate || new Date(),
               interviewerName: interviewerDetails?.name || `Interviewer ${index + 1}`,
               interviewScheduleID: interviewScheduleID,
-              round: roundData.round || roundIndex + 1,
+              round: roundData.interviewDetails?.currentRound || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
               interviewerID: feedback.interviewerID || interviewerDetails?.userID || null,
               isSpecialRound: roundData.isSpecialRound || false
@@ -1996,7 +1996,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             jobseekerName: this.candidateDetails?.name || 'N/A',
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null
           };
 
@@ -2022,7 +2022,7 @@ export class ViewInterviewComponent implements AfterViewInit {
               date: roundData.interviewDetails?.inteviewDate || new Date(),
               interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
               interviewScheduleID: interviewScheduleID,
-              round: roundData.round || roundIndex + 1,
+              round: roundData.interviewDetails?.currentRound || roundIndex + 1,
               candidateID: this.candidateDetails?.userID || null,
               interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
               isSpecialRound: roundData.isSpecialRound || false
@@ -2040,7 +2040,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewerName: interviewer?.name || `Interviewer ${index + 1}`,
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: interviewer?.userID || null,
             communication: null,
@@ -2060,7 +2060,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             jobseekerName: this.candidateDetails?.name || 'N/A',
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null
           };
 
@@ -2072,7 +2072,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
             communication: null,
@@ -2117,7 +2117,7 @@ export class ViewInterviewComponent implements AfterViewInit {
             date: roundData.interviewDetails?.inteviewDate || new Date(),
             interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
             interviewScheduleID: interviewScheduleID,
-            round: roundData.round || roundIndex + 1,
+            round: roundData.interviewDetails?.currentRound || roundIndex + 1,
             candidateID: this.candidateDetails?.userID || null,
             interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
           isSpecialRound: roundData.isSpecialRound || false,
@@ -2140,7 +2140,7 @@ export class ViewInterviewComponent implements AfterViewInit {
           date: roundData.interviewDetails?.inteviewDate || new Date(),
           interviewerName: roundData.interviewerDetails?.[0]?.name || 'N/A',
           interviewScheduleID: interviewScheduleID,
-          round: roundData.round || roundIndex + 1,
+          round: roundData.interviewDetails?.currentRound || roundIndex + 1,
           candidateID: this.candidateDetails?.userID || null,
           interviewerID: roundData.interviewerDetails?.[0]?.userID || null,
           // Set default values to indicate no feedback exists yet
