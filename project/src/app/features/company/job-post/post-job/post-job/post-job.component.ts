@@ -1223,7 +1223,8 @@ export class PostJobComponent implements OnInit {
       jobTitle: data.title || data.jobTitle,
       jobDescription: data.description || data.jobDescription,
       requirement: data.requirement,
-      compensation: data.compensation || data.maxPay,
+      compensationMin: data.compensationMin || data.minPay || 0,
+      compensationMax: data.compensationMax || data.maxPay || data.compensation || 0,
       currency: data.currency,
       joiningPeriod: data.joiningPeriod,
       payScalePeriod: data.payScalePeriod,
@@ -2605,9 +2606,10 @@ export class PostJobComponent implements OnInit {
             jobDescription: jobData.jobDescription
           });
         }
-        if (jobData.compensation) {
+        if (jobData.compensationMin !== undefined || jobData.compensationMax !== undefined) {
           this.jobPostFormGroup.patchValue({
-            compensation: jobData.compensation
+            compensationMin: jobData.compensationMin || 0,
+            compensationMax: jobData.compensationMax || jobData.compensation || 0
           });
         }
         if (jobData.payScalePeriod) {
@@ -3189,6 +3191,14 @@ export class PostJobComponent implements OnInit {
     if (validRequiredSkills.length === 0 || validDesiredSkills.length === 0) {
       return false;
     }
+    const compensationMinValue = this.jobPostFormGroup.value.compensationMin;
+    const compensationMaxValue = this.jobPostFormGroup.value.compensationMax;
+    const hasValidCompensation = compensationMinValue !== null && 
+                                  compensationMinValue !== undefined && 
+                                  compensationMaxValue !== null && 
+                                  compensationMaxValue !== undefined &&
+                                  compensationMaxValue >= compensationMinValue;
+    
     if (
       !this.jobInterviewRounds?.length ||
       !this.jobPostFormGroup.value.jobType ||
@@ -3200,7 +3210,8 @@ export class PostJobComponent implements OnInit {
       !this.jobPostFormGroup.value.expiryDate ||
       !this.jobPostFormGroup.value.requirement ||
       !this.jobPostFormGroup.value.jobDescription ||
-      !this.jobPostFormGroup.value.currency
+      !this.jobPostFormGroup.value.currency ||
+      !hasValidCompensation
     ) {
       return false;
     }
@@ -4624,29 +4635,80 @@ export class PostJobComponent implements OnInit {
     this.cityNameCache.clear();
     this.cityDataCache.clear();
   }
-  public onCompensationInput(event: Event) {
+  public onCompensationMinInput(event: Event) {
     const input = event.target as HTMLInputElement;
     let value = input.value.replace(/^0+/, '');
     if (value === '' || isNaN(+value) || +value < 0) {
       value = '0';
     }
-    this.jobPostFormGroup.controls.compensation.setValue(+value);
+    this.jobPostFormGroup.controls.compensationMin.setValue(+value);
     input.value = value;
-    this.jobPostFormGroup.controls.compensation.markAsTouched();
+    this.jobPostFormGroup.controls.compensationMin.markAsTouched();
+    this.validateCompensationRange();
   }
-  public onCompensationKeydown(event: KeyboardEvent) {
+  
+  public onCompensationMaxInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/^0+/, '');
+    if (value === '' || isNaN(+value) || +value < 0) {
+      value = '0';
+    }
+    this.jobPostFormGroup.controls.compensationMax.setValue(+value);
+    input.value = value;
+    this.jobPostFormGroup.controls.compensationMax.markAsTouched();
+    this.validateCompensationRange();
+  }
+  
+  private validateCompensationRange(): void {
+    const minValue = this.jobPostFormGroup.controls.compensationMin.value || 0;
+    const maxValue = this.jobPostFormGroup.controls.compensationMax.value || 0;
+    
+    if (maxValue > 0 && minValue > maxValue) {
+      this.jobPostFormGroup.controls.compensationMax.setErrors({ rangeInvalid: true });
+    } else {
+      const currentErrors = this.jobPostFormGroup.controls.compensationMax.errors;
+      if (currentErrors && currentErrors['rangeInvalid']) {
+        delete currentErrors['rangeInvalid'];
+        this.jobPostFormGroup.controls.compensationMax.setErrors(
+          Object.keys(currentErrors).length > 0 ? currentErrors : null
+        );
+      }
+    }
+  }
+  
+  public onCompensationMinKeydown(event: KeyboardEvent) {
     const input = event.target as HTMLInputElement;
     const currentValue = parseInt(input.value) || 0;
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       const newValue = currentValue + 100;
-      this.jobPostFormGroup.controls.compensation.setValue(newValue);
+      this.jobPostFormGroup.controls.compensationMin.setValue(newValue);
       input.value = newValue.toString();
+      this.validateCompensationRange();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
       const newValue = Math.max(0, currentValue - 100);
-      this.jobPostFormGroup.controls.compensation.setValue(newValue);
+      this.jobPostFormGroup.controls.compensationMin.setValue(newValue);
       input.value = newValue.toString();
+      this.validateCompensationRange();
+    }
+  }
+  
+  public onCompensationMaxKeydown(event: KeyboardEvent) {
+    const input = event.target as HTMLInputElement;
+    const currentValue = parseInt(input.value) || 0;
+    if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const newValue = currentValue + 100;
+      this.jobPostFormGroup.controls.compensationMax.setValue(newValue);
+      input.value = newValue.toString();
+      this.validateCompensationRange();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const newValue = Math.max(0, currentValue - 100);
+      this.jobPostFormGroup.controls.compensationMax.setValue(newValue);
+      input.value = newValue.toString();
+      this.validateCompensationRange();
     }
   }
   addPOC(selected: any) {

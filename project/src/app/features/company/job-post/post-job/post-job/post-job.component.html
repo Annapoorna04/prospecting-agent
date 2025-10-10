@@ -54,18 +54,34 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label class="form-label">Compensation<span class="required">*</span></label>
-                    <input type="number" class="form-control" [formControl]="jobPostFormGroup.controls.compensation"
-                      placeholder="Enter amount" required min="1" step="100"
-                      [ngClass]="{'error-border': jobPostFormGroup.controls.compensation.invalid && jobPostFormGroup.controls.compensation.touched}"
-                      (input)="onCompensationInput($event)" (keydown)="onCompensationKeydown($event)" />
+                    <label class="form-label">Minimum Compensation<span class="required">*</span></label>
+                    <input type="number" class="form-control" [formControl]="jobPostFormGroup.controls.compensationMin"
+                      placeholder="Enter minimum amount" required min="0" step="100"
+                      [ngClass]="{'error-border': jobPostFormGroup.controls.compensationMin.invalid && jobPostFormGroup.controls.compensationMin.touched}"
+                      (input)="onCompensationMinInput($event)" (keydown)="onCompensationMinKeydown($event)" />
                     <div
-                      *ngIf="jobPostFormGroup.controls.compensation.invalid && jobPostFormGroup.controls.compensation.touched"
+                      *ngIf="jobPostFormGroup.controls.compensationMin.invalid && jobPostFormGroup.controls.compensationMin.touched"
                       class="error-message">
-                      <span *ngIf="jobPostFormGroup.controls.compensation.errors?.['required']">This field cannot be
+                      <span *ngIf="jobPostFormGroup.controls.compensationMin.errors?.['required']">This field cannot be
                         left blank.</span>
-                      <span *ngIf="jobPostFormGroup.controls.compensation.errors?.['min']">Compensation must be
+                      <span *ngIf="jobPostFormGroup.controls.compensationMin.errors?.['min']">Minimum compensation must be
                         filled</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Maximum Compensation<span class="required">*</span></label>
+                    <input type="number" class="form-control" [formControl]="jobPostFormGroup.controls.compensationMax"
+                      placeholder="Enter maximum amount" required min="0" step="100"
+                      [ngClass]="{'error-border': jobPostFormGroup.controls.compensationMax.invalid && jobPostFormGroup.controls.compensationMax.touched}"
+                      (input)="onCompensationMaxInput($event)" (keydown)="onCompensationMaxKeydown($event)" />
+                    <div
+                      *ngIf="jobPostFormGroup.controls.compensationMax.invalid && jobPostFormGroup.controls.compensationMax.touched"
+                      class="error-message">
+                      <span *ngIf="jobPostFormGroup.controls.compensationMax.errors?.['required']">This field cannot be
+                        left blank.</span>
+                      <span *ngIf="jobPostFormGroup.controls.compensationMax.errors?.['min']">Maximum compensation must be
+                        filled</span>
+                      <span *ngIf="jobPostFormGroup.controls.compensationMax.errors?.['rangeInvalid']">Maximum must be greater than or equal to minimum</span>
                     </div>
                   </div>
                   <div class="form-group">

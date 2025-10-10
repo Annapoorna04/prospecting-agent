@@ -81,7 +81,8 @@ export class EditJobsComponent implements OnInit {
     industry: new FormControl(0, []),
     jobTitle: new FormControl('', []),
     jobType: new FormControl(0, []),
-    compensation: new FormControl(0, []),
+    compensationMin: new FormControl(0, []),
+    compensationMax: new FormControl(0, []),
     interviewRound: new FormControl(0, []),
     payScalePeriod: new FormControl(0, []),
     joiningPeriod: new FormControl(0, []),
@@ -620,7 +621,8 @@ export class EditJobsComponent implements OnInit {
                 JSON.stringify(this.clonedjobDetails, [
                   'industryID',
                   'jobTypeID',
-                  'compensation',
+                  'minPay',
+                  'maxPay',
                   'rounds',
                   'payScalePeriod',
                   'joiningPeriod',
@@ -1533,7 +1535,8 @@ export class EditJobsComponent implements OnInit {
       industry: this.jobPostData ? this.jobPostData?.industryID : 0,
       jobTitle: this.jobPostData ? this.jobPostData?.title : '',
       jobType: this.jobPostData ? this.jobPostData?.jobTypeID : 0,
-      compensation: this.jobPostData ? this.jobPostData?.maxPay : 0,
+      compensationMin: this.jobPostData ? this.jobPostData?.minPay || 0 : 0,
+      compensationMax: this.jobPostData ? this.jobPostData?.maxPay || 0 : 0,
       interviewRound: this.jobPostData ? this.jobPostData?.rounds : 0,
       payScalePeriod: this.jobPostData ? this.jobPostData?.payScalePeriod : 0,
       joiningPeriod: this.jobPostData ? this.jobPostData?.joiningPeriod : 0,
@@ -1710,7 +1713,8 @@ export class EditJobsComponent implements OnInit {
     this.jobPostFormGroup.controls.requiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.desiredExperience.setValidators(Validators.required);
     this.jobPostFormGroup.controls.jobType.setValidators(Validators.required);
-    this.jobPostFormGroup.controls.compensation.setValidators([Validators.required, Validators.min(1)]);
+    this.jobPostFormGroup.controls.compensationMin.setValidators([Validators.required, Validators.min(0)]);
+    this.jobPostFormGroup.controls.compensationMax.setValidators([Validators.required, Validators.min(0)]);
     this.jobPostFormGroup.controls.requirement.setValidators(Validators.required);
     this.jobPostFormGroup.controls.expiryDate.setValidators(Validators.required);
     this.jobPostFormGroup.controls.workPlace.setValidators(Validators.required);
@@ -1726,7 +1730,8 @@ export class EditJobsComponent implements OnInit {
     this.jobPostFormGroup.controls.requiredExperience.updateValueAndValidity();
     this.jobPostFormGroup.controls.desiredExperience.updateValueAndValidity();
     this.jobPostFormGroup.controls.jobType.updateValueAndValidity();
-    this.jobPostFormGroup.controls.compensation.updateValueAndValidity();
+    this.jobPostFormGroup.controls.compensationMin.updateValueAndValidity();
+    this.jobPostFormGroup.controls.compensationMax.updateValueAndValidity();
     this.jobPostFormGroup.controls.requirement.updateValueAndValidity();
     this.jobPostFormGroup.controls.expiryDate.updateValueAndValidity();
     this.jobPostFormGroup.controls.workPlace.updateValueAndValidity();
@@ -1902,10 +1907,10 @@ export class EditJobsComponent implements OnInit {
         this.jobPostData.title = this.jobPostFormGroup.controls.jobTitle.value;
         this.jobPostData.jobTypeID =
           this.jobPostFormGroup.controls.jobType.value || 0;
+        this.jobPostData.minPay =
+          this.jobPostFormGroup.controls.compensationMin.value || 0;
         this.jobPostData.maxPay =
-          this.jobPostFormGroup.controls.compensation.value || 0;
-        this.jobPostData.compensation =
-          this.jobPostFormGroup.controls.compensation.value || 0;
+          this.jobPostFormGroup.controls.compensationMax.value || 0;
         this.jobPostData.rounds =
           this.jobPostFormGroup.controls.interviewRound.value || 0;
         this.jobPostData.payScalePeriod =
@@ -1942,9 +1947,8 @@ export class EditJobsComponent implements OnInit {
           jobPostID,
           industryID,
           jobTypeID,
-          minpay,
-          maxPay,
           minPay,
+          maxPay,
           rounds,
           payScalePeriod,
           joiningPeriod,
@@ -1954,7 +1958,6 @@ export class EditJobsComponent implements OnInit {
           aboutCompany,
           expiryDate,
           requirement,
-          compensation,
           departmentID,
           IsVerifiedCandidate,
         } = this.jobPostData;
@@ -1962,9 +1965,8 @@ export class EditJobsComponent implements OnInit {
           jobPostID,
           industryID,
           jobTypeID,
-          minpay,
-          maxPay,
           minPay,
+          maxPay,
           rounds,
           payScalePeriod,
           joiningPeriod,
@@ -1974,7 +1976,6 @@ export class EditJobsComponent implements OnInit {
           aboutCompany,
           expiryDate,
           requirement,
-          compensation,
           departmentID,
           IsVerifiedCandidate,
         };
@@ -2979,7 +2980,8 @@ export class EditJobsComponent implements OnInit {
         'industry',
         'jobTitle',
         'jobType',
-        'compensation',
+        'compensationMin',
+        'compensationMax',
         'interviewRound',
         'payScalePeriod',
         'joiningPeriod',
@@ -3086,7 +3088,8 @@ export class EditJobsComponent implements OnInit {
         'industry',
         'jobTitle',
         'jobType',
-        'compensation',
+        'compensationMin',
+        'compensationMax',
         'interviewRound',
         'payScalePeriod',
         'joiningPeriod',

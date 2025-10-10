@@ -171,7 +171,15 @@
                   </div>
                   <div class="basic-info-col">
                     <div class="field-label">Compensation</div>
-                    <div class="field-value">{{ jobPostData?.compensation }}</div>
+                    <div class="field-value">
+                      <span *ngIf="jobPostData?.minPay && jobPostData?.maxPay">
+                        {{ jobPostData?.minPay | currency:jobPostData?.currency === '1' ? 'USD' : 'INR':'symbol':'1.0-0' }} - 
+                        {{ jobPostData?.maxPay | currency:jobPostData?.currency === '1' ? 'USD' : 'INR':'symbol':'1.0-0' }}
+                      </span>
+                      <span *ngIf="!jobPostData?.minPay && !jobPostData?.maxPay">
+                        {{ jobPostData?.compensation | currency:jobPostData?.currency === '1' ? 'USD' : 'INR':'symbol':'1.0-0' }}
+                      </span>
+                    </div>
                   </div>
                   <div class="basic-info-col">
                     <div class="field-label">Work Mode</div>

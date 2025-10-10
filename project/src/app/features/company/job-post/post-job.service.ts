@@ -36,7 +36,8 @@ export class PostJobService {
       jobTitle: new FormControl({ value: jobPostData ? jobPostData.title : '', disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       jobType: new FormControl({ value: jobPostData ? jobPostData.jobTypeID : 0, disabled: false }, { nonNullable: false, validators: [Validators.required] }),
       currency: new FormControl({ value: jobPostData ? jobPostData.currency || '1' : "1", disabled: false }, { nonNullable: true, validators: [Validators.required] }),
-      compensation: new FormControl({ value: jobPostData ? jobPostData.maxPay : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(1)] }),
+      compensationMin: new FormControl({ value: jobPostData ? jobPostData.minPay || 0 : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(0)] }),
+      compensationMax: new FormControl({ value: jobPostData ? jobPostData.maxPay || 0 : 0, disabled: false }, { nonNullable: false, validators: [Validators.required, Validators.min(0)] }),
       payScalePeriod: new FormControl({ value: jobPostData ? jobPostData.payScalePeriod : 0, disabled: false }, { nonNullable: true, validators: [Validators.required] }),
       joiningPeriod: new FormControl({ value: jobPostData ? jobPostData.joiningPeriod : null, disabled: false }, { nonNullable: false }),
       // isAutomatic: new FormControl({ value: jobPostData ? jobPostData.isAutomatic : false, disabled: false }, { nonNullable: true }),
@@ -175,8 +176,8 @@ export class PostJobService {
           aboutCompany: params.formGroup.controls.aboutCompany.value || null,
           title: params.formGroup.controls.jobTitle.value,
           userID: user?.userID ?? 0,
-          minPay: 0,
-          maxPay: Number(params.formGroup.controls.compensation.value),
+          minPay: Number(params.formGroup.controls.compensationMin.value) || 0,
+          maxPay: Number(params.formGroup.controls.compensationMax.value) || 0,
           modeOfWork: Number(params.formGroup.controls.workPlace.value) ?? 0,
           poc: Number(params.formGroup.controls.pointOfContact.value) || user?.userID,
           POCIDs: params.formGroup.controls.POCIDs.value || [],
@@ -184,7 +185,6 @@ export class PostJobService {
           rounds: Number(params.formGroup.controls.interviewRound.value) || null,
 
           departmentID: Number(params.formGroup.controls.departmentID?.value) || null,
-          compensation: Number(params.formGroup.controls.compensation.value) || 0,
           currency: params.formGroup.controls.currency?.value || '1',
           expiryDate: params.formGroup.controls.expiryDate.value,
           isDraftJob: Boolean(params.formGroup.controls.isDraftJob.value),
@@ -246,8 +246,8 @@ export class PostJobService {
                   jobPostID: params.jobPostData.jobPostID,
                   industryID: params.formGroup.controls.industry.value,
                   jobTypeID: params.formGroup.controls.jobType.value,
-                  maxPay: params.formGroup.controls.compensation.value,
-                  minPay: params.jobPostData.minPay,
+                  maxPay: params.formGroup.controls.compensationMax.value,
+                  minPay: params.formGroup.controls.compensationMin.value,
                   rounds: params.formGroup.controls.interviewRound.value,
                   payScalePeriod: params.formGroup.controls.payScalePeriod.value,
                   joiningPeriod: params.formGroup.controls.joiningPeriod.value,
@@ -752,7 +752,8 @@ export class PostJobService {
     // Map basic job details
     mappedData.jobTitle = copilotResponse.title || '';
     mappedData.jobDescription = copilotResponse.description || '';
-    mappedData.compensation = copilotResponse.maxPay || copilotResponse.minPay || 0;
+    mappedData.compensationMin = copilotResponse.minPay || 0;
+    mappedData.compensationMax = copilotResponse.maxPay || copilotResponse.minPay || 0;
     mappedData.payScalePeriod = copilotResponse.payScalePeriod || 1;
     mappedData.joiningPeriod = copilotResponse.joiningPeriod || null;
     mappedData.interviewRound = copilotResponse.rounds || 0;

@@ -17,7 +17,8 @@ export interface IJobPostFormGroup {
     watcherIDs: FormControl<Array<number> | null | []>;
     interviewRound: FormControl<number | null>;
     departmentID: FormControl<number | null>;
-    compensation: FormControl<number | null>;
+    compensationMin: FormControl<number | null>;
+    compensationMax: FormControl<number | null>;
     expiryDate: FormControl<Date | null>;
     isDraftJob: FormControl<boolean>;
     // isAutomatic: FormControl<boolean>;
@@ -97,7 +98,6 @@ export interface IJobPost {
     rounds: number
 
     departmentID: number
-    compensation: number
     expiryDate: Date
     isDraftJob: boolean
     isAutomatic?: boolean
