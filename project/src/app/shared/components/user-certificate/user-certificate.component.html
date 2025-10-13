@@ -1,0 +1,117 @@
+<div class="certificate-modal-overlay" *ngIf="visible" (click)="onOverlayClick($event)">
+  <div class="certificate-modal" (click)="$event.stopPropagation()">
+    <!-- Close button -->
+    <button class="close-btn" (click)="closeModal()">
+      <img src="assets/images-v2/x-image.svg" alt="Close" />
+    </button>
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <h2 class="modal-title">Add Certificate</h2>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="modal-content">
+      <form [formGroup]="certificateForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Certificate Name -->
+        <div class="form-group">
+          <label class="form-label required">Name</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            formControlName="name"
+            placeholder="Ex. - Microsoft Developer Associate"
+            [class.error]="certificateForm.get('name')?.invalid && certificateForm.get('name')?.touched">
+          <div class="error-message" *ngIf="certificateForm.get('name')?.invalid && certificateForm.get('name')?.touched">
+            Certificate name is required
+          </div>
+        </div>
+
+        <!-- Issuing Organization -->
+        <div class="form-group">
+          <label class="form-label required">Issuing Organization</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            formControlName="issuingOrganization"
+            placeholder="Ex. - Microsoft"
+            [class.error]="certificateForm.get('issuingOrganization')?.invalid && certificateForm.get('issuingOrganization')?.touched">
+          <div class="error-message" *ngIf="certificateForm.get('issuingOrganization')?.invalid && certificateForm.get('issuingOrganization')?.touched">
+            Issuing organization is required
+          </div>
+        </div>
+
+        <!-- Date Fields Row -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Issue Date</label>
+            <input 
+              type="date" 
+              class="form-input" 
+              formControlName="issueDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Expiration Date</label>
+            <input 
+              type="date" 
+              class="form-input" 
+              formControlName="expirationDate">
+          </div>
+        </div>
+
+        <!-- Credential ID -->
+        <div class="form-group">
+          <label class="form-label">Credential ID</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            formControlName="credentialId"
+            placeholder="Ex. - ABC123456789">
+        </div>
+
+        <!-- Credential URL -->
+        <div class="form-group">
+          <label class="form-label">Credential URL</label>
+          <input 
+            type="url" 
+            class="form-input" 
+            formControlName="credentialUrl"
+            placeholder="https://example.com/credential">
+        </div>
+
+        <!-- Media Upload -->
+        <div class="form-group">
+          <label class="form-label">Media</label>
+          <div class="media-upload-section">
+            <button type="button" class="add-media-btn" (click)="triggerFileInput()">
+              <span class="plus-icon">+</span>
+              Add Media
+            </button>
+            <input 
+              type="file" 
+              #fileInput
+              style="display: none;" 
+              accept="image/*,.pdf"
+              (change)="onFileSelected($event)">
+            <p class="upload-instruction">Upload an image or PDF file of your certificate</p>
+            <div class="selected-file" *ngIf="selectedFile">
+              <span class="file-name">{{ selectedFile.name }}</span>
+              <button type="button" class="remove-file-btn" (click)="selectedFile = null">
+                <img src="assets/images-v2/x-image.svg" alt="Remove" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button type="submit" class="upload-btn" [disabled]="!certificateForm.valid">
+            Upload
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -990,3 +990,164 @@
       gap: 20px;
     }
   }
+
+// Certificate Section Styles
+.certificate-item {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  background: #ffffff;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+
+  .certificate-content {
+    .certificate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+
+      .certificate-name {
+        font-family: 'Poppins', sans-serif;
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+        flex: 1;
+        margin-right: 16px;
+      }
+
+      .delete-certificate-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+
+        &:hover {
+          background-color: #fef2f2;
+        }
+
+        img {
+          width: 16px;
+          height: 16px;
+        }
+      }
+    }
+
+    .certificate-details {
+      .issuing-org {
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        color: #374151;
+        margin: 0 0 12px 0;
+      }
+
+      .certificate-dates {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 12px;
+
+        .issue-date,
+        .expiration-date {
+          font-family: 'Poppins', sans-serif;
+          font-size: 14px;
+          color: #6b7280;
+        }
+      }
+
+      .credential-id {
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        color: #374151;
+        margin: 0 0 12px 0;
+      }
+
+      .credential-url {
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        color: #374151;
+        margin: 0 0 12px 0;
+
+        .credential-link {
+          color: #22BD52;
+          text-decoration: none;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+
+    }
+  }
+}
+
+.no-data-container {
+  text-align: center;
+  padding: 40px 20px;
+
+  .no-data-image {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 16px;
+    opacity: 0.6;
+  }
+
+  .no-data-text {
+    font-family: 'Poppins' !important;
+    font-size: 13px;
+    color: var(--Gray-700, #344054);
+    margin: 0 0 20px 0;
+  }
+
+  .add-first-certificate-btn {
+    background-color: white;
+    color: var(--Primary-Green, #22BD52);
+    border: 1.6px solid var(--Primary-Green, #22BD52);
+    padding: 10px 24px;
+    border-radius: 24px;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    font-family: 'Poppins' !important;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--Primary-Green, #22BD52);
+      color: white;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .certificate-item {
+    padding: 16px;
+
+    .certificate-content {
+      .certificate-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+
+        .certificate-name {
+          margin-right: 0;
+        }
+      }
+
+      .certificate-details {
+        .certificate-dates {
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+    }
+  }
+}

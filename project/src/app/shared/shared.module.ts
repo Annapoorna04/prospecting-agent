@@ -89,6 +89,7 @@ import { CustomPaginationComponent } from '../shared/components/custom-paginatio
 import { ViewAllNotificationsComponent } from './components/view-all-notifications/view-all-notifications.component';
 import { ChangePasswordComponent } from '../core/components/change-password/change-password.component';
 import { AiHiringAssistantPopupComponent } from './components/ai-hiring-assistant-popup/ai-hiring-assistant-popup.component';
+import { UserCertificateComponent } from './components/user-certificate/user-certificate.component';
 import { PostJobService } from '../features/company/job-post/post-job.service';
 @NgModule({
   declarations: [
@@ -161,7 +162,8 @@ import { PostJobService } from '../features/company/job-post/post-job.service';
     CustomPaginationComponent,
     ViewAllNotificationsComponent,
     ChangePasswordComponent,
-    AiHiringAssistantPopupComponent
+    AiHiringAssistantPopupComponent,
+    UserCertificateComponent
   ],
   imports: [
     FullCalendarModule,
@@ -270,7 +272,8 @@ import { PostJobService } from '../features/company/job-post/post-job.service';
     CustomPaginationComponent,
     ViewAllNotificationsComponent,
     ChangePasswordComponent,
-    AiHiringAssistantPopupComponent
+    AiHiringAssistantPopupComponent,
+    UserCertificateComponent
   ],
   providers: [DatePipe, CurrencyPipe, UserService, IDtoNameConverterPipe, PostJobService, provideNgxMask()]
 })

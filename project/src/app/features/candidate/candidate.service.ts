@@ -1156,6 +1156,22 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Company/checkUserExistsByEmail?email=${email}`;
         return this.http.get<any>(url);
     }
+
+    // Certificate API methods
+    submitCertificate(certificateData: any): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Candidate/submitcertificate`;
+        return this.http.post<any>(url, certificateData);
+    }
+
+    getUserCertificates(userId: number): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Candidate/getusercertificates?userID=${userId}`;
+        return this.http.get<any>(url);
+    }
+
+    deleteCertificate(certificateId: number): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Candidate/deletecertificate?certificateID=${certificateId}`;
+        return this.http.delete<any>(url);
+    }
       
 }
 

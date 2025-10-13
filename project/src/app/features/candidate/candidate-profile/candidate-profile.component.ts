@@ -91,9 +91,11 @@ export class CandidateProfileComponent implements OnInit {
   userWorkPermits!: Array<UserWorkPermit>;
   userLocationPreferences!: UserLocationPreference[];
   userQualifications!: UserQualification[];
+  userCertificates: any[] = [];
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
   showBasicDetailsModal = false;
+  showCertificateModal = false;
   private isAddingSkill = false;
   loginData: any;
   languages: any[] = [];
@@ -419,6 +421,7 @@ export class CandidateProfileComponent implements OnInit {
         this.userLocationPreferences = candidatePayload.data.userLocationPreferences;
         this.userQualifications = candidatePayload.data.userQualifications;
         this.initializeDialogueFormGroups();
+        this.loadUserCertificates();
         if (this.user?.mobile) {
           this.loginData['user']['mobile'] = this.user.mobile;
           localStorage.setItem('loginData', JSON.stringify(this.loginData));
@@ -458,6 +461,7 @@ export class CandidateProfileComponent implements OnInit {
       { id: 'key-skills', title: 'key Skills' },
       { id: 'employment', title: 'Work Experience' },
       { id: 'education', title: 'Education' },
+      { id: 'certificates', title: 'Certificates' },
       { id: 'job-preference', title: 'Job Preference' },
       { id: 'work-permits', title: 'Work Permits' }
     ];
@@ -2521,6 +2525,107 @@ export class CandidateProfileComponent implements OnInit {
       isExpiringSoon,
       daysUntilExpiration: daysUntilExpiration > 0 ? `Expires in ${daysUntilExpiration} days` : "Expired"
     };
+  }
+
+  // Certificate methods
+  openCertificateModal(): void {
+    this.showCertificateModal = true;
+  }
+
+  closeCertificateModal(): void {
+    this.showCertificateModal = false;
+  }
+
+  onCertificateSubmitted(certificateData: any): void {
+    this.spinnerService.showLoading();
+    
+    // Create FormData for file upload
+    const formData = new FormData();
+    formData.append('name', certificateData.name);
+    formData.append('issuingOrganization', certificateData.issuingOrganization);
+    formData.append('profileId', certificateData.profileId);
+    formData.append('userId', certificateData.userId);
+    
+    if (certificateData.issueDate) {
+      formData.append('issueDate', certificateData.issueDate);
+    }
+    if (certificateData.expirationDate) {
+      formData.append('expirationDate', certificateData.expirationDate);
+    }
+    if (certificateData.credentialId) {
+      formData.append('credentialId', certificateData.credentialId);
+    }
+    if (certificateData.credentialUrl) {
+      formData.append('credentialUrl', certificateData.credentialUrl);
+    }
+    if (certificateData.media) {
+      formData.append('media', certificateData.media);
+    }
+
+    this.candidateService.submitCertificate(formData).subscribe({
+      next: (response) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Certificate added successfully!'
+        });
+        this.loadUserCertificates();
+      },
+      error: (error) => {
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to add certificate. Please try again.'
+        });
+      }
+    });
+  }
+
+  loadUserCertificates(): void {
+    if (this.loginData?.user?.userID) {
+      this.candidateService.getUserCertificates(this.loginData.user.userID).subscribe({
+        next: (response) => {
+          if (response.success && response.data) {
+            this.userCertificates = response.data;
+          }
+        },
+        error: (error) => {
+          // Handle error silently or show a message
+        }
+      });
+    }
+  }
+
+  deleteCertificate(certificateId: number): void {
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this certificate?',
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.spinnerService.showLoading();
+        this.candidateService.deleteCertificate(certificateId).subscribe({
+          next: (response) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Certificate deleted successfully!'
+            });
+            this.loadUserCertificates();
+          },
+          error: (error) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete certificate. Please try again.'
+            });
+          }
+        });
+      }
+    });
   }
 
 }

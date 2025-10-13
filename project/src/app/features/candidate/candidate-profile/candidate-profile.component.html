@@ -101,6 +101,12 @@
                   (click)="scrollToSection('education')">
                   Education
         </button>
+        <button 
+                  class="nav-tab" 
+                  [class.active]="activeSection === 'Certificates'"
+                  (click)="scrollToSection('certificates')">
+                  Certificates
+        </button>
               </div>
       </div>
 
@@ -260,6 +266,73 @@
                     </div>
                   </div>
                 </div>
+
+              <!-- Certificates Section -->
+              <div class="section-card" id="certificates">
+                <div class="section-header">
+                  <div class="section-title">
+                    <h2>Certificates</h2>
+                  </div>
+                  <button pButton type="button"
+                    class="p-button-primary p-button-rounded edit-button"
+                    (click)="openCertificateModal()" pInputText pTooltip="Add Certificate" tooltipPosition="bottom">
+                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Add" />
+                  </button>
+                </div>
+                
+                <div class="section-content">
+                  <div *ngIf="userCertificates && userCertificates.length > 0; else noCertificates">
+                    <div class="certificate-item" *ngFor="let certificate of userCertificates">
+                      <div class="certificate-content">
+                        <div class="certificate-header">
+                          <h3 class="certificate-name">{{ certificate.name }}</h3>
+                          <button 
+                            type="button" 
+                            class="delete-certificate-btn"
+                            (click)="deleteCertificate(certificate.certificateID)"
+                            pTooltip="Delete Certificate" tooltipPosition="top">
+                            <img src="assets/images-v2/x-image.svg" alt="Delete" />
+                          </button>
+                        </div>
+                        <div class="certificate-details">
+                          <p class="issuing-org"><strong>Issuing Organization:</strong> {{ certificate.issuingOrganization }}</p>
+                          <div class="certificate-dates" *ngIf="certificate.issueDate || certificate.expirationDate">
+                            <span *ngIf="certificate.issueDate" class="issue-date">
+                              <strong>Issue Date:</strong> {{ certificate.issueDate | date:'MMM dd, yyyy' }}
+                            </span>
+                            <span *ngIf="certificate.expirationDate" class="expiration-date">
+                              <strong>Expiration Date:</strong> {{ certificate.expirationDate | date:'MMM dd, yyyy' }}
+                            </span>
+                          </div>
+                          <p *ngIf="certificate.credentialId" class="credential-id">
+                            <strong>Credential ID:</strong> {{ certificate.credentialId }}
+                          </p>
+                          <p *ngIf="certificate.credentialUrl" class="credential-url">
+                            <strong>Credential URL:</strong> 
+                            <a [href]="certificate.credentialUrl" target="_blank" class="credential-link">
+                              {{ certificate.credentialUrl }}
+                            </a>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <ng-template #noCertificates>
+                    <div class="no-data-container">
+                      <img [src]="images.nodata" alt="No certificates" class="no-data-image" />
+                      <p class="no-data-text">No certificates added yet</p>
+                      <button 
+                        type="button" 
+                        class="add-first-certificate-btn"
+                        (click)="openCertificateModal()">
+                        Add Your First Certificate
+                      </button>
+                    </div>
+                  </ng-template>
+                </div>
+              </div>
+
               <div *ngIf="userJobPreferences && userJobPreferences.length > 0" class="section-card" id="job-preference">
           <div class="section-header">
                   <div class="section-title">
@@ -2033,3 +2106,12 @@
       (click)="cd.accept()"></button>
   </ng-template>
 </p-confirmDialog>
+
+<!-- User Certificate Modal -->
+<hb-user-certificate
+  [visible]="showCertificateModal"
+  [profileId]="loginData?.userDetail?.userProfileID || ''"
+  [userId]="loginData?.user?.userID || ''"
+  (visibleChange)="showCertificateModal = $event"
+  (certificateSubmitted)="onCertificateSubmitted($event)">
+</hb-user-certificate>
