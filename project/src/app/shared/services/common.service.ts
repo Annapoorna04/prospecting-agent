@@ -569,6 +569,9 @@ export class CommonService {
       `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
     );
   }
+  getUserCreateCertificate(formData: FormData) {
+    return this.http.post(`${environment.aggBaseUrl}/common/UserCreateCertificate`, formData)
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

@@ -2562,7 +2562,7 @@ export class CandidateProfileComponent implements OnInit {
       formData.append('media', certificateData.media);
     }
 
-    this.candidateService.submitCertificate(formData).subscribe({
+    this.commonService.getUserCreateCertificate(formData).subscribe({
       next: (response) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
