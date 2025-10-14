@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { InterviewSchedule } from '../../../models/company.model';
@@ -17,13 +17,27 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
   templateUrl: './pending-action.component.html',
   styleUrl: './pending-action.component.scss'
 })
-export class PendingActionComponent implements OnInit {
+export class PendingActionComponent implements OnInit, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   interviews: ExtendedInterviewSchedule[] = [];
 
   constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadPendingActions();
+    }
+  }
+
   ngOnInit(): void {
+    this.loadPendingActions();
+  }
+
+  loadPendingActions(): void {
+    this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
     const userID = this.selectedUser?.userID || loginData?.userID;
@@ -40,8 +54,8 @@ export class PendingActionComponent implements OnInit {
         isJobSeekerProfileTab: false,
         isNoAccess: false,
         jobPostID: null,
-        minDate: null,
-        maxDate: null,
+        minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.startDate : null,
+        maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.endDate : null,
         pageOffSet: 1,
         pageSize: 1000000000,
         searchParameter: '',
@@ -49,8 +63,10 @@ export class PendingActionComponent implements OnInit {
         userID: userID,
       };
 
+      console.log('Loading pending actions with payload:', payload);
       this.postJobService.getinterviewsforcompany(payload).subscribe({
         next: (res) => {
+          console.log('Pending actions response:', res);
           if (res?.success && res?.data?.interviewSearchData) {
             this.interviews = res.data.interviewSearchData.map((interview: any) => {
               const status = this.getInterviewStatus(interview);
@@ -65,9 +81,12 @@ export class PendingActionComponent implements OnInit {
               };
             });
           }
+          this.onFinishLoading.emit();
         },
         error: (err) => {
-          // Handle error silently or add proper error handling
+          console.error('Error loading pending actions:', err);
+          this.interviews = [];
+          this.onFinishLoading.emit();
         }
       });
     }
@@ -223,6 +242,16 @@ export class PendingActionComponent implements OnInit {
       return 'status-cancelled';
     } else {
       return 'status-default';
+    }
+  }
+
+  getInterviewTypeText(interviewType: number): string {
+    switch (interviewType) {
+      case 1: return 'E-bot';
+      case 2: return 'Virtual';
+      case 3: return 'In-Person';
+      case 4: return 'Coding Test';
+      default: return '';
     }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 
@@ -18,8 +18,11 @@ interface PipelineStage {
   templateUrl: './candidate-pipeline.component.html',
   styleUrl: './candidate-pipeline.component.scss'
 })
-export class CandidatePipelineComponent implements OnInit {
+export class CandidatePipelineComponent implements OnInit, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   pipelineData: CandidatePipelineData | null = null;
   pipelineStages: PipelineStage[] = [];
   isLoading = true;
@@ -32,7 +35,14 @@ export class CandidatePipelineComponent implements OnInit {
     this.loadPipelineData();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadPipelineData();
+    }
+  }
+
   private loadPipelineData(): void {
+    this.onStartLoading.emit();
     this.isLoading = true;
     this.hasError = false;
     this.errorMessage = '';
@@ -43,6 +53,7 @@ export class CandidatePipelineComponent implements OnInit {
     if (!companyID) {
       // company id is missing from login data
       this.handleError('Unable to load pipeline data');
+      this.onFinishLoading.emit();
       return;
     }
 
@@ -55,11 +66,13 @@ export class CandidatePipelineComponent implements OnInit {
         } else {
           this.handleError('Invalid response format');
         }
+        this.onFinishLoading.emit();
       },
       error: (err) => {
         this.isLoading = false;
         this.handleError('Failed to load pipeline data');
         console.error('Error fetching candidate pipeline:', err);
+        this.onFinishLoading.emit();
       }
     });
   }

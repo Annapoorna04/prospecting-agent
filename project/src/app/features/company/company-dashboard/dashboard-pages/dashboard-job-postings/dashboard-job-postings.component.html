@@ -5,7 +5,12 @@
         </div>
         <div class="job-postings-list">
             <div *ngIf="loading" class="loading-spinner">Loading...</div>
-            <div *ngIf="!loading && interviewData.length === 0" class="no-results">No job postings found.</div>
+            <div *ngIf="!loading && interviewData.length === 0" class="empty-state">
+                <div class="empty-state-icon">
+                    <img src="assets/images-v2/Inbox_empty-job-post.svg"/>
+                </div>
+                <div class="empty-state-text">No job postings found!</div>
+            </div>
             <div *ngFor="let interview of interviewData; let i = index" class="job-card">
                 <div class="job-card-header">
                     <div>
@@ -62,5 +67,6 @@
                     <img src="assets/images-v2/job-Inbox_empty.svg" alt="Job Inbox Empty" />
                 </div>
             </div>
+            
         </div>
     </div>

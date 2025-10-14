@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ViewChild, ElementRef, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { Store } from '@ngrx/store';
 import { combineLatest } from 'rxjs';
@@ -18,8 +18,11 @@ import { LoadingSpinnerService } from '../../../../../shared/services/loading-sp
   templateUrl: './dashboard-job-postings.component.html',
   styleUrl: './dashboard-job-postings.component.scss'
 })
-export class DashboardJobPostingsComponent implements OnInit, OnDestroy {
+export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   interviewData: any[] = [];
   loading = false;
   pageOffSet = 1;
@@ -117,6 +120,114 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy {
     private toastService: MessageService,
     private loadingService: LoadingSpinnerService
   ) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadJobPostings();
+    }
+  }
+
+  loadJobPostings(): void {
+    this.onStartLoading.emit();
+    this.loading = true;
+    combineLatest([
+      this.store.select(selectLoggedInUser),
+      this.store.select(selectCurrentCompany)
+    ])
+      .pipe(
+        filter(([user, company]) => !!user && !!company),
+        map(([user, company]) => ({ user, company }))
+      )
+      .subscribe(({ user, company }) => {
+        this.loginData = user;
+        const payload = {
+          searchParameter: '',
+          minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.startDate : '',
+          maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.endDate : '',
+          status: [],
+          jobTypeID: [],
+          jobPostedby: [],
+          pageOffSet: this.pageOffSet,
+          pageSize: this.pageSize,
+          sortByNew: this.sortDirection === 'asc',
+          companyID: (company as ICompany).companyID,
+          jobPostedByEmail: this.selectedUser?.email || ''
+        };
+        console.log('Loading job postings with payload:', payload);
+        this.jobPostService.getjobsdashboard(payload).subscribe({
+          next: (res: any) => {
+            console.log('Job postings response:', res);
+            if (res && res.success && res.data && Array.isArray(res.data.companySearchJobDatas)) {
+              let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
+              console.log('Job data found:', jobData.length, 'jobs');
+              
+              // Add menu items based on job status and user permissions
+              jobData.forEach((e: any) => {
+                let itemList: any = [...this.items[e.status]];
+                
+                // Apply permission-based filtering similar to job-post-dashboard
+                const companyClosePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Close');
+                const companyUpdatePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Update');
+
+                if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
+                  e.menuItemList = [...itemList];
+                  return;
+                }
+
+                if (e?.postedBY != this.loginData?.email) {
+                  if (companyClosePrivilage && companyUpdatePrivilage) {
+                    e.menuItemList = [...itemList];
+                  }
+                  else if (companyUpdatePrivilage) {
+                    itemList = itemList.filter((item: any) => {
+                      return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
+                    });
+                  }
+                  else if (companyClosePrivilage) {
+                    itemList = itemList.filter((item: any) => {
+                      return item.label == 'Close' || item.label == 'Delete';
+                    });
+                  }
+                }
+                e.menuItemList = [...itemList];
+              });
+
+              this.interviewData = jobData.slice(0, 10).map((job: any) => ({
+                title: job.title,
+                companyName: job.companyName,
+                jobPostCode: job.jobPostCode,
+                jobPostID: job.jobPostID,
+                postedDate: job.postedDate,
+                formattedPostedDate: this.formatPostedDate(job.postedDate),
+                expiryDate: job.expiryDate,
+                formattedExpiryDate: this.formatPostedDate(job.expiryDate),
+                modeOfWork: job.modeOfWork,
+                jobPostLocations: job.jobPostLocations,
+                location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
+                appliedCount: job.appliedCount,
+                shortListedCount: job.shortListedCount,
+                interviewCount: job.interviewCount,
+                status: job.status,
+                postedBY: job.postedBY,
+                menuItemList: job.menuItemList || []
+              }));
+              
+            } else {
+              console.log('No job data found or unsuccessful response');
+              this.interviewData = [];
+            }
+            this.loading = false;
+            this.onFinishLoading.emit();
+          },
+          error: (error: any) => {
+            console.error('Error loading job postings:', error);
+            this.interviewData = [];
+            this.loading = false;
+            this.onFinishLoading.emit();
+          }
+        });
+      });
+  }
 
   candidateAppliedClick(data: any) {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY);
@@ -260,96 +371,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy {
       }
     };
     document.addEventListener('click', this.clickOutsideHandler);
-    this.loading = true;
-    combineLatest([
-      this.store.select(selectLoggedInUser),
-      this.store.select(selectCurrentCompany)
-    ])
-      .pipe(
-        filter(([user, company]) => !!user && !!company),
-        map(([user, company]) => ({ user, company }))
-      )
-      .subscribe(({ user, company }) => {
-        this.loginData = user;
-        const payload = {
-          searchParameter: '',
-          minDate: '',
-          maxDate: '',
-          status: [],
-          jobTypeID: [],
-          jobPostedby: [],
-          pageOffSet: this.pageOffSet,
-          pageSize: this.pageSize,
-          sortByNew: this.sortDirection === 'asc',
-          companyID: (company as ICompany).companyID,
-          jobPostedByEmail: ''
-        };
-        this.jobPostService.getjobsdashboard(payload).subscribe({
-          next: (res: any) => {
-            if (res && res.success && res.data && Array.isArray(res.data.companySearchJobDatas)) {
-              let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
-              
-              // Add menu items based on job status and user permissions
-              jobData.forEach((e: any) => {
-                let itemList: any = [...this.items[e.status] || []]
-
-                if (this.loginData?.userType[0] == 'COMPANY_ADMIN') {
-                  e.menuItemList = [...itemList]
-                  return
-                }
-
-                const companyClosePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Close');
-                const comapnyUpdatePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Update');
-
-                if (e?.postedBY != this.loginData?.email) {
-                  if (companyClosePrivilage && comapnyUpdatePrivilage) {
-                    e.menuItemList = [...itemList]
-                  }
-                  else if (comapnyUpdatePrivilage) {
-                    itemList = itemList.filter((item: any) => {
-                      return item.label == 'Update' || item.label == 'Clone' || item.label == 'Onhold' || item.label == 'Edit' || item.label == 'Reopen';
-                    });
-                  }
-                  else if (companyClosePrivilage) {
-                    itemList = itemList.filter((item: any) => {
-                      return item.label == 'Close' || item.label == 'Delete';
-                    });
-                  }
-                }
-                e.menuItemList = [...itemList]
-              });
-
-              this.interviewData = jobData.slice(0, 10).map((job: any) => ({
-                title: job.title,
-                companyName: job.companyName,
-                jobPostCode: job.jobPostCode,
-                jobPostID: job.jobPostID,
-                postedDate: job.postedDate,
-                formattedPostedDate: this.formatPostedDate(job.postedDate),
-                expiryDate: job.expiryDate,
-                formattedExpiryDate: this.formatPostedDate(job.expiryDate),
-                modeOfWork: job.modeOfWork,
-                jobPostLocations: job.jobPostLocations,
-                location: job.modeOfWork === 2 ? 'Remote' : (Array.isArray(job.jobPostLocations) && job.jobPostLocations.length > 0 ? job.jobPostLocations.join(', ') : 'location'),
-                appliedCount: job.appliedCount,
-                shortListedCount: job.shortListedCount,
-                interviewCount: job.interviewCount,
-                status: job.status,
-                postedBY: job.postedBY,
-                menuItemList: job.menuItemList || []
-              }));
-              
-            } else {
-              this.interviewData = [];
-            }
-            this.loading = false;
-          },
-          error: () => {
-            this.interviewData = [];
-            this.loading = false;
-          }
-        });
-      });
+    this.loadJobPostings();
   }
 
   ngOnDestroy(): void {

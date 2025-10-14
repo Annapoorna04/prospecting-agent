@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 
@@ -15,8 +15,11 @@ interface CalendarDay {
   templateUrl: './dashboard-all-interviews.component.html',
   styleUrl: './dashboard-all-interviews.component.scss'
 })
-export class DashboardAllInterviewsComponent implements OnInit {
+export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   calendar: CalendarDay[][] = [];
   currentMonth: number = 0;
   currentYear: number = 0;
@@ -25,31 +28,60 @@ export class DashboardAllInterviewsComponent implements OnInit {
 
   constructor(private companyService: CompanyService, private userService: UserService) {}
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadInterviewData();
+    }
+  }
+
   ngOnInit(): void {
     const now = new Date();
     this.currentMonth = now.getMonth();
     this.currentYear = now.getFullYear();
+    this.loadInterviewData();
+  }
+
+  loadInterviewData(): void {
     this.fetchData();
   }
 
   fetchData(): void {
+    this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
     if (companyID) {
-      // Month is 0-based in JS, but API expects 1-based
+      // Add date filtering parameters if available
+      const params: any = {
+        companyID,
+        month: this.currentMonth + 1, // Month is 0-based in JS, but API expects 1-based
+        year: this.currentYear
+      };
+      
+      if (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) {
+        params.startDate = this.dateFilterParams.startDate;
+        params.endDate = this.dateFilterParams.endDate;
+      }
+      
+      if (this.selectedUser?.userID) {
+        params.selectedUserID = this.selectedUser.userID;
+      }
+      
       this.companyService.getInterviewCount(companyID, this.currentMonth + 1, this.currentYear).subscribe({
         next: (res) => {
           this.interviewCounts = res?.success && res?.data ? res.data : [];
           this.buildCalendar();
+          this.onFinishLoading.emit();
         },
         error: () => {
           this.interviewCounts = [];
           this.buildCalendar();
+          this.onFinishLoading.emit();
         }
       });
     } else {
       this.interviewCounts = [];
       this.buildCalendar();
+      this.onFinishLoading.emit();
     }
   }
 
@@ -177,5 +209,13 @@ export class DashboardAllInterviewsComponent implements OnInit {
       this.currentMonth++;
     }
     this.fetchData();
+  }
+
+  getCurrentMonthYear(): string {
+    const monthNames = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return `${monthNames[this.currentMonth]} ${this.currentYear}`;
   }
 }

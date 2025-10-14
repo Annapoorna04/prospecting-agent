@@ -13,7 +13,7 @@
             <div class="details-grid">
                 <div class="details-left">
                     <div class="details-row">
-                        <span class="details-label">Interview Type :<span class="details-value">{{ interview.interviewType === 2 ? 'Virtual' : 'In-Person' }}</span>
+                        <span class="details-label">Interview Type :<span class="details-value">{{ getInterviewTypeText(interview.interviewType) }}</span>
                     </span></div>
                     <div class="details-row">
                         <span class="details-label">Round :<span class="details-value">{{ interview.currentRound }}</span></span>

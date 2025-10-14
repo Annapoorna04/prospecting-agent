@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { combineLatest, filter, map } from 'rxjs';
@@ -29,8 +29,9 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
   templateUrl: './interviews-upcoming-interviews.component.html',
   styleUrl: './interviews-upcoming-interviews.component.scss'
 })
-export class InterviewsUpcomingInterviewsComponent implements OnInit {
+export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
   interviewData: ExtendedInterviewSchedule[] = [];
   loading = false;
   pageOffSet = 1;
@@ -41,6 +42,84 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit {
     private store: Store,
     private router: Router
   ) {}
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadInterviews();
+    }
+  }
+
+  loadInterviews(): void {
+    this.loading = true;
+    combineLatest([
+      this.store.select(selectLoggedInUser),
+      this.store.select(selectCurrentCompany)
+    ])
+      .pipe(
+        filter(([user, company]) => !!user && !!company),
+        map(([user, company]) => ({ user, company }))
+      )
+      .subscribe(({ user, company }) => {
+        const today = new Date();
+        const minDate = today.toISOString();
+        const maxDate = new Date(today);
+        maxDate.setMonth(today.getMonth() + 1);
+        const maxDateString = maxDate.toISOString();
+
+        const payload = {
+          IsSpecialRound: false,
+          bulkAction: '',
+          candidateId: null,
+          companyID: (company as ICompany).companyID,
+          interviewRound: [],
+          interviewStatus: ['InterviewScheduled'],
+          interviewType: [],
+          isJobSeekerProfileTab: false,
+          isNoAccess: false,
+          jobPostID: null,
+          minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.startDate : minDate,
+          maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) ? this.dateFilterParams.endDate : maxDateString,
+          pageOffSet: this.pageOffSet,
+          pageSize: 1000000000,
+          searchParameter: '',
+          sortBy: false,
+          userID: this.selectedUser?.userID || user?.userID || 0,
+        };
+
+        this.postJobService.getinterviewsforcompany(payload).subscribe({
+          next: (res) => {
+            if (res?.success && res?.data?.interviewSearchData) {
+              this.interviewData = res.data.interviewSearchData.slice(0, 10).map((interview: any) => {
+                const status = this.getInterviewStatus(interview);
+                const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
+
+                return {
+                  ...interview,
+                  ...status,
+                  localDateStr: localDateTime.localDateStr,
+                  localStartTimeStr: localDateTime.localStartTimeStr,
+                  localEndTimeStr: localDateTime.localEndTimeStr,
+                  candidateName: interview.candidate || 'N/A',
+                  candidateIDDisplay: `#${interview.candidateID || interview.interviewScheduleID}`,
+                  interviewTypeText: this.getInterviewTypeText(interview.interviewType),
+                  roundText: this.getRoundText(interview.currentRound),
+                  interviewerName: interview.interviewer || 'N/A',
+                  formattedDate: this.formatDate(interview.inteviewDate),
+                  formattedTime: this.formatTime(interview.startTime)
+                };
+              });
+            } else {
+              this.interviewData = [];
+            }
+            this.loading = false;
+          },
+          error: (err) => {
+            this.interviewData = [];
+            this.loading = false;
+          }
+        });
+      });
+  }
 
   candidateAppliedClick(data: any) {
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY);
@@ -237,75 +316,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loading = true;
-    combineLatest([
-      this.store.select(selectLoggedInUser),
-      this.store.select(selectCurrentCompany)
-    ])
-      .pipe(
-        filter(([user, company]) => !!user && !!company),
-        map(([user, company]) => ({ user, company }))
-      )
-      .subscribe(({ user, company }) => {
-        const today = new Date();
-        const minDate = today.toISOString();
-        const maxDate = new Date(today);
-        maxDate.setMonth(today.getMonth() + 1);
-        const maxDateString = maxDate.toISOString();
-
-        const payload = {
-          IsSpecialRound: false,
-          bulkAction: '',
-          candidateId: null,
-          companyID: (company as ICompany).companyID,
-          interviewRound: [],
-          interviewStatus: ['InterviewScheduled'],
-          interviewType: [],
-          isJobSeekerProfileTab: false,
-          isNoAccess: false,
-          jobPostID: null,
-          minDate: null,
-          maxDate: null,
-          pageOffSet: this.pageOffSet,
-          pageSize: 1000000000,
-          searchParameter: '',
-          sortBy: false,
-          userID: user?.userID || 0,
-        };
-
-        this.postJobService.getinterviewsforcompany(payload).subscribe({
-          next: (res) => {
-            if (res?.success && res?.data?.interviewSearchData) {
-              this.interviewData = res.data.interviewSearchData.slice(0, 10).map((interview: any) => {
-                const status = this.getInterviewStatus(interview);
-                const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
-
-                return {
-                  ...interview,
-                  ...status,
-                  localDateStr: localDateTime.localDateStr,
-                  localStartTimeStr: localDateTime.localStartTimeStr,
-                  localEndTimeStr: localDateTime.localEndTimeStr,
-                  candidateName: interview.candidate || 'N/A',
-                  candidateIDDisplay: `#${interview.candidateID || interview.interviewScheduleID}`,
-                  interviewTypeText: this.getInterviewTypeText(interview.interviewType),
-                  roundText: this.getRoundText(interview.currentRound),
-                  interviewerName: interview.interviewer || 'N/A',
-                  formattedDate: this.formatDate(interview.inteviewDate),
-                  formattedTime: this.formatTime(interview.startTime)
-                };
-              });
-            } else {
-              this.interviewData = [];
-            }
-            this.loading = false;
-          },
-          error: (err) => {
-            this.interviewData = [];
-            this.loading = false;
-          }
-        });
-      });
+    this.loadInterviews();
   }
 }
 

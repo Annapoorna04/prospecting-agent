@@ -75,6 +75,41 @@ export class CompanyDashboardComponent implements OnInit {
   isSearchLoading: boolean = false;
   dateRange: Date[] = [];
   
+  // Date filter dropdown properties
+  dateFilterOptions: any[] = [
+    { label: 'Last 7 days', value: 'last_7_days' },
+    { label: 'Last 30 days', value: 'last_30_days' },
+    { label: 'Last 3 months', value: 'last_3_months' },
+    { label: 'Last 6 months', value: 'last_6_months' },
+    { label: 'Last 12 months', value: 'last_12_months' },
+    { label: 'Next 6 months', value: 'next_6_months' },
+    { label: 'Next 12 months', value: 'next_12_months' }
+  ];
+  selectedDateFilter: any = null;
+  
+  // Date filter properties to pass to child components
+  dateFilterParams: any = {
+    startDate: null,
+    endDate: null
+  };
+  
+  // Loading state management for child components
+  private childComponentsLoading: number = 0;
+  private mainDashboardLoaded: boolean = false;
+  
+  // Methods to manage child component loading
+  onChildComponentStartLoading(): void {
+    this.childComponentsLoading++;
+  }
+  
+  onChildComponentFinishLoading(): void {
+    this.childComponentsLoading--;
+    
+    if (this.mainDashboardLoaded && this.childComponentsLoading === 0) {
+      this.loaderService.hideLoading();
+    }
+  }
+  
   // Role-based dashboard properties
   currentUserRole: string = '';
   showAdminDashboard: boolean = true;
@@ -137,8 +172,7 @@ export class CompanyDashboardComponent implements OnInit {
     { name: '90 Days', value: 90 },
     { name: '180 Days', value: 180 },
     { name: '270 Days', value: 270 },
-    { name: '365 Days', value: 365 },
-    { name: 'Custom date', value: -1 },
+    { name: '365 Days', value: 365 }
   ]
   plan: number = 0;
   isEnterprise: boolean = false;
@@ -280,15 +314,26 @@ export class CompanyDashboardComponent implements OnInit {
 
   getDashboardSummary(startDate?: any, endDate?: any) {
     this.loaderService.showLoading();
+    this.childComponentsLoading = 0; 
+    this.mainDashboardLoaded = false; // Reset main dashboard loaded flag
+    
+    
+    setTimeout(() => {
+      if (this.childComponentsLoading > 0 || !this.mainDashboardLoaded) {
+        this.loaderService.hideLoading();
+        this.childComponentsLoading = 0;
+        this.mainDashboardLoaded = true;
+      }
+    }, 10000);
+    
     let fo = <any>{}
 
     fo.companyAdminID = this.userID
     fo.companyID = this.companyID
     
-    // Add selected user ID if available
+    
     if (this.selectedUser && this.selectedUser.userID) {
       fo.selectedUserID = this.selectedUser.userID;
-      console.log('Dashboard summary with selected user:', this.selectedUser.userID);
     }
     
     if (startDate && endDate) {
@@ -325,10 +370,16 @@ export class CompanyDashboardComponent implements OnInit {
         this.comapnyservice.getCompanyDahboardGraphData(fo).subscribe({
           next: (gd: any) => {
             this.graphData = gd.data
-            this.loaderService.hideLoading()
+            this.mainDashboardLoaded = true; 
+           
+            
+            if (this.childComponentsLoading === 0) {
+              this.loaderService.hideLoading();
+            }
+            
             let ed: any = new Date()
             let dateObject: any = new Date(ed)
-            const month = dateObject.getMonth() + 1; // getMonth() returns zero-based (0 for January), so add 1
+            const month = dateObject.getMonth() + 1; 
             const year = dateObject.getFullYear();
 
             this.totalApplicantData = this.generateMonthlyCounts(this.graphData?.jobApplicantsPerMonth, month, year)
@@ -547,7 +598,7 @@ export class CompanyDashboardComponent implements OnInit {
         encode: { x: 'month', y: 'score' },
         datasetIndex: this.totalApplicantData ? 0 : 1,
         itemStyle: {
-          color: '#22BD52' // Set the bar color to #22BD52
+          color: '#22BD52' 
         },
         label: {
           show: true,
@@ -559,7 +610,7 @@ export class CompanyDashboardComponent implements OnInit {
               return ''
             }
           },
-          fontSize: 10, // Adjust the font size as needed
+          fontSize: 10, 
           color: '#02C545', // Optional: Set the text color for better visibility
           fontWeight: 'bold'
         }
@@ -574,7 +625,7 @@ export class CompanyDashboardComponent implements OnInit {
       tooltip: {
         trigger: 'axis',
         axisPointer: {
-          type: 'shadow' // 'shadow' as default; can also be 'line' or 'shadow'
+          type: 'shadow' 
         }
       },
       legend: {
@@ -964,9 +1015,7 @@ export class CompanyDashboardComponent implements OnInit {
     this.isMobileView = window.innerWidth < 1200;
   }
 
-  // Search functionality methods
   onDropdownShow(): void {
-    // Load all users when dropdown opens
     if (this.searchUsers.length === 0) {
       this.isSearchLoading = true;
       this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
@@ -978,7 +1027,6 @@ export class CompanyDashboardComponent implements OnInit {
                 ...user,
                 displayName: `${user.firstName} ${user.lastName}`,
               }));
-              console.log('All users loaded for dropdown on show:', this.searchUsers.length, 'users');
             } else {
               this.searchUsers = [];
             }
@@ -986,7 +1034,6 @@ export class CompanyDashboardComponent implements OnInit {
           error: (error: any) => {
             this.isSearchLoading = false;
             this.searchUsers = [];
-            console.error('Error loading all users on dropdown show:', error);
           }
         });
     }
@@ -994,8 +1041,7 @@ export class CompanyDashboardComponent implements OnInit {
 
   onSearchUsers(event: any): void {
     const searchText = event.filter || '';
-    if (searchText.length >= 2) {
-      // Search with specific text
+    if (searchText.length >= 2) {      
       this.isSearchLoading = true;
       this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, searchText)
         .subscribe({
@@ -1013,11 +1059,10 @@ export class CompanyDashboardComponent implements OnInit {
           error: (error: any) => {
             this.isSearchLoading = false;
             this.searchUsers = [];
-            console.error('Error searching users:', error);
           }
         });
     } else {
-      // Show all users when dropdown opens without search
+      
       this.isSearchLoading = true;
       this.comapnyservice.getCompanyUsersInterviewersRecruiters(this.companyID, '')
         .subscribe({
@@ -1028,7 +1073,6 @@ export class CompanyDashboardComponent implements OnInit {
                 ...user,
                 displayName: `${user.firstName} ${user.lastName}`,
               }));
-              console.log('All users loaded for dropdown:', this.searchUsers.length, 'users');
             } else {
               this.searchUsers = [];
             }
@@ -1036,16 +1080,14 @@ export class CompanyDashboardComponent implements OnInit {
           error: (error: any) => {
             this.isSearchLoading = false;
             this.searchUsers = [];
-            console.error('Error loading all users:', error);
           }
         });
     }
   }
 
-  // Date filter methods
   onDateRangeChange(event: any): void {
     if (this.dateRange && this.dateRange.length === 2 && this.dateRange[0] && this.dateRange[1]) {
-      // Automatically apply the filter when date range is selected
+      
       this.startDate = this.dateRange[0];
       this.endDate = this.dateRange[1];
       this.getDashboardSummary(this.startDate, this.endDate);
@@ -1059,32 +1101,114 @@ export class CompanyDashboardComponent implements OnInit {
     }
   }
 
-  // Handle user selection from dropdown
-  onUserSelected(user: any): void {
-    // Only allow user selection if current user is COMPANY_ADMIN
-    if (!this.isCompanyAdmin) {
-      console.log('User selection not allowed - not a COMPANY_ADMIN');
+  // New date filter dropdown methods
+  onDateFilterChange(selectedOption: any): void {
+    if (!selectedOption) {
+      this.clearDateFilter();
       return;
     }
+    this.selectedDateFilter = selectedOption;
+    const today = new Date();
+    let startDate: Date;
+    let endDate: Date = today;
+    switch (selectedOption.value) {
+      case 'last_7_days':
+        startDate = new Date(today);
+        startDate.setDate(today.getDate() - 7);
+        endDate = today;
+        break;
+      case 'last_30_days':
+        startDate = new Date(today);
+        startDate.setDate(today.getDate() - 30);
+        endDate = today;
+        break;
+      case 'last_3_months':
+        startDate = new Date(today);
+        startDate.setMonth(today.getMonth() - 3);
+        endDate = today;
+        break;
+      case 'last_6_months':
+        startDate = new Date(today);
+        startDate.setMonth(today.getMonth() - 6);
+        endDate = today;
+        break;
+      case 'last_12_months':
+        startDate = new Date(today);
+        startDate.setFullYear(today.getFullYear() - 1);
+        endDate = today;
+        break;
+      case 'next_6_months':
+        startDate = today;
+        endDate = new Date(today);
+        endDate.setMonth(today.getMonth() + 6);
+        break;
+      case 'next_12_months':
+        startDate = today;
+        endDate = new Date(today);
+        endDate.setFullYear(today.getFullYear() + 1);
+        break;
+      default:
+        this.clearDateFilter();
+        return;
+    }
+
+    this.startDate = startDate;
+    this.endDate = endDate;
     
-    this.selectedUser = user;
-    console.log('User selected:', user);
+    // Update date filter params for child components
+    this.dateFilterParams = {
+      startDate: startDate,
+      endDate: endDate
+    };
     
+    this.getDashboardSummary(this.startDate, this.endDate);
+
+    this.toastService.add({
+      severity: 'success',
+      summary: 'Date Filter Applied',
+      detail: `Showing data for ${selectedOption.label}`,
+      life: 3000
+    });
+  }
+
+
+  clearDateFilter(): void {
+    this.selectedDateFilter = null;
+    this.startDate = '';
+    this.endDate = '';
+    
+    // Clear date filter params for child components
+    this.dateFilterParams = {
+      startDate: null,
+      endDate: null
+    };
+    
+    this.getDashboardSummary();
+    
+    this.toastService.add({
+      severity: 'info',
+      summary: 'Date Filter Cleared',
+      detail: 'Showing all data',
+      life: 3000
+    });
+  }
+
+  onUserSelected(user: any): void {
+    if (!this.isCompanyAdmin) {
+      return;
+    }    
+    this.selectedUser = user;    
     if (user) {
       this.currentUserRole = user.role;
-      this.updateDashboardVisibility();
-      
+      this.updateDashboardVisibility();      
       this.toastService.add({
         severity: 'info',
         summary: 'User Selected',
         detail: `Viewing dashboard for ${user.firstName} ${user.lastName} (${user.role})`,
         life: 3000
       });
-      
-      // Refresh dashboard data with selected user
       this.getDashboardSummary(this.startDate, this.endDate);
     } else {
-      // Reset to admin view when no user selected
       this.currentUserRole = '';
       this.updateDashboardVisibility();
       this.getDashboardSummary(this.startDate, this.endDate);
@@ -1114,16 +1238,8 @@ export class CompanyDashboardComponent implements OnInit {
         this.showAdminDashboard = true;
         break;
     }
-    
-    console.log('Dashboard visibility updated:', {
-      role: this.currentUserRole,
-      admin: this.showAdminDashboard,
-      interviewer: this.showInterviewerDashboard,
-      recruiter: this.showRecruiterDashboard
-    });
   }
 
-  // Check if current user is COMPANY_ADMIN
   checkUserType(): void {
     if (isPlatformBrowser(this.platformId)) {
       const loginData = localStorage.getItem('loginData');
@@ -1131,9 +1247,7 @@ export class CompanyDashboardComponent implements OnInit {
         try {
           const parsedData = JSON.parse(loginData);
           this.isCompanyAdmin = parsedData?.userType?.includes('COMPANY_ADMIN') || false;
-          console.log('User type check:', { userType: parsedData?.userType, isCompanyAdmin: this.isCompanyAdmin });
         } catch (error) {
-          console.error('Error parsing login data:', error);
           this.isCompanyAdmin = false;
         }
       } else {
@@ -1144,12 +1258,20 @@ export class CompanyDashboardComponent implements OnInit {
     }
   }
 
-  clearDateFilter(): void {
+  clearAllFilters(): void {
     this.dateRange = [];
     this.startDate = '';
     this.endDate = '';
+    this.selectedDateFilter = null;
     this.selectedUser = null;
     this.currentUserRole = '';
+    
+    // Clear date filter params for child components
+    this.dateFilterParams = {
+      startDate: null,
+      endDate: null
+    };
+    
     this.updateDashboardVisibility();
     this.getDashboardSummary();
     

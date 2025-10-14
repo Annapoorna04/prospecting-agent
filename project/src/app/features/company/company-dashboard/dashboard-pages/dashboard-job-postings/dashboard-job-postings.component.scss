@@ -13,10 +13,50 @@
   font-size: 14px;
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  height: 200px;
+  
+  .empty-state-icon {
+    margin-bottom: 16px;
+    
+    img {
+      width: 79px;
+      height: 79px;
+      display: block;
+    }
+  }
+  
+  .empty-state-text {
+    color: #004d73;
+    font-family: Poppins;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    margin-bottom: 8px;
+  }
+  
+  .empty-state-subtext {
+    color: #797979;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    max-width: 300px;
+  }
+}
+
 .job-postings-container {
   background: #fff;
   border-radius: 24px;
-  padding: 12px;
+  padding: 20px;
   max-width: 1600px;
   margin: 13px auto;
   border: 1px solid #e6e6e6;

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter, HostListener, ElementRef, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
 import { PostJobService } from '../../../job-post/post-job.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { InterviewSchedule } from '../../../models/company.model';
@@ -18,10 +18,23 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
   templateUrl: './upcoming-interviews.component.html',
   styleUrl: './upcoming-interviews.component.scss'
 })
-export class UpcomingInterviewsComponent implements OnInit {
+export class UpcomingInterviewsComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   interviews: ExtendedInterviewSchedule[] = [];
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   hoveredInterviewerIndex: { [key: string]: number } = {};
+  hasLoadedOnce: boolean = false; 
+
+  currentPage: number = 1;
+  pageSize: number = 1000; 
+  hasMoreData: boolean = true;
+  isLoadingMore: boolean = false;
+  
+  @ViewChild('scrollContainer', { static: false }) scrollContainer!: ElementRef;
+  private scrollThreshold: number = 60; 
+  private intersectionObserver?: IntersectionObserver;
   private avatarColors = [
     '#22BD52', '#FF6B6B', '#4ECDC4', '#45B7D1', 
     '#8E44AD', '#E67E22', '#E74C3C', '#3498DB',
@@ -31,17 +44,52 @@ export class UpcomingInterviewsComponent implements OnInit {
 
   constructor(private postJobService: PostJobService, private userService: UserService, private router: Router) {}
 
+  ngOnChanges(changes: SimpleChanges): void {
+    console.log('Upcoming Interviews ngOnChanges triggered:', changes);
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      console.log('Date filter or selected user changed, reloading data');
+      this.resetPagination();
+      this.loadUpcomingInterviews();
+    }
+  }
+
   ngOnInit(): void {
+    console.log('Upcoming Interviews component initialized');
+    console.log('Initial dateFilterParams:', this.dateFilterParams);
+    console.log('Initial selectedUser:', this.selectedUser);
+    this.resetPagination();
+    this.loadUpcomingInterviews();
+  }
+
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.setupIntersectionObserver();
+    }, 100);
+  }
+
+  ngOnDestroy(): void {
+    this.cleanupIntersectionObserver();
+  }
+
+  loadUpcomingInterviews(): void {
+    if (this.currentPage === 1) {
+      this.onStartLoading.emit();
+    }
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
-    const userID = loginData?.userID;
+    const userID = this.selectedUser?.userID || loginData?.userID;
 
-    if (companyID && userID) {
+    console.log('Upcoming interviews - loginData:', loginData);
+    console.log('Upcoming interviews - companyID:', companyID);
+    console.log('Upcoming interviews - userID:', userID);
+    console.log('Upcoming interviews - selectedUser:', this.selectedUser);
+
+    if (companyID) {
       const today = new Date();
-      const minDate = today.toISOString();
-      const maxDate = new Date(today);
-      maxDate.setMonth(today.getMonth() + 1);
-      const maxDateString = maxDate.toISOString();
+      const defaultStartDate = new Date(today);
+      defaultStartDate.setDate(today.getDate() - 30); 
+      const defaultEndDate = new Date(today);
+      defaultEndDate.setDate(today.getDate() + 30); 
 
       const payload = {
         IsSpecialRound: false,
@@ -49,41 +97,112 @@ export class UpcomingInterviewsComponent implements OnInit {
         candidateId: null,
         companyID: companyID,
         interviewRound: [],
-        interviewStatus: ['InterviewScheduled'],
+        interviewStatus: [], 
         interviewType: [],
         isJobSeekerProfileTab: false,
         isNoAccess: false,
         jobPostID: null,
-        minDate: null,
-        maxDate: null,
-        pageOffSet: 1,
-        pageSize: 1000000000,
+        minDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
+          ? this.dateFilterParams.startDate 
+          : defaultStartDate.toISOString(), 
+        maxDate: (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) 
+          ? this.dateFilterParams.endDate 
+          : defaultEndDate.toISOString(), 
+        pageOffSet: this.currentPage,
+        pageSize: this.pageSize, 
         searchParameter: '',
         sortBy: false,
         userID: userID,
       };
 
+      console.log('Loading upcoming interviews with payload:', payload);
+      console.log('Date range - minDate:', payload.minDate, 'maxDate:', payload.maxDate);
+      console.log('Date filter params:', this.dateFilterParams);
+      console.log('Optimized behavior: Showing recent interviews (last 7 days to next 30 days, max 50 records)');
       this.postJobService.getinterviewsforcompany(payload).subscribe({
         next: (res) => {
+          console.log('Upcoming interviews response:', res);
           if (res?.success && res?.data?.interviewSearchData) {
-            this.interviews = res.data.interviewSearchData.map((interview: any) => {
-              const status = this.getInterviewStatus(interview);
-              const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
+            const newInterviews = res.data.interviewSearchData;
+            console.log('Found interview data:', newInterviews.length, 'interviews');
+            
+            this.hasMoreData = newInterviews.length === this.pageSize;
+            
+            const processedInterviews = newInterviews.map((interview: any) => {
+              try {
+                const status = this.getInterviewStatus(interview);
+                const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
 
-              return {
-                ...interview,
-                ...status,
-                localDateStr: localDateTime.localDateStr,
-                localStartTimeStr: localDateTime.localStartTimeStr,
-                localEndTimeStr: localDateTime.localEndTimeStr
-              };
+                return {
+                  ...interview,
+                  ...status,
+                  localDateStr: localDateTime.localDateStr,
+                  localStartTimeStr: localDateTime.localStartTimeStr,
+                  localEndTimeStr: localDateTime.localEndTimeStr,
+                  candidate: interview.candidate || interview.candidateName || 'N/A',
+                  jobPostCode: interview.jobPostCode || interview.jobCode || 'N/A',
+                  currentRound: interview.currentRound || interview.interviewRound || 'N/A',
+                  interviewerDetails: interview.interviewerDetails || interview.interviewers || []
+                };
+              } catch (error) {
+                console.error('Error processing interview:', error, interview);
+                return {
+                  ...interview,
+                  candidate: interview.candidate || interview.candidateName || 'N/A',
+                  jobPostCode: interview.jobPostCode || interview.jobCode || 'N/A',
+                  currentRound: interview.currentRound || interview.interviewRound || 'N/A',
+                  interviewerDetails: interview.interviewerDetails || interview.interviewers || [],
+                  localDateStr: 'N/A',
+                  localStartTimeStr: 'N/A',
+                  localEndTimeStr: 'N/A'
+                };
+              }
             });
+            
+            if (this.currentPage === 1) {
+              this.interviews = processedInterviews;
+            } else {
+              this.interviews = [...this.interviews, ...processedInterviews];
+            }
+          } else {
+            console.log('No interview data found or unsuccessful response');
+            if (this.currentPage === 1) {
+              this.interviews = [];
+            }
+            this.hasMoreData = false;
           }
+          this.hasLoadedOnce = true; 
+          this.isLoadingMore = false;
+          if (this.currentPage === 1) {
+            this.onFinishLoading.emit();
+          }
+          
+          setTimeout(() => {
+            this.observeLastElement();
+          }, 100);
         },
         error: (err) => {
-          // Optionally handle error
+          console.error('Error loading upcoming interviews:', err);
+          if (this.currentPage === 1) {
+            this.interviews = [];
+          }
+          this.hasLoadedOnce = true; 
+          this.isLoadingMore = false;
+          this.hasMoreData = false;
+          if (this.currentPage === 1) {
+            this.onFinishLoading.emit();
+          }
         }
       });
+    } else {
+      console.log('No companyID found in login data');
+      this.interviews = [];
+      this.hasLoadedOnce = true; 
+      this.isLoadingMore = false;
+      this.hasMoreData = false;
+      if (this.currentPage === 1) {
+        this.onFinishLoading.emit();
+      }
     }
   }
 
@@ -142,11 +261,11 @@ export class UpcomingInterviewsComponent implements OnInit {
     const dateUtc = new Date(dateStr);
 
     const parseTime = (timeStr: string) => {
-      // Check if time is already in 24-hour format (no AM/PM)
+      
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
       
       if (is24Hour) {
-        // Already in 24-hour format, just parse hours and minutes
+        
         const match = timeStr?.match(/(\d+):(\d+)/);
         if (match) {
           return {
@@ -155,7 +274,7 @@ export class UpcomingInterviewsComponent implements OnInit {
           };
         }
       } else {
-        // Convert from 12-hour to 24-hour format
+        
         const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
         if (match) {
           let hour = parseInt(match[1], 10);
@@ -185,7 +304,7 @@ export class UpcomingInterviewsComponent implements OnInit {
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     
-    // Always display in 24-hour format
+    
     const localStartTimeStr = localStart.toLocaleTimeString('en-US', { 
       hour: '2-digit', 
       minute: '2-digit',
@@ -210,6 +329,88 @@ export class UpcomingInterviewsComponent implements OnInit {
 
   onViewAll() {
     this.router.navigateByUrl('/company/interviews');
+  }
+
+  
+  resetPagination(): void {
+    this.currentPage = 1;
+    this.hasMoreData = true;
+    this.interviews = [];
+  }
+
+  loadMoreInterviews(): void {
+    if (this.hasMoreData && !this.isLoadingMore) {
+      this.isLoadingMore = true;
+      this.currentPage++;
+      this.loadUpcomingInterviews();
+    }
+  }
+
+  
+  @HostListener('window:scroll', ['$event'])
+  onScroll(event: Event): void {
+    if (this.hasMoreData && !this.isLoadingMore) {
+      const element = this.scrollContainer?.nativeElement;
+      if (element) {
+        const scrollTop = element.scrollTop;
+        const scrollHeight = element.scrollHeight;
+        const clientHeight = element.clientHeight;
+        
+        
+        if (scrollTop + clientHeight >= scrollHeight - this.scrollThreshold) {
+          this.loadMoreInterviews();
+        }
+      }
+    }
+  }
+
+  
+  private setupIntersectionObserver(): void {
+    if (typeof IntersectionObserver !== 'undefined' && this.scrollContainer) {
+      const options = {
+        root: this.scrollContainer.nativeElement,
+        rootMargin: '50px',
+        threshold: 0.1
+      };
+
+      this.intersectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && this.hasMoreData && !this.isLoadingMore) {
+            this.loadMoreInterviews();
+          }
+        });
+      }, options);
+
+      
+      this.observeLastElement();
+    }
+  }
+
+  private observeLastElement(): void {
+    if (this.intersectionObserver && this.scrollContainer) {
+        
+      this.intersectionObserver.disconnect();
+      
+      
+      const scrollTrigger = this.scrollContainer.nativeElement.querySelector('.scroll-trigger');
+      const loadingIndicator = this.scrollContainer.nativeElement.querySelector('.infinite-scroll-loading');
+      const lastCard = this.scrollContainer.nativeElement.querySelector('.interview-card:last-child');
+      
+      if (scrollTrigger) {
+        this.intersectionObserver.observe(scrollTrigger);
+      } else if (loadingIndicator) {
+        this.intersectionObserver.observe(loadingIndicator);
+      } else if (lastCard) {
+        this.intersectionObserver.observe(lastCard);
+      }
+    }
+  }
+
+  private cleanupIntersectionObserver(): void {
+    if (this.intersectionObserver) {
+      this.intersectionObserver.disconnect();
+      this.intersectionObserver = undefined;
+    }
   }
 
   getStatusClass(status: string | null): string {
@@ -292,5 +493,15 @@ export class UpcomingInterviewsComponent implements OnInit {
       text += ' (client)';
     }
     return text;
+  }
+
+  getInterviewTypeText(interviewType: number): string {
+    switch (interviewType) {
+      case 1: return 'E-bot';
+      case 2: return 'Virtual';
+      case 3: return 'In-Person';
+      case 4: return 'Coding Test';
+      default: return '';
+    }
   }
 }

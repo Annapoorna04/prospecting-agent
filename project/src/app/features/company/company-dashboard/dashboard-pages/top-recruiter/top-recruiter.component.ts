@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ITopRecruiterItem } from '../../../models/company.model';
@@ -8,26 +8,54 @@ import { ITopRecruiterItem } from '../../../models/company.model';
   templateUrl: './top-recruiter.component.html',
   styleUrl: './top-recruiter.component.scss'
 })
-export class TopRecruiterComponent implements OnInit {
+export class TopRecruiterComponent implements OnInit, OnChanges {
   @Input() selectedUser: any = null;
+  @Input() dateFilterParams: any = null;
+  @Output() onStartLoading = new EventEmitter<void>();
+  @Output() onFinishLoading = new EventEmitter<void>();
   recruiters: ITopRecruiterItem[] = [];
 
   constructor(private companyService: CompanyService, private userService: UserService) {}
 
   ngOnInit(): void {
+    this.loadTopRecruiters();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dateFilterParams'] || changes['selectedUser']) {
+      this.loadTopRecruiters();
+    }
+  }
+
+  loadTopRecruiters(): void {
+    this.onStartLoading.emit();
     const loginData: any = this.userService.getLoginData();
     const companyID = loginData?.companyID;
     if (companyID) {
+      // Add date filtering parameters if available
+      const params: any = { companyID };
+      if (this.dateFilterParams?.startDate && this.dateFilterParams?.endDate) {
+        params.startDate = this.dateFilterParams.startDate;
+        params.endDate = this.dateFilterParams.endDate;
+      }
+      if (this.selectedUser?.userID) {
+        params.selectedUserID = this.selectedUser.userID;
+      }
+      
       this.companyService.getTopRecruiters(companyID).subscribe({
         next: (res) => {
           if (res?.success && res?.data) {
             this.recruiters = res.data;
           }
+          this.onFinishLoading.emit();
         },
         error: (err) => {
           // Optionally handle error
+          this.onFinishLoading.emit();
         }
       });
+    } else {
+      this.onFinishLoading.emit();
     }
   }
 
