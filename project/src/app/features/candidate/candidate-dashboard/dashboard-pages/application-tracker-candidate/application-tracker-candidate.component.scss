@@ -1,4 +1,5 @@
 .application-tracker-container {
+  width: 100%;
   padding: 16px;
   font-family: "Poppins";
   border-radius: 24px;
@@ -9,6 +10,10 @@
   max-height: 600px;
   display: flex;
   flex-direction: column;
+  
+  @media (max-width: 768px) {
+    width: 100%;
+  }
 }
 
 .application-tracker-header {

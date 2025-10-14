@@ -1,0 +1,335 @@
+/* Welcome Section */
+.welcome-section {
+   background: linear-gradient(135deg, #E8F5E8 0%, #F0F9F0 100%);
+   background-image: url('/assets/images-v2/js_layout.svg');
+   background-repeat: no-repeat;
+   background-position: left center;
+   background-size: auto 100%;
+   border-radius: 24px;
+   padding: 16px 24px;
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   gap: 24px;
+   height: 179px;
+   margin-bottom: 24px;
+   
+   @media (max-width: 768px) {
+      flex-direction: column;
+      height: auto;
+      gap: 16px;
+      padding: 16px;
+   }
+}
+
+.welcome-content {
+   flex: 1;
+   display: flex;
+   flex-direction: column;
+   justify-content: space-between;
+   height: 100%;
+   min-width: 0;
+   
+   @media (max-width: 768px) {
+      gap: 16px;
+   }
+}
+
+.welcome-header {
+   flex: 1;
+   
+   .good-morning {
+      font-size: 14px;
+      font-weight: 500;
+      color: #6B7280;
+      margin-bottom: 4px;
+      line-height: 20px;
+   }
+   
+   .welcome-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1F2937;
+      margin-bottom: 8px;
+      line-height: 32px;
+      
+      @media (max-width: 768px) {
+         font-size: 20px;
+         line-height: 28px;
+      }
+   }
+   
+   .welcome-description {
+      font-size: 14px;
+      color: #6B7280;
+      line-height: 20px;
+      margin-bottom: 16px;
+   }
+}
+
+.welcome-actions {
+   display: flex;
+   gap: 12px;
+   
+   @media (max-width: 768px) {
+      flex-direction: column;
+      width: 100%;
+   }
+}
+
+.optimize-profile-btn, .skill-analysis-btn {
+   padding: 8px 16px;
+   border-radius: 12px;
+   font-size: 12px;
+   font-weight: 600;
+   line-height: 16px;
+   border: none;
+   cursor: pointer;
+   transition: all 0.3s ease;
+   
+   @media (max-width: 768px) {
+      width: 100%;
+      padding: 10px 16px;
+   }
+}
+
+.optimize-profile-btn {
+   background: #22BD52;
+   color: white;
+   
+   &:hover {
+      background: #1EA84A;
+      transform: translateY(-1px);
+   }
+}
+
+.skill-analysis-btn {
+   background: white;
+   color: #22BD52;
+   border: 1px solid #22BD52;
+   
+   &:hover {
+      background: #22BD52;
+      color: white;
+      transform: translateY(-1px);
+   }
+}
+
+/* Metrics Section */
+.metrics-section {
+   display: flex;
+   gap: 14px;
+   height: 179px;
+   align-items: flex-start;
+   justify-content: flex-end;
+   margin-right: 20px; /* Move sub-containers left */
+   
+   @media (max-width: 768px) {
+      flex-direction: column;
+      height: auto;
+      gap: 12px;
+      align-items: stretch;
+      margin-right: 0;
+   }
+}
+
+.metrics-column {
+   display: flex;
+   flex-direction: column;
+   gap: 14px;
+   height: 138px;
+   justify-content: flex-start;
+   
+   @media (max-width: 768px) {
+      height: auto;
+      gap: 12px;
+   }
+}
+
+.metric-card {
+   width: 209px;
+   height: 62px;
+   background: rgba(255, 255, 255, 0.7);
+   border: 1px solid #E9E9E9;
+   box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
+   border-radius: 24px;
+   padding: 12px 16px;
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   position: relative;
+   
+   @media (max-width: 768px) {
+      width: 100%;
+      flex: 1;
+   }
+}
+
+.metric-text-content {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+   flex: 1;
+   
+   .metric-value {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 24px;
+      color: #004D73;
+      margin: 0;
+   }
+   
+   .metric-label {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #444444;
+      margin: 0;
+   }
+   
+   .complete-link {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 16px;
+      color: #22BD52;
+      text-decoration: underline;
+      cursor: pointer;
+      margin: 0;
+   }
+}
+
+.metric-icon {
+   width: 42px;
+   height: 42px;
+   flex-shrink: 0;
+   
+   .icon-background {
+      width: 42px;
+      height: 42px;
+      background: #56D37D;
+      border-radius: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+   }
+   
+   .completion-progress {
+      width: 44px;
+      height: 44px;
+      position: relative;
+      
+      .progress-circle {
+         width: 44px;
+         height: 44px;
+         background: #52ABD7;
+         border: 3px solid #ffffff;
+         border-radius: 50%;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         position: relative;
+         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         
+         .progress-text {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 20px;
+            color: #FFFFFF;
+            z-index: 2;
+         }
+      }
+   }
+}
+
+.performance-card {
+   width: 271px;
+   height: 138px;
+   background: rgba(255, 255, 255, 0.8);
+   border: 1px solid #E9E9E9;
+   box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.08);
+   border-radius: 24px;
+   padding: 20px;
+   display: flex;
+   flex-direction: column;
+   justify-content: space-between;
+   align-self: flex-start;
+   
+   @media (max-width: 768px) {
+      width: 100%;
+      height: auto;
+      min-height: 120px;
+      align-self: stretch;
+   }
+}
+
+.performance-header {
+   .performance-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      line-height: 18px;
+      color: #101828;
+      margin: 0;
+   }
+}
+
+.performance-stats {
+   display: flex;
+   align-items: center;
+   gap: 16px;
+   
+   .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      
+      .stat-value {
+         font-family: 'Poppins', sans-serif;
+         font-weight: 500;
+         font-size: 20px;
+         line-height: 19px;
+         color: #004D73;
+         margin: 0;
+      }
+      
+      .stat-label {
+         font-family: 'Poppins', sans-serif;
+         font-weight: 400;
+         font-size: 12px;
+         line-height: 34px;
+         color: #444444;
+         margin: 0;
+      }
+   }
+   
+   .stat-divider {
+      width: 1px;
+      height: 40px;
+      background: #E9E9E9;
+   }
+}
+
+.premium-upsell {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-top: 8px;
+   
+   .premium-icon {
+      font-size: 16px;
+      color: #FFD700;
+   }
+   
+   .premium-text {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      line-height: 16px;
+      color: #22BD52;
+      margin: 0;
+   }
+}

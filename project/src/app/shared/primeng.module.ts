@@ -39,6 +39,7 @@ import { RatingModule } from 'primeng/rating';
 import { TagModule } from 'primeng/tag';
 import { AccordionModule } from 'primeng/accordion';
 import { FormsModule } from '@angular/forms';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
 @NgModule({
   declarations: [],
   imports: [
@@ -80,7 +81,8 @@ import { FormsModule } from '@angular/forms';
     RatingModule,
     TagModule,
     AccordionModule,
-    FormsModule
+    FormsModule,
+    ProgressSpinnerModule
   ],
   exports: [
     InputTextModule,
@@ -120,7 +122,8 @@ import { FormsModule } from '@angular/forms';
     RatingModule,
     TagModule,
     AccordionModule,
-    FormsModule
+    FormsModule,
+    ProgressSpinnerModule
   ],
   providers: [MessageService, ConfirmationService]
 })

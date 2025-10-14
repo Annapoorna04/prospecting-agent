@@ -52,6 +52,396 @@
    color: #22BD52;
 }
 
+/* Dashboard Grid Layout */
+.dashboard-grid {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   grid-template-rows: auto auto auto;
+   gap: 24px;
+   padding: 24px;
+   max-width: 1400px;
+   margin: 0 auto;
+   
+   /* Grid Areas */
+   grid-template-areas: 
+      "welcome welcome"
+      "ai-jobs upcoming"
+      "app-tracker calendar";
+   
+   @media (max-width: 1200px) {
+      grid-template-columns: 1fr;
+      grid-template-areas: 
+         "welcome"
+         "ai-jobs"
+         "app-tracker"
+         "upcoming"
+         "calendar";
+      gap: 20px;
+   }
+   
+   @media (max-width: 768px) {
+      padding: 16px;
+      gap: 16px;
+   }
+}
+
+/* Grid Area Assignments */
+.welcome-section-wrapper {
+   grid-area: welcome;
+}
+
+.ai-job-matches-wrapper {
+   grid-area: ai-jobs;
+   display: flex;
+   justify-content: flex-start;
+   
+   @media (max-width: 768px) {
+      justify-content: center;
+   }
+}
+
+.application-tracker-wrapper {
+   grid-area: app-tracker;
+   display: flex;
+   justify-content: flex-start;
+   
+   @media (max-width: 768px) {
+      justify-content: center;
+   }
+}
+
+.upcoming-interviews-wrapper {
+   grid-area: upcoming;
+   display: flex;
+   justify-content: flex-start;
+   
+   @media (max-width: 768px) {
+      justify-content: center;
+   }
+   
+   // Override upcoming interviews container with smaller dimensions
+   ::ng-deep .upcoming-interviews-container {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      min-height: 400px;
+      
+      @media (max-width: 768px) {
+         width: 100%;
+         max-width: none;
+      }
+   }
+}
+
+.calendar-wrapper {
+   grid-area: calendar;
+   display: flex;
+   justify-content: flex-start;
+   
+   @media (max-width: 768px) {
+      justify-content: center;
+   }
+}
+
+/* Welcome Section */
+.welcome-section {
+   background: linear-gradient(135deg, #E8F5E8 0%, #F0F9F0 100%);
+   border-radius: 24px;
+   padding: 32px;
+   position: relative;
+   overflow: hidden;
+   background-image: url('/assets/images-v2/js_layout.svg');
+   background-repeat: no-repeat;
+   background-position: center;
+   background-size: cover;
+   width: 100%;
+   display: flex;
+   justify-content: space-between;
+   align-items: flex-start;
+   gap: 24px;
+   height: 179px;
+   
+   @media (max-width: 768px) {
+      padding: 24px;
+      flex-direction: column;
+      gap: 20px;
+      height: auto;
+      min-height: 179px;
+   }
+}
+
+.welcome-content {
+   position: relative;
+   z-index: 2;
+   flex: 1;
+}
+
+.welcome-header {
+   margin-bottom: 12px;
+}
+
+.good-morning {
+   font-size: 12px;
+   color: #627E9A;
+   font-weight: 400;
+   margin-bottom: 4px;
+}
+
+.welcome-title {
+   font-size: 24px;
+   font-weight: 600;
+   color: #1F2937;
+   line-height: 1.2;
+   margin-bottom: 6px;
+   
+   @media (max-width: 768px) {
+      font-size: 20px;
+   }
+}
+
+.welcome-description {
+   font-size: 12px;
+   color: #627E9A;
+   font-weight: 400;
+   margin-bottom: 12px;
+}
+
+.welcome-actions {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+   
+   @media (max-width: 480px) {
+      flex-direction: column;
+   }
+}
+
+/* Metrics Section */
+.metrics-section {
+   display: flex;
+   gap: 12px;
+   flex-shrink: 0;
+   width: 320px;
+   height: 120px;
+   align-items: center;
+   justify-content: center;
+   
+   @media (max-width: 768px) {
+      width: 100%;
+      flex-direction: column;
+      height: auto;
+      align-items: stretch;
+   }
+}
+
+.metrics-left-column {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   flex: 1;
+   height: 100%;
+}
+
+.metrics-right-column {
+   display: flex;
+   flex-direction: column;
+   flex: 1;
+   height: 100%;
+}
+
+.metric-card {
+   background: #FFFFFFCC;
+   border-radius: 12px;
+   padding: 8px;
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+   border: 1px solid rgba(255, 255, 255, 0.2);
+   transition: all 0.3s ease;
+   flex: 1;
+   
+   &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   }
+}
+
+.employability-card {
+   .metric-icon {
+      width: 32px;
+      height: 32px;
+      background: #22BD52;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      svg {
+         width: 16px;
+         height: 16px;
+      }
+   }
+   
+   .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1F2937;
+      line-height: 1;
+   }
+   
+   .metric-label {
+      font-size: 10px;
+      color: #6B7280;
+      font-weight: 500;
+   }
+}
+
+.completion-card {
+   .metric-icon {
+      position: relative;
+      width: 32px;
+      height: 32px;
+   }
+   
+   .progress-circle {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      
+      svg {
+         width: 28px;
+         height: 28px;
+      }
+      
+      .progress-text {
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         transform: translate(-50%, -50%);
+         font-size: 8px;
+         font-weight: 600;
+         color: #3B82F6;
+      }
+   }
+   
+   .metric-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 2px;
+   }
+   
+   .completion-action {
+      font-size: 8px;
+      color: #6B7280;
+      font-weight: 400;
+   }
+}
+
+.metric-content {
+   flex: 1;
+}
+
+/* Performance Section */
+.performance-section {
+   // Performance section styling
+}
+
+.performance-card {
+   background: #FFFFFFCC;
+   border-radius: 12px;
+   padding: 8px;
+   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+   border: 1px solid rgba(255, 255, 255, 0.2);
+   height: 100%;
+   transition: all 0.3s ease;
+   display: flex;
+   flex-direction: column;
+   
+   &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+   }
+}
+
+.performance-header {
+   margin-bottom: 6px;
+}
+
+.performance-title {
+   font-size: 10px;
+   font-weight: 600;
+   color: #1F2937;
+   margin: 0;
+}
+
+.performance-metrics {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   margin-bottom: 6px;
+   flex: 1;
+}
+
+.metric-item {
+   flex: 1;
+   text-align: center;
+}
+
+.metric-number {
+   font-size: 14px;
+   font-weight: 700;
+   color: #1F2937;
+   line-height: 1;
+   margin-bottom: 2px;
+}
+
+.metric-text {
+   font-size: 7px;
+   color: #6B7280;
+   font-weight: 500;
+}
+
+.metric-divider {
+   width: 1px;
+   height: 20px;
+   background: #E5E7EB;
+}
+
+.premium-upsell {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   padding: 6px 8px;
+   background: #FFFBEB;
+   border-radius: 4px;
+   border: 1px solid #FDE68A;
+}
+
+.premium-icon {
+   flex-shrink: 0;
+   
+   svg {
+      width: 8px;
+      height: 8px;
+   }
+}
+
+.premium-text {
+   font-size: 7px;
+   color: #92400E;
+   font-weight: 500;
+   line-height: 1.2;
+}
+
+
+/* Additional Sections */
+.additional-sections {
+   margin-top: 32px;
+}
+
+/* Legacy styles - keeping for backward compatibility */
 .main-jobseeker-section {
    padding: 30px 40px;
    margin-bottom: 23px;
@@ -64,10 +454,62 @@
    gap: 10px;
 }
 
-.welcome-head {
+.optimize-profile-btn {
    display: flex;
-   flex-direction: column;
-   gap: 20px;
+   height: 28px;
+   padding: 6px 12px;
+   justify-content: center;
+   align-items: center;
+   gap: 4px;
+   flex-shrink: 0;
+   align-self: stretch;
+   
+   border-radius: 16px;
+   border: 1px solid var(--Green-600, #16963E);
+   background: var(--Green-600, #16963E);
+   
+   /* Shadow/xs */
+   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+   
+   color: white;
+   font-size: 10px;
+   font-weight: 500;
+   cursor: pointer;
+   transition: all 0.3s ease;
+   
+   &:hover {
+      background-color: #148a35;
+      transform: translateY(-1px);
+   }
+}
+
+.skill-analysis-btn {
+   border-radius: 16px;
+   border: 1px solid #FFF;
+   
+   /* Shadow/xs */
+   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+   
+   display: flex;
+   height: 28px;
+   padding: 6px 12px;
+   justify-content: center;
+   align-items: center;
+   gap: 4px;
+   flex-shrink: 0;
+   align-self: stretch;
+   
+   background-color: transparent;
+   color: #FFF;
+   font-size: 10px;
+   font-weight: 500;
+   cursor: pointer;
+   transition: all 0.3s ease;
+   
+   &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+   }
 }
 
 .head-bold {
@@ -183,7 +625,7 @@
 .bottom-info-sections {
    margin-top: 35px;
    display: grid;
-   grid-template-columns: 4fr 2fr;
+   grid-template-columns: 2fr 4fr;
    gap: 30px;
    height: -webkit-fill-available;
 

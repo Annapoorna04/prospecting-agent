@@ -18,6 +18,8 @@ import { JobSeekerInterviewsTabComponent } from "./interviews-tab/interviews-tab
 import { CandidateUpcomingInterviewsComponent } from "./candidate-dashboard/dashboard-pages/candidate-upcoming-interviews/candidate-upcoming-interviews.component";
 import { CandidateDashboardCalendarComponent } from "./candidate-dashboard/dashboard-pages/candidate-dashboard-calendar/candidate-dashboard-calendar.component";
 import { ApplicationTrackerCandidateComponent } from "./candidate-dashboard/dashboard-pages/application-tracker-candidate/application-tracker-candidate.component";
+import { WelcomeSectionComponent } from "./candidate-dashboard/dashboard-pages/welcome-section/welcome-section.component";
+import { AiJobMatchesComponent } from "./candidate-dashboard/dashboard-pages/ai-job-matches/ai-job-matches.component";
 
 
 @NgModule({
@@ -37,7 +39,9 @@ import { ApplicationTrackerCandidateComponent } from "./candidate-dashboard/dash
         JobSeekerInterviewsTabComponent,
         CandidateUpcomingInterviewsComponent,
         CandidateDashboardCalendarComponent,
-        ApplicationTrackerCandidateComponent
+        ApplicationTrackerCandidateComponent,
+        WelcomeSectionComponent,
+        AiJobMatchesComponent
     ],
     imports: [
         CandidateRoutingModule,

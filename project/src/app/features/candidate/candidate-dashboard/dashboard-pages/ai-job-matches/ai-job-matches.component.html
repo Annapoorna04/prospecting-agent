@@ -1,0 +1,104 @@
+<!-- AI Powered Job Matches Card -->
+<div class="ai-job-matches-card">
+   <!-- Section Header -->
+   <div class="section-header">
+      <div class="section-title">AI powered Job Matches</div>
+   </div>
+
+   <!-- Loading State -->
+   <div class="loading-state" *ngIf="loading">
+      <p-progressSpinner></p-progressSpinner>
+   </div>
+
+   <!-- Job Matches List -->
+   <div class="job-matches-list" *ngIf="!loading">
+      <!-- Dynamic Job Match Cards -->
+      <div class="job-match-card" *ngFor="let job of jobMatches" (click)="viewJobDetails(job.jobPostID)">
+         <div class="job-card-header">
+            <!-- Company Avatar -->
+            <div class="company-avatar">
+               <img [src]="job.companyLogoUrl" [alt]="job.companyName + ' logo'" [title]="job.companyName" />
+            </div>
+            
+            <!-- Job Info Section -->
+            <div class="job-info-section">
+               <div class="job-title-info">
+                  <div class="job-title">{{ job.title }}</div>
+                  <div class="job-posted-tag">{{ job.formattedPostedDate }}</div>
+               </div>
+               <div class="company-info">
+                  <div class="company-name">{{ job.companyName }}</div>
+               </div>
+            </div>
+            
+            <!-- Header Actions -->
+            <div class="header-actions" (click)="$event.stopPropagation()">
+               <button class="bookmark-btn" 
+                       [attr.aria-label]="job.isSaved ? 'Unsave ' + job.title : 'Save ' + job.title"
+                       [attr.title]="job.isSaved ? 'Unsave job' : 'Save job'"
+                       (click)="saveJob(job)"
+                       type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="job.isSaved ? 'currentColor' : 'none'" xmlns="http://www.w3.org/2000/svg">
+                     <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+               </button>
+               <button class="apply-btn-header" 
+                       [disabled]="job.isApplied"
+                       [class.applied]="job.isApplied"
+                       (click)="applyToJob(job)">
+                  {{ job.isApplied ? 'Applied' : 'Apply' }}
+               </button>
+            </div>
+         </div>
+         
+         <!-- Job Details -->
+         <div class="job-details">
+            <div class="job-detail-item">
+               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 0C3.14 0 0 3.14 0 7c0 6 7 7 7 7s7-1 7-7c0-3.86-3.14-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S5.62 4.5 7 4.5 9.5 5.62 9.5 7 8.38 9.5 7 9.5z" fill="currentColor"/>
+               </svg>
+               <span>{{ job.locationString }}</span>
+            </div>
+            <div class="job-detail-item">
+               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M7 0c3.86 0 7 3.14 7 7s-3.14 7-7 7S0 10.86 0 7 3.14 0 7 0zm0 1.4c-3.1 0-5.6 2.5-5.6 5.6s2.5 5.6 5.6 5.6 5.6-2.5 5.6-5.6-2.5-5.6-5.6-5.6zm0 1.4c2.3 0 4.2 1.9 4.2 4.2S9.3 11.2 7 11.2 2.8 9.3 2.8 7 4.7 2.8 7 2.8zm0 .7c-1.9 0-3.5 1.6-3.5 3.5S5.1 10.5 7 10.5s3.5-1.6 3.5-3.5S8.9 3.5 7 3.5zm0 .7c1.6 0 2.8 1.2 2.8 2.8S8.6 9.8 7 9.8 4.2 8.6 4.2 7 5.4 4.2 7 4.2z" fill="currentColor"/>
+                  <text x="7" y="8.5" text-anchor="middle" font-size="6" font-weight="bold" fill="white">$</text>
+               </svg>
+               <span>{{ job.formattedSalary }}</span>
+            </div>
+            <div class="job-detail-item">
+               <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M1 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3z" stroke="currentColor" stroke-width="1.2"/>
+               </svg>
+               <span>{{ job.modeOfWorkLabel }}</span>
+            </div>
+         </div>
+         
+         <!-- Job Bottom Section -->
+         <div class="job-bottom-section">
+            <!-- Skills Tags -->
+            <div class="skills-tags">
+               <span class="skill-tag" *ngFor="let skill of job.skillsPreview">{{ skill }}</span>
+               <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">+{{ job.moreSkillsCount }} more</span>
+            </div>
+            
+            <!-- Match Score -->
+            <div class="match-score">
+               <div class="match-percentage">{{ job.matchPercentage }}%</div>
+               <div class="match-text">Match</div>
+               <div class="match-reasons">
+                  <span class="match-reason">Experience</span>
+                  <span class="match-reason">Skills</span>
+                  <span class="match-reason">Location</span>
+                  <span class="match-reason">Education</span>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+   
+   <!-- View All Matches -->
+   <div class="view-all-matches">
+      <button class="view-all-btn" (click)="viewAllJobs()">View all {{ jobMatches.length }} matches</button>
+   </div>
+</div>

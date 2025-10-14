@@ -1,0 +1,72 @@
+<div class="welcome-section">
+   <div class="welcome-content">
+      <div class="welcome-header">
+         <div class="good-morning">{{ currentTimeGreeting }}!</div>
+         <div class="welcome-title">Welcome back, {{ user.firstName | customtitlecase }}!</div>
+         <div class="welcome-description">Manage all your job application in place</div>
+      </div>
+      <div class="welcome-actions">
+         <button class="optimize-profile-btn">Optimize Profile</button>
+         <button class="skill-analysis-btn">Quick Skill Analysis</button>
+      </div>
+   </div>
+
+   <!-- Metrics Section -->
+   <div class="metrics-section">
+      <!-- Left Column - Employability & Completion Cards -->
+      <div class="metrics-column">
+         <!-- Employability Score Card -->
+         <div class="metric-card employability-card">
+            <div class="metric-icon">
+               <div class="icon-background">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                     <path d="M3 17L9 11L13 15L21 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                     <path d="M21 7H17L21 11V7Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+               </div>
+            </div>
+            <div class="metric-text-content">
+               <div class="metric-value">84%</div>
+               <div class="metric-label">Employability Score</div>
+            </div>
+         </div>
+         
+         <!-- Profile Completion Card -->
+         <div class="metric-card completion-card">
+            <div class="metric-icon">
+               <div class="completion-progress">
+                  <div class="progress-circle">
+                     <span class="progress-text">70%</span>
+                  </div>
+               </div>
+            </div>
+            <div class="metric-text-content">
+               <div class="metric-label">Profile Completion</div>
+               <div class="complete-link">Complete Profile</div>
+            </div>
+         </div>
+      </div>
+      
+      <!-- Right Column - Profile Performance Card -->
+      <div class="performance-card">
+         <div class="performance-header">
+            <div class="performance-title">Profile Performance</div>
+         </div>
+         <div class="performance-stats">
+            <div class="stat-item">
+               <div class="stat-value">20</div>
+               <div class="stat-label">Profile Views</div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+               <div class="stat-value">12</div>
+               <div class="stat-label">Recruiter Action</div>
+            </div>
+         </div>
+         <div class="premium-upsell">
+            <div class="premium-icon">⚡</div>
+            <div class="premium-text">Get 3x boost to your profile with our premium plan</div>
+         </div>
+      </div>
+   </div>
+</div>

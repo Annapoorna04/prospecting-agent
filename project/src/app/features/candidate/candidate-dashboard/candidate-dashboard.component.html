@@ -1,64 +1,41 @@
 <div class="main-jobseeker-section">
-   <div class="jobseeker-header">
-      <div class="welcome-head">
-         <div class="head-bold">Welcome, {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}
-         </div>
-         <label for="summary">Here is a summary of your experience.</label>
+   <div class="dashboard-grid">
+      <!-- Welcome Section - Full Width -->
+      <div class="welcome-section-wrapper">
+         <hb-welcome-section [user]="user"></hb-welcome-section>
       </div>
 
-      <div>
-         <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button" label="Filter"
-            (click)="op.toggle($event)" style="color: #22BD52; border-color: #22BD52;"></button>
+      <!-- AI Job Matches Section -->
+      <div class="ai-job-matches-wrapper">
+         <hb-ai-job-matches></hb-ai-job-matches>
       </div>
-   </div>
-   <div class="dash-info-sections">
-      <div class="tile dash-info" (click)="appliedJobs()">
-         <div class="dash-detail">
-            <div class="count-info" style="color: #22BD52;">{{interviewDetail.jobApplyed || 0}}</div>
-            <div class="name-info">Jobs Applied</div>
-         </div>
-         <div class="icon-container">
-            <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
-         </div>
-      </div>
-      <div class="tile dash-info" (click)="scheduleInterview()">
-         <div class="dash-detail">
-            <div class="count-info" style="color: #627E9A;">{{interviewDetail.scheduledInterview || 0}}</div>
-            <div class="name-info">Interview Scheduled</div>
-         </div>
-         <div class="icon-container">
-            <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interview">
-         </div>
-      </div>
-      <div class="tile dash-info" style="cursor: unset;">
-         <div class="dash-detail">
-            <div class="count-info" style="color: #4B78D1;">{{interviewDetail.profileViewers || 0}}</div>
-            <div class="name-info">Profile Viewers</div>
-         </div>
-         <div class="icon-container">
-            <img src="assets/images/teamwork.svg" alt="teamwork">
-         </div>
-      </div>
-   </div>
 
-   <div class="bottom-info-sections">
-      <hb-application-tracker-candidate 
-      [userId]="userID">
-      </hb-application-tracker-candidate>
-      <hb-candidate-upcoming-interviews 
-         [userId]="userID"
-         [startDate]="startDate"
-         [endDate]="endDate">
-      </hb-candidate-upcoming-interviews>
-      <hb-candidate-dashboard-calendar 
-         [selectedDateCalendar]="selectedDateCalendar"
-         [displayedMonth]="displayedMonth"
-         [displayedYear]="displayedYear"
-         [candidateAvailability]="candidateAvailability"
-         [filterCandidateAvailability]="filterCandidateAvailability"
-         [availabilityDates]="availabilityDates"
-         [scheduleDates]="scheduleDates">
-      </hb-candidate-dashboard-calendar>
+      <!-- Application Tracker Section -->
+      <div class="application-tracker-wrapper">
+         <hb-application-tracker-candidate [userId]="userID"></hb-application-tracker-candidate>
+      </div>
+
+      <!-- Upcoming Interviews Section -->
+      <div class="upcoming-interviews-wrapper">
+         <hb-candidate-upcoming-interviews 
+            [userId]="userID"
+            [startDate]="startDate"
+            [endDate]="endDate">
+         </hb-candidate-upcoming-interviews>
+      </div>
+
+      <!-- Dashboard Calendar Section -->
+      <div class="calendar-wrapper">
+         <hb-candidate-dashboard-calendar 
+            [selectedDateCalendar]="selectedDateCalendar"
+            [displayedMonth]="displayedMonth"
+            [displayedYear]="displayedYear"
+            [candidateAvailability]="candidateAvailability"
+            [filterCandidateAvailability]="filterCandidateAvailability"
+            [availabilityDates]="availabilityDates"
+            [scheduleDates]="scheduleDates">
+         </hb-candidate-dashboard-calendar>
+      </div>
    </div>
 </div>
 
