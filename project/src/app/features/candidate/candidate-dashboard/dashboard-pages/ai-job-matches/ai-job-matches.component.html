@@ -17,7 +17,10 @@
          <div class="job-card-header">
             <!-- Company Avatar -->
             <div class="company-avatar">
-               <img [src]="job.companyLogoUrl" [alt]="job.companyName + ' logo'" [title]="job.companyName" />
+               <img [src]="job.companyLogoUrl" 
+                    [alt]="job.companyName + ' logo'" 
+                    [title]="job.companyName"
+                    (error)="onImageError($event, job)" />
             </div>
             
             <!-- Job Info Section -->

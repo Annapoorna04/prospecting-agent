@@ -20,6 +20,7 @@ import { CandidateDashboardCalendarComponent } from "./candidate-dashboard/dashb
 import { ApplicationTrackerCandidateComponent } from "./candidate-dashboard/dashboard-pages/application-tracker-candidate/application-tracker-candidate.component";
 import { WelcomeSectionComponent } from "./candidate-dashboard/dashboard-pages/welcome-section/welcome-section.component";
 import { AiJobMatchesComponent } from "./candidate-dashboard/dashboard-pages/ai-job-matches/ai-job-matches.component";
+import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-list.component";
 
 
 @NgModule({
@@ -41,7 +42,8 @@ import { AiJobMatchesComponent } from "./candidate-dashboard/dashboard-pages/ai-
         CandidateDashboardCalendarComponent,
         ApplicationTrackerCandidateComponent,
         WelcomeSectionComponent,
-        AiJobMatchesComponent
+        AiJobMatchesComponent,
+        AiJobMatchesListComponent
     ],
     imports: [
         CandidateRoutingModule,

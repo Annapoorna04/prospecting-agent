@@ -1,0 +1,246 @@
+<div class="ai-job-matches-page">
+  <!-- Page Header with Tabs -->
+  <div class="page-header">
+    <div class="header-content">
+      <button class="back-btn" (click)="goBack()" type="button">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Back</span>
+      </button>
+      <div class="header-title">
+        <h1>Job Matches</h1>
+        <div class="tabs">
+          <button class="tab active">AI powered Job matches</button>
+          <button class="tab">Applied</button>
+          <button class="tab">Saved Jobs</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Layout -->
+  <div class="main-content">
+    <!-- Left Column: Job Matches List -->
+    <div class="job-matches-column">
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="loading">
+        <div class="loading-spinner"></div>
+        <p>Finding your perfect matches...</p>
+      </div>
+
+      <!-- Job Matches List -->
+      <div class="job-matches-list" *ngIf="!loading">
+        <!-- Job Card -->
+        <div class="job-card" *ngFor="let job of filteredJobMatches" (click)="viewJobDetails(job.jobPostID)">
+          <div class="job-card-content">
+            <!-- Company Avatar -->
+            <div class="company-avatar">
+              <img [src]="job.companyLogoUrl" 
+                   [alt]="job.companyName + ' logo'" 
+                   [title]="job.companyName"
+                   (error)="onImageError($event, job)" />
+            </div>
+
+            <!-- Job Info -->
+            <div class="job-info">
+              <div class="job-header">
+                <h3 class="job-title">{{ job.title }}</h3>
+                <span class="posted-time">{{ job.formattedPostedDate }}</span>
+              </div>
+              <div class="company-name">{{ job.companyName }}</div>
+              
+              <!-- Job Details -->
+              <div class="job-details">
+                <div class="detail-item">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 0C4.69 0 2 2.69 2 6c0 4.5 6 10 6 10s6-5.5 6-10c0-3.31-2.69-6-6-6zm0 8.25c-1.24 0-2.25-1.01-2.25-2.25S6.76 3.75 8 3.75s2.25 1.01 2.25 2.25S9.24 8.25 8 8.25z" fill="currentColor"/>
+                  </svg>
+                  <span>{{ job.locationString }}</span>
+                </div>
+                <div class="detail-item">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2" fill="none"/>
+                    <text x="8" y="10.5" text-anchor="middle" font-size="8" font-weight="bold" fill="currentColor">$</text>
+                  </svg>
+                  <span>{{ job.formattedSalary }}</span>
+                </div>
+                <div class="detail-item">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <rect x="2" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/>
+                  </svg>
+                  <span>{{ job.modeOfWorkLabel }}</span>
+                </div>
+                <div class="detail-item" *ngIf="job.jobTypeLabel">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 4h10M3 8h7M3 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                  <span>{{ job.jobTypeLabel }}</span>
+                </div>
+              </div>
+
+              <!-- Skills Tags -->
+              <div class="skills-section">
+                <span class="skill-tag" *ngFor="let skill of job.skillsPreview">{{ skill }}</span>
+                <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">+{{ job.moreSkillsCount }} more</span>
+              </div>
+            </div>
+
+            <!-- Apply Button -->
+            <div class="job-actions" (click)="$event.stopPropagation()">
+              <button class="apply-btn" 
+                      [disabled]="job.isApplied"
+                      [class.applied]="job.isApplied"
+                      (click)="applyToJob(job)"
+                      type="button">
+                {{ job.isApplied ? 'Applied' : 'Apply' }}
+              </button>
+            </div>
+
+            <!-- Match Percentage -->
+            <div class="match-percentage">
+              <div class="match-score">{{ job.matchPercentage }}%</div>
+              <div class="match-label">Match</div>
+              <div class="match-reasons">
+                <span class="reason-item" *ngFor="let reason of job.matchReasons">{{ reason }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="!loading && filteredJobMatches.length === 0">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="50" fill="#f3f4f6"/>
+          <path d="M60 30C43.43 30 30 43.43 30 60c0 24 30 30 30 30s30-6 30-30c0-16.57-13.43-30-30-30zm0 40c-5.52 0-10-4.48-10-10s4.48-10 10-10 10 4.48 10 10-4.48 10-10 10z" fill="#9ca3af"/>
+        </svg>
+        <h3>No jobs found</h3>
+        <p>Try adjusting your preferences or expanding the search radius</p>
+        <button class="primary-btn" (click)="milesRadius = 200; onMilesChange()" type="button">
+          Expand to 200 miles
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Add Preferences -->
+    <div class="preferences-column">
+      <div class="preferences-panel">
+        <div class="preferences-header">
+          <h2>Add Preferences</h2>
+          <button class="clear-all-btn" (click)="clearAllFilters()" type="button">Clear all</button>
+        </div>
+
+        <!-- Work Location Preference -->
+        <div class="preference-section">
+          <label class="preference-label">Work Location preference</label>
+          <div class="location-search">
+            <input 
+              type="text" 
+              placeholder="Search location" 
+              class="location-input"
+              [(ngModel)]="locationSearchQuery"
+              (input)="onLocationSearch($event)">
+          </div>
+          <div class="selected-locations">
+            <span class="location-pill" *ngFor="let location of selectedLocations">
+              <span class="location-name">{{ getLocationName(location) }}</span>
+              <button class="remove-location" (click)="removeLocation(location)" type="button">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                  <path d="M9 3L3 9M3 3L9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Miles Radius Slider -->
+        <div class="preference-section">
+          <label class="preference-label">Search Radius: <strong>{{ milesRadius }} miles</strong></label>
+          <div class="slider-container">
+            <input 
+              type="range" 
+              [(ngModel)]="milesRadius" 
+              [min]="0" 
+              [max]="200" 
+              [step]="25"
+              (input)="onMilesChange()"
+              class="miles-slider">
+            <div class="slider-labels">
+              <span>0</span>
+              <span>50</span>
+              <span>100</span>
+              <span>150</span>
+              <span>200</span>
+            </div>
+          </div>
+          <p class="preference-hint">Jobs within {{ milesRadius }} miles get higher match scores</p>
+        </div>
+
+        <!-- Salary Range -->
+        <div class="preference-section">
+          <label class="preference-label">Salary</label>
+          <div class="salary-inputs">
+            <input 
+              type="number" 
+              placeholder="min" 
+              class="salary-input"
+              [(ngModel)]="minSalary"
+              (input)="onSalaryChange()">
+            <span class="salary-separator">to</span>
+            <input 
+              type="number" 
+              placeholder="max" 
+              class="salary-input"
+              [(ngModel)]="maxSalary"
+              (input)="onSalaryChange()">
+          </div>
+        </div>
+
+        <!-- Job Posted Filter -->
+        <div class="preference-section">
+          <label class="preference-label">Job posted</label>
+          <div class="job-posted-dropdown">
+            <select [(ngModel)]="selectedPostedTime" (change)="onPostedTimeChange()" class="posted-select">
+              <option value="all">All time</option>
+              <option value="week">Last Week</option>
+              <option value="15days">Last 15 days</option>
+              <option value="month">Last Month</option>
+              <option value="3months">Last 3 months</option>
+              <option value="6months">Last 6 months</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Sort Options -->
+        <div class="preference-section">
+          <label class="preference-label">Sort by</label>
+          <div class="sort-options">
+            <button 
+              class="sort-option" 
+              [class.active]="sortBy === 'matchPercentage'"
+              (click)="onSortChange('matchPercentage')"
+              type="button">
+              Best Match
+            </button>
+            <button 
+              class="sort-option" 
+              [class.active]="sortBy === 'postedDate'"
+              (click)="onSortChange('postedDate')"
+              type="button">
+              Newest
+            </button>
+            <button 
+              class="sort-option" 
+              [class.active]="sortBy === 'salary'"
+              (click)="onSortChange('salary')"
+              type="button">
+              Salary
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

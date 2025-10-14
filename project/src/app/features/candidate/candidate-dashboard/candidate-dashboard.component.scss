@@ -55,11 +55,10 @@
 /* Dashboard Grid Layout */
 .dashboard-grid {
    display: grid;
-   grid-template-columns: 1fr 1fr;
+   grid-template-columns: 4fr 2fr;
    grid-template-rows: auto auto auto;
    gap: 24px;
-   padding: 24px;
-   max-width: 1400px;
+   padding: 24px; /* Increased to accommodate wider welcome section */
    margin: 0 auto;
    
    /* Grid Areas */
@@ -88,11 +87,15 @@
 /* Grid Area Assignments */
 .welcome-section-wrapper {
    grid-area: welcome;
+   margin: 0 -24px; /* Negative margin to extend beyond grid padding */
+   
+   @media (max-width: 768px) {
+      margin: 0 -16px;
+   }
 }
 
 .ai-job-matches-wrapper {
    grid-area: ai-jobs;
-   display: flex;
    justify-content: flex-start;
    
    @media (max-width: 768px) {
@@ -102,7 +105,6 @@
 
 .application-tracker-wrapper {
    grid-area: app-tracker;
-   display: flex;
    justify-content: flex-start;
    
    @media (max-width: 768px) {
@@ -112,7 +114,6 @@
 
 .upcoming-interviews-wrapper {
    grid-area: upcoming;
-   display: flex;
    justify-content: flex-start;
    
    @media (max-width: 768px) {
@@ -122,9 +123,7 @@
    // Override upcoming interviews container with smaller dimensions
    ::ng-deep .upcoming-interviews-container {
       width: 100%;
-      max-width: 500px;
-      height: auto;
-      min-height: 400px;
+      height: 100%;
       
       @media (max-width: 768px) {
          width: 100%;
@@ -135,7 +134,6 @@
 
 .calendar-wrapper {
    grid-area: calendar;
-   display: flex;
    justify-content: flex-start;
    
    @media (max-width: 768px) {

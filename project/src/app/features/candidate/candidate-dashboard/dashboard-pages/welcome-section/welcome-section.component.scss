@@ -4,21 +4,35 @@
    background-image: url('/assets/images-v2/js_layout.svg');
    background-repeat: no-repeat;
    background-position: left center;
-   background-size: auto 100%;
-   border-radius: 24px;
-   padding: 16px 24px;
-   display: flex;
-   justify-content: space-between;
-   align-items: flex-start;
-   gap: 24px;
-   height: 179px;
+   background-size: auto 108%;
+   border-radius: 24px; /* Remove border radius for full width */
+   padding: 12px 0; /* Remove horizontal padding */
    margin-bottom: 24px;
+   width: 97vw; /* Full viewport width */
+   margin-left: calc(-47vw + 50%); /* Center and extend to full width */
+   position: relative;
+   
+   /* Inner content wrapper */
+   .welcome-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+      height: 179px;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 0 24px;
+   }
    
    @media (max-width: 768px) {
-      flex-direction: column;
-      height: auto;
-      gap: 16px;
-      padding: 16px;
+      padding: 16px 0;
+      
+      .welcome-inner {
+         flex-direction: column;
+         height: auto;
+         gap: 16px;
+         padding: 0 16px;
+      }
    }
 }
 
@@ -121,8 +135,8 @@
    gap: 14px;
    height: 179px;
    align-items: flex-start;
-   justify-content: flex-end;
-   margin-right: 20px; /* Move sub-containers left */
+   justify-content: flex-start; /* Change to flex-start to move containers left */
+   margin-right: 24px; /* Add margin to keep containers within main container */
    
    @media (max-width: 768px) {
       flex-direction: column;
@@ -139,6 +153,7 @@
    gap: 14px;
    height: 138px;
    justify-content: flex-start;
+   margin-left: 20px; /* Add left margin to move metrics further left within container */
    
    @media (max-width: 768px) {
       height: auto;
@@ -257,6 +272,7 @@
    flex-direction: column;
    justify-content: space-between;
    align-self: flex-start;
+   margin-left: 20px; /* Add left margin to move performance card left within container */
    
    @media (max-width: 768px) {
       width: 100%;

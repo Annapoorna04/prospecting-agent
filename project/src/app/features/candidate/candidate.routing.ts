@@ -14,6 +14,7 @@ import { ViewCandidateFeedbackComponent } from "./view-candidate-feedback/view-c
 import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.component";
 import { unsavedChangesGuard } from "../../core/guards/unsaved-changes.guard";
 import { JobSeekerInterviewsTabComponent } from "./interviews-tab/interviews-tab.component";
+import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-list.component";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -27,6 +28,10 @@ const routes: Routes = [
         {
             path: 'candidate-jobs',
             component: CandidateJobsComponent
+        },
+        {
+            path: 'ai-job-matches',
+            component: AiJobMatchesListComponent
         },
         {
             path: 'applied-jobs',

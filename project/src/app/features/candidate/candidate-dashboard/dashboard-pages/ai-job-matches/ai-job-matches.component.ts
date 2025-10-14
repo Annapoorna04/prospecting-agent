@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import * as moment from 'moment';
+import { Router } from '@angular/router';
+import moment from 'moment';
+import { CandidateService } from '../../../candidate.service';
+import { JobSearcher } from '../../../candidate';
 
 @Component({
   selector: 'hb-ai-job-matches',
@@ -10,115 +13,312 @@ export class AiJobMatchesComponent implements OnInit {
   jobMatches: any[] = [];
   loading = true;
 
-  constructor() {}
+  constructor(
+    private candidateService: CandidateService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.loadJobMatches();
   }
 
   loadJobMatches(): void {
-    // Mock data for now - replace with actual service call later
-    setTimeout(() => {
-      this.jobMatches = [
-        {
-          jobPostID: '1',
-          title: 'Senior AI Engineer',
-          companyName: 'Oracle',
-          postedDate: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-          salary: { min: 10000, max: 12000 },
-          locationString: 'Asia/Dubai (EST)',
-          modeOfWorkLabel: 'Remote',
-          skills: ['Machine learning', 'Tensorflow', 'Python', 'AWS', 'Docker', 'Kubernetes'],
-          matchPercentage: 90,
-          isSaved: false,
-          isApplied: false,
-          companyLogoUrl: 'assets/images/dummy-company-logo.png'
-        },
-        {
-          jobPostID: '2',
-          title: 'Data Scientist',
-          companyName: 'Microsoft',
-          postedDate: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1 day ago
-          salary: { min: 8000, max: 10000 },
-          locationString: 'New York, USA',
-          modeOfWorkLabel: 'On-site',
-          skills: ['Python', 'R', 'Machine Learning', 'Statistics'],
-          matchPercentage: 85,
-          isSaved: true,
-          isApplied: false,
-          companyLogoUrl: 'assets/images/dummy-company-logo.png'
-        },
-        {
-          jobPostID: '3',
-          title: 'ML Engineer',
-          companyName: 'Google',
-          postedDate: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
-          salary: { min: 12000, max: 15000 },
-          locationString: 'California, USA',
-          modeOfWorkLabel: 'Hybrid',
-          skills: ['TensorFlow', 'PyTorch', 'Python', 'MLOps'],
-          matchPercentage: 75,
-          isSaved: false,
-          isApplied: true,
-          companyLogoUrl: 'assets/images/dummy-company-logo.png'
+    this.loading = true;
+    
+    // Prepare the payload for the API
+    const payload: JobSearcher = {
+      jobTitle: null,
+      cityID: [],
+      countryID: 0,
+      minSalary: 0,
+      maxSalary: null,
+      maxExp: null,
+      minExp: 0,
+      modeOfWork: [],
+      jobTypeID: [],
+      pageOffSet: 1,
+      sortByNew: true,
+      companyCode: null,
+      userID: this.candidateService.getUserID(),
+      searchParam: ''
+    };
+
+    this.candidateService.searchPostedJWithParamAppliedJobsOnly(payload).subscribe({
+      next: (response) => {
+        if (response.success && response.data.searchJobDataList) {
+          this.jobMatches = response.data.searchJobDataList.map((job: any) => ({
+            ...job,
+            // Format the posted date
+            formattedPostedDate: moment(job.postedDate).fromNow(),
+            
+            // Format the salary/compensation
+            formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
+            
+            // Format location
+            locationString: job.location && job.location.length > 0 
+              ? job.location.join(', ') 
+              : 'Location not specified',
+            
+            // Map modeOfWork number to label
+            modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
+            
+            // Use jobSkills from API
+            skills: job.jobSkills || [],
+            
+            // Show only first 3 skills
+            skillsPreview: job.jobSkills ? job.jobSkills.slice(0, 3) : [],
+            hasMoreSkills: job.jobSkills && job.jobSkills.length > 3,
+            moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
+            
+            // Match percentage from API
+            matchPercentage: job.matchPercentage || 0,
+            
+            // Saved and applied status from API
+            isSaved: job.isSaved || false,
+            isApplied: job.isApplied || false,
+            
+            // Company logo URL
+            companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
+            
+            // Additional useful fields
+            jobTypeLabel: job.jobType,
+            rounds: job.rounds,
+            currentRound: job.currentRound,
+            jobPostCode: job.jobPostCode,
+            isVerifiedCandidate: job.isVerifiedCandidate,
+            matchedSkills: job.matchedSkills || [],
+            userSkills: job.userSkills || [],
+            
+            // Dynamic match reasons based on what's actually matched
+            matchReasons: this.getMatchReasons(job)
+          }));
         }
-      ].map((job: any) => ({
-        ...job,
-        formattedPostedDate: moment(job.postedDate).fromNow(),
-        formattedSalary: this.formatSalary(job.salary),
-        locationString: job.locationString || 'Location not specified',
-        modeOfWorkLabel: job.modeOfWorkLabel || 'Mode not specified',
-        skillsPreview: job.skills ? job.skills.slice(0, 3) : [],
-        hasMoreSkills: job.skills && job.skills.length > 3,
-        moreSkillsCount: job.skills ? job.skills.length - 3 : 0,
-        matchPercentage: job.matchPercentage || 0,
-        isSaved: job.isSaved || false,
-        isApplied: job.isApplied || false,
-        companyLogoUrl: job.companyLogoUrl || this.getDefaultLogoUrl(job.companyName)
-      }));
-      
-      this.loading = false;
-    }, 1000);
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading job matches:', error);
+        this.loading = false;
+        // Optionally show an error message to the user
+      }
+    });
   }
 
-  formatSalary(salary: any): string {
-    if (!salary) return 'Salary not specified';
+  formatSalary(compensation: number, payScalePeriod: number): string {
+    if (!compensation) return 'Salary not specified';
     
-    if (typeof salary === 'string') return salary;
+    const formattedAmount = `$${compensation.toLocaleString()}`;
     
-    if (salary.min && salary.max) {
-      return `$${salary.min.toLocaleString()}-${salary.max.toLocaleString()}`;
-    }
+    // Map payScalePeriod to readable format
+    // 1 = Hourly, 2 = Daily, 3 = Monthly, 4 = Yearly
+    const periodMap: { [key: number]: string } = {
+      1: 'per hour',
+      2: 'per day',
+      3: 'per month',
+      4: 'per year'
+    };
     
-    return 'Salary not specified';
+    const period = periodMap[payScalePeriod] || '';
+    return period ? `${formattedAmount} ${period}` : formattedAmount;
   }
 
-  getDefaultLogoUrl(companyName: string): string {
-    // Return a placeholder or default logo URL
+  getModeOfWorkLabel(modeOfWork: number): string {
+    // Map the modeOfWork number to readable label
+    // 1 = On-site, 2 = Remote, 3 = Hybrid
+    const modeMap: { [key: number]: string } = {
+      1: 'On-site',
+      2: 'Remote',
+      3: 'Hybrid'
+    };
+    
+    return modeMap[modeOfWork] || 'Mode not specified';
+  }
+
+  getCompanyLogoUrl(companyName: string): string {
+    // You might want to get this from the API response if available
+    // For now, returning a placeholder
     return 'assets/images/dummy-company-logo.png';
   }
 
-  viewJobDetails(jobId: string): void {
+  getCompanyInitials(companyName: string): string {
+    if (!companyName) return '?';
+    
+    // Split by spaces and get first letter of each word
+    const words = companyName.trim().split(/\s+/);
+    
+    if (words.length === 1) {
+      // Single word: take first 2 characters
+      return companyName.substring(0, 2).toUpperCase();
+    } else {
+      // Multiple words: take first letter of first 2 words
+      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+    }
+  }
+
+  getCompanyInitialsAvatar(companyName: string): string {
+    const initials = this.getCompanyInitials(companyName);
+    const backgroundColor = this.getColorFromString(companyName);
+    
+    // Generate SVG data URL with company initials
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+        <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" 
+              fill="white" font-family="Arial, sans-serif" font-size="18" font-weight="600">
+          ${initials}
+        </text>
+      </svg>
+    `;
+    
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  getColorFromString(str: string): string {
+    // Generate a consistent color based on company name
+    if (!str) return '#6366f1'; // Default indigo color
+    
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    
+    // Array of pleasant colors for company avatars
+    const colors = [
+      '#6366f1', // Indigo
+      '#8b5cf6', // Violet
+      '#ec4899', // Pink
+      '#f59e0b', // Amber
+      '#10b981', // Emerald
+      '#3b82f6', // Blue
+      '#06b6d4', // Cyan
+      '#f97316', // Orange
+      '#84cc16', // Lime
+      '#a855f7', // Purple
+      '#14b8a6', // Teal
+      '#f43f5e', // Rose
+    ];
+    
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  onImageError(event: any, job: any): void {
+    // Set fallback to initials avatar when image fails to load
+    event.target.src = this.getCompanyInitialsAvatar(job.companyName);
+  }
+
+  getMatchReasons(job: any): string[] {
+    const reasons: string[] = [];
+    
+    // Check if skills match
+    if (job.matchedSkills && job.matchedSkills.length > 0) {
+      reasons.push('Skills');
+    }
+    
+    // Check if location matches (assuming user has location preferences)
+    if (job.location && job.location.length > 0) {
+      reasons.push('Location');
+    }
+    
+    // If job skills exist, it implies skill consideration
+    if (job.jobSkills && job.jobSkills.length > 0 && !reasons.includes('Skills')) {
+      reasons.push('Skills');
+    }
+    
+    // Add experience if rounds are defined (implies experience requirements)
+    if (job.rounds) {
+      reasons.push('Experience');
+    }
+    
+    // Default fallback to show standard match reasons
+    if (reasons.length === 0) {
+      return ['Experience', 'Skills', 'Location', 'Education'];
+    }
+    
+    // Add Education as a general reason if we have some matches
+    if (reasons.length > 0 && !reasons.includes('Education')) {
+      reasons.push('Education');
+    }
+    
+    return reasons;
+  }
+
+  viewJobDetails(jobId: number): void {
     // Navigate to job details page
-    console.log('View job details for:', jobId);
+    this.router.navigate(['/jobseeker/view-job-details', jobId]);
   }
 
   saveJob(job: any): void {
-    job.isSaved = !job.isSaved;
-    // Call API to save/unsave job
-    console.log('Save job:', job);
+    const newSavedState = !job.isSaved;
+    
+    const payload = {
+      userID: this.candidateService.getUserID(),
+      jobPostID: job.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true
+    };
+
+    if (newSavedState) {
+      // Save the job
+      this.candidateService.saveJob(payload).subscribe({
+        next: (response) => {
+          job.isSaved = true;
+          job.userSavedJobPostID = response.userSavedJobPostID;
+          console.log('Job saved successfully');
+        },
+        error: (error) => {
+          console.error('Error saving job:', error);
+          // Optionally show error message to user
+        }
+      });
+    } else {
+      // Unsave the job
+      if (job.userSavedJobPostID) {
+        this.candidateService.deleteSavedJob(job.userSavedJobPostID).subscribe({
+          next: (response) => {
+            job.isSaved = false;
+            job.userSavedJobPostID = null;
+            console.log('Job unsaved successfully');
+          },
+          error: (error) => {
+            console.error('Error unsaving job:', error);
+            // Optionally show error message to user
+          }
+        });
+      } else {
+        // If no userSavedJobPostID, just toggle the state
+        job.isSaved = false;
+      }
+    }
   }
 
   applyToJob(job: any): void {
     if (!job.isApplied) {
-      job.isApplied = true;
-      // Call API to apply to job
-      console.log('Apply to job:', job);
+      const payload = {
+        userID: this.candidateService.getUserID(),
+        jobPostID: job.jobPostID,
+        createdBy: this.candidateService.getUserEmail(),
+        createdDate: new Date().toISOString(),
+        isActive: true,
+        status: 'Applied'
+      };
+
+      this.candidateService.applyJob(payload).subscribe({
+        next: (response) => {
+          job.isApplied = true;
+          job.jobAppliedID = response.jobAppliedID;
+          console.log('Applied to job successfully');
+          // Optionally show success message to user
+        },
+        error: (error) => {
+          console.error('Error applying to job:', error);
+          // Optionally show error message to user
+        }
+      });
     }
   }
 
   viewAllJobs(): void {
-    // Navigate to all jobs page
-    console.log('View all jobs');
+    // Navigate to AI job matches page with location-based filtering
+    this.router.navigate(['/jobseeker/ai-job-matches']);
   }
 }
