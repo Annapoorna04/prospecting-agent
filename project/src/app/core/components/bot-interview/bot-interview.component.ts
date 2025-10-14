@@ -1307,7 +1307,7 @@ export class BotInterviewComponent implements OnDestroy {
     }
     try {
       let attempts = 0;
-      const maxAttempts = 10;
+      const maxAttempts = 3;
       while (attempts < maxAttempts) {
         this.screenPermissionMessage = "Please select 'Entire Screen' and allow microphone access to continue.";
         this.showScreenPermissionModal = true;
@@ -1343,30 +1343,46 @@ export class BotInterviewComponent implements OnDestroy {
               ...displayStream.getVideoTracks(),
               ...destination.stream.getAudioTracks()
             ]);
-            this.screenStream = combinedStream;
-            this.screenStream.getTracks().forEach(track => {
-              track.onended = async () => {
-                this.recordingStooppedByUser = true;
-                this.isScreenSharingActive = false;
+          this.screenStream = combinedStream;
+          this.screenStream.getTracks().forEach(track => {
+            track.onended = async () => {
+              this.recordingStooppedByUser = true;
+              this.isScreenSharingActive = false;
+              
+              // Don't auto-restart during an active interview - let user manually restart
+              if (this.interviewStarted && !this.interviewCompleted) {
+                // Show warning but don't auto-restart to avoid disrupting the interview
+                this.toastService.add({
+                  severity: 'error',
+                  summary: 'Screen Sharing Stopped',
+                  detail: 'Screen sharing was interrupted. Please click "Try Again" in the modal to continue the interview.',
+                  sticky: true
+                });
+                this.showScreenPermissionModal = true;
+                this.screenPermissionMessage = '⚠️ Screen sharing was interrupted. Please click "Try Again" to resume the interview.';
+              } else {
+                // Only auto-restart if interview hasn't started yet
                 alert("⚠️ Screen sharing was stopped. Uploading previous session and restarting...");
                 await this.stopRecording();
                 this.startRecording();
-              };
+              }
+            };
+          });
+          this.isScreenSharingActive = true;
+          this.showScreenPermissionModal = false;
+          await this.setupDevicesid();
+          try {
+            await this.enterFullscreen();
+          } catch (error) {
+            this.toastService.add({
+              severity: 'info',
+              summary: 'Fullscreen Required',
+              detail: 'Please click anywhere on the page to enter fullscreen mode for the interview.',
+              life: 5000
             });
-            this.isScreenSharingActive = true;
-            await this.setupDevicesid();
-            try {
-              await this.enterFullscreen();
-            } catch (error) {
-              this.toastService.add({
-                severity: 'info',
-                summary: 'Fullscreen Required',
-                detail: 'Please click anywhere on the page to enter fullscreen mode for the interview.',
-                life: 5000
-              });
-              this.setupFullscreenClickHandler();
-            }
-            break;
+            this.setupFullscreenClickHandler();
+          }
+          break;
           }
           [...displayStream.getTracks(), ...micStream.getTracks()].forEach(track => track.stop());
           this.screenStream = null;
@@ -1386,8 +1402,12 @@ export class BotInterviewComponent implements OnDestroy {
           attempts++;
         }
       }
-      if (!this.screenStream) {
-        this.screenPermissionMessage = "❌ Unable to start screen sharing. Please try again.";
+      
+      // Handle final state after retry loop
+      if (this.screenStream && this.screenStream.active) {
+        this.showScreenPermissionModal = false;
+      } else {
+        this.screenPermissionMessage = "❌ Unable to start screen sharing after multiple attempts. Please try again.";
         this.showScreenPermissionModal = true;
         return;
       }
@@ -2920,12 +2940,29 @@ export class BotInterviewComponent implements OnDestroy {
   }
 
   closeScreenPermissionModal() {
+    // Prevent closing modal during active interview without screen sharing
+    if (this.interviewStarted && !this.interviewCompleted && !this.isScreenSharingActive) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Screen Sharing Required',
+        detail: 'You must restart screen sharing to continue the interview. Please click "Try Again".',
+        life: 5000
+      });
+      return; // Don't close the modal
+    }
+    
     this.showScreenPermissionModal = false;
     this.screenPermissionMessage = '';
   }
 
   retryScreenSharing() {
     this.closeScreenPermissionModal();
-    this.startScreenRecordingIfNeeded();
+    // If interview is active, just restart recording
+    // Otherwise, start from beginning
+    if (this.interviewStarted && !this.interviewCompleted) {
+      this.startRecording();
+    } else {
+      this.startScreenRecordingIfNeeded();
+    }
   }
 }
