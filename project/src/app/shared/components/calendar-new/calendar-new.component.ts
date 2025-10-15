@@ -2603,8 +2603,12 @@ export class CalendarNewComponent implements OnInit {
     this.selectedDateCalendar.forEach((date: any) => {
       let formObject: any = {};
       formObject.date = date;
+      
+      // Check if this date already has existing slots
+      const existingSlots = this.getExistingSlotsForDate(date);
+      
       // Convert selected time slots from local timezone to UTC for backend
-      formObject.data = this.selectedTimeSlots.map(timeSlot => {
+      const newTimeSlots = this.selectedTimeSlots.map(timeSlot => {
         const [startTime, endTime] = timeSlot.split('-');
         
         const utcStartTime = this.convertLocalTimeToUTC(startTime, date);
@@ -2623,6 +2627,16 @@ export class CalendarNewComponent implements OnInit {
         
         return result;
       });
+      
+      // If there are existing slots, apply the same UTC conversion flow to them
+      let mergedSlots = [...newTimeSlots];
+      if (existingSlots && existingSlots.length > 0) {
+        const convertedExistingSlots = this.convertExistingSlotsToUTC(existingSlots, date);
+        // Merge existing slots with new slots, avoiding duplicates
+        mergedSlots = this.mergeTimeSlots(convertedExistingSlots, newTimeSlots);
+      }
+      
+      formObject.data = mergedSlots;
       this.dateWiseTime.push(formObject);
     });
 
@@ -2647,6 +2661,90 @@ export class CalendarNewComponent implements OnInit {
       detail: 'Availability saved and API call triggered!',
       life: 3000
     });
+  }
+  
+  /**
+   * Get existing time slots for a specific date
+   */
+  private getExistingSlotsForDate(date: Date): any[] {
+    const existingSlots: any[] = [];
+    const dateStr = new Date(date).toDateString();
+    
+    // Check in userAvailabilityDateTime (data from API)
+    if (this.userAvailabilityDateTime && this.userAvailabilityDateTime.length > 0) {
+      const dateData = this.userAvailabilityDateTime.find((item: any) => {
+        const itemDate = new Date(item.date);
+        return itemDate.toDateString() === dateStr;
+      });
+      
+      if (dateData && dateData.availabilityTimeDTO && dateData.availabilityTimeDTO.length > 0) {
+        existingSlots.push(...dateData.availabilityTimeDTO);
+      }
+    }
+    
+    // Also check in existing dateWiseTime (previously added slots)
+    if (this.dateWiseTime && this.dateWiseTime.length > 0) {
+      const existingDateData = this.dateWiseTime.find((item: any) => {
+        const itemDate = new Date(item.date);
+        return itemDate.toDateString() === dateStr;
+      });
+      
+      if (existingDateData && existingDateData.data && existingDateData.data.length > 0) {
+        existingSlots.push(...existingDateData.data);
+      }
+    }
+    
+    return existingSlots;
+  }
+  
+  /**
+   * Convert existing slots to UTC using the same flow as new slots
+   */
+  private convertExistingSlotsToUTC(existingSlots: any[], date: Date): any[] {
+    return existingSlots.map(slot => {
+      // If slot already has UTC conversion data, return as is
+      if (slot.isConvertedToUtc && slot.utcStartTime && slot.utcEndTime) {
+        return slot;
+      }
+      
+      // Otherwise, apply the same UTC conversion flow
+      const startTime = slot.startTime;
+      const endTime = slot.endTime;
+      
+      const utcStartTime = this.convertLocalTimeToUTC(startTime, date);
+      const utcEndTime = this.convertLocalTimeToUTC(endTime, date);
+      
+      return {
+        ...slot,
+        startTime: startTime, // Keep original local time
+        endTime: endTime,     // Keep original local time
+        originalLocalTime: `${startTime}-${endTime}`,
+        utcStartTime: utcStartTime,
+        utcEndTime: utcEndTime,
+        isConvertedToUtc: true
+      };
+    });
+  }
+  
+  /**
+   * Merge existing and new time slots, avoiding duplicates
+   */
+  private mergeTimeSlots(existingSlots: any[], newSlots: any[]): any[] {
+    const merged = [...existingSlots];
+    
+    newSlots.forEach(newSlot => {
+      // Check if this slot already exists (same time range)
+      const isDuplicate = merged.some(existingSlot => {
+        return existingSlot.startTime === newSlot.startTime && 
+               existingSlot.endTime === newSlot.endTime;
+      });
+      
+      if (!isDuplicate) {
+        merged.push(newSlot);
+      }
+    });
+    
+    return merged;
   }
 
   selectedCalendarDate: any
