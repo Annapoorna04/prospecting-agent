@@ -569,7 +569,7 @@ export class CommonService {
       `${this.aggBaseUrl}/ScheduleInterview/getinterviewlink?email=${encodeURIComponent(email)}&interviewID=${interviewId}`
     );
   }
-  getUserCreateCertificate(formData: FormData) {
+  getUserCreateCertificate(formData: FormData): Observable<any> {
     return this.http.post(`${environment.aggBaseUrl}/common/UserCreateCertificate`, formData)
   }
 }

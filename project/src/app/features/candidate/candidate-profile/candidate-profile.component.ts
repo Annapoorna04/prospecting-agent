@@ -2563,7 +2563,7 @@ export class CandidateProfileComponent implements OnInit {
     }
 
     this.commonService.getUserCreateCertificate(formData).subscribe({
-      next: (response) => {
+      next: (response: any) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'success',
@@ -2572,7 +2572,7 @@ export class CandidateProfileComponent implements OnInit {
         });
         this.loadUserCertificates();
       },
-      error: (error) => {
+      error: (error: any) => {
         this.spinnerService.hideLoading();
         this.toastService.add({
           severity: 'error',
