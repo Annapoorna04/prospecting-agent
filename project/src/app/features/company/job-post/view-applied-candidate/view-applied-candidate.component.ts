@@ -24,6 +24,7 @@ import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 import { CandidateService } from '../../../candidate/candidate.service';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { SkillMappingService } from '../../../../shared/constants/skill-mapping.constants';
+import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../shared/constants/shared.constants';
 @Component({
   selector: 'hb-view-applied-candidate',
   templateUrl: './view-applied-candidate.component.html',
@@ -1163,6 +1164,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       }
     });
   }
+  get countries() {
+    return (this.masterData?.countries ?? [])
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
+      .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName));
+  }
+
   get keySkillsFormArray(): FormArray | null {
     if (!this.keySkillsFormGroup) {
       this.createInitialForms();
@@ -4557,6 +4564,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     const validationRules = [
       { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
       { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
+      { countryCode: '+971', pattern: /^[2-9]\d{8}$/, countries: ['United Arab Emirates'] },
     ];
     for (const rule of validationRules) {
       if (rule.pattern.test(phoneNumber)) {
@@ -4615,6 +4623,12 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
                   countryCode: '+1',
                   number: phoneNumber,
                   preferredCountry: 'United States'
+                };
+              } else if (selectedCountry.countryName === 'United Arab Emirates') {
+                return {
+                  countryCode: '+971',
+                  number: phoneNumber,
+                  preferredCountry: 'United Arab Emirates'
                 };
               }
             }

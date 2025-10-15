@@ -25,6 +25,8 @@ import { getDefaultMasterData, IMasterDataState } from '../../../../core/store/m
 import { ConfigurationOptions, ContentOptionsEnum } from 'intl-input-phone';
 import { UserService } from '../../../../shared/services/user.service';
 import { CountryService } from '../../services/country.service';
+import { HttpClient } from '@angular/common/http';
+import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../shared/constants/shared.constants';
 // import { OtpVerificationService } from '../../../../shared/components/otp-verification/otp-verification.service';
 
 @Component({
@@ -200,6 +202,7 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
     @Inject(PLATFORM_ID) private platformId: Object,
     private countryService: CountryService,
     private fb: FormBuilder,
+    private http: HttpClient,
     // private otpVerificationService: OtpVerificationService
   ) {
     this.configOption.SelectorClass = 'InputValidation2';
@@ -246,9 +249,17 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
           this.countryId = this.currentCompany?.countryID ?? 0;
           this.locationFormGroup.patchValue({ countryID: this.countryId });
 
-          this.isdCodes =
-            this.masterData?.countries?.filter((c) => c.isActive)?.sort() ?? [];
-          this.isdCodes.sort((a, b) => (a.isdCode ?? 0) - (b.isdCode ?? 0));
+          // Use CountryService to get phone countries with UAE included
+          const countryList = this.countryService.GetCountryList();
+          this.isdCodes = countryList
+            .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+            .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
+            .map((c: any) => ({
+              label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
+              value: `${c.CountryPhoneCode.trim()}_${c.ISOCode}`.trim(),
+              ISOCode: c.ISOCode,
+              ...c
+            }));
           this.vatEnabled = this.countryId === 101;
 
           this.disableBasicInfo();
@@ -1155,9 +1166,9 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
 
   get countries() {
     const countryList = this.countryService.GetCountryList();
-    const allowedCountries = ['Canada', 'India', 'United States'];
     return countryList
-      .filter((c: any) => allowedCountries.includes(c.Name))
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+      .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
       .map((c: any) => ({
         label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
         value: `${c.CountryPhoneCode.trim()}_${c.ISOCode}`.trim(),
@@ -1323,11 +1334,16 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   }
 
   get locationCountries() {
-    const allowed = ['Canada', 'India', 'United States'];
-    return (this.masterData?.countries ?? [])
-      .filter((c: any) => allowed.includes(c.countryName))
-      .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName))
-      .map((c: any) => ({ label: c.countryName, value: c.countryID }));
+    // Use CountryService for consistency and to include UAE
+    const countryList = this.countryService.GetCountryList();
+    return countryList
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+      .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
+      .map((c: any) => ({ 
+        label: c.Name, 
+        value: COUNTRY_NAME_TO_ID_MAP[c.Name] || c.Name,
+        countryID: COUNTRY_NAME_TO_ID_MAP[c.Name] || null
+      }));
   }
 
   onLocationCountryChange(selected: any, location: AbstractControl) {
@@ -1350,9 +1366,21 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   getStatesForLocation(location: AbstractControl) {
     const group = location as FormGroup;
     const country = group.get('country')?.value;
-    const countryId = typeof country === 'object' && country !== null ? country.value : country;
-    return (this.masterData?.states ?? [])
-      .filter((s: any) => s.countryID === countryId)
+    let countryId: number | string | null | undefined;
+    
+    if (typeof country === 'object' && country !== null) {
+      // If country is an object, get the countryID from it
+      countryId = country.countryID || country.value;
+    } else {
+      // If country is a direct value (country ID), use it directly
+      countryId = country;
+    }
+    // Get states from master data
+    let states = (this.masterData?.states ?? [])
+      .filter((s: any) => s.countryID == countryId);
+    
+    
+    return states
       .sort((a: any, b: any) => a.stateName.localeCompare(b.stateName))
       .map((s: any) => ({ label: s.stateName, value: s.stateID }));
   }
@@ -1360,9 +1388,14 @@ export class CompanyBasicDetailsComponent implements OnInit, OnDestroy {
   getCitiesForLocation(location: AbstractControl) {
     const group = location as FormGroup;
     const state = group.get('state')?.value;
-    const stateId = typeof state === 'object' && state !== null ? state.value : state;
-    return (this.masterData?.cities ?? [])
-      .filter((c: any) => c.stateID === stateId)
+    const stateId: number | string | null | undefined = typeof state === 'object' && state !== null ? state.value : state;
+    
+    // Get cities from master data
+    let cities = (this.masterData?.cities ?? [])
+      .filter((c: any) => c.stateID == stateId);
+    
+    
+    return cities
       .sort((a: any, b: any) => a.cityName.localeCompare(b.cityName))
       .map((c: any) => ({ label: c.cityName, value: c.cityID }));
   }

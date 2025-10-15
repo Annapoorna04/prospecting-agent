@@ -40,6 +40,7 @@ import { CompanyService } from '../../../services/company.service';
 import { UserService } from '../../../../../shared/services/user.service';
 import { ILocation } from '../../../../../shared/models/shared.models';
 import { ICompanyUser, IClientConfiguration } from '../../../models/company.model';
+import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../../shared/constants/shared.constants';
 import { loadMasterDataAction } from '../../../../../core/store/master-data/master-data.actions';
 import { CommonService } from '../../../../../shared/services/common.service';
 type SkillRow = {
@@ -378,7 +379,7 @@ export class PostJobComponent implements OnInit {
                 zipCode: new FormControl<string | null>(
                   location?.zipCode || ''
                 ),
-                countryOptions: this.masterData?.countries ?? [],
+                countryOptions: this.countries,
                 stateOptions: this.masterData?.states ?? [],
                 cityOptions: this.masterData?.cities ?? [],
               };
@@ -1119,6 +1120,12 @@ export class PostJobComponent implements OnInit {
   get isVirtualWithCodingTest(): boolean {
     return this.jobPostInterviewFormGroup?.get('interviewType')?.value === 2 && this.isCodingTestEnabled;
   }
+
+  get countries() {
+    return (this.masterData?.countries ?? [])
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
+      .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName));
+  }
   addInterviewerRelativeExp(data: any) {
     this.jobPostInterviewerSkillsData[data.index].intRelExp =
       data.relativeIntExp ?? false;
@@ -1198,6 +1205,7 @@ export class PostJobComponent implements OnInit {
     switch (countryID) {
       case 39:
       case 233:
+      case 231: // UAE
         defaultCurrencyValue = "1";
         break;
       case 101:
@@ -3860,7 +3868,7 @@ export class PostJobComponent implements OnInit {
       this.currentSelectedLocation = result?.result;
       this.locationFormGroup.get('streetAddress')?.setValue(result?.result?.name);
       let temp = result?.result;
-      let countryListTemp: any = this.masterData?.countries;
+      let countryListTemp: any = this.countries;
       let selectedCountry: any;
       temp.address_components.forEach((e: any) => {
         if (e?.types && e?.types?.includes('country')) {
@@ -3972,7 +3980,7 @@ export class PostJobComponent implements OnInit {
     let cityname: any = this.masterData?.cities?.filter((e: any) => {
       return e.cityID == this.locationFormGroup.get('cityID')?.value;
     });
-    let countyName: any = this.masterData?.countries?.filter((e: any) => {
+    let countyName: any = this.countries.filter((e: any) => {
       return e.countryID == this.locationFormGroup.get('countryID')?.value;
     });
     let stateName: any = this.masterData?.states?.filter((e: any) => {
@@ -4585,7 +4593,7 @@ export class PostJobComponent implements OnInit {
     }
     if (!cityData) return;
     const stateData = this.masterData.states.find((s: any) => s.stateID === cityData.stateID);
-    const countryData = stateData ? this.masterData.countries.find((c: any) => c.countryID === stateData.countryID) : null;
+    const countryData = stateData ? this.countries.find((c: any) => c.countryID === stateData.countryID) : null;
     this.jobPostLocations.push({
       jobPostID: 0,
       countryID: countryData ? countryData.countryID : 0,
@@ -4619,7 +4627,7 @@ export class PostJobComponent implements OnInit {
       return;
     }
     const stateMap = new Map(this.masterData.states.map(state => [state.stateID, state]));
-    const countryMap = new Map(this.masterData.countries.map(country => [country.countryID, country]));
+    const countryMap = new Map(this.countries.map(country => [country.countryID, country]));
     this.formattedCity = this.masterData.cities.map((cityData: any) => {
       const stateData = stateMap.get(cityData.stateID);
       const countryData = stateData ? countryMap.get(stateData.countryID) : null;
@@ -5294,7 +5302,7 @@ export class PostJobComponent implements OnInit {
     if (!city) return 0;
     const state = this.masterData.states.find((s: any) => s.stateID === city.stateID);
     if (!state) return 0;
-    const country = this.masterData.countries.find((c: any) => c.countryID === state.countryID);
+    const country = this.countries.find((c: any) => c.countryID === state.countryID);
     return country ? country.countryID : 0;
   }
   getStateIdForCity(cityID: number): number {

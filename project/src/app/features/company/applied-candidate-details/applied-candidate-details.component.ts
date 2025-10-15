@@ -460,9 +460,11 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
             this.candidateDetails = data.data?.candidateDetails;
             this.jobDetails = data.data?.jobDetails;
             
-            // Sort interview round details by interview date (ascending order) - same as view-interview
+            // Sort interview round details by interviewScheduleID (ascending order)
             const interviewRoundDetails = data.data?.interviewRoundDetails || [];
-            interviewRoundDetails.sort((a: any, b: any) => a?.round - b?.round);
+            interviewRoundDetails.sort((a: any, b: any) => 
+              (a?.interviewDetails?.interviewScheduleID || 0) - (b?.interviewDetails?.interviewScheduleID || 0)
+            );
             
             // Store all rounds data - same as view-interview
             this.allInterviewRoundDetails = interviewRoundDetails;
@@ -1167,18 +1169,22 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         return roundData;
       });
       
-      // Sort rounds by actual interview date (ascending order)
+      // Sort rounds by actual interview date (ascending order), then by interviewScheduleID as tiebreaker
       this.interviewRounds.sort((a, b) => {
-        // If both have actual dates, sort by date
+        // If both have actual dates, sort by date first
         if (a.actualDate && b.actualDate) {
-          const result = a.actualDate.getTime() - b.actualDate.getTime();
-          return result;
+          const dateResult = a.actualDate.getTime() - b.actualDate.getTime();
+          // If dates are the same, sort by interviewScheduleID as tiebreaker
+          if (dateResult === 0) {
+            return (a.interviewScheduleID || 0) - (b.interviewScheduleID || 0);
+          }
+          return dateResult;
         }
         // If only one has a date, prioritize it
         if (a.actualDate && !b.actualDate) return -1;
         if (!a.actualDate && b.actualDate) return 1;
-        // If neither has a date, maintain original order
-        return 0;
+        // If neither has a date, sort by interviewScheduleID
+        return (a.interviewScheduleID || 0) - (b.interviewScheduleID || 0);
       });
       
       this.totalRounds = this.interviewRounds.length;
@@ -1287,12 +1293,16 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         return roundData;
       });
       
-      // Sort rounds by actual interview date (ascending order)
+      // Sort rounds by actual interview date (ascending order), then by interviewScheduleID as tiebreaker
       this.interviewRounds.sort((a, b) => {
-        // If both have actual dates, sort by date
+        // If both have actual dates, sort by date first
         if (a.actualDate && b.actualDate) {
-          const result = a.actualDate.getTime() - b.actualDate.getTime();
-          return result;
+          const dateResult = a.actualDate.getTime() - b.actualDate.getTime();
+          // If dates are the same, sort by interviewScheduleID as tiebreaker
+          if (dateResult === 0) {
+            return (a.interviewScheduleID || 0) - (b.interviewScheduleID || 0);
+          }
+          return dateResult;
         }
         // If only one has a date, put the one with date first
         if (a.actualDate && !b.actualDate) {
@@ -1301,8 +1311,8 @@ export class AppliedCandidateDetailsComponent implements OnInit, AfterViewInit {
         if (!a.actualDate && b.actualDate) {
           return 1;
         }
-        // If neither has a date, maintain original order
-        return 0;
+        // If neither has a date, sort by interviewScheduleID
+        return (a.interviewScheduleID || 0) - (b.interviewScheduleID || 0);
       });
       
       this.totalRounds = this.interviewRounds.length;

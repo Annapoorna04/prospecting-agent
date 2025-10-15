@@ -637,7 +637,8 @@ export class TimezoneService {
       84: 'Asia/Ho_Chi_Minh',      // Vietnam - ICT
       65: 'Asia/Singapore',        // Singapore - SGT
       60: 'Asia/Kuala_Lumpur',     // Malaysia - MYT
-      971: 'Asia/Dubai',           // UAE - GST
+      231: 'Asia/Dubai',           // UAE - GST (Database ID)
+      971: 'Asia/Dubai',           // UAE - GST (Phone Code)
       966: 'Asia/Riyadh',          // Saudi Arabia - AST
       972: 'Asia/Jerusalem',       // Israel - IST
       90: 'Europe/Istanbul',       // Turkey - TRT

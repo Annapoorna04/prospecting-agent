@@ -305,7 +305,9 @@ export class ViewInterviewComponent implements AfterViewInit {
           this.calculateDynamicHeight();
         }, 200);
 
-        data?.data?.interviewRoundDetails?.sort((a: any, b: any) => a?.round - b?.round)
+        data?.data?.interviewRoundDetails?.sort((a: any, b: any) => 
+          (a?.interviewDetails?.interviewScheduleID || 0) - (b?.interviewDetails?.interviewScheduleID || 0)
+        )
         this.allInterviewRoundDetails = data?.data?.interviewRoundDetails || []; // Store all rounds
 
         this.handleRoundsDataUpdate();
@@ -1651,7 +1653,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     const element = this.jobDescriptionText.nativeElement;
     const description = this.jobDetails.description;
     
-    console.log('calculateDynamicHeight called with description:', description.substring(0, 100) + '...');
     
     // Check if we need to truncate (more than 32 words)
     const tempDiv = document.createElement('div');
@@ -1671,7 +1672,6 @@ export class ViewInterviewComponent implements AfterViewInit {
     if (words.length <= 32) {
       // Content is short enough, no truncation needed
       element.style.maxHeight = 'none';
-      console.log('Content is short enough, no truncation needed');
       return;
     }
     
@@ -1710,16 +1710,13 @@ export class ViewInterviewComponent implements AfterViewInit {
     document.body.appendChild(tempElement);
     const truncatedHeight = tempElement.offsetHeight;
     
-    console.log('Truncated height:', truncatedHeight);
-    console.log('Truncated content:', truncatedContent.substring(0, 100) + '...');
-    console.log('Original element width:', computedStyle.width);
     
     // Clean up
     document.body.removeChild(tempElement);
     
     // Set max-height to the truncated height
     element.style.maxHeight = `${truncatedHeight}px`;
-    console.log('Set max-height to:', truncatedHeight + 'px');
+    
   }
 
   isDescriptionLong(descriptionElement: HTMLElement): boolean {
@@ -1766,7 +1763,7 @@ export class ViewInterviewComponent implements AfterViewInit {
     
     const words = cleanedText.split(/\s+/).filter((word: string) => word.length > 0);
     
-    console.log('shouldShowViewMore:', shouldShow, 'wordCount:', words.length);
+
     return shouldShow;
   }
 
@@ -1779,8 +1776,6 @@ export class ViewInterviewComponent implements AfterViewInit {
   redirectToInterviewer(interviewer: any): void {
     if (interviewer && interviewer.userID) {
       this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
-    } else {
-      console.error('Interviewer userID not available for navigation');
     }
   }
 

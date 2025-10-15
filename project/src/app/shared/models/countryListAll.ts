@@ -1393,12 +1393,12 @@ export const countryListAll: ICountry[] = [
     //   code: 'UA',
     //   dial_code: '+380',
     // },
-    // {
-    //   name: 'United Arab Emirates',
-    //   flag: '🇦🇪',
-    //   code: 'AE',
-    //   dial_code: '+971',
-    // },
+    {
+      name: 'United Arab Emirates',
+      flag: '🇦🇪',
+      code: 'AE',
+      dial_code: '+971',
+    },
     // {
     //   name: 'United Kingdom',
     //   flag: '🇬🇧',

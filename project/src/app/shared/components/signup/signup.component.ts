@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { MessageService } from 'primeng/api';
 import { combineLatest, takeWhile } from 'rxjs';
-import { pageTypeConstants, userRoleConstants } from '../../constants/shared.constants';
+import { pageTypeConstants, userRoleConstants, ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../constants/shared.constants';
 import { ICountry } from '../../models/master-data.model';
 import { CandidateSharedService } from '../../services/candidate.service';
 import { CommonService } from '../../services/common.service';
@@ -75,16 +75,21 @@ export class SignupComponent implements OnInit {
           this.store.pipe(select(selectCountries), takeWhile(() => this.isAlive)),
           this.store.pipe(select(selectCompanies), takeWhile(() => this.isAlive))
         ]).subscribe((([countries, companies]) => {
-          this.countries = (countries ?? []).map((c: any) => ({
-            label: c.countryName,
-            value: c.countryID,
-            isoCode: c.ISOCode || c.isoCode,
-            ...c
-          }));
+          // Use CountryService for both main countries and phone countries to ensure UAE is included
           const countryList = this.countryService.GetCountryList();
-          const allowedCountries = ['Canada', 'India', 'United States'];
+          this.countries = countryList
+            .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+            .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
+            .map((c: any) => ({
+              label: c.Name,
+              value: COUNTRY_NAME_TO_ID_MAP[c.Name] || c.Name, // Use country ID as value for backend compatibility
+              countryID: COUNTRY_NAME_TO_ID_MAP[c.Name] || null,
+              isoCode: c.ISOCode,
+              ...c
+            }));
           this.phoneCountries = countryList
-            .filter((c: any) => allowedCountries.includes(c.Name))
+            .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+            .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
             .map((c: any) => ({
               label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
               value: c.CountryPhoneCode.trim(),
@@ -96,16 +101,21 @@ export class SignupComponent implements OnInit {
         }));
       }
       else {
-        this.countries = (data?.core?.masterData?.countries ?? []).map((c: any) => ({
-          label: c.countryName,
-          value: c.countryID,
-          isoCode: c.ISOCode || c.isoCode,
-          ...c
-        }));
+        // Use CountryService for both main countries and phone countries to ensure UAE is included
         const countryList = this.countryService.GetCountryList();
-        const allowedCountries = ['Canada', 'India', 'United States'];
+        this.countries = countryList
+          .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+          .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
+          .map((c: any) => ({
+            label: c.Name,
+            value: COUNTRY_NAME_TO_ID_MAP[c.Name] || c.Name, // Use country ID as value for backend compatibility
+            countryID: COUNTRY_NAME_TO_ID_MAP[c.Name] || null,
+            isoCode: c.ISOCode,
+            ...c
+          }));
         this.phoneCountries = countryList
-          .filter((c: any) => allowedCountries.includes(c.Name))
+          .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+          .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
           .map((c: any) => ({
             label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
             value: c.CountryPhoneCode.trim(),

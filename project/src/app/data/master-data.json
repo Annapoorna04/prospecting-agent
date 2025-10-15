@@ -28,6 +28,15 @@
             "isActive": true
         },
         {
+            "countryID": 231,
+            "countryName": "United Arab Emirates",
+            "countryCode": "ARE",
+            "countryShortCode": "AE",
+            "isoCode": null,
+            "isdCode": 971,
+            "isActive": true
+        },
+        {
             "countryID": 233,
             "countryName": "United States of America",
             "countryCode": "USA",
@@ -49,6 +58,48 @@
             "countryID": 101,
             "stateName": "Telangana",
             "stateCode": "TG"
+        },
+        {
+            "stateID": 10,
+            "countryID": 231,
+            "stateName": "Dubai",
+            "stateCode": "DU"
+        },
+        {
+            "stateID": 11,
+            "countryID": 231,
+            "stateName": "Abu Dhabi",
+            "stateCode": "AZ"
+        },
+        {
+            "stateID": 12,
+            "countryID": 231,
+            "stateName": "Sharjah",
+            "stateCode": "SH"
+        },
+        {
+            "stateID": 13,
+            "countryID": 231,
+            "stateName": "Ajman",
+            "stateCode": "AJ"
+        },
+        {
+            "stateID": 14,
+            "countryID": 231,
+            "stateName": "Ras Al Khaimah",
+            "stateCode": "RK"
+        },
+        {
+            "stateID": 15,
+            "countryID": 231,
+            "stateName": "Fujairah",
+            "stateCode": "FU"
+        },
+        {
+            "stateID": 16,
+            "countryID": 231,
+            "stateName": "Umm Al Quwain",
+            "stateCode": "UQ"
         }
     ],
     "cities": [
@@ -71,6 +122,71 @@
             "cityID": 4,
             "stateID": 2,
             "cityName": "Vijayawada"
+        },
+        {
+            "cityID": 20,
+            "stateID": 10,
+            "cityName": "Dubai City"
+        },
+        {
+            "cityID": 21,
+            "stateID": 10,
+            "cityName": "Jumeirah"
+        },
+        {
+            "cityID": 22,
+            "stateID": 10,
+            "cityName": "Marina"
+        },
+        {
+            "cityID": 23,
+            "stateID": 10,
+            "cityName": "Downtown Dubai"
+        },
+        {
+            "cityID": 24,
+            "stateID": 11,
+            "cityName": "Abu Dhabi City"
+        },
+        {
+            "cityID": 25,
+            "stateID": 11,
+            "cityName": "Al Ain"
+        },
+        {
+            "cityID": 26,
+            "stateID": 11,
+            "cityName": "Al Dhafra"
+        },
+        {
+            "cityID": 27,
+            "stateID": 12,
+            "cityName": "Sharjah City"
+        },
+        {
+            "cityID": 28,
+            "stateID": 12,
+            "cityName": "Al Dhaid"
+        },
+        {
+            "cityID": 29,
+            "stateID": 13,
+            "cityName": "Ajman City"
+        },
+        {
+            "cityID": 30,
+            "stateID": 14,
+            "cityName": "Ras Al Khaimah City"
+        },
+        {
+            "cityID": 31,
+            "stateID": 15,
+            "cityName": "Fujairah City"
+        },
+        {
+            "cityID": 32,
+            "stateID": 16,
+            "cityName": "Umm Al Quwain City"
         }
     ],    
     "revenues": [

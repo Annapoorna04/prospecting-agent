@@ -27,6 +27,7 @@ import { CountryService } from '../../company/services/country.service';
 import { Location } from '@angular/common';
 import { trigger, transition, style, animate, query, stagger, state } from '@angular/animations';
 import { FormBuilder } from '@angular/forms';
+import { ALLOWED_COUNTRIES } from '../../../shared/constants/shared.constants';
 @Component({
   selector: 'hb-candidate-details',
   templateUrl: './candidate-details.component.html',
@@ -368,7 +369,6 @@ export class CandidateDetailsComponent implements OnInit {
       if (cityID) {
         this.selectedCity = this.cities.find(c => c.value === cityID);
       }
-      const allowedCountries = ['Canada', 'India', 'United States'];
       const allCountries = (this.masterData.countries || []);
       if (loginCountryID) {
         this.candidateFormGroup.get('countryID').setValue(loginCountryID);
@@ -2749,9 +2749,9 @@ export class CandidateDetailsComponent implements OnInit {
   }
   getCountries() {
     const countryList = this.countryService.GetCountryList();
-    const allowedCountries = ['Canada', 'India', 'United States'];
     return (countryList || [])
-      .filter((c: any) => allowedCountries.includes(c.Name || c.name || c.countryName))
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name || c.name || c.countryName))
+      .sort((a: any, b: any) => (a.Name || a.name || a.countryName).localeCompare(b.Name || b.name || b.countryName))
       .map((c: any) => ({
         label: c.Name || c.name || c.countryName || '',
         value: c.CountryID || c.countryID || '',
@@ -2878,9 +2878,8 @@ export class CandidateDetailsComponent implements OnInit {
     return this.cityOptions.find(opt => opt.value === cityID) || null;
   }
   get countryOptions() {
-    const allowedCountries = ['Canada', 'India', 'United States'];
     return (this.masterData.countries || [])
-      .filter((c: any) => allowedCountries.includes(c.countryName))
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
       .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName))
       .map((c: any) => ({ label: c.countryName, value: c.countryID, ...c }));
   }
@@ -3855,6 +3854,7 @@ export class CandidateDetailsComponent implements OnInit {
       { countryCode: '+86', pattern: /^[1-9]\d{10}$/, countries: ['China'] },
       { countryCode: '+81', pattern: /^[1-9]\d{9}$/, countries: ['Japan'] },
       { countryCode: '+82', pattern: /^[1-9]\d{9}$/, countries: ['South Korea'] },
+      { countryCode: '+971', pattern: /^[2-9]\d{8}$/, countries: ['United Arab Emirates'] },
     ];
     for (const rule of validationRules) {
       if (rule.pattern.test(phoneNumber)) {

@@ -1,4 +1,3 @@
-
 import { Component, Inject, PLATFORM_ID, OnInit, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { isPlatformBrowser, Location } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -3314,6 +3313,7 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
 
   private updateCandidateData(data: any): void {
+   
     this.selectedCandidateDetails = {
       ...this.selectedCandidateDetails,
       ...data,
@@ -3322,12 +3322,15 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     };
     if (data.userProfiles?.user) {
       const user = data.userProfiles.user;
+    
       this.candidate.name = `${user.firstName} ${user.lastname}`.trim();
       this.candidate.countryID = user.countryID;      
       this.candidate.timeZoneName = data.timeZoneName || '';
       this.candidate.utcOffset = data.utcOffset || '';
       this.candidate.timezone = this.getTimezoneDisplay(user.countryID);
       this.candidate.avatarUrl = user.profilePhoto || '';
+      
+      
       try {
         if (user.profilePhoto) {
           this.commonService.getFiles(user.profilePhoto).subscribe({
@@ -3809,11 +3812,13 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       if (this.candidate.timeZoneName && this.candidate.timeZoneName.includes(' ')) {
         const words = this.candidate.timeZoneName.split(' ');
         const abbreviation = words.map((word: string) => word.charAt(0)).join('').toUpperCase();
-        return `${abbreviation} (${this.candidate.timeZoneName})`;
+        const result = `${abbreviation} (${this.candidate.timeZoneName})`;  
+        return result;
       }
-      const timezone = this.timezoneService.getTimezoneByCountryId(countryID);
+      const timezone = this.timezoneService.getTimezoneByCountryId(countryID);   
       const abbreviation = this.timezoneService.getTimezoneAbbreviation(timezone);
-      return `${abbreviation} (${abbreviation} Time)`;
+      const result = `${abbreviation} (${abbreviation} Time)`;
+      return result;
     } catch (error) {
       return '';
     }

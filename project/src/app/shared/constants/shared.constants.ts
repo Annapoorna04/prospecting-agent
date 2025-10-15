@@ -55,3 +55,14 @@ export const SubscriptionPlanDetailsConstants = {
     premium: { name: 'PREMIUM', monthly_price: '39', yearly_price: '88', total_creds: '750', free_creds: '750' },
     platinum: { name: 'PLATINUM', monthly_price: '49', yearly_price: '98', total_creds: '2000', free_creds: '2000' }
 }
+
+export const ALLOWED_COUNTRIES = ['Canada', 'India', 'United States', 'United Arab Emirates'];
+
+// Mapping of country names to their IDs (from database)
+export const COUNTRY_NAME_TO_ID_MAP: { [key: string]: number } = {
+  'Canada': 39,
+  'India': 101,
+  'United States': 233,
+  'United States of America': 233,
+  'United Arab Emirates': 231
+};

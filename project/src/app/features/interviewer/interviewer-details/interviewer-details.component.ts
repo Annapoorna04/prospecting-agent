@@ -32,6 +32,7 @@ import { ICity, IMasterData, ISkill, IState } from '../../../shared/models/maste
 // import { OtpVerificationComponent } from '../../../shared/components/otp-verification/otp-verification.component';
 import { PostJobService } from '../../company/job-post/post-job.service';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { ALLOWED_COUNTRIES } from '../../../shared/constants/shared.constants';
 
 @Component({
   selector: 'hb-interviewer-details',
@@ -312,9 +313,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           this.masterData = {
             ...data,
             skills: (data?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
-          };
-          console.log('Skills data loaded:', this.masterData.skills);
-          // Bind employmentType to jobTypes from masterData
+          };          // Bind employmentType to jobTypes from masterData
           this.employmentType = (this.masterData.jobTypes || []).map((jt: any) => ({ label: jt.jobTypeName, value: jt.jobTypeID }));
           this.setInterviewTypeOptions();
           this.initFormAndOptions();
@@ -328,7 +327,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           ...masterData,
           skills: (masterData?.skills || []).map((item: any) => ({ label: item.skillName, value: item.skillID })),
         };
-        console.log('Skills data loaded from store:', this.masterData.skills);
         // Bind employmentType to jobTypes from masterData
         this.employmentType = (this.masterData.jobTypes || []).map((jt: any) => ({ label: jt.jobTypeName, value: jt.jobTypeID }));
         this.setInterviewTypeOptions();
@@ -520,9 +518,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
   get countries() {
     const countryList = this.countryService.GetCountryList();
-    const allowedCountries = ['Canada', 'India', 'United States'];
     return countryList
-      .filter((c: any) => allowedCountries.includes(c.Name))
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.Name))
+      .sort((a: any, b: any) => a.Name.localeCompare(b.Name))
       .map((c: any) => ({
         label: `${c.CountryPhoneCode.trim()} ${c.ISOCode}`.trim(),
         value: c.CountryPhoneCode.trim(),
@@ -1152,11 +1150,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   // Allowed countries for dropdown
-  allowedCountries = ['Canada', 'India', 'United States'];
+  allowedCountries = ALLOWED_COUNTRIES;
 
   get countryOptions() {
     return (this.masterData?.countries || [])
       .filter((c: any) => this.allowedCountries.includes(c.countryName))
+      .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName))
       .map((c: any) => ({ label: c.countryName, value: c.countryID }));
   }
 
@@ -1716,11 +1715,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
 
   submitSkills() {
     this.keySkillsFormGroup.markAllAsTouched();
-    
-    // Debug current state
-    console.log('=== SUBMIT SKILLS DEBUG ===');
-    console.log('userSkills before transform:', this.userSkills);
-    console.log('keySkillsFormArray before transform:', this.keySkillsFormArray.value);
+
     
     // If no skills or all skills are empty, skip API call and redirect
     const skillsArray = this.keySkillsFormArray.value;
@@ -1781,13 +1776,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         if (months === 0 && skill.monthsOfExperience !== undefined) {
           months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
         }
-
-        console.log('Transforming skill:', skill);
-        console.log('Skill years object:', skill.years);
-        console.log('Skill months object:', skill.months);
-        console.log('Skill yearsOfExperience:', skill.yearsOfExperience);
-        console.log('Skill monthsOfExperience:', skill.monthsOfExperience);
-        console.log('Final Years:', years, 'Final Months:', months);
 
         return {
           skillID: skillID,
@@ -1992,13 +1980,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
             if (months === 0 && skill.monthsOfExperience !== undefined) {
               months = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
             }
-
-            console.log('Transforming skill in submitAdditionlaDetails:', skill);
-            console.log('Skill years object:', skill.years);
-            console.log('Skill months object:', skill.months);
-            console.log('Skill yearsOfExperience:', skill.yearsOfExperience);
-            console.log('Skill monthsOfExperience:', skill.monthsOfExperience);
-            console.log('Final Years:', years, 'Final Months:', months);
 
             return {
               skillID: skillID,
@@ -2371,11 +2352,8 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   onSkillChange(event: any, i: number) {
-    console.log('onSkillChange called with event:', event, 'index:', i);
-    console.log('Current userSkills[i] before change:', this.userSkills[i]);
     
     if (event && event.isNew) {
-      console.log('Adding new skill:', event.label);
       
       // Check for duplicate skills before adding
       const isDuplicate = this.userSkills.some((skill: any, index: number) => {
@@ -2385,7 +2363,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       });
       
       if (isDuplicate) {
-        console.log('Duplicate skill detected:', event.label);
         this.toastService.add({
           severity: 'warn',
           summary: 'Duplicate Skill',
@@ -2400,7 +2377,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       const currentMonths = this.userSkills[i].months;
       const currentPrimary = this.userSkills[i].primary;
       
-      console.log('Preserving experience - Years:', currentYears, 'Months:', currentMonths);
       
       // Use the onDropdownClose logic for adding new skills
       const search = event.label.trim();
@@ -2420,7 +2396,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       });
       
       if (alreadyInUserSkills) {
-        console.log('Skill already exists in user skills:', search);
         this.toastService.add({
           severity: 'warn',
           summary: 'Duplicate Skill',
@@ -2462,7 +2437,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         
         // Ensure form array exists and has enough elements
         if (!formArray) {
-          console.error('FormArray is undefined');
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
@@ -2482,16 +2456,12 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         
         this.newSkillUtilService.addNewSkill(search, i, formArray, this.loginData)
           .then(() => {
-            console.log('New skill added successfully via newSkillUtilService');
             
             // Update the userSkills with the new skill and preserve experience values
             const formControlGroup = formArray.at(i) as FormGroup;
             
             // Check if formControlGroup exists
             if (!formControlGroup) {
-              console.error('FormControlGroup not found at index:', i);
-              console.log('FormArray length:', formArray.length);
-              console.log('FormArray controls:', formArray.controls);
               
               // Try to get the skill from master data as fallback
               const skillInMasterData = this.masterData.skills?.find((s: any) => 
@@ -2530,14 +2500,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
             
             const newSkillID = formControlGroup.get('skillID')?.value;
             
-            console.log('Form control skillID value:', newSkillID);
-            console.log('Current masterData.skills:', this.masterData.skills);
             
             if (newSkillID) {
               // Find the skill in masterData to get the full skill object
               const skillInMasterData = this.masterData.skills.find((s: any) => s.skillID === newSkillID);
               
-              console.log('Found skill in masterData:', skillInMasterData);
               
               if (skillInMasterData) {
                 // Update the userSkills with the new skill and preserve experience values
@@ -2558,8 +2525,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
                 // Update the form array to reflect changes
                 this.syncUserSkillsToFormArray();
                 
-                console.log('Updated userSkills[i]:', this.userSkills[i]);
-                console.log('Updated masterData.skills:', this.masterData.skills);
                 
                 // Trigger another change detection after a short delay to ensure dropdown updates
                 setTimeout(() => {
@@ -2570,8 +2535,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
                   this.cdr.detectChanges();
                   
                   // Log the current state to debug
-                  console.log('Final state - userSkills[i]:', this.userSkills[i]);
-                  console.log('Final state - masterData.skills:', this.masterData.skills);
                 }, 200);
               } else {
                 // Fallback: create skill object from the search term
@@ -2588,7 +2551,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
                 this.syncUserSkillsToFormArray();
               }
             } else {
-              console.log('No skillID found in form control. Creating fallback skill object.');
               // Fallback: create skill object from the search term
               this.userSkills[i] = {
                 ...this.userSkills[i],
@@ -2602,11 +2564,9 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
               this.cdr.detectChanges();
               this.syncUserSkillsToFormArray();
               
-              console.log('Fallback userSkills[i]:', this.userSkills[i]);
             }
           })
           .catch((error) => {
-            console.error('Error adding new skill via newSkillUtilService:', error);
             this.toastService.add({
               severity: 'error',
               summary: 'Error',
@@ -2644,7 +2604,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       });
       
       if (isDuplicate) {
-        console.log('Duplicate skill detected:', selectedSkillName);
         this.toastService.add({
           severity: 'warn',
           summary: 'Duplicate Skill',
@@ -2656,12 +2615,10 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       
       if (event && event.value !== undefined) {
         // If event is the full skill object from dropdown
-        console.log('Selected existing skill:', event);
         this.userSkills[i].skillID = event;
       } else {
         // If event is just the skillID value
         const found = this.masterData.skills.find((s: any) => s.value === event);
-        console.log('Found skill by value:', found);
         this.userSkills[i].skillID = found || event;
       }
       this.syncUserSkillsToFormArray();
@@ -2676,7 +2633,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[i].years?.value,
       this.userSkills[i].months?.value
     );
-    console.log(`onYearsChange - Skill ${i}:`, this.userSkills[i]);
     this.syncUserSkillsToFormArray();
   }
 
@@ -2688,7 +2644,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       this.userSkills[i].years?.value,
       this.userSkills[i].months?.value
     );
-    console.log(`onMonthsChange - Skill ${i}:`, this.userSkills[i]);
     this.syncUserSkillsToFormArray();
   }
 
@@ -2723,16 +2678,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         createdBy: this.loginData?.email || 'system',
       };
 
-      console.log('Add skill payload:', payload);
-
       this.loadingService.showLoading();
 
       // Use the job post service to add the skill
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response: any) => {
-          console.log('Full API response:', response);
-          console.log('Response data:', response?.data);
-          console.log('Response success:', response?.success);
           
           if (response?.success) {
             this.loadingService.hideLoading();
@@ -2743,8 +2693,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
               skillName: label.trim(),
             };
             
-            console.log('API response:', response);
-            console.log('Temp skill created:', tempSkill);
             
             // Refresh master data to get the real skill (same as post-job component)
             this.commonService.getMasterData().subscribe({
@@ -2786,7 +2734,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
         },
         error: (error: any) => {
           this.loadingService.hideLoading();
-          console.error('Add skill API error:', error);
           
           // Check if the error is due to duplicate skill
           const errorMessage = error?.error?.message || error?.message || '';
@@ -3088,14 +3035,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       }));
       
       
-      // Debug CityID transformation
-      employmentData.forEach((emp: any, index: number) => {
-        console.log(`Employment ${index} - Original cityID:`, emp.CityID);
-        console.log(`Employment ${index} - CityID type:`, typeof emp.CityID);
-        if (typeof emp.CityID === 'object') {
-          console.log(`Employment ${index} - CityID object:`, emp.CityID);
-        }
-      });
+
       
       await Promise.all([
         lastValueFrom(this.interviewerservice.interviewerEmploymentDetailsSubmit(employmentData)),
@@ -3186,9 +3126,7 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   }
 
   // Add this method to sync userSkills to keySkillsFormArray
-  syncUserSkillsToFormArray() {
-    console.log('syncUserSkillsToFormArray called with userSkills:', this.userSkills);
-    
+  syncUserSkillsToFormArray() {    
     // Clear the form array
     while (this.keySkillsFormArray.length > 0) {
       this.keySkillsFormArray.removeAt(0);
@@ -3228,8 +3166,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
           monthsValue = typeof skill.monthsOfExperience === 'number' ? skill.monthsOfExperience : parseInt(skill.monthsOfExperience) || 0;
         }
         
-        console.log(`Skill ${index} - Years: ${yearsValue}, Months: ${monthsValue}`);
-        console.log(`Skill ${index} - Original years:`, skill.years, 'Original months:', skill.months);
       
       this.keySkillsFormArray.push(new FormGroup({
         skillID: new FormControl(skill.skillID, Validators.required),
@@ -3358,7 +3294,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   async onOtpModalClosed(event: boolean) {
     // OTP VERIFICATION - TEMPORARILY DISABLED
     // OTP modal functionality has been disabled
-    console.log('OTP modal closed disabled');
   }
 
   ngAfterViewChecked() {
@@ -3372,7 +3307,6 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       next: (masterData) => {
         this.masterData = masterData;
         this.store.dispatch(loadMasterDataAction({ masterData }));
-        console.log('Master data refreshed:', masterData);
       },
       error: (error) => {
         console.error('Error refreshing master data:', error);
@@ -3383,13 +3317,11 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
   // Method to ensure form array is properly initialized
   private ensureFormArrayInitialized(): void {
     if (!this.keySkillsFormGroup) {
-      console.error('keySkillsFormGroup is not initialized');
       return;
     }
 
     const formArray = this.keySkillsFormGroup.controls.keySkillData as FormArray;
     if (!formArray) {
-      console.error('FormArray is not initialized');
       return;
     }
 
@@ -3398,6 +3330,5 @@ export class InterviewerDetailsComponent implements OnInit, ControlValueAccessor
       formArray.push(this.createKeySkillFormArray());
     }
 
-    console.log('Form array initialized with length:', formArray.length);
   }
 }

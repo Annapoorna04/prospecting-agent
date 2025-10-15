@@ -61,6 +61,7 @@ import { CommonService } from '../../../../shared/services/common.service';
 import { loadMasterDataAction } from '../../../../core/store/master-data/master-data.actions';
 import { NewSkillUtilService } from '../../../../shared/new-skill-util.service';
 import { IClientConfiguration } from '../../models/company.model';
+import { ALLOWED_COUNTRIES, COUNTRY_NAME_TO_ID_MAP } from '../../../../shared/constants/shared.constants';
 @Component({
   selector: 'hb-edit-jobs',
   templateUrl: './edit-jobs.component.html',
@@ -394,7 +395,7 @@ export class EditJobsComponent implements OnInit {
               this.formattedCity = [];
               this.masterData?.cities?.forEach((cityData: any) => {
                 let stateTemp: any = this.masterData.states.filter((stateData: any) => stateData.stateID == cityData.stateID);
-                let counterTemp: any = this.masterData.countries.filter((countryData: any) => countryData.countryID == stateTemp[0].countryID);
+                let counterTemp: any = this.countries.filter((countryData: any) => countryData.countryID == stateTemp[0].countryID);
                 this.formattedCity.push({
                   name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`,
                   id: cityData.cityID,
@@ -3572,6 +3573,12 @@ export class EditJobsComponent implements OnInit {
     this.destroy$.next();
     this.destroy$.complete();
   }
+  get countries() {
+    return (this.masterData?.countries ?? [])
+      .filter((c: any) => ALLOWED_COUNTRIES.includes(c.countryName))
+      .sort((a: any, b: any) => a.countryName.localeCompare(b.countryName));
+  }
+
   get interviewRoundFromArray() {
     return this.jobPostInterviewFormGroup.get(
       'interviewRoundSkills'
