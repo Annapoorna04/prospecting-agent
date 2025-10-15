@@ -1,22 +1,28 @@
-<div class="page-content" style="overflow: unset;">
-    <div class="container-fluid">
-        <div class="d-flex justify-content-end mt-3 me-2">
-            <a class="green d-flex" routerLink="/" style="padding: 10px 0px;"><span class="material-symbols-outlined">
-                  home
-               </span><span class="mt-1">DASHBOARD</span></a>
-         </div>
-        <p-tabView (onChange)="changeIndex($event);" [activeIndex]="activeTabIndex">
-            <p-tabPanel header="All Interviews">
-                <div *ngIf="activeTabIndex == 0">
-                    <hb-interviews-jobseeker [fromInnerTab]="true" [isSpecial]="false"></hb-interviews-jobseeker>
-                </div>
-            </p-tabPanel>
-            <p-tabPanel header="Special Interviews">
-                <div *ngIf="activeTabIndex == 1">
-                    <hb-interviews-jobseeker [fromInnerTab]="true" [isSpecial]="true"></hb-interviews-jobseeker>
-                </div>
-            </p-tabPanel>
-        </p-tabView>
-        <hb-email-footer></hb-email-footer>
+<div class="container-fluid" style="padding: 18px;">
+    <div class="interviews-title">Interviews</div>
+    
+    <!-- Custom Tab Implementation following company interviews pattern -->
+    <div class="interview-status-tabs d-flex align-items-center">
+        <span *ngFor="let tab of interviewTabs; let idx = index"
+           (click)="onInterviewTabClick(tab.value)"
+           [class.active-tab]="activeTab === tab.value"
+           class="interview-status-tab">
+           {{ tab.label }}
+        </span>
     </div>
+    
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <div *ngIf="activeTab === 'today'">
+            <hb-interviews-jobseeker [fromInnerTab]="true" [isSpecial]="false" [dateFilter]="'today'"></hb-interviews-jobseeker>
+        </div>
+        <div *ngIf="activeTab === 'scheduled'">
+            <hb-interviews-jobseeker [fromInnerTab]="true" [isSpecial]="false" [dateFilter]="'scheduled'"></hb-interviews-jobseeker>
+        </div>
+        <div *ngIf="activeTab === 'history'">
+            <hb-interviews-jobseeker [fromInnerTab]="true" [isSpecial]="false" [dateFilter]="'history'"></hb-interviews-jobseeker>
+        </div>
+    </div>
+    
+    <hb-email-footer></hb-email-footer>
 </div>

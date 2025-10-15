@@ -1,0 +1,52 @@
+.interviews-title {
+    color: #222;
+    font-family: Poppins;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 130%;
+}
+
+.interview-status-tabs {
+    border-bottom: 1px solid #E0E0E0;
+    margin-bottom: 0;
+}
+
+.interview-status-tab {
+    padding: 12px 24px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    color: #797979;
+    border-bottom: 2.4px solid transparent;
+    margin-right: 16px;
+    transition: color 0.2s, border-bottom 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.interview-status-tab.active-tab {
+    color: #333;
+    font-weight: 500;
+    border-bottom: 2.4px solid #22BD52;
+}
+
+.tab-count {
+    background-color: #E9E9E9;
+    font-size: 11px;
+    font-weight: 400;
+    color: #797979;
+    border-radius: 24px;
+    padding: 2px 8px;
+    min-width: 20px;
+    text-align: center;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.tab-content {
+    margin-top: 0;
+}
