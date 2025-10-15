@@ -1869,6 +1869,17 @@ th {
   color: #444;
 }
 
+// Custom Button Styles
+.custom-button {
+  height: 28px;
+  width: 150px;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+}
+
 // Responsive Design for Filter
 @media screen and (max-width: 768px) {
   .filter-content {

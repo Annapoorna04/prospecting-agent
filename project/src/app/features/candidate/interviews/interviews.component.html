@@ -81,14 +81,11 @@
                               <img src="assets/images-v2/Reschedule.svg" alt="Reschedule"
                                  style="width: 16px; height: 16px;" />
                            </button>
-                           <button
-                              *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.candidateFeedbackID === 0 && interviewData?.interviewType !== 1"
-                              (click)="addCandidateFeedback(interviewData)"
-                              style="border-radius: 24px; background: #22BD52; box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05); display: flex; height: 28px; padding: 10px 18px; justify-content: center; align-items: center; gap: 8px; flex-shrink: 0; color: white; font-size: 12px; border: none;">
+                           <button *ngIf="interviewData?.status === 'FeedbackPending' && interviewData?.candidateFeedbackID === 0 && interviewData?.interviewType !== 1" (click)="addCandidateFeedback(interviewData)"
+                              class="btn btn-success custom-button">
                               Add feedback
                            </button>
-                           <button (click)="onViewInterview(interviewData)"
-                              style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px; height: 28px; display: flex; align-items: center;">
+                           <button (click)="onViewInterview(interviewData)" class="btn btn-outline-success custom-button">
                               View details
                            </button>
                         </div>

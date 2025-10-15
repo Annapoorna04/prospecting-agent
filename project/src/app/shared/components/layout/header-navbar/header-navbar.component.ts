@@ -157,7 +157,7 @@ export class HeaderNavbarComponent implements OnInit {
 
     }
 
-    if (this.loggedInUser?.userType?.toLowerCase() == 'company_admin' || this.loggedInUser?.userType?.toLowerCase() == 'company_user') {
+    if (this.userTypeString.toLowerCase() === 'company_admin' || this.userTypeString.toLowerCase() === 'company_user') {
       this.commonService.updateCreditPoints()
     }
 
@@ -177,6 +177,18 @@ export class HeaderNavbarComponent implements OnInit {
       EnquiryCategoryID: new FormControl('', [Validators.required])
     });
 
+  }
+
+  // Getter method to safely get userType as string
+  get userTypeString(): string {
+    if (this.loggedInUser?.userType) {
+      if (Array.isArray(this.loggedInUser.userType)) {
+        return this.loggedInUser.userType[0] || '';
+      } else {
+        return this.loggedInUser.userType;
+      }
+    }
+    return '';
   }
 
   onDocumentClick(event: Event) {
