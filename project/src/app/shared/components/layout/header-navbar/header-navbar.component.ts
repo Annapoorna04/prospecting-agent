@@ -21,7 +21,7 @@ import { LoadingSpinnerService } from '../../../services/loading-spinner.service
 @Component({
   selector: 'hb-header-navbar',
   templateUrl: './header-navbar.component.html',
-  styleUrls: ['./header-navbar.component.scss'],
+  styleUrls: [ './header-navbar.component.scss' ],
   animations: [
     trigger('accordion', [
       state('collapsed', style({
@@ -53,12 +53,12 @@ export class HeaderNavbarComponent implements OnInit {
   showAllNotification: boolean = false;
   selectedNotifications: any
   notificationCategory: number = 0;
-  markAs = [{ name: 'Read' }, { name: 'Unread' }]
+  markAs = [ { name: 'Read' }, { name: 'Unread' } ]
   selectedMaskasAction: string = '';
   private clickListener: () => void;
   isAllNotificationsSelected: boolean = false;
   activeTab: string = 'jobs';
-  @HostListener('window:resize', ['$event'])
+  @HostListener('window:resize', [ '$event' ])
   onResize(event: Event): void {
     const screenWidth = window.innerWidth;
     let temp: any = localStorage.getItem(('hiperbrains-state'))
@@ -86,7 +86,7 @@ export class HeaderNavbarComponent implements OnInit {
   categoryList: any[] = [];
   isInterviewer: boolean = false;
   private menuAlreadyFiltered: boolean = false;
-  
+
   constructor(public commonService: CommonService,
     private userService: UserService,
     private router: Router,
@@ -105,7 +105,7 @@ export class HeaderNavbarComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       const loginData: any = this.userService.getLoginData();
       const storedRoles = loginData?.userRoles || [];
-      
+
       if (storedRoles.includes('INTERVIEWER')) {
         this.RoleBasedMenu.COMPANY = this.RoleBasedMenu.COMPANY.filter(
           (menu: any) => menu.name !== 'Bulk Upload'
@@ -152,7 +152,7 @@ export class HeaderNavbarComponent implements OnInit {
     if (!this.loggedInUser) {
       this.loggedInUser = this.userService.getLoginData();
       if (typeof this.loggedInUser === 'object' && this.loggedInUser !== null) {
-        this.loggedInUser.userType = this.loggedInUser.userType?.[0] || null;
+        this.loggedInUser.userType = this.loggedInUser.userType?.[ 0 ] || null;
       }
 
     }
@@ -173,8 +173,8 @@ export class HeaderNavbarComponent implements OnInit {
       firstName: new FormControl(''),
       lastName: new FormControl(''),
       email: new FormControl(''),
-      enquiryMessage: new FormControl('', [Validators.required, Validators.maxLength(2000)]),
-      EnquiryCategoryID: new FormControl('', [Validators.required])
+      enquiryMessage: new FormControl('', [ Validators.required, Validators.maxLength(2000) ]),
+      EnquiryCategoryID: new FormControl('', [ Validators.required ])
     });
 
   }
@@ -183,7 +183,7 @@ export class HeaderNavbarComponent implements OnInit {
   get userTypeString(): string {
     if (this.loggedInUser?.userType) {
       if (Array.isArray(this.loggedInUser.userType)) {
-        return this.loggedInUser.userType[0] || '';
+        return this.loggedInUser.userType[ 0 ] || '';
       } else {
         return this.loggedInUser.userType;
       }
@@ -202,19 +202,19 @@ export class HeaderNavbarComponent implements OnInit {
     this.openNotification = !this.openNotification
   }
 
-   RoleBasedMenu: any = {
+  RoleBasedMenu: any = {
     COMPANY: [
       { name: 'Home', route: '/company/dashboard' },
       // , featureId: 2 
       { name: 'Jobs', route: '/company/jobs' },
-      { name: 'Interviews', route: '/company/interviews' },      
+      { name: 'Interviews', route: '/company/interviews' },
       { name: 'Jobseekers', route: '/company/job-seeker', featureId: 4 },
       { name: 'Interviewers', route: '/company/interviewers', featureId: 8 },
-      { name: 'Company', route: '/company/company-management'},
+      { name: 'Company', route: '/company/company-management' },
       // { name: 'BILLING', route: '/company/credit-point', featureId: 6 },
       // { name: 'USERS', route: '/company/users', featureId: 3 },
       // { name: 'SET AVAILABILITY', route: '/company/set-availability' },
-      { name: 'Bulk Upload', route: '/company/bulk-upload' } 
+      { name: 'Bulk Upload', route: '/company/bulk-upload' }
     ],
 
     CANDIDATE: [
@@ -230,7 +230,7 @@ export class HeaderNavbarComponent implements OnInit {
       { name: 'SET AVAILABILITY', route: '/interviewer/set-availability' },
       { name: 'FINANCE', route: '/interviewer/finance' },
     ],
-    SUPER_ADMIN:[]
+    SUPER_ADMIN: []
   }
 
 
@@ -248,7 +248,7 @@ export class HeaderNavbarComponent implements OnInit {
   @Input() showSidebar: boolean = false;
   @Input() userType: any = '';
   @Input() notifications: any[] = [];
-  @Input() notificationData: { [key: string]: any[] } = {};
+  @Input() notificationData: { [ key: string ]: any[] } = {};
   private firestore: Firestore = inject(Firestore);
   rolePrivilageList: any
 
@@ -265,7 +265,7 @@ export class HeaderNavbarComponent implements OnInit {
       this.lastName = this.userDetails?.user ? this.userDetails?.user.lastname : this.userDetails?.lastName
     }
     this.store.pipe(select(selectShowCurrentSession)).subscribe(session => {
-      if(session == 'candidate'){
+      if (session == 'candidate') {
         this.dashboardLink = '/jobseeker/candidate-dashboard'
       } else {
         this.dashboardLink = `/${session}/dashboard`;
@@ -321,11 +321,11 @@ export class HeaderNavbarComponent implements OnInit {
     const userProfileCollection = collection(this.firestore, 'notifications');
     let loginData: any = this.userService.getLoginData()
     let loggedInUserID = loginData?.companyID ? loginData?.userID : loginData?.user?.userID;
-    
+
     onSnapshot(userProfileCollection, (snapshot: any) => {
       // Clear existing notifications first
       this.allNotification = [];
-      
+
       snapshot.docs.forEach((doc: any) => {
         const data = doc.data();
         if (data.UserId == loggedInUserID) {
@@ -376,7 +376,9 @@ export class HeaderNavbarComponent implements OnInit {
   // }
 
   getRoleBasedList(role: string) {
-    switch (role) {
+    const userType = this.userTypeString;
+
+    switch (userType) {
       case 'CANDIDATE':
         return this.RoleBasedMenu.CANDIDATE;
       case 'INTERVIEWER_INTERNAL':
@@ -385,6 +387,9 @@ export class HeaderNavbarComponent implements OnInit {
         return this.RoleBasedMenu.EXTERNAL_INTERVIEWER;
       case 'SUPER_ADMIN':
         return this.RoleBasedMenu.SUPER_ADMIN;
+      case 'COMPANY_ADMIN':
+      case 'COMPANY_USER':
+        return this.RoleBasedMenu.COMPANY;
       default:
         return this.RoleBasedMenu.COMPANY;
     }
@@ -407,15 +412,15 @@ export class HeaderNavbarComponent implements OnInit {
     }
     const storedData = JSON.parse(localStorage.getItem('loginData') || '{}'); // Replace 'userData' with the actual key
     const userType = storedData.userType || [];
-  
+
     if (userType.includes('SUPER_ADMIN')) {
-      this.router.navigate(['/login/superAdmin']);
+      this.router.navigate([ '/login/superAdmin' ]);
     } else {
-      this.router.navigate(['/home']);
+      this.router.navigate([ '/home' ]);
     }
     this.userService.clearLoginUser();
     // this.router.navigate(['/home']);
-   
+
     // this.loadingService.showLoading()
     // this.userService.logout().subscribe({
     //   next: (res: any) => {
@@ -483,27 +488,27 @@ export class HeaderNavbarComponent implements OnInit {
     }
 
     const notificationTime = new Date(timestamp.seconds * 1000);
-    
+
     // Format date: "23 July,2025" (no space before year)
     const day = notificationTime.getDate();
     const month = notificationTime.toLocaleDateString('en-US', { month: 'long' });
     const year = notificationTime.getFullYear();
     const formattedDate = `${day} ${month},${year}`;
-    
+
     // Format time: "22:00"
-    const timeOptions: Intl.DateTimeFormatOptions = { 
-      hour: '2-digit', 
+    const timeOptions: Intl.DateTimeFormatOptions = {
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: false 
+      hour12: false
     };
     const formattedTime = notificationTime.toLocaleTimeString('en-US', timeOptions);
-    
+
     // Combine: "23 July,2025 | 22:00"
     return `${formattedDate} | ${formattedTime}`;
   }
 
   toggleMoreNotifications(catID: number) {
-    if (catID == 1) {   
+    if (catID == 1) {
       this.cat1 = !this.cat1;
       this.cat2 = this.cat3 = this.cat4 = false;
     } else if (catID == 2) {
@@ -522,10 +527,10 @@ export class HeaderNavbarComponent implements OnInit {
     if (!notificationData.IsSeen) {
       this.handleNotificationClick(notificationData.id, notificationData);
     }
-    if(notificationData?.RedirectID > 0){
+    if (notificationData?.RedirectID > 0) {
       if (notificationData.CategoryId === 1) {
         if (this.loggedInUser?.userType == 'CANDIDATE') {
-          if(notificationData.Message.toLowerCase().includes('shortlisted')){
+          if (notificationData.Message.toLowerCase().includes('shortlisted')) {
             this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
           } else {
             this.router.navigateByUrl(`/jobseeker/view-interview/${notificationData.RedirectID}`)
@@ -541,16 +546,16 @@ export class HeaderNavbarComponent implements OnInit {
         } else if (this.loggedInUser?.userType == 'CANDIDATE') {
           this.router.navigateByUrl(`/jobseeker/view-job-details/${notificationData.RedirectID}`)
         } else if (this.loggedInUser?.userType == 'EXTERNAL_INTERVIEWER') {
-  
-        } else{
-          if(notificationData.Message === 'A candidate has applied for the job.'){
+
+        } else {
+          if (notificationData.Message === 'A candidate has applied for the job.') {
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}?activeTab=1`)
           } else {
             this.router.navigateByUrl(`/company/jobs/view-jobs/${notificationData.RedirectID}`)
           }
 
         }
-      } else if(notificationData.CategoryId === 4 && (this.loggedInUser?.userType == 'COMPANY_USER' || this.loggedInUser?.userType == 'COMPANY_ADMIN')){
+      } else if (notificationData.CategoryId === 4 && (this.loggedInUser?.userType == 'COMPANY_USER' || this.loggedInUser?.userType == 'COMPANY_ADMIN')) {
         this.router.navigateByUrl(`/company/credit-point`)
       }
     }
@@ -589,8 +594,8 @@ export class HeaderNavbarComponent implements OnInit {
 
 
   selectAllNotifications() {
-    if(this.isAllNotificationsSelected)
-      this.selectedNotifications = this.notificationData[this.notificationCategory];
+    if (this.isAllNotificationsSelected)
+      this.selectedNotifications = this.notificationData[ this.notificationCategory ];
     else
       this.selectedNotifications = [];
   }
@@ -622,7 +627,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   onViewAllNotifications() {
     this.openNotification = false;
-    this.router.navigate(['/view-all-notifications']);
+    this.router.navigate([ '/view-all-notifications' ]);
   }
 
   onContactUsClick() {
@@ -667,16 +672,16 @@ export class HeaderNavbarComponent implements OnInit {
     })
   }
 
-  closeContactUsPopup(){
+  closeContactUsPopup() {
     this.contactForm.reset();
     this.contactUsPopup = false;
   }
 
-  public setUserImage(update?: boolean){
+  public setUserImage(update?: boolean) {
     let loginData: any = this.userService.getLoginData()
-    if(loginData?.companyID){
-      if(loginData.userType[0] == 'COMPANY_USER'){
-        if(loginData.profilePhoto){
+    if (loginData?.companyID) {
+      if (loginData.userType[ 0 ] == 'COMPANY_USER') {
+        if (loginData.profilePhoto) {
           this.commonService.getFiles(loginData.profilePhoto).subscribe({
             next: (res: Blob) => {
               const url = URL.createObjectURL(res);
@@ -687,7 +692,7 @@ export class HeaderNavbarComponent implements OnInit {
               };
               img.onerror = () => {
                 this.profileImage = "assets/images/dummy-user.png";
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
               };
             },
             error: (err) => {
@@ -697,8 +702,8 @@ export class HeaderNavbarComponent implements OnInit {
         } else {
           this.profileImage = "assets/images/dummy-user.png";
         }
-      } else{
-        if(loginData.companyLogoPath){
+      } else {
+        if (loginData.companyLogoPath) {
           this.commonService.getFiles(loginData.companyLogoPath).subscribe({
             next: (res: Blob) => {
               const url = URL.createObjectURL(res);
@@ -709,7 +714,7 @@ export class HeaderNavbarComponent implements OnInit {
               };
               img.onerror = () => {
                 this.profileImage = "assets/images/dummy-user.png";
-                URL.revokeObjectURL(url); 
+                URL.revokeObjectURL(url);
               };
             },
             error: (err) => {
@@ -721,7 +726,7 @@ export class HeaderNavbarComponent implements OnInit {
         }
       }
     } else {
-      if(loginData?.user?.profilePhoto){
+      if (loginData?.user?.profilePhoto) {
         this.commonService.getFiles(loginData.user.profilePhoto).subscribe({
           next: (res: Blob) => {
             const url = URL.createObjectURL(res);
@@ -732,19 +737,19 @@ export class HeaderNavbarComponent implements OnInit {
             };
             img.onerror = () => {
               this.profileImage = "assets/images/dummy-user.png";
-              URL.revokeObjectURL(url); 
+              URL.revokeObjectURL(url);
             };
           },
           error: (err) => {
             this.profileImage = "assets/images/dummy-user.png";
           }
         });
-      }  else {
+      } else {
         this.profileImage = "assets/images/dummy-user.png";
       }
     }
   }
-  toggleNotoficationOff(){
+  toggleNotoficationOff() {
     this.openNotification = false;
   }
 
