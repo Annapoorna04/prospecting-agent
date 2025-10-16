@@ -312,6 +312,7 @@ export class TimezoneService {
       'Greenwich Standard Time': 'Atlantic/Reykjavik',
       'UTC': 'UTC',
       'Arabian Standard Time': 'Asia/Dubai',
+      'Gulf Standard Time': 'Asia/Dubai',
       'Arab Standard Time': 'Asia/Riyadh',
       'SE Asia Standard Time': 'Asia/Bangkok',
       'Singapore Standard Time': 'Asia/Singapore',

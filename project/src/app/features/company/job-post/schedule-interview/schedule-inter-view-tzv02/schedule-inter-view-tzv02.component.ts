@@ -2028,6 +2028,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
         return 'America/Los_Angeles';
       } else if (interviewer.timeZoneName === 'Central European Time' && interviewer.utcOffset === '+01:00') {
         return 'Europe/Paris';
+      } else if (interviewer.timeZoneName === 'Gulf Standard Time' && interviewer.utcOffset === '+04:00') {
+        return 'Asia/Dubai';
       } else if (interviewer.timeZoneName === 'Greenwich Mean Time' && interviewer.utcOffset === '+00:00') {
         return 'Europe/London';
       }

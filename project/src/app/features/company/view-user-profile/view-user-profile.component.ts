@@ -346,10 +346,19 @@ export class ViewUserProfileComponent implements AfterViewInit {
         // but the frontend expects it as years. This normalization ensures consistent display.
         this.fetchedData.userSkills = (data.data.userSkills || []).map((s: any) => {
           const { years, months } = this.fromTotalMonths(s.yearsOfExperience || 0);
+          let skillName = s.skillName || '';
+          
+          // If skill name is missing, try to look it up from master data
+          if (!skillName || skillName.trim() === '') {
+            const masterSkill = this.masterData?.skills?.find((ms: any) => ms.skillID === s.skillID);
+            skillName = masterSkill?.skillName || '';
+          }
+          
           return {
             ...s,
             yearsOfExperience: years,
-            monthsOfExperience: months
+            monthsOfExperience: months,
+            skillName: skillName // Ensure skill name is included
           };
         });
         
@@ -397,6 +406,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
         // Initialize skills form array with existing skills
         this.initializeSkillsFormArray();
+        
+        // Ensure skill names are properly populated in fetched data
+        this.ensureSkillNamesInFetchedData();
 
         this.userSkills = this.fetchedData?.userSkills || [];
         this.setStates(this.fetchedData?.countryID);
@@ -552,7 +564,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     
     const result: any[] = [];
     
-    // Process current form skills (CREATE/UPDATE)
+    // Process current form skills (CREATE/UPDATE) - deduplicate by skillID
     const current = formSkills.map((s: any) => ({
       userSkillID: Number(s.userSkillID || 0),
       skillID: String(s.skillID),
@@ -562,14 +574,23 @@ export class ViewUserProfileComponent implements AfterViewInit {
       isPrimary: !!s.isPrimary,
     }));
     
+    // Deduplicate current skills by skillID - keep the last occurrence (most recent changes)
+    const deduplicatedCurrent = new Map();
+    current.forEach((skill: any) => {
+      if (skill.skillID) {
+        deduplicatedCurrent.set(skill.skillID, skill);
+      }
+    });
+    
     // Validate skills before processing
-    if (current.length > 0 && current[0].skillID) {
-      if (!this.validateSkills(current)) {
+    const skillsToProcess = Array.from(deduplicatedCurrent.values());
+    if (skillsToProcess.length > 0 && skillsToProcess[0].skillID) {
+      if (!this.validateSkills(skillsToProcess)) {
         return []; // Return empty array if validation fails
       }
       
       // Add CREATE/UPDATE actions for current skills
-      current.forEach((skill: any) => {
+      skillsToProcess.forEach((skill: any) => {
         result.push({
           ...skill,
           userProfileID,
@@ -579,7 +600,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
     }
     
     // Find deleted skills (skills that were in original but not in current)
-    const currentSkillIDs = new Set(current.map(s => s.skillID));
+    const currentSkillIDs = new Set(skillsToProcess.map(s => s.skillID));
     const deletedSkills = originalSkills.filter((originalSkill: any) => {
       // Only consider skills that have a userSkillID (existing skills, not new ones)
       return originalSkill.userSkillID && originalSkill.userSkillID > 0 && 
@@ -711,6 +732,17 @@ export class ViewUserProfileComponent implements AfterViewInit {
             this.initialSkillsArray = JSON.parse(JSON.stringify(currentSkills));
             // Update local fetchedData with the new skills to prevent reversion
             this.fetchedData.userSkills = currentSkills;
+            
+            // Ensure skill names are preserved in local data for display
+            this.fetchedData.userSkills = this.fetchedData.userSkills.map((skill: any) => {
+              if (!skill.skillName || skill.skillName.trim() === '') {
+                const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+                if (masterSkill?.skillName) {
+                  skill.skillName = masterSkill.skillName;
+                }
+              }
+              return skill;
+            });
           } else {
             // Skills weren't edited, keep the existing skills unchanged
             this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills || []));
@@ -870,6 +902,17 @@ export class ViewUserProfileComponent implements AfterViewInit {
         // Update skills from form array only if skills were actually edited
         if (this.skillsFormArray?.dirty) {
           this.fetchedData.userSkills = this.getSkillsFromFormArray();
+          
+          // Ensure skill names are preserved in local data for display
+          this.fetchedData.userSkills = this.fetchedData.userSkills.map((skill: any) => {
+            if (!skill.skillName || skill.skillName.trim() === '') {
+              const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+              if (masterSkill?.skillName) {
+                skill.skillName = masterSkill.skillName;
+              }
+            }
+            return skill;
+          });
         }
         
         // Update initialSkillsArray to prevent "unsaved changes" dialog
@@ -930,6 +973,17 @@ export class ViewUserProfileComponent implements AfterViewInit {
             // Update skills from form array only if skills were actually edited
             if (this.skillsFormArray?.dirty) {
               this.fetchedData.userSkills = this.getSkillsFromFormArray();
+              
+              // Ensure skill names are preserved in local data for display
+              this.fetchedData.userSkills = this.fetchedData.userSkills.map((skill: any) => {
+                if (!skill.skillName || skill.skillName.trim() === '') {
+                  const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+                  if (masterSkill?.skillName) {
+                    skill.skillName = masterSkill.skillName;
+                  }
+                }
+                return skill;
+              });
             }
             
             // Update initialSkillsArray to prevent "unsaved changes" dialog
@@ -1955,12 +2009,12 @@ export class ViewUserProfileComponent implements AfterViewInit {
               skillControl.get('skillID')?.setValue(newSkill.skillID.toString());
               skillControl.get('skillName')?.setValue(newSkill.skillName);
               
-              // Ensure the skill is added to master data for proper saving
+              // Ensure the skill is added to master data for proper saving (create new array to avoid extensibility issues)
               if (this.masterData?.skills && !this.masterData.skills.find((s: any) => s.skillID === newSkill.skillID)) {
-                this.masterData.skills.push({
+                this.masterData.skills = [...(this.masterData.skills || []), {
                   skillID: newSkill.skillID,
                   skillName: newSkill.skillName
-                });
+                }];
               }
             }
             
@@ -1974,7 +2028,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
             this.toastService.add({
               severity: 'success',
               summary: 'Success',
-              detail: `Skill "${newSkill.skillName}" added successfully.`,
+              detail: `Skill "${newSkill.skillName}" is now available.`,
               life: 3000
             });
           }
@@ -1984,7 +2038,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.toastService.add({
             severity: 'error',
             summary: 'Error',
-            detail: 'Failed to add new skill. Please try again.',
+            detail: error || 'Add skill failed.',
             life: 3000
           });
         })
@@ -1992,6 +2046,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
           // Hide loading indicator
           this.isAddingNewSkill = false;
         });
+      
+      // Add a timeout safety net to ensure loading state is always reset
+      setTimeout(() => {
+        if (this.isAddingNewSkill) {
+          console.warn('Loading state timeout - forcing reset of isAddingNewSkill');
+          this.isAddingNewSkill = false;
+        }
+      }, 10000); // 10 second timeout
     } else {
       // Skill already exists, just select it
       const existingSkill = this.masterData?.skills?.find(
@@ -2079,12 +2141,18 @@ export class ViewUserProfileComponent implements AfterViewInit {
         if (!skillName || skillName.trim() === '') {
           const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
           skillName = masterSkill?.skillName || '';          
-          // If still empty and this is a newly added skill, try to find it by checking if it's a recent addition
-          if (!skillName && skill.skillID && skill.skillID > 100000) {
-            // This might be a newly added skill that's not in master data yet
-            console.log(`Skill ${skill.skillID} appears to be newly added but not found in master data`);
-            // We'll keep skillName empty and let the form handle it
+          
+          // If still empty, try to refresh master data and look again
+          if (!skillName) {
+            this.refreshMasterDataForSkills();
+            // Use a temporary name while master data refreshes
+            skillName = `Loading...`;
           }
+        }
+        
+        // Ensure we always have a skill name to prevent N/A display
+        if (!skillName || skillName.trim() === '') {
+          skillName = `Unknown Skill (${skill.skillID})`;
         }
         
         formArray.push(new FormGroup({
@@ -2122,6 +2190,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
   getSkillsFromFormArray(): any[] {
     const formArray = this.skillsFormArray;
     const skills: any[] = [];
+    const seenSkills = new Set<string>(); // Track seen skill IDs to prevent duplicates
 
     for (const skillGroup of formArray.controls) {
       const skillFormGroup = skillGroup as FormGroup;
@@ -2133,7 +2202,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
       const monthsOfExperience = skillFormGroup.get('monthsOfExperience')?.value;
       const isPrimary = skillFormGroup.get('isPrimary')?.value;
 
-      if (skillID) {
+      if (skillID && !seenSkills.has(skillID)) {
         // Validate experience before adding to skills array
         const totalMonths = this.toTotalMonths(yearsOfExperience, monthsOfExperience);
         const totalYears = totalMonths / 12;
@@ -2142,13 +2211,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
           this.toastService.add({
             severity: 'error',
             summary: 'Invalid Experience',
-            detail: `Experience for ${skillID} cannot exceed 80 years. Current: ${totalYears.toFixed(1)} years.`,
+            detail: `Experience for ${skillName || skillID} cannot exceed 80 years. Current: ${totalYears.toFixed(1)} years.`,
             life: 5000
           });
           return []; // Return empty array if validation fails
         }
         
-        skills.push({
+        seenSkills.add(skillID);
+        const skillData = {
           userProfileID: userProfileID,
           userSkillID: userSkillID,
           isPrimary: isPrimary,
@@ -2159,7 +2229,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
           modifiedBy: null,
           modifiedDate: null,
           isActive: true,
-        });
+        };
+        
+        skills.push(skillData);
       }
     }
 
@@ -2211,7 +2283,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
             // Update the profile
             this.updateProfileField('location', locationID);
           } else {
-            console.error('Invalid location format:', locationParts);
             this.toastService.add({
               severity: 'error',
               summary: 'Location Error',
@@ -2229,7 +2300,6 @@ export class ViewUserProfileComponent implements AfterViewInit {
           // Update the profile
           this.updateProfileField('location', locationID);
         } else {
-          console.error('Unexpected location value type:', typeof locationID, locationID);
           this.toastService.add({
             severity: 'error',
             summary: 'Location Error',
@@ -2354,6 +2424,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
     // Initialize skills form array (this handles the conversion from total months to years/months)
     this.initializeSkillsFormArray();
     
+    // Clean up any duplicate skills in the form array
+    this.removeDuplicateSkillsFromFormArray();
+    
     // Mark the form array as pristine to prevent unwanted processing
     this.skillsFormArray.markAsPristine();
   }
@@ -2364,10 +2437,52 @@ export class ViewUserProfileComponent implements AfterViewInit {
     // Mark the form array as pristine to prevent unwanted processing
     this.skillsFormArray.markAsPristine();
   }
+
+  /**
+   * Remove duplicate skills from the form array to prevent duplicate entries
+   */
+  private removeDuplicateSkillsFromFormArray(): void {
+    const formArray = this.skillsFormArray;
+    const seenSkills = new Map<string, number>(); // skillID -> index
+    const indicesToRemove: number[] = [];
+
+    // Find duplicates
+    for (let i = 0; i < formArray.controls.length; i++) {
+      const skillGroup = formArray.controls[i] as FormGroup;
+      const skillID = skillGroup.get('skillID')?.value;
+
+      if (skillID) {
+        if (seenSkills.has(skillID)) {
+          // This is a duplicate, mark for removal
+          indicesToRemove.push(i);
+        } else {
+          seenSkills.set(skillID, i);
+        }
+      }
+    }
+
+    // Remove duplicates (in reverse order to maintain indices)
+    indicesToRemove.reverse().forEach(index => {
+      formArray.removeAt(index);
+    });
+
+    // If we removed duplicates, show a notification
+    if (indicesToRemove.length > 0) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Skills Removed',
+        detail: `Removed ${indicesToRemove.length} duplicate skill(s) from the form.`,
+        life: 3000
+      });
+    }
+  }
   
   saveSkills(): void {
     
     if (this.skillsFormArray.valid) {
+      // Clean up any duplicate skills before saving
+      this.removeDuplicateSkillsFromFormArray();
+      
       const skills = this.getSkillsFromFormArray();
       
       if (skills.length > 0 && skills[0].skillID) {
@@ -2376,9 +2491,10 @@ export class ViewUserProfileComponent implements AfterViewInit {
           return; // Stop if validation fails
         }
         
+        const skillsWithNames = this.ensureSkillNamesArePopulated(skills);
         
-        // Update the profile with new skills
-        this.fetchedData.userSkills = skills;
+        // Update the profile with new skills - ensure skill names are populated
+        this.fetchedData.userSkills = skillsWithNames;
         
         // Mark skills form array as dirty to ensure buildSkillDiff is used in preparePayload
         this.skillsFormArray.markAsDirty();
@@ -2394,8 +2510,9 @@ export class ViewUserProfileComponent implements AfterViewInit {
             this.loadingService.hideLoading();
             
             if (response.success) {
-              // Update local data to reflect changes
-              this.fetchedData.userSkills = skills;
+              // Update local data to reflect changes - ensure skill names are populated
+              const finalSkills = this.ensureSkillNamesArePopulated(skills);
+              this.fetchedData.userSkills = finalSkills;
               
               // Update the initialSkillsArray to prevent "unsaved changes" dialog
               this.initialSkillsArray = JSON.parse(JSON.stringify(this.fetchedData.userSkills));
@@ -2431,7 +2548,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
             }
           },
           error: (error: any) => {
-            console.error('Skills update error:', error);
+          
             this.loadingService.hideLoading();
             this.toastService.add({
               severity: 'error',
@@ -2539,7 +2656,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         this.loadingService.hideLoading();
       },
       error: (error: any) => {
-        console.error('Profile update error:', error);
+        
         this.toastService.add({
           severity: 'error',
           summary: 'Error',
@@ -2698,6 +2815,78 @@ export class ViewUserProfileComponent implements AfterViewInit {
     });
   }
 
+  /**
+   * Refresh master data to get the latest skills, especially for newly added ones
+   */
+  private refreshMasterDataForSkills(): void {
+    this.commonService.getMasterData().subscribe({
+      next: (masterData) => {
+        if (masterData?.skills) {
+          this.masterData.skills = masterData.skills;
+          
+          // Update the store with new master data (create a new object to avoid extensibility issues)
+          this.store.dispatch(loadMasterDataAction({ masterData: { ...masterData } }));
+          
+          // Reinitialize skills form array with updated master data
+          this.initializeSkillsFormArray();
+          
+          // Force change detection to update the UI
+          this.changeDetectorRef.detectChanges();
+        }
+      },
+      error: (error) => {
+        console.error('Error refreshing master data for skills:', error);
+      }
+    });
+  }
+
+  /**
+   * Ensure skill names are properly populated in fetched data from master data
+   */
+  private ensureSkillNamesInFetchedData(): void {
+    if (this.fetchedData?.userSkills && this.masterData?.skills) {
+      this.fetchedData.userSkills = this.fetchedData.userSkills.map((skill: any) => {
+        if (!skill.skillName || skill.skillName.trim() === '') {
+          const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+          if (masterSkill?.skillName) {
+            skill.skillName = masterSkill.skillName;
+          }
+        }
+        return skill;
+      });
+    }
+  }
+
+  /**
+   * Ensure skill names are populated for a given skills array
+   */
+  private ensureSkillNamesArePopulated(skills: any[]): any[] {
+    return skills.map((skill: any) => {
+      // If skill name is already populated, keep it
+      if (skill.skillName && skill.skillName.trim() !== '') {
+        return skill;
+      }
+      
+      // Try to find the skill name from master data
+      const masterSkill = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+      if (masterSkill?.skillName) {
+        return {
+          ...skill,
+          skillName: masterSkill.skillName
+        };
+      }
+      
+      // If we can't find the skill name, trigger a master data refresh and use a fallback
+      this.refreshMasterDataForSkills();
+      
+      // Use a fallback name
+      return {
+        ...skill,
+        skillName: `Unknown Skill (${skill.skillID})`
+      };
+    });
+  }
+
   // Enhanced saveNewSkill method for adding new skills
   async saveNewSkill(label: string): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -2718,6 +2907,7 @@ export class ViewUserProfileComponent implements AfterViewInit {
         resolve(existingSkill);
         return;
       }
+      
 
       // Use the exact same payload format as post-job component
       const payload = {
@@ -2728,34 +2918,92 @@ export class ViewUserProfileComponent implements AfterViewInit {
 
       this.loadingService.showLoading();
 
-      // Use the job post service to add the skill
+      // Use the job post service to add the skill (exact same approach as post-job component)
       this.jobPostService.getAddSkill(payload).subscribe({
         next: (response: any) => {
+          
           if (response?.success) {
-            this.loadingService.hideLoading();
+            // If data is false, it means the skill already exists in the database
+            // This is still a success case - the skill is available for use
+            if (response.data === false) {
+              
+              // Refresh master data to get the existing skill
+              this.commonService.getMasterData().subscribe({
+                next: (masterData) => {
+                  this.loadingService.hideLoading();
+                  const updatedSkills = masterData?.skills || [];
+                  const matchedSkill = updatedSkills.find(
+                    (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
+                  );
+
+                  if (matchedSkill) {
+                    // Ensure the skill name is properly set
+                    const skillWithName = {
+                      ...matchedSkill,
+                      skillName: matchedSkill.skillName || label.trim()
+                    };
+                    resolve(skillWithName);
+                  } else {
+                    // If still not found, create a skill with the label and a reasonable ID
+                    const tempSkill = {
+                      skillID: Date.now(), // Temporary ID
+                      skillName: label.trim(),
+                    };
+                    // Add to master data for future lookups
+                    if (this.masterData?.skills) {
+                      this.masterData.skills = [...(this.masterData.skills || []), tempSkill];
+                    }
+                    resolve(tempSkill);
+                  }
+                },
+                error: (error) => {
+                  this.loadingService.hideLoading();
+                  // Create a temporary skill as fallback
+                  const tempSkill = {
+                    skillID: Date.now(),
+                    skillName: label.trim(),
+                  };
+                  resolve(tempSkill);
+                }
+              });
+              return;
+            }
             
-            // Create temporary skill first (same as post-job component)
+            // Create temporary skill first (when data contains the new skill info)
             const tempSkill = {
-              skillID: response.data?.skillID || response.data?.id || Date.now(),
+              skillID: response.data?.skillID || Date.now(),
               skillName: label.trim(),
             };
+            
+            
+            // Add to master data immediately (create new array to avoid extensibility issues)
+            if (this.masterData?.skills) {
+              this.masterData.skills = [...(this.masterData.skills || []), tempSkill];
+            }
             
             // Refresh master data to get the real skill (same as post-job component)
             this.commonService.getMasterData().subscribe({
               next: (masterData) => {
+                this.loadingService.hideLoading();
                 const updatedSkills = masterData?.skills || [];
                 const matchedSkill = updatedSkills.find(
                   (e: any) => e?.skillName?.trim().toLowerCase() === label.trim().toLowerCase()
                 );
 
                 if (matchedSkill) {
-                  resolve(matchedSkill);
+                  // Ensure the skill name is properly set
+                  const skillWithName = {
+                    ...matchedSkill,
+                    skillName: matchedSkill.skillName || label.trim()
+                  };
+                  resolve(skillWithName);
                 } else {
                   // Fallback to temporary skill if not found in refreshed data
                   resolve(tempSkill);
                 }
               },
               error: (error) => {
+                this.loadingService.hideLoading();
                 console.error('Error refreshing master data:', error);
                 // Fallback to temporary skill
                 resolve(tempSkill);
@@ -2763,13 +3011,14 @@ export class ViewUserProfileComponent implements AfterViewInit {
             });
           } else {
             this.loadingService.hideLoading();
-            reject(response?.message || 'Failed to add skill');
+            console.error('saveNewSkill - API returned success: false:', response);
+            reject('Add skill failed.');
           }
         },
         error: (error) => {
           this.loadingService.hideLoading();
           console.error('Error adding skill:', error);
-          reject(error?.message || 'Failed to add skill');
+          reject(error?.error?.message || 'Failed to add skill.');
         }
       });
     });
