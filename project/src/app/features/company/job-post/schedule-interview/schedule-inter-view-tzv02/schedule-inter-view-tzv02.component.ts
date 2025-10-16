@@ -2143,7 +2143,6 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
     let timezone = '';
 
     if (interviewer.userProfiles?.user?.countryID || interviewer.userProfiles?.userDetails?.stateID) {
-
       if (interviewer.userProfiles?.userDetails?.stateID && interviewer.userProfiles?.user?.countryID) {
         location = `${interviewer.userProfiles.userDetails.stateID}, ${interviewer.userProfiles.user.countryID}`;
       } else if (interviewer.userProfiles?.user?.countryID) {
@@ -2153,15 +2152,14 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       }
     }
 
+    // Always prioritize timeZoneName and utcOffset from API response
     if (interviewer.timeZoneName && interviewer.utcOffset) {
-
-      const timezoneParts = interviewer.timeZoneName.split(' ');
-      const cityRegion = timezoneParts[0];
-      const offset = interviewer.utcOffset;
-
-      timezone = `${cityRegion} (${offset})`;
+      // Convert to IANA timezone for better display
+      const ianaTimezone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
+      const abbreviation = this.timezoneService.getTimezoneAbbreviation(ianaTimezone);
+      timezone = `${abbreviation} (${interviewer.utcOffset})`;
     } else {
-
+      // Fallback to countryID-based timezone only if API data is not available
       if (interviewer.userProfiles?.user?.countryID) {
         try {
           const countryTimezone = this.timezoneService.getTimezoneByCountryId(interviewer.userProfiles.user.countryID);
@@ -2456,6 +2454,21 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       const existingInterviewer = this.allInterviewers[existingInterviewerIndex];
       this.allInterviewers.splice(existingInterviewerIndex, 1);
       
+      // Update timezone info from API if available
+      if (availabilityData.timeZoneName) {
+        existingInterviewer.timeZoneName = availabilityData.timeZoneName;
+      }
+      if (availabilityData.utcOffset) {
+        existingInterviewer.utcOffset = availabilityData.utcOffset;
+      }
+      
+      // Update zoneLabel using API timezone data
+      if (availabilityData.timeZoneName && availabilityData.utcOffset) {
+        const zoneIana = this.timezoneService.resolveToIana(availabilityData.timeZoneName);
+        const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
+        existingInterviewer.zoneLabel = `${zoneIana} (${zoneAbbr})`;
+      }
+      
       // Mark as newly added from search and add to the beginning
       existingInterviewer.isNewlyAddedFromSearch = true;
       this.allInterviewers.unshift(existingInterviewer);
@@ -2474,6 +2487,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       ...interviewer,
       userAvailabilityDateTime: availabilityData.userAvailabilityDateTime || [],
       userAvailabilityDayTime: availabilityData.userAvailabilityDayTime || [],
+      timeZoneName: availabilityData.timeZoneName || interviewer.timeZoneName,
+      utcOffset: availabilityData.utcOffset || interviewer.utcOffset,
       isAvailable: true,
       availabilityChecked: true,
       isNewlyAddedFromSearch: true,
@@ -3435,11 +3450,17 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
   private filterInterviewerPastTimeSlots(slots: Slot[], interviewer: Interviewer): Slot[] {
     let interviewerZone: string;
-    if (interviewer.timeZoneName && interviewer.utcOffset) {
-
-      interviewerZone = this.getInterviewerIanaZoneFromAPI(interviewer);
+    
+    // Always prioritize timeZoneName from API response
+    if (interviewer.timeZoneName) {
+      interviewerZone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
+      if (interviewerZone && interviewerZone !== 'UTC') {
+        // Successfully got timezone from API, use it
+      } else {
+        interviewerZone = '';
+      }
     } else {
-
+      // Fallback to countryID only if timeZoneName is not available
       if (interviewer.userProfiles?.user?.countryID) {
         try {
           interviewerZone = this.timezoneService.resolveToIana(
@@ -4106,13 +4127,23 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
   private getInterviewerIanaTimezone(interviewer: any): string {
     try {
+      // Always prioritize timeZoneName from API response
       if (interviewer.timeZoneName) {
         const ianaTimezone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
+        if (ianaTimezone && ianaTimezone !== 'UTC') {
+          return ianaTimezone;
+        }
+      }
+      
+      // Fallback to countryID only if timeZoneName is not available
+      const countryID = interviewer.userProfiles?.user?.countryID;
+      if (countryID) {
+        const countryTimezone = this.timezoneService.getTimezoneByCountryId(countryID);
+        const ianaTimezone = this.timezoneService.resolveToIana(countryTimezone);
         return ianaTimezone;
       }
-      const countryTimezone = this.timezoneService.getTimezoneByCountryId(interviewer.userProfiles?.user?.countryID || 0);
-      const ianaTimezone = this.timezoneService.resolveToIana(countryTimezone);
-      return ianaTimezone;
+      
+      return 'UTC';
     } catch (error) {
       return 'UTC';
     }
@@ -4234,12 +4265,21 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   }
 
   private resolveInterviewerIanaZone(interviewer: any): string {
-
-    const byApi = interviewer?.timeZoneName ? this.timezoneService.resolveToIana(interviewer.timeZoneName) : null;
-    if (byApi) return byApi;
+    // Always prioritize timeZoneName from API response
+    if (interviewer?.timeZoneName) {
+      const ianaZone = this.timezoneService.resolveToIana(interviewer.timeZoneName);
+      if (ianaZone && ianaZone !== 'UTC') {
+        return ianaZone;
+      }
+    }
+    
+    // Fallback to countryID only if timeZoneName is not available
     const countryId = interviewer?.userProfiles?.user?.countryID;
-    if (countryId) return this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(countryId));
-    return '';
+    if (countryId) {
+      return this.timezoneService.resolveToIana(this.timezoneService.getTimezoneByCountryId(countryId));
+    }
+    
+    return 'UTC';
   }
 
 
