@@ -1164,7 +1164,7 @@ export class CandidateService {
     }
 
     getUserCertificates(userId: number): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Candidate/getusercertificates?userID=${userId}`;
+        const url = `${environment.aggBaseUrl}/Candidate/getusercertificate?userID=${userId}`;
         return this.http.get<any>(url);
     }
 
