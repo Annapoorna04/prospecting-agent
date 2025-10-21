@@ -949,6 +949,12 @@ export class CompanyDashboardComponent implements OnInit {
     this.router.navigate(['/company/jobs/post-job']);
   }
 
+  showAiHiringPopup(): void {
+    this.router.navigate(['/company/jobs'], { 
+      queryParams: { showAiHiringPopup: 'true' } 
+    });
+  }
+
   goToSearchCandidates() {
     this.router.navigate(['/company/search-candidates']);
   }

@@ -22,7 +22,7 @@
                                 <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
                                 <div class="empty-actions">
                                     <button pButton
-                                        class="cta cta-job-post" (click)="goToPostJob()">
+                                        class="cta cta-job-post" (click)="showAiHiringPopup()">
                                         Post new job
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -51,7 +51,6 @@
                     </div>
                     <!-- Search and Date Filter Section - Only for COMPANY_ADMIN -->
                     <div class="filters-row d-flex justify-content-end align-items-end flex-wrap gap-3 mb-3" style="margin-top: -4px;">
-                        <!-- Search Dropdown -->
                         <div class="search-filter-container">
                             <label class="filter-label">View as</label>
                             <p-dropdown [options]="searchUsers" [(ngModel)]="selectedUser" optionLabel="displayName"
@@ -400,18 +399,18 @@
 (onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>                                                
                         </div>
                         <div class="dashboard-graph-section">
-                            <div class="dashboard-summary-container" style="width: 100% !important; height: 364px !important;">
+                            <div class="dashboard-summary-container" style="width: 100% !important; height: 306px !important; margin: 13px 0px 0px 0px !important;">
                                 <div class="dashboard-summary-row">
                                     <!-- Total Interviews -->
                                     <div class="dashboard-summary-col">
-                                        <div class="summary-total-card" style="width: 100% !important;"
+                                        <div class="summary-total-card" style="width: 100% !important; margin: 6px 0px 10px 0px !important;"
                                             [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
                                             (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
                                             <div class="summary-total-value">{{
                                                 getJobInterviewTotal() }}</div>
                                             <div class="summary-total-label">Total Interviews</div>
                                         </div>
-                                        <div class="summary-status-row">
+                                        <div class="summary-status-row" style="margin-bottom: 10px !important;">
                                             <div class="summary-status-card"
                                                 [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
                                                 (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">

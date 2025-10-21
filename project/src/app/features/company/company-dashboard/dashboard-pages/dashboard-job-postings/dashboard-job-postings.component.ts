@@ -256,6 +256,12 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     this.router.navigateByUrl('/company/jobs/post-job');
   }
 
+  showAiHiringPopup(): void {
+    this.router.navigate(['/company/jobs'], { 
+      queryParams: { showAiHiringPopup: 'true' } 
+    });
+  }
+
   toggleMenu(index: number) {
     // Close other menus and toggle current one
     if (this.openMenuIndex === index) {

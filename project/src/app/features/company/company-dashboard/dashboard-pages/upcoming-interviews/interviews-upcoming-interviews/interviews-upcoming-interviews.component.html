@@ -5,7 +5,12 @@
     </div>
     <div class="job-postings-list">
         <div *ngIf="loading" class="loading-spinner">Loading...</div>
-        <div *ngIf="!loading && interviewData.length === 0" class="no-results">No upcoming interviews found.</div>
+        <div *ngIf="!loading && interviewData.length === 0" class="empty-state">
+            <div class="empty-state-icon">
+                <img src="assets/images-v2/No-Interviews-Scheduled-Yet.svg"/>
+            </div>
+            <div class="empty-state-text">No upcoming interviews found</div>
+        </div>
         <div *ngFor="let interview of interviewData" class="job-card">
             <div class="job-card-header">
                 <div>

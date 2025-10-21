@@ -68,6 +68,38 @@
   line-height: 130%;
 }
 
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  height: 200px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.empty-state-icon {
+  margin-bottom: 16px;
+  
+  img {
+    width: 79px;
+    height: 79px;
+    display: block;
+  }
+}
+
+.empty-state-text {
+  color: #004d73;
+  font-family: Poppins;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  margin-bottom: 8px;
+}
+
 @media (max-width: 600px) {
   .recent-activities-container {
     padding: 16px 6px;

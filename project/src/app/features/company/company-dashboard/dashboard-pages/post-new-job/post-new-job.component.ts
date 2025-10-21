@@ -18,6 +18,12 @@ export class PostNewJobComponent {
   navigateToPostNewJob() {
     this.router.navigate(['company/jobs/post-job']);
   }
+
+  showAiHiringPopup(): void {
+    this.router.navigate(['/company/jobs'], { 
+      queryParams: { showAiHiringPopup: 'true' } 
+    });
+  }
   navigateToInviteCompanyMember() {
     this.inviteType = 'company';
     this.showInviteDialog = true;

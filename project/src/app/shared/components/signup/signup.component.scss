@@ -586,66 +586,128 @@
   }
 }
 
-.tc-section-title {
-  font-weight: bold;
-  font-size: 1.1rem;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
+::ng-deep .p-dialog {
+  .p-dialog-header {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 1rem 1.5rem;
+    
+    .p-dialog-title {
+      color: #1F2937;
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+    }
+    
+    .p-dialog-header-icon {
+      color: #6B7280;
+      font-size: 1.2rem;
+      transition: color 0.2s;
+      
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
 }
 
-.tc-popup-list {
-  margin-left: 0;
-  padding-left: 0;
-  font-family: 'Poppins', sans-serif;
+::ng-deep .p-dialog .p-dialog-content {
+  border-radius: 12px !important;
+  .signup-tc {
+    font-family: 'Poppins', sans-serif;
+    color: #344054;
+    background: transparent;
+    
+    .tc-main-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 1.2em;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .tc-intro {
+      font-size: 14px;
+      margin-bottom: 1.2em;
+      color: #444;
+      text-align: left;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .tc-section-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 18px;
+      margin-bottom: 8px;
+      color: #000000;
+    }
+    
+    .tc-popup-list {
+      margin-left: 0;
+      padding-left: 0;
+      font-family: 'Poppins', sans-serif;
+      
+      .tc-list-item {
+        font-size: 14px;
+        font-weight: 300;
+        line-height: 22px;
+        text-align: justify;
+        color: #627e9a;
+        font-family: "Inter", sans-serif;
+        margin-bottom: 0.5em;
+        padding-left: 1.5em;
+        position: relative;
+        
+        &::before {
+          content: "\2022";
+          position: absolute;
+          left: 0;
+          color: #333;
+        }
+      }
+    }
+    
+    .tc-contact {
+      font-size: 1rem;
+      margin-top: 1.5em;
+      color: #444;
+      text-align: left;
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .tc-contact-link {
+      color: #1ba80f !important;
+      text-decoration: underline;
+      font-weight: 500;
+      font-family: 'Poppins', sans-serif;
+      transition: color 0.2s;
+      
+      &:hover, &:focus {
+        color: #1ca80f8f !important; 
+        text-decoration: underline;
+      }
+    }
+  }
 }
 
-.tc-list-item {
-  margin-bottom: 0.5em;
-  padding-left: 1.5em;
-  position: relative;
-  font-family: 'Poppins', sans-serif;
-}
-
-.tc-list-item::before {
-  content: "\2022";
-  position: absolute;
-  left: 0;
-  color: #333;
-}
-
-.tc-main-title {
-  font-size: 1.5rem;
-  font-weight: bold;
+::ng-deep .p-dialog .signup-tc-btn {
   text-align: center;
-  margin-bottom: 1.2em;
-  font-family: 'Poppins', sans-serif;
-}
-
-.tc-intro {
-  font-size: 1rem;
-  margin-bottom: 1.2em;
-  color: #444;
-  text-align: left;
-  font-family: 'Poppins', sans-serif;
-}
-
-.tc-contact {
-  font-size: 1rem;
-  margin-top: 1.5em;
-  color: #444;
-  text-align: left;
-  font-family: 'Poppins', sans-serif;
-}
-
-.tc-contact-link {
-  color: #22BD52;
-  text-decoration: underline;
-  font-weight: 500;
-  font-family: 'Poppins', sans-serif;
-  transition: color 0.2s;
-}
-
-.tc-contact-link:hover, .tc-contact-link:focus {
-  color: #1ca80f8f; 
-  text-decoration: underline;
+  margin-top: 1rem;
+  
+  .hb-btn, .p-button-primary {
+    background: #22BD52 !important;
+    border: 1px solid #22BD52 !important;
+    color: #FFF !important;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    
+    &:hover {
+      background: darken(#22BD52, 5%) !important;
+      border-color: darken(#22BD52, 5%) !important;
+    }
+  }
 }

@@ -240,9 +240,9 @@
 
 <!-- Terms & Conditions Dialog -->
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: '350px' }"
-  [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}">
+  [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [closable]="true" [modal]="true">
   <div [innerHTML]="termsContent"></div>
   <div class="signup-tc-btn mb-2">
-    <button pButton type="submit" (click)="agreeToTerms()" class="btn btn-success" label="I agree"></button>
+    <button pButton type="submit" (click)="agreeToTerms()" class="hb-btn p-button-primary" label="I agree"></button>
   </div>
 </p-dialog>

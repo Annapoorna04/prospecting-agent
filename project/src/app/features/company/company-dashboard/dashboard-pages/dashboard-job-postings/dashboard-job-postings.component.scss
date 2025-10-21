@@ -21,6 +21,8 @@
   padding: 40px 20px;
   text-align: center;
   height: 200px;
+  width: 100%;
+  margin: 0 auto;
   
   .empty-state-icon {
     margin-bottom: 16px;
@@ -94,6 +96,11 @@
   display: flex;
   // gap: 24px;
   overflow: scroll;
+  
+  &:has(.empty-state) {
+    justify-content: center;
+    align-items: center;
+  }
 }
 
 .job-card {

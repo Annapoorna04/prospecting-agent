@@ -196,6 +196,9 @@ export class JobPostDashboardComponent implements OnInit, OnDestroy {
       }
       this.startDate = params?.startDate
       this.endDate = params?.endDate
+      if (params?.showAiHiringPopup === 'true') {
+        this.showAiHiringPopup();
+      }
     })
   }
 
