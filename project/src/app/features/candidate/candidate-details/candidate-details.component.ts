@@ -799,7 +799,7 @@ export class CandidateDetailsComponent implements OnInit {
       firstName: new FormControl(this.loginData?.user?.firstName || '', { nonNullable: true, validators: [Validators.required] }),
       lastName: new FormControl(this.loginData?.user?.lastname || '', { nonNullable: true, validators: [Validators.required] }),
       email: new FormControl(this.loginData?.user?.email || '', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(15)] }),
+      phoneNumber: new FormControl(this.loginData?.user?.phoneNumber || '', { nonNullable: true, validators: [Validators.required, this.phoneNumberValidator.bind(this)] }),
       countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [Validators.required] }),
       stateID: new FormControl('', { validators: [Validators.required] }),
       cityID: new FormControl('', { validators: [Validators.required] }),
@@ -2427,6 +2427,35 @@ export class CandidateDetailsComponent implements OnInit {
   isBasicDetailsInvalid(): boolean {
     return !this.candidateFormGroup.valid;
   }
+
+  isPhoneNumberInvalid(): boolean {
+    const phoneControl = this.candidateFormGroup?.get('phoneNumber');
+    if (!phoneControl) return false;
+    
+    // Check if the phone number control has validation errors
+    const errors = phoneControl.errors;
+    if (errors && errors['invalidPhoneNumber']) {
+      return true;
+    }
+    
+    // Also check if the phone number doesn't match any valid pattern
+    const phoneNumber = phoneControl.value;
+    if (!phoneNumber) return false;
+    
+    const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
+    
+    // Check against all valid patterns
+    const validationRules = [
+      { pattern: /^[6-9]\d{9}$/ }, // India
+      { pattern: /^[2-9]\d{9}$/ }, // US/Canada
+      { pattern: /^[1-9]\d{9,10}$/ }, // UK
+      { pattern: /^[2-9]\d{7,8}$/ }, // UAE
+    ];
+    
+    // If number doesn't match any pattern, it's invalid
+    const isValid = validationRules.some(rule => rule.pattern.test(numberOnly));
+    return !isValid;
+  }
   onNext() {
     if (this.activeSection === 1) {
       this.markAllAsTouched(this.candidateFormGroup);
@@ -3841,6 +3870,38 @@ export class CandidateDetailsComponent implements OnInit {
     }
     return null;
   }
+  phoneNumberValidator(control: AbstractControl): { [key: string]: any } | null {
+    const phoneNumber = control.value;
+    if (!phoneNumber) return null;
+    
+    // Remove all non-digit characters
+    const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
+    
+    // First, try to validate using the existing validation logic
+    const validationResult = this.validateNumberAgainstCountries(numberOnly);
+    if (validationResult) {
+      return null; // Valid phone number
+    }
+    
+    // If validation fails, check if it's a valid format for any supported country
+    const validationRules = [
+      { countryCode: '+91', pattern: /^[6-9]\d{9}$/, countries: ['India'] },
+      { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
+      { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: ['United Kingdom'] },
+      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: ['United Arab Emirates'] },
+    ];
+    
+    // Check if the number matches any valid pattern
+    for (const rule of validationRules) {
+      if (rule.pattern.test(numberOnly)) {
+        return null; // Valid for at least one country
+      }
+    }
+    
+    // If no pattern matches, it's invalid
+    return { invalidPhoneNumber: { value: phoneNumber } };
+  }
+
   private validateNumberAgainstCountries(phoneNumber: string): { countryCode: string; number: string; preferredCountry?: string } | null {
     if (!this.masterData?.countries || !phoneNumber) return null;
     const selectedCountryID = this.candidateFormGroup?.get('countryID')?.value;
@@ -3854,7 +3915,7 @@ export class CandidateDetailsComponent implements OnInit {
       { countryCode: '+86', pattern: /^[1-9]\d{10}$/, countries: ['China'] },
       { countryCode: '+81', pattern: /^[1-9]\d{9}$/, countries: ['Japan'] },
       { countryCode: '+82', pattern: /^[1-9]\d{9}$/, countries: ['South Korea'] },
-      { countryCode: '+971', pattern: /^[2-9]\d{8}$/, countries: ['United Arab Emirates'] },
+      { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: ['United Arab Emirates'] },
     ];
     for (const rule of validationRules) {
       if (rule.pattern.test(phoneNumber)) {
@@ -3957,6 +4018,13 @@ export class CandidateDetailsComponent implements OnInit {
             preferredCountry: 'India'
           };
         }
+        if (rule.countryCode === '+971') {
+          return {
+            countryCode: '+971',
+            number: phoneNumber,
+            preferredCountry: 'United Arab Emirates'
+          };
+        }
         return { countryCode: rule.countryCode, number: phoneNumber };
       }
     }
@@ -3987,6 +4055,9 @@ export class CandidateDetailsComponent implements OnInit {
       case '+49':
         const isValidDE = /^[1-9]\d{10,11}$/.test(phoneNumber);
         return isValidDE;
+      case '+971':
+        const isValidUAE = /^[2-9]\d{7,8}$/.test(phoneNumber);
+        return isValidUAE;
       default:
         const isValidDefault = /^\d{7,15}$/.test(phoneNumber);
         return isValidDefault;
@@ -4011,6 +4082,9 @@ export class CandidateDetailsComponent implements OnInit {
     } else if (selectedCountry.countryName === 'India') {
       correctCountryCode = '+91';
       correctCountryName = 'India';
+    } else if (selectedCountry.countryName === 'United Arab Emirates') {
+      correctCountryCode = '+971';
+      correctCountryName = 'United Arab Emirates';
     }
     const countryDetail = this.masterData.countries.find((c: any) =>
       c.countryName === correctCountryName && c.isdCode

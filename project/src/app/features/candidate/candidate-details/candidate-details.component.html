@@ -231,7 +231,7 @@
         <!-- No Back button on first page -->
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid" (click)="onNext()">
+        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid || isPhoneNumberInvalid()" (click)="onNext()">
           Next
         </button>
       </div>
