@@ -26,9 +26,14 @@
           </div>
           
                 <div class="profile-details">
+                  <div class="profile-name-section">
                   <h2 class="profile-name">
               {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}
             </h2>
+                    <button class="profile-edit-button" (click)="openProfileEditModal()" pTooltip="Edit Profile" tooltipPosition="bottom">
+                      <img class="profile-edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button>
+                  </div>
                   
                   <div class="profile-info">
                     <div class="info-item">
@@ -39,6 +44,18 @@
                     <div class="info-item">
                       <span class="material-symbols-outlined info-icon">call</span>
                       <span class="info-text">{{ user.mobile }}</span>
+            </div>
+
+                    <div class="info-item" *ngIf="userDetails?.address || userDetails?.stateID || user.countryID">
+                      <span class="material-symbols-outlined info-icon">location_on</span>
+                      <span class="info-text">
+                        {{ userDetails?.address }}{{ userDetails?.stateID ? ', ' + (userDetails.stateID | idToNamePipe : "stateID" | async) : '' }}{{ user.countryID ? ', ' + (user.countryID | idToNamePipe : "countryID" | async) : '' }}
+                      </span>
+                    </div>
+
+                    <div class="info-item" *ngIf="userDetails?.overallExperience">
+                      <span class="material-symbols-outlined info-icon">work</span>
+                      <span class="info-text">{{ userDetails.overallExperience }}+ years experience</span>
             </div>
           </div>
           
@@ -60,56 +77,72 @@
           </div>
           </div>
           
-            <div class="view-resume-card" (click)="viewResume()">
-              <div class="view-resume-content">
-                <span class="view-resume-text">View Resume</span>
-                <span class="material-symbols-outlined view-resume-arrow">arrow_forward</span>
-        </div>
-      </div>
-    </div>
 
-          <div class="col-lg-8 col-md-7 col-12 right-content-wrapper">
-            <div class="nav-tabs-container">
-              <div class="nav-tabs">
+      <!-- Navigation Menu Card -->
+      <div class="navigation-card">
+        <div class="navigation-card-content">
+          <h3 class="navigation-title">Profile Sections</h3>
+          <div class="nav-menu">
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'Basic details'"
                   (click)="scrollToSection('basic-details')">
                   Basic Details
         </button>
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
+                  [class.active]="activeSection === 'Resume Update'"
+                  (click)="scrollToSection('resume-update')">
+                  Resume Update
+        </button>
+        <button 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'Personal Details'"
                   (click)="scrollToSection('personal-details')">
                   Personal Info
         </button>
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'key Skills'"
                   (click)="scrollToSection('key-skills')">
                  Skills
         </button>
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'Work Experience'"
                   (click)="scrollToSection('employment')">
                   Work Experience
         </button>
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'Education'"
                   (click)="scrollToSection('education')">
                   Education
         </button>
         <button 
-                  class="nav-tab" 
+              class="nav-menu-item" 
                   [class.active]="activeSection === 'Certificates'"
                   (click)="scrollToSection('certificates')">
                   Certificates
         </button>
+            <button 
+              class="nav-menu-item" 
+              [class.active]="activeSection === 'Job Preference'"
+              (click)="scrollToSection('job-preference')">
+              Job Preference
+            </button>
+            <button 
+              class="nav-menu-item" 
+              [class.active]="activeSection === 'Work Permits'"
+              (click)="scrollToSection('work-permits')">
+              Work Permits
+        </button>
+          </div>
+        </div>
               </div>
       </div>
 
+          <div class="col-lg-8 col-md-7 col-12 right-content-wrapper">
             <!-- Scrollable Content Area -->
             <div class="scrollable-content" (scroll)="onScroll($event)">
               
@@ -120,39 +153,75 @@
           </div>
                   <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
-                    (click)="openBasicUpdateModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                    (click)="openBasicDetailsModal()" pInputText pTooltip="Edit" tooltipPosition="bottom">
+                    <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
             </button>
           </div>
                 <div class="section-content">
-                  <div class="detail-row">
-                    <span class="detail-label">Phone Number</span>
-                    <span class="detail-value">{{ user.mobile }}</span>
+                  <div class="detail-row" *ngIf="userDetails.jobTitle">
+                    <span class="detail-label">Job Title</span>
+                    <span class="detail-value">{{ userDetails.jobTitle }}</span>
                 </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Address</span>
-                    <span class="detail-value">{{ userDetails.address }}</span>
+                  <div class="detail-row" *ngIf="userDetails.headline">
+                    <span class="detail-label">Headline</span>
+                    <span class="detail-value">{{ userDetails.headline }}</span>
               </div>
-                  <div class="detail-row">
-                    <span class="detail-label">State</span>
-                    <span class="detail-value">{{ userDetails.stateID | idToNamePipe : "stateID" | async }}</span>
-            </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Zip code / Postal Code</span>
-                    <span class="detail-value">{{ userDetails.postalCode }}</span>
-                  </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Country</span>
-                    <span class="detail-value">{{ user.countryID | idToNamePipe : "countryID" | async }}</span>
-                  </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Overall Experience</span>
-                    <span class="detail-value">{{ userDetails.overallExperience }} years</span>
-                  </div>
                   <div class="detail-row">
                     <span class="detail-label">Summary</span>
                     <span class="detail-value" [innerHTML]="userDetails.professionalSummary"></span>
+            </div>
                   </div>
+                  </div>
+
+        <!-- Resume Update Section -->
+        <div class="section-card" id="resume-update">
+          <div class="section-header no-border">
+            <div class="section-title">
+              <h2>Resume Update</h2>
+                  </div>
+                  </div>
+          <div class="section-content resume-update-container">
+            <div class="resume-update-layout">
+              <!-- Left side - Existing Resume Card -->
+              <div class="resume-left-content">
+                <div class="existing-resume-card" *ngIf="pdfUrl">
+                <div class="resume-file-info">
+                  <div class="file-icon">
+                      <span class="pdf-icon">PDF</span>
+                  </div>
+                  <div class="file-details">
+                    <div class="file-name">{{ getResumeFileName() }}</div>
+                    <div class="file-size">{{ getResumeFileSize() }}</div>
+                  </div>
+                  <div class="file-actions">
+                      <button class="download-btn" (click)="viewResume()" title="Download Resume">
+                      <span class="material-symbols-outlined">download</span>
+                    </button>
+                      <button class="delete-btn" (click)="deleteResume()" title="Delete Resume">
+                        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon">
+                    </button>
+                  </div>
+                </div>
+                </div>
+                <div class="last-updated" *ngIf="pdfUrl && userDetails.modifiedDate">
+                  Last updated {{ getDaysAgo(userDetails.modifiedDate) }} days ago
+              </div>
+            </div>
+            
+              <!-- Right side - Upload Area -->
+              <div class="upload-resume-area">
+              <input type="file" hidden #userResume accept=".pdf, .doc, .docx" (change)="handleResumeUpload($event)">
+              <div class="resume-upload-box" (click)="userResume.click()">
+                <div class="upload-icon-wrapper">
+                  <span class="material-symbols-outlined upload-icon">cloud_upload</span>
+                </div>
+                <p class="upload-text">
+                    <span class="upload-link">Click to upload</span> or drag and drop
+                </p>
+                <p class="upload-info">PDF, DOC or DOCX (max. 2MB)</p>
+              </div>
+            </div>
+          </div>
           </div>
         </div>
 
@@ -161,25 +230,37 @@
                   <div class="section-title">
                     <h2>Personal details</h2>
                 </div>
+                  <div class="section-actions">
                   <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
-                    (click)="openBasicUpdateModal()" pInputText pTooltip="Edit"
+                    (click)="openPersonalInfoModal()" pInputText pTooltip="Edit"
                     tooltipPosition="bottom">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
-            </button>
+                      <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button>
+                    <!-- <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openPersonalInfoModal()" pInputText pTooltip="Add Personal Details"
+                      tooltipPosition="bottom">
+                      + Add New Personal Details
+            </button> -->
           </div>
-                <div class="section-content">
-                  <div class="detail-row">
-                    <span class="detail-label">Gender</span>
-                    <span class="detail-value">{{ userDetails.gender }}</span>
                 </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Date of Birth</span>
-                    <span class="detail-value">{{ userDetails.dateOfBirth | date : "dd MMMM yyyy" }}</span>
+                <div class="section-content personal-info-grid">
+                  <div class="personal-info-item">
+                    <div class="personal-info-label">Date of Birth</div>
+                    <div class="personal-info-value">{{ userDetails.dateOfBirth | date : "MMM dd, yyyy" }}</div>
               </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Language</span>
-                    <span class="detail-value">{{ userDetails.language }}</span>
+                  <div class="personal-info-item">
+                    <div class="personal-info-label">Gender</div>
+                    <div class="personal-info-value">{{ userDetails.gender }}</div>
+                  </div>
+                  <div class="personal-info-item">
+                    <div class="personal-info-label">Language</div>
+                    <div class="personal-info-value">{{ userDetails.language }}</div>
+                  </div>
+                  <div class="personal-info-item">
+                    <div class="personal-info-label">Marital Status</div>
+                    <div class="personal-info-value">{{ userDetails.maritalStatus || 'Not specified' }}</div>
                   </div>
           </div>
           </div>
@@ -189,13 +270,20 @@
                   <div class="section-title">
                     <h2>Key Skills</h2>
                 </div>
-                  <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
+                  <div class="section-actions">
                   <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
-                    (click)="modalType = 'skills'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                    tooltipPosition="bottom" (click)="menu.toggle($event)">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                      (click)="openUpdateModal('skills')" pInputText pTooltip="Edit"
+                      tooltipPosition="bottom">
+                      <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button>
+                    <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openAddModal('skills')" pInputText pTooltip="Add Skills"
+                      tooltipPosition="bottom">
+                      + Add New Skills
               </button>
+                  </div>
               </div>
                 <div class="section-content">
                   <div class="row mt-1" *ngIf="userSkills && userSkills.length">
@@ -215,27 +303,43 @@
           </div>
         </div>
 
+
               <div *ngIf="currentCompanies" class="section-card" id="employment">
           <div class="section-header">
                   <div class="section-title">
                     <h2>Employment</h2>
                 </div>
-                  <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
+                  <div class="section-actions">
                   <button pButton type="button"
-                    class="p-button-primary p-button-rounded edit-button"
-                    (click)="modalType = 'Employment'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                    tooltipPosition="bottom" (click)="menu.toggle($event)">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openEmploymentAddModal()" pInputText pTooltip="Add Employment"
+                      tooltipPosition="bottom">
+                      + Add New Employment
             </button>
+                  </div>
               </div>
                 <div class="section-content">
                   <div class="timeline-container">
                     <div class="timeline-item" *ngFor="let currentCompany of currentCompanies; let i = index">
                       <div class="timeline-dot"></div>
                       <div class="timeline-content">
+                        <div class="timeline-header">
+                          <div class="timeline-info">
                         <div class="timeline-date">{{ currentCompany.startDate | date : "MMM d, yyyy" }} - {{ currentCompany.endDate ? (currentCompany.endDate | date : "MMM d, yyyy") : "Present" }}</div>
                         <div class="timeline-title">{{ currentCompany.companyName | customtitlecase }}</div>
                         <div class="timeline-subtitle">{{ currentCompany.jobTitle | customtitlecase }}</div>
+                          </div>
+                          <button 
+                            pButton 
+                            type="button"
+                            class="p-button-text p-button-rounded edit-employment-btn"
+                            (click)="openEmploymentEditModal(currentCompany)"
+                            pTooltip="Edit Employment"
+                            tooltipPosition="top">
+                            <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                          </button>
+                        </div>
+                      </div>
                       </div>
                     </div>
                   </div>
@@ -246,22 +350,37 @@
                   <div class="section-title">
                     <h2>Education</h2>
               </div>
-                  <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-                  <button pButton type="button"
-                    class="p-button-primary p-button-rounded edit-button"
-                    (click)="modalType = 'Education Qualification'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                    tooltipPosition="bottom" (click)="menu.toggle($event)">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                  <div class="section-actions">
+                    <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openEducationAddModal()" pInputText pTooltip="Add Education"
+                      tooltipPosition="bottom">
+                      + Add New Education
             </button>
+                  </div>
             </div>
                 <div class="section-content">
                   <div class="timeline-container">
                     <div class="timeline-item" *ngFor="let userEducation of userEducations; let i = index">
                       <div class="timeline-dot"></div>
                       <div class="timeline-content">
+                        <div class="timeline-header">
+                          <div class="timeline-info">
                         <div class="timeline-date">{{ userEducation.startDate | date : "MMM d, yyyy" }} - {{ userEducation.endDate | date : "MMM d, yyyy" }}</div>
                         <div class="timeline-title">{{ userEducation.school | customtitlecase }}</div>
                         <div class="timeline-subtitle">{{ userEducation.degreeID | idToNamePipe : "degreeID" | async }}{{ userEducation.fieldofStudy ? ', ' + (userEducation.fieldofStudy | customtitlecase) : '' }}</div>
+                          </div>
+                          <button 
+                            pButton 
+                            type="button"
+                            class="p-button-text p-button-rounded edit-education-btn"
+                            (click)="openEducationEditModal(userEducation)"
+                            pTooltip="Edit Education"
+                            tooltipPosition="top">
+                            <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                          </button>
+                        </div>
+                      </div>
                       </div>
                     </div>
                   </div>
@@ -273,54 +392,64 @@
                   <div class="section-title">
                     <h2>Certificates</h2>
                   </div>
+                  <div class="section-actions">
                   <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
+                      (click)="openCertificateModal()" pInputText pTooltip="Edit Certificates" tooltipPosition="bottom">
+                      <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button>
+                    <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
                     (click)="openCertificateModal()" pInputText pTooltip="Add Certificate" tooltipPosition="bottom">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Add" />
+                      + Add New Certificate
                   </button>
+                  </div>
                 </div>
                 
                 <div class="section-content">
-                  <div *ngIf="userCertificates && userCertificates.length > 0; else noCertificates">
-                    <div class="certificate-item" *ngFor="let certificate of userCertificates">
-                      <div class="certificate-content">
-                        <div class="certificate-header">
-                          <h3 class="certificate-name">{{ certificate.name }}</h3>
-                          <button 
-                            type="button" 
-                            class="delete-certificate-btn"
-                            (click)="deleteCertificate(certificate.certificateID)"
-                            pTooltip="Delete Certificate" tooltipPosition="top">
-                            <img src="assets/images-v2/x-image.svg" alt="Delete" />
-                          </button>
+                  <div *ngIf="userCertificates && userCertificates.length > 0; else noCertificates" class="certificates-grid">
+                    <div class="certificate-card" *ngFor="let certificate of userCertificates">
+                      <div class="certificate-logo">
+                        <div class="logo-circle" [style.background-color]="getBrandColor(certificate.credentialURL)" #logoCircle>
+                          <img 
+                            [src]="getFaviconUrl(certificate.credentialURL)" 
+                            [alt]="certificate.issuingOrganization + ' logo'"
+                            class="logo-image"
+                            (load)="onFaviconLoad($event, certificate.credentialURL, logoCircle)"
+                            (error)="onFaviconError($event, certificate.credentialURL)"
+                            *ngIf="getFaviconUrl(certificate.credentialURL)" />
+                          <span class="logo-text" [style.display]="getFaviconUrl(certificate.credentialURL) ? 'none' : 'flex'">
+                            {{ getLogoText(certificate.credentialURL) }}
+                          </span>
                         </div>
-                        <div class="certificate-details">
-                          <p class="issuing-org"><strong>Issuing Organization:</strong> {{ certificate.issuingOrganization }}</p>
-                          <div class="certificate-dates" *ngIf="certificate.issueDate || certificate.expirationDate">
-                            <span *ngIf="certificate.issueDate" class="issue-date">
-                              <strong>Issue Date:</strong> {{ certificate.issueDate | date:'MMM dd, yyyy' }}
-                            </span>
-                            <span *ngIf="certificate.expirationDate" class="expiration-date">
-                              <strong>Expiration Date:</strong> {{ certificate.expirationDate | date:'MMM dd, yyyy' }}
-                            </span>
-                          </div>
-                          <p *ngIf="certificate.credentialId" class="credential-id">
-                            <strong>Credential ID:</strong> {{ certificate.credentialId }}
-                          </p>
-                          <p *ngIf="certificate.credentialUrl" class="credential-url">
-                            <strong>Credential URL:</strong> 
-                            <a [href]="certificate.credentialUrl" target="_blank" class="credential-link">
-                              {{ certificate.credentialUrl }}
-                            </a>
-                          </p>
-                        </div>
+                      </div>
+                      <div class="certificate-info">
+                        <h3 class="certificate-name">{{ certificate.certificateName || certificate.name }}</h3>
+                        <p class="issuing-organization">{{ certificate.issuingOrganization }}</p>
+                        <p class="issue-date">{{ formatIssueDate(certificate.issueDate) }}</p>
+                      </div>
+                      <div class="certificate-actions">
+                        <button 
+                          type="button" 
+                          class="download-certificate-btn"
+                          (click)="downloadCertificate(certificate.mediaURL)"
+                          pTooltip="Download Certificate" tooltipPosition="top"
+                          *ngIf="certificate.mediaURL">
+                          <span class="material-symbols-outlined">download</span>
+                        </button>
+                        <button 
+                          type="button" 
+                          class="delete-certificate-btn"
+                          (click)="deleteCertificate(certificate.userCertificateID || certificate.certificateID)"
+                          pTooltip="Delete Certificate" tooltipPosition="top">
+                          <img src="assets/images-v2/x-image.svg" alt="Delete" />
+                        </button>
                       </div>
                     </div>
                   </div>
                   
                   <ng-template #noCertificates>
                     <div class="no-data-container">
-                      <img [src]="images.nodata" alt="No certificates" class="no-data-image" />
                       <p class="no-data-text">No certificates added yet</p>
                       <button 
                         type="button" 
@@ -338,63 +467,101 @@
                   <div class="section-title">
                     <h2>Job Preference</h2>
               </div>
-                  <p-menu class="candidate-update-menu" #menu [model]="jobSeekerItems" [popup]="true"></p-menu>
+                  <div class="section-actions">
                   <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
-                    (click)="modalType = 'Job Preferance'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                    tooltipPosition="bottom" (click)="menu.toggle($event)">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                      (click)="openUpdateModal('Job Preferance')" pInputText pTooltip="Edit"
+                      tooltipPosition="bottom">
+                      <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button>
+                    <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openAddModal('Job Preferance')" pInputText pTooltip="Add Job Preference"
+                      tooltipPosition="bottom"
+                      *ngIf="!userJobPreferences || userJobPreferences.length === 0">
+                      + Add New Job Preference
                   </button>
             </div>
-                <div class="section-content" *ngFor="let jobPreference of userJobPreferences">
-                  <div class="detail-row">
-                    <span class="detail-label">Preferred Job Type</span>
-                    <span class="detail-value">{{ jobPreference?.preferredJobType }}</span>
                   </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Preferred Employment Type</span>
-                    <span class="detail-value">{{ jobPreference?.preferredEmploymentType | customtitlecase }}</span>
+                <div class="section-content job-preference-grid" *ngFor="let jobPreference of userJobPreferences">
+                  <div class="job-preference-item">
+                    <div class="job-preference-label">Preferred Job Type</div>
+                    <div class="job-preference-value">{{ jobPreference?.preferredJobType }}</div>
                   </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Preferred Location</span>
-                    <span class="detail-value">{{ jobPreference?.preferredLocation | customtitlecase }}</span>
+                  <div class="job-preference-item">
+                    <div class="job-preference-label">Preferred Employment Type</div>
+                    <div class="job-preference-value">{{ jobPreference?.preferredEmploymentType | customtitlecase }}</div>
                   </div>
+                  <div class="job-preference-item">
+                    <div class="job-preference-label">Preferred Location</div>
+                    <div class="job-preference-value">
+                      <ng-container *ngIf="userLocationPreferences && userLocationPreferences.length > 0; else noLocation">
+                        <span *ngFor="let userLocationPreference of userLocationPreferences; let isLast = last">
+                          {{ getLocationDisplayName(userLocationPreference.cityID) }}{{ !isLast ? ', ' : '' }}
+                        </span>
+                      </ng-container>
+                      <ng-template #noLocation>
+                        <span class="text-muted">Not specified</span>
+                      </ng-template>
+                    </div>
           </div>
         </div>
+        </div>
+
               <div *ngIf="userWorkPermits" class="section-card" id="work-permits">
           <div class="section-header">
                   <div class="section-title">
                     <h2>Work Permits</h2>
                   </div>
-                  <p-menu class="candidate-update-menu" #menu [model]="items" [popup]="true"></p-menu>
-                  <button pButton type="button"
+                  <div class="section-actions">
+                  <!-- <button pButton type="button"
                     class="p-button-primary p-button-rounded edit-button"
-                    (click)="modalType = 'Work Permit'" (click)="updateMenuItems()" pInputText pTooltip="Edit"
-                    tooltipPosition="bottom" (click)="menu.toggle($event)">
-                    <img class="edit-icon" src="assets/images-v2/edit_icon.svg" alt="Edit" />
+                      (click)="openUpdateModal('Work Permit')" pInputText pTooltip="Edit"
+                      tooltipPosition="bottom">
+                      <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
+                    </button> -->
+                    <button pButton type="button"
+                      class="p-button-success p-button-rounded add-button"
+                      (click)="openWorkPermitAddModal()" pInputText pTooltip="Add Work Permit"
+                      tooltipPosition="bottom">
+                      + Add New Work Permit
                   </button>
                 </div>
-                <div class="section-content" *ngFor="let workPermit of userWorkPermits">
-                  <div class="detail-row">
-                    <span class="detail-label">Country</span>
-                    <span class="detail-value">{{ workPermit.countryID | idToNamePipe : "countryID" | async }}</span>
                   </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Work Permit Type</span>
-                    <span class="detail-value">{{ workPermit.workPermitType }}</span>
+                <div class="section-content" *ngFor="let workPermit of userWorkPermits; let i = index">
+                  <div class="work-permit-title">
+                    <span>Work Permit {{ i + 1 }}</span>
+                    <button 
+                      type="button" 
+                      class="edit-work-permit-btn"
+                      (click)="openWorkPermitEditModal(workPermit)"
+                      pTooltip="Edit Work Permit"
+                      tooltipPosition="top">
+                      <img src="assets/images-v2/editIcon.svg" alt="Edit" class="edit-icon" />
+                    </button>
                   </div>
-                  <div class="detail-row">
-                    <span class="detail-label">Expiry Date</span>
-                    <span class="detail-value">{{ workPermit.expiryDate | date : "dd MMMM yyyy" }}</span>
+                  <div class="work-permit-grid">
+                    <div class="work-permit-item">
+                      <div class="work-permit-label">Permit Type</div>
+                      <div class="work-permit-value">{{ workPermit.workPermitType }}</div>
                   </div>
-                  <div class="detail-row" *ngIf="workPermit.description">
-                    <span class="detail-label">Description</span>
-                    <span class="detail-value">{{ workPermit.description }}</span>
+                    <div class="work-permit-item">
+                      <div class="work-permit-label">Country</div>
+                      <div class="work-permit-value">{{ workPermit.countryID | idToNamePipe : "countryID" | async }}</div>
                   </div>
+                    <div class="work-permit-item">
+                      <div class="work-permit-label">Expiry Date</div>
+                      <div class="work-permit-value">{{ workPermit.expiryDate | date : "dd MMMM, yyyy" }}</div>
+                  </div>
+                </div>
+                  <div class="work-permit-description" *ngIf="workPermit.description">
+                    <div class="work-permit-label">Description</div>
+                    <div class="work-permit-value">{{ workPermit.description }}</div>
+          </div>
+            </div>
                 </div>
           </div>
           
-            </div>
             </div>
             </div>
           
@@ -846,12 +1013,25 @@
     </div>
   </div>
     <hb-spinner></hb-spinner>
-  </div>
 
 <p-dialog header="Title" header="Header" [(visible)]="showModal" [style]="{ width: '95vw' }" [modal]="true"
   (onHide)="closeModal()" [contentStyle]="{ overflow: 'visible' }">
   <ng-template pTemplate="header">
-    <h2>{{ modalFunctionality | customtitlecase }} {{ modalType | customtitlecase }}</h2>
+    <div class="modal-header-content">
+      <h2 class="modal-title">{{ modalFunctionality | customtitlecase }} {{ modalType | customtitlecase }}</h2>
+      <button *ngIf="modalType == 'Job Preferance' && modalFunctionality == 'update'" 
+              class="delete-icon-btn" 
+              (click)="deleteJobPreference()" 
+              pTooltip="Delete Job Preference" 
+              tooltipPosition="bottom">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 6H5H21" stroke="#FF1925" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 6V4C8 3.46957 8.21071 2.96086 8.58579 2.58579C8.96086 2.21071 9.46957 2 10 2H14C14.5304 2 15.0391 2.21071 15.4142 2.58579C15.7893 2.96086 16 3.46957 16 4V6M19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6H19Z" stroke="#FF1925" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 11V17" stroke="#FF1925" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 11V17" stroke="#FF1925" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
   </ng-template>
   <div style="width: 100%" class="dialog-content">
     <div class="mt-3 p-4" *ngIf="modalType == 'skills'">
@@ -1680,83 +1860,102 @@
         </div>
       </div>
     </div>
-    <div class="mt-3 p-4" *ngIf="modalType == 'Job Preferance'">
+    <div class="job-preference-modal-content" *ngIf="modalType == 'Job Preferance'">
       <div [formGroup]="jobPreferanceFormGroup">
-        <div class="row pt-3">
-          <div class="col-md-12">
-            <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
-              Job Preference
-            </h3>
-          </div>
-        </div>
-
         <div formArrayName="jobPreferanceData">
-          <div style="margin: 10px 0px" *ngFor="
+          <div class="job-preference-form-container" *ngFor="
               let data of JobPreferanceArray.controls;
               let pointIndex = index
             " [formGroupName]="pointIndex">
 
-            <div style="padding: 10px">
-              <div class="row" style="padding: 10px 0px">
-                <div class="col-lg-4">
-                  <label for="expected-salary">Expected Salary (per Annum)<span class="mandatory">*</span></label>
-                  <input id="expected-salary" class="w-100" type="number" pInputText appNumberRange [min]="0"
-                    [max]="10000000" [range]="'salary'" [ngClass]="{
-                      'ng-dirty ng-invalid':
-                        JobPreferanceArray.controls[pointIndex].get(
-                          'expectedSalary'
-                        )?.invalid &&
-                        JobPreferanceArray.controls[pointIndex].get(
-                          'expectedSalary'
-                        )?.touched
-                    }" formControlName="expectedSalary" [placeholder]="'Expected Salary'" (keypress)="
-                      setValue(
-                        $event,
-                        jobPreferanceFormGroup
-                          .get('jobPreferanceData')
-                          .controls[pointIndex].get('expectedSalary')
-                      )
-                    " />
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.errors?.['required']">Please
-                      select expected salary.
-                    </small>
-                  </ng-container>
-                </div>
-
-                <div class="col-lg-4">
-                  <label for="preferred-job-types">Preferred Job Types</label>
-                  <p-dropdown [options]="masterData.jobTypes" formControlName="preferredJobType"
-                    [optionLabel]="'jobTypeName'" [appendTo]="'body'" [optionValue]="'jobTypeName'"
-                    [placeholder]="'Job type'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
-                  </p-dropdown>
-                </div>
-
-                <div class="col-lg-4">
-                  <label for="preferred-employment-types">Preferred Employment Types</label>
-                  <p-dropdown [options]="employmentType" [appendTo]="'body'" formControlName="preferredEmploymentType"
-                    [optionLabel]="'name'" [optionValue]="'value'" [placeholder]="'Employment type'" [showClear]="true"
-                    [resetFilterOnHide]="true" [filter]="filter">
-                  </p-dropdown>
-                </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="expected-salary" class="form-label">
+                  Expected Salary (per Annum)<span class="required-asterisk">*</span>
+                </label>
+                <input id="expected-salary" 
+                       class="form-input" 
+                       type="number" 
+                       pInputText 
+                       appNumberRange 
+                       [min]="0"
+                       [max]="10000000" 
+                       [range]="'salary'" 
+                       [ngClass]="{
+                         'form-input-error':
+                           JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.invalid &&
+                           JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched
+                       }" 
+                       formControlName="expectedSalary" 
+                       [placeholder]="'Expected Salary'" 
+                       (keypress)="setValue($event, jobPreferanceFormGroup.get('jobPreferanceData').controls[pointIndex].get('expectedSalary'))" />
+                <ng-container errorMessages>
+                  <small class="error-message"
+                    *ngIf="JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.touched && JobPreferanceArray.controls[pointIndex].get('expectedSalary')?.errors?.['required']">
+                    Please select expected salary.
+                  </small>
+                </ng-container>
               </div>
 
-              <div class="row" style="padding: 10px 0px">
-                <div class="col-lg-4">
-                  <label for="preffered-location">Preferred Location<span class="mandatory">*</span></label>
-                  <p-multiSelect [appendTo]="'body'" class="custom-ms" [options]="formattedCity" [virtualScroll]="true"
-                    [virtualScrollItemSize]="20" display="chip" formControlName="cityIDs" dataKey="city"
-                    defaultLabel="Select preferred location" optionLabel="name" optionValue="id"
-                    [maxSelectedLabels]="3">
-                  </p-multiSelect>
-                  <ng-container errorMessages>
-                    <small class="block text-danger"
-                      *ngIf="JobPreferanceArray.controls[pointIndex].get('cityIDs')?.touched && JobPreferanceArray.controls[pointIndex].get('cityIDs')?.errors?.['required']">Please
-                      select preferred locations.
-                    </small>
-                  </ng-container>
-                </div>
+              <div class="form-field">
+                <label for="preferred-job-types" class="form-label">
+                  Preferred Job Types<span class="required-asterisk">*</span>
+                </label>
+                <p-dropdown [options]="masterData.jobTypes" 
+                           formControlName="preferredJobType"
+                           [optionLabel]="'jobTypeName'" 
+                           [appendTo]="'body'" 
+                           [optionValue]="'jobTypeName'"
+                           [placeholder]="'Job type'" 
+                           [showClear]="true" 
+                           [resetFilterOnHide]="true" 
+                           [filter]="filter"
+                           class="form-dropdown">
+                </p-dropdown>
+              </div>
+
+              <div class="form-field">
+                <label for="preferred-employment-types" class="form-label">
+                  Preferred Employment Types<span class="required-asterisk">*</span>
+                </label>
+                <p-dropdown [options]="employmentType" 
+                           [appendTo]="'body'" 
+                           formControlName="preferredEmploymentType"
+                           [optionLabel]="'name'" 
+                           [optionValue]="'value'" 
+                           [placeholder]="'Employment type'" 
+                           [showClear]="true"
+                           [resetFilterOnHide]="true" 
+                           [filter]="filter"
+                           class="form-dropdown">
+                </p-dropdown>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field full-width">
+                <label for="preferred-location" class="form-label">
+                  Preferred Location<span class="required-asterisk">*</span>
+                </label>
+                <p-multiSelect [appendTo]="'body'" 
+                              class="form-multiselect" 
+                              [options]="formattedCity" 
+                              [virtualScroll]="true"
+                              [virtualScrollItemSize]="20" 
+                              display="chip" 
+                              formControlName="cityIDs" 
+                              dataKey="city"
+                              defaultLabel="Select preferred location" 
+                              optionLabel="name" 
+                              optionValue="id"
+                              [maxSelectedLabels]="3">
+                </p-multiSelect>
+                <ng-container errorMessages>
+                  <small class="error-message"
+                    *ngIf="JobPreferanceArray.controls[pointIndex].get('cityIDs')?.touched && JobPreferanceArray.controls[pointIndex].get('cityIDs')?.errors?.['required']">
+                    Please select preferred locations.
+                  </small>
+                </ng-container>
               </div>
             </div>
           </div>
@@ -1766,20 +1965,33 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <div class="col-12 d-flex justify-content-end flex-wrap gap-4 pt-4">
-      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
-        style="color: #22BD52" (click)="showModal = false" (click)="closeModal()"></button>
-      <button pButton type="submit" class="p-button-primary" [disabled]="
-          modalType == 'skills'
-            ? keySkillsFormGroup.invalid
-            : modalType == 'Employment'
-            ? experienceFormGroup.invalid
-            : modalType == 'Education Qualification'
-            ? educationalQualificationFormGroup.invalid
-            : modalType == 'Work Permit'
-            ? workPermitFromGroup.invalid
-            : false
-        " [label]="modalFunctionality == 'add' ? 'Save' : 'Update'" (click)="saveData(modalType)"></button>
+    <div class="modal-footer-content">
+      <button pButton 
+              type="button" 
+              label="Cancel" 
+              class="cancel-button"
+              (click)="showModal = false" 
+              (click)="closeModal()">
+      </button>
+      <button pButton 
+              type="submit" 
+              class="update-button"
+              [disabled]="
+                modalType == 'skills'
+                  ? keySkillsFormGroup.invalid
+                  : modalType == 'Employment'
+                  ? experienceFormGroup.invalid
+                  : modalType == 'Education Qualification'
+                  ? educationalQualificationFormGroup.invalid
+                  : modalType == 'Work Permit'
+                  ? workPermitFromGroup.invalid
+                  : modalType == 'Job Preferance'
+                  ? jobPreferanceFormGroup.invalid
+                  : false
+              " 
+              [label]="modalFunctionality == 'add' ? 'Save' : 'Update'" 
+              (click)="saveData(modalType)">
+      </button>
     </div>
   </ng-template>
 </p-dialog>
@@ -2107,6 +2319,350 @@
   </ng-template>
 </p-confirmDialog>
 
+<!-- Basic Details Modal -->
+<p-dialog header="Edit Basic Details" [(visible)]="showBasicDetailsModal" [style]="{ width: '95vw' }" [modal]="true"
+  (onHide)="closeBasicDetailsModal()" [contentStyle]="{ overflow: 'visible' }">
+  <ng-template pTemplate="header">
+    <h2>Edit Basic Details</h2>
+  </ng-template>
+  <div style="width: 100%" class="dialog-content">
+    <div class="mt-3 p-4">
+      <div [formGroup]="candidateFormGroup">
+        <div class="mt-3">
+          <div class="row pt-3">
+            <div class="col-md-12">
+              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
+                Basic Details
+              </h3>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-6">
+              <label for="job-title">Job Title<span class="mandatory">*</span></label>
+              <input id="job-title" type="text" pInputText placeholder="Enter your job title" 
+                [value]="userDetails?.jobTitle || extractJobTitleFromEmployment()" 
+                (input)="onJobTitleInput($event)" />
+              <small class="block text-danger" *ngIf="!jobTitleValue && jobTitleTouched">
+                Please enter job title.
+              </small>
+            </div>
+
+            <div class="col-lg-6">
+              <label for="headline">Headline<span class="mandatory">*</span></label>
+              <input id="headline" type="text" pInputText placeholder="Enter your headline" 
+                [value]="userDetails?.headline || generateHeadlineFromSkills()" 
+                (input)="onHeadlineInput($event)" />
+              <small class="block text-danger" *ngIf="!headlineValue && headlineTouched">
+                Please enter headline.
+              </small>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-12">
+              <label for="summary">Summary<span class="mandatory">*</span></label>
+              <textarea id="summary" pInputTextarea rows="4" placeholder="Enter your professional summary"
+                [value]="userDetails?.professionalSummary || ''" 
+                (input)="onSummaryInput($event)"></textarea>
+              <small class="block text-danger" *ngIf="!summaryValue && summaryTouched">
+                Please enter professional summary.
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closeBasicDetailsModal()"></button>
+      <button pButton type="submit" class="p-button-primary" [disabled]="candidateFormGroup.invalid || !jobTitleValue || !headlineValue || !summaryValue" 
+        label="Update" (click)="updateBasicDetails()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Personal Info Modal -->
+<p-dialog header="Edit Personal Info" [(visible)]="showPersonalInfoModal" [style]="{ width: '95vw' }" [modal]="true"
+  (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }">
+  <ng-template pTemplate="header">
+    <h2>Edit Personal Info</h2>
+  </ng-template>
+  <div style="width: 100%" class="dialog-content">
+    <div class="mt-3 p-4">
+      <div [formGroup]="professionalDetailsFormGroup">
+        <div class="mt-3">
+          <div class="row pt-3">
+            <div class="col-md-12">
+              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
+                Personal Information
+              </h3>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-6">
+              <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
+              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" 
+                [maxDate]="todayDate" [yearRange]="'1900:2030'" placeholder="Select date of birth"></p-calendar>
+              <small class="block text-danger" *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required'] && professionalDetailsFormGroup.get('dateOfBirth')?.touched">
+                Please select date of birth.
+              </small>
+            </div>
+
+            <div class="col-lg-6">
+              <label for="gender">Gender<span class="mandatory">*</span></label>
+              <p-dropdown formControlName="gender" inputId="gender" [options]="gender" optionLabel="name" optionValue="value"
+                placeholder="Select gender"></p-dropdown>
+              <small class="block text-danger" *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
+                Please select gender.
+              </small>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-6">
+              <label for="language">Language</label>
+              <p-dropdown formControlName="language" inputId="language" [options]="languages" optionLabel="name" optionValue="value"
+                placeholder="Select language"></p-dropdown>
+            </div>
+
+            <div class="col-lg-6">
+              <label for="marital-status">Marital Status</label>
+              <p-dropdown formControlName="maritalStatus" inputId="marital-status" [options]="activity" optionLabel="name" optionValue="value"
+                placeholder="Select marital status"></p-dropdown>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closePersonalInfoModal()"></button>
+      <button pButton type="submit" class="p-button-primary" [disabled]="professionalDetailsFormGroup.invalid" 
+        label="Update" (click)="updateBasicDetails()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Profile Edit Modal -->
+<p-dialog header="Edit Profile" [(visible)]="showProfileEditModal" [style]="{ width: '95vw' }" [modal]="true"
+  (onHide)="closeProfileEditModal()" [contentStyle]="{ overflow: 'visible' }">
+  <ng-template pTemplate="header">
+    <h2>Edit Profile</h2>
+  </ng-template>
+  <div style="width: 100%" class="dialog-content">
+    <div class="mt-3 p-4">
+      <div [formGroup]="candidateFormGroup">
+        <div class="mt-3">
+          <div class="row pt-3">
+            <div class="col-md-12">
+              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
+                Profile Information
+              </h3>
+            </div>
+          </div>
+
+          <div class="cand-img col-lg-2 col-md-4">
+            <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user" />
+            <div class="upload">
+              <input type="file" hidden #userProfileArea (change)="handleFileUpload($event)"
+                accept="'.png, .jpg, .jpeg, .webp'" />
+              <button type="button" href="#" class="btn upload-btn" (click)="userProfileArea.click()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <g clip-path="url(#clip0_150_134)">
+                    <path
+                      d="M16.875 13.5C16.875 13.7984 16.7565 14.0845 16.5455 14.2955C16.3345 14.5065 16.0484 14.625 15.75 14.625H2.25C1.95163 14.625 1.66548 14.5065 1.4545 14.2955C1.24353 14.0845 1.125 13.7984 1.125 13.5V6.75C1.125 6.45163 1.24353 6.16548 1.4545 5.9545C1.66548 5.74353 1.95163 5.625 2.25 5.625H3.5685C4.46314 5.62451 5.32099 5.26883 5.9535 4.63612L6.88725 3.70463C7.09763 3.49418 7.38281 3.37566 7.68038 3.375H10.3174C10.6157 3.37506 10.9018 3.49363 11.1128 3.70463L12.0443 4.63612C12.3577 4.94968 12.7299 5.1984 13.1395 5.36807C13.5491 5.53775 13.9881 5.62505 14.4315 5.625H15.75C16.0484 5.625 16.3345 5.74353 16.5455 5.9545C16.7565 6.16548 16.875 6.45163 16.875 6.75V13.5ZM2.25 4.5C1.65326 4.5 1.08097 4.73705 0.65901 5.15901C0.237053 5.58097 0 6.15326 0 6.75L0 13.5C0 14.0967 0.237053 14.669 0.65901 15.091C1.08097 15.5129 1.65326 15.75 2.25 15.75H15.75C16.3467 15.75 16.919 15.5129 17.341 15.091C17.7629 14.669 18 14.0967 18 13.5V6.75C18 6.15326 17.7629 5.58097 17.341 5.15901C16.919 4.73705 16.3467 4.5 15.75 4.5H14.4315C13.8348 4.49987 13.2626 4.26274 12.8407 3.84075L11.9093 2.90925C11.4874 2.48726 10.9152 2.25013 10.3185 2.25H7.6815C7.08481 2.25013 6.51261 2.48726 6.09075 2.90925L5.15925 3.84075C4.73739 4.26274 4.16519 4.49987 3.5685 4.5H2.25Z"
+                      fill="white" />
+                    <path
+                      d="M9 12.375C8.25408 12.375 7.53871 12.0787 7.01126 11.5512C6.48382 11.0238 6.1875 10.3084 6.1875 9.5625C6.1875 8.81658 6.48382 8.10121 7.01126 7.57376C7.53871 7.04632 8.25408 6.75 9 6.75C9.74592 6.75 10.4613 7.04632 10.9887 7.57376C11.5162 8.10121 11.8125 8.81658 11.8125 9.5625C11.8125 10.3084 11.5162 11.0238 10.9887 11.5512C10.4613 12.0787 9.74592 12.375 9 12.375ZM9 13.5C10.0443 13.5 11.0458 13.0852 11.7842 12.3467C12.5227 11.6083 12.9375 10.6068 12.9375 9.5625C12.9375 8.51821 12.5227 7.51669 11.7842 6.77827C11.0458 6.03984 10.0443 5.625 9 5.625C7.95571 5.625 6.95419 6.03984 6.21577 6.77827C5.47734 7.51669 5.0625 8.51821 5.0625 9.5625C5.0625 10.6068 5.47734 11.6083 6.21577 12.3467C6.95419 13.0852 7.95571 13.5 9 13.5ZM3.375 7.3125C3.375 7.46168 3.31574 7.60476 3.21025 7.71025C3.10476 7.81574 2.96168 7.875 2.8125 7.875C2.66332 7.875 2.52024 7.81574 2.41475 7.71025C2.30926 7.60476 2.25 7.46168 2.25 7.3125C2.25 7.16332 2.30926 7.02024 2.41475 6.91475C2.52024 6.80926 2.66332 6.75 2.8125 6.75C2.96168 6.75 3.10476 6.80926 3.21025 6.91475C3.31574 7.02024 3.375 7.16332 3.375 7.3125Z"
+                      fill="white" />
+                  </g>
+                  <defs>
+                    <clipPath id="clip0_150_134">
+                      <rect width="18" height="18" fill="white" />
+                    </clipPath>
+                  </defs>
+                </svg>
+                &nbsp;Edit Image
+              </button>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-4">
+              <hb-email class="disabled-email" [label]="'Email Address'" [control]="candidateFormGroup.controls.email"
+                ngDefaultControl [readonly]="true" requiredErrorMessage="Please enter Email" [required]="true">
+                <ng-container errorMessages>
+                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Please
+                    enter your Email ID.</small>
+                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please
+                    enter valid Email ID.</small>
+                </ng-container>
+              </hb-email>
+            </div>
+
+            <div class="col-lg-4">
+              <label for="mobile-number">Mobile Number <span class="mandatory">*</span> </label>
+              <div class="row">
+                <div class="panel-group" id="accordion">
+                  <app-country-picker [isRequired]="true" [formControlTouched]="
+                    candidateFormGroup?.get('mobile')?.touched" [defaultCountry]="selectedCountry"
+                    [defaultNumber]="candidateFormGroup.value.mobile" [isCanada]="isCanada"
+                    [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
+                    [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"></app-country-picker>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-2" style="
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-top: 20px;
+              ">
+              <p-checkbox formControlName="isFresher" [binary]="true" inputId="binary"
+                (onChange)="toggleFresher($event)"></p-checkbox>
+              <label style="margin-bottom: 0px !important" for="is-fresher">Is Fresher?</label>
+            </div>
+
+            <div class="col-lg-2" style="
+                              display: flex;
+                              align-items: center;
+                              gap: 10px;
+                              margin-top: 20px;
+                            ">
+              <p-checkbox formControlName="openToWork" [binary]="true" inputId="binary"></p-checkbox>
+              <label style="margin-bottom: 0px !important" for="open-to-work">Open to work</label>
+            </div>
+
+            <div class="col-lg-4" *ngIf="!candidateFormGroup.value.isFresher">
+              <label for="overall-experience">Overall experience (In years)
+                <span class="mandatory">*</span></label>
+              <input id="overall-experience" type="number" formControlName="overallExperience" pInputText [min]="1"
+                [max]="100" [range]="'normal'" appNumberRange (keyup)="verifyExperience($event)" (keypress)="
+                  setValue($event, candidateFormGroup.get('overallExperience'))
+                " />
+
+              <ng-container
+                *ngIf="candidateFormGroup.get('overallExperience')?.errors?.['required'] && candidateFormGroup.get('overallExperience')?.touched ">
+                <small class="block text-danger">Please enter overall experience.
+                </small>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-8" style="position: relative">
+              <label for="street-address">Street Address<span class="mandatory">*</span></label>
+              <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px">
+                <input id="street-address" class="w-100" pInputText formControlName="address"
+                  (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
+                <div style="height: 20px; display: flex; align-items: center">
+                  <small class="block text-danger"
+                    *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
+                    enter street address
+                  </small>
+                  <small class="block text-danger"
+                    *ngIf="candidateFormGroup.get('address')?.errors?.['maxlength'] && candidateFormGroup.get('address')?.touched">
+                    StreetAddress must have atmost 250 characters.
+                  </small>
+                </div>
+              </div>
+              @if(candidateFormGroup.controls.address.value){
+              <div *ngIf="
+                  locationSuggestionList.length > 0 && showSuggestionDropdown
+                " style="
+                  background-color: white;
+                  height: 30vh;
+                  position: absolute;
+                  top: 80%;
+                  right: 1% !important;
+                  left: 1%;
+                  z-index: 99 !important;
+                  overflow: auto;
+                  border-radius: 8px;
+                ">
+                <div *ngFor="let data of locationSuggestionList" style="padding: 14px; cursor: pointer"
+                  (click)="getPlaceDetails(data)">
+                  {{ data?.description }}
+                </div>
+              </div>
+              }
+            </div>
+
+            <div class="col-lg-4">
+              <label for="country">Country</label>
+              <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
+                placeholder="select country" [control]="candidateFormGroup.controls.countryID" appendTo="body"
+                [options]="masterData.countries" [showClear]="false" [disabled]="true" [filter]="filter"
+                (onChange)="setStates($event.value); onCountryChange()">
+                <ng-container errorMessages>
+                  <small class="block text-danger"
+                    *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please select country.
+                  </small>
+                </ng-container>
+              </hb-dropdown>
+            </div>
+          </div>
+
+          <div class="row" style="padding: 10px 0px">
+            <div class="col-lg-4">
+              <label for="state">State</label>
+              <hb-dropdown optionLabel="stateName" class="select-company-location" optionValue="stateID"
+                placeholder="select state" [control]="candidateFormGroup.controls.stateID" appendTo="body"
+                [options]="states" [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)">
+                <ng-container errorMessages>
+                  <small class="block text-danger"
+                    *ngIf="candidateFormGroup.get('stateID')?.errors?.['required']">Please select state.
+                  </small>
+                </ng-container>
+              </hb-dropdown>
+            </div>
+
+            <div class="col-lg-4">
+              <label for="city">City</label>
+              <hb-dropdown optionLabel="cityName" class="select-company-location" optionValue="cityID"
+                placeholder="select city" [control]="candidateFormGroup.controls.cityID" appendTo="body"
+                [options]="cities" [showClear]="false" [filter]="filter">
+                <ng-container errorMessages>
+                  <small class="block text-danger"
+                    *ngIf="candidateFormGroup.get('cityID')?.errors?.['required']">Please select city.
+                  </small>
+                </ng-container>
+              </hb-dropdown>
+            </div>
+
+            <div class="col-lg-4">
+              <label for="postal-code">Zip code / Postal Code<span class="mandatory">*</span></label>
+              <input id="postal-code" type="text" formControlName="postalCode" pInputText
+                placeholder="Enter postal code" (keypress)="onPostalCodeKeyPress($event)" />
+              <small class="block text-danger"
+                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['required'] && candidateFormGroup.get('postalCode')?.touched">
+                Please enter postal code.
+              </small>
+              <small class="block text-danger"
+                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['pattern'] && candidateFormGroup.get('postalCode')?.touched">
+                Please enter valid postal code format.
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closeProfileEditModal()"></button>
+      <button pButton type="submit" class="p-button-primary" [disabled]="
+          (candidateFormGroup.invalid || !isPhoneValid)
+        " label="Update" (click)="updateBasicDetails()"></button>
+    </div>
+  </ng-template>
+</p-dialog>
+
 <!-- User Certificate Modal -->
 <hb-user-certificate
   [visible]="showCertificateModal"
@@ -2115,3 +2671,920 @@
   (visibleChange)="showCertificateModal = $event"
   (certificateSubmitted)="onCertificateSubmitted($event)">
 </hb-user-certificate>
+
+<!-- Edit Education Modal -->
+<p-dialog 
+  header="Edit Education" 
+  [(visible)]="showEducationEditModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 600px)', maxHeight: '98vh'}"
+  [baseZIndex]="10000"
+  class="education-modal">
+  
+  <div class="education-modal-content">
+    <!-- Education Header with Delete Button -->
+    <div class="education-header" *ngIf="selectedEducation">
+      <h4 class="education-title">Education {{ getEducationIndex() + 1 }}</h4>
+      <button 
+        type="button" 
+        class="delete-education-btn"
+        (click)="deleteEducation()"
+        pTooltip="Delete Education"
+        tooltipPosition="top">
+        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+      </button>
+    </div>
+
+    <!-- Education Form -->
+    <form [formGroup]="educationForm" class="education-form">
+      <!-- Institute Field -->
+      <div class="form-field">
+        <label for="institute">Institute<span class="required">*</span></label>
+        <input 
+          id="institute" 
+          type="text" 
+          formControlName="institute" 
+          pInputText 
+          placeholder="Enter institute name"
+          class="form-input" />
+        <small class="error-message" 
+          *ngIf="educationForm.get('institute')?.errors?.['required'] && educationForm.get('institute')?.touched">
+          Please enter institute name.
+        </small>
+      </div>
+
+      <!-- Degree and Field of Study Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="degree">Degree<span class="required">*</span></label>
+          <hb-dropdown 
+            id="degree"
+            optionLabel="degreeName" 
+            optionValue="degreeID"
+            placeholder="Select degree"
+            [control]="educationForm.controls.degreeID"
+            [options]="degrees"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="educationForm.get('degreeID')?.errors?.['required'] && educationForm.get('degreeID')?.touched">
+            Please select degree.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="fieldOfStudy">Field of Study<span class="required">*</span></label>
+          <input 
+            id="fieldOfStudy" 
+            type="text" 
+            formControlName="fieldOfStudy" 
+            pInputText 
+            placeholder="Enter field of study"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="educationForm.get('fieldOfStudy')?.errors?.['required'] && educationForm.get('fieldOfStudy')?.touched">
+            Please enter field of study.
+          </small>
+        </div>
+      </div>
+
+      <!-- Start Year and End Year Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="startYear">Start Year<span class="required">*</span></label>
+          <p-calendar 
+            id="startYear"
+            formControlName="startYear"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select start date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="educationForm.get('startYear')?.errors?.['required'] && educationForm.get('startYear')?.touched">
+            Please select start year.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="endYear">End Year<span class="required">*</span></label>
+          <p-calendar 
+            id="endYear"
+            formControlName="endYear"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select end date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="educationForm.get('endYear')?.errors?.['required'] && educationForm.get('endYear')?.touched">
+            Please select end year.
+          </small>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeEducationEditModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Update" 
+        class="p-button-primary update-btn"
+        [disabled]="educationForm.invalid"
+        (click)="updateEducation()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Add Education Modal -->
+<p-dialog 
+  header="Add Education" 
+  [(visible)]="showEducationAddModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 600px)', maxHeight: '90vh'}"
+  [baseZIndex]="10000"
+  class="education-modal">
+  
+  <div class="education-modal-content">
+    <!-- Education Form -->
+    <form [formGroup]="newEducationForm" class="education-form">
+      <!-- Institute Field -->
+      <div class="form-field">
+        <label for="newInstitute">Institute<span class="required">*</span></label>
+        <input 
+          id="newInstitute" 
+          type="text" 
+          formControlName="institute" 
+          pInputText 
+          placeholder="Enter institute name"
+          class="form-input" />
+        <small class="error-message" 
+          *ngIf="newEducationForm.get('institute')?.errors?.['required'] && newEducationForm.get('institute')?.touched">
+          Please enter institute name.
+        </small>
+      </div>
+
+      <!-- Degree and Field of Study Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newDegree">Degree<span class="required">*</span></label>
+          <hb-dropdown 
+            id="newDegree"
+            optionLabel="degreeName" 
+            optionValue="degreeID"
+            placeholder="Select degree"
+            [control]="newEducationForm.controls.degreeID"
+            [options]="degrees"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="newEducationForm.get('degreeID')?.errors?.['required'] && newEducationForm.get('degreeID')?.touched">
+            Please select degree.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newFieldOfStudy">Field of Study<span class="required">*</span></label>
+          <input 
+            id="newFieldOfStudy" 
+            type="text" 
+            formControlName="fieldOfStudy" 
+            pInputText 
+            placeholder="Enter field of study"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="newEducationForm.get('fieldOfStudy')?.errors?.['required'] && newEducationForm.get('fieldOfStudy')?.touched">
+            Please enter field of study.
+          </small>
+        </div>
+      </div>
+
+      <!-- Start Year and End Year Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newStartYear">Start Year<span class="required">*</span></label>
+          <p-calendar 
+            id="newStartYear"
+            formControlName="startYear"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select start date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="newEducationForm.get('startYear')?.errors?.['required'] && newEducationForm.get('startYear')?.touched">
+            Please select start year.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newEndYear">End Year<span class="required">*</span></label>
+          <p-calendar 
+            id="newEndYear"
+            formControlName="endYear"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select end date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="newEducationForm.get('endYear')?.errors?.['required'] && newEducationForm.get('endYear')?.touched">
+            Please select end year.
+          </small>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeEducationAddModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Add" 
+        class="p-button-primary add-btn"
+        [disabled]="newEducationForm.invalid"
+        (click)="addEducation()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Edit Employment Modal -->
+<p-dialog 
+  header="Edit Experience" 
+  [(visible)]="showEmploymentEditModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 700px)', maxHeight: '98vh'}"
+  [baseZIndex]="10000"
+  class="employment-modal">
+  
+  <div class="employment-modal-content">
+    <!-- Employment Header with Delete Button -->
+    <div class="employment-header" *ngIf="selectedEmployment">
+      <h4 class="employment-title">Experience {{ getEmploymentIndex() + 1 }}</h4>
+      <button 
+        type="button" 
+        class="delete-employment-btn"
+        (click)="deleteEmployment()"
+        pTooltip="Delete Employment"
+        tooltipPosition="top">
+        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+      </button>
+    </div>
+
+    <!-- Employment Form -->
+    <form [formGroup]="employmentForm" class="employment-form">
+      <!-- Company Name and Designation Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="companyName">Company Name<span class="required">*</span></label>
+          <input 
+            id="companyName" 
+            type="text" 
+            formControlName="companyName" 
+            pInputText 
+            placeholder="Enter company name"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="employmentForm.get('companyName')?.errors?.['required'] && employmentForm.get('companyName')?.touched">
+            Please enter company name.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="jobTitle">Designation<span class="required">*</span></label>
+          <input 
+            id="jobTitle" 
+            type="text" 
+            formControlName="jobTitle" 
+            pInputText 
+            placeholder="Enter designation"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="employmentForm.get('jobTitle')?.errors?.['required'] && employmentForm.get('jobTitle')?.touched">
+            Please enter designation.
+          </small>
+        </div>
+      </div>
+
+      <!-- Location and Industry Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="cityID">Location<span class="required">*</span></label>
+          <hb-dropdown 
+            id="cityID"
+            optionLabel="cityName" 
+            optionValue="cityID"
+            placeholder="Select location"
+            [control]="employmentForm.controls.cityID"
+            [options]="cities"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="employmentForm.get('cityID')?.errors?.['required'] && employmentForm.get('cityID')?.touched">
+            Please select location.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="industryID">Industry<span class="required">*</span></label>
+          <hb-dropdown 
+            id="industryID"
+            optionLabel="industryName" 
+            optionValue="industryID"
+            placeholder="Select industry"
+            [control]="employmentForm.controls.industryID"
+            [options]="industry"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="employmentForm.get('industryID')?.errors?.['required'] && employmentForm.get('industryID')?.touched">
+            Please select industry.
+          </small>
+        </div>
+      </div>
+
+      <!-- Start Date and End Date Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="startDate">Start Date<span class="required">*</span></label>
+          <p-calendar 
+            id="startDate"
+            formControlName="startDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select start date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="employmentForm.get('startDate')?.errors?.['required'] && employmentForm.get('startDate')?.touched">
+            Please select start date.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="endDate">End Date<span class="required">*</span></label>
+          <p-calendar 
+            id="endDate"
+            formControlName="endDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select end date"
+            class="form-calendar"
+            [disabled]="employmentForm.get('isWorkingCurrently')?.value">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="employmentForm.get('endDate')?.errors?.['required'] && employmentForm.get('endDate')?.touched && !employmentForm.get('isWorkingCurrently')?.value">
+            Please select end date.
+          </small>
+        </div>
+      </div>
+
+      <!-- Employment Type and Notice Period Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="employmentType">Employment Type</label>
+          <hb-dropdown 
+            id="employmentType"
+            optionLabel="name" 
+            optionValue="value"
+            placeholder="Select employment type"
+            [control]="employmentForm.controls.employmentType"
+            [options]="employmentType"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label for="noticePeriod">Notice Period</label>
+          <input 
+            id="noticePeriod" 
+            type="text" 
+            formControlName="noticePeriod" 
+            pInputText 
+            placeholder="Enter notice period"
+            class="form-input" />
+        </div>
+      </div>
+
+      <!-- Currently Working Checkbox -->
+      <div class="form-field checkbox-field">
+        <p-checkbox 
+          formControlName="isWorkingCurrently"
+          [binary]="true"
+          inputId="isWorkingCurrently">
+        </p-checkbox>
+        <label for="isWorkingCurrently" class="checkbox-label">I am currently working here</label>
+      </div>
+
+      <!-- Job Description -->
+      <div class="form-field">
+        <label for="jobDescription">Job Description</label>
+        <textarea 
+          id="jobDescription" 
+          formControlName="jobDescription" 
+          pInputTextarea 
+          placeholder="Enter job description"
+          class="form-textarea"
+          rows="3">
+        </textarea>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeEmploymentEditModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Update" 
+        class="p-button-primary update-btn"
+        [disabled]="employmentForm.invalid"
+        (click)="updateEmployment()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Add Employment Modal -->
+<p-dialog 
+  header="Add Experience" 
+  [(visible)]="showEmploymentAddModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 700px)', maxHeight: '90vh'}"
+  [baseZIndex]="10000"
+  class="employment-modal">
+  
+  <div class="employment-modal-content">
+    <!-- Employment Form -->
+    <form [formGroup]="newEmploymentForm" class="employment-form">
+      <!-- Company Name and Designation Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newCompanyName">Company Name<span class="required">*</span></label>
+          <input 
+            id="newCompanyName" 
+            type="text" 
+            formControlName="companyName" 
+            pInputText 
+            placeholder="Enter company name"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('companyName')?.errors?.['required'] && newEmploymentForm.get('companyName')?.touched">
+            Please enter company name.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newJobTitle">Designation<span class="required">*</span></label>
+          <input 
+            id="newJobTitle" 
+            type="text" 
+            formControlName="jobTitle" 
+            pInputText 
+            placeholder="Enter designation"
+            class="form-input" />
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('jobTitle')?.errors?.['required'] && newEmploymentForm.get('jobTitle')?.touched">
+            Please enter designation.
+          </small>
+        </div>
+      </div>
+
+      <!-- Location and Industry Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newCityID">Location<span class="required">*</span></label>
+          <hb-dropdown 
+            id="newCityID"
+            optionLabel="cityName" 
+            optionValue="cityID"
+            placeholder="Select location"
+            [control]="newEmploymentForm.controls.cityID"
+            [options]="cities"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('cityID')?.errors?.['required'] && newEmploymentForm.get('cityID')?.touched">
+            Please select location.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newIndustryID">Industry<span class="required">*</span></label>
+          <hb-dropdown 
+            id="newIndustryID"
+            optionLabel="industryName" 
+            optionValue="industryID"
+            placeholder="Select industry"
+            [control]="newEmploymentForm.controls.industryID"
+            [options]="industry"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('industryID')?.errors?.['required'] && newEmploymentForm.get('industryID')?.touched">
+            Please select industry.
+          </small>
+        </div>
+      </div>
+
+      <!-- Start Date and End Date Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newStartDate">Start Date<span class="required">*</span></label>
+          <p-calendar 
+            id="newStartDate"
+            formControlName="startDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select start date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('startDate')?.errors?.['required'] && newEmploymentForm.get('startDate')?.touched">
+            Please select start date.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newEndDate">End Date<span class="required">*</span></label>
+          <p-calendar 
+            id="newEndDate"
+            formControlName="endDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select end date"
+            class="form-calendar"
+            [disabled]="newEmploymentForm.get('isWorkingCurrently')?.value">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="newEmploymentForm.get('endDate')?.errors?.['required'] && newEmploymentForm.get('endDate')?.touched && !newEmploymentForm.get('isWorkingCurrently')?.value">
+            Please select end date.
+          </small>
+        </div>
+      </div>
+
+      <!-- Employment Type and Notice Period Row -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="newEmploymentType">Employment Type</label>
+          <hb-dropdown 
+            id="newEmploymentType"
+            optionLabel="name" 
+            optionValue="value"
+            placeholder="Select employment type"
+            [control]="newEmploymentForm.controls.employmentType"
+            [options]="employmentType"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+        </div>
+
+        <div class="form-field">
+          <label for="newNoticePeriod">Notice Period</label>
+          <input 
+            id="newNoticePeriod" 
+            type="text" 
+            formControlName="noticePeriod" 
+            pInputText 
+            placeholder="Enter notice period"
+            class="form-input" />
+        </div>
+      </div>
+
+      <!-- Currently Working Checkbox -->
+      <div class="form-field checkbox-field">
+        <p-checkbox 
+          formControlName="isWorkingCurrently"
+          [binary]="true"
+          inputId="newIsWorkingCurrently">
+        </p-checkbox>
+        <label for="newIsWorkingCurrently" class="checkbox-label">I am currently working here</label>
+      </div>
+
+      <!-- Job Description -->
+      <div class="form-field">
+        <label for="newJobDescription">Job Description</label>
+        <textarea 
+          id="newJobDescription" 
+          formControlName="jobDescription" 
+          pInputTextarea 
+          placeholder="Enter job description"
+          class="form-textarea"
+          rows="3">
+        </textarea>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeEmploymentAddModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Add" 
+        class="p-button-primary add-btn"
+        [disabled]="newEmploymentForm.invalid"
+        (click)="addEmployment()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Edit Work Permit Modal -->
+<p-dialog 
+  header="Edit Work Permit" 
+  [(visible)]="showWorkPermitEditModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 600px)', maxHeight: '90vh'}"
+  [baseZIndex]="10000"
+  class="work-permit-modal">
+  
+  <div class="work-permit-modal-content">
+    <!-- Work Permit Header with Delete Button -->
+    <div class="work-permit-header" *ngIf="selectedWorkPermit">
+      <h4 class="work-permit-title">Work Permit {{ getWorkPermitIndex() + 1 }}</h4>
+      <button 
+        type="button" 
+        class="delete-work-permit-btn"
+        (click)="deleteWorkPermit()"
+        pTooltip="Delete Work Permit"
+        tooltipPosition="top">
+        <img src="assets/images-v2/x-image.svg" alt="Delete" class="delete-icon" />
+      </button>
+    </div>
+
+    <!-- Work Permit Form -->
+    <form [formGroup]="workPermitForm" class="work-permit-form">
+      <!-- Permit Type, Country, and Expiry Date Row -->
+      <div class="form-row-three">
+        <div class="form-field">
+          <label for="workPermitType">Permit Type<span class="required">*</span></label>
+          <hb-dropdown 
+            id="workPermitType"
+            optionLabel="name" 
+            optionValue="value"
+            placeholder="Select permit type"
+            [control]="workPermitForm.controls.workPermitType"
+            [options]="workPermitTypes"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="workPermitForm.get('workPermitType')?.errors?.['required'] && workPermitForm.get('workPermitType')?.touched">
+            Please select permit type.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="countryID">Country of Residence<span class="required">*</span></label>
+          <hb-dropdown 
+            id="countryID"
+            optionLabel="countryName" 
+            optionValue="countryID"
+            placeholder="Select country"
+            [control]="workPermitForm.controls.countryID"
+            [options]="countries"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="workPermitForm.get('countryID')?.errors?.['required'] && workPermitForm.get('countryID')?.touched">
+            Please select country.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="expiryDate">Expiry Date<span class="required">*</span></label>
+          <p-calendar 
+            id="expiryDate"
+            formControlName="expiryDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select expiry date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="workPermitForm.get('expiryDate')?.errors?.['required'] && workPermitForm.get('expiryDate')?.touched">
+            Please select expiry date.
+          </small>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-field">
+        <label for="description">Description</label>
+        <textarea 
+          id="description" 
+          formControlName="description" 
+          pInputTextarea 
+          placeholder="Enter description"
+          class="form-textarea"
+          rows="3">
+        </textarea>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeWorkPermitEditModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Update" 
+        class="p-button-primary update-btn"
+        [disabled]="workPermitForm.invalid"
+        (click)="updateWorkPermit()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Add Work Permit Modal -->
+<p-dialog 
+  header="Add Work Permit" 
+  [(visible)]="showWorkPermitAddModal" 
+  [modal]="true" 
+  [closable]="true" 
+  [draggable]="false" 
+  [resizable]="false"
+  [style]="{width: 'min(90vw, 600px)', maxHeight: '90vh'}"
+  [baseZIndex]="10000"
+  class="work-permit-modal">
+  
+  <div class="work-permit-modal-content">
+    <!-- Work Permit Form -->
+    <form [formGroup]="newWorkPermitForm" class="work-permit-form">
+      <!-- Permit Type, Country, and Expiry Date Row -->
+      <div class="form-row-three">
+        <div class="form-field">
+          <label for="newWorkPermitType">Permit Type<span class="required">*</span></label>
+          <hb-dropdown 
+            id="newWorkPermitType"
+            optionLabel="name" 
+            optionValue="value"
+            placeholder="Select permit type"
+            [control]="newWorkPermitForm.controls.workPermitType"
+            [options]="workPermitTypes"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="newWorkPermitForm.get('workPermitType')?.errors?.['required'] && newWorkPermitForm.get('workPermitType')?.touched">
+            Please select permit type.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newCountryID">Country of Residence<span class="required">*</span></label>
+          <hb-dropdown 
+            id="newCountryID"
+            optionLabel="countryName" 
+            optionValue="countryID"
+            placeholder="Select country"
+            [control]="newWorkPermitForm.controls.countryID"
+            [options]="countries"
+            [showClear]="false"
+            [filter]="true"
+            class="form-dropdown">
+          </hb-dropdown>
+          <small class="error-message" 
+            *ngIf="newWorkPermitForm.get('countryID')?.errors?.['required'] && newWorkPermitForm.get('countryID')?.touched">
+            Please select country.
+          </small>
+        </div>
+
+        <div class="form-field">
+          <label for="newExpiryDate">Expiry Date<span class="required">*</span></label>
+          <p-calendar 
+            id="newExpiryDate"
+            formControlName="expiryDate"
+            [showIcon]="true"
+            [yearRange]="'1950:2030'"
+            dateFormat="mm/dd/yy"
+            placeholder="Select expiry date"
+            class="form-calendar">
+          </p-calendar>
+          <small class="error-message" 
+            *ngIf="newWorkPermitForm.get('expiryDate')?.errors?.['required'] && newWorkPermitForm.get('expiryDate')?.touched">
+            Please select expiry date.
+          </small>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-field">
+        <label for="newDescription">Description</label>
+        <textarea 
+          id="newDescription" 
+          formControlName="description" 
+          pInputTextarea 
+          placeholder="Enter description"
+          class="form-textarea"
+          rows="3">
+        </textarea>
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="modal-footer">
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-outlined cancel-btn"
+        (click)="closeWorkPermitAddModal()">
+      </button>
+      <button 
+        pButton 
+        type="button" 
+        label="Add" 
+        class="p-button-primary add-btn"
+        [disabled]="newWorkPermitForm.invalid"
+        (click)="addNewWorkPermit()">
+      </button>
+    </div>
+  </ng-template>
+</p-dialog>

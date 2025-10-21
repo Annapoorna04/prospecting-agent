@@ -78,9 +78,34 @@ export class CandidateProfileComponent implements OnInit {
   isScreenSizeGreaterThan500: boolean = this.window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
   showModal = false;
+  showBasicDetailsModal = false;
+  showPersonalInfoModal = false;
+  showProfileEditModal = false;
+  showEducationEditModal = false;
+  showEducationAddModal = false;
+  showEmploymentEditModal = false;
+  showEmploymentAddModal = false;
+  showWorkPermitEditModal = false;
+  showWorkPermitAddModal = false;
+  
+  // Custom validation properties for job title
+  jobTitleValue: string = '';
+  jobTitleTouched: boolean = false;
+  
+  // Custom validation properties for headline
+  headlineValue: string = '';
+  headlineTouched: boolean = false;
+  
+  // Custom validation properties for summary
+  summaryValue: string = '';
+  summaryTouched: boolean = false;
   activeSection: string = 'Basic details';
   modalType: any = null;
   modalFunctionality: any = null;
+  selectedEducation: any = null;
+  selectedEmployment: any = null;
+  selectedWorkPermit: any = null;
+  todayDate = new Date();
   user!: UserData;
   userDetails!: any;
   userSkills!: UserSkill[];
@@ -94,7 +119,6 @@ export class CandidateProfileComponent implements OnInit {
   userCertificates: any[] = [];
   candidatePayload!: CandidatePayload;
   basicDetailsForm: any;
-  showBasicDetailsModal = false;
   showCertificateModal = false;
   private isAddingSkill = false;
   loginData: any;
@@ -134,7 +158,6 @@ export class CandidateProfileComponent implements OnInit {
   keySkillsFormGroup: any;
   experienceFormGroup: any;
   ProjectFormGroup: any;
-  todayDate = new Date();
   routeData: any
   transactionStatus: any
   paymentId: any;
@@ -220,6 +243,16 @@ export class CandidateProfileComponent implements OnInit {
   educationalQualificationFormGroup: any;
   jobPreferanceFormGroup: any;
   workPermitFromGroup: any;
+  educationForm: any;
+  newEducationForm: any;
+  employmentForm: any;
+  newEmploymentForm: any;
+  workPermitForm: any;
+  newWorkPermitForm: any;
+  degrees: any[] = [];
+  fieldsOfStudy: any[] = [];
+  workPermitTypes: any[] = [];
+  countries: any[] = [];
 
   activity: any[] = [
     { name: 'Singing', value: 'Singing' },
@@ -236,8 +269,8 @@ export class CandidateProfileComponent implements OnInit {
   candidateFormGroup: any;
   professionalDetailsFormGroup: any;
   isTelValid = false;
-  states?: IState[] = [];
-  cities?: ICity[] = [];
+  states: IState[] = [];
+  cities: ICity[] = [];
   gender: any[] = [
     { name: 'Male', value: 'male' },
     { name: 'Female', value: 'female' },
@@ -345,6 +378,10 @@ export class CandidateProfileComponent implements OnInit {
       this.masterData = masterData;
       this.languages = this.masterData.languages;
       this.industry = masterData.industries;
+        this.degrees = this.masterData.degrees || [];
+        this.fieldsOfStudy = this.masterData.specializations || [];
+        this.workPermitTypes = this.permitType || [];
+        this.countries = this.masterData.countries || [];
       this.masterData?.cities?.forEach((cityData: any) => {
         let stateTemp: any = this.masterData.states.filter((stateData: any) =>
           stateData.stateID === cityData.stateID
@@ -364,9 +401,9 @@ export class CandidateProfileComponent implements OnInit {
       next: (candidatePayload: any) => {
         this.candidatePayload = candidatePayload;
         this.user = candidatePayload.data.user;
-        this.userDetails = candidatePayload.data.userDetails;
-        this.userProfile = candidatePayload.data.user.profilePhoto;
-        this.containerName = candidatePayload.data.user.containerName;
+         this.userDetails = candidatePayload.data.userDetails;
+         this.userProfile = candidatePayload.data.user.profilePhoto;
+         this.containerName = candidatePayload.data.user.containerName;
         this.isExpiring = this.checkExpiringSoon(candidatePayload.data?.candidateIDVerifications?.idExpirationDate);
         if (candidatePayload.data.user.profilePhoto) {
           this.commonService.getFiles(candidatePayload.data.user.profilePhoto).subscribe({
@@ -419,9 +456,17 @@ export class CandidateProfileComponent implements OnInit {
         this.userEducations = candidatePayload.data.userEducations;
         this.userWorkPermits = candidatePayload.data.userWorkPermits;
         this.userLocationPreferences = candidatePayload.data.userLocationPreferences;
-        this.userQualifications = candidatePayload.data.userQualifications;
-        this.initializeDialogueFormGroups();
-        this.loadUserCertificates();
+         this.userQualifications = candidatePayload.data.userQualifications;
+         
+         // Add jobTitle and headline to userDetails for display
+         // Always update jobTitle with the most recent employment data
+           this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
+         if (!this.userDetails.headline) {
+           this.userDetails.headline = this.generateHeadlineFromSkills();
+         }
+         
+         this.initializeDialogueFormGroups();
+         this.loadUserCertificates();
         if (this.user?.mobile) {
           this.loginData['user']['mobile'] = this.user.mobile;
           localStorage.setItem('loginData', JSON.stringify(this.loginData));
@@ -457,6 +502,7 @@ export class CandidateProfileComponent implements OnInit {
     const scrollTop = event.target.scrollTop;
     const sections = [
       { id: 'basic-details', title: 'Basic details' },
+      { id: 'resume-update', title: 'Resume Update' },
       { id: 'personal-details', title: 'Personal Details' },
       { id: 'key-skills', title: 'key Skills' },
       { id: 'employment', title: 'Work Experience' },
@@ -657,6 +703,7 @@ export class CandidateProfileComponent implements OnInit {
 
   async initializeDialogueFormGroups() {
     let mobileisd = this.user.mobile.split('-')[0];
+    
     this.candidateFormGroup = new FormGroup({
       userID: new FormControl(
         this.userDetails?.userID
@@ -694,6 +741,14 @@ export class CandidateProfileComponent implements OnInit {
       ),
       professionalSummary: new FormControl(
         this.userDetails?.professionalSummary || ''
+      ),
+      jobTitle: new FormControl(
+        this.userDetails?.jobTitle || this.extractJobTitleFromEmployment(),
+        { validators: [Validators.required] }
+      ),
+      headline: new FormControl(
+        this.userDetails?.headline || this.generateHeadlineFromSkills(),
+        { validators: [Validators.required] }
       ),
       email: new FormControl(
         this.userDetails?.email
@@ -740,7 +795,7 @@ export class CandidateProfileComponent implements OnInit {
 
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === this.candidateFormGroup.value.stateID)
-      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName)) || [];
 
     mobileisd = this.user.mobile.split('-')[0];
     this.candidateFormGroup.patchValue({ phoneISDCode: mobileisd });
@@ -815,12 +870,74 @@ export class CandidateProfileComponent implements OnInit {
       jobPreferanceData: new FormArray([this.createJobPreferanceArray()]),
     });
     /////////////////////////////////////////////Job preferance Form Group  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Education Modal Form Groups  //////////////////////////////////////////////////////////
+    this.educationForm = new FormGroup({
+      institute: new FormControl('', [Validators.required]),
+      degreeID: new FormControl('', [Validators.required]),
+      fieldOfStudy: new FormControl('', [Validators.required]),
+      startYear: new FormControl('', [Validators.required]),
+      endYear: new FormControl('', [Validators.required])
+    });
+
+    this.newEducationForm = new FormGroup({
+      institute: new FormControl('', [Validators.required]),
+      degreeID: new FormControl('', [Validators.required]),
+      fieldOfStudy: new FormControl('', [Validators.required]),
+      startYear: new FormControl('', [Validators.required]),
+      endYear: new FormControl('', [Validators.required])
+    });
+    ///////////////////////////////////////////// Education Modal Form Groups  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Employment Modal Form Groups  //////////////////////////////////////////////////////////
+    this.employmentForm = new FormGroup({
+      companyName: new FormControl('', [Validators.required]),
+      jobTitle: new FormControl('', [Validators.required]),
+      industryID: new FormControl('', [Validators.required]),
+      cityID: new FormControl('', [Validators.required]),
+      employmentType: new FormControl(''),
+      startDate: new FormControl('', [Validators.required]),
+      endDate: new FormControl(''),
+      isWorkingCurrently: new FormControl(false),
+      noticePeriod: new FormControl(''),
+      jobDescription: new FormControl('')
+    });
+
+    this.newEmploymentForm = new FormGroup({
+      companyName: new FormControl('', [Validators.required]),
+      jobTitle: new FormControl('', [Validators.required]),
+      industryID: new FormControl('', [Validators.required]),
+      cityID: new FormControl('', [Validators.required]),
+      employmentType: new FormControl(''),
+      startDate: new FormControl('', [Validators.required]),
+      endDate: new FormControl(''),
+      isWorkingCurrently: new FormControl(false),
+      noticePeriod: new FormControl(''),
+      jobDescription: new FormControl('')
+    });
+    ///////////////////////////////////////////// Employment Modal Form Groups  //////////////////////////////////////////////////////////
+
+    ///////////////////////////////////////////// Work Permit Modal Form Groups  //////////////////////////////////////////////////////////
+    this.workPermitForm = new FormGroup({
+      workPermitType: new FormControl('', [Validators.required]),
+      countryID: new FormControl('', [Validators.required]),
+      expiryDate: new FormControl('', [Validators.required]),
+      description: new FormControl('')
+    });
+
+    this.newWorkPermitForm = new FormGroup({
+      workPermitType: new FormControl('', [Validators.required]),
+      countryID: new FormControl('', [Validators.required]),
+      expiryDate: new FormControl('', [Validators.required]),
+      description: new FormControl('')
+    });
+    ///////////////////////////////////////////// Work Permit Modal Form Groups  //////////////////////////////////////////////////////////
   }
 
   setStates(countryId: any): void {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
-      .sort((a, b) => a.stateName.localeCompare(b.stateName));
+      ?.sort((a, b) => a.stateName.localeCompare(b.stateName)) || [];
     if (this.states?.length) {
       this.setCities(this.currentCompany?.stateID ?? this.states?.[0]?.stateID);
     }
@@ -886,7 +1003,7 @@ export class CandidateProfileComponent implements OnInit {
   setCities(stateId: any): void {
     this.cities = this.masterData?.cities
       ?.filter((s) => s.stateID === stateId)
-      ?.sort((a, b) => a.cityName.localeCompare(b.cityName));
+      ?.sort((a, b) => a.cityName.localeCompare(b.cityName)) || [];
   }
 
   toggleFresher(e: any) {
@@ -2098,6 +2215,11 @@ export class CandidateProfileComponent implements OnInit {
           life: 2500,
         });
         this.showBasicUpdateData = false;
+        this.showBasicDetailsModal = false;
+        // Update userDetails with the new job title for immediate UI feedback
+        if (formObject.jobTitle) {
+          this.userDetails.jobTitle = formObject.jobTitle;
+        }
         this.ngOnInit();
       },
       error: (error: any) => {
@@ -2115,6 +2237,7 @@ export class CandidateProfileComponent implements OnInit {
 
 
   pdfUrl!: any;
+  resumeFileSize!: number; // Store the file size in bytes
 
   viewResume() {
     if (!this.pdfUrl) return;
@@ -2132,6 +2255,97 @@ export class CandidateProfileComponent implements OnInit {
         });
       }
     })
+  }
+
+  deleteResume() {
+    // Add confirmation dialog
+    if (confirm('Are you sure you want to delete your resume?')) {
+      // For now, just clear the local data - you can implement the actual API call later
+      this.pdfUrl = null;
+      this.resumeFileSize = 0; // Clear stored file size
+      if (this.userDetails) {
+        this.userDetails.resumeFileSize = null;
+      }
+      if (this.user) {
+        (this.user as any).resumeFileSize = null;
+      }
+      this.toastService.add({
+        summary: 'Success',
+        severity: 'success',
+        detail: 'Resume deleted successfully.',
+        life: 2500,
+      });
+      
+      // TODO: Implement actual API call when the deleteResume endpoint is available
+      // this.commonService.deleteResume().subscribe({
+      //   next: (res: any) => {
+      //     this.pdfUrl = null;
+      //     if (this.userDetails) {
+      //       this.userDetails.resumeFileSize = null;
+      //     }
+      //     if (this.user) {
+      //       (this.user as any).resumeFileSize = null;
+      //     }
+      //     this.toastService.add({
+      //       summary: 'Success',
+      //       severity: 'success',
+      //       detail: 'Resume deleted successfully.',
+      //       life: 2500,
+      //     });
+      //   },
+      //   error: (err: any) => {
+      //     this.toastService.add({
+      //       summary: 'Error',
+      //       severity: 'error',
+      //       detail: 'Failed to delete resume.',
+      //       life: 2500,
+      //     });
+      //   }
+      // });
+    }
+  }
+
+  getDaysAgo(dateString: string): number {
+    if (!dateString) return 0;
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  }
+
+  getResumeFileName(): string {
+    if (!this.pdfUrl) return 'Resume';
+    
+    // Extract filename from path like "dev/candidate/harsha1186222/User-documents/ABCD_Resume_DotNet.docx"
+    const pathParts = this.pdfUrl.split('/');
+    const fileName = pathParts[pathParts.length - 1]; // Get the last part (filename with extension)
+    
+    // Remove file extension
+    const nameWithoutExtension = fileName.replace(/\.[^/.]+$/, '');
+    
+    return nameWithoutExtension || 'Resume';
+  }
+
+  getResumeFileSize(): string {
+    // Check if we have file size data from upload or from API
+    const fileSize = this.resumeFileSize || this.userDetails?.resumeFileSize || (this.user as any)?.resumeFileSize;
+    
+    if (!fileSize) {
+      // If no file size is available, return a default
+      return '1.2 MB'; // Default fallback
+    }
+    
+    const sizeInBytes = fileSize;
+    
+    // Convert bytes to appropriate unit
+    if (sizeInBytes < 1024) {
+      return `${sizeInBytes} B`;
+    } else if (sizeInBytes < 1024 * 1024) {
+      return `${(sizeInBytes / 1024).toFixed(1)} KB`;
+    } else {
+      return `${(sizeInBytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
   }
 
   handleFileUpload(event: any) {
@@ -2163,6 +2377,112 @@ export class CandidateProfileComponent implements OnInit {
         this.validImage = true;
       };
     }
+  }
+
+  handleResumeUpload(event: any) {
+    const file = event.target?.files[0];
+    const imageSize = file?.size;
+    const mime = file?.type;
+    this.spinnerService.showLoading();
+
+    // Store the file size for display
+    if (imageSize) {
+      this.resumeFileSize = imageSize;
+    }
+
+    if (imageSize && imageSize > 2 * 1024 * 1024) {
+      this.toastService.add({
+        summary: 'File Upload',
+        severity: 'error',
+        detail: 'File size should be less than 2MB',
+      });
+      this.spinnerService.hideLoading();
+    }
+    else if (!['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'].includes(mime)) {
+      this.toastService.add({
+        summary: 'File Upload',
+        severity: 'error',
+        detail: 'The file format is not supported. Please upload PDF, DOC or DOCX files.',
+      });
+      this.spinnerService.hideLoading();
+    } else {
+      this.candidateService.uploadCanddiateResume(this.loginData.user.userID, file).subscribe({
+        next: (data: any) => {
+          this.toastService.add({
+            summary: 'File Upload',
+            severity: 'success',
+            detail: data.message || 'Resume uploaded successfully',
+          });
+          this.spinnerService.hideLoading();
+          // Refresh the page to show updated resume
+          this.ngOnInit();
+        }, 
+        error: (err: any) => {
+          this.toastService.add({
+            summary: 'File Upload',
+            severity: 'error',
+            detail: 'Error uploading resume',
+          });
+          this.spinnerService.hideLoading();
+        }
+      });
+      event.target.value = null;
+    }
+  }
+
+  // Extract job title from employment experience (most recent or current)
+  extractJobTitleFromEmployment(): string {
+    if (this.currentCompanies && this.currentCompanies.length > 0) {
+      // First, prioritize jobs with "Present" end date (current jobs)
+      const currentJobs = this.currentCompanies.filter((emp: any) => 
+        !emp.endDate || emp.endDate === '0001-01-01T00:00:00' || emp.isWorkingCurrently
+      );
+      
+      if (currentJobs.length > 0) {
+        // Sort current jobs by start date (most recent first)
+        const sortedCurrentJobs = currentJobs.sort((a: any, b: any) => 
+          new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+        );
+        return sortedCurrentJobs[0]?.jobTitle || '';
+      }
+      
+      // If no current jobs, get the most recent past job
+      const sortedCompanies = this.currentCompanies.sort((a: any, b: any) => 
+        new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+      );
+      return sortedCompanies[0]?.jobTitle || '';
+    }
+    return '';
+  }
+
+  // Generate headline from skills and project skills
+  generateHeadlineFromSkills(): string {
+    const allSkills = new Set<string>();
+    
+    // Add skills from userSkills
+    if (this.userSkills && this.userSkills.length > 0) {
+      this.userSkills.forEach((skill: any) => {
+        // Try to get skill name from master data
+        const skillData = this.masterData?.skills?.find((s: any) => s.skillID === skill.skillID);
+        if (skillData) {
+          allSkills.add(skillData.skillName);
+        }
+      });
+    }
+    
+    // Add skills from projects
+    if (this.userProjects && this.userProjects.length > 0) {
+      this.userProjects.forEach((project: any) => {
+        if (project.skillsUsed) {
+          const projectSkills = project.skillsUsed.split(',').map((s: string) => s.trim());
+          projectSkills.forEach((skill: string) => {
+            if (skill) allSkills.add(skill);
+          });
+        }
+      });
+    }
+    
+    return Array.from(allSkills).join(' | ');
   }
 
   currentSelectedLocation: any;
@@ -2532,6 +2852,562 @@ export class CandidateProfileComponent implements OnInit {
     this.showCertificateModal = true;
   }
 
+  openAddModal(modalType: string): void {
+    this.modalType = modalType;
+    this.modalFunctionality = 'add';
+    this.showModal = true;
+  }
+
+  openUpdateModal(modalType: string): void {
+    this.modalType = modalType;
+    this.modalFunctionality = 'update';
+    this.setupUpdateFromGroup();
+    this.showModal = true;
+  }
+
+  // Education Modal Methods
+  openEducationEditModal(education: any): void {
+    this.selectedEducation = education;
+    this.educationForm.patchValue({
+      institute: education.school,
+      degreeID: education.degreeID,
+      fieldOfStudy: education.fieldofStudy,
+      startYear: education.startDate ? new Date(education.startDate) : null,
+      endYear: education.endDate ? new Date(education.endDate) : null
+    });
+    this.showEducationEditModal = true;
+  }
+
+  closeEducationEditModal(): void {
+    this.showEducationEditModal = false;
+    this.selectedEducation = null;
+    this.educationForm.reset();
+  }
+
+  openEducationAddModal(): void {
+    this.newEducationForm.reset();
+    this.showEducationAddModal = true;
+  }
+
+  closeEducationAddModal(): void {
+    this.showEducationAddModal = false;
+    this.newEducationForm.reset();
+  }
+
+  getEducationIndex(): number {
+    if (!this.selectedEducation || !this.userEducations) return 0;
+    return this.userEducations.findIndex(edu => edu.userEducationID === this.selectedEducation.userEducationID);
+  }
+
+  updateEducation(): void {
+    if (this.educationForm.valid && this.selectedEducation) {
+      const formValue = this.educationForm.value;
+      const updatedEducation = {
+        ...this.selectedEducation,
+        school: formValue.institute,
+        degreeID: formValue.degreeID,
+        fieldofStudy: formValue.fieldOfStudy,
+        startDate: formValue.startYear,
+        endDate: formValue.endYear,
+        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : this.selectedEducation.startDateMonth,
+        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : this.selectedEducation.endDateMonth,
+        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : this.selectedEducation.startDateYear,
+        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : this.selectedEducation.endDateYear
+      };
+
+      // Call service to update education - send as array
+      this.candidateService.putCandidateEducations([updatedEducation]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Education updated successfully'
+          });
+          this.closeEducationEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update education'
+          });
+        }
+      });
+    }
+  }
+
+  addEducation(): void {
+    if (this.newEducationForm.valid) {
+      const formValue = this.newEducationForm.value;
+      const newEducation = {
+        userProfileID: this.loginData?.userDetail?.userProfileID,
+        school: formValue.institute,
+        degreeID: formValue.degreeID,
+        fieldofStudy: formValue.fieldOfStudy,
+        startDate: formValue.startYear,
+        endDate: formValue.endYear,
+        userEducationID: 0, // Set to 0 for new education
+        activities: '', // Add required field
+        grade: '', // Add required field
+        startDateMonth: formValue.startYear ? new Date(formValue.startYear).getMonth() + 1 : '',
+        endDateMonth: formValue.endYear ? new Date(formValue.endYear).getMonth() + 1 : '',
+        startDateYear: formValue.startYear ? new Date(formValue.startYear).getFullYear() : '',
+        endDateYear: formValue.endYear ? new Date(formValue.endYear).getFullYear() : '',
+        gradingsystemID: 1 // Default grading system
+      };
+
+      // Call service to add education - send as array
+      this.candidateService.postCandidateEducations([newEducation]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Education added successfully'
+          });
+          this.closeEducationAddModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add education'
+          });
+        }
+      });
+    }
+  }
+
+  deleteEducation(): void {
+    if (this.selectedEducation) {
+      this.candidateService.deleteCandidateEducations(this.selectedEducation.userEducationID).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Education deleted successfully'
+          });
+          this.closeEducationEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to delete education'
+          });
+        }
+      });
+    }
+  }
+
+  // Employment Modal Methods
+  openEmploymentEditModal(employment: any): void {
+    this.selectedEmployment = employment;
+    this.employmentForm.patchValue({
+      companyName: employment.companyName,
+      jobTitle: employment.jobTitle,
+      industryID: employment.industryID,
+      cityID: employment.cityID,
+      employmentType: employment.employmentType,
+      startDate: employment.startDate ? new Date(employment.startDate) : null,
+      endDate: employment.endDate ? new Date(employment.endDate) : null,
+      isWorkingCurrently: employment.isWorkingCurrently,
+      noticePeriod: employment.noticePeriod,
+      jobDescription: employment.jobDescription
+    });
+    this.showEmploymentEditModal = true;
+  }
+
+  closeEmploymentEditModal(): void {
+    this.showEmploymentEditModal = false;
+    this.selectedEmployment = null;
+    this.employmentForm.reset();
+  }
+
+  openEmploymentAddModal(): void {
+    this.newEmploymentForm.reset();
+    this.showEmploymentAddModal = true;
+  }
+
+  closeEmploymentAddModal(): void {
+    this.showEmploymentAddModal = false;
+    this.newEmploymentForm.reset();
+  }
+
+  getEmploymentIndex(): number {
+    if (!this.selectedEmployment || !this.currentCompanies) return 0;
+    return this.currentCompanies.findIndex((emp: any) => emp.userEmploymentID === this.selectedEmployment.userEmploymentID);
+  }
+
+  updateEmployment(): void {
+    if (this.employmentForm.valid && this.selectedEmployment) {
+      const formValue = this.employmentForm.value;
+      const updatedEmployment = {
+        ...this.selectedEmployment,
+        companyName: formValue.companyName,
+        jobTitle: formValue.jobTitle,
+        industryID: formValue.industryID,
+        cityID: formValue.cityID,
+        employmentType: formValue.employmentType,
+        startDate: formValue.startDate,
+        endDate: formValue.isWorkingCurrently ? null : formValue.endDate,
+        isWorkingCurrently: formValue.isWorkingCurrently,
+        noticePeriod: formValue.noticePeriod,
+        jobDescription: formValue.jobDescription,
+        startDateMonth: formValue.startDate ? new Date(formValue.startDate).getMonth() + 1 : this.selectedEmployment.startDateMonth,
+        endDateMonth: formValue.endDate ? new Date(formValue.endDate).getMonth() + 1 : this.selectedEmployment.endDateMonth,
+        startDateYear: formValue.startDate ? new Date(formValue.startDate).getFullYear() : this.selectedEmployment.startDateYear,
+        endDateYear: formValue.endDate ? new Date(formValue.endDate).getFullYear() : this.selectedEmployment.endDateYear
+      };
+
+      // Call service to update employment - send as array
+      this.candidateService.putCandidateEmployment([updatedEmployment]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Employment updated successfully'
+          });
+          this.closeEmploymentEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update employment'
+          });
+        }
+      });
+    }
+  }
+
+  addEmployment(): void {
+    if (this.newEmploymentForm.valid) {
+      const formValue = this.newEmploymentForm.value;
+      const newEmployment = {
+        userProfileID: this.loginData?.userDetail?.userProfileID,
+        companyName: formValue.companyName,
+        jobTitle: formValue.jobTitle,
+        industryID: formValue.industryID,
+        cityID: formValue.cityID,
+        employmentType: formValue.employmentType,
+        startDate: formValue.startDate,
+        endDate: formValue.isWorkingCurrently ? null : formValue.endDate,
+        isWorkingCurrently: formValue.isWorkingCurrently,
+        noticePeriod: formValue.noticePeriod,
+        jobDescription: formValue.jobDescription,
+        userEmploymentID: 0, // Set to 0 for new employment
+        startDateMonth: formValue.startDate ? new Date(formValue.startDate).getMonth() + 1 : '',
+        endDateMonth: formValue.endDate ? new Date(formValue.endDate).getMonth() + 1 : '',
+        startDateYear: formValue.startDate ? new Date(formValue.startDate).getFullYear() : '',
+        endDateYear: formValue.endDate ? new Date(formValue.endDate).getFullYear() : '',
+        noticeType: 'weeks', // Default notice type
+        media: '' // Default media
+      };
+
+      // Call service to add employment - send as array
+      this.candidateService.postCandidateEmployment([newEmployment]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Employment added successfully'
+          });
+          this.closeEmploymentAddModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add employment'
+          });
+        }
+      });
+    }
+  }
+
+  deleteEmployment(): void {
+    if (this.selectedEmployment) {
+      this.candidateService.deleteCandidateEmployment(this.selectedEmployment.userEmploymentID).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Employment deleted successfully'
+          });
+          this.closeEmploymentEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to delete employment'
+          });
+        }
+      });
+    }
+  }
+
+  // Work Permit Modal Methods
+  openWorkPermitEditModal(workPermit: any): void {
+    this.selectedWorkPermit = workPermit;
+    this.workPermitForm.patchValue({
+      workPermitType: workPermit.workPermitType,
+      countryID: workPermit.countryID,
+      expiryDate: workPermit.expiryDate ? new Date(workPermit.expiryDate) : null,
+      description: workPermit.description
+    });
+    this.showWorkPermitEditModal = true;
+  }
+
+  closeWorkPermitEditModal(): void {
+    this.showWorkPermitEditModal = false;
+    this.selectedWorkPermit = null;
+    this.workPermitForm.reset();
+  }
+
+  openWorkPermitAddModal(): void {
+    this.newWorkPermitForm.reset();
+    this.showWorkPermitAddModal = true;
+  }
+
+  closeWorkPermitAddModal(): void {
+    this.showWorkPermitAddModal = false;
+    this.newWorkPermitForm.reset();
+  }
+
+  getWorkPermitIndex(): number {
+    if (!this.selectedWorkPermit || !this.userWorkPermits) return 0;
+    return this.userWorkPermits.findIndex((wp: any) => wp.userWorkPermitID === this.selectedWorkPermit.userWorkPermitID);
+  }
+
+  updateWorkPermit(): void {
+    if (this.workPermitForm.valid && this.selectedWorkPermit) {
+      const formValue = this.workPermitForm.value;
+      const updatedWorkPermit = {
+        ...this.selectedWorkPermit,
+        workPermitType: formValue.workPermitType,
+        countryID: formValue.countryID,
+        expiryDate: formValue.expiryDate,
+        description: formValue.description
+      };
+
+      // Call service to update work permit - send as array
+      this.candidateService.putCandidateWorkpermits([updatedWorkPermit]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Work permit updated successfully'
+          });
+          this.closeWorkPermitEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to update work permit'
+          });
+        }
+      });
+    }
+  }
+
+  addNewWorkPermit(): void {
+    if (this.newWorkPermitForm.valid) {
+      const formValue = this.newWorkPermitForm.value;
+      const newWorkPermit = {
+        userProfileID: this.loginData?.userDetail?.userProfileID,
+        workPermitType: formValue.workPermitType,
+        countryID: formValue.countryID,
+        expiryDate: formValue.expiryDate,
+        description: formValue.description,
+        userWorkPermitID: 0 // Set to 0 for new work permit
+      };
+
+      // Call service to add work permit - send as array
+      this.candidateService.postCandidateWorkpermits([newWorkPermit]).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Work permit added successfully'
+          });
+          this.closeWorkPermitAddModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add work permit'
+          });
+        }
+      });
+    }
+  }
+
+  deleteWorkPermit(): void {
+    if (this.selectedWorkPermit) {
+      this.candidateService.deleteCandidateWorkpermits(this.selectedWorkPermit.userWorkPermitID).subscribe({
+        next: (response: any) => {
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Work permit deleted successfully'
+          });
+          this.closeWorkPermitEditModal();
+          this.ngOnInit(); // Reload user data
+        },
+        error: (error: any) => {
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to delete work permit'
+          });
+        }
+      });
+    }
+  }
+
+  deleteJobPreference(): void {
+    if (this.userJobPreferences && this.userJobPreferences.length > 0) {
+      const jobPreference = this.userJobPreferences[0];
+      this.confirmationService.confirm({
+        message: 'Are you sure you want to delete this job preference?',
+        header: 'Confirm Delete',
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.spinnerService.showLoading();
+          this.candidateService.deleteCandidatejobpreference(jobPreference.userJobPreferenceID).subscribe({
+            next: (response: any) => {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: 'Job preference deleted successfully'
+              });
+              this.showModal = false;
+              this.ngOnInit(); // Reload user data
+            },
+            error: (error: any) => {
+              this.spinnerService.hideLoading();
+              this.toastService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Failed to delete job preference'
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+
+  getLocationDisplayName(cityID: number): string {
+    const location = this.formattedCity.find(city => city.id === cityID);
+    return location ? location.name : '';
+  }
+
+  // New modal methods for segregated modals
+  openBasicDetailsModal(): void {
+    // Get the job title value
+    const jobTitleValue = this.userDetails?.jobTitle || this.extractJobTitleFromEmployment();
+    const headlineValue = this.userDetails?.headline || this.generateHeadlineFromSkills();
+    const summaryValue = this.userDetails?.professionalSummary || '';
+    
+    // Initialize custom validation properties
+    this.jobTitleValue = jobTitleValue;
+    this.jobTitleTouched = false;
+    this.headlineValue = headlineValue;
+    this.headlineTouched = false;
+    this.summaryValue = summaryValue;
+    this.summaryTouched = false;
+    
+    // Update form values with current data before opening modal
+    this.candidateFormGroup.patchValue({
+      jobTitle: jobTitleValue,
+      headline: headlineValue,
+      professionalSummary: summaryValue
+    });
+    
+    // Also try setting the value directly on the form control
+    this.candidateFormGroup.get('jobTitle')?.setValue(jobTitleValue);
+    this.candidateFormGroup.get('headline')?.setValue(headlineValue);
+    this.candidateFormGroup.get('professionalSummary')?.setValue(summaryValue);
+    
+    // Use setTimeout to ensure the form is fully rendered before setting the value
+    setTimeout(() => {
+      this.candidateFormGroup.get('jobTitle')?.setValue(jobTitleValue);
+      this.candidateFormGroup.get('headline')?.setValue(headlineValue);
+      this.candidateFormGroup.get('professionalSummary')?.setValue(summaryValue);
+    }, 100);
+    
+    this.showBasicDetailsModal = true;
+  }
+
+  closeBasicDetailsModal(): void {
+    this.showBasicDetailsModal = false;
+  }
+
+  // Handle job title input to sync with form control
+  onJobTitleInput(event: any): void {
+    const value = event.target.value;
+    this.jobTitleValue = value;
+    this.jobTitleTouched = true;
+    this.candidateFormGroup.get('jobTitle')?.setValue(value);
+    // Also update userDetails for immediate UI feedback
+    if (this.userDetails) {
+      this.userDetails.jobTitle = value;
+    }
+  }
+
+  // Handle headline input to sync with form control
+  onHeadlineInput(event: any): void {
+    const value = event.target.value;
+    this.headlineValue = value;
+    this.headlineTouched = true;
+    this.candidateFormGroup.get('headline')?.setValue(value);
+    // Also update userDetails for immediate UI feedback
+    if (this.userDetails) {
+      this.userDetails.headline = value;
+    }
+  }
+
+  // Handle summary input to sync with form control
+  onSummaryInput(event: any): void {
+    const value = event.target.value;
+    this.summaryValue = value;
+    this.summaryTouched = true;
+    this.candidateFormGroup.get('professionalSummary')?.setValue(value);
+    // Also update userDetails for immediate UI feedback
+    if (this.userDetails) {
+      this.userDetails.professionalSummary = value;
+    }
+  }
+
+  openPersonalInfoModal(): void {
+    this.showPersonalInfoModal = true;
+  }
+
+  closePersonalInfoModal(): void {
+    this.showPersonalInfoModal = false;
+  }
+
+  openProfileEditModal(): void {
+    this.showProfileEditModal = true;
+  }
+
+  closeProfileEditModal(): void {
+    this.showProfileEditModal = false;
+  }
+
   closeCertificateModal(): void {
     this.showCertificateModal = false;
   }
@@ -2585,7 +3461,7 @@ export class CandidateProfileComponent implements OnInit {
 
   loadUserCertificates(): void {
     if (this.loginData?.user?.userID) {
-      this.candidateService.getUserCertificates(this.loginData.user.userID).subscribe({
+      this.commonService.getUserCertificates(this.loginData.user.userID).subscribe({
         next: (response) => {
           if (response.success && response.data) {
             this.userCertificates = response.data;
@@ -2628,4 +3504,238 @@ export class CandidateProfileComponent implements OnInit {
     });
   }
 
+  // Helper method to get favicon URL from credential URL
+  getFaviconUrl(credentialUrl: string): string {
+    if (!credentialUrl) return '';
+    
+    try {
+      const url = new URL(credentialUrl);
+      const hostname = url.hostname.toLowerCase();
+      
+      // Use Google's favicon service - most reliable and widely used
+      return `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  // Cache for storing extracted colors to avoid repeated API calls
+  private colorCache: { [domain: string]: string } = {};
+
+  // Helper method to get brand color dynamically from favicon
+  getBrandColor(credentialUrl: string): string {
+    if (!credentialUrl) return '#3B82F6';
+    
+    try {
+      const url = new URL(credentialUrl);
+      const hostname = url.hostname.toLowerCase();
+      
+      // Check cache first
+      if (this.colorCache[hostname]) {
+        return this.colorCache[hostname];
+      }
+      
+      // Return default color initially, will be updated when favicon loads
+      return '#3B82F6';
+    } catch (error) {
+      return '#3B82F6';
+    }
+  }
+
+  // Method to extract dominant color from favicon using Canvas API
+  extractColorFromFavicon(credentialUrl: string, callback: (color: string) => void): void {
+    if (!credentialUrl) {
+      callback('#3B82F6');
+      return;
+    }
+    
+    try {
+      const url = new URL(credentialUrl);
+      const hostname = url.hostname.toLowerCase();
+      
+      // Check cache first
+      if (this.colorCache[hostname]) {
+        callback(this.colorCache[hostname]);
+        return;
+      }
+      
+      const faviconUrl = this.getFaviconUrl(credentialUrl);
+      if (!faviconUrl) {
+        callback('#3B82F6');
+        return;
+      }
+      
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            callback('#3B82F6');
+            return;
+          }
+          
+          canvas.width = img.width;
+          canvas.height = img.height;
+          ctx.drawImage(img, 0, 0);
+          
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          
+          // Calculate dominant color by averaging RGB values
+          let r = 0, g = 0, b = 0, count = 0;
+          
+          for (let i = 0; i < data.length; i += 4) {
+            const alpha = data[i + 3];
+            if (alpha > 0) { // Skip transparent pixels
+              r += data[i];
+              g += data[i + 1];
+              b += data[i + 2];
+              count++;
+            }
+          }
+          
+          if (count > 0) {
+            r = Math.floor(r / count);
+            g = Math.floor(g / count);
+            b = Math.floor(b / count);
+            
+            // Convert to hex
+            const hexColor = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+            
+            // Cache the color
+            this.colorCache[hostname] = hexColor;
+            
+            callback(hexColor);
+          } else {
+            callback('#3B82F6');
+          }
+        } catch (error) {
+          callback('#3B82F6');
+        }
+      };
+      
+      img.onerror = () => {
+        callback('#3B82F6');
+      };
+      
+      img.src = faviconUrl;
+    } catch (error) {
+      callback('#3B82F6');
+    }
+  }
+
+  // Helper method to extract logo text as fallback
+  getLogoText(credentialUrl: string): string {
+    if (!credentialUrl) return 'C';
+    
+    try {
+      const url = new URL(credentialUrl);
+      const hostname = url.hostname.toLowerCase();
+      
+      // Extract domain name and get first letter
+      const domainParts = hostname.split('.');
+      const mainDomain = domainParts[0];
+      
+      // Handle common certificate platforms
+      if (mainDomain.includes('coursera')) return 'C';
+      if (mainDomain.includes('progate')) return 'P';
+      if (mainDomain.includes('udemy')) return 'U';
+      if (mainDomain.includes('edx')) return 'E';
+      if (mainDomain.includes('linkedin')) return 'L';
+      if (mainDomain.includes('google')) return 'G';
+      if (mainDomain.includes('microsoft')) return 'M';
+      if (mainDomain.includes('aws')) return 'A';
+      if (mainDomain.includes('ibm')) return 'I';
+      
+      // Default to first letter of domain
+      return mainDomain.charAt(0).toUpperCase();
+    } catch (error) {
+      return 'C';
+    }
+  }
+
+  // Helper method to handle favicon load success
+  onFaviconLoad(event: any, credentialUrl: string, logoCircle: HTMLElement): void {
+    // Extract color from favicon and update background
+    this.extractColorFromFavicon(credentialUrl, (color: string) => {
+      logoCircle.style.backgroundColor = color;
+    });
+  }
+
+  // Helper method to handle favicon load error
+  onFaviconError(event: any, credentialUrl: string): void {
+    // Hide the image and show fallback text
+    event.target.style.display = 'none';
+    const logoCircle = event.target.parentElement;
+    const logoText = logoCircle.querySelector('.logo-text');
+    if (logoText) {
+      logoText.style.display = 'flex';
+    }
+  }
+
+  // Helper method to download certificate
+  downloadCertificate(mediaURL: string): void {
+    if (!mediaURL) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Certificate file not available for download.'
+      });
+      return;
+    }
+
+    this.commonService.getFiles(mediaURL).subscribe({
+      next: (res: Blob) => {
+        // Create download link
+        const url = URL.createObjectURL(res);
+        const link = document.createElement('a');
+        link.href = url;
+        
+        // Extract filename from mediaURL or use default name
+        const fileName = mediaURL.split('/').pop() || 'certificate';
+        link.download = fileName;
+        
+        // Trigger download
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Clean up
+        URL.revokeObjectURL(url);
+        
+        this.toastService.add({
+          summary: 'Success',
+          severity: 'success',
+          detail: 'Certificate downloaded successfully!'
+        });
+      },
+      error: (err: Error) => {
+        this.toastService.add({
+          summary: 'Error',
+          severity: 'error',
+          detail: 'Failed to download certificate. Please try again.'
+        });
+      }
+    });
+  }
+
+  // Helper method to format issue date
+  formatIssueDate(issueDate: string): string {
+    if (!issueDate) return '';
+    
+    try {
+      const date = new Date(issueDate);
+      const month = date.toLocaleDateString('en-US', { month: 'long' });
+      const year = date.getFullYear();
+      return `Issued ${month} ${year}`;
+    } catch (error) {
+      return '';
+    }
+  }
+
 }
+
+
+

@@ -1163,10 +1163,7 @@ export class CandidateService {
         return this.http.post<any>(url, certificateData);
     }
 
-    getUserCertificates(userId: number): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Candidate/getusercertificate?userID=${userId}`;
-        return this.http.get<any>(url);
-    }
+   
 
     deleteCertificate(certificateId: number): Observable<any> {
         const url = `${environment.aggBaseUrl}/Candidate/deletecertificate?certificateID=${certificateId}`;

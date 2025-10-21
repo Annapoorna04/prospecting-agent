@@ -572,6 +572,10 @@ export class CommonService {
   getUserCreateCertificate(formData: FormData): Observable<any> {
     return this.http.post(`${environment.aggBaseUrl}/common/UserCreateCertificate`, formData)
   }
+  getUserCertificates(userId: number): Observable<any> {
+    const url = `${environment.aggBaseUrl}/common/getusercertificate?userID=${userId}`;
+    return this.http.get<any>(url);
+}
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

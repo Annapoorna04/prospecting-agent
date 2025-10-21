@@ -312,13 +312,43 @@
     text-align: left;
   }
 
+  .profile-name-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 0px;
+  }
+
   .profile-name {
     color: var(--Text-Heading, #101828);
     font-family: Poppins;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
-    margin: 0 0 16px 0;
+    margin: 0;
+  }
+
+  .profile-edit-button {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba(34, 189, 82, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .profile-edit-icon {
+      width: 18px;
+      height: 18px;
+      filter: none;
+    }
   }
 
   .profile-info {
@@ -328,8 +358,8 @@
   .info-item {
     display: flex;
     align-items: center;
-    margin-bottom: 12px;
-    gap: 8px;
+    margin-bottom: 4px;
+    gap: 6px;
   }
 
   .info-icon {
@@ -389,40 +419,6 @@
     margin-bottom: 24px;
   }
 
-  // View Resume Card Styles
-  .view-resume-card {
-    border-radius: 12px;
-    border: 1px solid var(--Gray-Light, #E9E9E9);
-    background: #FFF;
-    box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
-    padding: 16px 20px;
-    margin-bottom: 24px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover {
-      box-shadow: 0 4px 12px 0 rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  .view-resume-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .view-resume-text {
-    color: var(--Text-Heading, #101828);
-    font-family: Poppins;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 500;
-  }
-
-  .view-resume-arrow {
-    font-size: 20px;
-    color: var(--Text-Heading, #101828);
-  }
 
 // Page Container - Make layout wider
 .page-container {
@@ -521,14 +517,43 @@
     padding-left: 0;
     padding-right: 0;
   }
-}
-
-// Left Side Column Spacing
-.col-lg-4.col-md-5.col-12 {
-  .view-resume-card {
-    margin-top: 16px; // Add spacing between profile card and view resume card
+  
+  // Individual Card responsive styling
+  .section-card {
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+  
+  .section-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  
+  .section-title h2 {
+    font-size: 18px;
+  }
+  
+  .section-content .detail-row {
+    flex-direction: column;
+    gap: 4px;
+    
+    .detail-label {
+      min-width: auto;
+      font-weight: 600;
+    }
+    
+    .detail-value {
+      text-align: left;
+    }
+  }
+  
+  .scrollable-content {
+    padding: 16px;
+    border-radius: 16px; // Smaller radius on mobile
   }
 }
+
 
 // Right Side Content Alignment
 .right-content-wrapper {
@@ -543,36 +568,88 @@
   min-height: calc(100vh - 100px); // Ensure minimum full height
 }
 
-// Navigation Tabs Styling
-.nav-tabs-container {
-  width: 100%;
+// Navigation Card Styling (Left Side)
+.navigation-card {
   background: #FFF;
-  border-radius: 24px 24px 0 0;
-  border: 5px solid #FFF;
-  border-bottom: none;
-  box-shadow: 0 -2px 8px 2px rgba(0, 0, 0, 0.08);
-  margin-bottom: 0;
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  margin-top: 16px;
+  overflow: hidden;
 }
 
-.nav-tabs {
+.navigation-card-content {
+  padding: 20px;
+}
+
+.navigation-title {
+  font-family: Poppins;
+  font-size: 16px;
+  font-weight: 600;
+  color: #101828;
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.nav-menu {
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  padding: 12px 24px 0 24px;
-  gap: 32px;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.nav-tab {
+.nav-menu-item {
+  display: flex;
+  align-items: center;
   background: none;
   border: none;
-  padding: 8px 0;
+  padding: 12px 16px;
   font-family: Poppins;
   font-size: 14px;
-  font-style: normal;
   font-weight: 400;
   color: #6B7280;
   cursor: pointer;
-  position: relative;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+
+  &:hover {
+    background: #F3F4F6;
+    color: #374151;
+  }
+
+  &.active {
+    background: none;
+    color: #0FBB00;
+    position: relative;
+    font-weight: 600;
+    
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2.4px;
+      background: #0FBB00;
+      border-radius: 2px 2px 0 0;
+    }
+  }
+}
+
+// Profile Card Styling
+
+// Legacy Navigation Tabs Styling (Removed)
+.nav-tabs-container {
+  display: none; // Hide the old navigation
+}
+
+.nav-tabs {
+  display: none; // Hide the old navigation
+}
+
+.nav-tab {
+  display: none; // Hide the old navigation
   transition: all 0.2s ease;
   
   &:hover {
@@ -619,17 +696,12 @@
     margin: 0;
   }
 
+// Scrollable Content Area - Background for individual cards
   .scrollable-content {
-    max-height: calc(100vh - 120px); // Full height scrollable area
+  max-height: calc(150vh - 100px);
     overflow-y: auto;
     padding-right: 8px;
-    width: 100%; // Ensure full width
-    border-radius: 0 0 24px 24px;
-    border: 5px solid #FFF;
-    border-top: none;
-    background: #FFF;
-    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
-    padding: 24px;
+  width: 100%;
     
     &::-webkit-scrollbar {
       width: 6px;
@@ -650,55 +722,551 @@
     }
   }
 
-// Section Card Styles - Inside main scrollable card
+// Individual Section Cards - Each section as separate card
 .section-card {
-  background: transparent; // Transparent since we're inside the main card
-  border: none; // No border needed
-  margin-bottom: 32px; // More spacing between sections
-  box-shadow: none; // No shadow needed
+  background: #FFF;
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  padding: 24px;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  margin-bottom: 24px;
   transition: all 0.2s ease;
-  width: 100%; // Ensure full width
-  max-width: none; // Remove any max-width constraints
-  padding: 0; // No padding needed
-  border-bottom: 1px solid #E6E6E6; // Add border at the end of each section
-  padding-bottom: 24px; // Add padding before border
+  width: 100%;
+  max-width: none;
 
   &:hover {
-    box-shadow: none; // No hover effect needed
+    box-shadow: 0 4px 8px 0 rgba(16, 24, 40, 0.1);
   }
   
   &:last-child {
-    margin-bottom: 0; // No margin on last section
-    border-bottom: none; // No border on last section
-    padding-bottom: 0; // No padding on last section
+    margin-bottom: 0;
   }
 }
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;// More spacing between header and content
-  padding-bottom: 0; // Remove bottom padding
-  background: transparent; // No background needed inside main card
-  border-radius: 0; // No border radius needed
-  padding: 0; // Reset padding
-}
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 
-.section-title {
+    &.no-border {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+
+  .section-actions {
   display: flex;
+    gap: 12px;
   align-items: center;
+  }
 
-  h2 {
+  .add-button {
+    background: white !important;
+    border: 1.6px solid var(--Primary-Green, #22BD52) !important;
+    color: var(--Primary-Green, #22BD52) !important;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: Poppins;
+    font-style: normal;
+    padding: 10px 18px;
+    border-radius: 24px !important;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+    transition: all 0.2s ease;
+    min-width: 140px;
+    text-align: center;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(34, 189, 82, 0.05) !important;
+      border-color: #22BD52 !important;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px 0 rgba(16, 24, 40, 0.1);
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
+      outline: none;
+    }
+  }
+
+  // Responsive styling for section actions
+  @media (max-width: 768px) {
+    .section-actions {
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .add-button {
+      font-size: 11px;
+      padding: 8px 16px;
+      min-width: 120px;
+      border-radius: 24px !important;
+      border-width: 1.4px;
+    }
+
+    .edit-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+// Section Title Styling
+.section-title h2 {
     color: var(--Text-Heading, #101828);
     font-family: Poppins;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
     margin: 0;
-    line-height: 1.4;
+  line-height: 1.2;
+}
+
+
+// Section Content Styling
+.section-content {
+  padding-top: 0;
+  
+  // Detail rows styling
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 6px 0;
+    //border-bottom: 1px solid #F3F4F6;
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    .detail-label {
+      font-family: Poppins;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--Text-Subtext, #797979);
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+    
+    .detail-value {
+      font-family: Poppins;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--Text-Paragraph, #444);
+      text-align: left;
+      word-break: break-word;
+    }
   }
 }
 
+  // Edit Button Styling
+  .edit-button {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 4px !important;
+    padding: 4px !important;
+    min-width: auto !important;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    &:hover {
+      background: rgba(34, 189, 82, 0.1) !important;
+      transform: translateY(-1px);
+    }
+    
+    .edit-icon {
+      width: 18px;
+      height: 18px;
+      filter: none;
+    }
+  }
+
+
+
+  // Personal Info Grid Layout
+  .personal-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 0;
+  }
+
+  .personal-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .personal-info-label {
+    color: #686B89;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .personal-info-value {
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  // Responsive for personal info grid
+  @media (max-width: 768px) {
+    .personal-info-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .personal-info-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+
+  // Job Preference Grid Layout
+  .job-preference-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 0;
+  }
+
+  .job-preference-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .job-preference-label {
+    color: #686B89;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .job-preference-value {
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  // Responsive for job preference grid
+  @media (max-width: 768px) {
+    .job-preference-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  // Work Permit Layout
+  .work-permit-title {
+    color: var(--Text-Heading, #101828);
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .work-permit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .work-permit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .work-permit-description {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 0;
+  }
+
+  .work-permit-label {
+    color: #686B89;
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .work-permit-value {
+    color: var(--Text-Paragraph, #444);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  // Responsive for work permit grid
+  @media (max-width: 768px) {
+    .work-permit-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+  }
+
+  // Resume Update Section - Two Column Layout
+  .resume-update-container {
+    padding: 0px 0px !important;
+  }
+
+  .resume-update-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  // Resume Left Content Wrapper
+  .resume-left-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  // Existing Resume Card (Left Side)
+  .existing-resume-card {
+    border-radius: 12px;
+    border: 1px solid rgba(0, 77, 115, 0.53);
+    background: var(--Base-White, #FFF);
+    padding: 16px;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  }
+
+  .resume-file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .file-icon {
+    flex-shrink: 0;
+  }
+
+  .pdf-icon {
+    background: #DC2626;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: Poppins;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .file-details {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .file-name {
+    color: var(--Gray-700, #344054);
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-size {
+    font-family: Poppins;
+    font-size: 12px;
+    font-weight: 400;
+    color: #6B7280;
+  }
+
+  .file-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .download-btn, .delete-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #F3F4F6;
+    }
+  }
+
+  .download-btn {
+    .material-symbols-outlined {
+      font-size: 18px;
+      color: #22BD52;
+    }
+  }
+
+  .delete-btn {
+    .delete-icon {
+      width: 16px;
+      height: 16px;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+
+  .last-updated {
+    color: var(--Text-Subtext, #797979);
+    font-family: Poppins;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  // Upload Resume Area (Right Side)
+  .upload-resume-area {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .resume-upload-box {
+    border: 1px dashed var(--Blue-300, #52ABD7);
+    border-radius: 8px;
+    background: var(--Blue-25, #F5FCFF);
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    height: 100%;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    &:hover {
+      border-color: var(--Blue-400, #3B8FD1);
+      background: var(--Blue-50, #EBF8FF);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(82, 171, 215, 0.15);
+    }
+  }
+
+  .upload-icon-wrapper {
+    margin-bottom: 8px;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+    color: var(--Blue-300, #52ABD7);
+  }
+
+  .upload-text {
+    margin: 0 0 6px 0;
+    color: var(--Primary-Blue, #004D73);
+    font-family: Poppins;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .upload-link {
+    color: var(--Primary-Blue, #004D73);
+    font-family: Poppins;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--Blue-400, #3B8FD1);
+      text-decoration: underline;
+    }
+  }
+
+  .upload-info {
+    margin: 0;
+    color: var(--Primary-Blue, #004D73);
+    text-align: center;
+    font-family: Poppins;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  // Responsive for resume update layout
+  @media (max-width: 768px) {
+    .resume-update-layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .existing-resume-card {
+      padding: 12px;
+    }
+
+    .resume-file-info {
+      gap: 8px;
+    }
+
+    .file-name {
+      font-size: 13px;
+    }
+
+    .file-size {
+      font-size: 11px;
+    }
+
+    .resume-upload-box {
+      padding: 12px 8px;
+      min-height: 100px;
+    }
+
+    .upload-icon {
+      font-size: 24px;
+    }
+
+    .upload-text {
+      font-size: 10px;
+    }
+
+    .upload-link {
+      font-size: 10px;
+    }
+
+    .upload-info {
+      font-size: 8px;
+    }
+  }
 
 .edit-button {
   margin: 0;
@@ -735,11 +1303,10 @@
 
   .detail-row {
     display: flex;
-    align-items: center;
-    gap: 139px;
-    margin-bottom: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #F5F5F5;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0px;
+    margin-bottom: 10px;
 
     &:last-child {
       margin-bottom: 0;
@@ -751,25 +1318,34 @@
   .detail-label {
     color: var(--Text-Subtext, #797979);
     font-family: Poppins;
-    font-size: 12px;
+    font-size: 13px;
     font-style: normal;
-    font-weight: 400;
-    width: 130px;
-    flex-shrink: 0;
+    font-weight: 500;
+    margin-bottom: 4px;
   }
 
   .detail-value {
     border-radius: 24px;
-    background: var(--Gray-Background, #F4F4F4);
-    color: var(--Text-Paragraph, #444);
     font-family: Poppins;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
-    padding: 8px 16px;
+    padding: 3px 1px;
     display: inline-block;
     text-align: left;
-    max-width: 200px;
+    width: 100%;
+
+    // Style p tags within summary content
+    ::ng-deep p {
+      color: var(--Text-Paragraph, #444);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      margin: 0;
+      padding: 0;
+      line-height: 1.4;
+    }
   }
 
   // Skills specific styles - Using company job-post component styles
@@ -905,32 +1481,34 @@
   // Responsive adjustments
   @media (max-width: 1200px) {
     .detail-row {
-      gap: 100px;
+      gap: 8px;
     }
   }
 
   @media (max-width: 992px) {
     .detail-row {
-      gap: 80px;
+      gap: 8px;
     }
   }
 
   @media (max-width: 768px) {
     .detail-row {
-      gap: 60px;
+      gap: 8px;
       flex-direction: column;
       align-items: flex-start;
     }
 
     .detail-label {
       width: 100%;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .detail-value {
-      max-width: 100%;
+      width: 100%;
     }
+  }
 
+  @media (max-width: 768px) {
     .profile-card {
       margin-bottom: 16px;
     }
@@ -972,11 +1550,11 @@
 
   @media (max-width: 576px) {
     .detail-row {
-      gap: 40px;
+      gap: 8px;
     }
 
     .detail-label {
-      font-size: 11px;
+      font-size: 12px;
     }
 
     .detail-value {
@@ -987,104 +1565,145 @@
 
   @media (max-width: 480px) {
     .detail-row {
-      gap: 20px;
+      gap: 8px;
     }
   }
 
-// Certificate Section Styles
-.certificate-item {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
+// Certificate Section Styles - New Card Design
+.certificates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 16px;
+}
+
+.certificate-card {
+  display: flex;
+  align-items: center;
   background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #E6E6E6;
+  padding: 16px;
+  margin-bottom: 16px;
+  max-width: 350px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: box-shadow 0.2s;
 
   &:hover {
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   }
 
-  .certificate-content {
-    .certificate-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 16px;
+  .certificate-logo {
+    margin-right: 16px;
+    flex-shrink: 0;
 
-      .certificate-name {
-        font-family: 'Poppins', sans-serif;
-        font-size: 18px;
-        font-weight: 600;
-        color: #1f2937;
-        margin: 0;
-        flex: 1;
-        margin-right: 16px;
+    .logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background-color 0.3s ease;
+
+      .logo-image {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        border-radius: 4px;
       }
 
-      .delete-certificate-btn {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 8px;
-        border-radius: 6px;
-        transition: background-color 0.2s;
+      .logo-text {
+        color: #ffffff;
+        font-family: Poppins;
+        font-size: 16px;
+        font-weight: 600;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
 
-        &:hover {
-          background-color: #fef2f2;
-        }
+  .certificate-info {
+    flex: 1;
+    margin-right: 16px;
 
-        img {
-          width: 16px;
-          height: 16px;
-        }
+    .certificate-name {
+      color: var(--Text-Paragraph, #444);
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .issuing-organization {
+      color: var(--Text-Paragraph, #444);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .issue-date {
+      color: var(--Text-Subtext, #797979);
+      font-family: Poppins;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      margin: 0;
+      line-height: 1.2;
+    }
+  }
+
+  .certificate-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+
+    .download-certificate-btn,
+    .delete-certificate-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 6px;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:hover {
+        background-color: #f3f4f6;
+      }
+
+      img {
+        width: 16px;
+        height: 16px;
+      }
+
+      .material-symbols-outlined {
+        font-size: 16px;
+        color: #6b7280;
       }
     }
 
-    .certificate-details {
-      .issuing-org {
-        font-family: 'Poppins', sans-serif;
-        font-size: 14px;
-        color: #374151;
-        margin: 0 0 12px 0;
+    .download-certificate-btn {
+      &:hover {
+        background-color: #e8f5e8;
       }
+    }
 
-      .certificate-dates {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        margin-bottom: 12px;
-
-        .issue-date,
-        .expiration-date {
-          font-family: 'Poppins', sans-serif;
-          font-size: 14px;
-          color: #6b7280;
-        }
+    .delete-certificate-btn {
+      &:hover {
+        background-color: #fef2f2;
       }
-
-      .credential-id {
-        font-family: 'Poppins', sans-serif;
-        font-size: 14px;
-        color: #374151;
-        margin: 0 0 12px 0;
-      }
-
-      .credential-url {
-        font-family: 'Poppins', sans-serif;
-        font-size: 14px;
-        color: #374151;
-        margin: 0 0 12px 0;
-
-        .credential-link {
-          color: #22BD52;
-          text-decoration: none;
-
-          &:hover {
-            text-decoration: underline;
-          }
-        }
-      }
-
     }
   }
 }
@@ -1128,26 +1747,1097 @@
 }
 
 @media (max-width: 768px) {
-  .certificate-item {
+  .certificates-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .certificate-card {
+    padding: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 100%;
+
+    .certificate-logo {
+      margin-right: 0;
+      margin-bottom: 8px;
+    }
+
+    .certificate-info {
+      margin-right: 0;
+      width: 100%;
+
+      .certificate-name {
+        font-size: 13px;
+      }
+
+      .issuing-organization {
+        font-size: 11px;
+      }
+
+      .issue-date {
+        font-size: 11px;
+      }
+    }
+
+    .certificate-actions {
+      align-self: flex-end;
+      margin-top: -8px;
+      gap: 4px;
+
+      .download-certificate-btn,
+      .delete-certificate-btn {
+        padding: 6px;
+
+        img {
+          width: 14px;
+          height: 14px;
+        }
+
+        .material-symbols-outlined {
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// Timeline Education Edit Button Styles
+.timeline-content {
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+
+    .timeline-info {
+      flex: 1;
+    }
+
+    .edit-education-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-left: 12px;
+      flex-shrink: 0;
+
+      &:hover {
+        background-color: #f3f4f6;
+      }
+
+      .edit-icon {
+        width: 16px;
+        height: 16px;
+        filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      }
+    }
+  }
+}
+
+// Work Permit Modal Styles
+.work-permit-modal {
+  :host ::ng-deep .p-dialog {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh !important;
+    height: auto !important;
+  }
+
+  :host ::ng-deep .p-dialog-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px 20px 12px;
+    border-radius: 12px 12px 0 0;
+    flex-shrink: 0;
+
+    .p-dialog-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .p-dialog-header-icon {
+      color: #6b7280;
+      font-size: 16px;
+      
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  :host ::ng-deep .p-dialog-content {
+    padding: 0;
+    background: #ffffff;
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(90vh - 120px);
+  }
+
+  :host ::ng-deep .p-dialog-footer {
+    background: #ffffff !important;
+    border-top: 1px solid #e5e7eb;
+    padding: 12px 20px 16px;
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+.work-permit-modal-content {
+  padding: 16px;
+}
+
+.work-permit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+
+  .work-permit-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+  }
+
+  .delete-work-permit-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #fef2f2;
+    }
+
+    .delete-icon {
+      width: 18px;
+      height: 18px;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+}
+
+.work-permit-form {
+  .form-field {
+    margin-bottom: 16px;
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 4px;
+
+      .required {
+        color: #dc2626;
+        margin-left: 2px;
+      }
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      resize: vertical;
+      min-height: 60px;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    .form-dropdown {
+      width: 100%;
+    }
+
+    .form-calendar {
+      width: 100%;
+    }
+
+    .error-message {
+      display: block;
+      color: #dc2626;
+      font-size: 11px;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+  }
+
+  .form-row-three {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .form-field {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Work Permit Section Edit Button Styles
+.work-permit-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+
+  .edit-work-permit-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-left: 12px;
+    flex-shrink: 0;
+
+    &:hover {
+      background-color: #f3f4f6;
+    }
+
+    .edit-icon {
+      width: 16px;
+      height: 16px;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+}
+
+// Employment Modal Styles
+.employment-modal {
+  :host ::ng-deep .p-dialog {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh !important;
+    height: auto !important;
+  }
+
+  :host ::ng-deep .p-dialog-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px 20px 12px;
+    border-radius: 12px 12px 0 0;
+    flex-shrink: 0;
+
+    .p-dialog-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .p-dialog-header-icon {
+      color: #6b7280;
+      font-size: 16px;
+      
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  :host ::ng-deep .p-dialog-content {
+    padding: 0;
+    background: #ffffff;
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(90vh - 120px);
+  }
+
+  :host ::ng-deep .p-dialog-footer {
+    background: #ffffff !important;
+    border-top: 1px solid #e5e7eb;
+    padding: 12px 20px 16px;
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+
+.employment-modal-content {
+  padding: 16px;
+}
+
+.employment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+
+  .employment-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+  }
+
+  .delete-employment-btn {
+    background: none;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #fef2f2;
+    }
+
+    .delete-icon {
+      width: 18px;
+      height: 18px;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+}
+
+.employment-form {
+  .form-field {
+    margin-bottom: 16px;
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 4px;
+
+      .required {
+        color: #dc2626;
+        margin-left: 2px;
+      }
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      resize: vertical;
+      min-height: 60px;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    .form-dropdown {
+      width: 100%;
+    }
+
+    .form-calendar {
+      width: 100%;
+    }
+
+    .error-message {
+      display: block;
+      color: #dc2626;
+      font-size: 11px;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    &.checkbox-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+
+      .checkbox-label {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: #374151;
+        cursor: pointer;
+      }
+
+      :host ::ng-deep .p-checkbox {
+        .p-checkbox-box {
+          border: 1px solid #d1d5db;
+          border-radius: 4px;
+          width: 16px;
+          height: 16px;
+
+          &.p-highlight {
+            background-color: #22BD52;
+            border-color: #22BD52;
+          }
+        }
+      }
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    .form-field {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// Timeline Employment Edit Button Styles
+.timeline-content {
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+
+    .timeline-info {
+      flex: 1;
+    }
+
+    .edit-employment-btn {
+      background: none;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      margin-left: 12px;
+      flex-shrink: 0;
+
+      &:hover {
+        background-color: #f3f4f6;
+      }
+
+      .edit-icon {
+        width: 16px;
+        height: 16px;
+        filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+      }
+    }
+  }
+}
+
+// Education Modal Styles
+.education-modal {
+  :host ::ng-deep .p-dialog {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh !important;
+    height: auto !important;
+  }
+
+  :host ::ng-deep .p-dialog-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 16px 20px 12px;
+    border-radius: 12px 12px 0 0;
+    flex-shrink: 0;
+
+    .p-dialog-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .p-dialog-header-icon {
+      color: #6b7280;
+      font-size: 16px;
+      
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  :host ::ng-deep .p-dialog-content {
+    padding: 0;
+    background: #ffffff;
+    flex: 1;
+    overflow-y: auto;
+    max-height: calc(90vh - 120px);
+  }
+
+  :host ::ng-deep .p-dialog-footer {
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    padding: 12px 20px 16px;
+    border-radius: 0 0 12px 12px;
+    flex-shrink: 0;
+  }
+}
+
+.education-modal-content {
+  padding: 24px;
+}
+
+.education-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+
+  .education-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0;
+  }
+
+  .delete-education-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #fef2f2;
+    }
+
+    .delete-icon {
+      width: 20px;
+      height: 20px;
+      filter: brightness(0) saturate(100%) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+    }
+  }
+}
+
+.education-form {
+  .form-field {
+    margin-bottom: 20px;
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 6px;
+
+      .required {
+        color: #dc2626;
+        margin-left: 2px;
+      }
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: #22BD52;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+    }
+
+    .form-dropdown {
+      width: 100%;
+    }
+
+    .form-calendar {
+      width: 100%;
+    }
+
+    .error-message {
+      display: block;
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+
+    .form-field {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.modal-footer {
+  display: flex !important;
+  justify-content: flex-end;
+  gap: 12px;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 10;
+
+  .cancel-btn {
+    background: #ffffff;
+    border: 1px solid #22BD52;
+    color: #22BD52;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-block !important;
+
+    &:hover {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #16a34a;
+    }
+  }
+
+  .update-btn,
+  .add-btn {
+    background: #22BD52;
+    border: 1px solid #22BD52;
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-block !important;
+
+    &:hover:not(:disabled) {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+
+    &:disabled {
+      background: #d1d5db;
+      border-color: #d1d5db;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .education-modal,
+  .employment-modal,
+  .work-permit-modal {
+    :host ::ng-deep .p-dialog {
+      width: 95vw !important;
+      margin: 0 auto;
+      max-height: 90vh;
+    }
+
+    :host ::ng-deep .p-dialog-content {
+      max-height: calc(90vh - 120px);
+      overflow-y: auto;
+    }
+  }
+
+  .education-form,
+  .employment-form,
+  .work-permit-form {
+    .form-row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .form-row-three {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .modal-footer {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px 16px;
+    
+    .cancel-btn,
+    .update-btn,
+    .add-btn {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .education-modal-content,
+  .employment-modal-content,
+  .work-permit-modal-content {
     padding: 16px;
+  }
 
-    .certificate-content {
-      .certificate-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
+  .education-header,
+  .employment-header,
+  .work-permit-header {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+}
 
-        .certificate-name {
-          margin-right: 0;
-        }
+@media (max-width: 480px) {
+  .education-modal,
+  .employment-modal,
+  .work-permit-modal {
+    :host ::ng-deep .p-dialog {
+      width: 98vw !important;
+      margin: 0 auto;
+      max-height: 95vh;
+    }
+
+    :host ::ng-deep .p-dialog-header {
+      padding: 16px 16px 12px;
+      
+      .p-dialog-title {
+        font-size: 20px;
+      }
+    }
+
+    :host ::ng-deep .p-dialog-content {
+      max-height: calc(95vh - 100px);
+    }
+  }
+
+  .education-modal-content,
+  .employment-modal-content,
+  .work-permit-modal-content {
+    padding: 12px;
+  }
+
+  .education-form,
+  .employment-form,
+  .work-permit-form {
+    .form-field {
+      margin-bottom: 16px;
+
+      label {
+        font-size: 13px;
+        margin-bottom: 4px;
       }
 
-      .certificate-details {
-        .certificate-dates {
-          flex-direction: column;
-          gap: 8px;
+      .form-input,
+      .form-textarea {
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+    }
+  }
+
+  .modal-footer {
+    padding: 8px 12px 12px;
+    
+    .cancel-btn,
+    .update-btn,
+    .add-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+    }
+  }
+}
+
+// Job Preference Modal Styles
+.modal-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  
+  .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+  }
+  
+  .delete-icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #f5f5f5;
+    }
+  }
+}
+
+.job-preference-modal-content {
+  padding: 24px;
+  
+  .job-preference-form-container {
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+    
+    .form-field {
+      flex: 1;
+      
+      &.full-width {
+        flex: 1;
+      }
+      
+      .form-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 8px;
+        
+        .required-asterisk {
+          color: #FF1925;
+          margin-left: 2px;
         }
       }
+      
+      .form-input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        
+        &:focus {
+          outline: none;
+          border-color: #22BD52;
+          box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+        }
+        
+        &.form-input-error {
+          border-color: #FF1925;
+          
+          &:focus {
+            border-color: #FF1925;
+            box-shadow: 0 0 0 3px rgba(255, 25, 37, 0.1);
+          }
+        }
+      }
+      
+      .form-dropdown {
+        width: 100%;
+        
+        ::ng-deep .p-dropdown {
+          width: 100%;
+          border: 1px solid #E5E7EB;
+          border-radius: 8px;
+          
+          .p-dropdown-label {
+            padding: 12px 16px;
+            font-size: 14px;
+          }
+          
+          .p-dropdown-trigger {
+            padding: 12px 16px;
+          }
+          
+          &:not(.p-disabled):hover {
+            border-color: #22BD52;
+          }
+          
+          &.p-focus {
+            border-color: #22BD52;
+            box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+          }
+        }
+      }
+      
+      .form-multiselect {
+        width: 100%;
+        
+        ::ng-deep .p-multiselect {
+          width: 100%;
+          border: 1px solid #E5E7EB;
+          border-radius: 8px;
+          
+          .p-multiselect-label {
+            padding: 12px 16px;
+            font-size: 14px;
+          }
+          
+          .p-multiselect-trigger {
+            padding: 12px 16px;
+          }
+          
+          &:not(.p-disabled):hover {
+            border-color: #22BD52;
+          }
+          
+          &.p-focus {
+            border-color: #22BD52;
+            box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+          }
+          
+          .p-multiselect-label-container {
+            .p-multiselect-label {
+              padding: 4px 8px;
+            }
+          }
+        }
+      }
+      
+      .error-message {
+        display: block;
+        color: #FF1925;
+        font-size: 12px;
+        margin-top: 4px;
+      }
+    }
+  }
+}
+
+.modal-footer-content {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 24px;
+  
+  .cancel-button {
+    background: white;
+    border: 1px solid #22BD52;
+    color: #22BD52;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    
+    &:hover {
+      background-color: #f0f9f0;
+    }
+  }
+  
+  .update-button {
+    background: #22BD52;
+    border: 1px solid #22BD52;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    
+    &:hover:not(:disabled) {
+      background: #1ea848;
+      border-color: #1ea848;
+    }
+    
+    &:disabled {
+      background: #9CA3AF;
+      border-color: #9CA3AF;
+      cursor: not-allowed;
     }
   }
 }
