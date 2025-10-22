@@ -17,15 +17,45 @@
           <div class="col-lg-4 col-md-5 col-13">
             <div class="profile-card">
               <div class="profile-card-content">
-                <div class="profile-picture-container">
-                  <div class="profile-picture-wrapper">
-                    <img class="profile-picture" 
-                      [src]="validImage ? userImageUrl : images.dummy" 
-                      alt="Profile Picture" />
-                  </div>
-          </div>
-          
-                <div class="profile-details">
+                <div class="profile-main-content">
+                  <div class="profile-details">
+                    <div class="profile-picture-container">
+                      <div class="profile-picture-wrapper" 
+                           (mouseenter)="showEditIcon = true" 
+                           (mouseleave)="showEditIcon = false">
+                        <svg class="progress-ring" width="108" height="108">
+                          <circle
+                            class="progress-ring-circle"
+                            stroke="#E5E7EB"
+                            stroke-width="4"
+                            fill="transparent"
+                            r="50"
+                            cx="54"
+                            cy="54"/>
+                          <circle
+                            class="progress-ring-circle progress-ring-progress"
+                            stroke="#FCD34D"
+                            stroke-width="4"
+                            fill="transparent"
+                            r="50"
+                            cx="54"
+                            cy="54"
+                            [style.stroke-dasharray]="314"
+                            [style.stroke-dashoffset]="314 - (314 * calculateProfileCompletion()) / 100"/>
+                        </svg>
+                        <img class="profile-picture" 
+                          [src]="validImage ? userImageUrl : images.dummy" 
+                          alt="Profile Picture" />
+                        <div class="profile-edit-overlay" 
+                             *ngIf="showEditIcon"
+                             (click)="openProfilePhotoModal()">
+                          <img src="assets/images-v2/editIcon.svg" alt="Edit" class="edit-icon" />
+                        </div>
+                      </div>
+                      <div class="profile-completion">{{ calculateProfileCompletion() }}% Profile Updated</div>
+                    </div>
+                    
+                    <div class="profile-info-section">
                   <div class="profile-name-section">
                   <h2 class="profile-name">
               {{ user.firstName | customtitlecase }} {{ user.lastname | customtitlecase }}
@@ -73,7 +103,15 @@
               </button>
             }
           </div>
-        </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Profile Completion Warning Card -->
+                  <div class="profile-completion-warning" *ngIf="calculateProfileCompletion() < 100">
+                    <img src="assets/images-v2/info-icon.svg" alt="Info" class="warning-icon" />
+                    <span class="warning-text">Complete your profile to boost your job matching accuracy.</span>
+                  </div>
+                </div>
           </div>
           </div>
           
@@ -271,18 +309,18 @@
                     <h2>Key Skills</h2>
                 </div>
                   <div class="section-actions">
-                  <button pButton type="button"
-                    class="p-button-primary p-button-rounded edit-button"
-                      (click)="openUpdateModal('skills')" pInputText pTooltip="Edit"
+                    <button *ngIf="userSkills && userSkills.length > 0" pButton type="button"
+                      class="p-button-primary p-button-rounded edit-button"
+                      (click)="openSkillsEditModal()" pInputText pTooltip="Edit"
                       tooltipPosition="bottom">
                       <img class="edit-icon" src="assets/images-v2/editIcon.svg" alt="Edit" />
                     </button>
                     <button pButton type="button"
                       class="p-button-success p-button-rounded add-button"
-                      (click)="openAddModal('skills')" pInputText pTooltip="Add Skills"
+                      (click)="openSkillsAddModal()" pInputText pTooltip="Add Skills"
                       tooltipPosition="bottom">
                       + Add New Skills
-              </button>
+                    </button>
                   </div>
               </div>
                 <div class="section-content">
@@ -294,7 +332,7 @@
                             <strong>{{ userSkill.skillID | idToNamePipe : "skillID" | async }}</strong>
                             <span class="exp">({{ userSkill.formatedYearsOfExperience }})</span>
                             <span class="custom-cross" *ngIf="userSkills.length > 1"
-                              (click)="modalType = 'skills'" (click)="dataToBeDeleted = userSkill" (click)="deleteModal = true">×</span>
+                              (click)="deleteSkill(userSkill)">×</span>
                           </li>
                         </span>
                       </ul>
@@ -2320,345 +2358,278 @@
 </p-confirmDialog>
 
 <!-- Basic Details Modal -->
-<p-dialog header="Edit Basic Details" [(visible)]="showBasicDetailsModal" [style]="{ width: '95vw' }" [modal]="true"
-  (onHide)="closeBasicDetailsModal()" [contentStyle]="{ overflow: 'visible' }">
+<p-dialog header="Edit Basic Details" [(visible)]="showBasicDetailsModal" [style]="{ width: '600px' }" [modal]="true"
+  (onHide)="closeBasicDetailsModal()" [contentStyle]="{ overflow: 'visible' }" styleClass="basic-details-modal">
   <ng-template pTemplate="header">
-    <h2>Edit Basic Details</h2>
+    <div class="modal-header-content">
+      <h2 class="modal-title">Edit Basic Details</h2>
+      <button class="close-icon-btn" (click)="closeBasicDetailsModal()">
+        <img src="assets/images-v2/x-image.svg" alt="Close" width="16" height="16">
+      </button>
+    </div>
   </ng-template>
-  <div style="width: 100%" class="dialog-content">
-    <div class="mt-3 p-4">
-      <div [formGroup]="candidateFormGroup">
-        <div class="mt-3">
-          <div class="row pt-3">
-            <div class="col-md-12">
-              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
-                Basic Details
-              </h3>
-            </div>
+  <div class="basic-details-content">
+    <div [formGroup]="candidateFormGroup">
+      <div class="form-section">
+        <h3 class="section-title">Basic Details</h3>
+        
+        <div class="form-row">
+          <div class="form-field">
+            <label for="job-title">Job Title<span class="mandatory">*</span></label>
+            <input id="job-title" type="text" pInputText placeholder="Enter your job title" 
+              formControlName="jobTitle" />
+            <small class="error-message" *ngIf="candidateFormGroup.get('jobTitle')?.touched && candidateFormGroup.get('jobTitle')?.errors?.['required']">
+              Please enter job title.
+            </small>
           </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-6">
-              <label for="job-title">Job Title<span class="mandatory">*</span></label>
-              <input id="job-title" type="text" pInputText placeholder="Enter your job title" 
-                [value]="userDetails?.jobTitle || extractJobTitleFromEmployment()" 
-                (input)="onJobTitleInput($event)" />
-              <small class="block text-danger" *ngIf="!jobTitleValue && jobTitleTouched">
-                Please enter job title.
-              </small>
-            </div>
-
-            <div class="col-lg-6">
-              <label for="headline">Headline<span class="mandatory">*</span></label>
-              <input id="headline" type="text" pInputText placeholder="Enter your headline" 
-                [value]="userDetails?.headline || generateHeadlineFromSkills()" 
-                (input)="onHeadlineInput($event)" />
-              <small class="block text-danger" *ngIf="!headlineValue && headlineTouched">
-                Please enter headline.
-              </small>
-            </div>
+          <div class="form-field">
+            <label for="headline">Headline<span class="mandatory">*</span></label>
+            <input id="headline" type="text" pInputText placeholder="Enter your headline" 
+              formControlName="headline" />
+            <small class="error-message" *ngIf="candidateFormGroup.get('headline')?.touched && candidateFormGroup.get('headline')?.errors?.['required']">
+              Please enter headline.
+            </small>
           </div>
+        </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-12">
-              <label for="summary">Summary<span class="mandatory">*</span></label>
-              <textarea id="summary" pInputTextarea rows="4" placeholder="Enter your professional summary"
-                [value]="userDetails?.professionalSummary || ''" 
-                (input)="onSummaryInput($event)"></textarea>
-              <small class="block text-danger" *ngIf="!summaryValue && summaryTouched">
-                Please enter professional summary.
-              </small>
-            </div>
+        <div class="form-row single-column">
+          <div class="form-field">
+            <label for="summary">Summary<span class="mandatory">*</span></label>
+            <textarea id="summary" pInputTextarea rows="4" placeholder="Enter your professional summary"
+              formControlName="professionalSummary"></textarea>
+            <small class="error-message" *ngIf="candidateFormGroup.get('professionalSummary')?.touched && candidateFormGroup.get('professionalSummary')?.errors?.['required']">
+              Please enter professional summary.
+            </small>
           </div>
         </div>
       </div>
     </div>
   </div>
   <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closeBasicDetailsModal()"></button>
-      <button pButton type="submit" class="p-button-primary" [disabled]="candidateFormGroup.invalid || !jobTitleValue || !headlineValue || !summaryValue" 
-        label="Update" (click)="updateBasicDetails()"></button>
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="closeBasicDetailsModal()">Cancel</button>
+      <button type="submit" class="update-btn" [disabled]="candidateFormGroup.get('jobTitle')?.invalid || candidateFormGroup.get('headline')?.invalid || candidateFormGroup.get('professionalSummary')?.invalid" 
+        (click)="updateBasicDetails()">Update</button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Personal Info Modal -->
-<p-dialog header="Edit Personal Info" [(visible)]="showPersonalInfoModal" [style]="{ width: '95vw' }" [modal]="true"
-  (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }">
-  <ng-template pTemplate="header">
-    <h2>Edit Personal Info</h2>
-  </ng-template>
-  <div style="width: 100%" class="dialog-content">
-    <div class="mt-3 p-4">
-      <div [formGroup]="professionalDetailsFormGroup">
-        <div class="mt-3">
-          <div class="row pt-3">
-            <div class="col-md-12">
-              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
-                Personal Information
-              </h3>
-            </div>
+<p-dialog header="Personal Information" [(visible)]="showPersonalInfoModal" [style]="{ width: '650px' }" [modal]="true"
+  (onHide)="closePersonalInfoModal()" [contentStyle]="{ overflow: 'visible' }" styleClass="personal-info-modal">
+  <div class="personal-info-content">
+    <div [formGroup]="professionalDetailsFormGroup">
+      <div class="form-section">
+        <h3 class="section-title">Personal Information</h3>
+        
+        <div class="form-row">
+          <div class="form-field">
+            <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
+            <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" 
+              [maxDate]="todayDate" [yearRange]="'1900:2030'" placeholder="Select date of birth"></p-calendar>
+            <small class="error-message" *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required'] && professionalDetailsFormGroup.get('dateOfBirth')?.touched">
+              Please select date of birth.
+            </small>
           </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-6">
-              <label for="date-of-birth">Date of Birth<span class="mandatory">*</span></label>
-              <p-calendar formControlName="dateOfBirth" [showIcon]="true" inputId="date-of-birth" 
-                [maxDate]="todayDate" [yearRange]="'1900:2030'" placeholder="Select date of birth"></p-calendar>
-              <small class="block text-danger" *ngIf="professionalDetailsFormGroup.get('dateOfBirth')?.errors?.['required'] && professionalDetailsFormGroup.get('dateOfBirth')?.touched">
-                Please select date of birth.
-              </small>
-            </div>
+          <div class="form-field">
+            <label for="language">Language</label>
+            <p-dropdown formControlName="language" inputId="language" [options]="languages" optionLabel="name" optionValue="value"
+              placeholder="Select language"></p-dropdown>
+          </div>
+        </div>
 
-            <div class="col-lg-6">
-              <label for="gender">Gender<span class="mandatory">*</span></label>
-              <p-dropdown formControlName="gender" inputId="gender" [options]="gender" optionLabel="name" optionValue="value"
-                placeholder="Select gender"></p-dropdown>
-              <small class="block text-danger" *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
-                Please select gender.
-              </small>
-            </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="gender">Gender<span class="mandatory">*</span></label>
+            <p-dropdown formControlName="gender" inputId="gender" [options]="gender" optionLabel="name" optionValue="value"
+              placeholder="Select gender"></p-dropdown>
+            <small class="error-message" *ngIf="professionalDetailsFormGroup.get('gender')?.errors?.['required'] && professionalDetailsFormGroup.get('gender')?.touched">
+              Please select gender.
+            </small>
           </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-6">
-              <label for="language">Language</label>
-              <p-dropdown formControlName="language" inputId="language" [options]="languages" optionLabel="name" optionValue="value"
-                placeholder="Select language"></p-dropdown>
-            </div>
-
-            <div class="col-lg-6">
-              <label for="marital-status">Marital Status</label>
-              <p-dropdown formControlName="maritalStatus" inputId="marital-status" [options]="activity" optionLabel="name" optionValue="value"
-                placeholder="Select marital status"></p-dropdown>
-            </div>
+          <div class="form-field">
+            <label for="marital-status">Marital Status</label>
+            <p-dropdown formControlName="maritalStatus" inputId="marital-status" [options]="maritalStatus" optionLabel="name" optionValue="value"
+              placeholder="Select marital status"></p-dropdown>
           </div>
         </div>
       </div>
     </div>
   </div>
   <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closePersonalInfoModal()"></button>
-      <button pButton type="submit" class="p-button-primary" [disabled]="professionalDetailsFormGroup.invalid" 
-        label="Update" (click)="updateBasicDetails()"></button>
+    <div class="modal-footer">
+      <button type="button" class="cancel-btn" (click)="closePersonalInfoModal()">Cancel</button>
+      <button type="submit" class="update-btn" [disabled]="professionalDetailsFormGroup.invalid" 
+        (click)="updateBasicDetails()">Update</button>
     </div>
   </ng-template>
 </p-dialog>
 
 <!-- Profile Edit Modal -->
-<p-dialog header="Edit Profile" [(visible)]="showProfileEditModal" [style]="{ width: '95vw' }" [modal]="true"
+<p-dialog header="Edit Profile" [(visible)]="showProfileEditModal" [style]="{ width: '600px' }" [modal]="true"
   (onHide)="closeProfileEditModal()" [contentStyle]="{ overflow: 'visible' }">
   <ng-template pTemplate="header">
-    <h2>Edit Profile</h2>
-  </ng-template>
-  <div style="width: 100%" class="dialog-content">
-    <div class="mt-3 p-4">
-      <div [formGroup]="candidateFormGroup">
-        <div class="mt-3">
-          <div class="row pt-3">
-            <div class="col-md-12">
-              <h3 class="inner-title mb-1" style="font-weight: 600; font-size: 20px; color: #22BD52">
-                Profile Information
-              </h3>
-            </div>
-          </div>
-
-          <div class="cand-img col-lg-2 col-md-4">
-            <img class="img-fluid" [src]="validImage ? userImageUrl : images.dummy" alt="user" />
-            <div class="upload">
-              <input type="file" hidden #userProfileArea (change)="handleFileUpload($event)"
-                accept="'.png, .jpg, .jpeg, .webp'" />
-              <button type="button" href="#" class="btn upload-btn" (click)="userProfileArea.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
-                  <g clip-path="url(#clip0_150_134)">
-                    <path
-                      d="M16.875 13.5C16.875 13.7984 16.7565 14.0845 16.5455 14.2955C16.3345 14.5065 16.0484 14.625 15.75 14.625H2.25C1.95163 14.625 1.66548 14.5065 1.4545 14.2955C1.24353 14.0845 1.125 13.7984 1.125 13.5V6.75C1.125 6.45163 1.24353 6.16548 1.4545 5.9545C1.66548 5.74353 1.95163 5.625 2.25 5.625H3.5685C4.46314 5.62451 5.32099 5.26883 5.9535 4.63612L6.88725 3.70463C7.09763 3.49418 7.38281 3.37566 7.68038 3.375H10.3174C10.6157 3.37506 10.9018 3.49363 11.1128 3.70463L12.0443 4.63612C12.3577 4.94968 12.7299 5.1984 13.1395 5.36807C13.5491 5.53775 13.9881 5.62505 14.4315 5.625H15.75C16.0484 5.625 16.3345 5.74353 16.5455 5.9545C16.7565 6.16548 16.875 6.45163 16.875 6.75V13.5ZM2.25 4.5C1.65326 4.5 1.08097 4.73705 0.65901 5.15901C0.237053 5.58097 0 6.15326 0 6.75L0 13.5C0 14.0967 0.237053 14.669 0.65901 15.091C1.08097 15.5129 1.65326 15.75 2.25 15.75H15.75C16.3467 15.75 16.919 15.5129 17.341 15.091C17.7629 14.669 18 14.0967 18 13.5V6.75C18 6.15326 17.7629 5.58097 17.341 5.15901C16.919 4.73705 16.3467 4.5 15.75 4.5H14.4315C13.8348 4.49987 13.2626 4.26274 12.8407 3.84075L11.9093 2.90925C11.4874 2.48726 10.9152 2.25013 10.3185 2.25H7.6815C7.08481 2.25013 6.51261 2.48726 6.09075 2.90925L5.15925 3.84075C4.73739 4.26274 4.16519 4.49987 3.5685 4.5H2.25Z"
-                      fill="white" />
-                    <path
-                      d="M9 12.375C8.25408 12.375 7.53871 12.0787 7.01126 11.5512C6.48382 11.0238 6.1875 10.3084 6.1875 9.5625C6.1875 8.81658 6.48382 8.10121 7.01126 7.57376C7.53871 7.04632 8.25408 6.75 9 6.75C9.74592 6.75 10.4613 7.04632 10.9887 7.57376C11.5162 8.10121 11.8125 8.81658 11.8125 9.5625C11.8125 10.3084 11.5162 11.0238 10.9887 11.5512C10.4613 12.0787 9.74592 12.375 9 12.375ZM9 13.5C10.0443 13.5 11.0458 13.0852 11.7842 12.3467C12.5227 11.6083 12.9375 10.6068 12.9375 9.5625C12.9375 8.51821 12.5227 7.51669 11.7842 6.77827C11.0458 6.03984 10.0443 5.625 9 5.625C7.95571 5.625 6.95419 6.03984 6.21577 6.77827C5.47734 7.51669 5.0625 8.51821 5.0625 9.5625C5.0625 10.6068 5.47734 11.6083 6.21577 12.3467C6.95419 13.0852 7.95571 13.5 9 13.5ZM3.375 7.3125C3.375 7.46168 3.31574 7.60476 3.21025 7.71025C3.10476 7.81574 2.96168 7.875 2.8125 7.875C2.66332 7.875 2.52024 7.81574 2.41475 7.71025C2.30926 7.60476 2.25 7.46168 2.25 7.3125C2.25 7.16332 2.30926 7.02024 2.41475 6.91475C2.52024 6.80926 2.66332 6.75 2.8125 6.75C2.96168 6.75 3.10476 6.80926 3.21025 6.91475C3.31574 7.02024 3.375 7.16332 3.375 7.3125Z"
-                      fill="white" />
-                  </g>
-                  <defs>
-                    <clipPath id="clip0_150_134">
-                      <rect width="18" height="18" fill="white" />
-                    </clipPath>
-                  </defs>
-                </svg>
-                &nbsp;Edit Image
+    <div class="modal-header-content">
+      <h2 class="modal-title">Edit Profile</h2>
+      <button class="delete-icon-btn" (click)="closeProfileEditModal()">
+        <img src="assets/images-v2/x-image.svg" alt="Close" width="16" height="16">
               </button>
             </div>
-          </div>
-
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-4">
-              <hb-email class="disabled-email" [label]="'Email Address'" [control]="candidateFormGroup.controls.email"
-                ngDefaultControl [readonly]="true" requiredErrorMessage="Please enter Email" [required]="true">
+  </ng-template>
+  <div class="edit-profile-modal-content">
+    <div [formGroup]="candidateFormGroup">
+      <!-- First Row: First Name, Last Name, Email -->
+      <div class="form-row">
+        <div class="form-field">
+          <label for="first-name" class="form-label">
+            First name<span class="required-asterisk">*</span>
+          </label>
+          <input id="first-name" 
+                 class="form-input" 
+                 type="text" 
+                 pInputText 
+                 formControlName="firstName" 
+                 placeholder="Enter first name" />
                 <ng-container errorMessages>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Please
-                    enter your Email ID.</small>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please
-                    enter valid Email ID.</small>
+            <small class="error-message"
+              *ngIf="candidateFormGroup.get('firstName')?.touched && candidateFormGroup.get('firstName')?.errors?.['required']">
+              Please enter your first name.
+            </small>
                 </ng-container>
-              </hb-email>
             </div>
 
-            <div class="col-lg-4">
-              <label for="mobile-number">Mobile Number <span class="mandatory">*</span> </label>
-              <div class="row">
-                <div class="panel-group" id="accordion">
-                  <app-country-picker [isRequired]="true" [formControlTouched]="
-                    candidateFormGroup?.get('mobile')?.touched" [defaultCountry]="selectedCountry"
-                    [defaultNumber]="candidateFormGroup.value.mobile" [isCanada]="isCanada"
-                    [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
-                    [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"></app-country-picker>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-2" style="
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin-top: 20px;
-              ">
-              <p-checkbox formControlName="isFresher" [binary]="true" inputId="binary"
-                (onChange)="toggleFresher($event)"></p-checkbox>
-              <label style="margin-bottom: 0px !important" for="is-fresher">Is Fresher?</label>
-            </div>
-
-            <div class="col-lg-2" style="
-                              display: flex;
-                              align-items: center;
-                              gap: 10px;
-                              margin-top: 20px;
-                            ">
-              <p-checkbox formControlName="openToWork" [binary]="true" inputId="binary"></p-checkbox>
-              <label style="margin-bottom: 0px !important" for="open-to-work">Open to work</label>
-            </div>
-
-            <div class="col-lg-4" *ngIf="!candidateFormGroup.value.isFresher">
-              <label for="overall-experience">Overall experience (In years)
-                <span class="mandatory">*</span></label>
-              <input id="overall-experience" type="number" formControlName="overallExperience" pInputText [min]="1"
-                [max]="100" [range]="'normal'" appNumberRange (keyup)="verifyExperience($event)" (keypress)="
-                  setValue($event, candidateFormGroup.get('overallExperience'))
-                " />
-
-              <ng-container
-                *ngIf="candidateFormGroup.get('overallExperience')?.errors?.['required'] && candidateFormGroup.get('overallExperience')?.touched ">
-                <small class="block text-danger">Please enter overall experience.
+        <div class="form-field">
+          <label for="last-name" class="form-label">
+            Last name<span class="required-asterisk">*</span>
+          </label>
+          <input id="last-name" 
+                 class="form-input" 
+                 type="text" 
+                 pInputText 
+                 formControlName="lastName" 
+                 placeholder="Enter last name" />
+          <ng-container errorMessages>
+            <small class="error-message"
+              *ngIf="candidateFormGroup.get('lastName')?.touched && candidateFormGroup.get('lastName')?.errors?.['required']">
+              Please enter your last name.
                 </small>
               </ng-container>
-            </div>
           </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-8" style="position: relative">
-              <label for="street-address">Street Address<span class="mandatory">*</span></label>
-              <div class="p-inputgroup" style="display: flex; flex-direction: column; gap: 4px">
-                <input id="street-address" class="w-100" pInputText formControlName="address"
-                  (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
-                <div style="height: 20px; display: flex; align-items: center">
-                  <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
-                    enter street address
-                  </small>
-                  <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('address')?.errors?.['maxlength'] && candidateFormGroup.get('address')?.touched">
-                    StreetAddress must have atmost 250 characters.
-                  </small>
+        <div class="form-field">
+          <label for="email-address" class="form-label">
+            Email Address<span class="required-asterisk">*</span>
+          </label>
+          <input id="email-address" 
+                 class="form-input disabled-input" 
+                 type="email" 
+                 pInputText 
+                 formControlName="email" 
+                 readonly />
                 </div>
               </div>
-              @if(candidateFormGroup.controls.address.value){
-              <div *ngIf="
-                  locationSuggestionList.length > 0 && showSuggestionDropdown
-                " style="
-                  background-color: white;
-                  height: 30vh;
-                  position: absolute;
-                  top: 80%;
-                  right: 1% !important;
-                  left: 1%;
-                  z-index: 99 !important;
-                  overflow: auto;
-                  border-radius: 8px;
-                ">
-                <div *ngFor="let data of locationSuggestionList" style="padding: 14px; cursor: pointer"
-                  (click)="getPlaceDetails(data)">
-                  {{ data?.description }}
+
+      <!-- Second Row: Phone Number -->
+      <div class="form-row-single">
+        <div class="form-field">
+          <label for="phone-number" class="form-label">
+            Phone number<span class="required-asterisk">*</span>
+          </label>
+          <div class="phone-input-container">
+            <app-country-picker [isRequired]="true" 
+                               [formControlTouched]="candidateFormGroup?.get('mobile')?.touched" 
+                               [defaultCountry]="selectedCountry"
+                               [defaultNumber]="candidateFormGroup.value.mobile" 
+                               [isCanada]="isCanada"
+                               [notDisableForVerifiedToo]="true" 
+                               (updateValue)="updateValue($event)"
+                               [verifybutton]="this.isVerified" 
+                               [hideVerifyForIndia]="true">
+            </app-country-picker>
                 </div>
               </div>
-              }
             </div>
 
-            <div class="col-lg-4">
-              <label for="country">Country</label>
-              <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
-                placeholder="select country" [control]="candidateFormGroup.controls.countryID" appendTo="body"
-                [options]="masterData.countries" [showClear]="false" [disabled]="true" [filter]="filter"
-                (onChange)="setStates($event.value); onCountryChange()">
+      <!-- Third Row: Experience, Location -->
+      <div class="form-row-two">
+        <div class="form-field">
+          <label for="overall-experience" class="form-label">
+            Overall experience (In years)<span class="required-asterisk">*</span>
+          </label>
+          <input id="overall-experience" 
+                 type="number" 
+                 formControlName="overallExperience" 
+                 pInputText 
+                 [min]="0"
+                 [max]="50" 
+                 [range]="'normal'" 
+                 appNumberRange 
+                 (keyup)="verifyExperience($event)" 
+                 (keypress)="setValue($event, candidateFormGroup.get('overallExperience'))"
+                 class="form-input" />
                 <ng-container errorMessages>
-                  <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please select country.
+            <small class="error-message"
+              *ngIf="candidateFormGroup.get('overallExperience')?.touched && candidateFormGroup.get('overallExperience')?.errors?.['required']">
+              Please enter overall experience.
                   </small>
                 </ng-container>
-              </hb-dropdown>
+          </div>
+
+        <div class="form-field">
+          <label for="location" class="form-label">
+            Location<span class="required-asterisk">*</span>
+          </label>
+          <p-multiSelect [appendTo]="'body'" 
+                        class="form-multiselect" 
+                        [options]="formattedCity" 
+                        [virtualScroll]="true"
+                        [virtualScrollItemSize]="20" 
+                        display="chip" 
+                        formControlName="cityIDs" 
+                        dataKey="city"
+                        defaultLabel="Select location" 
+                        optionLabel="name" 
+                        optionValue="id"
+                        [maxSelectedLabels]="3">
+          </p-multiSelect>
+                <ng-container errorMessages>
+            <small class="error-message"
+              *ngIf="candidateFormGroup.get('cityIDs')?.touched && candidateFormGroup.get('cityIDs')?.errors?.['required']">
+              Please select location.
+                  </small>
+                </ng-container>
+            </div>
+            </div>
             </div>
           </div>
 
-          <div class="row" style="padding: 10px 0px">
-            <div class="col-lg-4">
-              <label for="state">State</label>
-              <hb-dropdown optionLabel="stateName" class="select-company-location" optionValue="stateID"
-                placeholder="select state" [control]="candidateFormGroup.controls.stateID" appendTo="body"
-                [options]="states" [showClear]="false" [filter]="filter" (onChange)="setCities($event.value)">
-                <ng-container errorMessages>
-                  <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('stateID')?.errors?.['required']">Please select state.
-                  </small>
-                </ng-container>
-              </hb-dropdown>
-            </div>
-
-            <div class="col-lg-4">
-              <label for="city">City</label>
-              <hb-dropdown optionLabel="cityName" class="select-company-location" optionValue="cityID"
-                placeholder="select city" [control]="candidateFormGroup.controls.cityID" appendTo="body"
-                [options]="cities" [showClear]="false" [filter]="filter">
-                <ng-container errorMessages>
-                  <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('cityID')?.errors?.['required']">Please select city.
-                  </small>
-                </ng-container>
-              </hb-dropdown>
-            </div>
-
-            <div class="col-lg-4">
-              <label for="postal-code">Zip code / Postal Code<span class="mandatory">*</span></label>
-              <input id="postal-code" type="text" formControlName="postalCode" pInputText
-                placeholder="Enter postal code" (keypress)="onPostalCodeKeyPress($event)" />
-              <small class="block text-danger"
-                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['required'] && candidateFormGroup.get('postalCode')?.touched">
-                Please enter postal code.
-              </small>
-              <small class="block text-danger"
-                *ngIf="candidateFormGroup.get('postalCode')?.errors?.['pattern'] && candidateFormGroup.get('postalCode')?.touched">
-                Please enter valid postal code format.
-              </small>
-            </div>
-          </div>
+  <ng-template pTemplate="footer">
+    <div class="modal-footer-content">
+      <button type="button" 
+              class="cancel-button"
+              (click)="closeProfileEditModal()">
+        Cancel
+      </button>
+      <button type="button" 
+              class="update-button"
+              [disabled]="candidateFormGroup.invalid"
+              (click)="updateProfile()">
+        Update
+      </button>
+      
+      <!-- Debug info -->
+      <div style="margin-top: 10px; font-size: 12px; color: #666;">
+        Form Valid: {{ candidateFormGroup.valid }}<br>
+        Form Errors: {{ candidateFormGroup.errors | json }}<br>
+        <div *ngFor="let controlName of getFormControlNames()">
+          <span *ngIf="candidateFormGroup.get(controlName)?.invalid" style="color: red;">
+            {{ controlName }}: {{ candidateFormGroup.get(controlName)?.errors | json }}
+          </span>
         </div>
       </div>
-    </div>
-  </div>
-  <ng-template pTemplate="footer">
-    <div class="flex justify-content-end gap-2">
-      <button pButton type="button" label="Cancel" class="p-button-outlined" (click)="closeProfileEditModal()"></button>
-      <button pButton type="submit" class="p-button-primary" [disabled]="
-          (candidateFormGroup.invalid || !isPhoneValid)
-        " label="Update" (click)="updateBasicDetails()"></button>
     </div>
   </ng-template>
 </p-dialog>
@@ -3587,4 +3558,227 @@
       </button>
     </div>
   </ng-template>
+</p-dialog>
+
+<!-- Profile Photo Modal -->
+<p-dialog header="Edit Profile Photo" [(visible)]="showProfilePhotoModal" [style]="{ width: '500px' }" [modal]="true"
+  (onHide)="closeProfilePhotoModal()" [contentStyle]="{ overflow: 'visible' }">
+  <ng-template pTemplate="header">
+    <div class="modal-header-content">
+      <h2 class="modal-title">Edit Profile Photo</h2>
+      <button class="delete-icon-btn" (click)="closeProfilePhotoModal()">
+        <img src="assets/images-v2/x-image.svg" alt="Close" width="16" height="16">
+      </button>
+    </div>
+  </ng-template>
+  
+  <div class="profile-photo-modal-content">
+    <div class="profile-photo-container">
+      <img class="profile-photo-preview" 
+           [src]="validImage ? userImageUrl : images.dummy" 
+           alt="Profile Photo" />
+    </div>
+    
+    <div class="file-format-info">
+      Supported file format: PNG, JPG, JPEG, WEBP (max. 2MB)
+    </div>
+    
+    <div class="profile-photo-actions">
+      <button type="button" 
+              class="upload-photo-btn"
+              (click)="userProfileArea.click()">
+        Upload
+      </button>
+      <button type="button" 
+              class="delete-photo-btn"
+              (click)="deleteProfilePhoto()">
+        Delete
+      </button>
+    </div>
+    
+    <!-- Hidden file input -->
+    <input type="file" 
+           hidden 
+           #userProfileArea 
+           (change)="handleProfilePhotoUpload($event)"
+           accept=".png, .jpg, .jpeg, .webp" />
+  </div>
+</p-dialog>
+
+<!-- Skills Edit Modal -->
+<p-dialog header="" [(visible)]="showSkillsEditModal" [style]="{width: '800px', height: '500px'}"
+  [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+  [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+  <style>
+    .skills-modal .skills-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .skills-modal .skills-list::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 3px;
+    }
+    .skills-modal .skills-list::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    .skills-modal .skills-list::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+    /* Ensure scrollbar is always visible */
+    .skills-modal .skills-list {
+      scrollbar-width: thin;
+      scrollbar-color: #c1c1c1 #f1f1f1;
+    }
+    /* Force scrollbar to show */
+    .skills-modal .skills-list::-webkit-scrollbar {
+      -webkit-appearance: none;
+      width: 6px;
+    }
+  </style>
+  <div class="field-edit-popup skills-modal" style="height: 500px; max-height: 500px; min-height: 500px; display: flex; flex-direction: column;">
+    <div class="popup-header" style="flex-shrink: 0;">
+      <h2 class="popup-title">Edit Skills</h2>
+    </div>
+    <form [formGroup]="keySkillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
+      <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
+        
+        <!-- Loading indicator for adding new skills -->
+        <div *ngIf="isAddingNewSkill" class="skill-loading-indicator" style="padding: 10px; text-align: center; color: #666;">
+          <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+          Adding new skill...
+        </div>
+        
+        <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
+          <div class="skill-label-row skill-row">
+            <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in years)<span class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
+            <span style="flex:1;"></span>
+            <span style="flex:0.3;"></span>
+          </div>
+          <div formArrayName="keySkillData" *ngFor="let skill of keySkillsFormArray.controls; let skillIndex = index" class="skill-row">
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <p-dropdown 
+                [options]="getFilteredSkills(skillIndex)"
+                formControlName="skillID" 
+                [optionLabel]="'skillName'"
+                [optionValue]="'skillID'" 
+                [placeholder]="'Skill type'" 
+                [showClear]="false"
+                [filter]="true"
+                [filterBy]="'skillName'"
+                (onChange)="onSkillChangeInModal($event, skillIndex)">
+              </p-dropdown>
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <input type="number" formControlName="yearsOfExperience"
+                class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0"
+                [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience')!)"
+                placeholder="Years">
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <input type="number" formControlName="monthsOfExperience"
+                class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
+                [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience')!)"
+                placeholder="Months">
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field checkbox-field" style="flex:1;">
+              <label class="primary-checkbox">
+                <input type="checkbox" style="margin: 10px;"
+                  formControlName="isPrimary" />
+                Primary skill
+              </label>
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field action-field" style="flex:0.3;">
+              <button type="button" class="delete-btn" (click)="removekeySkillData(skillIndex)"
+                *ngIf="keySkillsFormArray.length > 1">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">Add More Skills</button>
+        </div>
+      </div>
+    </form>
+    <div class="popup-footer" style="flex-shrink: 0;">
+      <button type="button" class="btn-cancel" (click)="closeSkillsEditModal()">Cancel</button>
+      <button type="button" class="btn-update" (click)="saveSkillsFromEditModal()">Save</button>
+    </div>
+  </div>
+</p-dialog>
+
+<!-- Skills Add Modal -->
+<p-dialog header="" [(visible)]="showSkillsAddModal" [style]="{width: '800px', height: '500px'}"
+  [contentStyle]="{'overflow': 'hidden', 'border-radius': '24px', 'background': '#FFF', 'padding': '0'}"
+  [modal]="true" [closable]="true" [draggable]="false" [resizable]="false">
+  <div class="field-edit-popup skills-modal" style="height: 500px; max-height: 500px; min-height: 500px; display: flex; flex-direction: column;">
+    <div class="popup-header" style="flex-shrink: 0;">
+      <h2 class="popup-title">Add Skills</h2>
+    </div>
+    <form [formGroup]="keySkillsFormGroup" class="popup-form" style="overflow: hidden; flex: 1; min-height: 0;">
+      <div class="skills-section" style="height: 100%; display: flex; flex-direction: column;">
+        
+        <!-- Loading indicator for adding new skills -->
+        <div *ngIf="isAddingNewSkill" class="skill-loading-indicator" style="padding: 10px; text-align: center; color: #666;">
+          <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+          Adding new skill...
+        </div>
+        
+        <div class="skills-list" style="overflow-y: auto; max-height: 271px; padding-right: 8px; flex: 1;">
+          <div class="skill-label-row skill-row">
+            <label class="form-label experience-label" style="flex:1;">Skill Name<span class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in years)<span class="mandatory">*</span></label>
+            <label class="form-label experience-label" style="flex:1;">Experience (in months)</label>
+            <span style="flex:1;"></span>
+            <span style="flex:0.3;"></span>
+          </div>
+          <div formArrayName="keySkillData" *ngFor="let skill of keySkillsFormArray.controls; let skillIndex = index" class="skill-row">
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <p-dropdown 
+                [options]="getFilteredSkills(skillIndex)"
+                formControlName="skillID" 
+                [optionLabel]="'skillName'"
+                [optionValue]="'skillID'" 
+                [placeholder]="'Skill type'" 
+                [showClear]="false"
+                [filter]="true"
+                [filterBy]="'skillName'"
+                (onChange)="onSkillChangeInModal($event, skillIndex)">
+              </p-dropdown>
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <input type="number" formControlName="yearsOfExperience"
+                class="form-input skill-experience-input" appNumberRange [range]="'yearexperience'" [min]="0"
+                [max]="80" (keypress)="setValue($event, skill.get('yearsOfExperience')!)"
+                placeholder="Years">
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field" style="flex:1;">
+              <input type="number" formControlName="monthsOfExperience"
+                class="form-input skill-experience-input" appNumberRange [range]="'monthexperience'"
+                [min]="0" [max]="11" (keypress)="setValue($event, skill.get('monthsOfExperience')!)"
+                placeholder="Months">
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field checkbox-field" style="flex:1;">
+              <label class="primary-checkbox">
+                <input type="checkbox" style="margin: 10px;"
+                  formControlName="isPrimary" />
+                Primary skill
+              </label>
+            </div>
+            <div [formGroupName]="skillIndex" class="skill-field action-field" style="flex:0.3;">
+              <button type="button" class="delete-btn" (click)="removekeySkillData(skillIndex)"
+                *ngIf="keySkillsFormArray.length > 1">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="add-more-skill-btn" (click)="addKeySkill()">Add More Skills</button>
+        </div>
+      </div>
+    </form>
+    <div class="popup-footer" style="flex-shrink: 0;">
+      <button type="button" class="btn-cancel" (click)="closeSkillsAddModal()">Cancel</button>
+      <button type="button" class="btn-update" (click)="saveSkillsFromAddModal()">Save</button>
+    </div>
+  </div>
 </p-dialog>

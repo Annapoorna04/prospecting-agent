@@ -81,12 +81,19 @@ export class CandidateProfileComponent implements OnInit {
   showBasicDetailsModal = false;
   showPersonalInfoModal = false;
   showProfileEditModal = false;
+  showProfilePhotoModal = false;
+  showEditIcon = false;
   showEducationEditModal = false;
   showEducationAddModal = false;
   showEmploymentEditModal = false;
   showEmploymentAddModal = false;
   showWorkPermitEditModal = false;
   showWorkPermitAddModal = false;
+  
+  // Skills modal
+  showSkillsEditModal = false;
+  showSkillsAddModal = false;
+  isAddingNewSkill: boolean = false; // Loading state for adding new skills
   
   // Custom validation properties for job title
   jobTitleValue: string = '';
@@ -261,6 +268,14 @@ export class CandidateProfileComponent implements OnInit {
     { name: 'Football', value: 'Football' },
   ];
 
+  maritalStatus: any[] = [
+    { name: 'Single', value: 'Single' },
+    { name: 'Married', value: 'Married' },
+    { name: 'Divorced', value: 'Divorced' },
+    { name: 'Widowed', value: 'Widowed' },
+    { name: 'Separated', value: 'Separated' },
+  ];
+
   permitType: any[] = [
     { name: 'Work Permit', value: 'Work Permit' },
     { name: 'Permanent Residency', value: 'Permanent Residency' },
@@ -317,6 +332,55 @@ export class CandidateProfileComponent implements OnInit {
     private router: Router,
     private jobPostService: PostJobService
   ) { }
+
+  // Profile completion percentage calculation
+  calculateProfileCompletion(): number {
+    if (!this.userDetails) return 0;
+    
+    const sections = [
+      // Basic Info
+      { hasData: !!(this.user?.firstName && this.user?.lastname), weight: 1 },
+      { hasData: !!(this.user?.email), weight: 1 },
+      { hasData: !!(this.user?.mobile), weight: 1 },
+      { hasData: !!(this.userDetails?.address), weight: 1 },
+      { hasData: !!(this.userDetails?.cityID), weight: 1 },
+      { hasData: !!(this.userDetails?.stateID), weight: 1 },
+      { hasData: !!(this.userDetails?.countryID), weight: 1 },
+      { hasData: !!(this.userDetails?.postalCode), weight: 1 },
+      
+      // Professional Info
+      { hasData: !!(this.userDetails?.professionalSummary), weight: 1 },
+      { hasData: !!(this.userDetails?.jobTitle), weight: 1 },
+      { hasData: !!(this.userDetails?.headline), weight: 1 },
+      { hasData: !!(this.userDetails?.overallExperience), weight: 1 },
+      
+      // Skills
+      { hasData: !!(this.userSkills && this.userSkills.length > 0), weight: 1 },
+      
+      // Education
+      { hasData: !!(this.userEducations && this.userEducations.length > 0), weight: 1 },
+      
+      // Employment
+      { hasData: !!(this.userEmployments && this.userEmployments.length > 0), weight: 1 },
+      
+      // Work Permit
+      { hasData: !!(this.userWorkPermits && this.userWorkPermits.length > 0), weight: 1 },
+      
+      // Job Preferences
+      { hasData: !!(this.userLocationPreferences && this.userLocationPreferences.length > 0), weight: 1 },
+      
+      // Resume
+      { hasData: !!(this.pdfUrl), weight: 1 },
+      
+      // Profile Photo
+      { hasData: !!(this.userProfile && this.userProfile.userProfile), weight: 1 }
+    ];
+    
+    const totalWeight = sections.reduce((sum, section) => sum + section.weight, 0);
+    const completedWeight = sections.reduce((sum, section) => sum + (section.hasData ? section.weight : 0), 0);
+    
+    return Math.round((completedWeight / totalWeight) * 100);
+  }
 
   openBasicUpdateModal() {
     this.ngOnInit();
@@ -376,7 +440,11 @@ export class CandidateProfileComponent implements OnInit {
 
     this.store.select(selectMasterData)?.subscribe((masterData) => {
       this.masterData = masterData;
-      this.languages = this.masterData.languages;
+      // Transform languages array to match dropdown format
+      this.languages = this.masterData.languages?.map((lang) => ({
+        name: lang,
+        value: lang.toLowerCase()
+      })) || [];
       this.industry = masterData.industries;
         this.degrees = this.masterData.degrees || [];
         this.fieldsOfStudy = this.masterData.specializations || [];
@@ -750,6 +818,14 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.headline || this.generateHeadlineFromSkills(),
         { validators: [Validators.required] }
       ),
+      firstName: new FormControl(
+        this.user?.firstName || '',
+        { nonNullable: true, validators: [Validators.required] }
+      ),
+      lastName: new FormControl(
+        this.user?.lastname || '',
+        { nonNullable: true, validators: [Validators.required] }
+      ),
       email: new FormControl(
         this.userDetails?.email
           ? this.userDetails?.email
@@ -777,12 +853,14 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.overallExperience > 0 ? false : true
       ),
       overallExperience: new FormControl(
-        this.userDetails?.overallExperience
-          ? this.userDetails?.overallExperience
-          : '',
-        { nonNullable: true, validators: [Validators.required] }
+        this.userDetails?.overallExperience || 0,
+        { nonNullable: true, validators: [Validators.required, Validators.min(0)] }
       ),
       openToWork: new FormControl(this.userDetails?.openToWork ? this.userDetails?.openToWork : true),
+      cityIDs: new FormControl(
+        this.userLocationPreferences?.map(pref => pref.cityID) || [],
+        { nonNullable: true, validators: [Validators.required, Validators.minLength(1)] }
+      ),
     });
 
     if (this.candidateFormGroup.value.isFresher) {
@@ -826,8 +904,11 @@ export class CandidateProfileComponent implements OnInit {
         { nonNullable: true, validators: [Validators.required] }
       ),
       language: new FormControl(
-        this.userDetails?.language ? this.userDetails?.language.split(',') : [],
+        this.userDetails?.language ? this.userDetails?.language : '',
         { nonNullable: true, validators: [Validators.required] }
+      ),
+      maritalStatus: new FormControl(
+        this.userDetails?.maritalStatus ? this.userDetails?.maritalStatus : ''
       ),
     });
 
@@ -2174,11 +2255,28 @@ export class CandidateProfileComponent implements OnInit {
 
     this.spinnerService.showLoading();
 
+    // Create userLocationPreferences from cityIDs if available
+    let userLocationPreferences = [];
+    console.log('cityIDs from form:', this.candidateFormGroup.value.cityIDs);
+    console.log('userProfileID:', this.loginData?.userDetail?.userProfileID);
+    
+    if (this.candidateFormGroup.value.cityIDs && this.candidateFormGroup.value.cityIDs.length > 0) {
+      userLocationPreferences = this.candidateFormGroup.value.cityIDs.map((cityID: number) => ({
+        locationPreferenceID: 0,
+        cityID: cityID,
+        userProfileID: this.loginData?.userDetail?.userProfileID || 0
+      }));
+    }
+
+    // Spread form values and remove cityIDs since we're sending userLocationPreferences
+    const { cityIDs, ...candidateFormData } = this.candidateFormGroup.value;
+    
     const formObject = {
-      ...this.candidateFormGroup.value,
+      ...candidateFormData,
       ...this.professionalDetailsFormGroup.value,
       mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
-      language: this.professionalDetailsFormGroup.value.language?.toString(),
+      language: this.professionalDetailsFormGroup.value.language || '',
+      userLocationPreferences: userLocationPreferences
     };
 
     if (this.imageData) {
@@ -2214,12 +2312,37 @@ export class CandidateProfileComponent implements OnInit {
           detail: 'Basic details updated successfully!',
           life: 2500,
         });
-        this.showBasicUpdateData = false;
-        this.showBasicDetailsModal = false;
-        // Update userDetails with the new job title for immediate UI feedback
+        if (formObject.firstName) {
+          this.user.firstName = formObject.firstName;
+        }
+        if (formObject.lastName) {
+          this.user.lastname = formObject.lastName;
+        }
+        if (formObject.mobile) {
+          this.user.mobile = formObject.mobile;
+        }
         if (formObject.jobTitle) {
           this.userDetails.jobTitle = formObject.jobTitle;
         }
+        if (formObject.headline) {
+          this.userDetails.headline = formObject.headline;
+        }
+        if (formObject.professionalSummary) {
+          this.userDetails.professionalSummary = formObject.professionalSummary;
+        }
+        if (formObject.overallExperience) {
+          this.userDetails.overallExperience = formObject.overallExperience;
+        }
+        if (formObject.userLocationPreferences && formObject.userLocationPreferences.length > 0) {
+          this.userLocationPreferences = formObject.userLocationPreferences;
+        }
+        
+        // Close all modals
+        this.showBasicUpdateData = false;
+        this.showBasicDetailsModal = false;
+        this.showProfileEditModal = false;
+        this.showPersonalInfoModal = false;
+        
         this.ngOnInit();
       },
       error: (error: any) => {
@@ -3317,42 +3440,24 @@ export class CandidateProfileComponent implements OnInit {
 
   // New modal methods for segregated modals
   openBasicDetailsModal(): void {
-    // Get the job title value
-    const jobTitleValue = this.userDetails?.jobTitle || this.extractJobTitleFromEmployment();
-    const headlineValue = this.userDetails?.headline || this.generateHeadlineFromSkills();
-    const summaryValue = this.userDetails?.professionalSummary || '';
-    
-    // Initialize custom validation properties
-    this.jobTitleValue = jobTitleValue;
-    this.jobTitleTouched = false;
-    this.headlineValue = headlineValue;
-    this.headlineTouched = false;
-    this.summaryValue = summaryValue;
-    this.summaryTouched = false;
+    // Add required validator for professionalSummary in Basic Details modal
+    this.candidateFormGroup.get('professionalSummary')?.setValidators([Validators.required]);
     
     // Update form values with current data before opening modal
     this.candidateFormGroup.patchValue({
-      jobTitle: jobTitleValue,
-      headline: headlineValue,
-      professionalSummary: summaryValue
+      jobTitle: this.userDetails?.jobTitle || this.extractJobTitleFromEmployment(),
+      headline: this.userDetails?.headline || this.generateHeadlineFromSkills(),
+      professionalSummary: this.userDetails?.professionalSummary || ''
     });
-    
-    // Also try setting the value directly on the form control
-    this.candidateFormGroup.get('jobTitle')?.setValue(jobTitleValue);
-    this.candidateFormGroup.get('headline')?.setValue(headlineValue);
-    this.candidateFormGroup.get('professionalSummary')?.setValue(summaryValue);
-    
-    // Use setTimeout to ensure the form is fully rendered before setting the value
-    setTimeout(() => {
-      this.candidateFormGroup.get('jobTitle')?.setValue(jobTitleValue);
-      this.candidateFormGroup.get('headline')?.setValue(headlineValue);
-      this.candidateFormGroup.get('professionalSummary')?.setValue(summaryValue);
-    }, 100);
     
     this.showBasicDetailsModal = true;
   }
 
   closeBasicDetailsModal(): void {
+    // Remove required validator for professionalSummary when closing Basic Details modal
+    this.candidateFormGroup.get('professionalSummary')?.clearValidators();
+    this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
+    
     this.showBasicDetailsModal = false;
   }
 
@@ -3393,6 +3498,16 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   openPersonalInfoModal(): void {
+    // Populate form with existing user data
+    if (this.userDetails) {
+      this.professionalDetailsFormGroup.patchValue({
+        dateOfBirth: this.userDetails.dateOfBirth ? new Date(this.userDetails.dateOfBirth) : null,
+        gender: this.userDetails.gender || '',
+        language: this.userDetails.language || '',
+        maritalStatus: this.userDetails.maritalStatus || ''
+      });
+    }
+    
     this.showPersonalInfoModal = true;
   }
 
@@ -3401,11 +3516,103 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   openProfileEditModal(): void {
+    // Clear required validator for professionalSummary in Edit Profile modal
+    this.candidateFormGroup.get('professionalSummary')?.clearValidators();
+    this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
+    
+    // Ensure selectedCountry is properly initialized
+    if (this.user?.mobile && this.user.mobile.includes('-')) {
+      const mobileParts = this.user.mobile.split('-');
+      this.selectedCountry = mobileParts[0].startsWith('+') ? mobileParts[0].substring(1) : mobileParts[0];
+    }
+    
+    // Ensure form values are up to date before opening modal
+    this.candidateFormGroup.patchValue({
+      firstName: this.user?.firstName || '',
+      lastName: this.user?.lastname || '',
+      email: this.loginData?.user?.email || '',
+      mobile: this.user?.mobile ? (this.user.mobile.startsWith('+') ? this.user.mobile.split('-')[1] : this.user.mobile) : '',
+      overallExperience: this.userDetails?.overallExperience || 0,
+      cityIDs: this.userLocationPreferences?.map(pref => pref.cityID) || []
+    });
+    
+    // Debug form validation
+    console.log('Form validity:', this.candidateFormGroup.valid);
+    console.log('Form errors:', this.candidateFormGroup.errors);
+    console.log('Form value:', this.candidateFormGroup.value);
+    console.log('Selected country:', this.selectedCountry);
+    console.log('User mobile:', this.user?.mobile);
+    
+    // Check individual field validity
+    Object.keys(this.candidateFormGroup.controls).forEach(key => {
+      const control = this.candidateFormGroup.get(key);
+      if (control && control.invalid) {
+        console.log(`Field ${key} is invalid:`, control.errors, 'Value:', control.value);
+      }
+    });
+    
+    // Mark form as touched to trigger validation
+    this.candidateFormGroup.markAllAsTouched();
+    
     this.showProfileEditModal = true;
   }
 
   closeProfileEditModal(): void {
     this.showProfileEditModal = false;
+  }
+
+  // Helper method for debug template
+  getFormControlNames(): string[] {
+    return Object.keys(this.candidateFormGroup.controls);
+  }
+
+  openProfilePhotoModal(): void {
+    this.showProfilePhotoModal = true;
+  }
+
+  closeProfilePhotoModal(): void {
+    this.showProfilePhotoModal = false;
+  }
+
+  triggerPhotoUpload(): void {
+    const fileInput = document.querySelector('#profilePhotoInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  }
+
+  handleProfilePhotoUpload(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      // Use existing file upload logic
+      this.handleFileUpload(event);
+      
+      // Call the existing update API after file upload
+      this.updateBasicDetails();
+      
+      // Close the modal
+      this.closeProfilePhotoModal();
+    }
+  }
+
+  deleteProfilePhoto(): void {
+    // Reset profile photo to default
+    this.userImageUrl = this.images.dummy;
+    this.validImage = false;
+    this.userProfile = { userProfile: '', userProfileFileType: '' };
+    
+    // Call the existing update API after deletion
+    this.updateBasicDetails();
+    
+    // Close the modal
+    this.closeProfilePhotoModal();
+  }
+
+  updateProfile(): void {
+    if (this.candidateFormGroup.valid) {
+      // Update profile logic here
+      this.updateBasicDetails();
+    }
   }
 
   closeCertificateModal(): void {
@@ -3733,6 +3940,213 @@ export class CandidateProfileComponent implements OnInit {
     } catch (error) {
       return '';
     }
+  }
+
+  // Skills Modal Methods
+  openSkillsEditModal(): void {
+    // Initialize form with current skills
+    this.removekeySkillData(0); // Remove the default empty skill
+    this.userSkills.forEach((skill: any) => {
+      this.addKeySkill(skill);
+    });
+    this.showSkillsEditModal = true;
+  }
+
+  closeSkillsEditModal(): void {
+    this.showSkillsEditModal = false;
+    // Reset to initial skills state
+    this.initializeDialogueFormGroups();
+  }
+
+  openSkillsAddModal(): void {
+    // Reset form array to empty
+    while (this.keySkillsFormArray.length > 0) {
+      this.keySkillsFormArray.removeAt(0);
+    }
+    // Add one empty skill form
+    this.addKeySkill();
+    this.showSkillsAddModal = true;
+  }
+
+  closeSkillsAddModal(): void {
+    this.showSkillsAddModal = false;
+    // Reset form
+    this.initializeDialogueFormGroups();
+  }
+
+  // Handle skill change for dynamic skill addition
+  onSkillChangeInModal(event: any, index: number): void {
+    if (event && event.isNew) {
+      // Handle new skill creation
+      this.handleNewSkillCreationInModal(event.label, index);
+    } else if (event && event.skillID) {
+      // Handle existing skill selection
+      const formArray = this.keySkillsFormArray;
+      if (formArray && formArray.at(index)) {
+        const skillControl = formArray.at(index);
+        skillControl.get('skillID')?.setValue(event.skillID);
+      }
+    }
+  }
+
+  // Handle new skill creation in modal
+  private handleNewSkillCreationInModal(skillName: string, index: number): void {
+    const search = skillName.trim();
+    
+    if (!search) {
+      return;
+    }
+    
+    // Check if skill already exists in master data
+    const alreadyExists = this.masterData?.skills?.some(
+      (s: ISkill) => s.skillName?.toLowerCase() === search.toLowerCase()
+    );
+    
+    // Check if skill already exists in form array to prevent duplicates
+    const alreadyInFormArray = this.keySkillsFormArray.controls.some((control, i) => {
+      if (i === index) return false; // Skip current index
+      const skillID = control.get('skillID')?.value;
+      if (skillID) {
+        const skill = this.masterData?.skills?.find((s: ISkill) => s.skillID === skillID);
+        return skill?.skillName?.toLowerCase() === search.toLowerCase();
+      }
+      return false;
+    });
+    
+    if (alreadyInFormArray) {
+      this.toastService.add({
+        severity: 'warn',
+        summary: 'Duplicate Skill',
+        detail: `Skill "${search}" is already added. Please select a different skill.`,
+        life: 3000
+      });
+      return;
+    }
+    
+    if (!alreadyExists) {
+      // Show loading indicator
+      this.isAddingNewSkill = true;
+      
+      // Add the new skill via API
+      this.newSkillUtilService.addNewSkill(search, index, this.keySkillsFormArray, this.loginData)
+        .then(() => {
+          this.isAddingNewSkill = false;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: `Skill "${search}" has been added successfully.`,
+            life: 3000
+          });
+        })
+        .catch(() => {
+          this.isAddingNewSkill = false;
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to add skill.',
+            life: 3000
+          });
+        });
+    } else {
+      // Skill already exists, just select it
+      const existingSkill = this.masterData?.skills?.find(
+        (s: ISkill) => s.skillName?.toLowerCase() === search.toLowerCase()
+      );
+      
+      if (existingSkill) {
+        const skillControl = this.keySkillsFormArray.at(index);
+        if (skillControl) {
+          skillControl.get('skillID')?.setValue(existingSkill.skillID);
+        }
+      }
+    }
+  }
+
+  // Save skills from edit modal
+  saveSkillsFromEditModal(): void {
+    if (this.keySkillsFormGroup.valid) {
+      this.saveData('skills');
+      this.closeSkillsEditModal();
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill all required fields for skills.',
+        life: 3000
+      });
+    }
+  }
+
+  // Save skills from add modal
+  saveSkillsFromAddModal(): void {
+    if (this.keySkillsFormGroup.valid) {
+      this.saveData('skills');
+      this.closeSkillsAddModal();
+    } else {
+      this.toastService.add({
+        severity: 'error',
+        summary: 'Validation Error',
+        detail: 'Please fill all required fields for skills.',
+        life: 3000
+      });
+    }
+  }
+
+  // Delete a specific skill
+  deleteSkill(skill: any): void {
+    this.confirmationService.confirm({
+      message: 'Are you sure you want to delete this skill?',
+      header: 'Confirm Delete',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.spinnerService.showLoading();
+        this.candidateService.deleteCandidateSkills(skill.userSkillID).subscribe({
+          next: (response: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Success',
+              detail: 'Skill deleted successfully'
+            });
+            this.ngOnInit(); // Reload user data
+          },
+          error: (error: any) => {
+            this.spinnerService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Failed to delete skill'
+            });
+          }
+        });
+      }
+    });
+  }
+
+  // Helper method to get skill form control
+  getSkillFormControl(data: AbstractControl, controlName: string): FormControl {
+    const control = data.get(controlName);
+    return control as FormControl;
+  }
+
+  // Helper method to get display experience for skills
+  getDisplayExperience(skill: any): string {
+    const years = skill.yearsOfExperience || 0;
+    const months = skill.monthsOfExperience || 0;
+    
+    if (years === 0 && months === 0) {
+      return '0y';
+    }
+    
+    let result = '';
+    if (years > 0) {
+      result += `${years}y`;
+    }
+    if (months > 0) {
+      result += result ? ` ${months}m` : `${months}m`;
+    }
+    
+    return result;
   }
 
 }
