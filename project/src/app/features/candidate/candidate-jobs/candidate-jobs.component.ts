@@ -175,7 +175,9 @@ export class CandidateJobsComponent {
     });
     
     // Listen for search events from header navbar
-    window.addEventListener('jobSearch', this.handleJobSearchEvent);
+    if (isPlatformBrowser(this.platformId)) {
+      window.addEventListener('jobSearch', this.handleJobSearchEvent);
+    }
   }
   increaseAppliedJobCount(count: number) {
     this.searchJobResponse.data.totalApplied = count;
@@ -513,10 +515,10 @@ export class CandidateJobsComponent {
     if(isPlatformBrowser(this.platformId)){
       localStorage.removeItem('candidate-jobs-filter');
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
+      
+      // Clean up event listener
+      window.removeEventListener('jobSearch', this.handleJobSearchEvent);
     }
-    
-    // Clean up event listener
-    window.removeEventListener('jobSearch', this.handleJobSearchEvent);
   }
   
   private handleJobSearchEvent = (event: any) => {
