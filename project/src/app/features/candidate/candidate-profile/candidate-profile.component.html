@@ -76,10 +76,10 @@
                       <span class="info-text">{{ user.mobile }}</span>
             </div>
 
-                    <div class="info-item" *ngIf="userDetails?.address || userDetails?.stateID || user.countryID">
+                    <div class="info-item" *ngIf="userDetails?.address || userDetails?.cityID || userDetails?.stateID || user.countryID">
                       <span class="material-symbols-outlined info-icon">location_on</span>
                       <span class="info-text">
-                        {{ userDetails?.address }}{{ userDetails?.stateID ? ', ' + (userDetails.stateID | idToNamePipe : "stateID" | async) : '' }}{{ user.countryID ? ', ' + (user.countryID | idToNamePipe : "countryID" | async) : '' }}
+                        {{ userDetails?.cityID ? (userDetails.cityID | idToNamePipe : "cityID" | async) : '' }}{{ userDetails?.stateID ? ', ' + (userDetails.stateID | idToNamePipe : "stateID" | async) : '' }}{{ user.countryID ? ', ' + (user.countryID | idToNamePipe : "countryID" | async) : '' }}
                       </span>
                     </div>
 
@@ -225,7 +225,7 @@
                 <div class="existing-resume-card" *ngIf="pdfUrl">
                 <div class="resume-file-info">
                   <div class="file-icon">
-                      <span class="pdf-icon">PDF</span>
+                      <img src="assets/images-v2/pdf_4726010 1 1.svg" alt="PDF" class="pdf-icon">
                   </div>
                   <div class="file-details">
                     <div class="file-name">{{ getResumeFileName() }}</div>
@@ -331,8 +331,6 @@
                           <li>
                             <strong>{{ userSkill.skillID | idToNamePipe : "skillID" | async }}</strong>
                             <span class="exp">({{ userSkill.formatedYearsOfExperience }})</span>
-                            <span class="custom-cross" *ngIf="userSkills.length > 1"
-                              (click)="deleteSkill(userSkill)">×</span>
                           </li>
                         </span>
                       </ul>
@@ -533,9 +531,9 @@
                   <div class="job-preference-item">
                     <div class="job-preference-label">Preferred Location</div>
                     <div class="job-preference-value">
-                      <ng-container *ngIf="userLocationPreferences && userLocationPreferences.length > 0; else noLocation">
-                        <span *ngFor="let userLocationPreference of userLocationPreferences; let isLast = last">
-                          {{ getLocationDisplayName(userLocationPreference.cityID) }}{{ !isLast ? ', ' : '' }}
+                      <ng-container *ngIf="jobPreference?.cityIDs && jobPreference.cityIDs.length > 0; else noLocation">
+                        <span *ngFor="let cityID of jobPreference.cityIDs; let isLast = last">
+                          {{ getCityNameFromId(cityID) }}{{ !isLast ? ', ' : '' }}
                         </span>
                       </ng-container>
                       <ng-template #noLocation>
@@ -882,16 +880,10 @@
                   <div class="grid-title">Preferred Location</div>
                   <div class="grid-desc">
                     <span class="colon">:</span>
-                    <ng-container *ngFor="
-                        let userLocationPreference of userLocationPreferences
-                      ">
-                      <p class="me-4">
-                        {{
-                        userLocationPreference.cityID
-                        | idToNamePipe : "cityID"
-                        | async
-                        }}
-                      </p>
+                    <ng-container *ngIf="jobPreferance?.cityIDs && jobPreferance.cityIDs.length > 0">
+                      <span *ngFor="let cityID of jobPreferance.cityIDs; let isLast = last" class="me-2">
+                        {{ getCityNameFromId(cityID) }}{{ !isLast ? ',' : '' }}
+                      </span>
                     </ng-container>
           </div>
         </div>
@@ -1698,7 +1690,7 @@
                 </div>
 
 
-                <div class="col-lg-4" *ngIf="this.candidateFormGroup.value.isFresher">
+                <div class="col-lg-4" *ngIf="this.candidateFormGroup?.value?.isFresher">
                   <label for="grading-system">Grading System</label>
 
                   <p-dropdown [appendTo]="'body'" [options]="masterData.gradingSystem" (onChange)="
@@ -1712,7 +1704,7 @@
                 </div>
               </div>
 
-              <div class="row" style="padding: 10px 0px" *ngIf="this.candidateFormGroup.value.isFresher">
+              <div class="row" style="padding: 10px 0px" *ngIf="this.candidateFormGroup?.value?.isFresher">
                 <div class="col-lg-4" *ngIf="
                     EducationalQualificationArray.controls[pointIndex].get(
                       'gradingsystemID'
@@ -1986,7 +1978,7 @@
                               defaultLabel="Select preferred location" 
                               optionLabel="name" 
                               optionValue="id"
-                              [maxSelectedLabels]="3">
+                              [maxSelectedLabels]="1">
                 </p-multiSelect>
                 <ng-container errorMessages>
                   <small class="error-message"
@@ -2078,12 +2070,12 @@
 
           <div class="row" style="padding: 10px 0px">
             <div class="col-lg-4">
-              <hb-email class="disabled-email" [label]="'Email Address'" [control]="candidateFormGroup.controls.email"
+              <hb-email class="disabled-email" [label]="'Email Address'" [control]="candidateFormGroup?.controls?.email"
                 ngDefaultControl [readonly]="true" requiredErrorMessage="Please enter Email" [required]="true">
                 <ng-container errorMessages>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['required']">Please
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.get('email')?.errors?.['required']">Please
                     enter your Email ID.</small>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('email')?.errors?.['email']">Please
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.get('email')?.errors?.['email']">Please
                     enter valid Email ID.</small>
                 </ng-container>
               </hb-email>
@@ -2095,7 +2087,7 @@
                 <div class="panel-group" id="accordion">
                   <app-country-picker [isRequired]="true" [formControlTouched]="
                     candidateFormGroup?.get('mobile')?.touched" [defaultCountry]="selectedCountry"
-                    [defaultNumber]="candidateFormGroup.value.mobile" [isCanada]="isCanada"
+                    [defaultNumber]="candidateFormGroup?.value?.mobile" [isCanada]="isCanada"
                     [notDisableForVerifiedToo]="true" (updateValue)="updateValue($event)"
                     [verifybutton]="this.isVerified" [hideVerifyForIndia]="true"></app-country-picker>
                 </div>
@@ -2123,16 +2115,16 @@
               <label style="margin-bottom: 0px !important" for="open-to-work">Open to work</label>
             </div>
 
-            <div class="col-lg-4" *ngIf="!candidateFormGroup.value.isFresher">
+            <div class="col-lg-4" *ngIf="!candidateFormGroup?.value?.isFresher">
               <label for="overall-experience">Overall experience (In years)
                 <span class="mandatory">*</span></label>
               <input id="overall-experience" type="number" formControlName="overallExperience" pInputText [min]="1"
                 [max]="100" [range]="'normal'" appNumberRange (keyup)="verifyExperience($event)" (keypress)="
-                  setValue($event, candidateFormGroup.get('overallExperience'))
+                  setValue($event, candidateFormGroup?.get('overallExperience'))
                 " />
 
               <ng-container
-                *ngIf="candidateFormGroup.get('overallExperience')?.errors?.['required'] && candidateFormGroup.get('overallExperience')?.touched ">
+                *ngIf="candidateFormGroup?.get('overallExperience')?.errors?.['required'] && candidateFormGroup?.get('overallExperience')?.touched ">
                 <small class="block text-danger">Please enter overall experience.
                 </small>
               </ng-container>
@@ -2147,16 +2139,16 @@
                   (focus)="showSuggestionDropdown = true" (blur)="hideDropdown()" />
                 <div style="height: 20px; display: flex; align-items: center">
                   <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('address')?.errors?.['required'] && candidateFormGroup.get('address')?.touched">Please
+                    *ngIf="candidateFormGroup?.get('address')?.errors?.['required'] && candidateFormGroup?.get('address')?.touched">Please
                     enter street address
                   </small>
                   <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('address')?.errors?.['maxlength'] && candidateFormGroup.get('address')?.touched">
+                    *ngIf="candidateFormGroup?.get('address')?.errors?.['maxlength'] && candidateFormGroup?.get('address')?.touched">
                     StreetAddress must have atmost 250 characters.
                   </small>
                 </div>
               </div>
-              @if(candidateFormGroup.controls.address.value){
+              @if(candidateFormGroup?.controls?.address?.value){
               <div *ngIf="
                   locationSuggestionList.length > 0 && showSuggestionDropdown
                 " style="
@@ -2181,12 +2173,12 @@
             <div class="col-lg-4">
               <label for="country">Country</label>
               <hb-dropdown optionLabel="countryName" class="select-company-location" optionValue="countryID"
-                placeholder="select country" [control]="candidateFormGroup.controls.countryID" appendTo="body"
+                placeholder="select country" [control]="candidateFormGroup?.controls?.countryID" appendTo="body"
                 [options]="masterData.countries" [showClear]="false" [disabled]="true" [filter]="filter"
                 (onChange)="setStates($event.value); onCountryChange()">
                 <ng-container errorMessages>
                   <small class="block text-danger"
-                    *ngIf="candidateFormGroup.get('countryID')?.errors?.['required']">Please select country.
+                    *ngIf="candidateFormGroup?.get('countryID')?.errors?.['required']">Please select country.
                   </small>
                 </ng-container>
               </hb-dropdown>
@@ -2195,14 +2187,14 @@
             <div class="col-lg-4">
               <label for="state" class="block">State<span class="mandatory">*</span></label>
               <p-dropdown [options]="states ?? []"
-                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched }"
+                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup?.get('stateID')?.errors?.['required'] && candidateFormGroup?.controls?.stateID?.touched }"
                 formControlName="stateID" [optionLabel]="'stateName'" [optionValue]="'stateID'" appendTo="body"
                 [placeholder]="'Select a state'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter"
                 (onChange)="setCities($event.value)">
                 <ng-content></ng-content>
               </p-dropdown>
               <ng-container
-                *ngIf="candidateFormGroup.get('stateID')?.errors?.['required'] && candidateFormGroup.controls.stateID.touched">
+                *ngIf="candidateFormGroup?.get('stateID')?.errors?.['required'] && candidateFormGroup?.controls?.stateID?.touched">
                 <small class="block text-danger">Please select State. </small>
               </ng-container>
             </div>
@@ -2210,32 +2202,32 @@
             <div class="col-lg-4">
               <label for="city" class="block">City<span class="mandatory">*</span></label>
               <p-dropdown [options]="cities ?? []" appendTo="body"
-                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched }"
+                [ngClass]="{ 'ng-dirty ng-invalid': candidateFormGroup?.get('cityID')?.errors?.['required'] && candidateFormGroup?.controls?.cityID?.touched }"
                 formControlName="cityID" [optionLabel]="'cityName'" [optionValue]="'cityID'"
                 [placeholder]="'Select a city'" [showClear]="true" [resetFilterOnHide]="true" [filter]="filter">
                 <ng-content></ng-content>
               </p-dropdown>
               <ng-container
-                *ngIf="candidateFormGroup.get('cityID')?.errors?.['required'] && candidateFormGroup.controls.cityID.touched">
+                *ngIf="candidateFormGroup?.get('cityID')?.errors?.['required'] && candidateFormGroup?.controls?.cityID?.touched">
                 <small class="block text-danger">Please select city. </small>
               </ng-container>
             </div>
             <div class="col-lg-4 col-md-6">
               <label for="zip-postal-code">Zip/Postal Code<span class="mandatory">*</span></label>
-              <hb-textinput ngDefaultControl [control]="candidateFormGroup.controls.postalCode" [isCanadaZip]="isCanada"
+              <hb-textinput ngDefaultControl [control]="candidateFormGroup?.controls?.postalCode" [isCanadaZip]="isCanada"
                 [required]="true" (keypress)="onPostalCodeKeyPress($event)"
                 requiredErrorMessage="Please enter Zip/Postal Code">
                 <ng-container errorMessages>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.controls.postalCode?.errors?.['required']">
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.controls?.postalCode?.errors?.['required']">
                     Please enter Pincode.
                   </small>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('postalCode')?.errors?.['minlength']">
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.get('postalCode')?.errors?.['minlength']">
                     Pincode must have at least 5 characters.
                   </small>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('postalCode')?.errors?.['maxlength']">
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.get('postalCode')?.errors?.['maxlength']">
                     Pincode must have at most 10 characters.
                   </small>
-                  <small class="block text-danger" *ngIf="candidateFormGroup.get('postalCode')?.errors?.['pattern']">
+                  <small class="block text-danger" *ngIf="candidateFormGroup?.get('postalCode')?.errors?.['pattern']">
                     Invalid postal code format.
                   </small>
                 </ng-container>
@@ -2322,7 +2314,7 @@
       <button pButton type="button" label="Cancel" class="p-button-outlined p-button-tertiary add-more-btn"
         style="color: #22BD52" (click)="cancelModalEdit()"></button>
       <button pButton type="submit" class="p-button-primary" [disabled]="
-          (candidateFormGroup.invalid || professionalDetailsFormGroup.invalid || !isPhoneValid)
+          (candidateFormGroup?.invalid || professionalDetailsFormGroup?.invalid || !isPhoneValid)
         " label="Update" (click)="updateBasicDetails()"></button>
     </div>
   </ng-template>
@@ -2375,21 +2367,15 @@
         
         <div class="form-row">
           <div class="form-field">
-            <label for="job-title">Job Title<span class="mandatory">*</span></label>
+            <label for="job-title">Job Title</label>
             <input id="job-title" type="text" pInputText placeholder="Enter your job title" 
               formControlName="jobTitle" />
-            <small class="error-message" *ngIf="candidateFormGroup.get('jobTitle')?.touched && candidateFormGroup.get('jobTitle')?.errors?.['required']">
-              Please enter job title.
-            </small>
           </div>
 
           <div class="form-field">
-            <label for="headline">Headline<span class="mandatory">*</span></label>
+            <label for="headline">Headline</label>
             <input id="headline" type="text" pInputText placeholder="Enter your headline" 
               formControlName="headline" />
-            <small class="error-message" *ngIf="candidateFormGroup.get('headline')?.touched && candidateFormGroup.get('headline')?.errors?.['required']">
-              Please enter headline.
-            </small>
           </div>
         </div>
 
@@ -2398,9 +2384,6 @@
             <label for="summary">Summary<span class="mandatory">*</span></label>
             <textarea id="summary" pInputTextarea rows="4" placeholder="Enter your professional summary"
               formControlName="professionalSummary"></textarea>
-            <small class="error-message" *ngIf="candidateFormGroup.get('professionalSummary')?.touched && candidateFormGroup.get('professionalSummary')?.errors?.['required']">
-              Please enter professional summary.
-            </small>
           </div>
         </div>
       </div>
@@ -2409,7 +2392,7 @@
   <ng-template pTemplate="footer">
     <div class="modal-footer">
       <button type="button" class="cancel-btn" (click)="closeBasicDetailsModal()">Cancel</button>
-      <button type="submit" class="update-btn" [disabled]="candidateFormGroup.get('jobTitle')?.invalid || candidateFormGroup.get('headline')?.invalid || candidateFormGroup.get('professionalSummary')?.invalid" 
+      <button type="submit" class="update-btn" 
         (click)="updateBasicDetails()">Update</button>
     </div>
   </ng-template>
@@ -2495,7 +2478,7 @@
                  placeholder="Enter first name" />
                 <ng-container errorMessages>
             <small class="error-message"
-              *ngIf="candidateFormGroup.get('firstName')?.touched && candidateFormGroup.get('firstName')?.errors?.['required']">
+              *ngIf="candidateFormGroup?.get('firstName')?.touched && candidateFormGroup?.get('firstName')?.errors?.['required']">
               Please enter your first name.
             </small>
                 </ng-container>
@@ -2513,9 +2496,9 @@
                  placeholder="Enter last name" />
           <ng-container errorMessages>
             <small class="error-message"
-              *ngIf="candidateFormGroup.get('lastName')?.touched && candidateFormGroup.get('lastName')?.errors?.['required']">
+              *ngIf="candidateFormGroup?.get('lastName')?.touched && candidateFormGroup?.get('lastName')?.errors?.['required']">
               Please enter your last name.
-                </small>
+            </small>
               </ng-container>
           </div>
 
@@ -2542,7 +2525,7 @@
             <app-country-picker [isRequired]="true" 
                                [formControlTouched]="candidateFormGroup?.get('mobile')?.touched" 
                                [defaultCountry]="selectedCountry"
-                               [defaultNumber]="candidateFormGroup.value.mobile" 
+                               [defaultNumber]="candidateFormGroup?.value?.mobile" 
                                [isCanada]="isCanada"
                                [notDisableForVerifiedToo]="true" 
                                (updateValue)="updateValue($event)"
@@ -2568,13 +2551,13 @@
                  [range]="'normal'" 
                  appNumberRange 
                  (keyup)="verifyExperience($event)" 
-                 (keypress)="setValue($event, candidateFormGroup.get('overallExperience'))"
+                 (keypress)="setValue($event, candidateFormGroup?.get('overallExperience'))"
                  class="form-input" />
-                <ng-container errorMessages>
+              <ng-container errorMessages>
             <small class="error-message"
-              *ngIf="candidateFormGroup.get('overallExperience')?.touched && candidateFormGroup.get('overallExperience')?.errors?.['required']">
+              *ngIf="candidateFormGroup?.get('overallExperience')?.touched && candidateFormGroup?.get('overallExperience')?.errors?.['required']">
               Please enter overall experience.
-                  </small>
+            </small>
                 </ng-container>
           </div>
 
@@ -2582,24 +2565,27 @@
           <label for="location" class="form-label">
             Location<span class="required-asterisk">*</span>
           </label>
-          <p-multiSelect [appendTo]="'body'" 
-                        class="form-multiselect" 
+          <p-dropdown #locationDropdown
+                        [appendTo]="'body'" 
+                        class="form-dropdown" 
                         [options]="formattedCity" 
                         [virtualScroll]="true"
                         [virtualScrollItemSize]="20" 
-                        display="chip" 
-                        formControlName="cityIDs" 
+                        [formControl]="candidateFormGroup.controls.locationID" 
                         dataKey="city"
-                        defaultLabel="Select location" 
+                        placeholder="Select location" 
                         optionLabel="name" 
                         optionValue="id"
-                        [maxSelectedLabels]="3">
-          </p-multiSelect>
+                        [editable]="true"
+                        (onChange)="onLocationChange($event.value)"
+                        (onFocus)="onLocationFocus($event)"
+                        (onBlur)="onLocationBlur($event)">
+          </p-dropdown>
                 <ng-container errorMessages>
             <small class="error-message"
-              *ngIf="candidateFormGroup.get('cityIDs')?.touched && candidateFormGroup.get('cityIDs')?.errors?.['required']">
+              *ngIf="candidateFormGroup?.get('locationID')?.touched && candidateFormGroup?.get('locationID')?.errors?.['required']">
               Please select location.
-                  </small>
+            </small>
                 </ng-container>
             </div>
             </div>
@@ -2615,21 +2601,10 @@
       </button>
       <button type="button" 
               class="update-button"
-              [disabled]="candidateFormGroup.invalid"
+              [disabled]="candidateFormGroup?.invalid"
               (click)="updateProfile()">
         Update
       </button>
-      
-      <!-- Debug info -->
-      <div style="margin-top: 10px; font-size: 12px; color: #666;">
-        Form Valid: {{ candidateFormGroup.valid }}<br>
-        Form Errors: {{ candidateFormGroup.errors | json }}<br>
-        <div *ngFor="let controlName of getFormControlNames()">
-          <span *ngIf="candidateFormGroup.get(controlName)?.invalid" style="color: red;">
-            {{ controlName }}: {{ candidateFormGroup.get(controlName)?.errors | json }}
-          </span>
-        </div>
-      </div>
     </div>
   </ng-template>
 </p-dialog>

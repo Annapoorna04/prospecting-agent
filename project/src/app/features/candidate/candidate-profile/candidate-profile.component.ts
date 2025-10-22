@@ -115,6 +115,7 @@ export class CandidateProfileComponent implements OnInit {
   todayDate = new Date();
   user!: UserData;
   userDetails!: any;
+  originalLocationValue: any = null;
   userSkills!: UserSkill[];
   userEmployments!: any;
   currentCompanies!: any;
@@ -420,7 +421,6 @@ export class CandidateProfileComponent implements OnInit {
      if (userID) {
       this.candidateService.retrieveIDVerificationStatus({ userID }).subscribe({
         next: (res: any) => {
-          console.log('Verification status retrieved successfully');
         },
         error: (err: any) => {
           console.error('Failed to retrieve verification status');
@@ -460,7 +460,7 @@ export class CandidateProfileComponent implements OnInit {
 
         this.formattedCity.push({
           name: `${cityData.cityName}-${stateTemp[0].stateName}-${counterTemp[0].countryName}`,
-          id: cityData.cityID,
+          id: `${cityData.cityID}-${stateTemp[0].stateID}-${counterTemp[0].countryID}`,
           city: cityData.cityName,
         });
       });
@@ -599,29 +599,23 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   scrollToSection(sectionId: string) {
-    console.log('Scrolling to section:', sectionId);
     
     // Add a small delay to ensure DOM elements are rendered
     setTimeout(() => {
       const element = document.getElementById(sectionId);
       const container = document.querySelector('.scrollable-content');
       
-      console.log('Element found:', element);
-      console.log('Container found:', container);
-      
       if (element && container) {
         const containerRect = container.getBoundingClientRect();
         const elementRect = element.getBoundingClientRect();
         const scrollTop = container.scrollTop + (elementRect.top - containerRect.top) - 20; // 20px offset
         
-        console.log('Scrolling to position:', scrollTop);
         
         container.scrollTo({
           top: scrollTop,
           behavior: 'smooth'
         });
       } else {
-        console.log('Element or container not found');
       }
     }, 100); // 100ms delay
   }
@@ -786,15 +780,10 @@ export class CandidateProfileComponent implements OnInit {
       ),
       address: new FormControl(
         this.userDetails?.address ? this.userDetails?.address : '',
-        { nonNullable: true, validators: [Validators.required] }
+        { nonNullable: true }
       ),
-      cityID: new FormControl(
-        this.userDetails?.cityID ? this.userDetails?.cityID : '',
-        { nonNullable: true, validators: [Validators.required] }
-      ),
-      stateID: new FormControl(
-        this.userDetails?.stateID ? this.userDetails?.stateID : '',
-        { nonNullable: true, validators: [Validators.required] }
+      locationID: new FormControl<string | null>(
+        this.constructLocationID(this.userDetails?.cityID, this.userDetails?.stateID, this.userDetails?.countryID)
       ),
       postalCode: new FormControl(
         this.userDetails?.postalCode ? this.userDetails?.postalCode : '',
@@ -811,12 +800,10 @@ export class CandidateProfileComponent implements OnInit {
         this.userDetails?.professionalSummary || ''
       ),
       jobTitle: new FormControl(
-        this.userDetails?.jobTitle || this.extractJobTitleFromEmployment(),
-        { validators: [Validators.required] }
+        this.userDetails?.jobTitle || this.extractJobTitleFromEmployment()
       ),
       headline: new FormControl(
-        this.userDetails?.headline || this.generateHeadlineFromSkills(),
-        { validators: [Validators.required] }
+        this.userDetails?.headline || this.generateHeadlineFromSkills()
       ),
       firstName: new FormControl(
         this.user?.firstName || '',
@@ -831,11 +818,6 @@ export class CandidateProfileComponent implements OnInit {
           ? this.userDetails?.email
           : this.loginData?.user?.email,
         { nonNullable: true, validators: [Validators.required] }
-      ),
-      countryID: new FormControl(
-        this.userDetails?.countryID
-          ? this.userDetails?.countryID
-          : this.loginData?.user.countryID
       ),
       mobile: new FormControl(
         this.user?.mobile
@@ -869,10 +851,10 @@ export class CandidateProfileComponent implements OnInit {
       this.candidateFormGroup.get('overallExperience').setValidators([Validators.required]);
     }
 
-    this.setStates(this.candidateFormGroup.value.countryID);
+    this.setStates(this.userDetails?.countryID);
 
     this.cities = this.masterData?.cities
-      ?.filter((s) => s.stateID === this.candidateFormGroup.value.stateID)
+      ?.filter((s) => s.stateID === this.userDetails?.stateID)
       ?.sort((a, b) => a.cityName.localeCompare(b.cityName)) || [];
 
     mobileisd = this.user.mobile.split('-')[0];
@@ -1015,6 +997,107 @@ export class CandidateProfileComponent implements OnInit {
     ///////////////////////////////////////////// Work Permit Modal Form Groups  //////////////////////////////////////////////////////////
   }
 
+  constructLocationID(cityID: number, stateID: number, countryID: number): string | null {
+    if (cityID && stateID && countryID) {
+      return `${cityID}-${stateID}-${countryID}`;
+    }
+    return null;
+  }
+
+  onLocationFocus(event: Event): void {
+    // Add keydown listener to the dropdown input for editable functionality
+    const dropdownElement = event.target as HTMLElement;
+    const inputElement = dropdownElement.querySelector('input') as HTMLInputElement;
+    
+    if (inputElement) {
+      // Store the original value for comparison
+      this.originalLocationValue = this.candidateFormGroup.get('locationID')?.value;
+      
+      inputElement.addEventListener('keydown', this.handleLocationKeydown.bind(this));
+      inputElement.addEventListener('input', this.handleLocationInput.bind(this));
+    }
+  }
+
+  onLocationBlur(event: Event): void {
+    // Remove keydown listener when dropdown loses focus
+    const dropdownElement = event.target as HTMLElement;
+    const inputElement = dropdownElement.querySelector('input') as HTMLInputElement;
+    
+    if (inputElement) {
+      inputElement.removeEventListener('keydown', this.handleLocationKeydown.bind(this));
+      inputElement.removeEventListener('input', this.handleLocationInput.bind(this));
+    }
+  }
+
+  handleLocationInput(event: Event): void {
+    // Handle typing in the editable dropdown
+    const inputElement = event.target as HTMLInputElement;
+    const typedValue = inputElement.value;
+    
+    // If user clears the input completely, clear the selection
+    if (!typedValue || typedValue.trim() === '') {
+      this.candidateFormGroup.get('locationID')?.setValue(null);
+      this.clearLocationData();
+    }
+  }
+
+  handleLocationKeydown(event: KeyboardEvent): void {
+    // Check if backspace key is pressed
+    if (event.key === 'Backspace' || event.keyCode === 8) {
+      const inputElement = event.target as HTMLInputElement;
+      
+      // If input is empty or cursor is at the beginning, clear the selection
+      if (!inputElement.value || inputElement.selectionStart === 0) {
+        this.candidateFormGroup.get('locationID')?.setValue(null);
+        this.clearLocationData();
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+  }
+
+  private clearLocationData(): void {
+    // Clear related form controls if they exist
+    if (this.candidateFormGroup.get('cityID')) {
+      this.candidateFormGroup.patchValue({
+        cityID: null,
+        stateID: null,
+        countryID: null
+      });
+    }
+    
+    // Clear states and cities
+    this.states = [];
+    this.cities = [];
+  }
+
+  onLocationChange(selectedOption: any): void {
+    // Extract the locationID from the selected option
+    const locationID = selectedOption?.id || selectedOption;
+    
+    if (locationID && typeof locationID === 'string' && locationID.includes('-')) {
+      const locationParts = locationID.split('-');
+      if (locationParts.length === 3) {
+        const cityID = parseInt(locationParts[0]);
+        const stateID = parseInt(locationParts[1]);
+        const countryID = parseInt(locationParts[2]);
+        
+        // Update individual form controls if they exist
+        if (this.candidateFormGroup.get('cityID')) {
+          this.candidateFormGroup.patchValue({
+            cityID: cityID,
+            stateID: stateID,
+            countryID: countryID
+          });
+        }
+        
+        // Update states and cities based on the selected location
+        this.setStates(countryID);
+        this.setCities(stateID);
+      }
+    }
+  }
+
   setStates(countryId: any): void {
     this.states = this.masterData?.states
       ?.filter((s) => s.countryID === countryId)
@@ -1027,16 +1110,26 @@ export class CandidateProfileComponent implements OnInit {
   onCountryChange(): void {
     const controls = this.candidateFormGroup.controls;
 
-    // Clear postal code and city when country changes
+    // Clear postal code when country changes
     controls.postalCode.setValue('');
     controls.postalCode.markAsPristine();
     controls.postalCode.markAsUntouched();
     controls.postalCode.updateValueAndValidity();
 
-    controls.cityID.setValue(null);
+    // Clear locationID when country changes
+    controls.locationID.setValue(null);
     this.cities = [];
 
-    const countryId = controls['countryID'].value;
+    // Get country ID from the locationID if it exists
+    const locationID = controls['locationID'].value;
+    let countryId = null;
+    
+    if (locationID && typeof locationID === 'string' && locationID.includes('-')) {
+      const locationParts = locationID.split('-');
+      if (locationParts.length === 3) {
+        countryId = parseInt(locationParts[2]);
+      }
+    }
 
     // Trigger validator logic
     if (countryId != null) {
@@ -1444,6 +1537,24 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   createJobPreferanceArray(data?: any) {
+    // Convert numeric cityIDs to composite format for dropdown display
+    let cityIDsForForm = data?.cityIDs || '';
+    if (data?.cityIDs && Array.isArray(data.cityIDs) && data.cityIDs.length > 0) {
+      cityIDsForForm = data.cityIDs.map((numericCityId: number) => {
+        // Find the city in master data
+        const city = this.masterData?.cities?.find((c: any) => c.cityID === numericCityId);
+        if (city) {
+          // Get state to find countryID
+          const state = this.masterData?.states?.find((s: any) => s.stateID === city.stateID);
+          if (state) {
+            // Return composite format: "cityID-stateID-countryID"
+            return `${city.cityID}-${city.stateID}-${state.countryID}`;
+          }
+        }
+        return numericCityId; // fallback to numeric if not found
+      });
+    }
+    
     return new FormGroup({
       userProfileID: new FormControl(
         data?.userProfileID
@@ -1464,7 +1575,7 @@ export class CandidateProfileComponent implements OnInit {
       preferredEmploymentType: new FormControl(
         data?.preferredEmploymentType ? data?.preferredEmploymentType : ''
       ),
-      cityIDs: new FormControl(data?.cityIDs ? data?.cityIDs : '', {
+      cityIDs: new FormControl(cityIDsForForm, {
         nonNullable: true,
         validators: [Validators.required],
       }),
@@ -1885,10 +1996,20 @@ export class CandidateProfileComponent implements OnInit {
       );
 
       if (this.modalFunctionality == 'add') {
+        const payload = {
+          ...this.jobPreferanceFormGroup.value.jobPreferanceData[0],
+          cityIDs: this.jobPreferanceFormGroup.value.jobPreferanceData[0].cityIDs.map((cityId: any) => {
+            // Extract numeric cityID from format "cityID-stateID-countryID"
+            const cityIdStr = String(cityId);
+            if (cityIdStr.includes('-')) {
+              return parseInt(cityIdStr.split('-')[0]);
+            }
+            return typeof cityId === 'number' ? cityId : parseInt(cityId);
+          })
+        };
+        
         this.candidateService
-          .postCandidatejobpreference(
-            this.jobPreferanceFormGroup.value.jobPreferanceData[0]
-          )
+          .postCandidatejobpreference(payload)
           .subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();
@@ -1912,8 +2033,20 @@ export class CandidateProfileComponent implements OnInit {
             },
           });
       } else {
+        const updatePayload = {
+          ...updateObject[0],
+          cityIDs: updateObject[0].cityIDs.map((cityId: any) => {
+            // Extract numeric cityID from format "cityID-stateID-countryID"
+            const cityIdStr = String(cityId);
+            if (cityIdStr.includes('-')) {
+              return parseInt(cityIdStr.split('-')[0]);
+            }
+            return typeof cityId === 'number' ? cityId : parseInt(cityId);
+          })
+        };
+        
         this.candidateService
-          .putCandidatejobpreference(updateObject[0])
+          .putCandidatejobpreference(updatePayload)
           .subscribe({
             next: (data: any) => {
               this.spinnerService.hideLoading();
@@ -2255,29 +2388,110 @@ export class CandidateProfileComponent implements OnInit {
 
     this.spinnerService.showLoading();
 
-    // Create userLocationPreferences from cityIDs if available
-    let userLocationPreferences = [];
-    console.log('cityIDs from form:', this.candidateFormGroup.value.cityIDs);
-    console.log('userProfileID:', this.loginData?.userDetail?.userProfileID);
+    // Create userLocationPreferences from locationID if available
+    let userLocationPreferences: any[] = [];
     
-    if (this.candidateFormGroup.value.cityIDs && this.candidateFormGroup.value.cityIDs.length > 0) {
-      userLocationPreferences = this.candidateFormGroup.value.cityIDs.map((cityID: number) => ({
-        locationPreferenceID: 0,
-        cityID: cityID,
-        userProfileID: this.loginData?.userDetail?.userProfileID || 0
-      }));
+    // Parse locationID to get cityID for userLocationPreferences
+    const formLocationID = this.candidateFormGroup.value.locationID;
+    if (formLocationID && typeof formLocationID === 'string' && formLocationID.includes('-')) {
+      const locationParts = formLocationID.split('-');
+      if (locationParts.length === 3) {
+        const cityID = parseInt(locationParts[0]);
+        userLocationPreferences = [{
+          locationPreferenceID: 0,
+          cityID: cityID,
+          userProfileID: this.loginData?.userDetail?.userProfileID || 0
+        }];
+      }
     }
 
-    // Spread form values and remove cityIDs since we're sending userLocationPreferences
-    const { cityIDs, ...candidateFormData } = this.candidateFormGroup.value;
+    // Parse locationID to extract individual IDs
+    let cityID: number | null = null;
+    let stateID: number | null = null;
+    let countryID: number | null = null;
+    
+    const locationID = this.candidateFormGroup.value.locationID;
+    
+    // Handle single selection format
+    let locationIDString = null;
+    if (typeof locationID === 'string') {
+      locationIDString = locationID;
+    }
+    
+    if (locationIDString && typeof locationIDString === 'string' && locationIDString.includes('-')) {
+      const locationParts = locationIDString.split('-');
+      if (locationParts.length === 3) {
+        cityID = parseInt(locationParts[0]);
+        stateID = parseInt(locationParts[1]);
+        countryID = parseInt(locationParts[2]);
+      }
+    }
+    
+    // Fallback: If locationID parsing failed, try to get from master data
+    if (!cityID || !stateID || !countryID) {
+      // Try to get from existing userDetails
+      if (this.userDetails?.cityID && this.userDetails?.stateID && this.userDetails?.countryID) {
+        cityID = this.userDetails.cityID;
+        stateID = this.userDetails.stateID;
+        countryID = this.userDetails.countryID;
+      } else {
+        // Try to get from userLocationPreferences if available
+        if (this.userLocationPreferences && this.userLocationPreferences.length > 0) {
+          const firstLocation = this.userLocationPreferences[0];
+          cityID = firstLocation.cityID;
+          
+          // Find state and country from master data using cityID
+          if (this.masterData?.cities) {
+            const cityData = this.masterData.cities.find(city => city.cityID === cityID);
+            if (cityData) {
+              stateID = cityData.stateID;
+              
+              // Find country from state data
+              if (this.masterData?.states) {
+                const stateData = this.masterData.states.find(state => state.stateID === stateID);
+                if (stateData) {
+                  countryID = stateData.countryID;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    
+
+    // Spread form values and remove unwanted fields
+    const { locationID: _, jobTitle, headline, ...candidateFormData } = this.candidateFormGroup.value;
+                                    
+    // Transform cityIDs to extract numeric values
+    const transformedCityIDs = candidateFormData.cityIDs 
+      ? candidateFormData.cityIDs.map((cityId: any) => {
+          const cityIdStr = String(cityId);
+          if (cityIdStr.includes('-')) {
+            return parseInt(cityIdStr.split('-')[0]);
+          }
+          return typeof cityId === 'number' ? cityId : parseInt(cityId);
+        })
+      : [];
     
     const formObject = {
       ...candidateFormData,
       ...this.professionalDetailsFormGroup.value,
       mobile: `+${this.selectedCountry}-${this.candidateFormGroup.value.mobile}`,
       language: this.professionalDetailsFormGroup.value.language || '',
+      address: '',
+      cityID: cityID,
+      stateID: stateID,
+      countryID: countryID,
+      cityIDs: transformedCityIDs,
       userLocationPreferences: userLocationPreferences
     };
+
+    // Remove any conflicting summary field and ensure professionalSummary is preserved
+    delete formObject.summary;
+    if (candidateFormData.professionalSummary) {
+      formObject.professionalSummary = candidateFormData.professionalSummary;
+    }
 
     if (this.imageData) {
       this.candidateService
@@ -2321,14 +2535,18 @@ export class CandidateProfileComponent implements OnInit {
         if (formObject.mobile) {
           this.user.mobile = formObject.mobile;
         }
-        if (formObject.jobTitle) {
-          this.userDetails.jobTitle = formObject.jobTitle;
-        }
-        if (formObject.headline) {
-          this.userDetails.headline = formObject.headline;
-        }
         if (formObject.professionalSummary) {
           this.userDetails.professionalSummary = formObject.professionalSummary;
+        }
+        
+        // Update jobTitle and headline for UI display only (not from API)
+        const formJobTitle = this.candidateFormGroup.value.jobTitle;
+        const formHeadline = this.candidateFormGroup.value.headline;
+        if (formJobTitle) {
+          this.userDetails.jobTitle = formJobTitle;
+        }
+        if (formHeadline) {
+          this.userDetails.headline = formHeadline;
         }
         if (formObject.overallExperience) {
           this.userDetails.overallExperience = formObject.overallExperience;
@@ -2638,9 +2856,15 @@ export class CandidateProfileComponent implements OnInit {
             return daat.countryName.toLowerCase() == e?.long_name.toLowerCase();
           });
           if (selectedCountry.length > 0) {
-            this.candidateFormGroup
-              .get('countryID')
-              ?.setValue(selectedCountry[0]?.countryID);
+            // Update locationID with the new country
+            const currentLocationID = this.candidateFormGroup.get('locationID')?.value;
+            if (currentLocationID && typeof currentLocationID === 'string' && currentLocationID.includes('-')) {
+              const locationParts = currentLocationID.split('-');
+              if (locationParts.length === 3) {
+                const newLocationID = `${locationParts[0]}-${locationParts[1]}-${selectedCountry[0]?.countryID}`;
+                this.candidateFormGroup.get('locationID')?.setValue(newLocationID);
+              }
+            }
             this.setStates(selectedCountry[0]?.countryID);
           }
         }
@@ -2860,7 +3084,6 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   handleSuccess() {
-    console.log('success', this.paymentId)
     this.spinnerService.showLoading();
     let payload = {
       paymentID: this.paymentId,
@@ -3437,18 +3660,32 @@ export class CandidateProfileComponent implements OnInit {
     const location = this.formattedCity.find(city => city.id === cityID);
     return location ? location.name : '';
   }
+  
+  // Get city name from numeric cityID using master data
+  getCityNameFromId(cityID: number): string {
+    const city = this.masterData?.cities?.find((c: any) => c.cityID === cityID);
+    if (city) {
+      const state = this.masterData?.states?.find((s: any) => s.stateID === city.stateID);
+      if (state) {
+        const country = this.masterData?.countries?.find((c: any) => c.countryID === state.countryID);
+        return `${city.cityName}${state ? '-' + state.stateName : ''}${country ? '-' + country.countryName : ''}`;
+      }
+    }
+    return '';
+  }
 
   // New modal methods for segregated modals
   openBasicDetailsModal(): void {
-    // Add required validator for professionalSummary in Basic Details modal
-    this.candidateFormGroup.get('professionalSummary')?.setValidators([Validators.required]);
-    
     // Update form values with current data before opening modal
     this.candidateFormGroup.patchValue({
       jobTitle: this.userDetails?.jobTitle || this.extractJobTitleFromEmployment(),
       headline: this.userDetails?.headline || this.generateHeadlineFromSkills(),
       professionalSummary: this.userDetails?.professionalSummary || ''
     });
+    
+    // Add required validator for professionalSummary in Basic Details modal
+    this.candidateFormGroup.get('professionalSummary')?.setValidators([Validators.required]);
+    this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
     
     this.showBasicDetailsModal = true;
   }
@@ -3536,18 +3773,10 @@ export class CandidateProfileComponent implements OnInit {
       cityIDs: this.userLocationPreferences?.map(pref => pref.cityID) || []
     });
     
-    // Debug form validation
-    console.log('Form validity:', this.candidateFormGroup.valid);
-    console.log('Form errors:', this.candidateFormGroup.errors);
-    console.log('Form value:', this.candidateFormGroup.value);
-    console.log('Selected country:', this.selectedCountry);
-    console.log('User mobile:', this.user?.mobile);
-    
     // Check individual field validity
     Object.keys(this.candidateFormGroup.controls).forEach(key => {
       const control = this.candidateFormGroup.get(key);
       if (control && control.invalid) {
-        console.log(`Field ${key} is invalid:`, control.errors, 'Value:', control.value);
       }
     });
     
@@ -4092,36 +4321,6 @@ export class CandidateProfileComponent implements OnInit {
     }
   }
 
-  // Delete a specific skill
-  deleteSkill(skill: any): void {
-    this.confirmationService.confirm({
-      message: 'Are you sure you want to delete this skill?',
-      header: 'Confirm Delete',
-      icon: 'pi pi-exclamation-triangle',
-      accept: () => {
-        this.spinnerService.showLoading();
-        this.candidateService.deleteCandidateSkills(skill.userSkillID).subscribe({
-          next: (response: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'success',
-              summary: 'Success',
-              detail: 'Skill deleted successfully'
-            });
-            this.ngOnInit(); // Reload user data
-          },
-          error: (error: any) => {
-            this.spinnerService.hideLoading();
-            this.toastService.add({
-              severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to delete skill'
-            });
-          }
-        });
-      }
-    });
-  }
 
   // Helper method to get skill form control
   getSkillFormControl(data: AbstractControl, controlName: string): FormControl {

@@ -197,10 +197,11 @@
     
     .modal-title {
       font-size: 20px;
-      font-weight: 600;
-      color: #1f2937;
+      font-weight: 500;
+      color: #222;
       margin: 0;
       font-family: 'Poppins', sans-serif;
+      font-style: normal;
     }
     
     .close-icon-btn {
@@ -308,40 +309,45 @@
   
   .modal-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 12px;
     padding: 16px 24px;
     border-top: 1px solid #e5e7eb;
     background-color: #f9fafb;
     
     .cancel-btn {
-      padding: 10px 20px;
-      border: 1px solid #22BD52;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
       background-color: #ffffff;
-      color: #22BD52;
-      border-radius: 6px;
+      color: var(--Primary-Green, #22BD52);
+      text-align: center;
+      font-family: Poppins !important;
       font-size: 14px;
+      font-style: normal;
       font-weight: 500;
-      font-family: 'Poppins', sans-serif;
       cursor: pointer;
       transition: all 0.2s ease;
       
       &:hover {
-        background-color: #f0fdf4;
-        border-color: #16a34a;
-        color: #16a34a;
+        background-color: var(--Primary-Green, #22BD52);
+        border-color: var(--Primary-Green, #22BD52);
+        color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
       }
     }
     
     .update-btn {
-      padding: 10px 20px;
-      border: none;
-      background-color: #22BD52;
-      color: #ffffff;
-      border-radius: 6px;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
+      color: #FFF;
+      text-align: center;
+      font-family: Poppins !important;
       font-size: 14px;
+      font-style: normal;
       font-weight: 500;
-      font-family: 'Poppins', sans-serif;
       cursor: pointer;
       transition: all 0.2s ease;
       
@@ -512,7 +518,7 @@
   .profile-completion {
     color: var(--Warning-Dark, #AC9203);
     text-align: center;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 11px;
     font-style: normal;
     font-weight: 500;
@@ -542,7 +548,7 @@
 
   .profile-name {
     color: var(--Text-Heading, #101828);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -600,7 +606,7 @@
 
   .info-text {
     color: var(--Text-Subtext, #797979);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 13px;
     font-style: normal;
     font-weight: 400;
@@ -635,7 +641,7 @@
     color: var(--Primary-Green, #22BD52);
     padding: 4px 16px;
     border-radius: 24px;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 500;
@@ -671,7 +677,7 @@
 
     .warning-text {
       color: var(--Text-Paragraph, #444);
-      font-family: Poppins;
+      font-family: Poppins !important;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -736,7 +742,7 @@
 
 .profile-title {
   color: #222;
-  font-family: Poppins;
+  font-family: Poppins !important;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
@@ -847,7 +853,7 @@
 }
 
 .navigation-title {
-  font-family: Poppins;
+  font-family: Poppins !important;
   font-size: 16px;
   font-weight: 600;
   color: #101828;
@@ -868,7 +874,7 @@
   background: none;
   border: none;
   padding: 12px 16px;
-  font-family: Poppins;
+  font-family: Poppins !important;
   font-size: 14px;
   font-weight: 400;
   color: #6B7280;
@@ -954,7 +960,7 @@
 
   .active-section-title {
     color: var(--Text-Heading, #101828);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 24px;
     font-style: normal;
     font-weight: 600;
@@ -1031,7 +1037,7 @@
     color: var(--Primary-Green, #22BD52) !important;
     font-size: 12px;
     font-weight: 500;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-style: normal;
     padding: 10px 18px;
     border-radius: 24px !important;
@@ -1079,7 +1085,7 @@
 // Section Title Styling
 .section-title h2 {
     color: var(--Text-Heading, #101828);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -1105,7 +1111,7 @@
     }
     
     .detail-label {
-      font-family: Poppins;
+      font-family: Poppins !important;
       font-size: 13px;
       font-weight: 500;
       color: var(--Text-Subtext, #797979);
@@ -1114,7 +1120,7 @@
     }
     
     .detail-value {
-      font-family: Poppins;
+      font-family: Poppins !important;
       font-size: 12px;
       font-weight: 400;
       color: var(--Text-Paragraph, #444);
@@ -1167,7 +1173,7 @@
 
   .personal-info-label {
     color: #686B89;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1176,7 +1182,7 @@
 
   .personal-info-value {
     color: var(--Text-Paragraph, #444);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1214,7 +1220,7 @@
 
   .job-preference-label {
     color: #686B89;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1223,7 +1229,7 @@
 
   .job-preference-value {
     color: var(--Text-Paragraph, #444);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1241,7 +1247,7 @@
   // Work Permit Layout
   .work-permit-title {
     color: var(--Text-Heading, #101828);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 16px;
@@ -1270,7 +1276,7 @@
 
   .work-permit-label {
     color: #686B89;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1279,7 +1285,7 @@
 
   .work-permit-value {
     color: var(--Text-Paragraph, #444);
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1318,7 +1324,7 @@
     border-radius: 12px;
     border: 1px solid rgba(0, 77, 115, 0.53);
     background: var(--Base-White, #FFF);
-    padding: 16px;
+    padding: 10px 16px;
     box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
   }
 
@@ -1334,14 +1340,22 @@
   }
 
   .pdf-icon {
-    background: #DC2626;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-family: Poppins;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
+    border-radius: 30px;
+    border: 4px solid rgba(228, 246, 255, 0.55);
+    background: rgba(235, 248, 253, 0.54);
+    width: 41px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    box-sizing: border-box;
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
   }
 
   .file-details {
@@ -1351,7 +1365,7 @@
 
   .file-name {
     color: var(--Gray-700, #344054);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -1362,7 +1376,7 @@
   }
 
   .file-size {
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-weight: 400;
     color: #6B7280;
@@ -1407,7 +1421,7 @@
 
   .last-updated {
     color: var(--Text-Subtext, #797979);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1456,7 +1470,7 @@
   .upload-text {
     margin: 0 0 6px 0;
     color: var(--Primary-Blue, #004D73);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 11px;
     font-style: normal;
     font-weight: 400;
@@ -1465,7 +1479,7 @@
 
   .upload-link {
     color: var(--Primary-Blue, #004D73);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 11px;
     font-style: normal;
     font-weight: 600;
@@ -1481,7 +1495,7 @@
     margin: 0;
     color: var(--Primary-Blue, #004D73);
     text-align: center;
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 9px;
     font-style: normal;
     font-weight: 400;
@@ -1538,7 +1552,7 @@
   border-radius: 24px;
   border: none;
   box-shadow: none;
-  font-family: Poppins;
+  font-family: Poppins !Important;
   font-size: 12px;
   font-weight: 500;
   color: #222;
@@ -1582,7 +1596,7 @@
 
   .detail-label {
     color: var(--Text-Subtext, #797979);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 13px;
     font-style: normal;
     font-weight: 500;
@@ -1591,7 +1605,7 @@
 
   .detail-value {
     border-radius: 24px;
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1603,7 +1617,7 @@
     // Style p tags within summary content
     ::ng-deep p {
       color: var(--Text-Paragraph, #444);
-      font-family: Poppins;
+      font-family: Poppins !Important;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -1633,7 +1647,7 @@
 
   .skilllist li strong {
     color: #444;
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1642,7 +1656,7 @@
 
   .skilllist li .exp {
     color: #797979;
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 10px;
     font-style: normal;
     font-weight: 400;
@@ -1666,11 +1680,16 @@
     width: 20px;
     height: 20px;
     margin-left: 4px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
 
     &:hover {
-      color: #FF1925;
-      background-color: rgba(255, 25, 37, 0.1);
-      border-radius: 50%;
+      background-color: #f0f0f0;
+    }
+
+    img {
+      width: 16px;
+      height: 16px;
     }
   }
 
@@ -1716,7 +1735,7 @@
 
   .timeline-date {
     color: var(--Text-Subtext, #797979);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-style: normal;
     font-weight: 500;
@@ -1726,7 +1745,7 @@
 
   .timeline-title {
     color: var(--Text-Paragraph, #444);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -1736,7 +1755,7 @@
 
   .timeline-subtitle {
     color: var(--Text-Paragraph, #444);
-    font-family: Poppins;
+    font-family: Poppins !Important;
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
@@ -1880,7 +1899,7 @@
 
       .logo-text {
         color: #ffffff;
-        font-family: Poppins;
+        font-family: Poppins !Important;
         font-size: 16px;
         font-weight: 600;
         text-transform: uppercase;
@@ -1897,7 +1916,7 @@
 
     .certificate-name {
       color: var(--Text-Paragraph, #444);
-      font-family: Poppins;
+      font-family: Poppins !Important;
       font-size: 14px;
       font-style: normal;
       font-weight: 500;
@@ -1907,7 +1926,7 @@
 
     .issuing-organization {
       color: var(--Text-Paragraph, #444);
-      font-family: Poppins;
+      font-family: Poppins !Important;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -1917,7 +1936,7 @@
 
     .issue-date {
       color: var(--Text-Subtext, #797979);
-      font-family: Poppins;
+      font-family: Poppins !Important;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -2734,14 +2753,16 @@
   z-index: 10;
 
   .cancel-btn {
-    background: #ffffff;
-    border: 1px solid #22BD52;
-    color: #22BD52;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Poppins', sans-serif;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
+      background: #ffffff;
+      color: var(--Primary-Green, #22BD52);
+      text-align: center;
+      font-family: Poppins !important;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
     transition: all 0.2s ease;
     cursor: pointer;
     visibility: visible !important;
@@ -2757,14 +2778,16 @@
 
   .update-btn,
   .add-btn {
-    background: #22BD52;
-    border: 1px solid #22BD52;
-    color: #ffffff;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    font-family: 'Poppins', sans-serif;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
+      color: #FFF;
+      text-align: center;
+      font-family: Poppins !important;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
     transition: all 0.2s ease;
     cursor: pointer;
     visibility: visible !important;
@@ -2994,25 +3017,79 @@
         
         ::ng-deep .p-dropdown {
           width: 100%;
-          border: 1px solid #E5E7EB;
+          border: 1px solid #d1d5db;
           border-radius: 8px;
+          background-color: #f9fafb;
           
           .p-dropdown-label {
             padding: 12px 16px;
             font-size: 14px;
+            color: #374151;
+            background-color: transparent;
+            border: none;
+            width: 100%;
           }
           
           .p-dropdown-trigger {
             padding: 12px 16px;
+            background-color: transparent;
+            border: none;
+            color: #6b7280;
+            
+            .p-dropdown-trigger-icon {
+              color: #6b7280;
+            }
           }
           
           &:not(.p-disabled):hover {
             border-color: #22BD52;
+            background-color: #ffffff;
           }
           
           &.p-focus {
             border-color: #22BD52;
+            background-color: #ffffff;
             box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.1);
+          }
+          
+          // Remove visual separation between input and trigger
+          .p-dropdown-label-container {
+            border: none;
+            background-color: transparent;
+          }
+        }
+        
+        // Custom styling for dropdown panel with tick icon
+        ::ng-deep .p-dropdown-panel {
+          .p-dropdown-items {
+            .p-dropdown-item {
+              padding: 8px 12px;
+              color: #374151;
+              font-size: 14px;
+              position: relative;
+              
+              &:hover {
+                background-color: #F3F4F6;
+                color: #111827;
+              }
+              
+              &.p-highlight {
+                background-color: #22BD52 !important;
+                color: white !important;
+                
+                // Add tick icon for selected item
+                &::after {
+                  content: '✓';
+                  position: absolute;
+                  right: 12px;
+                  top: 50%;
+                  transform: translateY(-50%);
+                  color: white;
+                  font-weight: bold;
+                  font-size: 16px;
+                }
+              }
+            }
           }
         }
       }
@@ -3063,34 +3140,43 @@
 
 .modal-footer-content {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 12px;
   padding: 20px 24px;
   
   .cancel-button {
+    border-radius: 34px;
+    border: 1px solid var(--Primary-Green, #22BD52);
     background: white;
-    border: 1px solid #22BD52;
-    color: #22BD52;
-    padding: 10px 20px;
-    border-radius: 8px;
+    color: var(--Primary-Green, #22BD52);
+    padding: 8px 28px;
     font-size: 14px;
     font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    text-align: center;
     cursor: pointer;
     transition: all 0.2s;
     
     &:hover {
-      background-color: #f0f9f0;
+      background-color: var(--Primary-Green, #22BD52);
+      border-color: var(--Primary-Green, #22BD52);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
     }
   }
   
   .update-button {
-    background: #22BD52;
-    border: 1px solid #22BD52;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 8px;
+    border-radius: 34px;
+    border: 1px solid var(--Primary-Green, #22BD52);
+    background: var(--Primary-Green, #22BD52);
+    color: #FFF;
+    padding: 8px 28px;
     font-size: 14px;
     font-weight: 500;
+    font-family: 'Poppins', sans-serif;
+    font-style: normal;
+    text-align: center;
     cursor: pointer;
     transition: all 0.2s;
     
@@ -3127,7 +3213,7 @@
   
   .file-format-info {
     color: #6B7280;
-    font-family: Poppins;
+    font-family: Poppins !important;
     font-size: 12px;
     font-weight: 400;
     margin-bottom: 24px;
@@ -3146,7 +3232,7 @@
       border-radius: 8px;
       font-size: 14px;
       font-weight: 500;
-      font-family: Poppins;
+      font-family: Poppins !important;
       cursor: pointer;
       transition: all 0.2s ease;
       
@@ -3165,7 +3251,7 @@
       border-radius: 8px;
       font-size: 14px;
       font-weight: 500;
-      font-family: Poppins;
+      font-family: Poppins !important;
       cursor: pointer;
       transition: all 0.2s ease;
       
@@ -3244,7 +3330,7 @@
       border: 1px solid #d1d5db;
       border-radius: 6px;
       font-size: 14px;
-      font-family: Poppins;
+      font-family: Poppins !important;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
       
       &:focus {
@@ -3504,7 +3590,7 @@
                 
                 .p-datepicker-day {
                   color: #374151;
-                  font-family: 'Poppins', sans-serif;
+                  font-family: 'Poppins'!important;
                   font-size: 10px;
                   width: 20px;
                   height: 20px;
@@ -3538,7 +3624,7 @@
             .p-dropdown-items {
               .p-dropdown-item {
                 padding: 10px 16px;
-                font-family: 'Poppins', sans-serif;
+                font-family: 'Poppins'!important;
                 color: #374151;
                 
                 &:hover {
@@ -3559,7 +3645,7 @@
           font-size: 12px;
           color: #dc2626;
           margin-top: 4px;
-          font-family: 'Poppins', sans-serif;
+          font-family: 'Poppins'!important;
         }
       }
     }
@@ -3567,40 +3653,45 @@
   
   .modal-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 12px;
     padding: 16px 24px;
     border-top: 1px solid #e5e7eb;
     background-color: #f9fafb;
     
     .cancel-btn {
-      padding: 10px 20px;
-      border: 1px solid #22BD52;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
       background-color: #ffffff;
-      color: #22BD52;
-      border-radius: 6px;
+      color: var(--Primary-Green, #22BD52);
+      text-align: center;
+      font-family: Poppins !important;
       font-size: 14px;
+      font-style: normal;
       font-weight: 500;
-      font-family: 'Poppins', sans-serif;
       cursor: pointer;
       transition: all 0.2s ease;
       
       &:hover {
-        background-color: #f0fdf4;
-        border-color: #16a34a;
-        color: #16a34a;
+        background-color: var(--Primary-Green, #22BD52);
+        border-color: var(--Primary-Green, #22BD52);
+        color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(34, 189, 82, 0.2);
       }
     }
     
     .update-btn {
-      padding: 10px 20px;
-      border: none;
-      background-color: #22BD52;
-      color: #ffffff;
-      border-radius: 6px;
+      border-radius: 34px;
+      border: 1px solid var(--Primary-Green, #22BD52);
+      background: var(--Primary-Green, #22BD52);
+      padding: 8px 28px;
+      color: #FFF;
+      text-align: center;
+      font-family: Poppins !important;
       font-size: 14px;
+      font-style: normal;
       font-weight: 500;
-      font-family: 'Poppins', sans-serif;
       cursor: pointer;
       transition: all 0.2s ease;
       
@@ -3857,7 +3948,7 @@
 
     .popup-title {
       color: #222;
-      font-family: Poppins, sans-serif;
+      font-family: Poppins !important;
       font-size: 20px;
       font-style: normal;
       font-weight: 500;
@@ -3881,7 +3972,7 @@
 
       .skills-title {
         color: var(--Text-Heading, #101828);
-        font-family: Poppins, sans-serif;
+        font-family: Poppins !important;
         font-size: 16px;
         font-weight: 500;
         margin: 0 0 16px 0;
@@ -3919,7 +4010,7 @@
             flex: 1;
             min-width: 0;
             color: var(--Gray-700, #344054);
-            font-family: Poppins, sans-serif;
+            font-family: Poppins !important;
             font-size: 12px;
             font-weight: 500;
             line-height: 20px;
@@ -3927,7 +4018,7 @@
 
             .mandatory {
               color: #FF0004;
-              font-family: Poppins, sans-serif;
+              font-family: Poppins !important;
               font-size: 12px;
               font-weight: 500;
               line-height: 20px;
@@ -3963,7 +4054,7 @@
                 gap: 8px;
                 margin: 0;
                 color: var(--Gray-700, #344054);
-                font-family: Poppins, sans-serif;
+                font-family: Poppins !important;
                 font-size: 12px;
                 font-weight: 400;
                 cursor: pointer;
@@ -4011,7 +4102,7 @@
               flex: 1 0 0;
               border: 1px solid #D0D5DD;
               border-radius: 8px;
-              font-family: Poppins, sans-serif;
+              font-family: Poppins !important;
               font-size: 14px;
               outline: none;
               transition: border-color 0.2s ease;
@@ -4043,7 +4134,7 @@
           justify-content: center;
           padding: 0;
           color: var(--Primary-Green, #22BD52);
-          font-family: Poppins, sans-serif;
+          font-family: Poppins !important;
           font-size: 11px;
           font-style: normal;
           font-weight: 500;
@@ -4087,7 +4178,7 @@
       flex-shrink: 0;
       cursor: pointer;
       transition: all 0.2s ease;
-      font-family: Poppins, sans-serif;
+      font-family: Poppins !important;
       font-size: 14px;
       font-style: normal;
       font-weight: 500;
@@ -4114,7 +4205,7 @@
       flex-shrink: 0;
       cursor: pointer;
       transition: all 0.2s ease;
-      font-family: Poppins, sans-serif;
+      font-family: Poppins !important;
       font-size: 14px;
       font-style: normal;
       font-weight: 500;
