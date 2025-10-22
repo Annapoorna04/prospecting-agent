@@ -47,7 +47,24 @@ export class AiJobMatchesListComponent implements OnInit {
   locationSearchQuery: string = '';
   minSalary: number | null = null;
   maxSalary: number | null = null;
-  selectedPostedTime: string = 'all';
+  selectedPostedTime: string = 'month';
+  filteredCities: any[] = [];
+  
+  // Tab functionality
+  activeTab: string = 'ai-matches'; // 'ai-matches', 'applied', 'saved'
+  appliedJobs: any[] = [];
+  savedJobs: any[] = [];
+  
+  // Custom dropdown properties
+  isJobPostedDropdownOpen: boolean = false;
+  jobPostedOptions = [
+    { value: 'month', label: 'This month' },
+    { value: 'week', label: 'Last Week' },
+    { value: '15days', label: 'Last 15 days' },
+    { value: 'month', label: 'Last Month' },
+    { value: '3months', label: 'Last 3 months' },
+    { value: '6months', label: 'Last 6 months' }
+  ];
 
   constructor(
     private candidateService: CandidateService,
@@ -66,6 +83,7 @@ export class AiJobMatchesListComponent implements OnInit {
       if (masterData) {
         this.masterData = masterData;
         this.cities = masterData.cities || [];
+        this.filteredCities = this.cities.slice(0, 20); // Show first 20 cities initially
       }
     });
   }
@@ -145,6 +163,12 @@ export class AiJobMatchesListComponent implements OnInit {
     const baseMatchPercentage = job.matchPercentage || 0;
     const locationBonus = this.calculateLocationMatchBonus(job);
     
+    // Calculate individual match percentages for hover overlay
+    const workExperienceMatch = Math.min(100, this.calculateWorkExperienceMatch(job));
+    const skillsMatch = Math.min(100, this.calculateSkillsMatch(job));
+    const locationMatch = Math.min(100, this.calculateLocationMatch(job));
+    const educationMatch = Math.min(100, this.calculateEducationMatch(job));
+    
     return {
       ...job,
       formattedPostedDate: moment(job.postedDate).fromNow(),
@@ -160,6 +184,11 @@ export class AiJobMatchesListComponent implements OnInit {
       baseMatchPercentage: baseMatchPercentage,
       locationBonus: locationBonus,
       matchPercentage: Math.min(100, baseMatchPercentage + locationBonus),
+      // Individual match breakdown for hover overlay
+      workExperienceMatch: workExperienceMatch,
+      skillsMatch: skillsMatch,
+      locationMatch: locationMatch,
+      educationMatch: educationMatch,
       isSaved: job.isSaved || false,
       isApplied: job.isApplied || false,
       companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
@@ -245,22 +274,55 @@ export class AiJobMatchesListComponent implements OnInit {
   }
 
   applyFilters(): void {
-    this.filteredJobMatches = this.jobMatches
-      .map(job => this.enrichJobData(job)) // Re-calculate with current filters
-      .sort((a, b) => {
-        const modifier = this.sortOrder === 'desc' ? -1 : 1;
-        
-        switch(this.sortBy) {
-          case 'matchPercentage':
-            return modifier * (a.matchPercentage - b.matchPercentage);
-          case 'postedDate':
-            return modifier * (new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
-          case 'salary':
-            return modifier * ((a.compensation || 0) - (b.compensation || 0));
-          default:
-            return 0;
+    let filtered = this.jobMatches.map(job => this.enrichJobData(job));
+    
+    // Apply location filter if locations are selected
+    if (this.selectedLocations.length > 0) {
+      const selectedCityNames = this.selectedLocations.map(cityId => {
+        const city = this.cities.find(c => c.cityID === cityId);
+        return city?.cityName?.toLowerCase();
+      }).filter(name => name);
+      
+      filtered = filtered.filter(job => {
+        if (!job.location || job.location.length === 0) {
+          return false; // Exclude jobs with no location when filter is active
         }
+        
+        // Check if any job location matches any selected city name
+        const jobLocationNames = job.location.map((loc: string) => loc.toLowerCase());
+        return jobLocationNames.some((jobLocation: string) => 
+          selectedCityNames.some(selectedCity => 
+            selectedCity && (jobLocation.includes(selectedCity) || selectedCity.includes(jobLocation))
+          )
+        );
       });
+    }
+    
+    // Apply salary filter
+    if (this.minSalary !== null || this.maxSalary !== null) {
+      filtered = filtered.filter(job => {
+        const salary = job.compensation || 0;
+        const min = this.minSalary || 0;
+        const max = this.maxSalary || Number.MAX_SAFE_INTEGER;
+        return salary >= min && salary <= max;
+      });
+    }
+    
+    // Sort the filtered results
+    this.filteredJobMatches = filtered.sort((a, b) => {
+      const modifier = this.sortOrder === 'desc' ? -1 : 1;
+      
+      switch(this.sortBy) {
+        case 'matchPercentage':
+          return modifier * (a.matchPercentage - b.matchPercentage);
+        case 'postedDate':
+          return modifier * (new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+        case 'salary':
+          return modifier * ((a.compensation || 0) - (b.compensation || 0));
+        default:
+          return 0;
+      }
+    });
   }
 
   onLocationChange(): void {
@@ -455,15 +517,89 @@ export class AiJobMatchesListComponent implements OnInit {
     this.router.navigate(['/jobseeker/candidate-dashboard']);
   }
 
+  // Tab functionality methods
+  switchTab(tab: string): void {
+    this.activeTab = tab;
+    this.loading = true;
+    
+    switch(tab) {
+      case 'ai-matches':
+        this.loadJobMatches();
+        break;
+      case 'applied':
+        this.loadAppliedJobs();
+        break;
+      case 'saved':
+        this.loadSavedJobs();
+        break;
+    }
+  }
+
+  loadAppliedJobs(): void {
+    this.candidateService.getAppliedJobs(this.candidateService.getUserID()).subscribe({
+      next: (response) => {
+        if (response.success && response.data.searchJobDataList) {
+          this.appliedJobs = response.data.searchJobDataList.map((job: any) => 
+            this.enrichJobData(job)
+          );
+          this.filteredJobMatches = [...this.appliedJobs];
+          this.totalJobs = response.data.totalRecords || 0;
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading applied jobs:', error);
+        this.loading = false;
+      }
+    });
+  }
+
+  loadSavedJobs(): void {
+    this.candidateService.getSavedJobs(this.candidateService.getUserID(), 0).subscribe({
+      next: (response) => {
+        if (response.success && response.data.searchJobDataList) {
+          this.savedJobs = response.data.searchJobDataList.map((job: any) => 
+            this.enrichJobData(job)
+          );
+          this.filteredJobMatches = [...this.savedJobs];
+          this.totalJobs = response.data.totalRecords || 0;
+        }
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading saved jobs:', error);
+        this.loading = false;
+      }
+    });
+  }
+
   // Additional methods for the new UI
   onLocationSearch(event: any): void {
-    // Implement location search logic
-    const query = event.target.value;
-    if (query.length > 2) {
+    const query = this.locationSearchQuery.toLowerCase().trim();
+    
+    if (query.length === 0) {
+      // Show first 20 cities when search is empty
+      this.filteredCities = this.cities.slice(0, 20);
+    } else {
       // Filter cities based on search query
-      // This could trigger an API call to search for cities
-      console.log('Searching for locations:', query);
+      this.filteredCities = this.cities
+        .filter(city => city.cityName.toLowerCase().includes(query))
+        .slice(0, 20); // Limit to 20 results
     }
+  }
+
+  toggleLocation(cityID: number, cityName: string): void {
+    const index = this.selectedLocations.indexOf(cityID);
+    
+    if (index > -1) {
+      // Remove location if already selected
+      this.selectedLocations.splice(index, 1);
+    } else {
+      // Add location if not selected
+      this.selectedLocations.push(cityID);
+    }
+    
+    this.onLocationChange();
   }
 
   removeLocation(locationId: number): void {
@@ -472,8 +608,8 @@ export class AiJobMatchesListComponent implements OnInit {
   }
 
   getLocationName(locationId: number): string {
-    const location = this.preferredLocations.find(l => l.cityID === locationId);
-    return location?.cityName || 'Unknown';
+    const city = this.cities.find(c => c.cityID === locationId);
+    return city?.cityName || 'Unknown';
   }
 
   onSalaryChange(): void {
@@ -493,7 +629,96 @@ export class AiJobMatchesListComponent implements OnInit {
     this.sortBy = 'matchPercentage';
     this.sortOrder = 'desc';
     this.locationSearchQuery = '';
+    this.filteredCities = this.cities.slice(0, 20); // Reset to first 20 cities
     this.applyFilters();
+  }
+
+  // Individual match calculation methods for hover overlay
+  calculateWorkExperienceMatch(job: any): number {
+    // Calculate based on user's experience vs job requirements
+    // This is a simplified calculation - you can enhance based on actual data
+    const userExperience = 5; // This should come from user profile
+    const jobMinExp = job.minExp || 0;
+    const jobMaxExp = job.maxExp || 10;
+    
+    if (userExperience >= jobMinExp && userExperience <= jobMaxExp) {
+      return 90; // High match
+    } else if (userExperience >= jobMinExp - 1 && userExperience <= jobMaxExp + 1) {
+      return 70; // Medium match
+    } else {
+      return 50; // Low match
+    }
+  }
+
+  calculateSkillsMatch(job: any): number {
+    // Calculate based on matched skills vs total job skills
+    const jobSkills = job.jobSkills || [];
+    const matchedSkills = job.matchedSkills || [];
+    
+    if (jobSkills.length === 0) return 0;
+    
+    const matchRatio = matchedSkills.length / jobSkills.length;
+    return Math.round(matchRatio * 100);
+  }
+
+  calculateLocationMatch(job: any): number {
+    // Calculate based on location preference
+    if (!job.location || job.location.length === 0 || this.selectedLocations.length === 0) {
+      return 0;
+    }
+
+    // Check if any job location matches selected preferences
+    for (const jobLocationName of job.location) {
+      const jobCity = this.cities.find(c => 
+        c.cityName.toLowerCase() === jobLocationName.toLowerCase()
+      );
+
+      if (jobCity && this.selectedLocations.includes(jobCity.cityID)) {
+        return 100; // Perfect location match
+      }
+    }
+
+    return 0; // No location match
+  }
+
+  calculateEducationMatch(job: any): number {
+    // Calculate based on education requirements
+    // This is a simplified calculation - you can enhance based on actual data
+    const userEducation = 'Bachelor'; // This should come from user profile
+    const jobEducation = job.education || 'Bachelor';
+    
+    const educationLevels = ['High School', 'Diploma', 'Bachelor', 'Master', 'PhD'];
+    const userLevel = educationLevels.indexOf(userEducation);
+    const jobLevel = educationLevels.indexOf(jobEducation);
+    
+    if (userLevel >= jobLevel) {
+      return 80; // User meets or exceeds requirements
+    } else {
+      return 40; // User below requirements
+    }
+  }
+
+  // Get circumference for dynamic SVG spinners
+  getCircumference(): number {
+    const radius = 25; // Circle radius
+    return 2 * Math.PI * radius; // ~157.08
+  }
+
+  // Custom dropdown methods
+  toggleJobPostedDropdown(): void {
+    this.isJobPostedDropdownOpen = !this.isJobPostedDropdownOpen;
+  }
+
+  selectJobPostedOption(value: string, event: Event): void {
+    event.stopPropagation();
+    this.selectedPostedTime = value;
+    this.isJobPostedDropdownOpen = false;
+    this.onPostedTimeChange();
+  }
+
+  getSelectedJobPostedText(): string {
+    const option = this.jobPostedOptions.find(opt => opt.value === this.selectedPostedTime);
+    return option ? option.label : 'This month';
   }
 }
 

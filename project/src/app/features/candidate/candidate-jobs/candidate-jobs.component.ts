@@ -9,6 +9,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { loadMasterDataAction } from '../../../core/store/master-data/master-data.actions';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { CommonService } from '../../../shared/services/common.service';
 import { Subscription } from 'rxjs';
 
@@ -28,30 +29,40 @@ export class CandidateJobsComponent {
   jobSearcherPayload!: JobSearcher;
   salaryRange!: [number, number];
   clonedSalaryRange!: [number, number];
-  experienceRange!: [number, number];
   selectedCity!: Array<number>;
   selectedCountry!: number;
   selectedJob!: string | null;
   searchJobResponse!: SearchJobResponse;
   pageOffSet!: number;
   isSortByNew!: boolean;
-  toggleNewest = {
-    items: [
-      {
-        label: "Newest",
-        command: () => {
-          this.sortJobs('Newest');
-        }
-      },
-      {
-        label: "Oldest",
-        command: () => {
-          this.sortJobs('Oldest');
-        }
-      },
-    ],
-    default: "Newest"
-  }
+  
+  // Additional properties for AI job matches functionality
+  loading: boolean = false;
+  locationSearchQuery: string = '';
+  selectedLocations: number[] = [];
+  filteredCities: ICity[] = [];
+  milesRadius: number = 50;
+  minSalary: number = 0;
+  maxSalary: number = 100000;
+  selectedPostedTime: string = 'month';
+  sortBy: string = 'matchPercentage';
+  sortOrder: string = 'desc';
+  
+  // New filter properties
+  activeTab: string = 'all';
+  selectedSortBy: string = 'ascending-date';
+  experienceRange: [number, number] = [0, 30];
+  selectedJobTypes: number[] = [];
+  selectedWorkModes: number[] = [];
+  
+  // Master data properties
+  masterData: any;
+  jobTypes: any[] = [];
+  workModes: any[] = [
+    { id: 1, name: 'Onsite' },
+    { id: 2, name: 'Remote' },
+    { id: 3, name: 'Hybrid' }
+  ];
   loggedInCandidate: any
   currentUrl: any
   clientPage = false
@@ -90,6 +101,18 @@ export class CandidateJobsComponent {
       }
     }
 
+    // Load master data for dynamic filters
+    this.store.select(selectMasterData).subscribe(masterData => {
+      if (masterData) {
+        this.masterData = masterData;
+        this.cities = masterData.cities || [];
+        this.filteredCities = this.cities.slice(0, 10); // Show first 10 cities initially
+        this.jobTypes = masterData.jobTypes || [];
+        
+        // Salary range is already initialized in property declarations
+      }
+    });
+
     this.currentUrl = this.router.url
     this.clientPage = this.router.url.startsWith('/jobseeker') ? false : this.router.url.startsWith('/jobs') ? true : false
     this.companyPage = this.router.url.startsWith('/jobs/career') ? true : false
@@ -99,7 +122,7 @@ export class CandidateJobsComponent {
     this.selectedJob = null;
     this.salaryRange = [0, 100];
     this.clonedSalaryRange = this.salaryRange,
-    this.experienceRange = [0, 100];
+    this.experienceRange = [0, 30];
     this.countries = this.candidateService.getCountries();
 
     this.jobSearcherPayload = {
@@ -121,7 +144,7 @@ export class CandidateJobsComponent {
 
     this.jobs = this.candidateService.getSkills();
 
-    this.cities = this.candidateService.getCities();
+    // Cities are loaded from master data above, no need to load again
 
     this.configureExperienceRange();
     if (isPlatformBrowser(this.platformId)) {
@@ -133,6 +156,11 @@ export class CandidateJobsComponent {
         this.displayMinExperience = this.jobSearcherPayload.minExp;
         this.searchValue = this.jobSearcherPayload.searchParam;
         this.selectedCountry = this.jobSearcherPayload.countryID;
+        
+        // Sync selectedLocations with loaded filter
+        if (this.jobSearcherPayload.cityID && Array.isArray(this.jobSearcherPayload.cityID)) {
+          this.selectedLocations = this.jobSearcherPayload.cityID.map(id => parseInt(id));
+        }
       }
       if(salaryRange){
         this.salaryRange = JSON.parse(salaryRange);
@@ -145,6 +173,9 @@ export class CandidateJobsComponent {
       this.handleNavigation(event.url);
       }
     });
+    
+    // Listen for search events from header navbar
+    window.addEventListener('jobSearch', this.handleJobSearchEvent);
   }
   increaseAppliedJobCount(count: number) {
     this.searchJobResponse.data.totalApplied = count;
@@ -170,7 +201,6 @@ export class CandidateJobsComponent {
       // }
     this.jobSearcherPayload.maxSalary = this.displayMaxSalary;
     this.jobSearcherPayload.minSalary = this.displayMinSalary;
-    console.log(this.salaryRange)
   }
   configureExperienceRange() {
     const maxExperience = 15;
@@ -217,28 +247,45 @@ export class CandidateJobsComponent {
 
   onSearch(isManual: boolean) {
     this.loaderService.showLoading()
+    this.loading = true;
+    
+    // Update job searcher payload with current filter values
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,
       jobTitle: this.selectedJob,
-      cityID: this.selectedCity ? this.convertToArr(this.selectedCity) : [],
+      cityID: this.selectedLocations.map(id => id.toString()),
       countryID: this.selectedCountry,
+      minSalary: this.minSalary || 0,
+      maxSalary: this.maxSalary,
+      minExp: this.experienceRange[0],
+      maxExp: this.experienceRange[1],
+      modeOfWork: this.selectedWorkModes.map(id => id.toString()),
+      jobTypeID: this.selectedJobTypes.map(id => id.toString()),
       pageOffSet: this.pageOffSet,
       sortByNew: this.isSortByNew,
+      userID: this.candidateService.getUserID(),
       searchParam: this.searchValue ? this.searchValue : ''
     };
+    
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("candidate-jobs-filter",JSON.stringify(this.jobSearcherPayload));
       localStorage.setItem("candidate-jobs-salaryRange-filter",JSON.stringify(this.salaryRange));
     }
-    this.clonedSalaryRange = JSON.parse(JSON.stringify(this.salaryRange));
+    
+    // Safely clone salaryRange with fallback
+    this.clonedSalaryRange = this.salaryRange ? JSON.parse(JSON.stringify(this.salaryRange)) : [0, 100000];
+    
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
-          // this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.loading = false;
           this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
+          
+          // Apply client-side location filtering
+          this.applyLocationFilter();
         },
         error: (err) => {
           this.onerror(err);
@@ -248,19 +295,52 @@ export class CandidateJobsComponent {
       this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           this.searchJobResponse = res;
-          // this.salaryRange = [0 , this.searchJobResponse.data.maxSalary]
+          this.loading = false;
           this.salaryRange = this.clonedSalaryRange;
           this.configureSalaryRange();
           this.loaderService.hideLoading();
+          
+          // Apply client-side location filtering
+          this.applyLocationFilter();
         },
         error: (err) => {
+          this.loading = false;
           this.onerror(err);
         }
       });
     }
-
-
   }
+
+  // Apply client-side location filtering
+  applyLocationFilter(): void {
+    if (this.selectedLocations.length > 0 && this.searchJobResponse?.data?.searchJobDataList) {
+      // Get selected city names from city IDs
+      const selectedCityNames = this.selectedLocations.map(cityId => {
+        const city = this.cities.find(c => c.cityID === cityId);
+        return city?.cityName?.toLowerCase();
+      }).filter(name => name);
+      
+      // Filter jobs to only include those from selected cities
+      const filteredJobs = this.searchJobResponse.data.searchJobDataList.filter(job => {
+        if (!job.location || job.location.length === 0) {
+          return false;
+        }
+        
+        // Check if any job location matches any selected city name
+        const jobLocationNames = job.location.map(loc => loc.toLowerCase());
+        return jobLocationNames.some(jobLocation => 
+          selectedCityNames.some(selectedCity => 
+            selectedCity && (jobLocation.includes(selectedCity) || selectedCity.includes(jobLocation))
+          )
+        );
+      });
+      
+      // Update the response with filtered jobs
+      this.searchJobResponse.data.searchJobDataList = filteredJobs;
+      this.searchJobResponse.data.totalRecords = filteredJobs.length;
+    }
+  }
+
   onerror(err: any): void {
     if(isPlatformBrowser(this.platformId)){
     this.loaderService.hideLoading();
@@ -300,33 +380,44 @@ export class CandidateJobsComponent {
     this.router.navigateByUrl('/jobseeker/saved-jobs');
   }
   sortJobs(option: string) {
-    if (option !== this.toggleNewest.default) {
-      this.toggleNewest.default = option;
-      this.isSortByNew = option === 'Oldest';
-      this.onSearch(true);
-    }
+    this.isSortByNew = option === 'Oldest';
+    this.onSearch(true);
   }
+
 
   clearFilter() {
     const checkboxes = this.element.nativeElement.querySelectorAll('input[type="checkbox"]');
     checkboxes.forEach((checkbox: HTMLInputElement) => {
       checkbox.checked = false;
     });
+    
+    // Reset all filter values
     this.searchValue = ''
+    this.selectedLocations = [];
+    this.selectedJobTypes = [];
+    this.selectedWorkModes = [];
+    this.experienceRange = [0, 30];
+    this.minSalary = 0;
+    this.maxSalary = 100000;
+    this.locationSearchQuery = '';
+    this.filteredCities = this.cities.slice(0, 10);
+    
     this.jobSearcherPayload.modeOfWork = [];
     this.jobSearcherPayload.jobTypeID = [];
     this.selectedCountry = this.clientPage ? null : this.candidateService.getCountryID();
     this.salaryRange = [0, 100];
     localStorage.removeItem('candidate-jobs-filter');
     localStorage.removeItem('candidate-jobs-salaryRange-filter');
-    this.ngOnInit();
+    
     this.toastService.add({
       severity: 'success',
       summary: 'Clear Filter',
       detail: 'Filters are cleared.',
       life: 2000
     });
-    this.toggleNewest.default = 'Newest';
+    
+    // Reload jobs with cleared filters
+    this.onSearch(true);
   }
 
   newPage(pageNumber: number) {
@@ -423,6 +514,201 @@ export class CandidateJobsComponent {
       localStorage.removeItem('candidate-jobs-filter');
       localStorage.removeItem('candidate-jobs-salaryRange-filter');
     }
+    
+    // Clean up event listener
+    window.removeEventListener('jobSearch', this.handleJobSearchEvent);
+  }
+  
+  private handleJobSearchEvent = (event: any) => {
+    this.searchValue = event.detail.searchValue;
+    this.onSearch(true);
+  }
+
+  goBack(): void {
+    this.router.navigate(['/jobseeker/candidate-dashboard']);
+  }
+
+  // Dynamic location search functionality
+  onLocationSearch(event: any): void {
+    const query = event.target.value.toLowerCase();
+    if (query.length > 0) {
+      this.filteredCities = this.cities.filter(city => 
+        city.cityName.toLowerCase().includes(query)
+      ).slice(0, 10);
+    } else {
+      this.filteredCities = this.cities.slice(0, 10);
+    }
+  }
+
+  removeLocation(locationId: number): void {
+    this.selectedLocations = this.selectedLocations.filter(id => id !== locationId);
+    this.onLocationChange();
+  }
+
+  getLocationName(locationId: number): string {
+    const city = this.cities.find(c => c.cityID === locationId);
+    return city?.cityName || 'Unknown';
+  }
+
+  onMilesChange(): void {
+    this.onSearch(true);
+  }
+
+  onSalaryChange(): void {
+    // Ensure min doesn't exceed max and values are within bounds
+    if (this.minSalary > this.maxSalary) {
+      this.minSalary = this.maxSalary;
+    }
+    if (this.minSalary < 0) {
+      this.minSalary = 0;
+    }
+    if (this.maxSalary > 100000) {
+      this.maxSalary = 100000;
+    }
+    this.onSearch(true);
+  }
+
+  onMinSalaryChange(): void {
+    // Ensure min doesn't exceed max
+    if (this.minSalary > this.maxSalary) {
+      this.minSalary = this.maxSalary;
+    }
+    if (this.minSalary < 0) {
+      this.minSalary = 0;
+    }
+    this.onSearch(true);
+  }
+
+  onMaxSalaryChange(): void {
+    // Ensure max doesn't go below min
+    if (this.maxSalary < this.minSalary) {
+      this.maxSalary = this.minSalary;
+    }
+    if (this.maxSalary > 100000) {
+      this.maxSalary = 100000;
+    }
+    this.onSearch(true);
+  }
+
+  onPostedTimeChange(): void {
+    this.onSearch(true);
+  }
+
+  onLocationChange(): void {
+    this.onSearch(true);
+  }
+
+  // New filter methods
+  switchTab(tab: string): void {
+    this.activeTab = tab;
+    this.loaderService.showLoading();
+    
+    if (tab === 'applied') {
+      this.loadAppliedJobs();
+    } else if (tab === 'saved') {
+      this.loadSavedJobs();
+    } else {
+      this.loadAllJobs();
+    }
+  }
+
+  loadAppliedJobs(): void {
+    const payload = {
+      userId: this.candidateService.getUserID(),
+      pageSize: 10,
+      pageNumber: 1,
+      startDate: null,
+      endDate: null
+    };
+    
+    this.candidateService.getAppliedJobs(payload).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.searchJobResponse = res;
+        this.loaderService.hideLoading();
+      },
+      error: (err) => {
+        this.onerror(err);
+      }
+    });
+  }
+
+  loadSavedJobs(): void {
+    this.candidateService.getSavedJobs(this.candidateService.getUserID(), 1).subscribe({
+      next: (res: SearchJobResponse) => {
+        this.searchJobResponse = res;
+        this.loaderService.hideLoading();
+      },
+      error: (err) => {
+        this.onerror(err);
+      }
+    });
+  }
+
+  loadAllJobs(): void {
+    this.onSearch(true);
+  }
+
+  // Toggle location selection
+  toggleLocation(locationId: number, locationName: string): void {
+    const index = this.selectedLocations.indexOf(locationId);
+    if (index > -1) {
+      this.selectedLocations.splice(index, 1);
+    } else {
+      this.selectedLocations.push(locationId);
+    }
+    this.onSearch(true);
+  }
+
+  toggleJobType(jobTypeId: number, jobTypeName: string): void {
+    const index = this.selectedJobTypes.indexOf(jobTypeId);
+    if (index > -1) {
+      this.selectedJobTypes.splice(index, 1);
+    } else {
+      this.selectedJobTypes.push(jobTypeId);
+    }
+    this.onSearch(true);
+  }
+
+  toggleWorkMode(workModeId: number, workModeName: string): void {
+    const index = this.selectedWorkModes.indexOf(workModeId);
+    if (index > -1) {
+      this.selectedWorkModes.splice(index, 1);
+    } else {
+      this.selectedWorkModes.push(workModeId);
+    }
+    this.onSearch(true);
+  }
+
+  onExperienceChange(): void {
+    // Update the experience range based on the slider value (single slider for max experience)
+    this.experienceRange = [0, this.experienceRange[1]];
+    this.configureExperienceRange();
+    this.onSearch(true);
+  }
+
+
+  onSortChange(): void {
+    switch (this.selectedSortBy) {
+      case 'ascending-date':
+        this.isSortByNew = false;
+        break;
+      case 'descending-date':
+        this.isSortByNew = true;
+        break;
+      case 'salary-high':
+        this.sortBy = 'salary';
+        this.sortOrder = 'desc';
+        break;
+      case 'salary-low':
+        this.sortBy = 'salary';
+        this.sortOrder = 'asc';
+        break;
+      case 'relevance':
+        this.sortBy = 'matchPercentage';
+        this.sortOrder = 'desc';
+        break;
+    }
+    this.onSearch(true);
   }
 
 }

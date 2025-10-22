@@ -9,6 +9,7 @@ import { JobPostService } from '../../company/job-post/job-post.service';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { UserService } from '../../../shared/services/user.service';
 import { CommonService } from '../../../shared/services/common.service';
+import moment from 'moment';
 
 @Component({
     selector: 'hb-applied-jobs',
@@ -21,6 +22,7 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     @Input() order = 'Newest';
     @Input() clientPage = false;
     @Input() companyPage = false;
+    @Input() pageType: string = 'candidate-jobs'; // New input for page type
     @Output() pageNumber: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalAppliedEmitter: EventEmitter<number> = new EventEmitter<number>();
     @Output() totalSavedEmitter: EventEmitter<number> = new EventEmitter<number>();
@@ -91,10 +93,25 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             if (urlSegments.length > 0) {
                 this.page = urlSegments[0].path; //'candidate-dashboard', 'applied-jobs', 'saved-jobs'
             }
-            if (this.page === 'applied-jobs') {
+            // Use pageType input if available, otherwise use route-based page detection
+            const currentPage = this.pageType || this.page;
+            
+            if (currentPage === 'applied') {
                 this.order = "Newest"
                 this.loaderService.showLoading();
                 this.candidateService.getAppliedJobs(payload).subscribe({
+                    next: (res: SearchJobResponse) => {
+                        this.appliedJob = res;
+                        this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
+                        this.loaderService.hideLoading();
+                    },
+                    error: (err) => {
+                        this.onerror(err);
+                    }
+                })
+            } else if (currentPage === 'saved') {
+                this.loaderService.showLoading();
+                this.candidateService.getSavedJobs(this.candidateService.getUserID(), 1).subscribe({
                     next: (res: SearchJobResponse) => {
                         this.appliedJob = res;
                         this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
@@ -415,35 +432,73 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
             isActive: true,
         };
         this.loaderService.showLoading();
+        
         if (searchJobData.isSaved) {
-            // delete from saved job (api)
-            this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
-                next: (res: any) => {
-                    this.pageArray = Array.from({ length: this.appliedJob.data.totalPages }, (_, i) => i + 1);
-                    this.loaderService.hideLoading();
-                    // change the isSaved flag to false manually
-                    const savedJobDataList = this.appliedJob.data.searchJobDataList;
-                    const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
-                    if (foundJob) {
-                        foundJob.isSaved = false;
+            // Try to unsave the job
+            if (searchJobData.userSavedJobPostID) {
+                // Use the saved job ID if available
+                this.candidateService.deleteSavedJob(searchJobData.userSavedJobPostID).subscribe({
+                    next: (res: any) => {
+                        this.loaderService.hideLoading();
+                        // Update the job state
+                        const savedJobDataList = this.appliedJob.data.searchJobDataList;
+                        const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
+                        if (foundJob) {
+                            foundJob.isSaved = false;
+                            foundJob.userSavedJobPostID = undefined;
+                        }
+                        this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
+                        
+                        this.toastService.add({
+                            severity: 'success',
+                            summary: 'Success',
+                            detail: 'Job unsaved successfully',
+                            life: 2000
+                        });
+                    },
+                    error: (err: any) => {
+                        this.onerror(err);
                     }
-                    this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
-                },
-                error: (err: any) => {
-                    this.onerror(err);
+                })
+            } else {
+                // If no saved job ID, try to find it by making a request to get saved jobs
+                // and then delete it, or just toggle the state locally
+                this.loaderService.hideLoading();
+                
+                // For now, just toggle the state locally and show a message
+                const savedJobDataList = this.appliedJob.data.searchJobDataList;
+                const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
+                if (foundJob) {
+                    foundJob.isSaved = false;
                 }
-            })
+                this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved - 1);
+                
+                this.toastService.add({
+                    severity: 'info',
+                    summary: 'Job Unsaved',
+                    detail: 'Job has been unsaved locally. Please refresh to see updated status.',
+                    life: 3000
+                });
+            }
         } else {
+            // Save the job
             this.candidateService.saveJob(jobStatus).subscribe({
                 next: (res: any) => {
+                    this.loaderService.hideLoading();
                     const savedJobDataList = this.appliedJob.data.searchJobDataList;
                     const foundJob = savedJobDataList.find((job: any) => job.jobPostID === searchJobData.jobPostID);
                     if (foundJob) {
                         foundJob.isSaved = true;
                         foundJob.userSavedJobPostID = res.userSavedJobPostID;
                     }
-                    this.loaderService.hideLoading();
                     this.totalSavedEmitter.emit(this.appliedJob.data.totalSaved + 1);
+                    
+                    this.toastService.add({
+                        severity: 'success',
+                        summary: 'Success',
+                        detail: 'Job saved successfully',
+                        life: 2000
+                    });
                 },
                 error: (err: any) => {
                     this.onerror(err);
@@ -457,9 +512,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     newPage(i: number) {
         if (i !== this.pageOffSet) {
             this.pageOffSet = i;
-            if (this.page === 'applied-jobs') {
+            const currentPage = this.pageType || this.page;
+            
+            if (currentPage === 'applied' || this.page === 'applied-jobs') {
                 this.ngOnInit();
-            } else if (this.page === 'saved-jobs') {
+            } else if (currentPage === 'saved' || this.page === 'saved-jobs') {
                 this.loaderService.showLoading()
                 this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
                     next: (res: SearchJobResponse) => {
@@ -503,9 +560,11 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     console.log(event)
         if (event.page + 1 !== this.pageOffSet) {
             this.pageOffSet = event.page + 1;
-            if (this.page === 'applied-jobs') {
+            const currentPage = this.pageType || this.page;
+            
+            if (currentPage === 'applied' || this.page === 'applied-jobs') {
                 this.ngOnInit();
-            } else if (this.page === 'saved-jobs') {
+            } else if (currentPage === 'saved' || this.page === 'saved-jobs') {
                 this.loaderService.showLoading()
                 this.candidateService.getSavedJobs(this.candidateService.getUserID(), this.pageOffSet).subscribe({
                     next: (res: SearchJobResponse) => {
@@ -545,5 +604,109 @@ export class AppliedJobsComponent implements OnInit, OnDestroy, OnChanges {
     localStorage.setItem('loginData', JSON.stringify(userDetailObject))
     this.loginData = userDetailObject;
     this.router.navigate(['/interviewer/registration/3']);
+  }
+
+  // New methods for the updated template - matching AI job matches functionality
+  onImageError(event: any, job: any): void {
+    event.target.src = this.getCompanyInitialsAvatar(job.companyName);
+  }
+
+  getSkillsPreview(job: any): string[] {
+    // Extract skills from job data, matching AI job matches logic
+    const skills = job.jobSkills || job.skills || [];
+    return skills.slice(0, 3);
+  }
+
+  hasMoreSkills(job: any): boolean {
+    // Check if there are more skills than displayed
+    const skills = job.jobSkills || job.skills || [];
+    return skills.length > 3;
+  }
+
+  getMoreSkillsCount(job: any): number {
+    // Return count of additional skills
+    const skills = job.jobSkills || job.skills || [];
+    return Math.max(0, skills.length - 3);
+  }
+
+  // Company logo and avatar methods from AI job matches
+  getCompanyLogoUrl(companyName: string): string {
+    return 'assets/images/dummy-company-logo.png';
+  }
+
+  getCompanyInitials(companyName: string): string {
+    if (!companyName) return '?';
+    const words = companyName.trim().split(/\s+/);
+    if (words.length === 1) {
+      return companyName.substring(0, 2).toUpperCase();
+    } else {
+      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+    }
+  }
+
+  getCompanyInitialsAvatar(companyName: string): string {
+    const initials = this.getCompanyInitials(companyName);
+    const backgroundColor = this.getColorFromString(companyName);
+    
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+        <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" 
+              fill="white" font-family="Arial, sans-serif" font-size="18" font-weight="600">
+          ${initials}
+        </text>
+      </svg>
+    `;
+    
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  getColorFromString(str: string): string {
+    if (!str) return '#6366f1';
+    
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    
+    const colors = [
+      '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
+      '#06b6d4', '#f97316', '#84cc16', '#a855f7', '#14b8a6', '#f43f5e'
+    ];
+    
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  // Format salary method from AI job matches
+  formatSalary(compensation: number, payScalePeriod: number): string {
+    if (!compensation) return 'NA';
+    
+    const formattedAmount = `$${compensation.toLocaleString()}`;
+    const periodMap: { [key: number]: string } = {
+      1: 'per hour',
+      2: 'per day', 
+      3: 'per week',
+      4: 'per month',
+      5: 'per year'
+    };
+    
+    const period = periodMap[payScalePeriod] || '';
+    return period ? `${formattedAmount} ${period}` : formattedAmount;
+  }
+
+  // Get mode of work label from AI job matches
+  getModeOfWorkLabel(modeOfWork: number): string {
+    const modeMap: { [key: number]: string } = {
+      1: 'On-site',
+      2: 'Remote',
+      3: 'Hybrid'
+    };
+    return modeMap[modeOfWork] || 'Mode not specified';
+  }
+
+  // Format posted date using moment
+  formatPostedDate(postedDate: string | undefined): string {
+    if (!postedDate) return 'Recently';
+    return moment(postedDate).fromNow();
   }
 }

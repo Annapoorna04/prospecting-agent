@@ -31,8 +31,8 @@
                 </div> -->
 
             </div>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent"
-                style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
+                <!-- Navigation Menu - Centered -->
                 <div class="nav-label-section">
                     <ul class="navbar-nav" *ngIf="Temppage !== '/change-password/temp-password'"
                         style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 0;">
@@ -43,6 +43,27 @@
                             </li>
                         </ng-container>
                     </ul>
+                </div>
+                
+                <!-- Search Bar - Right side, only show on Job Search page for candidates -->
+                <div class="search-section" *ngIf="isJobSearchPage && loggedInUser?.userType === 'CANDIDATE'">
+                    <div class="job-search-bar">
+                        <div class="search-container">
+                            <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M14 14L11.1 11.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <p-autoComplete 
+                                appendTo="body" 
+                                [(ngModel)]="searchValue" 
+                                [suggestions]="suggestions" 
+                                (completeMethod)="onSearch($event)" 
+                                (onSelect)="onSearchSubmit()"
+                                (keydown.enter)="onSearchSubmit()"
+                                placeholder="Search for jobs"
+                                class="search-input"/>
+                        </div>
+                    </div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0; margin-left: auto;">
                     <div class="credit-balance"
