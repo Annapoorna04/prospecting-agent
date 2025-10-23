@@ -110,6 +110,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  
+  &.no-initials {
+    background: #C6C6C6;
+  }
 }
 
 .avatar-text {

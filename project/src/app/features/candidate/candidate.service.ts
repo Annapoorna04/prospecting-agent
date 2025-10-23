@@ -1170,6 +1170,11 @@ export class CandidateService {
         return this.http.delete<any>(url);
     }
       
+    // Get skill questions for quiz
+    getSkillQuestions(payload: { skillName: string }): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Common/getskillquestions`;
+        return this.http.post<any>(url, payload );
+    }
 }
 
 export type TUserDetail = {

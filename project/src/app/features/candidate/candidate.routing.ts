@@ -15,6 +15,7 @@ import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.componen
 import { unsavedChangesGuard } from "../../core/guards/unsaved-changes.guard";
 import { JobSeekerInterviewsTabComponent } from "./interviews-tab/interviews-tab.component";
 import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-list.component";
+import { SkillVerificationMainComponent } from "./candidate-dashboard/dashboard-pages/skill-verification-quiz/skill-verification-main.component";
 
 const routes: Routes = [
     { path: '', component: CandidateComponent,children:[
@@ -54,7 +55,8 @@ const routes: Routes = [
         { path: 'reschedule-set-availability', component: CandidateSetAvailabilityComponent},
         { path: 'view-interview/:id', component: ViewInterviewComponent },
         { path: 'add-feedback/:id', component: CandidateFeedbackComponent },
-        { path: 'view-feedback/:id', component: ViewCandidateFeedbackComponent },
+        { path: 'skill-verification', component: SkillVerificationMainComponent },
+        { path: 'skill-verification-quiz/:skillName/:skillId', component: SkillVerificationMainComponent },
     ] },
 ]
 

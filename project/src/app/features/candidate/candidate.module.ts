@@ -21,6 +21,8 @@ import { ApplicationTrackerCandidateComponent } from "./candidate-dashboard/dash
 import { WelcomeSectionComponent } from "./candidate-dashboard/dashboard-pages/welcome-section/welcome-section.component";
 import { AiJobMatchesComponent } from "./candidate-dashboard/dashboard-pages/ai-job-matches/ai-job-matches.component";
 import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-list.component";
+import { SkillVerificationMainComponent } from "./candidate-dashboard/dashboard-pages/skill-verification-quiz/skill-verification-main.component";
+import { SkillVerificationDashboardComponent } from "./candidate-dashboard/dashboard-pages/skill-verification-quiz/skill-verification-dashboard.component";
 
 
 @NgModule({
@@ -43,7 +45,9 @@ import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-
         ApplicationTrackerCandidateComponent,
         WelcomeSectionComponent,
         AiJobMatchesComponent,
-        AiJobMatchesListComponent
+        AiJobMatchesListComponent,
+        SkillVerificationMainComponent,
+        SkillVerificationDashboardComponent
     ],
     imports: [
         CandidateRoutingModule,

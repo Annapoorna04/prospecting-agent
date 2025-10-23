@@ -17,8 +17,8 @@
         
         <div *ngFor="let application of applications" class="application-card">
             <div class="application-header">
-                <div class="company-avatar">
-                    <span class="avatar-text">{{ getCompanyInitials(application.companyName) }}</span>
+                <div class="company-avatar" [ngClass]="{'no-initials': !getCompanyInitials(application.companyName)}">
+                    <span class="avatar-text" *ngIf="getCompanyInitials(application.companyName)">{{ getCompanyInitials(application.companyName) }}</span>
                 </div>
                 <div class="job-info">
                     <div class="job-title-row">

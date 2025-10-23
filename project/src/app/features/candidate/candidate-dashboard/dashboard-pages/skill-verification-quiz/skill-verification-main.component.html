@@ -1,0 +1,205 @@
+
+<div class="skill-verification-main">
+  <div class="skill-verification-landing" *ngIf="showLanding">
+    <div class="page-header">
+      <h1>Skill Verification</h1>
+      <p>Get your skills verified to prove your expertise and move to the top of the recruiter's shortlist.</p>
+    </div>
+
+    <div class="user-skills-section" *ngIf="getAvailableSkills().length > 0">
+      <h2>Your Skills</h2>
+      <p>Select a skill to start the verification quiz.</p>
+      
+      <div class="skills-grid">
+        <div class="skill-card" 
+             *ngFor="let skill of getAvailableSkills()" 
+             (click)="startSkillQuiz(skill)">
+          <div class="skill-icon">💼</div>
+          <h3>{{ skill.skillName }}</h3>
+          <p>{{ skill.formatedYearsOfExperience }} experience</p>
+          <button class="start-quiz-btn">Start Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-skills-section" *ngIf="getAvailableSkills().length === 0">
+      <div class="no-skills-icon">📚</div>
+      <h2>No skills available for verification</h2>
+      <p>Please add skills to your profile to take verification quizzes.</p>
+      <button class="add-skills-btn" (click)="goToProfile()">Add Skills to Profile</button>
+    </div>
+  </div>
+
+  <div class="skill-verification-quiz" *ngIf="!showLanding">
+    <div class="loading-state" *ngIf="loading">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+      </div>
+      <p>Loading quiz for {{ selectedSkill }}...</p>
+    </div>
+
+    <div class="quiz-content" *ngIf="!loading && currentQuiz && !quizStarted && !quizCompleted">
+      <div class="quiz-intro">
+        <div class="quiz-header">
+          <button class="back-btn" (click)="goBackToSkills()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Skills
+          </button>
+          <h1>Skill Verification Quiz</h1>
+        </div>
+        
+        <div class="quiz-info">
+          <div class="skill-badge">{{ currentQuiz.skillName }}</div>
+          <h2>Ready to verify your {{ currentQuiz.skillName }} skills?</h2>
+          <p>Test your knowledge and get your skills verified to stand out to recruiters.</p>
+        </div>
+
+        <div class="quiz-details">
+          <div class="detail-item">
+            <div class="detail-icon">📝</div>
+            <div class="detail-content">
+              <h3>{{ currentQuiz.questions.length }} Questions</h3>
+              <p>Multiple choice questions</p>
+            </div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-icon">⏱️</div>
+            <div class="detail-content">
+              <h3>{{ currentQuiz.timeLimit }} Minutes</h3>
+              <p>Time limit for completion</p>
+            </div>
+          </div>
+          
+          <div class="detail-item">
+            <div class="detail-icon">🎯</div>
+            <div class="detail-content">
+              <h3>{{ currentQuiz.passingScore }}% to Pass</h3>
+              <p>Minimum score required</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-actions">
+          <button class="start-quiz-btn" (click)="startQuiz()">
+            Start Quiz
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 5V19L19 12L8 5Z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-progress" *ngIf="quizStarted && !quizCompleted">
+      <div class="quiz-progress-header">
+        <div class="quiz-title">
+          <button class="back-btn-small" (click)="goBackToSkills()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <h2>{{ currentQuiz?.skillName }} Quiz</h2>
+        </div>
+        
+        <div class="quiz-timer" [class.warning]="timeRemaining < 300">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <polyline points="12,6 12,12 16,14" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          {{ getFormattedTime() }}
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="((currentQuestionIndex + 1) / questionsLength) * 100"></div>
+      </div>
+
+      <div class="question-container" *ngIf="getCurrentQuestion()">
+        <div class="question-header">
+          <span class="question-number">Question {{ currentQuestionIndex + 1 }}</span>
+          <span class="question-total">of {{ questionsLength }}</span>
+        </div>
+        
+        <div class="question-content">
+          <h3 class="question-text">{{ getCurrentQuestion()?.question }}</h3>
+          
+          <div class="answer-options">
+            <div class="answer-option" 
+                 *ngFor="let option of getCurrentQuestion()?.options; let i = index"
+                 [class.selected]="selectedAnswer === i"
+                 (click)="selectAnswer(i)">
+              <span class="option-letter">{{ String.fromCharCode(65 + i) }}</span>
+              <span class="option-text">{{ option }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-navigation">
+          <button class="nav-btn prev-btn" 
+                  [disabled]="currentQuestionIndex === 0"
+                  (click)="previousQuestion()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 12H5M12 19L5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Previous
+          </button>
+          
+          <button class="nav-btn next-btn" 
+                  [disabled]="selectedAnswer === null"
+                  (click)="nextQuestion()">
+            {{ currentQuestionIndex === questionsLength - 1 ? 'Submit' : 'Next' }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 12H19M12 5L19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-results" *ngIf="quizCompleted">
+      <div class="results-header">
+        <div class="result-icon" [style.color]="getScoreColor()">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="22,4 12,14.01 9,11.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2 class="result-title">{{ isPassed() ? 'Congratulations!' : 'Keep Learning!' }}</h2>
+        <p class="result-subtitle">
+          {{ isPassed() ? 'You have successfully passed the assessment.' : 'You need more practice to pass this assessment.' }}
+        </p>
+      </div>
+
+      <div class="results-details">
+        <div class="result-item">
+          <span class="result-label">Score:</span>
+          <span class="result-value" [style.color]="getScoreColor()">{{ Math.round(score) }}%</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Questions:</span>
+          <span class="result-value">{{ questionsLength }}</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Correct:</span>
+          <span class="result-value">{{ Math.round((score / 100) * questionsLength) }}</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Passing Score:</span>
+          <span class="result-value">{{ currentQuiz?.passingScore }}%</span>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="action-btn retake-btn" (click)="retakeQuiz()">
+          Retake Quiz
+        </button>
+        <button class="action-btn back-btn" (click)="goBackToSkills()">
+          Back to Skills
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
