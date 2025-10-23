@@ -19,6 +19,10 @@ import { Subscription } from 'rxjs';
   styleUrl: './candidate-jobs.component.scss'
 })
 export class CandidateJobsComponent {
+  // Constants
+  readonly MIN_SALARY = 0;
+  readonly MAX_SALARY = 100000;
+  
   cities!: ICity[];
   jobs: any;
   countries!: ICountry[];
@@ -42,8 +46,8 @@ export class CandidateJobsComponent {
   selectedLocations: number[] = [];
   filteredCities: ICity[] = [];
   milesRadius: number = 50;
-  minSalary: number = 0;
-  maxSalary: number = 100000;
+  minSalary: number = this.MIN_SALARY;
+  maxSalary: number = this.MAX_SALARY;
   selectedPostedTime: string = 'month';
   sortBy: string = 'matchPercentage';
   sortOrder: string = 'desc';
@@ -257,7 +261,7 @@ export class CandidateJobsComponent {
       jobTitle: this.selectedJob,
       cityID: this.selectedLocations.map(id => id.toString()),
       countryID: this.selectedCountry,
-      minSalary: this.minSalary || 0,
+      minSalary: this.minSalary || this.MIN_SALARY,
       maxSalary: this.maxSalary,
       minExp: this.experienceRange[0],
       maxExp: this.experienceRange[1],
@@ -275,7 +279,7 @@ export class CandidateJobsComponent {
     }
     
     // Safely clone salaryRange with fallback
-    this.clonedSalaryRange = this.salaryRange ? JSON.parse(JSON.stringify(this.salaryRange)) : [0, 100000];
+    this.clonedSalaryRange = this.salaryRange ? JSON.parse(JSON.stringify(this.salaryRange)) : [this.MIN_SALARY, this.MAX_SALARY];
     
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
@@ -399,8 +403,8 @@ export class CandidateJobsComponent {
     this.selectedJobTypes = [];
     this.selectedWorkModes = [];
     this.experienceRange = [0, 30];
-    this.minSalary = 0;
-    this.maxSalary = 100000;
+    this.minSalary = this.MIN_SALARY;
+    this.maxSalary = this.MAX_SALARY;
     this.locationSearchQuery = '';
     this.filteredCities = this.cities.slice(0, 10);
     
@@ -561,11 +565,11 @@ export class CandidateJobsComponent {
     if (this.minSalary > this.maxSalary) {
       this.minSalary = this.maxSalary;
     }
-    if (this.minSalary < 0) {
-      this.minSalary = 0;
+    if (this.minSalary < this.MIN_SALARY) {
+      this.minSalary = this.MIN_SALARY;
     }
-    if (this.maxSalary > 100000) {
-      this.maxSalary = 100000;
+    if (this.maxSalary > this.MAX_SALARY) {
+      this.maxSalary = this.MAX_SALARY;
     }
     this.onSearch(true);
   }
@@ -575,8 +579,8 @@ export class CandidateJobsComponent {
     if (this.minSalary > this.maxSalary) {
       this.minSalary = this.maxSalary;
     }
-    if (this.minSalary < 0) {
-      this.minSalary = 0;
+    if (this.minSalary < this.MIN_SALARY) {
+      this.minSalary = this.MIN_SALARY;
     }
     this.onSearch(true);
   }
@@ -586,8 +590,8 @@ export class CandidateJobsComponent {
     if (this.maxSalary < this.minSalary) {
       this.maxSalary = this.minSalary;
     }
-    if (this.maxSalary > 100000) {
-      this.maxSalary = 100000;
+    if (this.maxSalary > this.MAX_SALARY) {
+      this.maxSalary = this.MAX_SALARY;
     }
     this.onSearch(true);
   }

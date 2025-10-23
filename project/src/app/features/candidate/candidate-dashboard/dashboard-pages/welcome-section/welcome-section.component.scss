@@ -60,16 +60,43 @@
       line-height: 20px;
    }
    
+   .welcome-title-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+   }
+   
    .welcome-title {
       font-size: 24px;
       font-weight: 700;
       color: #1F2937;
-      margin-bottom: 8px;
       line-height: 32px;
+      margin: 0;
       
       @media (max-width: 768px) {
          font-size: 20px;
          line-height: 28px;
+      }
+   }
+   
+   .open-to-work-badge {
+      border-radius: 24px;
+      border: 1px solid #22BD52;
+      background: #22BD52;
+      display: flex;
+      height: 24px;
+      padding: 0 12px;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      
+      .badge-text {
+         color: #FFF;
+         font-family: Poppins, sans-serif;
+         font-size: 12px;
+         font-weight: 500;
+         line-height: 16px;
       }
    }
    
@@ -78,6 +105,8 @@
       color: #6B7280;
       line-height: 20px;
       margin-bottom: 16px;
+      font-family: Poppins, sans-serif;
+      font-weight: 400;
    }
 }
 
@@ -91,40 +120,50 @@
    }
 }
 
-.optimize-profile-btn, .skill-analysis-btn {
-   padding: 8px 16px;
-   border-radius: 12px;
-   font-size: 12px;
-   font-weight: 600;
-   line-height: 16px;
-   border: none;
+.toggle-open-to-work-btn, .verify-profile-btn {
+   border-radius: 24px;
+   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+   display: flex;
+   height: 40px;
+   padding: 10px 20px;
+   justify-content: center;
+   align-items: center;
+   gap: 8px;
+   flex-shrink: 0;
    cursor: pointer;
    transition: all 0.3s ease;
+   font-family: Poppins, sans-serif;
+   font-weight: 500;
    
    @media (max-width: 768px) {
       width: 100%;
-      padding: 10px 16px;
+   }
+   
+   .btn-text {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
    }
 }
 
-.optimize-profile-btn {
-   background: #22BD52;
-   color: white;
+.toggle-open-to-work-btn {
+   border: 1px solid #16963E;
+   background: #16963E;
+   color: #FFF;
    
    &:hover {
-      background: #1EA84A;
+      background: #0F7A2E;
       transform: translateY(-1px);
    }
 }
 
-.skill-analysis-btn {
-   background: white;
-   color: #22BD52;
+.verify-profile-btn {
    border: 1px solid #22BD52;
+   background: #F0F9F0;
+   color: #1F2937;
    
    &:hover {
-      background: #22BD52;
-      color: white;
+      background: #E8F5E8;
       transform: translateY(-1px);
    }
 }
@@ -154,6 +193,7 @@
    height: 138px;
    justify-content: flex-start;
    margin-left: 20px; /* Add left margin to move metrics further left within container */
+   margin-top: 16px; /* Move metric cards down */
    
    @media (max-width: 768px) {
       height: auto;
@@ -197,7 +237,7 @@
    
    .metric-label {
       font-family: 'Poppins', sans-serif;
-      font-weight: 400;
+      font-weight: 600;
       font-size: 12px;
       line-height: 16px;
       color: #444444;
@@ -235,26 +275,31 @@
       width: 44px;
       height: 44px;
       position: relative;
+      flex-shrink: 0;
       
-      .progress-circle {
-         width: 44px;
+      .completion-icon {
+         width: 37px;
          height: 44px;
-         background: #52ABD7;
-         border: 3px solid #ffffff;
-         border-radius: 50%;
+         flex-shrink: 0;
+      }
+      
+      .progress-text-overlay {
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         transform: translate(-50%, -50%);
          display: flex;
          align-items: center;
          justify-content: center;
-         position: relative;
-         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+         z-index: 2;
          
          .progress-text {
             font-family: 'Poppins', sans-serif;
             font-weight: 600;
-            font-size: 14px;
-            line-height: 20px;
-            color: #FFFFFF;
-            z-index: 2;
+            font-size: 12px;
+            line-height: 16px;
+            color: #52ABD7;
+            text-shadow: none;
          }
       }
    }
@@ -273,7 +318,7 @@
    justify-content: space-between;
    align-self: flex-start;
    margin-left: 20px; /* Add left margin to move performance card left within container */
-   
+   margin-top:15px;
    @media (max-width: 768px) {
       width: 100%;
       height: auto;
@@ -336,8 +381,18 @@
    margin-top: 8px;
    
    .premium-icon {
-      font-size: 16px;
-      color: #FFD700;
+      width: 33px;
+      height: 27px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .premium-svg {
+         width: 33px;
+         height: 27px;
+         flex-shrink: 0;
+      }
    }
    
    .premium-text {

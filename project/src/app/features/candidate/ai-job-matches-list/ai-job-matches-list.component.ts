@@ -22,6 +22,10 @@ interface LocationOption {
   styleUrls: ['./ai-job-matches-list.component.scss']
 })
 export class AiJobMatchesListComponent implements OnInit {
+  // Constants
+  readonly MIN_SALARY = 0;
+  readonly MAX_SALARY = 100000;
+  
   jobMatches: any[] = [];
   filteredJobMatches: any[] = [];
   loading = true;
@@ -45,8 +49,8 @@ export class AiJobMatchesListComponent implements OnInit {
 
   // Additional filter properties
   locationSearchQuery: string = '';
-  minSalary: number | null = null;
-  maxSalary: number | null = null;
+  minSalary: number | null = this.MIN_SALARY;
+  maxSalary: number | null = this.MAX_SALARY;
   selectedPostedTime: string = 'month';
   filteredCities: any[] = [];
   
@@ -302,8 +306,8 @@ export class AiJobMatchesListComponent implements OnInit {
     if (this.minSalary !== null || this.maxSalary !== null) {
       filtered = filtered.filter(job => {
         const salary = job.compensation || 0;
-        const min = this.minSalary || 0;
-        const max = this.maxSalary || Number.MAX_SAFE_INTEGER;
+        const min = this.minSalary || this.MIN_SALARY;
+        const max = this.maxSalary || this.MAX_SALARY;
         return salary >= min && salary <= max;
       });
     }
@@ -623,8 +627,8 @@ export class AiJobMatchesListComponent implements OnInit {
   clearAllFilters(): void {
     this.selectedLocations = [];
     this.milesRadius = 50;
-    this.minSalary = null;
-    this.maxSalary = null;
+    this.minSalary = this.MIN_SALARY;
+    this.maxSalary = this.MAX_SALARY;
     this.selectedPostedTime = 'all';
     this.sortBy = 'matchPercentage';
     this.sortOrder = 'desc';

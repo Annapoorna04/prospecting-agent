@@ -157,28 +157,28 @@
             <div class="dual-range-slider">
               <div class="slider-track">
                 <div class="slider-progress" 
-                     [style.left.%]="((minSalary || 0) / 100000) * 100" 
-                     [style.width.%]="(((maxSalary || 100000) - (minSalary || 0)) / 100000) * 100"></div>
+                     [style.left.%]="((minSalary || MIN_SALARY) / MAX_SALARY) * 100" 
+                     [style.width.%]="(((maxSalary || MAX_SALARY) - (minSalary || MIN_SALARY)) / MAX_SALARY) * 100"></div>
                 <input 
                   type="range" 
                   [(ngModel)]="minSalary" 
-                  [min]="0" 
-                  [max]="maxSalary || 100000" 
+                  [min]="MIN_SALARY" 
+                  [max]="maxSalary || MAX_SALARY" 
                   [step]="1000"
                   (input)="onMinSalaryChange()"
                   class="salary-slider min-slider">
                 <input 
                   type="range" 
                   [(ngModel)]="maxSalary" 
-                  [min]="minSalary || 0" 
-                  [max]="100000" 
+                  [min]="minSalary || MIN_SALARY" 
+                  [max]="MAX_SALARY" 
                   [step]="1000"
                   (input)="onMaxSalaryChange()"
                   class="salary-slider max-slider">
               </div>
               <div class="slider-labels">
-                <span>0</span>
-                <span>100000</span>
+                <span>{{ MIN_SALARY }}</span>
+                <span>{{ MAX_SALARY }}</span>
               </div>
             </div>
           </div>

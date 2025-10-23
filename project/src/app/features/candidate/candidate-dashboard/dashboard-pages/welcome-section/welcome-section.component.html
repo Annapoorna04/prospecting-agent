@@ -3,12 +3,24 @@
       <div class="welcome-content">
          <div class="welcome-header">
             <div class="good-morning">{{ currentTimeGreeting }}!</div>
-            <div class="welcome-title">Welcome back, {{ user.firstName | customtitlecase }}!</div>
-            <div class="welcome-description">Manage all your job application in place</div>
+            <div class="welcome-title-section">
+               <div class="welcome-title">Welcome back, {{ user.firstName | customtitlecase }}!</div>
+               <div class="open-to-work-badge" *ngIf="isOpenToWork">
+                  <span class="badge-text">Open to work</span>
+               </div>
+            </div>
+            <!-- <div class="welcome-description">
+               Salesforce AI Associate | Sr. UI/UX Designer & Developer | ReactJS | Logo Designer | Canva | Figma<br>
+               HTML | CSS | SASS | JavaScript | GIT | React JS | SLDS | Lightning Web Components
+            </div> -->
          </div>
          <div class="welcome-actions">
-            <button class="optimize-profile-btn">Optimize Profile</button>
-            <button class="skill-analysis-btn">Quick Skill Analysis</button>
+            <button class="toggle-open-to-work-btn" (click)="toggleOpenToWork()">
+               <span class="btn-text">{{ isOpenToWork ? 'Remove Open to work' : 'Keep Open to work' }}</span>
+            </button>
+            <button class="verify-profile-btn" (click)="handleVerifyProfile()">
+               <span class="btn-text">Verify Profile</span>
+            </button>
          </div>
       </div>
 
@@ -36,7 +48,10 @@
          <div class="metric-card completion-card">
             <div class="metric-icon">
                <div class="completion-progress">
-                  <div class="progress-circle">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="37" height="44" viewBox="0 0 37 44" fill="none" class="completion-icon">
+                     <path d="M22 42.0854C22 43.1428 21.1412 44.0087 20.0877 43.9167C17.1339 43.659 14.2558 42.8062 11.6293 41.4023C8.43855 39.6968 5.71768 37.2307 3.70767 34.2225C1.69766 31.2144 0.460554 27.7569 0.105936 24.1564C-0.248682 20.5559 0.290131 16.9235 1.67465 13.581C3.05917 10.2384 5.24666 7.28896 8.04335 4.99377C10.84 2.69859 14.1596 1.12855 17.708 0.422724C21.2564 -0.283098 24.9241 -0.102915 28.3863 0.947312C31.2362 1.81183 33.8744 3.24394 36.1453 5.15036C36.9552 5.83024 36.9502 7.04978 36.2025 7.79749C35.4548 8.5452 34.2482 8.53615 33.426 7.87123C31.6095 6.40218 29.5218 5.29332 27.2747 4.61167C24.4152 3.74424 21.3858 3.59542 18.4551 4.17839C15.5243 4.76136 12.7825 6.05813 10.4726 7.95382C8.16269 9.84951 6.35595 12.2856 5.21241 15.0464C4.06888 17.8071 3.62385 20.8072 3.91674 23.781C4.20964 26.7549 5.23142 29.6105 6.89157 32.0951C8.55172 34.5797 10.799 36.6165 13.4344 38.0252C15.5053 39.1321 17.7656 39.8243 20.0889 40.07C21.1404 40.1812 22 41.028 22 42.0854Z" fill="#52ABD7"/>
+                  </svg>
+                  <div class="progress-text-overlay">
                      <span class="progress-text">70%</span>
                   </div>
                </div>
@@ -65,7 +80,18 @@
             </div>
          </div>
          <div class="premium-upsell">
-            <div class="premium-icon">⚡</div>
+            <div class="premium-icon">
+               <svg xmlns="http://www.w3.org/2000/svg" width="33" height="27" viewBox="0 0 33 27" fill="none" class="premium-svg">
+                  <g clip-path="url(#clip0_6732_14732)">
+                     <path d="M13.2182 26.9359C13.6547 27.0885 14.1623 26.9611 14.4173 26.6315L26.0188 11.5495C26.2067 11.3054 26.218 10.9972 26.0481 10.7453C25.8781 10.4927 25.5533 10.3359 25.2012 10.3359H17.4583L20.3379 0.985636C20.4541 0.6079 20.2189 0.217771 19.7818 0.0640501C19.3475 -0.0888797 18.8367 0.0393177 18.5827 0.36838L6.98116 15.4504C6.79328 15.6945 6.78194 16.0028 6.9519 16.2546C7.12186 16.5072 7.44664 16.664 7.79882 16.664H15.5417L12.6621 26.0143C12.5459 26.3921 12.781 26.7821 13.2182 26.9359Z" fill="#EDCA05"/>
+                  </g>
+                  <defs>
+                     <clipPath id="clip0_6732_14732">
+                        <rect width="33" height="27" fill="white"/>
+                     </clipPath>
+                  </defs>
+               </svg>
+            </div>
             <div class="premium-text">Get 3x boost to your profile with our premium plan</div>
          </div>
          </div>
