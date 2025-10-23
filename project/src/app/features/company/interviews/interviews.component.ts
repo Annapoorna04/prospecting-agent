@@ -467,12 +467,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
               interviewStatus: ['FeedbackPending']
             });
             localStorage.removeItem('feedbackPendingFilter');
-            this.toastService.add({
-              severity: 'info',
-              summary: 'Filter Applied',
-              detail: 'Showing only interviews with Feedback Pending status',
-              life: 5000
-            });
             this.fetchAllInterviews();
           }
         } catch (error) {
@@ -484,12 +478,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         if (params['filter'] === 'feedback_pending' && params['status'] === 'feedback_pending') {
           this.filterForm.patchValue({
             interviewStatus: ['FeedbackPending']
-          });
-          this.toastService.add({
-            severity: 'info',
-            summary: 'Filter Applied',
-            detail: 'Showing only interviews with Feedback Pending status',
-            life: 5000
           });
           this.fetchAllInterviews();
         }
@@ -507,12 +495,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
               interviewStatus: ['FinalReview']
             });
             localStorage.removeItem('finalReviewFilter');
-            this.toastService.add({
-              severity: 'info',
-              summary: 'Filter Applied',
-              detail: 'Showing only interviews with Final Review status',
-              life: 5000
-            });
             this.fetchAllInterviews();
           }
         } catch (error) {
@@ -524,12 +506,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         if (params['filter'] === 'final_review' && params['status'] === 'final_review') {
           this.filterForm.patchValue({
             interviewStatus: ['DecisionPending']
-          });
-          this.toastService.add({
-            severity: 'info',
-            summary: 'Filter Applied',
-            detail: 'Showing only interviews with Final Review status',
-            life: 5000
           });
           this.fetchAllInterviews();
         }

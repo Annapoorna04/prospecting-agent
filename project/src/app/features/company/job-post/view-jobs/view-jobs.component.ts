@@ -1284,7 +1284,6 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
 
   redirectToJobSeekersApplied() {
-
     this.activeTabIndex = 1;
     const appliedFilter = {
       status: 'applied',
@@ -1295,15 +1294,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
     localStorage.setItem('pendingApprovalFilter', JSON.stringify(appliedFilter));
 
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: {
-        tab: 'jobseekers-applied',
-        filter: 'Applied',
-        status: 'Applied'
-      },
-      queryParamsHandling: 'merge'
-    });
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=1&filter=Applied&status=Applied`);
   }
 
 
@@ -1319,20 +1310,10 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
     localStorage.setItem('feedbackPendingFilter', JSON.stringify(feedbackPendingFilter));
 
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: {
-        tab: 'scheduled-interviews',
-        filter: 'feedback_pending',
-        status: 'feedback_pending'
-      },
-      queryParamsHandling: 'merge'
-    });
-
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=0&filter=feedback_pending&status=feedback_pending`);
   }
 
   redirectToFinalReviewInterviews() {
-
     this.activeTabIndex = 2;
 
     const finalReviewFilter = {
@@ -1344,16 +1325,7 @@ export class ViewJobsComponent implements OnInit, AfterViewInit, AfterViewChecke
 
     localStorage.setItem('finalReviewFilter', JSON.stringify(finalReviewFilter));
 
-    this.router.navigate([], {
-      relativeTo: this.activatedRoute,
-      queryParams: {
-        tab: 'scheduled-interviews',
-        filter: 'final_review',
-        status: 'final_review'
-      },
-      queryParamsHandling: 'merge'
-    });
-
+    this.router.navigateByUrl(`company/jobs/view-jobs/${this.jobPostID}?activeTab=2&subTab=0&filter=final_review&status=final_review`);
   }
 
   getProgressBarColor(round: any): string {

@@ -85,8 +85,8 @@
           <!-- Profile Picture -->
           <div class="profile-picture">
             <ng-container
-              *ngIf="!isDummyPhoto(candidateDetails.profilePhoto) && candidateDetails.profilePhoto; else initialsAvatar">
-              <img [src]="candidateDetails.profilePhoto" alt="profile" class="profile-image" />
+              *ngIf="!isDummyPhoto(candidateDetails.profilePhoto) && candidateDetails.profilePhoto && !profileImageError; else initialsAvatar">
+              <img [src]="candidateDetails.profilePhoto" alt="profile" class="profile-image" (error)="onImageError($event)" />
             </ng-container>
             <ng-template #initialsAvatar>
               <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(candidateDetails)}">
@@ -219,24 +219,30 @@
 
                   <!-- Row 1: Interview type, Start time, End time -->
                   <div class="interview-details-row">
-                    <div class="interview-details-col">
+                     <div *ngIf="isNotShortlistedRound(i)" class="interview-details-col full-width">
+                       <div class="interview-details-label">Reason of Not shortlisted</div>
+                       <div class="interview-details-value">
+                         The candidate's skill match was below 50% initially.
+                       </div>
+                     </div>
+                    <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
                       <div class="interview-details-label">Interview type</div>
                       <div class="interview-details-value">
                         {{ getRoundInterviewType(i) || 'N/A' }}
                       </div>
                     </div>
-                    <div class="interview-details-col">
+                    <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
                       <div class="interview-details-label">Start time</div>
                       <div class="interview-details-value">{{ getRoundStartTime(i) || 'N/A' }}</div>
                     </div>
-                    <div class="interview-details-col">
+                    <div *ngIf="!isNotShortlistedRound(i)" class="interview-details-col">
                       <div class="interview-details-label">End time</div>
                       <div class="interview-details-value">{{ getRoundEndTime(i) || 'N/A' }}</div>
                     </div>
                   </div>
 
                   <!-- Empty row for Bot interviews to maintain spacing -->
-                  <div class="interview-details-row" *ngIf="isBotInterview(i)">
+                  <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && isBotInterview(i)">
                     <div class="interview-details-col">
                       <div class="interview-details-label"></div>
                       <div class="interview-details-value"></div>
@@ -251,7 +257,7 @@
                     </div>
                   </div>
 
-                  <div class="interview-details-row" *ngIf="!isBotInterview(i) && getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0">
+                  <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && !isBotInterview(i) && getRoundInterviewerDetails(i) && getRoundInterviewerDetails(i)!.length > 0">
                     <div class="interview-details-col">
                       <div class="interview-details-label">Interviewer name</div>
                       <div class="interview-details-value">
@@ -285,7 +291,7 @@
                   </div>
 
                   <!-- Row 4: Shortlisted by, Shortlist date & time (only show if shortlisting details exist) -->
-                  <div class="interview-details-row" *ngIf="hasShortlistingDetails(i)">
+                  <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && hasShortlistingDetails(i)">
                     <div class="interview-details-col">
                       <div class="interview-details-label">Shortlisted by</div>
                       <div class="interview-details-value">{{ getRoundShortlistedBy(i) || 'N/A' }}</div>
@@ -300,7 +306,7 @@
                   </div>
 
                   <!-- Row 5: Special Round Details (if available) -->
-                  <div class="interview-details-row" *ngIf="isSpecialRound(i)">
+                  <div class="interview-details-row" *ngIf="!isNotShortlistedRound(i) && isSpecialRound(i)">
                     <div class="interview-details-col">
                       <div class="interview-details-label">Special round scheduled by</div>
                       <div class="interview-details-value">{{ getSpecialRoundScheduledByName(i) || 'N/A' }}</div>
@@ -340,7 +346,7 @@
                 <!-- </div> -->
 
                 <!-- Right Side: Video & Feedback Buttons - Exactly like applied-candidate-details -->
-                <div class="video-feedback-section">
+                <div class="video-feedback-section" *ngIf="!isNotShortlistedRound(i)">
                   <div class="video-thumbnail" *ngIf="shouldShowVideoThumbnail(i) && userType !== 'CANDIDATE'" (click)="viewVideo(i)">
                     <img src="assets/images-v2/Rectangle 34624251.svg" alt="Video Thumbnail" class="video-preview">
                     <div class="video-overlay">

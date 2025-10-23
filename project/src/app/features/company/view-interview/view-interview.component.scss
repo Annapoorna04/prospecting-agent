@@ -940,6 +940,11 @@
             border: none;
           }
 
+          &.dot-not-shortlisted {
+            background-color: #ff5a5f !important;
+            border: 2px solid #d11a2a !important;
+          }
+
           &.dot-selected {
             background: #004D73;
   border: none;

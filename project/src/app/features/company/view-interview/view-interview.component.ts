@@ -46,6 +46,7 @@ export class ViewInterviewComponent implements AfterViewInit {
   userLoginType: string = '';
   userType: string = '';
   appliedDate: string | null = null; // Store the applied date
+  profileImageError: boolean = false; // Track if profile image failed to load
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
@@ -284,6 +285,8 @@ export class ViewInterviewComponent implements AfterViewInit {
 
       if (data.success) {
         this.spinnerService.hideLoading();
+        // Reset profile image error flag when loading new data
+        this.profileImageError = false;
         this.candidateDetails = data.data?.candidateDetails;
 
         if (this.candidateDetails?.userID) {
@@ -517,6 +520,8 @@ export class ViewInterviewComponent implements AfterViewInit {
     this.candidateService.getCandidateDataById(userID).subscribe({
       next: (candidatePayload: any) => {
         if (candidatePayload?.success && candidatePayload?.data) {
+          // Reset profile image error flag when loading new data
+          this.profileImageError = false;
           // Update candidateDetails with complete profile data
           this.candidateDetails = {
             ...this.candidateDetails,
@@ -1336,7 +1341,31 @@ export class ViewInterviewComponent implements AfterViewInit {
 
   getRoundShortlistReason(roundIndex: number): string | null {
     const roundData = this.allInterviewRoundDetails?.[roundIndex];
+    if (!roundData) return null;
+
     const shortlistDetail = roundData?.manualShortListDetail || roundData?.manualShortlistDetail || roundData?.shortlistDetail;
+    
+    // Case 1: Auto Not Shortlisted → Later Manually Shortlisted
+    if (roundData.wasAutoNotShortlisted && roundData.wasManuallyShortlisted) {
+      return `Candidate was initially not shortlisted automatically due to "${roundData.reasonForNotShortlisting || 'N/A'}", but later manually shortlisted by ${roundData.manualShortlistedBy || shortlistDetail?.shortListedByName || 'N/A'}.`;
+    }
+
+    // Case 2: Applied → Manually Shortlisted (before auto process)
+    if (!roundData.wasAutoShortlisted && roundData.wasManuallyShortlisted && roundData.previousStatus === 'Applied') {
+      return `Candidate was directly shortlisted manually by ${roundData.manualShortlistedBy || shortlistDetail?.shortListedByName || 'N/A'} before auto shortlisting process.`;
+    }
+
+    // Case 3: Normal Auto Shortlist with reason
+    if (roundData.reasonForShortlisting) {
+      return roundData.reasonForShortlisting;
+    }
+
+    // Case 4: Only Not Shortlisted Reason
+    if (roundData.reasonForNotShortlisting) {
+      return `Not shortlisted because "${roundData.reasonForNotShortlisting}"`;
+    }
+
+    // Case 5: Manual shortlist reason (legacy support)
     if (shortlistDetail?.reason && shortlistDetail.reason.trim() !== '') {
       return shortlistDetail.reason;
     }
@@ -1538,6 +1567,11 @@ export class ViewInterviewComponent implements AfterViewInit {
   // Utility methods for new UI components
   isDummyPhoto(photoUrl: string | null | undefined): boolean {
     return !photoUrl || photoUrl.includes('dummy') || photoUrl.includes('default');
+  }
+
+  onImageError(event: any): void {
+    // Set flag to indicate image failed to load
+    this.profileImageError = true;
   }
 
   getAvatarColor(candidate: any): string {
@@ -1938,7 +1972,40 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
 
+  // ✅ Identify a Not Shortlisted round
+  isNotShortlistedRound(index: number): boolean {
+    const round = this.allInterviewRoundDetails?.[index];
+    return round?.interviewDetails?.status?.toLowerCase() === 'notshortlisted';
+  }
+
+  // ✅ Display a friendly label like "Round 1" or "Special Round 1"
+  getRoundLabel(i: number): string {
+    const round = this.allInterviewRoundDetails?.[i];
+    if (!round) return this.items[i]?.label || `Round ${i + 1}`;
+    
+    const title = round.interviewDetails?.title || this.items[i]?.label || `Round ${i + 1}`;
+    
+    // For special rounds, extract the round number and format as "Special Round X"
+    if (round.isSpecialRound) {
+      const specialRoundNumber = round.specialRound || (i + 1);
+      return `Special Round ${specialRoundNumber}`;
+    }
+    
+    // For regular rounds, just show "Round X" without any status suffix
+    if (title.includes('Round')) {
+      const roundNumber = i + 1;
+      return `Round ${roundNumber}`;
+    }
+    
+    return title;
+  }
+
   getDotClass(roundLabel: string, roundIndex: number): string {
+    // ✅ Add timeline color for not shortlisted rounds
+    if (this.isNotShortlistedRound(roundIndex)) {
+      return 'dot-not-shortlisted';
+    }
+    
     if (roundIndex === this.selectedStep) {
       return 'dot-current';
     } else if (roundIndex < this.selectedStep) {
