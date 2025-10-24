@@ -923,4 +923,8 @@ export class InterviewerProfileComponent implements OnInit {
   get searchParameterControl(): FormControl {
     return this.filterForm.get('searchParameter') as FormControl;
   }
+
+  onBack() {
+    window.history.back();
+  }
 }

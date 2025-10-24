@@ -9,6 +9,7 @@ import { CompanyService } from '../../../features/company/services/company.servi
 import { UserService } from '../../../shared/services/user.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'hb-redirected-set-availability',
@@ -55,7 +56,8 @@ export class RedirectedSetAvailability implements OnInit {
     private activatedRoute: ActivatedRoute,
     private toastService: MessageService,
     @Inject(PLATFORM_ID) private platformId: Object,
-    private commonService: CommonService
+    private commonService: CommonService,
+    private location: Location
   ) {}
 
   ngOnInit(): void {
@@ -244,5 +246,22 @@ export class RedirectedSetAvailability implements OnInit {
 
   goBack() {
     this.router.navigate(['/']);
+  }
+
+  onBack() {
+    // Check if there are query params, if so, we need to go back twice
+    // to skip the intermediate history entry created by query param navigation
+    const hasQueryParams = this.activatedRoute.snapshot.queryParams['type'];
+    
+    if (hasQueryParams) {
+      // Go back twice: once to remove query params, once to go to previous page
+      this.location.back();
+      setTimeout(() => {
+        this.location.back();
+      }, 10);
+    } else {
+      // No query params, just go back once
+      this.location.back();
+    }
   }
 }

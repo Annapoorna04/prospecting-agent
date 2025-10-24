@@ -8,6 +8,7 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonService } from '../../../shared/services/common.service';
 import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
+import { Location } from '@angular/common';
 // Removed WeeklyHoursComponent import since we're only using calendar now
 
 @Component({
@@ -58,7 +59,8 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
     private loadingService: LoadingSpinnerService,
     private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService,
-    private commonService: CommonService) { }
+    private commonService: CommonService,
+    private location: Location) { }
 
 
   ngOnInit(): void {
@@ -126,6 +128,20 @@ export class CompanySetAvailabilityComponent implements OnInit, CanComponentDeac
 
   goBack() {
     this.router.navigate(['/']);
+  }
+
+  onBack() {
+    const hasQueryParams = this.activatedRoute.snapshot.queryParams['type'];
+    
+    if (hasQueryParams) {
+      // Go back twice: once to remove query params, once to go to previous page
+      this.location.back();
+      setTimeout(() => {
+        this.location.back();
+      }, 10);
+    } else {
+      this.location.back();
+    }
   }
 
   setAvailability(ev: ISetAvailability, mode: any) {

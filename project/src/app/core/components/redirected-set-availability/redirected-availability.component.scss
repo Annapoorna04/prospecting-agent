@@ -9,8 +9,6 @@
     color: black;
 }
 
-
-
 .time-zone {
     position: absolute;
     right: 1.5rem;
@@ -26,6 +24,33 @@
 .p-tabView {
     position: relative;
     overflow: auto;
+}
+
+.availability-section {
+  margin-top: 20px;
+  
+  .availability-header {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    
+    .back-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      margin-right: 12px;
+      vertical-align: middle;
+      cursor: pointer;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000;
+      font-family: 'Poppins' !important;
+      margin: 0;
+    }
+  }
 }
 
 .setAvailabitily .p-tabview-nav-container {

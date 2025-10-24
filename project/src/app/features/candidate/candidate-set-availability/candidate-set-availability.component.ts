@@ -9,6 +9,7 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 import { CommonService } from '../../../shared/services/common.service';
 import { WeeklyHoursComponent } from '../../../shared/components/weekly-hours/weekly-hours.component';
 import { CanComponentDeactivate } from '../../../core/guards/unsaved-changes.guard';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'hb-candidate-set-availability',
@@ -56,7 +57,8 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
     private loadingService: LoadingSpinnerService,
     private router: Router, private activatedRoute: ActivatedRoute,
     private toastService: MessageService,
-    private commonService: CommonService) { }
+    private commonService: CommonService,
+    private location: Location) { }
 
 
   ngOnInit(): void {
@@ -201,6 +203,23 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
 
   goBack() {
     this.router.navigate(['/']);
+  }
+
+  onBack() {
+    // Check if there are query params, if so, we need to go back twice
+    // to skip the intermediate history entry created by query param navigation
+    const hasQueryParams = this.activatedRoute.snapshot.queryParams['type'];
+    
+    if (hasQueryParams) {
+      // Go back twice: once to remove query params, once to go to previous page
+      this.location.back();
+      setTimeout(() => {
+        this.location.back();
+      }, 10);
+    } else {
+      // No query params, just go back once
+      this.location.back();
+    }
   }
 
   canDeactivate(): boolean {

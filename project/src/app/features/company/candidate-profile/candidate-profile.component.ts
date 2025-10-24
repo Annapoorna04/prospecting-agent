@@ -1048,4 +1048,8 @@ export class CandidateProfileViewComponent implements OnInit {
     // If it's an object but doesn't have a value property, log it and return null
     return null;
   }
+
+  onBack() {
+    window.history.back();
+  }
 }

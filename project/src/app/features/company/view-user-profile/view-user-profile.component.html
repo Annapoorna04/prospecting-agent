@@ -7,11 +7,14 @@
             <div class="pt-3">
                <div class="company-breadcrum company__breadcrum row">
                   <div class="col-lg-3 col-12">
-                     @if(previewMode){
-                     <h3 class="inner-title company__title mb-1">View profile</h3>
-                     }@else{
-                     <h3 class="inner-title company__title mb-1">My profile</h3>
-                     }
+                     <div style="display: flex; align-items: center;">
+                        <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
+                        @if(previewMode){
+                        <h3 class="inner-title company__title mb-1">View profile</h3>
+                        }@else{
+                        <h3 class="inner-title company__title mb-1">My profile</h3>
+                        }
+                     </div>
                   </div>
                </div>
             </div>

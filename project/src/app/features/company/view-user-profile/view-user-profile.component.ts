@@ -3023,4 +3023,8 @@ export class ViewUserProfileComponent implements AfterViewInit {
       });
     });
   }
+
+  onBack() {
+    window.history.back();
+  }
 }

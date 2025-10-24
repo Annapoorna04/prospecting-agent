@@ -122,4 +122,8 @@ export class MultiFactorAuthenticationComponent implements OnInit {
       }
     );
   }
+
+  onBack() {
+    window.history.back();
+  }
 }
