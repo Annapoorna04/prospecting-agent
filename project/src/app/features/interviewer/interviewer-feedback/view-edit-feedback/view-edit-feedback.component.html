@@ -5,16 +5,14 @@
        <div class="main-div" style="padding: 20px 175px;">
           <div [formGroup]="feedFormCandidate" (ngSubmit)="onFeedbackCandidateSubmit()">
              <!-- Header Section -->
-             <!-- <div class="page-bar">
-                <button type="button" class="back-btn" (click)="handleBack()" aria-label="Go back">
-                  <span class="material-symbols-outlined">arrow_back</span>
-                </button>
-              </div> -->
              <div class="feedback-header">
                 <div class="logo-container">
                    <img src="assets/images-v2/feedback-logo.svg" alt="Feedback Logo" class="feedback-logo">
                 </div>
-                <h1 class="main-title">Interview Feedback</h1>
+                <div class="title-with-back">
+                   <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="handleBack()" />
+                   <h1 class="main-title">Interview Feedback</h1>
+                </div>
                 <p class="header-description">
                    Help us improve your experience by sharing your thoughts about the interview and our platform. 
                    Your feedback is valuable and will help us serve you better.
@@ -217,7 +215,10 @@
                 <div class="logo-container">
                    <img src="assets/images-v2/feedback-logo.svg" alt="Feedback Logo" class="feedback-logo">
                 </div>
-                <h1 class="main-title">Interview Feedback</h1>
+                <div class="title-with-back">
+                   <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="handleBack()" />
+                   <h1 class="main-title">Interview Feedback</h1>
+                </div>
                 <p class="header-description">
                    Help us improve your experience by sharing your thoughts about the interview and our platform. 
                    Your feedback is valuable and will help us serve you better.
