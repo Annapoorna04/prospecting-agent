@@ -5,13 +5,8 @@
       <div class="section-title">AI powered Job Matches</div>
    </div>
 
-   <!-- Loading State -->
-   <div class="loading-state" *ngIf="loading">
-      <p-progressSpinner></p-progressSpinner>
-   </div>
-
    <!-- Job Matches List -->
-   <div class="job-matches-list" *ngIf="!loading">
+   <div class="job-matches-list">
       <!-- Dynamic Job Match Cards -->
       <div class="job-match-card" *ngFor="let job of jobMatches" (click)="viewJobDetails(job.jobPostID)">
          <div class="job-card-header">
@@ -91,13 +86,14 @@
             
             <!-- Match Score -->
             <div class="match-score">
-               <div class="match-percentage">{{ job.matchPercentage }}%</div>
-               <div class="match-text">Match</div>
+               <div class="match-header">
+                  <span class="match-percentage">{{ job.matchPercentage }}%</span>
+                  <span class="match-text">Match</span>
+               </div>
                <div class="match-reasons">
-                  <span class="match-reason">Experience</span>
-                  <span class="match-reason">Skills</span>
-                  <span class="match-reason">Location</span>
-                  <span class="match-reason">Education</span>
+                  <span class="match-reason">• Experience</span>
+                  <span class="match-reason">• Skills</span>
+                  <span class="match-reason">• Location</span>
                </div>
             </div>
          </div>

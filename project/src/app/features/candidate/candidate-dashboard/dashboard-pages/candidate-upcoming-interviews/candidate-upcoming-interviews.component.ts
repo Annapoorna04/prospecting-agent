@@ -36,13 +36,10 @@ export class CandidateUpcomingInterviewsComponent implements OnInit {
   @Input() endDate: Date | null = null;
 
   allInterviews: ExtendedInterview[] = [];
-  loading = false;
 
   constructor(
     private candidateService: CandidateService,
-    private router: Router,
-    private loaderService: LoadingSpinnerService,
-    private toastService: MessageService
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -52,28 +49,15 @@ export class CandidateUpcomingInterviewsComponent implements OnInit {
   }
 
   loadInterviews(): void {
-    this.loading = true;
-    this.loaderService.showLoading();
-    
     this.candidateService.getJobSeekerInterviewSchedule(this.userId, this.startDate || undefined, this.endDate || undefined).subscribe({
       next: (res) => {
         if (res?.success && res?.data) {
           const interviews = res.data;
           this.processInterviews(interviews);
         }
-        this.loading = false;
-        this.loaderService.hideLoading();
       },
       error: (err) => {
-        this.loading = false;
-        this.loaderService.hideLoading();
-        let error: any = sessionStorage.getItem('errorMassage');
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error loading interviews',
-          detail: error || 'Failed to load interview data',
-          life: 3000
-        });
+        console.error('Error loading interviews:', err);
       }
     });
   }

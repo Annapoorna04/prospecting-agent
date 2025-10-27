@@ -38,14 +38,11 @@ export class ApplicationTrackerCandidateComponent implements OnInit {
   @Input() userId: number = 0;
 
   applications: ApplicationJob[] = [];
-  loading = false;
   totalApplications = 0;
 
   constructor(
     private candidateService: CandidateService,
-    private router: Router,
-    private loaderService: LoadingSpinnerService,
-    private toastService: MessageService
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -55,9 +52,6 @@ export class ApplicationTrackerCandidateComponent implements OnInit {
   }
 
   loadAppliedJobs(): void {
-    this.loading = true;
-    this.loaderService.showLoading();
-    
     const payload: JobSearcher = {
       jobTitle: null,
       cityID: [],
@@ -81,19 +75,9 @@ export class ApplicationTrackerCandidateComponent implements OnInit {
           this.processApplications(res.data);
           this.totalApplications = res.data.totalApplied || 0;
         }
-        this.loading = false;
-        this.loaderService.hideLoading();
       },
       error: (err) => {
-        this.loading = false;
-        this.loaderService.hideLoading();
-        let error: any = sessionStorage.getItem('errorMassage');
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error loading applications',
-          detail: error || 'Failed to load application data',
-          life: 3000
-        });
+        console.error('Error loading applications:', err);
       }
     });
   }

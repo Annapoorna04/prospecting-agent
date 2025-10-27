@@ -11,7 +11,6 @@ import { JobSearcher } from '../../../candidate';
 })
 export class AiJobMatchesComponent implements OnInit {
   jobMatches: any[] = [];
-  loading = true;
 
   constructor(
     private candidateService: CandidateService,
@@ -23,7 +22,6 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   loadJobMatches(): void {
-    this.loading = true;
     
     // Prepare the payload for the API
     const payload: JobSearcher = {
@@ -93,11 +91,9 @@ export class AiJobMatchesComponent implements OnInit {
             matchReasons: this.getMatchReasons(job)
           }));
         }
-        this.loading = false;
       },
       error: (error) => {
         console.error('Error loading job matches:', error);
-        this.loading = false;
         // Optionally show an error message to the user
       }
     });

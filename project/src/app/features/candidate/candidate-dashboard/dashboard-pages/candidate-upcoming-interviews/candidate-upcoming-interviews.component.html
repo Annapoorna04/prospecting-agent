@@ -4,10 +4,7 @@
         <a class="view-all-link" *ngIf="allInterviews.length > 0" (click)="onViewAll()">View all</a>
     </div>
     <div class="interview-cards-container">
-        <div *ngIf="loading" class="loading-state">
-            <div class="loading-spinner">Loading interviews...</div>
-        </div>
-        <div *ngIf="!loading && allInterviews.length === 0" class="empty-state">
+        <div *ngIf="allInterviews.length === 0" class="empty-state">
             <div class="empty-state-icon">
                 <img src="assets/images-v2/No-Interviews-Scheduled-Yet.svg" alt="No Interviews Scheduled" />
             </div>

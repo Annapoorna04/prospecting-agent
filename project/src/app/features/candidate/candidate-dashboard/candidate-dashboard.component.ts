@@ -9,6 +9,7 @@ import moment from 'moment';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from '../../../shared/services/common.service';
 import { AvailabilityService } from '../../../shared/components/weekly-hours/weekly-hour.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'hb-candidate-dashboard',
@@ -67,31 +68,86 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
         this.user = {firstName: loginData?.user?.firstName,lastname: loginData?.user?.lastname};
         this.containerName = loginData?.user?.containerName;
 
-        this.getDashboardSummary();
-        this.getAvailabilityCalender();
+        this.loadAllDashboardData();
       }
     }
   }
 
-  getAvailabilityCalender(): void {
+  loadAllDashboardData(startDate?: Date | null, endDate?: Date | null): void {
     this.loaderService.showLoading();
-    this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
-      this.candidateAvailability = res;
-      this.loaderService.hideLoading();
-      this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
-      this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
-    },
-      (err) => {
+    
+    // Load all data in parallel
+    forkJoin({
+      availability: this.candidateService.getCandidateAvailability(this.userID),
+      applicationCount: this.candidateService.getCandidateApplicationCount(this.userID, startDate || undefined, endDate || undefined),
+      interviews: this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate || undefined, endDate || undefined)
+    }).subscribe({
+      next: (results) => {
+        // Process availability data
+        this.candidateAvailability = results.availability;
+        this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
+        this.filteroutEventToCalendarDate(this.filterCandidateAvailability);
+        
+        // Process application count data
+        this.interviewDetail = results.applicationCount?.data || this.initialInterviewDetail;
+        
+        // Process interviews data
+        this.interviews = results.interviews?.data;
+        this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
+          let formObject = { ...e }
+          let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
+          formObject.localDate = utcTime.date
+          formObject.localTime = utcTime.time
+          
+          if (formObject?.profilePhoto) {
+            this.commonService.getFiles(formObject.profilePhoto).subscribe({
+              next: (res: Blob) => {
+                const url = URL.createObjectURL(res);
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                  formObject['profilePhoto'] = url
+                }
+                img.onerror = () => {
+                  URL.revokeObjectURL(url); 
+                  const nameParts = formObject?.profilePhoto.trim().split(' ');
+                  const firstInitial = nameParts[0][0];
+                  const lastInitial = nameParts[nameParts.length - 1][0];
+                  formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+                }
+              },
+              error: (err) => {
+                const nameParts = formObject?.profilePhoto.trim().split(' ');
+                const firstInitial = nameParts[0][0];
+                const lastInitial = nameParts[nameParts.length - 1][0];
+                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+              }
+            })
+          } else {
+            const nameParts = formObject?.profilePhoto.trim().split(' ');
+            const firstInitial = nameParts[0][0];
+            const lastInitial = nameParts[nameParts.length - 1][0];
+            formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
+          }
+          
+          return formObject;
+        });
+        
+        this.loaderService.hideLoading();
+      },
+      error: (err) => {
         this.loaderService.hideLoading();
         let error: any = sessionStorage.getItem('errorMassage')
         this.toastService.add({
           severity: 'error',
-          summary: 'Error uploading photo',
-          detail: error,
+          summary: 'Error loading dashboard',
+          detail: error || 'Failed to load dashboard data',
           life: 3000
         });
-      })
+      }
+    });
   }
+
 
   ngAfterViewInit(): void {
     const currDate = new Date();
@@ -106,90 +162,15 @@ export class CandidateDashboardComponent implements OnInit, AfterViewChecked, Af
   }
 
   applyFilter() {
-    this.getDashboardSummary(this.startDate, this.endDate);
-    this.getDashboardSummary(this.startDate, this.endDate);
+    this.loadAllDashboardData(this.startDate, this.endDate);
     this.poverlayPanel.hide();
   }
 
   clearFilter() {
     this.startDate = null;
     this.endDate = null;
-    this.getDashboardSummary();
+    this.loadAllDashboardData();
     this.poverlayPanel.hide();
-  }
-
-  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
-    this.loaderService.showLoading();
-    this.candidateService.getCandidateApplicationCount(this.userID, startDate || undefined, endDate || undefined).subscribe((res) => {
-      this.interviewDetail = res?.data || this.initialInterviewDetail
-      this.loaderService.hideLoading();
-    },
-      (err) => {
-        this.loaderService.hideLoading();
-        let error: any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error uploading photo',
-          detail: error,
-          life: 3000
-        });
-      })
-    this.loaderService.showLoading();
-    this.candidateService.getJobSeekerInterviewSchedule(this.userID, startDate || undefined, endDate || undefined).subscribe((res) => {
-      this.interviews = res?.data;
-      this.interviews.upCommingInterview = this.interviews.upCommingInterview.map((e: any) => {
-      let formObject = { ...e }
-      let utcTime = this.availabilityService.convertToUtc({ date: formObject?.scheduledDate, time: formObject?.startTime })
-      formObject.localDate = utcTime.date
-      formObject.localTime = utcTime.time
-           
-      
-        if (formObject?.profilePhoto) {
-          this.commonService.getFiles(formObject.profilePhoto).subscribe({
-            next: (res: Blob) => {
-              const url = URL.createObjectURL(res);
-              const img = new Image();
-              img.src = url;
-              img.onload = () => {
-                formObject['profilePhoto'] = url
-              }
-
-              img.onerror = () => {
-                URL.revokeObjectURL(url); 
-                const nameParts = formObject?.profilePhoto.trim().split(' ');
-                const firstInitial = nameParts[0][0];
-                const lastInitial = nameParts[nameParts.length - 1][0];
-                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
-              }
-            },
-            error: (err) => {
-              const nameParts = formObject?.profilePhoto.trim().split(' ');
-                const firstInitial = nameParts[0][0];
-                const lastInitial = nameParts[nameParts.length - 1][0];
-                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
-            }
-          })
-        } else {
-          const nameParts = formObject?.profilePhoto.trim().split(' ');
-                const firstInitial = nameParts[0][0];
-                const lastInitial = nameParts[nameParts.length - 1][0];
-                formObject['notProfilePhoto'] = (firstInitial + lastInitial).toUpperCase();
-        }
-
-        return formObject;
-      });
-      this.loaderService.hideLoading();
-    },
-      (err) => {
-        this.loaderService.hideLoading();
-        let error: any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error uploading photo',
-          detail: error,
-          life: 3000
-        });
-      })
   }
 
   onMonthChange(event: any) {

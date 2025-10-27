@@ -2,9 +2,9 @@
    <div class="welcome-inner">
       <div class="welcome-content">
          <div class="welcome-header">
-            <div class="good-morning">{{ currentTimeGreeting }}!</div>
+            <!-- <div class="good-morning">{{ currentTimeGreeting }}!</div> -->
             <div class="welcome-title-section">
-               <div class="welcome-title">Welcome back, {{ user.firstName | customtitlecase }}!</div>
+               <div class="welcome-title">{{ user.firstName | customtitlecase }}!</div>
                <div class="open-to-work-badge" *ngIf="isOpenToWork">
                   <span class="badge-text">Open to work</span>
                </div>
@@ -16,7 +16,7 @@
          </div>
          <div class="welcome-actions">
             <button class="toggle-open-to-work-btn" (click)="toggleOpenToWork()">
-               <span class="btn-text">{{ isOpenToWork ? 'Remove Open to work' : 'Keep Open to work' }}</span>
+               <span class="btn-text">{{ isOpenToWork ? 'Remove Open to work' : 'Open to work' }}</span>
             </button>
             <button class="verify-profile-btn" (click)="handleVerifyProfile()">
                <span class="btn-text">Verify Profile</span>
