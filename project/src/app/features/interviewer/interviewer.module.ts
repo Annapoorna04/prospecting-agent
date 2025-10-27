@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ViewEditFeedbackComponent } from './interviewer-feedback/view-edit-feedback/view-edit-feedback.component';
+import { CompanyModule } from '../company/company.module';
 
 @NgModule({
   declarations: [
@@ -34,7 +35,8 @@ import { ViewEditFeedbackComponent } from './interviewer-feedback/view-edit-feed
     FormsModule,
     ReactiveFormsModule,
     ProgressSpinnerModule,
-    FullCalendarModule
+    FullCalendarModule,
+    CompanyModule
   ],
   providers: [],
   exports: [

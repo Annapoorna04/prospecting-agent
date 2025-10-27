@@ -1,29 +1,30 @@
 <div class="upcoming-interviews-container">
     <div class="job-postings-header">
-        <h2>Pending Action</h2>
-        <a class="view-all-link" *ngIf="interviews.length > 0" (click)="onViewAll()">View all</a>
+        <h2>Pending Feedbacks</h2>
+        <a class="view-all-link" *ngIf="interviews.length > 0 && !isInterviewerContext" (click)="onViewAll()">View
+            all</a>
     </div>
     <div class="interview-cards-container">
         <div class="interview-card" *ngFor="let interview of interviews">
             <div class="candidate-header">
-                <div class="candidate-name">{{ interview.candidate }} <span class="interview-id">#{{ interview.jobPostCode }}</span></div>
-                
-                <span class="reminder-badge">{{ interview.status }}</span>
+                <div class="candidate-name">{{ interview.candidate }} <span class="interview-id">#{{
+                        interview.jobPostCode }}</span></div>
+
+                <span class="reminder-badge" *ngIf="!isInterviewerContext">{{ interview.status }}</span>
             </div>
             <div class="details-grid">
                 <div class="details-left">
                     <div class="details-row">
-                        <span class="details-label">Interview Type :<span class="details-value">{{ getInterviewTypeText(interview.interviewType) }}</span>
-                    </span></div>
+                        <span class="details-label">Interview Type :<span class="details-value">{{
+                                getInterviewTypeText(interview.interviewType) }}</span>
+                        </span>
+                    </div>
                     <div class="details-row">
-                        <span class="details-label">Round :<span class="details-value">{{ interview.currentRound }}</span></span>
+                        <span class="details-label">Round :<span class="details-value">{{ interview.currentRound
+                                }}</span></span>
                     </div>
                     <div class="details-row mt-2">
-                        <button
-                            *ngIf="interview?.status === 'FeedbackPending' && interview?.interviewerFeedbackID === 0"
-                            (click)="onAddFeedback(interview)"
-                            class="view-all-btn"
-                            >
+                        <button (click)="onAddFeedback(interview)" class="view-all-btn">
                             Give Feedback
                         </button>
                     </div>
@@ -45,7 +46,8 @@
                 <div class="details-right">
                     <div class="details-row">
                         <span class="icon">
-                            <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" width="16" height="16" />
+                            <img src="assets/images-v2/Calendar_Dashboard.svg" alt="Calendar Icon" width="16"
+                                height="16" />
                         </span>
                         <span>{{ interview.localDateStr }}</span>
                     </div>

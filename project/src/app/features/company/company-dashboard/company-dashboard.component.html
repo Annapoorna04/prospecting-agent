@@ -21,8 +21,7 @@
                                 <div class="empty-subtitle">You're all set to start hiring like a pro.</div>
                                 <div class="empty-caption">Post your first job to kickstart your hiring journey.</div>
                                 <div class="empty-actions">
-                                    <button pButton
-                                        class="cta cta-job-post" (click)="showAiHiringPopup()">
+                                    <button pButton class="cta cta-job-post" (click)="showAiHiringPopup()">
                                         Post new job
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -42,7 +41,8 @@
                 </div>
             </ng-container>
             <ng-template #dashboardContent>
-                <div class="d-flex flex-wrap gap-2" style="padding: 12px 0px 0px 4px; justify-content: space-between;" *ngIf="isCompanyAdmin">
+                <div class="d-flex flex-wrap gap-2" style="padding: 12px 0px 0px 4px; justify-content: space-between;"
+                    *ngIf="isCompanyAdmin">
                     <div *ngIf="currentUser$ | async as user">
                         <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
                             user.lastname | customtitlecase }}!</span>
@@ -50,14 +50,16 @@
                             candidate search from one place.</p>
                     </div>
                     <!-- Search and Date Filter Section - Only for COMPANY_ADMIN -->
-                    <div class="filters-row d-flex justify-content-end align-items-end flex-wrap gap-3 mb-3" style="margin-top: -4px;">
+                    <div class="filters-row d-flex justify-content-end align-items-end flex-wrap gap-3 mb-3"
+                        style="margin-top: -4px;">
                         <div class="search-filter-container">
                             <label class="filter-label">View as</label>
                             <p-dropdown [options]="searchUsers" [(ngModel)]="selectedUser" optionLabel="displayName"
                                 placeholder="Select team member" [filter]="true" filterBy="displayName,email"
-                                [showClear]="true" (onFilter)="onSearchUsers($event)" (onShow)="onDropdownShow()" (onChange)="onUserSelected($event.value)"
-                                [loading]="isSearchLoading" styleClass="search-dropdown" appendTo="body" [virtualScroll]="true" [virtualScrollItemSize]="46"
-                                [autoZIndex]="true">
+                                [showClear]="true" (onFilter)="onSearchUsers($event)" (onShow)="onDropdownShow()"
+                                (onChange)="onUserSelected($event.value)" [loading]="isSearchLoading"
+                                styleClass="search-dropdown" appendTo="body" [virtualScroll]="true"
+                                [virtualScrollItemSize]="46" [autoZIndex]="true">
                                 <ng-template pTemplate="item" let-user>
                                     <div class="user-dropdown-item">
                                         <div class="user-info">
@@ -78,28 +80,30 @@
                         <div class="date-filter-container">
                             <label class="filter-label">View by duration</label>
                             <app-custom-dropdown [options]="dateFilterOptions" optionLabel="label" optionValue="value"
-                                placeholder="This month" [ngModel]="selectedDateFilter" [ngModelOptions]="{ standalone: true }"
-                                (ngModelChange)="onDateFilterChange($event)" style="width: 200px;">
+                                placeholder="This month" [ngModel]="selectedDateFilter"
+                                [ngModelOptions]="{ standalone: true }" (ngModelChange)="onDateFilterChange($event)"
+                                style="width: 200px;">
                             </app-custom-dropdown>
                         </div>
-                   
-                    
-                    <!-- Profile Information - Always visible -->
-                    <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
-                        <div> <hb-pending-profile-information></hb-pending-profile-information></div>
-                        <!-- <div style="cursor: pointer;">
+
+
+                        <!-- Profile Information - Always visible -->
+                        <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
+                            <div> <hb-pending-profile-information></hb-pending-profile-information></div>
+                            <!-- <div style="cursor: pointer;">
                             <img src="/assets/images/widget-icon.svg" alt="widget-icon">
                         </div> -->
+                        </div>
                     </div>
                 </div>
-                </div>
-                <div class="d-flex justify-content-between flex-wrap gap-2" style="padding: 12px; justify-content: space-between;" *ngIf="!isCompanyAdmin">
+                <div class="d-flex justify-content-between flex-wrap gap-2"
+                    style="padding: 12px; justify-content: space-between;" *ngIf="!isCompanyAdmin">
                     <div *ngIf="currentUser$ | async as user">
                         <span class="inner-title mb-0">Welcome back, {{ user.firstName | customtitlecase }} {{
                             user.lastname | customtitlecase }}!</span>
                         <p class="inner-title-description">Manage all your job posting, interview scheduling and
                             candidate search from one place.</p>
-                    </div>                    
+                    </div>
                     <!-- Profile Information - Always visible -->
                     <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
                         <div> <hb-pending-profile-information></hb-pending-profile-information></div>
@@ -220,32 +224,41 @@
                                 </div>
                             </div>
                         </div>
-                            <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-                            (onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>             
-                            <div class="row">
-                                <div class="col-md-6 pending-action-card">
-                                    <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-                                    (onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
-                                </div>
-                                <div class="col-md-6 statistics-card">
-                                    <hb-performance-statistics [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
-                                </div>
+                        <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>
+                        <div class="row">
+                            <div class="col-md-6 pending-action-card">
+                                <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
                             </div>
-                            <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
-                                                  
+                            <div class="col-md-6 statistics-card">
+                                <hb-performance-statistics [selectedUser]="selectedUser"
+                                    [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
+                            </div>
+                        </div>
+                        <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
+
                     </div>
                     <div class="dashboard-graph-section">
-                        <hb-post-new-job [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"></hb-post-new-job>
-                        <hb-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-                        (onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-upcoming-interviews>
+                        <hb-post-new-job [selectedUser]="selectedUser"
+                            [dateFilterParams]="dateFilterParams"></hb-post-new-job>
+                        <hb-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-upcoming-interviews>
                         <!-- <hb-recent-activities [notifications]="notifications" [notificationData]="notificationData"></hb-recent-activities> -->
-                        <hb-candidate-pipeline [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-candidate-pipeline>
-                        <hb-top-recruiter [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"
-                        *ngIf="!showRecruiterDashboard && isCompanyAdmin"></hb-top-recruiter>
+                        <hb-candidate-pipeline [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-candidate-pipeline>
+                        <hb-top-recruiter [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"
+                            *ngIf="!showRecruiterDashboard && isCompanyAdmin"></hb-top-recruiter>
                     </div>
                 </div>
                 <div *ngIf="isMobileView && !showInterviewerDashboard" class="dashboard-cardlist-section row">
@@ -361,31 +374,41 @@
                             </div>
                         </div>
 
-                             <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-                             (onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>                             
-                             <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
+                        <hb-dashboard-job-postings [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-job-postings>
+                        <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
                     </div>
                     <div class="col-md-12">
                         <div class="row">
-                                <div class="col-md-6 mt-2">
-                             <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
-                             </div>
-                             <div class="col-md-6 mt-2">
-                                <hb-performance-statistics [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
-                             </div>
                             <div class="col-md-6 mt-2">
-                                <hb-post-new-job [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"></hb-post-new-job>
+                                <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
                             </div>
                             <div class="col-md-6 mt-2">
-                                <hb-candidate-pipeline [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-candidate-pipeline>
+                                <hb-performance-statistics [selectedUser]="selectedUser"
+                                    [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-performance-statistics>
                             </div>
                             <div class="col-md-6 mt-2">
-                                <hb-top-recruiter [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()" *ngIf="!showRecruiterDashboard"></hb-top-recruiter>
+                                <hb-post-new-job [selectedUser]="selectedUser"
+                                    [dateFilterParams]="dateFilterParams"></hb-post-new-job>
+                            </div>
+                            <div class="col-md-6 mt-2">
+                                <hb-candidate-pipeline [selectedUser]="selectedUser"
+                                    [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-candidate-pipeline>
+                            </div>
+                            <div class="col-md-6 mt-2">
+                                <hb-top-recruiter [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"
+                                    *ngIf="!showRecruiterDashboard"></hb-top-recruiter>
                             </div>
                         </div>
                     </div>
@@ -394,71 +417,81 @@
                 <!-- interviewer dashboard components -->
                 <div *ngIf="!isMobileView && showInterviewerDashboard" class="dashboard-cardlist-section">
                     <div class="dashboard-cardlist-parent">
-                        <hb-interviews-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"></hb-interviews-upcoming-interviews>   
-                        <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>                                                
-                        </div>
-                        <div class="dashboard-graph-section">
-                            <div class="dashboard-summary-container" style="width: 100% !important; height: 306px !important; margin: 13px 0px 0px 0px !important;">
-                                <div class="dashboard-summary-row">
-                                    <!-- Total Interviews -->
-                                    <div class="dashboard-summary-col">
-                                        <div class="summary-total-card" style="width: 100% !important; margin: 6px 0px 10px 0px !important;"
-                                            [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
-                                            (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
-                                            <div class="summary-total-value">{{
-                                                getJobInterviewTotal() }}</div>
-                                            <div class="summary-total-label">Total Interviews</div>
+                        <hb-interviews-upcoming-interviews [selectedUser]="selectedUser"
+                            [dateFilterParams]="dateFilterParams"
+                            [isInterviewerContext]="true"></hb-interviews-upcoming-interviews>
+                        <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
+                    </div>
+                    <div class="dashboard-graph-section">
+                        <div class="dashboard-summary-container"
+                            style="width: 100% !important; height: 306px !important; margin: 13px 0px 0px 0px !important;">
+                            <div class="dashboard-summary-row">
+                                <!-- Total Interviews -->
+                                <div class="dashboard-summary-col">
+                                    <div class="summary-total-card"
+                                        style="width: 100% !important; margin: 6px 0px 10px 0px !important;"
+                                        [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                                        (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                                        <div class="summary-total-value">{{
+                                            getJobInterviewTotal() }}</div>
+                                        <div class="summary-total-label">Total Interviews</div>
+                                    </div>
+                                    <div class="summary-status-row" style="margin-bottom: 10px !important;">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                            <div class="status-label">Scheduled</div>
                                         </div>
-                                        <div class="summary-status-row" style="margin-bottom: 10px !important;">
-                                            <div class="summary-status-card"
-                                                [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
-                                                (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
-                                                <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
-                                                <div class="status-label">Scheduled</div>
-                                            </div>
-                                            <div class="summary-status-card"
-                                                [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
-                                                (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
-                                                <div class="status-value">{{interviewCardData.Cancelled}}</div>
-                                                <div class="status-label">Cancelled</div>
-                                            </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                                            <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                                            <div class="status-label">Cancelled</div>
                                         </div>
-                                        <div class="summary-status-row">
-                                            <div class="summary-status-card"
-                                                [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
-                                                (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
-                                                <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
-                                                <div class="status-label">Completed</div>
-                                            </div>
-                                            <div class="summary-status-card"
-                                                [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
-                                                (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
-                                                <div class="status-value">{{interviewCardData.FinalSelection}}</div>
-                                                <div class="status-label">Final Selection</div>
-                                            </div>
+                                    </div>
+                                    <div class="summary-status-row">
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                                            <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                            <div class="status-label">Completed</div>
+                                        </div>
+                                        <div class="summary-status-card"
+                                            [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                                            (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                                            <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                                            <div class="status-label">Final Selection</div>
                                         </div>
                                     </div>
                                 </div>
-                            </div> 
-                        <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>                       
+                            </div>
+                        </div>
+                        <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
                     </div>
                 </div>
                 <div *ngIf="isMobileView && showInterviewerDashboard" class="dashboard-cardlist-section row">
                     <div class="dashboard-cardlist-parent col-md-12">
-                                             
-                             <hb-interviews-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"></hb-interviews-upcoming-interviews>   
-                            <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
+
+                        <hb-interviews-upcoming-interviews [selectedUser]="selectedUser"
+                            [dateFilterParams]="dateFilterParams"
+                            [isInterviewerContext]="true"></hb-interviews-upcoming-interviews>
+                        <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                            (onStartLoading)="onChildComponentStartLoading()"
+                            (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
                     </div>
                     <div class="col-md-12">
                         <div class="row">
-                                <div class="col-md-6 mt-2">
-                             <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams" 
-(onStartLoading)="onChildComponentStartLoading()" (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
-                             </div>
-                             <div class="col-md-6 mt-2">
+                            <div class="col-md-6 mt-2">
+                                <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                                    (onStartLoading)="onChildComponentStartLoading()"
+                                    (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
+                            </div>
+                            <div class="col-md-6 mt-2">
                                 <div class="dashboard-summary-container" style="width: 100% !important;">
                                     <div class="dashboard-summary-row">
                                         <!-- Total Interviews -->
@@ -474,7 +507,8 @@
                                                 <div class="summary-status-card"
                                                     [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
                                                     (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
-                                                    <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                                                    <div class="status-value">{{interviewCardData.InterviewScheduled}}
+                                                    </div>
                                                     <div class="status-label">Scheduled</div>
                                                 </div>
                                                 <div class="summary-status-card"
@@ -488,7 +522,8 @@
                                                 <div class="summary-status-card"
                                                     [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
                                                     (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
-                                                    <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                                                    <div class="status-value">{{interviewCardData.InterviewCompleted}}
+                                                    </div>
                                                     <div class="status-label">Completed</div>
                                                 </div>
                                                 <div class="summary-status-card"
@@ -500,8 +535,8 @@
                                             </div>
                                         </div>
                                     </div>
-                                </div>     
-                             </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

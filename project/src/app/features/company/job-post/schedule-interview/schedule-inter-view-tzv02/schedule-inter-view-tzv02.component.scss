@@ -1881,7 +1881,7 @@
 .modal-content {
   background: white;
   border-radius: 12px;
-  max-width: 540px;
+  max-width: 580px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
@@ -3043,9 +3043,8 @@
   
   // Specific styling for timezone dropdown
   &.timezone-dropdown {
-    min-width: 92% !important;
-    width: 90% !important;
-    max-width: 90% !important;
+    width: 100% !important;
+    max-width: 97% !important;
     flex: 0 0 90% !important;
     
     .p-dropdown-label {

@@ -648,17 +648,18 @@ textarea {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 4px;
   height: 4px;
+  color: #D8D8D8 !important;
 }
 
 ::-webkit-scrollbar-track {
-  border-radius: 10px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--gray);
-  border-radius: 10px;
+  background: #D8D8D8 !important;
+  border-radius: 4px;
 }
 
 .p-multiselect,

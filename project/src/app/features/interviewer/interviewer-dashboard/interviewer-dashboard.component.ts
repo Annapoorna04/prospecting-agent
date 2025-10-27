@@ -26,8 +26,8 @@ import { AvailabilityService } from '../../../shared/components/weekly-hours/wee
 })
 export class InterviewerDashboardComponent implements OnInit {
   @ViewChild("op") poverlayPanel !: OverlayPanel;
-  availabilityDates = ['2024-06-24', '2024-06-20'];
-  scheduleDates = ['2024-06-27', '2024-06-22'];
+  availabilityDates = [ '2024-06-24', '2024-06-20' ];
+  scheduleDates = [ '2024-06-27', '2024-06-22' ];
   images = {
     oi: `/assets/app-images/oi-2.png`,
     pi: `/assets/app-images/pi.png`,
@@ -67,6 +67,30 @@ export class InterviewerDashboardComponent implements OnInit {
   candidateAvailability: any;
   filterCandidateAvailability: any;
 
+
+  selectedUser: any = null;
+  dateFilterParams: any = null;
+  dateFilterOptions = [
+    { label: 'All time', value: 'all_time' },
+    { label: 'This month', value: 'this_month' },
+    { label: 'Last 3 months', value: 'last_3_months' },
+    { label: 'Last 6 months', value: 'last_6_months' },
+    { label: 'This year', value: 'this_year' },
+    { label: 'Last year', value: 'last_year' }
+  ];
+  selectedDateFilter: string = 'all_time';
+
+  interviewCardData = {
+    FinalSelection: 0,
+    Cancelled: 0,
+    InterviewScheduled: 0,
+    InterviewCompleted: 0,
+    ReviewPending: 0,
+    Rejected: 0,
+  }
+
+  availableBalance: number = 0;
+
   constructor(
     private router: Router,
     private store: Store<IAppState>,
@@ -97,31 +121,51 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.getDashboardData();
-    this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
-      this.candidateAvailability = res;
-      this.loadingService.hideLoading();
-      this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
-      this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+    this.userID = this.loginData?.userID || 0;
 
-    },
-      (err) => {
-        this.loadingService.hideLoading();
-        if(typeof sessionStorage != 'undefined') {
-        let error: any = sessionStorage.getItem('errorMassage')
-        this.toastService.add({
-          severity: 'error',
-          summary: 'Error uploading photo',
-          detail: error,
-          life: 3000
-        });
+    console.log('Interviewer Dashboard - loginData:', this.loginData);
+    console.log('Interviewer Dashboard - userID:', this.userID);
+
+    this.currentUser$.subscribe(user => {
+      if (user) {
+        this.selectedUser = user;
+        this.userID = user.userID || 0;
+        console.log('Interviewer Dashboard - selectedUser from store:', this.selectedUser);
       }
-        return
-      })
+    });
+
+    if (this.userID) {
+      console.log('Interviewer Dashboard - Making API calls with userID:', this.userID);
+      this.getDashboardData();
+      this.getAvailableBalance();
+      this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
+        this.candidateAvailability = res;
+        this.loadingService.hideLoading();
+        this.filterCandidateAvailability = this.filteroutAvalibility(this.candidateAvailability);
+        this.filteroutEventToCalendarDate(this.filterCandidateAvailability)
+
+      },
+        (err) => {
+          this.loadingService.hideLoading();
+          if (typeof sessionStorage != 'undefined') {
+            let error: any = sessionStorage.getItem('errorMassage')
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error uploading photo',
+              detail: error,
+              life: 3000
+            });
+          }
+          return
+        })
+    } else {
+      console.error('UserID not available for API calls');
+      this.loadingService.hideLoading();
+    }
   }
   calendarOptions: CalendarOptions = {
     initialView: 'dayGridMonth',
-    plugins: [dayGridPlugin]
+    plugins: [ dayGridPlugin ]
   };
 
   onChangeEndDate(e: any) {
@@ -131,29 +175,19 @@ export class InterviewerDashboardComponent implements OnInit {
     this.router.navigateByUrl(`interviewer/set-availability?type=calendar&month=${dateFullMonth}&year=${dateFullYear}`)
   }
 
-  getDashboardSummary(startDate?: Date | '', endDate?: Date | '') {
-    this.loadingService.showLoading();
-    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.loginData.userID, startDate || '', endDate || '').subscribe({
-      next: (res: any) => {
-        if (res.success) {
-          this.loadingService.hideLoading();
-          this.interviewDataSummary = res.data
-        }
-      },
-      error: (err: any) => {
-        this.loadingService.hideLoading();
-      }
-    })
-  }
 
-  getInterviewerDashboard(startDate?: Date | '', endDate?: Date | '') {
+  getInterviewerDashboard(startDate?: Date | null, endDate?: Date | null) {
     this.loadingService.showLoading();
-    this.interviewerService.getinterviewdashboardinterviewsection(this.loginData.userID, startDate || '', endDate || '').subscribe({
+    console.log('getInterviewerDashboard called with userID:', this.userID || this.loginData?.userID);
+    this.interviewerService.getinterviewdashboardinterviewsection(this.userID || this.loginData?.userID, startDate || '', endDate || '').subscribe({
       next: (res: any) => {
+        console.log('getInterviewerDashboard response:', res);
         if (res.success) {
           this.loadingService.hideLoading();
           this.interviewList = res.data.externalInterviewerTodayList;
           this.upcomingInterview = res.data.upcommingInterviewList;
+          console.log('Processed interview list:', this.interviewList);
+          console.log('Processed upcoming interviews:', this.upcomingInterview);
           this.upcomingInterview.forEach(x => {
             let utcTime = this.availabilityService.convertToUtc({ date: x?.inteviewDate, time: x?.startTime })
             x.localDate = utcTime.date
@@ -166,29 +200,29 @@ export class InterviewerDashboardComponent implements OnInit {
                   const img = new Image();
                   img.src = url;
                   img.onload = () => {
-                    x['profileLink'] = url
+                    x[ 'profileLink' ] = url
                   }
-    
+
                   img.onerror = () => {
-                    URL.revokeObjectURL(url); 
+                    URL.revokeObjectURL(url);
                     const nameParts = x?.jobSeekerName.trim().split(' ');
-                    const firstInitial = nameParts[0][0];
-                    const lastInitial = nameParts[nameParts.length - 1][0];
-                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+                    const firstInitial = nameParts[ 0 ][ 0 ];
+                    const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
+                    x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
                   }
                 },
                 error: (err) => {
                   const nameParts = x?.jobSeekerName.trim().split(' ');
-                    const firstInitial = nameParts[0][0];
-                    const lastInitial = nameParts[nameParts.length - 1][0];
-                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+                  const firstInitial = nameParts[ 0 ][ 0 ];
+                  const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
+                  x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
                 }
               })
             } else {
               const nameParts = x?.jobSeekerName.trim().split(' ');
-                    const firstInitial = nameParts[0][0];
-                    const lastInitial = nameParts[nameParts.length - 1][0];
-                    x['profileInitials'] = (firstInitial + lastInitial).toUpperCase();
+              const firstInitial = nameParts[ 0 ][ 0 ];
+              const lastInitial = nameParts[ nameParts.length - 1 ][ 0 ];
+              x[ 'profileInitials' ] = (firstInitial + lastInitial).toUpperCase();
             }
           })
         }
@@ -216,15 +250,15 @@ export class InterviewerDashboardComponent implements OnInit {
   onChangeSelectDate(event: any) {
     const minDate: Date = new Date();
     if (event.value === 'Last 7 days') {
-      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      minDate.setDate(minDate.getDate() - 7);
     } else if (event.value === 'Last 30 days') {
-      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      minDate.setDate(minDate.getDate() - 30);
     } else if (event.value === 'Last 3 months') {
-      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      minDate.setMonth(minDate.getMonth() - 3);
     } else if (event.value === 'Last 6 months') {
-      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      minDate.setMonth(minDate.getMonth() - 6);
     } else if (event.value === 'Last 12 months') {
-      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      minDate.setFullYear(minDate.getFullYear() - 1);
     }
     this.getDashboardSummary(minDate);
     this.getInterviewerDashboard(minDate);
@@ -232,25 +266,25 @@ export class InterviewerDashboardComponent implements OnInit {
 
   onCardClick(type: string) {
     if (type === 'schedule') {
-      this.router.navigate([`/interviewer/interviews`], {
+      this.router.navigate([ `/interviewer/interviews` ], {
         queryParams: {
           interviewStatus: 'InterviewScheduled',
         },
       })
     } else if (type === 'completed') {
-      this.router.navigate([`/interviewer/interviews`], {
+      this.router.navigate([ `/interviewer/interviews` ], {
         queryParams: {
           interviewStatus: 'InterviewCompleted',
         },
       })
     } else if (type === 'pending') {
-      this.router.navigate([`/interviewer/interviews`], {
+      this.router.navigate([ `/interviewer/interviews` ], {
         queryParams: {
           interviewStatus: 'FeedbackRemaining',
         },
       })
     } else if (type === 'cancelled') {
-      this.router.navigate([`/interviewer/interviews`], {
+      this.router.navigate([ `/interviewer/interviews` ], {
         queryParams: {
           interviewStatus: 'Cancelled',
         },
@@ -267,8 +301,8 @@ export class InterviewerDashboardComponent implements OnInit {
   }
 
   applyFilter() {
-    this.getDashboardSummary(this.startDate, this.endDate);
-    this.getInterviewerDashboard(this.startDate, this.endDate);
+    this.getDashboardSummary(this.startDate || null, this.endDate || null);
+    this.getInterviewerDashboard(this.startDate || null, this.endDate || null);
     this.poverlayPanel.hide();
   }
 
@@ -279,30 +313,25 @@ export class InterviewerDashboardComponent implements OnInit {
     this.poverlayPanel.hide();
   }
 
-  getDashboardData() {
-    this.getDashboardSummary();
-    this.getInterviewerDashboard();
-  }
-
   highlightDates() {
     if (typeof document !== 'undefined') {
-    const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
-    allDates.forEach(dateElement => {
-      const dateString = dateElement?.textContent?.trim();
-      if (dateString) {
-        const day = parseInt(dateString, 10);
+      const allDates = document.querySelectorAll('.p-datepicker td span:not(.p-datepicker-other-month)');
+      allDates.forEach(dateElement => {
+        const dateString = dateElement?.textContent?.trim();
+        if (dateString) {
+          const day = parseInt(dateString, 10);
 
-        const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
-        const formattedDate = this.formatDate(cellDate);
-        dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
-        if (this.availabilityDates.includes(formattedDate)) {
-          dateElement.classList.add('available-date');
-        } else if (this.scheduleDates.includes(formattedDate)) {
-          dateElement.classList.add('scheduled-date');
+          const cellDate = new Date(this.displayedYear, this.displayedMonth - 1, day);
+          const formattedDate = this.formatDate(cellDate);
+          dateElement.classList.remove('available-date', 'scheduled-date', 'not-available-date');
+          if (this.availabilityDates.includes(formattedDate)) {
+            dateElement.classList.add('available-date');
+          } else if (this.scheduleDates.includes(formattedDate)) {
+            dateElement.classList.add('scheduled-date');
+          }
         }
-      }
-    });
-  }
+      });
+    }
   }
 
   onMonthChange(event: any) {
@@ -332,12 +361,12 @@ export class InterviewerDashboardComponent implements OnInit {
     let availibilityRange: any = [];
 
     initialAvailibilityData?.userAvailabilityDayTime.forEach((avail: any) => {
-      let ruleDay = this.dayMap[avail.day];
+      let ruleDay = this.dayMap[ avail.day ];
       const rruleset = new RRuleSet();
 
       rruleset.rrule(new RRule({
         freq: RRule.WEEKLY,
-        byweekday: [ruleDay],
+        byweekday: [ ruleDay ],
         dtstart: new Date(Date.UTC(
           new Date(startOfMonth).getFullYear(),
           new Date(startOfMonth).getMonth(),
@@ -418,17 +447,212 @@ export class InterviewerDashboardComponent implements OnInit {
         })
 
         if (isInterviewScheduledcount > 0) {
-          this.scheduleDates.push(e?.date.split('T')[0])
+          this.scheduleDates.push(e?.date.split('T')[ 0 ])
         } else {
-          this.availabilityDates.push(e?.date.split('T')[0])
+          this.availabilityDates.push(e?.date.split('T')[ 0 ])
         }
       }
     })
 
   }
 
-  onFilter(e: any){
-      this.poverlayPanel.toggle(e);
+  onFilter(e: any) {
+    this.poverlayPanel.toggle(e);
   }
 
+
+  onDateFilterChange(value: string): void {
+    this.selectedDateFilter = value;
+    this.updateDateFilterParams();
+    this.getDashboardData();
+  }
+
+  updateDateFilterParams(): void {
+    const now = new Date();
+    let startDate: Date | null = null;
+    let endDate: Date | null = null;
+
+    switch (this.selectedDateFilter) {
+      case 'all_time':
+
+        startDate = null;
+        endDate = null;
+        break;
+      case 'this_month':
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date();
+        break;
+      case 'last_3_months':
+        startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+        endDate = new Date();
+        break;
+      case 'last_6_months':
+        startDate = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+        endDate = new Date();
+        break;
+      case 'this_year':
+        startDate = new Date(now.getFullYear(), 0, 1);
+        endDate = new Date();
+        break;
+      case 'last_year':
+        startDate = new Date(now.getFullYear() - 1, 0, 1);
+        endDate = new Date(now.getFullYear() - 1, 11, 31);
+        break;
+      default:
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = new Date();
+    }
+
+    this.dateFilterParams = {
+      startDate: startDate,
+      endDate: endDate
+    };
+
+  }
+
+  getJobInterviewTotal(): number {
+    const total = this.interviewCardData.InterviewScheduled +
+      this.interviewCardData.InterviewCompleted +
+      this.interviewCardData.Cancelled +
+      this.interviewCardData.ReviewPending +
+      this.interviewCardData.Rejected +
+      this.interviewCardData.FinalSelection;
+
+    return total;
+  }
+
+  navigateToInterview(status: string): void {
+
+    if (status) {
+      this.router.navigate([ '/interviewer/interviews' ], { queryParams: { status: status } });
+    } else {
+      this.router.navigate([ '/interviewer/interviews' ]);
+    }
+  }
+
+  onChildComponentStartLoading(): void {
+    this.loadingService.showLoading();
+  }
+
+  onChildComponentFinishLoading(): void {
+    this.loadingService.hideLoading();
+  }
+
+
+  getDashboardData(): void {
+
+    if (!this.selectedUser && this.loginData?.user) {
+      this.selectedUser = this.loginData.user;
+    }
+
+    this.updateDateFilterParams();
+    this.getDashboardSummary(this.dateFilterParams?.startDate, this.dateFilterParams?.endDate);
+    this.getInterviewerDashboard(this.dateFilterParams?.startDate, this.dateFilterParams?.endDate);
+  }
+
+
+  getDashboardSummary(startDate?: Date | null, endDate?: Date | null) {
+    this.loadingService.showLoading();
+
+
+    const apiStartDate = startDate || '';
+    const apiEndDate = endDate || '';
+
+    console.log('getDashboardSummary called with userID:', this.userID || this.loginData?.userID);
+    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.userID || this.loginData?.userID, apiStartDate, apiEndDate).subscribe({
+      next: (res: any) => {
+        console.log('getDashboardSummary response:', res);
+        if (res.success) {
+          this.loadingService.hideLoading();
+          this.interviewDataSummary = res.data;
+
+
+          if (res.data && res.data.interviewsDataSummaryDTOs) {
+            console.log('Processing interview data summary:', res.data.interviewsDataSummaryDTOs);
+            const statusCounts = res.data.interviewsDataSummaryDTOs;
+            this.interviewCardData = {
+              FinalSelection: this.getCountByStatus(statusCounts, 'FinalSelection') || this.getCountByStatus(statusCounts, 'FinalReview') || 0,
+              Cancelled: this.getCountByStatus(statusCounts, 'Cancelled') || 0,
+              InterviewScheduled: this.getCountByStatus(statusCounts, 'InterviewScheduled') || 0,
+              InterviewCompleted: this.getCountByStatus(statusCounts, 'InterviewCompleted') || 0,
+              ReviewPending: this.getCountByStatus(statusCounts, 'ReviewPending') || this.getCountByStatus(statusCounts, 'FeedbackPending') || 0,
+              Rejected: this.getCountByStatus(statusCounts, 'Rejected') || 0,
+            };
+            console.log('Mapped interview card data:', this.interviewCardData);
+
+
+            const totalInterviews = this.getJobInterviewTotal();
+            if (totalInterviews === 0 && (startDate || endDate)) {
+              this.getDashboardSummaryWithoutDateFilter();
+            }
+          } else {
+
+            if (startDate || endDate) {
+              this.getDashboardSummaryWithoutDateFilter();
+            }
+          }
+        }
+      },
+      error: (err: any) => {
+        this.loadingService.hideLoading();
+      }
+    })
+  }
+
+
+  getDashboardSummaryWithoutDateFilter() {
+    this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.userID || this.loginData?.userID, '', '').subscribe({
+      next: (res: any) => {
+        if (res.success && res.data && res.data.interviewsDataSummaryDTOs) {
+          this.interviewDataSummary = res.data;
+          const statusCounts = res.data.interviewsDataSummaryDTOs;
+          this.interviewCardData = {
+            FinalSelection: this.getCountByStatus(statusCounts, 'FinalSelection') || this.getCountByStatus(statusCounts, 'FinalReview') || 0,
+            Cancelled: this.getCountByStatus(statusCounts, 'Cancelled') || 0,
+            InterviewScheduled: this.getCountByStatus(statusCounts, 'InterviewScheduled') || 0,
+            InterviewCompleted: this.getCountByStatus(statusCounts, 'InterviewCompleted') || 0,
+            ReviewPending: this.getCountByStatus(statusCounts, 'ReviewPending') || this.getCountByStatus(statusCounts, 'FeedbackPending') || 0,
+            Rejected: this.getCountByStatus(statusCounts, 'Rejected') || 0,
+          };
+        }
+      },
+      error: (err: any) => {
+
+      }
+    });
+  }
+
+  getAvailableBalance(): void {
+
+    const filterForm = {
+      pageOffSet: 1,
+      pageSize: 10,
+      startDate: null,
+      endDate: null,
+      interviewerUserID: Number(this.userID || this.loginData?.userID),
+      searchParameter: '',
+      sortBy: null
+    };
+
+    this.interviewerService.getcompletedinterviews(filterForm).subscribe({
+      next: (res: any) => {
+        if (res.success && res.data) {
+          this.availableBalance = res.data.avilableBalance || 0;
+        }
+      },
+      error: (err: any) => {
+        console.error('Error fetching available balance:', err);
+        this.availableBalance = 0;
+      }
+    });
+  }
+
+
+  getCountByStatus(statusArray: any[], status: string): number {
+    if (!statusArray || !Array.isArray(statusArray)) {
+      return 0;
+    }
+    const statusItem = statusArray.find((item: any) => item.status === status);
+    return statusItem ? statusItem.count : 0;
+  }
 }

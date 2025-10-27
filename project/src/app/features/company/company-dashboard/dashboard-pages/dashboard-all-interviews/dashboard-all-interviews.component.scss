@@ -6,6 +6,17 @@
   border: 1px solid #e6e6e6;
 }
 
+// Interviewer dashboard specific styling
+:host-context(.interviewer-dashboard) .job-postings-container {
+  height: 405px;
+  overflow: auto;
+}
+
+:host-context(.interviewer-dashboard) .calendar-header {
+  padding: 20px;
+  padding-bottom: 0px;
+}
+
 .calendar-header {
   display: flex;
   justify-content: space-between;
@@ -56,6 +67,18 @@
 
 .legend-dot.coding {
   background: #52ABD7;
+  width: 8px;
+  height: 8px;
+}
+
+.legend-dot.available {
+  background: #52ABD7;
+  width: 8px;
+  height: 8px;
+}
+
+.legend-dot.interviews {
+  background: #EDCA05;
   width: 8px;
   height: 8px;
 }
@@ -201,6 +224,14 @@
   color: #52ABD7;
 }
 
+.count.available {
+  color: #52ABD7;
+}
+
+.count.interviews {
+  color: #EDCA05;
+}
+
 .count-divider {
   color: #bfc3c9;
   font-size: 1.1rem;
@@ -213,65 +244,78 @@
     gap: 8px;
     margin-bottom: 12px;
   }
+
   .calendar-legend-nav {
     flex-direction: column;
     gap: 12px;
     align-items: flex-start;
   }
+
   .calendar-legend {
     gap: 4px;
     font-size: 12px;
   }
+
   .legend-dot {
     width: 10px;
     height: 10px;
     margin-right: 4px;
   }
+
   .legend-dot.technical,
   .legend-dot.hr,
   .legend-dot.coding {
     width: 6px;
     height: 6px;
   }
+
   .legend-label {
     margin-right: 6px;
     font-size: 11px;
   }
+
   .calendar-nav {
     gap: 6px;
   }
+
   .calendar-nav-btn {
     width: 32px;
     height: 32px;
     font-size: 15px;
     padding: 0;
   }
+
   .calendar-table {
     min-width: 480px;
     font-size: 0.95rem;
   }
+
   .calendar-table th {
     padding: 6px 0 8px 0;
     font-size: 11px;
   }
+
   .calendar-table td {
     height: 44px;
     padding: 6px 4px 0 6px;
     font-size: 11px;
   }
+
   .date-num {
     font-size: 10px;
     margin-bottom: 2px;
   }
+
   .calendar-counts {
     gap: 4px;
     font-size: 10px;
   }
+
   .count {
     font-size: 10px;
   }
+
   .count-divider {
     font-size: 0.9rem;
   }
 }
-  

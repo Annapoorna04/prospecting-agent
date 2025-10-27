@@ -10,6 +10,12 @@
     display: flex;
     flex-direction: column;
   }
+
+  // Interviewer dashboard specific styling
+  :host-context(.interviewer-dashboard) .upcoming-interviews-container {
+    height: 405px;
+    overflow: auto;
+  }
   
   .job-postings-header {
     display: flex;

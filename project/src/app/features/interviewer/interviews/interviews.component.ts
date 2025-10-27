@@ -185,6 +185,7 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
   showReasonForCancelPopup: boolean = false;
   reasonForCancel: string = '';
   isInvalidCancelReason: boolean = true;
+  confirmationMessage: string = '';
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
     private fb: FormBuilder,
@@ -744,10 +745,8 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
       });
       return;
     }
+    this.confirmationMessage = 'Are you sure you want to reschedule this interview?';
     this.confirmationService.confirm({
-      message: 'Are you sure you want to reschedule this interview?',
-      header: 'Confirmation',
-      icon: 'pi pi-info-circle',
       accept: () => {
         this.commonService.CheckSlotAvailabilityForReschedule(interviewData.candidateID).subscribe({
           next: (res: any) => {

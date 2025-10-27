@@ -1,199 +1,109 @@
-<div class="page-container">
-   <div class="page-content color-bg">
+<div class="page-container interviewer-dashboard">
+   <div class="page-content color-bg" style="background: #FCFCFC;">
       <hb-header-navbar feature="interviewer"></hb-header-navbar>
-      <div class="container-fluid">
-         <div class="row pt-3">
-            <div class="col-md-12 d-flex justify-content-between align-items-center mt-3" *ngIf="loginData?.user">
-               <div class="d-flex flex-column">
-                  <span class="inner-title mb-0" style="font-weight: 600 !important;font-size: 30px !important;">
-                     Welcome, {{ loginData.user.firstName | customtitlecase}} {{
-                     loginData.user.lastname | customtitlecase}}
-                  </span>
-                  <label for="summary-exp">Here is summary of your experience.</label>
-               </div>
-
-               <div>
-                  <button icon="pi pi-filter" pButton class="p-button-outlined p-button-text filter-button"
-                     label="Filter" (click)="onFilter($event)"></button>
-               </div>
+      <div class="container-fluid dashboard-container" style="display: flex;flex-direction: column;gap: 0;">
+         <div class="d-flex flex-wrap gap-2" style="padding: 12px 0px 0px 4px; justify-content: space-between;">
+            <div *ngIf="loginData?.user">
+               <span class="inner-title mb-0">Welcome back, {{ loginData.user.firstName | customtitlecase }} {{
+                  loginData.user.lastname | customtitlecase }}!</span>
+               <p class="inner-title-description">Manage all your interviews from one place.</p>
             </div>
+            <!-- Search and Date Filter Section -->
+            <div class="filters-row d-flex justify-content-end align-items-end flex-wrap gap-3 mb-3"
+               style="margin-top: -4px;">
+               <!-- Profile Information and Available Balance - Always visible -->
+               <div class="d-flex gap-2" style="align-items: center; justify-content: end;">
+                  <div class="d-flex align-items-center gap-3">
 
-         </div>
-
-         <div class="dash-info-sections">
-            <div class="tile dash-info" (click)="onCardClick('schedule')">
-               <div class="dash-detail">
-                  <div class="count-info" style="color: #22BD52;">
-                     {{this.getInterviewData('InterviewScheduled')}}
-                  </div>
-                  <div class="name-info">Interviews Scheduled</div>
-               </div>
-               <div class="icon-container">
-                  <img src="assets/images/job-seeker-apply.svg" alt="js-apply">
-               </div>
-            </div>
-            <div class="tile dash-info" (click)="onCardClick('completed')">
-               <div class="dash-detail">
-                  <div class="count-info" style="color: #D85252;">
-                     {{this.getInterviewData('InterviewCompleted')}}
-                  </div>
-                  <div class="name-info">Interviews Completed</div>
-               </div>
-               <div class="icon-container">
-                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interview">
-               </div>
-            </div>
-            <div class="tile dash-info" (click)="onCardClick('cancelled')">
-               <div class="dash-detail">
-                  <div class="count-info" style="color: #4B78D1;">
-                     {{this.getInterviewData('Cancelled')}}
-                  </div>
-                  <div class="name-info">Interviews Cancelled</div>
-               </div>
-               <div class="icon-container">
-                  <img src="assets/images/teamwork.svg" alt="teamwork">
-               </div>
-            </div>
-            <div class="tile dash-info" style="cursor: unset">
-               <div class="dash-detail">
-                  <div class="count-info" style="color: #4B78D1;">
-                     {{this.interviewDataSummary?.feedBackPending || 0}}
-                  </div>
-                  <div class="name-info">Pending Interviewers Feedback</div>
-               </div>
-               <div class="icon-container">
-                  <img src="assets/images/interview-schedule-jobseeker.svg" alt="js-interviews">
-               </div>
-            </div>
-         </div>
-
-         <div class="bottom-info-sections">
-            <div class="today-interview">
-               <div class="section-header">
-                  <div class="icon-container">
-                     <img src="assets/images/interview-schedule-jobseeker.svg" alt="today-interviews">
-                  </div>
-                  <div class="bottom-head">Today's Interviews</div>
-               </div>
-               <div class="tile  mt-3 interview-main-div">
-                  <div class="tbl-interview">
-                     <div class="tbl-interview-heading">Job Seeker Name</div>
-                     <div class="tbl-interview-heading">Job Role</div>
-                     <div class="tbl-interview-heading">Status</div>
-                     <div class="tbl-interview-heading">Join Link</div>
-                     <ng-container *ngFor="let interviewData of interviewList; let i = index">
-                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
-                           [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">{{ interviewData.jobSeekerName }}</div>
-                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
-                           style="color: #22BD52;" [ngStyle]="{ 'background-color': i % 2 !== 0 ? '#E5F8E3' : '' }">
-                           {{ interviewData.jobTitle }}
-                        </div>
-                        <div (click)="onTodayInterviewClick(interviewData)" class="tbl-interview-body"
-                           [ngStyle]="{color: interviewData.status?.toLowerCase()?.includes('scheduled') ? '#22BD52' : '#CD0812','background-color': i % 2 !== 0 ? '#E5F8E3' : ''}">
-                           {{ getInterviewStatus(interviewData.status) }}
-                        </div>
-
-                        <div (click)="$event.stopPropagation()" class="tbl-interview-body">
-                           @if(interviewData.joinLink) {
-                           <a [href]="interviewData.joinLink" target="_blank" style="color: #22BD52;">
-                              <button class="join-button">
-                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="18" fill="currentColor"
-                                    viewBox="0 0 16 16" class="video-icon">
-                                    <path
-                                       d="M6.5 3.5A1.5 1.5 0 0 0 5 5v6a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 12 11V5a1.5 1.5 0 0 0-1.5-1.5h-4z" />
-                                    <path d="M14 4.5v7l-3-3.5 3-3.5z" />
-                                 </svg>
-                                 Join
-                              </button>
-                           </a>
-                           } @else {
-                           <span class="text-gray-400">N/A</span>
-                           }
-                        </div>
-                     </ng-container>
-                  </div>
-                  @if(!!!interviewList.length) {
-                  <div style="padding-top: 20px;font-size: 20px;">No records available.</div>
-                  }
-               </div>
-            </div>
-            <div class="upcoming-interview">
-               <div class="section-header">
-                  <div class="icon-container">
-                     <img src="assets/images/calendar_today.svg" alt="upcoming-interviews">
-                  </div>
-                  <div class="bottom-head">Upcoming Interviews</div>
-               </div>
-               <div class="up-interview">
-                  <div class="tile  info-upcoming mt-3 first-upcoming">
-                     <div class="upcoming-first">
-                        @if(!!upcomingInterview.length){
-                        <div style="
-                           grid-template-columns: 72px 1fr;
-                           display: grid;
-                           gap: 12px;cursor: pointer;
-                        " *ngFor="let upcomeData of upcomingInterview;let i=index"
-                           (click)="onUpcomingInterviewClick(upcomeData)">
-
-                           @if(!upcomeData.hasOwnProperty('profileInitials'))
-                           {
-                           <div>
-                              <img [src]="upcomeData.profileLink" alt="profile"
-                                 style="width: 72px;height:72px;border-radius: 50%;">
-                           </div>
-                           }
-                           @else {
-                           <div class="nameInitials">{{upcomeData.profileInitials}}</div>
-                           }
-                           <div style="display: flex;
-                              flex-direction: column;
-                              gap: 10px; flex-grow: 1;">
-                              <div class="label-bold">{{upcomeData.jobSeekerName}}</div>
-
-                              <div class="icon-description-collect">
-                                 <div class="icon-desc">
-                                    <label for="date-calender">
-                                       <img src="assets/images/calendar_today.svg" alt="calender">
-                                    </label>
-                                    <div style="white-space: break-spaces;max-width: 400px;">{{upcomeData.localDate | date: 'YYYY-MM-dd'}}</div>
-                                 </div>
-                                 <div class="icon-desc">
-                                    <label for="date-calender">
-                                       <img src="assets/images/acute.svg" alt="acute">
-                                    </label>
-                                    <div>{{upcomeData.localTime}}</div>
-                                 </div>
-                              </div>
-                           </div>
-                        </div>
-                        }
-                        @else {
-                        <div style="font-size: 20px;">
-                           No upcoming interviews.
-                        </div>
-                        }
+                     <div>
+                        <hb-pending-profile-information></hb-pending-profile-information>
+                     </div>
+                     <!-- Available Balance with Wallet Icon -->
+                     <div class="d-flex align-items-center gap-2"
+                        style="background: #f8f9fa; padding: 8px 12px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <img src="assets/images-v2/wallet1.svg" alt="Wallet" width="20" height="20" />
+                        <span style="font-weight: 600; color: #333; font-size: 14px;">${{ availableBalance }}</span>
                      </div>
                   </div>
-                  <div class="tile info-upcoming mt-3" style="scrollbar-width: none; scrollbar-color: none;overflow: auto;">
-                     <p-calendar appendTo="body" [style]="{'width':'98%'}" [inputStyle]="{'width':'98%'}"
-                        class="max-w-full weekPicker" [inline]="true" [(ngModel)]="selectedDateCalendar"
-                        [ngModelOptions]="{standalone: true}" (ngModelChange)="highlightDates()"
-                        (onSelect)="onChangeEndDate($event)" [dateFormat]="'yy-mm-ddTHH:MM:ss.lZ'"
-                        (onMonthChange)="onMonthChange($event)"></p-calendar>
+               </div>
+            </div>
+         </div>
+
+         <!-- interviewer dashboard components -->
+         <div class="dashboard-cardlist-section">
+            <div class="dashboard-cardlist-parent">
+               <hb-interviews-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                  [isInterviewerContext]="true"></hb-interviews-upcoming-interviews>
+               <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                  (onStartLoading)="onChildComponentStartLoading()"
+                  (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>
+            </div>
+            <div class="dashboard-graph-section">
+               <div class="dashboard-summary-container" style="width: 100% !important;">
+                  <div class="dashboard-summary-row">
+                     <!-- Total Interviews -->
+                     <div class="dashboard-summary-col">
+                        <div class="summary-total-card" style="width: 100% !important;"
+                           [ngStyle]="{ 'cursor' : getJobInterviewTotal() > 0 ? 'pointer' : 'default' }"
+                           (click)=" getJobInterviewTotal() > 0 ? navigateToInterview('') : ''">
+                           <div class="summary-total-value">{{
+                              getJobInterviewTotal() }}</div>
+                           <div class="summary-total-label">Total Interviews</div>
+                        </div>
+                        <div class="summary-status-row">
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.InterviewScheduled  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.InterviewScheduled  > 0 ? navigateToInterview('InterviewScheduled') : ''">
+                              <div class="status-value">{{interviewCardData.InterviewScheduled}}</div>
+                              <div class="status-label">Scheduled</div>
+                           </div>
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.Cancelled  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.Cancelled  > 0 ? navigateToInterview('Cancelled') : ''">
+                              <div class="status-value">{{interviewCardData.Cancelled}}</div>
+                              <div class="status-label">Cancelled</div>
+                           </div>
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.InterviewCompleted  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.InterviewCompleted  > 0 ? navigateToInterview('InterviewCompleted') : ''">
+                              <div class="status-value">{{interviewCardData.InterviewCompleted}}</div>
+                              <div class="status-label">Completed</div>
+                           </div>
+                        </div>
+                        <div class="summary-status-row">
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.ReviewPending  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.ReviewPending  > 0 ? navigateToInterview('ReviewPending') : ''">
+                              <div class="status-value">{{interviewCardData.ReviewPending}}</div>
+                              <div class="status-label">Review Pending</div>
+                           </div>
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.Rejected  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.Rejected  > 0 ? navigateToInterview('Rejected') : ''">
+                              <div class="status-value">{{interviewCardData.Rejected}}</div>
+                              <div class="status-label">Rejected</div>
+                           </div>
+                           <div class="summary-status-card"
+                              [ngStyle]="{ 'cursor' : interviewCardData.FinalSelection  > 0 ? 'pointer' : 'default' }"
+                              (click)=" interviewCardData.FinalSelection  > 0 ? navigateToInterview('FinalSelection') : ''">
+                              <div class="status-value">{{interviewCardData.FinalSelection}}</div>
+                              <div class="status-label">Final Selection</div>
+                           </div>
+                        </div>
+                     </div>
                   </div>
                </div>
+               <hb-pending-action [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
+                  [isInterviewerContext]="true" (onStartLoading)="onChildComponentStartLoading()"
+                  (onFinishLoading)="onChildComponentFinishLoading()"></hb-pending-action>
             </div>
          </div>
       </div>
-
-
       <hb-email-footer></hb-email-footer>
    </div>
 </div>
 
-<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{
-   'color': 'red'
-}">
+<p-overlayPanel #op [dismissable]="false" [showCloseIcon]="true" [appendTo]="'body'" [style]="{'color': 'red'}">
    <div style="padding: 20px;">
       <span style="color: #22BD52; font-size: 14px;">Date Filter</span>
       <div class="d-flex mt-1">
@@ -205,6 +115,5 @@
          <button pButton class="p-button-outlined  p-button-danger" label="Clear" (click)="clearFilter()"></button>
       </div>
    </div>
-
 </p-overlayPanel>
 <hb-spinner></hb-spinner>
