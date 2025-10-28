@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, inject, Inject, Input, OnInit, PLATFORM_ID, Renderer2, ViewChild } from '@angular/core';
-import { Router, NavigationStart } from '@angular/router';
+import { Router, NavigationStart, NavigationEnd } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, tap } from 'rxjs';
 import { ICurrentUser } from '../../../../core/interfaces/current-user';
@@ -89,7 +89,7 @@ export class HeaderNavbarComponent implements OnInit {
 
   // Search functionality for Job Search page
   searchValue: string = '';
-  suggestions: string[] = [];
+  suggestions: any[] = [];
   isJobSearchPage: boolean = false;
   
   constructor(public commonService: CommonService,
@@ -263,7 +263,7 @@ export class HeaderNavbarComponent implements OnInit {
     
     // Listen for route changes to update search bar visibility
     this.router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
+      if (event instanceof NavigationEnd) {
         this.checkIfJobSearchPage();
       }
     });
@@ -419,41 +419,70 @@ export class HeaderNavbarComponent implements OnInit {
     this.isJobSearchPage = this.router.url.includes('/jobseeker/candidate-jobs');
   }
 
+  onSearchFocus(): void {
+    // When user focuses on search input and not on job search page, navigate to job search page
+    if (!this.isJobSearchPage) {
+      this.router.navigate(['/jobseeker/candidate-jobs']);
+    }
+  }
+
   onSearch(event: any): void {
-    // This will be handled by the candidate-jobs component
-    // We'll emit an event or use a service to communicate
     const searchQuery = event.query;
-    if (searchQuery && searchQuery.length > 2) {
-      // Mock suggestions - in real implementation, this would come from an API
-      this.suggestions = [
-        'Senior AI Engineer',
-        'AI Developer',
-        'Machine Learning Engineer',
-        'Data Scientist',
-        'Software Engineer',
-        'Full Stack Developer',
-        'Frontend Developer',
-        'Backend Developer'
-      ].filter(suggestion => 
-        suggestion.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+    
+    // If not on job search page, navigate first
+    if (!this.isJobSearchPage) {
+      this.router.navigate(['/jobseeker/candidate-jobs']).then(() => {
+        // After navigation, get suggestions
+        this.fetchJobSuggestions(searchQuery);
+      });
+    } else {
+      // Already on job search page, just get suggestions
+      this.fetchJobSuggestions(searchQuery);
+    }
+  }
+
+  fetchJobSuggestions(searchQuery: string): void {
+    if (searchQuery && searchQuery.length > 0) {
+      // Get real job suggestions from API
+      this.commonService.getJobSuggestions(searchQuery).subscribe({
+        next: (res: any) => {
+          if (res?.data && Array.isArray(res.data)) {
+            this.suggestions = res.data;
+          } else {
+            this.suggestions = [];
+          }
+        },
+        error: (err: Error) => {
+          this.suggestions = [];
+        }
+      });
     } else {
       this.suggestions = [];
     }
   }
 
   onSearchSubmit(): void {
-    // Navigate to job search page with search query if not already there
-    if (!this.isJobSearchPage) {
-      this.router.navigate(['/jobseeker/candidate-jobs'], { 
-        queryParams: { search: this.searchValue } 
-      });
-    } else {
-      // If already on job search page, trigger search in the component
-      // This could be done via a service or event emitter
+    // Always navigate to job search page and trigger search
+    if (!this.searchValue || this.searchValue.trim() === '') {
+      return;
+    }
+    
+    // Check if already on job search page
+    if (this.isJobSearchPage) {
+      // If already on job search page, trigger search via custom event
       window.dispatchEvent(new CustomEvent('jobSearch', { 
         detail: { searchValue: this.searchValue } 
       }));
+    } else {
+      // Navigate to job search page - the component will pick up the searchValue from localStorage
+      this.router.navigate(['/jobseeker/candidate-jobs']).then(() => {
+        // After navigation, trigger the search
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('jobSearch', { 
+            detail: { searchValue: this.searchValue } 
+          }));
+        }, 100);
+      });
     }
   }
 

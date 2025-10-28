@@ -575,7 +575,11 @@ export class CommonService {
   getUserCertificates(userId: number): Observable<any> {
     const url = `${environment.aggBaseUrl}/common/getusercertificate?userID=${userId}`;
     return this.http.get<any>(url);
-}
+  }
+
+  getJobSuggestions(searchParam: string): Observable<any> {
+    return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

@@ -45,8 +45,8 @@
                     </ul>
                 </div>
                 
-                <!-- Search Bar - Right side, only show on Job Search page for candidates -->
-                <div class="search-section" *ngIf="isJobSearchPage && loggedInUser?.userType === 'CANDIDATE'">
+                <!-- Search Bar - Right side, always visible for candidates -->
+                <div class="search-section" *ngIf="userTypeString === 'CANDIDATE'">
                     <div class="job-search-bar">
                         <div class="search-container">
                             <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -59,6 +59,7 @@
                                 [suggestions]="suggestions" 
                                 (completeMethod)="onSearch($event)" 
                                 (onSelect)="onSearchSubmit()"
+                                (onFocus)="onSearchFocus()"
                                 (keydown.enter)="onSearchSubmit()"
                                 placeholder="Search Job Here"
                                 class="search-input"/>

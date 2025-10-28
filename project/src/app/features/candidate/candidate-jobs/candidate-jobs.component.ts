@@ -281,6 +281,8 @@ export class CandidateJobsComponent {
     // Safely clone salaryRange with fallback
     this.clonedSalaryRange = this.salaryRange ? JSON.parse(JSON.stringify(this.salaryRange)) : [this.MIN_SALARY, this.MAX_SALARY];
     
+    console.log('Job Search Screen Payload:', this.jobSearcherPayload);
+    
     if (this.clientPage) {
       this.candidateService.searchJobsClient(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
@@ -300,6 +302,14 @@ export class CandidateJobsComponent {
     } else {
       this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
+          console.log('Job Search Screen API Response:', res);
+          console.log('Total jobs received:', res?.data?.searchJobDataList?.length);
+          console.log('First 3 jobs:', res?.data?.searchJobDataList?.slice(0, 3).map(j => ({ 
+            title: j.title, 
+            postedDate: j.postedDate,
+            jobPostID: j.jobPostID 
+          })));
+          
           this.searchJobResponse = res;
           this.loading = false;
           this.salaryRange = this.clonedSalaryRange;

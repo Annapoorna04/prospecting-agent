@@ -23,7 +23,7 @@ export class AiJobMatchesComponent implements OnInit {
 
   loadJobMatches(): void {
     
-    // Prepare the payload for the API
+    // Prepare the payload for the API - matching job search screen exactly
     const payload: JobSearcher = {
       jobTitle: null,
       cityID: [],
@@ -35,16 +35,37 @@ export class AiJobMatchesComponent implements OnInit {
       modeOfWork: [],
       jobTypeID: [],
       pageOffSet: 1,
-      sortByNew: true,
+      sortByNew: false,
       companyCode: null,
       userID: this.candidateService.getUserID(),
       searchParam: ''
     };
+    
+    console.log('AI Job Matches Payload:', payload);
 
-    this.candidateService.searchPostedJWithParamAppliedJobsOnly(payload).subscribe({
+    this.candidateService.searchjobswithparam(payload).subscribe({
       next: (response) => {
+        console.log('AI Job Matches API Response:', response);
+        console.log('Total jobs received:', response?.data?.searchJobDataList?.length);
+        
         if (response.success && response.data.searchJobDataList) {
-          this.jobMatches = response.data.searchJobDataList.map((job: any) => ({
+          // Sort by match percentage (highest first) to get BEST matches
+          const sortedJobs = response.data.searchJobDataList.sort((a: any, b: any) => {
+            const matchA = (a as any).matchPercentage || 0;
+            const matchB = (b as any).matchPercentage || 0;
+            return matchB - matchA; // Descending order (highest match first)
+          });
+          
+          // Take only top 10 best matches
+          const top10Jobs = sortedJobs.slice(0, 10);
+          
+          console.log('Top 10 best matches:', top10Jobs.map((j: any) => ({ 
+            title: j.title, 
+            matchPercentage: j.matchPercentage,
+            jobPostID: j.jobPostID 
+          })));
+          
+          this.jobMatches = top10Jobs.map((job: any) => ({
             ...job,
             // Format the posted date
             formattedPostedDate: moment(job.postedDate).fromNow(),

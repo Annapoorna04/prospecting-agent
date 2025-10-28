@@ -237,9 +237,31 @@
         </svg>
         <h3>No jobs found</h3>
         <p>Try adjusting your preferences or expanding the search radius</p>
-        <button class="primary-btn" (click)="milesRadius = 200; onMilesChange()" type="button">
-          Expand to 200 miles
+        <button class="primary-btn" (click)="clearAllFilters()" type="button">
+          Clear filters and try again
         </button>
+      </div>
+
+      <!-- Background Loading Progress Indicator -->
+      <div class="background-loading-indicator" *ngIf="isLoadingMore">
+        <div class="loading-bar-container">
+          <div class="loading-info">
+            <span class="loading-icon">⏳</span>
+            <span class="loading-text">Loading more jobs in background... {{ loadingProgress }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="loadingProgress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Pagination Component -->
+      <div class="pagination-container" *ngIf="!loading && totalPages > 0">
+        <app-custom-pagination 
+          [currentPage]="getCurrentPage()" 
+          [totalPages]="totalPages"
+          (pageChange)="paginateList($event)">
+        </app-custom-pagination>
       </div>
     </div>
 
@@ -266,11 +288,11 @@
             <button 
               *ngFor="let city of filteredCities" 
               class="location-pill" 
-              [class.active]="selectedLocations.includes(city.cityID)"
+              [class.active]="getSelectedLocations().includes(city.cityID)"
               (click)="toggleLocation(city.cityID, city.cityName)"
               type="button">
               <span class="pill-text">{{ city.cityName }}</span>
-              <svg *ngIf="selectedLocations.includes(city.cityID)" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <svg *ngIf="getSelectedLocations().includes(city.cityID)" width="12" height="12" viewBox="0 0 12 12" fill="none">
                 <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </button>
@@ -308,15 +330,17 @@
               type="number" 
               placeholder="min" 
               class="salary-input"
-              [(ngModel)]="minSalary"
-              (input)="onSalaryChange()">
+              [value]="filterForm.get('minSalary')?.value"
+              (input)="filterForm.patchValue({ minSalary: $any($event.target).value })"
+              (blur)="onSalaryChange()">
             <span class="salary-separator">to</span>
             <input 
               type="number" 
               placeholder="max" 
               class="salary-input"
-              [(ngModel)]="maxSalary"
-              (input)="onSalaryChange()">
+              [value]="filterForm.get('maxSalary')?.value"
+              (input)="filterForm.patchValue({ maxSalary: $any($event.target).value })"
+              (blur)="onSalaryChange()">
           </div>
         </div>
 
@@ -324,7 +348,7 @@
         <div class="preference-section">
           <label class="preference-label">Job posted</label>
           <div class="job-posted-dropdown">
-            <select [(ngModel)]="selectedPostedTime" (change)="onPostedTimeChange()" class="posted-select">
+            <select [value]="filterForm.get('jobPostedTime')?.value" (change)="filterForm.patchValue({ jobPostedTime: $any($event.target).value }); onPostedTimeChange()" class="posted-select">
               <option value="month">This month</option>
               <option value="week">Last Week</option>
               <option value="15days">Last 15 days</option>
@@ -341,21 +365,21 @@
           <div class="sort-options">
             <button 
               class="sort-option" 
-              [class.active]="sortBy === 'matchPercentage'"
+              [class.active]="filterForm.get('sortBy')?.value === 'matchPercentage'"
               (click)="onSortChange('matchPercentage')"
               type="button">
               Best Match
             </button>
             <button 
               class="sort-option" 
-              [class.active]="sortBy === 'postedDate'"
+              [class.active]="filterForm.get('sortBy')?.value === 'postedDate'"
               (click)="onSortChange('postedDate')"
               type="button">
               Newest
             </button>
             <button 
               class="sort-option" 
-              [class.active]="sortBy === 'salary'"
+              [class.active]="filterForm.get('sortBy')?.value === 'salary'"
               (click)="onSortChange('salary')"
               type="button">
               Salary
