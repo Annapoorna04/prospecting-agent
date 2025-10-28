@@ -58,7 +58,7 @@
    grid-template-columns: 4fr 2fr;
    grid-template-rows: auto auto auto;
    gap: 24px;
-   padding: 24px; /* Increased to accommodate wider welcome section */
+   padding: 0 12px; /* Increased to accommodate wider welcome section */
    margin: 0 auto;
    
    /* Grid Areas */
@@ -87,7 +87,6 @@
 /* Grid Area Assignments */
 .welcome-section-wrapper {
    grid-area: welcome;
-   margin: 0 -24px; /* Negative margin to extend beyond grid padding */
    
    @media (max-width: 768px) {
       margin: 0 -16px;

@@ -110,119 +110,14 @@
             
             <!-- Match Score -->
             <div class="match-score">
-              <div class="match-percentage">{{ job.matchPercentage }}%</div>
-              <div class="match-text">Match</div>
+              <div class="match-header">
+                <span class="match-percentage">{{ job.matchPercentage }}%</span>
+                <span class="match-text">Match</span>
+              </div>
               <div class="match-reasons">
-                <span class="match-reason">Experience</span>
-                <span class="match-reason">Skills</span>
-                <span class="match-reason">Location</span>
-                <span class="match-reason">Education</span>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Hover Overlay - Match Breakdown -->
-          <div class="job-match-hover-overlay">
-            <div class="hover-content">
-              <!-- Left Section - Match Breakdown -->
-              <div class="match-breakdown-section">
-                <div class="breakdown-header">
-                  <svg width="18" height="22" viewBox="0 0 18 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15.7154 9.53167C12.2177 8.56981 11.4903 7.84468 10.5244 4.362C10.4937 4.25123 10.3927 4.17485 10.2776 4.17485C10.1626 4.17485 10.0616 4.25124 10.0309 4.362C9.06508 7.84533 8.33694 8.5697 4.83987 9.53167C4.72865 9.56223 4.65259 9.66281 4.65259 9.77739C4.65259 9.89197 4.72929 9.99255 4.83987 10.0231C8.3376 10.985 9.06496 11.7101 10.0309 15.1928C10.0616 15.3035 10.1626 15.3799 10.2776 15.3799C10.3927 15.3799 10.4937 15.3035 10.5244 15.1928C11.4902 11.7094 12.2183 10.9851 15.7154 10.0231C15.8266 9.99255 15.9027 9.89197 15.9027 9.77739C15.9027 9.66281 15.826 9.56223 15.7154 9.53167Z" fill="url(#paint0_linear_6272_10709)"/>
-                    <path d="M4.66315 8.31716C4.69383 8.42792 4.79483 8.5043 4.90988 8.5043C5.02493 8.5043 5.12593 8.42791 5.15661 8.31716C5.60406 6.70408 5.91534 6.39403 7.53506 5.94849C7.64629 5.91793 7.72235 5.81735 7.72235 5.70277C7.72235 5.58819 7.64564 5.48761 7.53506 5.45706C5.91533 5.01145 5.60399 4.70208 5.15661 3.08839C5.12593 2.97763 5.02493 2.90125 4.90988 2.90125C4.79483 2.90125 4.69383 2.97763 4.66315 3.08839C4.2157 4.70146 3.90442 5.01152 2.28469 5.45706C2.17347 5.48761 2.09741 5.58819 2.09741 5.70277C2.09741 5.81735 2.17412 5.91793 2.28469 5.94849C3.90443 6.3941 4.21577 6.70346 4.66315 8.31716Z" fill="url(#paint1_linear_6272_10709)"/>
-                    <path d="M7.91857 13.9885C6.55962 13.6148 6.29883 13.3551 5.92368 12.0018C5.893 11.8911 5.792 11.8147 5.67695 11.8147C5.5619 11.8147 5.4609 11.8911 5.43022 12.0018C5.055 13.3552 4.79421 13.6149 3.43533 13.9885C3.32411 14.0191 3.24805 14.1196 3.24805 14.2342C3.24805 14.3488 3.32475 14.4494 3.43533 14.4799C4.79428 14.8536 5.05507 15.1133 5.43022 16.4666C5.4609 16.5774 5.5619 16.6538 5.67695 16.6538C5.792 16.6538 5.893 16.5774 5.92368 16.4666C6.2989 15.1133 6.55969 14.8536 7.91857 14.4799C8.02979 14.4494 8.10585 14.3488 8.10585 14.2342C8.10585 14.1196 8.02915 14.0191 7.91857 13.9885Z" fill="url(#paint2_linear_6272_10709)"/>
-                    <defs>
-                      <linearGradient id="paint0_linear_6272_10709" x1="10.2776" y1="4.17485" x2="10.2776" y2="15.3799" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#22BD52"/>
-                        <stop offset="1" stop-color="#004D73"/>
-                      </linearGradient>
-                      <linearGradient id="paint1_linear_6272_10709" x1="4.90988" y1="2.90125" x2="4.90988" y2="8.5043" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#22BD52"/>
-                        <stop offset="1" stop-color="#004D73"/>
-                      </linearGradient>
-                      <linearGradient id="paint2_linear_6272_10709" x1="5.67695" y1="11.8147" x2="5.67695" y2="16.6538" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#22BD52"/>
-                        <stop offset="1" stop-color="#004D73"/>
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  <h3>Why this job is a match for you</h3>
-                </div>
-                
-                <div class="match-metrics">
-                  <div class="metric-item">
-                    <div class="spinner-container">
-                      <svg width="55" height="55" viewBox="0 0 55 55" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="27.5" cy="27.5" r="25" stroke="#F3F4F6" stroke-width="4" fill="none"/>
-                        <circle cx="27.5" cy="27.5" r="25" 
-                                stroke="#EDCA05" 
-                                stroke-width="4" 
-                                fill="none" 
-                                stroke-linecap="round"
-                                [attr.stroke-dasharray]="getCircumference()"
-                                [attr.stroke-dashoffset]="getCircumference() - (getCircumference() * (job.workExperienceMatch || 90) / 100)"
-                                transform="rotate(-90 27.5 27.5)"/>
-                      </svg>
-                      <span class="progress-text">{{ job.workExperienceMatch || 90 }}%</span>
-                    </div>
-                    <span class="metric-label">Work Experience</span>
-                  </div>
-                  
-                  <div class="metric-item">
-                    <div class="spinner-container">
-                      <svg width="55" height="55" viewBox="0 0 55 55" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="27.5" cy="27.5" r="25" stroke="#F3F4F6" stroke-width="4" fill="none"/>
-                        <circle cx="27.5" cy="27.5" r="25" 
-                                stroke="#EDCA05" 
-                                stroke-width="4" 
-                                fill="none" 
-                                stroke-linecap="round"
-                                [attr.stroke-dasharray]="getCircumference()"
-                                [attr.stroke-dashoffset]="getCircumference() - (getCircumference() * (job.skillsMatch || 70) / 100)"
-                                transform="rotate(-90 27.5 27.5)"/>
-                      </svg>
-                      <span class="progress-text">{{ job.skillsMatch || 70 }}%</span>
-                    </div>
-                    <span class="metric-label">Skills</span>
-                  </div>
-                  
-                  <div class="metric-item">
-                    <div class="spinner-container">
-                      <svg width="55" height="55" viewBox="0 0 55 55" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="27.5" cy="27.5" r="25" stroke="#F3F4F6" stroke-width="4" fill="none"/>
-                        <circle cx="27.5" cy="27.5" r="25" 
-                                stroke="#EDCA05" 
-                                stroke-width="4" 
-                                fill="none" 
-                                stroke-linecap="round"
-                                [attr.stroke-dasharray]="getCircumference()"
-                                [attr.stroke-dashoffset]="getCircumference() - (getCircumference() * (job.locationMatch || 100) / 100)"
-                                transform="rotate(-90 27.5 27.5)"/>
-                      </svg>
-                      <span class="progress-text">{{ job.locationMatch || 100 }}%</span>
-                    </div>
-                    <span class="metric-label">Location</span>
-                  </div>
-                  
-                 
-                </div>
-              </div>
-              
-              <!-- Right Section - Overall Match Score -->
-              <div class="overall-match-section">
-                <div class="match-score-container">
-                  <div class="overall-percentage">{{ job.matchPercentage || 90 }}%</div>
-                  <div class="overall-label">Match</div>
-                  
-                  <div class="match-reasons-list">
-                    <ul>
-                      <li><span class="bullet">•</span>Experience</li>
-                      <li><span class="bullet">•</span>Skills</li>
-                      <li><span class="bullet">•</span>Location</li>
-                      <li><span class="bullet">•</span>Education</li>
-                    </ul>
-                  </div>
-                </div>
+                <span class="match-reason">• Experience</span>
+                <span class="match-reason">• Skills</span>
+                <span class="match-reason">• Location</span>
               </div>
             </div>
           </div>
