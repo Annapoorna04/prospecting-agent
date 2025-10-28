@@ -25,7 +25,7 @@
 }
 
 :host-context(.interviewer-dashboard) .job-postings-container {
-  min-height: 327px;
+  min-height: 338px;
 }
 
 .empty-state-icon {
@@ -51,7 +51,7 @@
 .job-postings-container {
   background: #fff;
   border-radius: 24px;
-  padding: 20px;
+  padding: 18px;
   max-width: 1600px;
   border: 1px solid #e6e6e6;
   padding-bottom: 24px;
@@ -90,7 +90,7 @@
 }
 
 .job-card {
-  padding: 20px;
+  padding: 18px;
   min-width: 300px;
   max-width: 300px;
   flex: 1 1 350px;
@@ -199,7 +199,7 @@
   color: white;
   border: none;
   border-radius: 24px;
-  padding: 8px 16px;
+  padding: 6px 16px;
   font-family: Poppins;
   font-size: 12px;
   font-weight: 500;

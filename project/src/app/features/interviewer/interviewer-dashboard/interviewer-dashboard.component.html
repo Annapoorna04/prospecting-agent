@@ -33,7 +33,7 @@
          <div class="dashboard-cardlist-section">
             <div class="dashboard-cardlist-parent">
                <hb-interviews-upcoming-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
-                  [isInterviewerContext]="true" [interviewerDashboardData]="getInterviewerDashboardData()"></hb-interviews-upcoming-interviews>
+                  [isInterviewerContext]="true"></hb-interviews-upcoming-interviews>
                <hb-dashboard-all-interviews [selectedUser]="selectedUser" [dateFilterParams]="dateFilterParams"
                   (onStartLoading)="onChildComponentStartLoading()"
                   (onFinishLoading)="onChildComponentFinishLoading()"></hb-dashboard-all-interviews>

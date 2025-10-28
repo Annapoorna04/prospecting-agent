@@ -917,4 +917,10 @@ export class InterviewsInterviewerComponent implements OnInit, OnChanges {
     this.filterForm.patchValue({ pageOffSet: page });
     this.fetchAllInterviews();
   }
+
+  joinInterview(interviewData: any): void {
+    if (interviewData.joinLink && isPlatformBrowser(this.platformId)) {
+      window.open(interviewData.joinLink, '_blank', 'noopener,noreferrer');
+    }
+  }
 }

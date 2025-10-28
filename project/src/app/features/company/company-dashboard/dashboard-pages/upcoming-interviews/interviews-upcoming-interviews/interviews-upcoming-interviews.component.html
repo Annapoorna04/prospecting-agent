@@ -21,22 +21,22 @@
                     <div (click)="toggleMenu(i)" style="cursor: pointer; padding: 4px; border: none; background: none;">
                         <span class="material-symbols-outlined">more_vert</span>
                     </div>
-                    <div *ngIf="openMenuIndex === i" class="menu-list" style="position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; min-width: 120px;">
-                        <div (click)="onViewInterview(interview)" 
-                             style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
-                             class="menu-item">
+                    <div *ngIf="openMenuIndex === i" class="menu-list"
+                        style="position: absolute; right: 0; top: 100%; background: white; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 1000; min-width: 120px;">
+                        <div (click)="onViewInterview(interview)"
+                            style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
+                            class="menu-item">
                             View details
                         </div>
                         <div *ngIf="!(interview.interviewType == 1 || interview?.status == 'Rejected' || interview?.status == 'Failed' || interview?.status == 'InterviewCompleted' || interview.resheduleCount >= 2 || interview?.status == 'Rescheduled' || interview?.status == 'DecisionPending' || interview?.status == 'Shortlisted' || interview?.status?.toLowerCase()?.startsWith('cancel') || interview?.status === 'FeedbackPending')"
-                             (click)="rescheduleInterview(interview)" 
-                             style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
-                             class="menu-item">
+                            (click)="rescheduleInterview(interview)"
+                            style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
+                            class="menu-item">
                             Reschedule
                         </div>
                         <div *ngIf="!(interview.interviewType == 1 || interview?.status == 'Rejected' || interview?.status == 'Failed' || interview?.status == 'InterviewCompleted' || interview?.status == 'Rescheduled' || interview?.status == 'DecisionPending' || interview?.status == 'Shortlisted' || interview?.status?.toLowerCase()?.startsWith('cancel') || interview?.status === 'FeedbackPending')"
-                             (click)="onCancelInterview(interview)" 
-                             style="padding: 8px 12px; cursor: pointer;"
-                             class="menu-item">
+                            (click)="onCancelInterview(interview)" style="padding: 8px 12px; cursor: pointer;"
+                            class="menu-item">
                             Cancel
                         </div>
                     </div>
@@ -58,17 +58,15 @@
                     <img src="assets/images-v2/Clock_Dashboard.svg" alt="Clock Icon" class="job-card-icon" />
                     <span class="job-card-detail-text">{{ interview.formattedTime }}</span>
                 </div>
-                <div class="job-card-detail-row">
+                <!-- <div class="job-card-detail-row">
                     <span class="job-card-detail-text">Interviewer : <a (click)="redirectToInterviewer(interview)">{{
                             interview.interviewerName }}</a></span>
-                </div>
+                </div> -->
             </div>
 
             <div class="job-card-links">
                 <a class="view-resume-link" (click)="viewResume(interview)">View Resume</a>
-                <button *ngIf="isInterviewerContext && interview.joinLink" 
-                        class="join-now-button" 
-                        (click)="joinNow(interview)">
+                <button *ngIf="interview.showJoinNow" class="join-now-button" (click)="joinInterview(interview)">
                     Join Now
                 </button>
             </div>
@@ -92,16 +90,12 @@
 </div>
 
 <!-- Cancel Interview Popup -->
-<p-dialog header="Cancel Interview" [(visible)]="showReasonForCancelPopup" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false" styleClass="cancel-interview-dialog">
+<p-dialog header="Cancel Interview" [(visible)]="showReasonForCancelPopup" [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="false" styleClass="cancel-interview-dialog">
     <div class="cancel-interview-content">
         <p>Please provide a reason for cancelling this interview:</p>
-        <textarea 
-            [(ngModel)]="reasonForCancel" 
-            (input)="validateReasonForCancelInput()"
-            placeholder="Enter cancellation reason..."
-            rows="4" 
-            cols="50"
-            class="reason-textarea">
+        <textarea [(ngModel)]="reasonForCancel" (input)="validateReasonForCancelInput()"
+            placeholder="Enter cancellation reason..." rows="4" cols="50" class="reason-textarea">
         </textarea>
         <div *ngIf="isInvalidCancelReason" class="error-message">
             Please provide a reason for cancellation.
@@ -109,14 +103,17 @@
     </div>
     <ng-template pTemplate="footer">
         <div class="dialog-footer">
-            <button type="button" pButton label="Cancel" (click)="closesReasonForCancelPopup()" class="p-button-secondary"></button>
-            <button type="button" pButton label="Submit" (click)="addReasonForCancelAndSubmit()" [disabled]="isInvalidCancelReason" class="p-button-danger"></button>
+            <button type="button" pButton label="Cancel" (click)="closesReasonForCancelPopup()"
+                class="p-button-secondary"></button>
+            <button type="button" pButton label="Submit" (click)="addReasonForCancelAndSubmit()"
+                [disabled]="isInvalidCancelReason" class="p-button-danger"></button>
         </div>
     </ng-template>
 </p-dialog>
 
 <!-- Reschedule Interview Popup -->
-<p-dialog header="Reschedule Interview" [(visible)]="slotSelectionPopup" [modal]="true" [closable]="true" [draggable]="false" [resizable]="false" styleClass="reschedule-interview-dialog">
+<p-dialog header="Reschedule Interview" [(visible)]="slotSelectionPopup" [modal]="true" [closable]="true"
+    [draggable]="false" [resizable]="false" styleClass="reschedule-interview-dialog">
     <div class="reschedule-interview-content">
         <p>Select a new time slot for the interview:</p>
         <!-- Add slot selection component here if needed -->
@@ -128,7 +125,8 @@
     <ng-template pTemplate="footer">
         <div class="dialog-footer">
             <button type="button" pButton label="Cancel" (click)="closePopup()" class="p-button-secondary"></button>
-            <button type="button" pButton label="Reschedule" (click)="showLoading(true)" class="p-button-primary"></button>
+            <button type="button" pButton label="Reschedule" (click)="showLoading(true)"
+                class="p-button-primary"></button>
         </div>
     </ng-template>
 </p-dialog>

@@ -64,6 +64,11 @@
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <button
+                                        *ngIf="interviewData?.joinLink && interviewData?.status === 'InterviewScheduled'"
+                                        class="btn btn-success custom-button" (click)="joinInterview(interviewData)">
+                                        Join now
+                                    </button>
+                                    <button
                                         *ngIf="interviewData.interviewerFeedbackID == 0 && interviewData.interviewType == 2 && interviewData.status == 'FeedbackPending'"
                                         (click)="onAddFeedback(interviewData)" class="btn btn-success custom-button">
                                         Add feedback
