@@ -520,6 +520,8 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
   hasMoreData = true;
   isLoadingMore = false;
   private scrollContainer: HTMLElement | null = null;
+  expandedInterviewers: { [email: string]: boolean } = {};
+  maxVisibleSlots = 8;
   get hasAnyInterviewers(): boolean {
     return this.allInterviewers.length > 0;
   }
@@ -1822,6 +1824,9 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
 
 
     this.initializeInterviewerAvailabilityStatus();
+    setTimeout(() => {
+      this.refreshAllInterviewerAvailability();
+    }, 1000);
   }
 
 
@@ -2444,6 +2449,50 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
       this.cdr.detectChanges();
     }, 1000);
   }
+  private refreshInterviewerAvailability(interviewer: Interviewer): void {
+    if (!this.companyID || !interviewer.email || !this.jobPostID) {
+      return;
+    }
+    this.companyService.getAvailabilityForInterviewer(
+      interviewer.email,
+      this.jobPostID,
+      this.currentRound
+    ).subscribe({
+      next: (response: any) => {
+        if (response && response.success && response.data) {
+          interviewer.userAvailabilityDateTime = response.data.userAvailabilityDateTime || [];
+          interviewer.userAvailabilityDayTime = response.data.userAvailabilityDayTime || [];
+          interviewer.timeZoneName = response.data.timeZoneName || interviewer.timeZoneName;
+          interviewer.utcOffset = response.data.utcOffset || interviewer.utcOffset;
+          if (response.data.timeZoneName && response.data.utcOffset) {
+            const zoneIana = this.timezoneService.resolveToIana(response.data.timeZoneName);
+            const zoneAbbr = this.timezoneService.getTimezoneAbbreviation(zoneIana);
+            interviewer.zoneLabel = `${zoneIana} (${zoneAbbr})`;
+          }
+          const processedSlots = this.processInterviewerSlots(interviewer);
+          const matchingSlots = this.findMatchingSlots(processedSlots, interviewer);          
+          interviewer.availableSlots = processedSlots;
+          interviewer.matchingSlots = matchingSlots;
+          interviewer.isAvailable = true;
+          interviewer.availabilityChecked = true;          
+          this.refreshCurrentInterviewers();
+          this.cdr.detectChanges();
+        } else {
+        }
+      },
+      error: (error) => {
+      }
+    });
+  }
+
+  private refreshAllInterviewerAvailability(): void {
+    this.allInterviewers.forEach(interviewer => {
+      if (interviewer.email && !interviewer.isNewlyAddedFromSearch) {
+        this.refreshInterviewerAvailability(interviewer);
+      }
+    });
+  }
+
   private addInterviewerToMainList(interviewer: Interviewer, availabilityData: any): void {
     const existingInterviewerIndex = this.allInterviewers.findIndex(iv => iv.email === interviewer.email);
     if (existingInterviewerIndex !== -1) {
@@ -3020,6 +3069,36 @@ export class ScheduleInterViewTZV02Component implements OnInit, AfterViewInit, O
 
   trackByInterviewer(index: number, interviewer: Interviewer): string {
     return interviewer.email || (interviewer.name + interviewer.badge + index);
+  }
+  toggleSlotExpansion(interviewer: Interviewer): void {
+    if (interviewer.email) {
+      this.expandedInterviewers[interviewer.email] = !this.expandedInterviewers[interviewer.email];
+    }
+  }
+
+  isInterviewerExpanded(interviewer: Interviewer): boolean {
+    return interviewer.email ? this.expandedInterviewers[interviewer.email] || false : false;
+  }
+
+  getVisibleSlots(interviewer: Interviewer): any[] {
+    const slots = (interviewer.matchingSlots?.length ? interviewer.matchingSlots : interviewer.availableSlots) || [];
+    const isExpanded = this.isInterviewerExpanded(interviewer);
+    
+    if (isExpanded || slots.length <= this.maxVisibleSlots) {
+      return slots;
+    }
+    
+    return slots.slice(0, this.maxVisibleSlots);
+  }
+
+  hasMoreSlots(interviewer: Interviewer): boolean {
+    const slots = (interviewer.matchingSlots?.length ? interviewer.matchingSlots : interviewer.availableSlots) || [];
+    return slots.length > this.maxVisibleSlots;
+  }
+
+  getRemainingSlotsCount(interviewer: Interviewer): number {
+    const slots = (interviewer.matchingSlots?.length ? interviewer.matchingSlots : interviewer.availableSlots) || [];
+    return Math.max(0, slots.length - this.maxVisibleSlots);
   }
   onInterviewerTypeChange(selectedOption: any): void {
     this.selectedInterviewerTypeOption = selectedOption;

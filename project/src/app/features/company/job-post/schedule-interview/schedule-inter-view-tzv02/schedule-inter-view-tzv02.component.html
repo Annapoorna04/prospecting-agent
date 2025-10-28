@@ -353,13 +353,22 @@
                     {{ getInterviewerSlotsTitle(iv) }}
                   </div>
                   <div class="slot-row">
-                    <span class="pill" *ngFor="let s of (iv.matchingSlots?.length ? iv.matchingSlots : iv.availableSlots)"
+                    <span class="pill" *ngFor="let s of getVisibleSlots(iv)"
                       [class.matching]="getInterviewerSlotsTitle(iv) === 'Matching Slots' && isSlotMatching(iv, s)"
                       [class.dimmed]="isInterviewerSelected(iv) && !hasMatchingSlots(iv)"
                       [class.selected]="isInterviewerSlotSelected(iv, s)" [class.past]="s.isPast">
                       <!-- (click)="selectInterviewerAvailability(iv, {date: selectedDateQuick.toISOString().split('T')[0]}, s)"> -->
                       {{s.label}}
                     </span>
+                    
+                    <button class="pill slot-expand-btn-inline" *ngIf="hasMoreSlots(iv)" (click)="toggleSlotExpansion(iv)">
+                      <span *ngIf="!isInterviewerExpanded(iv)">
+                        ...{{ getRemainingSlotsCount(iv) }} more
+                      </span>
+                      <span *ngIf="isInterviewerExpanded(iv)">
+                        ...less
+                      </span>
+                    </button>
                   </div>
                 </div>
               </div>

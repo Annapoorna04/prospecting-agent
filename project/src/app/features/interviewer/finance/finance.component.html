@@ -1,203 +1,184 @@
 <div class="page-container">
     <hb-spinner></hb-spinner>
-    <div class="color-bg page-content" style="overflow: unset;">
+    <div class="page-content color-bg">
         <hb-header-navbar feature="interviewer"></hb-header-navbar>
 
-        <div class="container-fluid mt-3">
-            <p-tabView [(activeIndex)]="activeIndex">
-                <p-tabPanel header="Finance">
-                    <div class="color-bg" style="height: 100%;">
-                        <div class="row mt-2" [formGroup]="filterForm">
-                            <div class="col-lg-9">
-                                <div class="finance-header-card d-flex flex-column w-full">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <h2 class="mb-0">All </h2>
-                                        <div class="d-flex align-items-center">
-                                            <span class="me-3 fw-bold">Available Balance: ${{ avilableBalance }}</span>
-                                            <button pButton class="p-button-primary" label="Collect Payment" style="font-size: 12px; height: 31px;" (click)="collectPayment()"></button>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="d-flex flex-row w-full flex-wrap justify-content-end" style="gap: 20px;">
-                                        <div class="d-flex flex-row gap-4 flex-wrap">
-                                            <div class="d-flex flex-row center-text flex-wrap">
-                                                <span class="applied-jobs-body center-text flex-wrap">
-                                                    <span>
-                                                        Show
-                                                    </span>
-                                                    <span><p-dropdown [options]="pageSizeList" optionLabel="value"
-                                                            formControlName="pageSize"
-                                                            (onChange)="filterForm.get('pageOffSet')?.setValue(1)"
-                                                            optionValue="value"
-                                                            (onChange)="changePageSize()"></p-dropdown></span>
-                                                </span>
-                                            </div>
-                                            <div class="d-flex flex-row center-text">
-                                                <span class="applied-jobs-body center-text">
-                                                    <span>
-                                                        Sort By
-                                                    </span>
-                                                    <span><p-dropdown [options]="sortByList" optionLabel="name"
-                                                            formControlName="sortBy" optionValue="value"
-                                                            (onChange)="fetchAllData()"></p-dropdown></span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <div class="finance-list-container">
-                                    <div *ngIf="!interviewResponse?.length" class="mb-3 mt-3 nodata">
-                                        No Data Found.
-                                    </div>
-                                    
-                                    <ng-container *ngFor="let data of interviewResponse">
-                                        <div class="finance-card">
-                                            <div class="finance-card-content">
-                                                <div class="finance-card-header">
-                                                    <div class="finance-card-info">
-                                                        <div class="company-info">
-                                                            <div class="company-name">{{data.companyName}}</div>
-                                                            <div class="job-details">
-                                                                <span class="job-title">{{data.jobTitle}}</span>
-                                                                <span class="job-code">(Job Code: {{data?.jobPostCode}})</span>
-                                                            </div>
-                                                        </div>
-                                                        <div class="earnings-info">
-                                                            <div class="earnings-amount">
-                                                                <span class="earnings-label">Interview Earnings:</span>
-                                                                <span class="earnings-value" [pTooltip]="customTooltip" tooltipPosition="top"
-                                                                    tooltipStyleClass="custom-tooltip">${{data.netEarnings}}</span>
-                                                                
-                                                                <ng-template #customTooltip>
-                                                                    <div>
-                                                                        <div><span class="label">Interviewer Rate:</span> <span class="value">${{data.rate}}/hr</span></div>
-                                                                        <div><span class="label">Platform Fee:</span> <span class="value">{{ data.platformFeePercent }}%</span></div>
-                                                                        <div><span class="label">Interview Duration:</span> <span class="value">{{data.interviewDuration}} mins</span></div>
-                                                                    </div>
-                                                                </ng-template>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div class="finance-card-footer">
-                                                    <div class="finance-meta">
-                                                        <div class="meta-item">
-                                                            <span class="meta-label">Interview Date:</span>
-                                                            <span class="meta-value">{{data.interviewDate | date: 'mediumDate'}}</span>
-                                                        </div>
-                                                        <span class="meta-separator">|</span>
-                                                        <div class="meta-item">
-                                                            <span class="meta-label">Interview Time:</span>
-                                                            <span class="meta-value">{{data.startTime}}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </ng-container>
-                                </div>
-                                
-                                <div class="d-flex flex-row gap-4 mt-4 mb-3 w-100 justify-content-center">
-                                    <p-paginator 
-                                        (onPageChange)="onPageChange($event)" 
-                                        [first]="first"
-                                        [rows]="rows" 
-                                        [totalRecords]="totalInterviews" 
-                                        [rowsPerPageOptions]="[10, 20, 30, 40]" />
-                                </div>    
-                            </div>
-                            <div class="col-lg-3 ">
-                                <h2 class="mb-3s">Finance</h2>
-                                <div class="filter-card sticky-filter">
-                                    <div class="d-flex">
-                                        <svg class="me-2" width="22" height="22" viewBox="0 0 22 22" fill="none"
-                                            xmlns="http://www.w3.org/1999/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-                                            <rect width="22" height="22" fill="url(#pattern0)" />
-                                            <defs>
-                                                <pattern id="pattern0" patternContentUnits="objectBoundingBox" width="1"
-                                                    height="1">
-                                                    <use xlink:href="#image0_2304_27209" transform="scale(0.00195312)" />
-                                                </pattern>
-                                                <image id="image0_2304_27209" width="512" height="512"
-                                                    xlink:href="data:image/png;base64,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" />
-                                            </defs>
-                                        </svg>
-                                        <h3 class="mb-0">Filters</h3>
-                                    </div>
-                                    <hr>
-                                    <div class="p-input-icon-right w-100">
-                                        <i class="pi pi-search"></i>
-                                        <input pInputText type="text" formControlName="searchParameter"
-                                            placeholder="Search by Job name / Job Code" style="padding-right: 35px;" />
-                                    </div>
-                                    <hr>
-        
-                                    <p-panel #toggleablePanel5 [toggleable]="true">
-                                        <ng-template pTemplate="header">
-                                            <span class="mb-2">Select Date</span>
-                                        </ng-template>
-                                        <p-dropdown [options]="selectedDate" optionLabel="label" optionValue="label"
-                                            [(ngModel)]="selectDate" [ngModelOptions]="{standalone: true}"
-                                            (onChange)="onChangeSelectDate($event)"></p-dropdown>
-                                        <div class="mt-2">
-                                            <span style="color: #22BD52; font-size: 14px;">Date Range</span>
-                                            <div class="d-flex mt-1">
-                                                <p-calendar class="me-2" placeholder="Start Date" formControlName="startDate"
-                                                    (ngModelChange)="onChangeDate()"></p-calendar>
-                                                <p-calendar placeholder="End Date" formControlName="endDate" class="end-date"
-                                                    (ngModelChange)="onChangeDate()"></p-calendar>
-                                            </div>
-                                        </div>
-                                    </p-panel>
-                                    <hr>
-                                    <div class="mt-auto apply-clear-filter">
-                                        <button (click)="onApplyFilterClick()" pButton pRipple type="button"
-                                            class="p-element p-button-primary  p-button p-component apply-filter-btn">
-                                            <span class="material-symbols-outlined" style="color: white;"> filter_alt </span>
-                                            <span>Apply Filter</span>
-                                        </button>
-                                        <button (click)="onClearFilterClick()" pButton pRipple type="button"
-                                            class="p-button-outlined p-button-success">
-                                            <span class="material-symbols-outlined"> filter_alt_off </span>
-                                            <span class="ms-1">Clear Filter</span>
-                                        </button>
-                                    </div>
+        <div class="container-fluid p-2">
+            <div class="earnings-header">
+                <div class="header-content">
+                    <img src="assets/images-v2/arrow-left.svg" class="back-arrow" (click)="goBack()" />
+                    <h1 class="page-title">My Earnings</h1>
+                </div>
+            </div>
+
+            <div class="finance-layout">
+                <!-- Left Section - Earnings Summary -->
+                <div class="left-section">
+                    <div class="earnings-summary-card">
+                        <div class="earnings-icon">
+                            <img src="assets/images-v2/wallet-earnings.svg" alt="Earnings">
+                        </div>
+                        <div class="earnings-content">
+                            <div class="earnings-header">
+                                <h2 class="earnings-title">Total Earnings</h2>
+                                <div class="earnings-amount">
+                                    ${{ avilableBalance }}
                                 </div>
                             </div>
                         </div>
+                        <div class="action-buttons">
+                            <button pButton class="withdraw-earnings-btn" label="Withdraw Earnings"
+                                (click)="collectPayment()"></button>
+                        </div>
                     </div>
-                </p-tabPanel>
-                <p-tabPanel header="Transaction History">
-                    <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '35rem'}" [rows]="10" styleClass="p-datatable-gridlines" [paginator]="true" [rowsPerPageOptions]="[5, 10, 20]">
-                        <ng-template pTemplate="header">
-                            <tr>
-                                <th scope="col">S.No</th>
-                                <th scope="col" pSortableColumn="createdDate">Date<p-sortIcon field="createdDate"></p-sortIcon></th>
-                                <th scope="col" pSortableColumn="transactionID">Transaction ID<p-sortIcon field="transactionID"></p-sortIcon>
-                                </th>
-                                <th scope="col" pSortableColumn="amount">Amount($)<p-sortIcon field="amount"></p-sortIcon>
-                                </th>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="body" let-plan let-i="rowIndex">
-                            <tr>
-                                <td>{{i + 1}}</td>
-                                <td>{{plan.createdDate | date: 'MMM d, y, h:mm a' }}</td>
-                                <td>{{plan.transactionID}}</td>
-                                <td>{{plan.amount}}</td>
-                            </tr>
-                        </ng-template>
-                        <ng-template pTemplate="emptymessage" let-columns >
-                            <tr>
-                                <td [attr.colspan]="4" class="mb-3 mt-3 nodata">No Data Found.</td>
-                            </tr>
-                        </ng-template>
-                    </p-table>
-                </p-tabPanel>
-            </p-tabView>
-            
+                    <!-- <div class="linked-accounts-section">
+                        <div class="linked-accounts-link">
+                            <img src="assets/images-v2/bank-building.svg" alt="Bank" class="bank-icon">
+                            <span class="linked-accounts-text">Linked Accounts</span>
+                            <img src="assets/images-v2/Icon_right.svg" class="action-arrow">
+                        </div>
+                    </div> -->
+                </div>
+
+                <div class="transaction-history-section">
+                    <div class="tabs-container">
+                        <div class="tab" [class.active]="activeIndex === 0" (click)="activeIndex = 0">Earning Log</div>
+                        <div class="tab" [class.active]="activeIndex === 1" (click)="activeIndex = 1">Withdrawal History
+                        </div>
+                    </div>
+
+                    <!-- Earning Log Controls -->
+                    <div class="table-controls" *ngIf="activeIndex === 0">
+                        <div class="search-container">
+                            <div class="search-input-wrapper">
+                                <i class="pi pi-search search-icon"></i>
+                                <input pInputText type="text" [(ngModel)]="earningLogSearch"
+                                    (ngModelChange)="onEarningLogSearch($event)" placeholder="Search by name"
+                                    class="search-input" />
+                            </div>
+                        </div>
+
+                        <div class="date-range-container">
+                            <div class="date-picker-wrapper">
+                                <p-calendar #earningLogCalendar inputId="earningLogCalendarInput"
+                                    [(ngModel)]="earningLogDateRange"
+                                    (ngModelChange)="onEarningLogDateRangeChange($event)" selectionMode="range"
+                                    dateFormat="yy-mm-dd" [numberOfMonths]="2" placeholder="Select date range"
+                                    showIcon="false" class="date-picker" [style]="{ width: '217px', height: '32px' }">
+                                </p-calendar>
+                                <img src="/assets/images-v2/calender-icon.svg" class="custom-calendar-icon" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Withdrawal History Controls -->
+                    <div class="table-controls" *ngIf="activeIndex === 1">
+                        <div class="search-container">
+                            <div class="search-input-wrapper">
+                                <i class="pi pi-search search-icon"></i>
+                                <input pInputText type="text" [(ngModel)]="withdrawalSearch"
+                                    (ngModelChange)="onWithdrawalSearch($event)" placeholder="Search by transaction ID"
+                                    class="search-input" />
+                            </div>
+                        </div>
+
+                        <div class="date-range-container">
+                            <div class="date-picker-wrapper">
+                                <p-calendar #withdrawalCalendar inputId="withdrawalCalendarInput"
+                                    [(ngModel)]="withdrawalDateRange"
+                                    (ngModelChange)="onWithdrawalDateRangeChange($event)" selectionMode="range"
+                                    dateFormat="yy-mm-dd" [numberOfMonths]="2" placeholder="Select date range"
+                                    showIcon="false" class="date-picker" [style]="{ width: '217px', height: '32px' }">
+                                </p-calendar>
+                                <img src="/assets/images-v2/calender-icon.svg" class="custom-calendar-icon" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <!-- Earning Log Table -->
+                        <div *ngIf="activeIndex === 0">
+                            <p-table [value]="interviewResponse" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                styleClass="earnings-table" [paginator]="false">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Job Title</th>
+                                        <th>Company</th>
+                                        <th>Date & Time</th>
+                                        <th>Earning</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-data let-i="rowIndex">
+                                    <tr>
+                                        <td>
+                                            <div class="job-title-cell">
+                                                <div class="job-title">{{data.jobTitle}}</div>
+                                                <div class="job-code">{{data?.jobPostCode}}</div>
+                                            </div>
+                                        </td>
+                                        <td class="company-name-cell">{{data.companyName}}</td>
+                                        <td class="date-time-cell">{{data.interviewDate | date: 'MMM d, y; HH:mm' }}
+                                        </td>
+                                        <td class="earnings-cell">${{data.netEarnings}}</td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td [attr.colspan]="4" class="nodata">No Data Found.</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+
+                        <!-- Withdrawal History Table -->
+                        <div *ngIf="activeIndex === 1">
+                            <p-table [value]="transactionDetails" [tableStyle]="{'min-width': '100%'}" [rows]="10"
+                                styleClass="earnings-table" [paginator]="false">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Amount Withdrawn</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-data let-i="rowIndex">
+                                    <tr>
+                                        <td>{{data.transactionID}}</td>
+                                        <td>{{data.createdDate | date: 'MMM d, y; HH:mm' }}</td>
+                                        <td>${{data.amount}}</td>
+                                        <td>
+                                            <span class="status-badge" [class.success]="data.status === 'Success'"
+                                                [class.failed]="data.status === 'Failed'">
+                                                {{data.status}}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td [attr.colspan]="4" class="nodata">No Data Found.</td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+
+                        <!-- Earning Log Pagination -->
+                        <div class="pagination-controls mt-3" *ngIf="activeIndex === 0">
+                            <app-custom-pagination [currentPage]="earningLogCurrentPage"
+                                [totalPages]="earningLogTotalPages" (pageChange)="onPageChange($event)">
+                            </app-custom-pagination>
+                        </div>
+
+                        <!-- Withdrawal History Pagination -->
+                        <div class="pagination-controls mt-3" *ngIf="activeIndex === 1">
+                            <app-custom-pagination [currentPage]="withdrawalCurrentPage"
+                                [totalPages]="withdrawalTotalPages" (pageChange)="onPageChange($event)">
+                            </app-custom-pagination>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <hb-email-footer></hb-email-footer>
@@ -211,7 +192,7 @@
             <div>{{message.message}}</div>
         </div>
     </ng-template>
-    
+
     <ng-template pTemplate="footer">
         <div class="flex align-items-center gap-2 mt-3">
             <button pButton class="p-button-primary me-1" label="Yes" (click)="cd.accept()"></button>
@@ -221,73 +202,82 @@
 </p-confirmDialog>
 
 @if(showAmtPopup){
-    <p-dialog [(visible)]="showAmtPopup" [style]="{ width: '55vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}" header="Payment Options">
-        <div class="row mt-2" style="background: #8080801A; padding: 30px;">
-            <div class="col-md-6 d-flex justify-content-center align-items-center" style="border-right: 2px solid #627E9A;">
-                <img src="assets/images/save-money.png" alt="save-money"/>
-                <div style="color: var(--Grays-Gray, #8E8E93); font-size: 20px;">Total Amount</div>
-            </div>
-            <div class="col-md-6 d-flex justify-content-center align-items-center" style="color: #22BD52; font-size: 40px; font-weight: 600;">
-                ${{this.avilableBalance}}
-            </div>
+<p-dialog [(visible)]="showAmtPopup" [style]="{ width: '42vw'}" [modal]="true" [contentStyle]="{'overflow':'auto'}"
+    [closable]="false" [draggable]="false" [resizable]="false">
+    
+    <!-- Header Section -->
+    <div class="withdraw-modal-header">
+        <div class="modal-title">Withdraw Earning</div>
+        <div class="total-balance-section">
+            <div class="total-balance-amount">${{avilableBalance}}</div>
+            <div class="total-balance-label">Total Balance Amount</div>
         </div>
-        <div class="row mt-3 align-items-center">
-            <div class="col-md-6">
-                Enter amount to checkout:
-            </div>
-            <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                <p-inputNumber [(ngModel)]="amount" mode="decimal" (onInput)="onAmtChange()" [maxFractionDigits]="5"></p-inputNumber>
-            </div>
+    </div>
+
+    <!-- Withdrawal Input Section -->
+    <div class="withdrawal-input-section">
+        <label class="input-label">Enter amount to be withdrawn</label>
+        <div class="amount-input-container">
+            <p-inputNumber 
+                [(ngModel)]="amount" 
+                mode="decimal" 
+                (onInput)="onAmtChange()"
+                [maxFractionDigits]="2"
+                placeholder="1000"
+                class="amount-input">
+            </p-inputNumber>
+            <span class="currency-text">in Dollars</span>
         </div>
-        @if(amount > 0){
-            <div class="row mt-3 align-items-center">
-                <div class="col-md-6 text-end">
-                    Transaction Fee:
-                </div>
-                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                    1$
-                </div>
-            </div>
-            @if(amount >= 100){
-                <div class="row mt-3 align-items-center">
-                    <div class="col-md-6 text-end">
-                        Waived Amount:
-                    </div>
-                    <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                        1$
-                    </div>
-                </div>
-            }
-            <div class="row mt-3 align-items-center">
-                <div class="col-md-6 text-end">
-                    Total receivable amount:
-                </div>
-                <div class="col-md-6" style="display: flex;flex-direction: row;gap: 10px;align-items: center;">
-                    @if(amount < 100){
-                        {{amount-1}}$
-                    } @else {
-                        {{amount}}$
-                    }
-                </div>
-            </div>
+    </div>
+
+    <!-- Summary Section -->
+    @if(amount > 0){
+    <div class="summary-section">
+        <div class="summary-row">
+            <span class="summary-label">Amount to be withdrawn :</span>
+            <span class="summary-value">${{amount}}</span>
+        </div>
+        <div class="summary-row">
+            <span class="summary-label">Transaction fee :</span>
+            <span class="summary-value">$1</span>
+        </div>
+        @if(amount >= 100){
+        <div class="summary-row">
+            <span class="summary-label">Waived Amount :</span>
+            <span class="summary-value">$1</span>
+        </div>
         }
+        <div class="summary-row total-row">
+            <span class="summary-label">Total Receivable Amount :</span>
+            <span class="summary-value">@if(amount < 100){ ${{amount-1}} } @else { ${{amount}} }</span>
+        </div>
+    </div>
+    }
+
+    <!-- Bank Account Selection Section -->
+    <div class="bank-selection-section">
+        <label class="input-label">Withdrawn Money to</label>
         <ng-container *ngFor="let data of this.bankDetails.bankDetails.data">
-            <div class="row mt-3" style="border: 1px solid var(--Grays-Gray-4, #D1D1D6); padding:10px 0">
-                <div class="col-md-5">
-                    <div style="font-weight: 500;">{{this.bankDetails.accountHoldersName    }}</div>
+            <div class="bank-account-card">
+                <div class="bank-icon">
+                    <img src="assets/images-v2/bank-building.svg" alt="Bank" />
                 </div>
-                <div class="col-md-5">
-                    <div style="font-weight: 500;">{{data.bank_name}}</div>
+                <div class="bank-details">
+                    <div class="bank-name">{{this.bankDetails.accountHoldersName}}</div>
+                    <div class="account-number">{{data.bank_name}}</div>
                 </div>
-                <div class="col-md-2 d-flex justify-content-end align-items-center">
-                    <p-radioButton name="data" [value]="data"  [(ngModel)]="selectedBank"></p-radioButton>
+                <div class="radio-selection">
+                    <p-radioButton name="bankSelection" [value]="data" [(ngModel)]="selectedBank"></p-radioButton>
                 </div>
             </div>
         </ng-container>
-        <div class="mt-4 mb-3">
-            <button pButton [disabled]="amount < 1" class="p-button-primary me-3" label="Collect"
-                (click)="payout()"></button>
-            <button pButton class="p-button-danger" label="Cancel" (click)="cancelCollect()"></button>
-        </div>
-    </p-dialog>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons-section">
+        <button pButton class="cancel-btn" label="Cancel" (click)="cancelCollect()"></button>
+        <button pButton [disabled]="amount < 1" class="proceed-btn" label="Proceed" (click)="payout()"></button>
+    </div>
+
+</p-dialog>
 }

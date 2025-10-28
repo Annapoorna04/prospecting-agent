@@ -1,5 +1,6 @@
 import { Component, Inject, PLATFORM_ID, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { Location } from '@angular/common';
 import { UserService } from '../../../shared/services/user.service';
 import { InterviewerService } from '../interviewer.service';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -56,9 +57,30 @@ export class FinanceComponent {
   first: number = 1;
   rows: number = 10;
   totalRecords: number = 0;
+  
+  
+  earningLogCurrentPage: number = 1;
+  earningLogTotalPages: number = 1;
+  withdrawalCurrentPage: number = 1;
+  withdrawalTotalPages: number = 1;
+  
+  
+  earningLogSearch: string = '';
+  withdrawalSearch: string = '';
+  
+  
+  earningLogStartDate: any = null;
+  earningLogEndDate: any = null;
+  withdrawalStartDate: any = null;
+  withdrawalEndDate: any = null;
+  
+  
+  earningLogDateRange: any = null;
+  withdrawalDateRange: any = null;
 
   constructor(
     private fb: FormBuilder,
+    private location: Location,
     private userService: UserService,
     private toastService: MessageService,
     private paymentService: PaymentService,
@@ -74,15 +96,10 @@ export class FinanceComponent {
   ngOnInit(){
     this.loginData = this.userService.getLoginData();
     this.buildForm()
-    this.paymentService.transactionhistory(this.loginData.user.userID).subscribe({
-      next: (res: any) => {
-        this.transactionDetails = res.data;
-      }, error: (err: Error) => {
-
-      }
-    })
-
-    this.fetchAllData()
+    
+    
+    this.fetchEarningLogData();
+    this.fetchWithdrawalData();
   }
 
   buildForm() {
@@ -114,7 +131,7 @@ export class FinanceComponent {
   
     this.interviewerService.getPlatformFee().subscribe({
       next: (feeRes: any) => {
-        const platformFeePercent = feeRes.data;  // API gives percentage
+        const platformFeePercent = feeRes.data;  
   
         this.interviewerService.getcompletedinterviews(this.filterForm.value).subscribe({
           next: (res: any) => {
@@ -122,6 +139,9 @@ export class FinanceComponent {
             this.avilableBalance = res.data.avilableBalance;
             this.interviewResponse = res.data.interviewResponse;
             this.totalInterviews = res.data.totalCount;
+            
+            
+            this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
   
             this.interviewResponse.forEach((x: any) => {
               let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
@@ -139,7 +159,7 @@ export class FinanceComponent {
               x.interviewEarnings = +(x.rate * (x.interviewDuration / 60)).toFixed(2);
               x.platformFeeAmount = +(x.interviewEarnings * (platformFeePercent / 100)).toFixed(2);
               x.netEarnings = +(x.interviewEarnings - x.platformFeeAmount).toFixed(2);
-              x.platformFeePercent = platformFeePercent;  // store for tooltip
+              x.platformFeePercent = platformFeePercent;  
             });
           },
           error: (err: Error) => {
@@ -193,23 +213,23 @@ export class FinanceComponent {
   onChangeSelectDate(event: any) {
     if (event.value === 'Last 7 days') {
       const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 7); // Set minDate to 7 days ago
+      minDate.setDate(minDate.getDate() - 7); 
       this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 30 days') {
       const minDate = new Date();
-      minDate.setDate(minDate.getDate() - 30); // Set minDate to 30 days ago
+      minDate.setDate(minDate.getDate() - 30); 
       this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 3 months') {
       const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 3); // Set minDate to 3 months ago
+      minDate.setMonth(minDate.getMonth() - 3); 
       this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 6 months') {
       const minDate = new Date();
-      minDate.setMonth(minDate.getMonth() - 6); // Set minDate to 6 months ago
+      minDate.setMonth(minDate.getMonth() - 6); 
       this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     } else if (event.value === 'Last 12 months') {
       const minDate = new Date();
-      minDate.setFullYear(minDate.getFullYear() - 1); // Set minDate to 1 year ago
+      minDate.setFullYear(minDate.getFullYear() - 1); 
       this.filterForm.patchValue({ startDate: minDate, endDate: new Date() });
     }
   }
@@ -359,12 +379,259 @@ export class FinanceComponent {
     }
   }
 
-  onPageChange(event: any){
-    console.log(event)
-    if ( event.page + 1 !== this.filterForm.value.pageOffSet || event.rows != this.filterForm.value.pageSize) {
-      this.filterForm.get('pageOffSet')?.setValue(event.page + 1);
-      this.filterForm.get('pageSize')?.setValue(event.rows);
-      this.fetchAllData();
+  onPageChange(page: number){
+    console.log('Page changed to:', page)
+    if (this.activeIndex === 0) {
+      
+      if (page !== this.earningLogCurrentPage) {
+        this.earningLogCurrentPage = page;
+        this.filterForm.get('pageOffSet')?.setValue(page);
+        this.fetchEarningLogData();
+      }
+    } else {
+      
+      if (page !== this.withdrawalCurrentPage) {
+        this.withdrawalCurrentPage = page;
+        this.fetchWithdrawalData();
+      }
     }
+  }
+
+  goBack() {
+    this.location.back();
+  }
+
+  
+  formatDateForAPI(date: any): string | null {
+    if (!date) return null;
+    
+    let dateObj: Date;
+    
+    
+    if (date instanceof Date) {
+      dateObj = date;
+    } else if (typeof date === 'string') {
+      
+      dateObj = new Date(date);
+      if (isNaN(dateObj.getTime())) {
+        return null;
+      }
+    } else {
+      return null;
+    }
+    
+    
+    
+    const utcDate = new Date(Date.UTC(
+      dateObj.getFullYear(),
+      dateObj.getMonth(),
+      dateObj.getDate(),
+      0, 0, 0, 0
+    ));
+    
+    
+    const year = utcDate.getUTCFullYear();
+    const month = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(utcDate.getUTCDate()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}`;
+  }
+
+  
+  fetchEarningLogData() {
+    this.loadingService.showLoading();
+    let searchParameter = this.earningLogSearch.trim();
+    
+    
+    let formattedStartDate: string | null = null;
+    let formattedEndDate: string | null = null;
+    
+    if (this.earningLogStartDate) {
+      formattedStartDate = this.formatDateForAPI(this.earningLogStartDate);
+    }
+    
+    if (this.earningLogEndDate) {
+      formattedEndDate = this.formatDateForAPI(this.earningLogEndDate);
+    }
+    
+    const formData = {
+      ...this.filterForm.value,
+      searchParameter: searchParameter,
+      startDate: formattedStartDate,
+      endDate: formattedEndDate,
+      pageOffSet: this.earningLogCurrentPage
+    };
+
+    this.interviewerService.getPlatformFee().subscribe({
+      next: (feeRes: any) => {
+        const platformFeePercent = feeRes.data;
+        
+        this.interviewerService.getcompletedinterviews(formData).subscribe({
+          next: (res: any) => {
+            this.loadingService.hideLoading();
+            this.avilableBalance = res.data.avilableBalance;
+            this.interviewResponse = res.data.interviewResponse;
+            this.totalInterviews = res.data.totalCount;
+            
+            this.earningLogTotalPages = Math.ceil(this.totalInterviews / this.rows);
+            
+            this.interviewResponse.forEach((x: any) => {
+              let utcStartTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.startTime });
+              x.startTime = utcStartTime.time;
+              
+              let utcEndTime = this.availabilityService.convertToUtc({ date: x?.interviewDate, time: x?.endTime });
+              x.endTime = utcEndTime.time;
+              
+              const start = this.parseTimeToDate(x.startTime);
+              const end = this.parseTimeToDate(x.endTime);
+              let diff = (end.getTime() - start.getTime()) / (1000 * 60);
+              if (diff < 0) diff += 24 * 60;
+              x.interviewDuration = diff;
+              
+              x.interviewEarnings = +(x.rate * (x.interviewDuration / 60)).toFixed(2);
+              x.platformFeeAmount = +(x.interviewEarnings * (platformFeePercent / 100)).toFixed(2);
+              x.netEarnings = +(x.interviewEarnings - x.platformFeeAmount).toFixed(2);
+              x.platformFeePercent = platformFeePercent;
+            });
+          },
+          error: (err: Error) => {
+            this.loadingService.hideLoading();
+            this.toastService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: this.userService.getErrorMassage()
+            });
+          }
+        });
+      },
+      error: (err: Error) => {
+        this.loadingService.hideLoading();
+      }
+    });
+  }
+
+  fetchWithdrawalData() {
+    this.loadingService.showLoading();
+    
+    
+    let formattedStartDate: string | null = null;
+    let formattedEndDate: string | null = null;
+    
+    if (this.withdrawalStartDate) {
+      formattedStartDate = this.formatDateForAPI(this.withdrawalStartDate);
+    }
+    
+    if (this.withdrawalEndDate) {
+      formattedEndDate = this.formatDateForAPI(this.withdrawalEndDate);
+    }
+    
+    
+    
+    this.paymentService.transactionhistory(this.loginData.user.userID).subscribe({
+      next: (res: any) => {
+        this.loadingService.hideLoading();
+        let filteredData = res.data;
+        
+        
+        if (formattedStartDate || formattedEndDate) {
+          filteredData = this.filterTransactionsByDate(res.data, formattedStartDate, formattedEndDate);
+        }
+        
+        
+        if (this.withdrawalSearch.trim()) {
+          filteredData = this.filterTransactionsBySearch(filteredData, this.withdrawalSearch.trim());
+        }
+        
+        this.transactionDetails = filteredData;
+        this.withdrawalTotalPages = Math.ceil(this.transactionDetails.length / this.rows);
+      },
+      error: (err: Error) => {
+        this.loadingService.hideLoading();
+        this.toastService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: this.userService.getErrorMassage()
+        });
+      }
+    });
+  }
+
+  
+  onEarningLogSearch(searchValue: string) {
+    this.earningLogSearch = searchValue;
+    this.earningLogCurrentPage = 1;
+    this.fetchEarningLogData();
+  }
+
+  onWithdrawalSearch(searchValue: string) {
+    this.withdrawalSearch = searchValue;
+    this.withdrawalCurrentPage = 1;
+    this.fetchWithdrawalData();
+  }
+
+  
+  onEarningLogDateChange() {
+    this.earningLogCurrentPage = 1;
+    this.fetchEarningLogData();
+  }
+
+  onWithdrawalDateChange() {
+    this.withdrawalCurrentPage = 1;
+    this.fetchWithdrawalData();
+  }
+
+  
+  onEarningLogDateRangeChange(dateRange: any) {
+    if (dateRange && Array.isArray(dateRange) && dateRange.length === 2) {
+      this.earningLogStartDate = dateRange[0];
+      this.earningLogEndDate = dateRange[1];
+    } else {
+      this.earningLogStartDate = null;
+      this.earningLogEndDate = null;
+    }
+    this.earningLogCurrentPage = 1;
+    this.fetchEarningLogData();
+  }
+
+  
+  onWithdrawalDateRangeChange(dateRange: any) {
+    if (dateRange && Array.isArray(dateRange) && dateRange.length === 2) {
+      this.withdrawalStartDate = dateRange[0];
+      this.withdrawalEndDate = dateRange[1];
+    } else {
+      this.withdrawalStartDate = null;
+      this.withdrawalEndDate = null;
+    }
+    this.withdrawalCurrentPage = 1;
+    this.fetchWithdrawalData();
+  }
+
+  
+  filterTransactionsByDate(transactions: any[], startDate: string | null, endDate: string | null): any[] {
+    if (!startDate && !endDate) return transactions;
+    
+    return transactions.filter(transaction => {
+      const transactionDate = new Date(transaction.createdDate);
+      const transactionDateStr = transactionDate.toISOString().split('T')[0];
+      
+      if (startDate && endDate) {
+        return transactionDateStr >= startDate && transactionDateStr <= endDate;
+      } else if (startDate) {
+        return transactionDateStr >= startDate;
+      } else if (endDate) {
+        return transactionDateStr <= endDate;
+      }
+      
+      return true;
+    });
+  }
+
+  filterTransactionsBySearch(transactions: any[], searchTerm: string): any[] {
+    if (!searchTerm.trim()) return transactions;
+    
+    return transactions.filter(transaction => {
+      return transaction.transactionID?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+             transaction.amount?.toString().includes(searchTerm);
+    });
   }
 }
