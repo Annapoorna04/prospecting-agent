@@ -66,6 +66,11 @@
 
             <div class="job-card-links">
                 <a class="view-resume-link" (click)="viewResume(interview)">View Resume</a>
+                <button *ngIf="isInterviewerContext && interview.joinLink" 
+                        class="join-now-button" 
+                        (click)="joinNow(interview)">
+                    Join Now
+                </button>
             </div>
         </div>
 

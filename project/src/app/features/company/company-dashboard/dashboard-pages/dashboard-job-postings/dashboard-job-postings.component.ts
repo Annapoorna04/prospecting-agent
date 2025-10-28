@@ -27,7 +27,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   loading = false;
   pageOffSet = 1;
   pageSize = 10;
-  sortDirection = 'desc'; // or 'asc' as needed
+  sortDirection = 'desc'; 
   currentJobPostID = 0;
   loginData: any = '';
   openMenuIndex: number | null = null;
@@ -161,11 +161,11 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
               let jobData = JSON.parse(JSON.stringify(res.data.companySearchJobDatas));
               console.log('Job data found:', jobData.length, 'jobs');
               
-              // Add menu items based on job status and user permissions
+              
               jobData.forEach((e: any) => {
                 let itemList: any = [...this.items[e.status]];
                 
-                // Apply permission-based filtering similar to job-post-dashboard
+                
                 const companyClosePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Close');
                 const companyUpdatePrivilage = this.companyService.getRoleManagementPrivilege(2, 'Job Update');
 
@@ -263,7 +263,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   toggleMenu(index: number) {
-    // Close other menus and toggle current one
+    
     if (this.openMenuIndex === index) {
       this.openMenuIndex = null;
     } else {
@@ -274,7 +274,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
 
 
   onActionClick(mode: string, data: any) {
-    this.openMenuIndex = null; // Close menu
+    this.openMenuIndex = null; 
     this.currentJobPostID = data?.jobPostID
     sessionStorage.setItem('selectedJobPostedby', data?.postedBY)
     if (mode === 'Edit') {
@@ -313,7 +313,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
             this.loadingService.hideLoading();
             if (response.success) {
               this.toastService.add({ severity: 'success', summary: 'Success', detail: 'Job deleted successfully' });
-              this.ngOnInit(); // Refresh the data
+              this.ngOnInit(); 
             } else {
               this.toastService.add({ severity: 'error', summary: 'Error', detail: response.message || 'Failed to delete job' });
             }
@@ -328,7 +328,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   closeJob(title: string) {
-    // Implementation for closing job - you may need to add this method based on your requirements
+    
     console.log('Closing job:', title);
   }
 
@@ -344,7 +344,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
         this.loadingService.hideLoading();
         if (response.success) {
           this.toastService.add({ severity: 'success', summary: 'Success', detail: `Job status updated to ${status}` });
-          this.ngOnInit(); // Refresh the data
+          this.ngOnInit(); 
         } else {
           this.toastService.add({ severity: 'error', summary: 'Error', detail: response.message || 'Failed to update job status' });
         }
@@ -365,13 +365,13 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
     return `${day} ${month}, ${year}`;
   }
 
-  // No need for formatExpiryTime, use formatPostedDate for both
+  
 
   ngOnInit(): void {
-    // Add click outside listener to close menu
+    
     this.clickOutsideHandler = (event: Event) => {
       const target = event.target as HTMLElement;
-      // Check if click is outside the menu container
+      
       if (!target.closest('.menu-container')) {
         this.openMenuIndex = null;
       }
@@ -381,7 +381,7 @@ export class DashboardJobPostingsComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnDestroy(): void {
-    // Clean up event listener
+    
     if (this.clickOutsideHandler) {
       document.removeEventListener('click', this.clickOutsideHandler);
     }

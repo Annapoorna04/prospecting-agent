@@ -40,54 +40,46 @@ export class PendingActionComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    console.log('ngOnChanges called with changes:', changes);
     if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
-      console.log('Changes detected, calling loadPendingActions');
       this.loadPendingActions();
     }
   }
 
   ngOnInit(): void {
-    console.log('ngOnInit called');
     this.loadPendingActions();
   }
 
   loadPendingActions(): void {
-    console.log('loadPendingActions called, isInterviewerContext:', this.isInterviewerContext);
     this.onStartLoading.emit();
 
     if (this.isInterviewerContext) {
-      console.log('Loading in interviewer context');
-      // For interviewer context, we only need the user data
+      
       this.store.select(selectLoggedInUser).subscribe(user => {
-        console.log('Store user:', user);
-        console.log('Selected user:', this.selectedUser);
-        // Use selectedUser input if store user is null
+        
         const userToUse = user || this.selectedUser;
-        console.log('User to use:', userToUse);
 
         if (userToUse) {
-          this.retryCount = 0; // Reset retry count on success
+          this.retryCount = 0; 
           this.loadInterviewerPendingActions(userToUse);
         } else {
-          // Try to get user data from localStorage as fallback
+          
           const loginData = localStorage.getItem('loginData');
           if (loginData) {
             try {
               const parsedLoginData = JSON.parse(loginData);
               const userFromStorage = parsedLoginData.user;
               if (userFromStorage) {
-                this.retryCount = 0; // Reset retry count on success
+                this.retryCount = 0; 
                 this.loadInterviewerPendingActions(userFromStorage);
                 return;
               }
             } catch (e) {
-              // Error parsing loginData from localStorage
+              
             }
           }
           if (this.retryCount < this.maxRetries) {
             this.retryCount++;
-            // Retry after a short delay in case user data becomes available
+            
             setTimeout(() => {
               this.loadPendingActions();
             }, 1000);
@@ -97,8 +89,7 @@ export class PendingActionComponent implements OnInit, OnChanges {
         }
       });
     } else {
-      console.log('Loading in company context');
-      // For company context, we need both user and company data
+      
       combineLatest([
         this.store.select(selectLoggedInUser),
         this.store.select(selectCurrentCompany)
@@ -108,14 +99,12 @@ export class PendingActionComponent implements OnInit, OnChanges {
           map(([ user, company ]) => ({ user, company }))
         )
         .subscribe(({ user, company }) => {
-          console.log('Company context - User:', user, 'Company:', company);
           this.loadCompanyPendingActions(user, company);
         });
     }
   }
 
   loadInterviewerPendingActions(user: any): void {
-    console.log('loadInterviewerPendingActions called with user:', user);
     const payload = {
       IsSpecialRound: false,
       bulkAction: '',
@@ -136,15 +125,11 @@ export class PendingActionComponent implements OnInit, OnChanges {
       userID: this.selectedUser?.userID || user?.userID || 0,
     };
 
-    console.log('Loading interviewer pending actions with payload:', payload);
-    console.log('About to call getInterviews API');
     this.postJobService.getInterviews(payload).subscribe({
       next: (res) => {
-        console.log('Interviewer pending actions response:', res);
         this.processPendingActionsResponse(res);
       },
       error: (err) => {
-        console.error('Error loading interviewer pending actions:', err);
         this.interviews = [];
         this.onFinishLoading.emit();
       }
@@ -152,7 +137,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
   }
 
   loadCompanyPendingActions(user: any, company: any): void {
-    console.log('loadCompanyPendingActions called with user:', user, 'company:', company);
     const payload = {
       IsSpecialRound: false,
       bulkAction: '',
@@ -173,15 +157,11 @@ export class PendingActionComponent implements OnInit, OnChanges {
       userID: this.selectedUser?.userID || user?.userID || 0,
     };
 
-    console.log('Loading company pending actions with payload:', payload);
-    console.log('About to call getinterviewsforcompany API');
     this.postJobService.getinterviewsforcompany(payload).subscribe({
       next: (res) => {
-        console.log('Company pending actions response:', res);
         this.processPendingActionsResponse(res);
       },
       error: (err) => {
-        console.error('Error loading company pending actions:', err);
         this.interviews = [];
         this.onFinishLoading.emit();
       }
@@ -189,43 +169,24 @@ export class PendingActionComponent implements OnInit, OnChanges {
   }
 
   processPendingActionsResponse(res: any): void {
-    console.log('processPendingActionsResponse called with response:', res);
-    console.log('isInterviewerContext:', this.isInterviewerContext);
     let interviewData = [];
     if (this.isInterviewerContext) {
-      console.log('Processing interviewer response');
       if (res?.success && res?.data) {
         interviewData = Array.isArray(res.data) ? res.data : (res.data.interviewSearchData || []);
-        console.log('Interviewer interviewData:', interviewData);
       }
     } else {
-      console.log('Processing company response');
       if (res?.success && res?.data?.interviewSearchData) {
         interviewData = res.data.interviewSearchData;
-        console.log('Company interviewData:', interviewData);
       }
     }
 
     if (interviewData && interviewData.length > 0) {
-      // Filter for FeedbackPending status AND interviewerFeedbackID === 0
+      
       const filteredInterviews = interviewData.filter((interview: any) => {
         const isFeedbackPending = interview.status === 'FeedbackPending';
         const hasNoFeedbackID = interview.interviewerFeedbackID === 0;
-        console.log(`Interview ${interview.jobPostCode}: status=${interview.status}, interviewerFeedbackID=${interview.interviewerFeedbackID}, isFeedbackPending=${isFeedbackPending}, hasNoFeedbackID=${hasNoFeedbackID}`);
         return isFeedbackPending && hasNoFeedbackID;
       });
-      
-      console.log('Filtered interviews count:', filteredInterviews.length);
-      console.log('All interviews before filtering:', interviewData.map((i: any) => ({ 
-        jobPostCode: i.jobPostCode, 
-        status: i.status, 
-        interviewerFeedbackID: i.interviewerFeedbackID 
-      })));
-      console.log('Filtered interviews:', filteredInterviews.map((i: any) => ({ 
-        jobPostCode: i.jobPostCode, 
-        status: i.status, 
-        interviewerFeedbackID: i.interviewerFeedbackID 
-      })));
 
       this.interviews = filteredInterviews.map((interview: any) => {
         const status = this.getInterviewStatus(interview);
@@ -298,11 +259,11 @@ export class PendingActionComponent implements OnInit, OnChanges {
     const dateUtc = new Date(dateStr);
 
     const parseTime = (timeStr: string) => {
-      // Check if time is already in 24-hour format (no AM/PM)
+      
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
 
       if (is24Hour) {
-        // Already in 24-hour format, just parse hours and minutes
+        
         const match = timeStr?.match(/(\d+):(\d+)/);
         if (match) {
           return {
@@ -311,7 +272,7 @@ export class PendingActionComponent implements OnInit, OnChanges {
           };
         }
       } else {
-        // Convert from 12-hour to 24-hour format
+        
         const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
         if (match) {
           let hour = parseInt(match[ 1 ], 10);
@@ -341,7 +302,7 @@ export class PendingActionComponent implements OnInit, OnChanges {
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    // Always display in 24-hour format
+    
     const localStartTimeStr = localStart.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
@@ -360,7 +321,6 @@ export class PendingActionComponent implements OnInit, OnChanges {
     if (interviewer?.userID && interviewer.userID !== 0) {
       this.router.navigateByUrl(`company/interviewer-profile/${interviewer.userID}`);
     } else {
-      console.warn('Invalid or missing userID');
     }
   }
 
@@ -374,8 +334,8 @@ export class PendingActionComponent implements OnInit, OnChanges {
   }
 
   onViewAll() {
-    // Navigate to interviews page without any specific filters
-    // Let the interviews component handle its own filtering
+    
+    
     this.router.navigateByUrl('/company/interviews');
   }
 

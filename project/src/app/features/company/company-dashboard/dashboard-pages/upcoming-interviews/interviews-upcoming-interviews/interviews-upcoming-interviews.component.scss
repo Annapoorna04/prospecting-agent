@@ -91,8 +91,8 @@
 
 .job-card {
   padding: 20px;
-  min-width: 325px;
-  max-width: 325px;
+  min-width: 300px;
+  max-width: 300px;
   flex: 1 1 350px;
   display: flex;
   flex-direction: column;
@@ -191,6 +191,30 @@
   text-decoration-thickness: auto;
   text-underline-offset: auto;
   text-underline-position: from-font;
+  cursor: pointer;
+}
+
+.join-now-button {
+  background-color: #22BD52;
+  color: white;
+  border: none;
+  border-radius: 24px;
+  padding: 8px 16px;
+  font-family: Poppins;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.join-now-button:hover {
+  background-color: #1ea848;
+}
+
+.join-now-button:active {
+  background-color: #1a9a3f;
 }
 
 // Promotional message styles

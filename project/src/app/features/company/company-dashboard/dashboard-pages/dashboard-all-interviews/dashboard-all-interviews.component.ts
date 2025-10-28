@@ -64,7 +64,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
 
     const counts: { [ date: string ]: { availableSlots: number; interviews: number } } = {};
 
-    // Process specific date availability
+    
     if (this.availabilityData.userAvailabilityDateTime) {
       this.availabilityData.userAvailabilityDateTime.forEach((dateItem: any) => {
         const date = new Date(dateItem.date);
@@ -86,18 +86,18 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       });
     }
 
-    // Process weekly recurring availability
+    
     if (this.availabilityData.userAvailabilityDayTime) {
       const currentDate = new Date(this.currentYear, this.currentMonth, 1);
       const lastDay = new Date(this.currentYear, this.currentMonth + 1, 0);
 
-      // Generate all dates in the current month
+      
       for (let day = 1; day <= lastDay.getDate(); day++) {
         const date = new Date(this.currentYear, this.currentMonth, day);
         const dayOfWeek = this.getDayOfWeekName(date.getDay());
         const dateStr = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
 
-        // Find matching day in weekly availability
+        
         const dayAvailability = this.availabilityData.userAvailabilityDayTime.find((dayItem: any) => dayItem.day === dayOfWeek);
 
         if (dayAvailability && dayAvailability.availabilityTimeDTO) {
@@ -116,7 +116,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       }
     }
 
-    // Convert to array format for compatibility
+    
     this.interviewCounts = Object.keys(counts).map(dateStr => ({
       date: dateStr,
       availableSlots: counts[ dateStr ].availableSlots,
@@ -135,11 +135,11 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     const companyID = loginData?.companyID;
     const userID = this.selectedUser?.userID || loginData?.userID;
 
-    // Set flag to determine if this is interviewer dashboard
+    
     this.isInterviewerDashboard = !companyID && !!userID;
 
     if (companyID) {
-      // Company user - use company service
+      
       this.companyService.getInterviewCount(companyID, this.currentMonth + 1, this.currentYear).subscribe({
         next: (res) => {
           this.interviewCounts = res?.success && res?.data ? res.data : [];
@@ -153,7 +153,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
         }
       });
     } else if (userID) {
-      // Interviewer user - get availability data and process it
+      
       this.interviewerService.getAvailabilityByUser().subscribe({
         next: (res: any) => {
           this.availabilityData = res?.data;
@@ -182,17 +182,17 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
     const daysInMonth = lastDay.getDate();
-    // Calculate the day of the week for the first day (Monday = 0, Sunday = 6)
+    
     let startDayOfWeek = firstDay.getDay() - 1;
-    if (startDayOfWeek < 0) startDayOfWeek = 6; // Sunday correction
-    // Previous month
+    if (startDayOfWeek < 0) startDayOfWeek = 6; 
+    
     const prevMonth = month === 0 ? 11 : month - 1;
     const prevYear = month === 0 ? year - 1 : year;
     const prevMonthLastDay = new Date(prevYear, prevMonth + 1, 0).getDate();
-    // Next month
+    
     const nextMonth = month === 11 ? 0 : month + 1;
     const nextYear = month === 11 ? year + 1 : year;
-    // Map interview counts by date (YYYY-MM-DD)
+    
     const countMap: { [ date: string ]: { botCount: number; virtualCount: number; codingCount: number; availableSlots: number; interviews: number } } = {};
     this.interviewCounts.forEach((item: any) => {
       const dateObj = new Date(item.date);
@@ -208,7 +208,7 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
     const calendar: CalendarDay[][] = [];
     let week: CalendarDay[] = [];
     let dayCounter = 1;
-    // Fill first week with previous month days if needed
+    
     for (let j = 0; j < 7; j++) {
       if (j < startDayOfWeek) {
         const dateObj = new Date(prevYear, prevMonth, prevMonthLastDay - startDayOfWeek + j + 1);
@@ -238,13 +238,13 @@ export class DashboardAllInterviewsComponent implements OnInit, OnChanges {
       }
     }
     calendar.push(week);
-    // Fill the rest of the weeks
+    
     let nextMonthDay = 1;
     while (dayCounter <= daysInMonth) {
       week = [];
       for (let j = 0; j < 7; j++) {
         if (dayCounter > daysInMonth) {
-          // Next month days
+          
           const dateObj = new Date(nextYear, nextMonth, nextMonthDay);
           week.push({
             date: dateObj,

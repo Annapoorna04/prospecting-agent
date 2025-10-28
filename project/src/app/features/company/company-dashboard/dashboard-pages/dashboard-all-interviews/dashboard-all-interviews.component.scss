@@ -6,7 +6,10 @@
   border: 1px solid #e6e6e6;
 }
 
-// Interviewer dashboard specific styling
+.btn{
+  font-size: 12px !important;
+}
+
 :host-context(.interviewer-dashboard) .job-postings-container {
   height: 405px;
   overflow: auto;

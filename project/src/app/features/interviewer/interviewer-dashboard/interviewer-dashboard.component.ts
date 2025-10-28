@@ -123,19 +123,14 @@ export class InterviewerDashboardComponent implements OnInit {
   ngOnInit(): void {
     this.userID = this.loginData?.userID || 0;
 
-    console.log('Interviewer Dashboard - loginData:', this.loginData);
-    console.log('Interviewer Dashboard - userID:', this.userID);
-
     this.currentUser$.subscribe(user => {
       if (user) {
         this.selectedUser = user;
         this.userID = user.userID || 0;
-        console.log('Interviewer Dashboard - selectedUser from store:', this.selectedUser);
       }
     });
 
     if (this.userID) {
-      console.log('Interviewer Dashboard - Making API calls with userID:', this.userID);
       this.getDashboardData();
       this.getAvailableBalance();
       this.candidateService.getCandidateAvailability(this.userID).subscribe((res) => {
@@ -159,7 +154,6 @@ export class InterviewerDashboardComponent implements OnInit {
           return
         })
     } else {
-      console.error('UserID not available for API calls');
       this.loadingService.hideLoading();
     }
   }
@@ -178,16 +172,12 @@ export class InterviewerDashboardComponent implements OnInit {
 
   getInterviewerDashboard(startDate?: Date | null, endDate?: Date | null) {
     this.loadingService.showLoading();
-    console.log('getInterviewerDashboard called with userID:', this.userID || this.loginData?.userID);
     this.interviewerService.getinterviewdashboardinterviewsection(this.userID || this.loginData?.userID, startDate || '', endDate || '').subscribe({
       next: (res: any) => {
-        console.log('getInterviewerDashboard response:', res);
         if (res.success) {
           this.loadingService.hideLoading();
           this.interviewList = res.data.externalInterviewerTodayList;
           this.upcomingInterview = res.data.upcommingInterviewList;
-          console.log('Processed interview list:', this.interviewList);
-          console.log('Processed upcoming interviews:', this.upcomingInterview);
           this.upcomingInterview.forEach(x => {
             let utcTime = this.availabilityService.convertToUtc({ date: x?.inteviewDate, time: x?.startTime })
             x.localDate = utcTime.date
@@ -558,17 +548,14 @@ export class InterviewerDashboardComponent implements OnInit {
     const apiStartDate = startDate || '';
     const apiEndDate = endDate || '';
 
-    console.log('getDashboardSummary called with userID:', this.userID || this.loginData?.userID);
     this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.userID || this.loginData?.userID, apiStartDate, apiEndDate).subscribe({
       next: (res: any) => {
-        console.log('getDashboardSummary response:', res);
         if (res.success) {
           this.loadingService.hideLoading();
           this.interviewDataSummary = res.data;
 
 
           if (res.data && res.data.interviewsDataSummaryDTOs) {
-            console.log('Processing interview data summary:', res.data.interviewsDataSummaryDTOs);
             const statusCounts = res.data.interviewsDataSummaryDTOs;
             this.interviewCardData = {
               FinalSelection: this.getCountByStatus(statusCounts, 'FinalSelection') || this.getCountByStatus(statusCounts, 'FinalReview') || 0,
@@ -578,8 +565,6 @@ export class InterviewerDashboardComponent implements OnInit {
               ReviewPending: this.getCountByStatus(statusCounts, 'ReviewPending') || this.getCountByStatus(statusCounts, 'FeedbackPending') || 0,
               Rejected: this.getCountByStatus(statusCounts, 'Rejected') || 0,
             };
-            console.log('Mapped interview card data:', this.interviewCardData);
-
 
             const totalInterviews = this.getJobInterviewTotal();
             if (totalInterviews === 0 && (startDate || endDate)) {
@@ -598,7 +583,6 @@ export class InterviewerDashboardComponent implements OnInit {
       }
     })
   }
-
 
   getDashboardSummaryWithoutDateFilter() {
     this.interviewerService.getinterviewerdashboardinterviewsdatasummary(this.userID || this.loginData?.userID, '', '').subscribe({
@@ -641,7 +625,6 @@ export class InterviewerDashboardComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        console.error('Error fetching available balance:', err);
         this.availableBalance = 0;
       }
     });
@@ -654,5 +637,12 @@ export class InterviewerDashboardComponent implements OnInit {
     }
     const statusItem = statusArray.find((item: any) => item.status === status);
     return statusItem ? statusItem.count : 0;
+  }
+
+  getInterviewerDashboardData(): any {
+    return {
+      externalInterviewerTodayList: this.interviewList,
+      upcommingInterviewList: this.upcomingInterview
+    };
   }
 }

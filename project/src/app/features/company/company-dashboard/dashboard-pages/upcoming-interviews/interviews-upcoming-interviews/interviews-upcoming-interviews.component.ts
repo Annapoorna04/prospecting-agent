@@ -28,6 +28,9 @@ interface ExtendedInterviewSchedule extends InterviewSchedule {
   interviewerName?: string;
   formattedDate?: string;
   formattedTime?: string;
+  joinLink?: string;
+  jobSeekerName?: string;
+  jobTitle?: string;
 }
 
 @Component({
@@ -39,6 +42,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
   @Input() selectedUser: any = null;
   @Input() dateFilterParams: any = null;
   @Input() isInterviewerContext: boolean = false;
+  @Input() interviewerDashboardData: any = null;
   interviewData: ExtendedInterviewSchedule[] = [];
   loading = false;
   pageOffSet = 1;
@@ -61,7 +65,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ]) {
+    if (changes[ 'dateFilterParams' ] || changes[ 'selectedUser' ] || changes[ 'interviewerDashboardData' ]) {
       this.loadInterviews();
     }
   }
@@ -70,33 +74,39 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     this.loading = true;
 
     if (this.isInterviewerContext) {
-      // For interviewer context, we only need the user data
+      
+      if (this.interviewerDashboardData) {
+        this.processInterviewerDashboardData();
+        return;
+      }
+
+      
       this.store.select(selectLoggedInUser).subscribe(user => {
-        // Use selectedUser input if store user is null
+        
         const userToUse = user || this.selectedUser;
 
         if (userToUse) {
-          this.retryCount = 0; // Reset retry count on success
+          this.retryCount = 0; 
           this.loadInterviewerInterviews(userToUse);
         } else {
-          // Try to get user data from localStorage as fallback
+          
           const loginData = localStorage.getItem('loginData');
           if (loginData) {
             try {
               const parsedLoginData = JSON.parse(loginData);
               const userFromStorage = parsedLoginData.user;
               if (userFromStorage) {
-                this.retryCount = 0; // Reset retry count on success
+                this.retryCount = 0; 
                 this.loadInterviewerInterviews(userFromStorage);
                 return;
               }
             } catch (e) {
-              // Error parsing loginData from localStorage
+              
             }
           }
           if (this.retryCount < this.maxRetries) {
             this.retryCount++;
-            // Retry after a short delay in case user data becomes available
+            
             setTimeout(() => {
               this.loadInterviews();
             }, 1000);
@@ -106,7 +116,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
         }
       });
     } else {
-      // For company context, we need both user and company data
+      
       combineLatest([
         this.store.select(selectLoggedInUser),
         this.store.select(selectCurrentCompany)
@@ -119,6 +129,52 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
           this.loadCompanyInterviews(user, company);
         });
     }
+  }
+
+  processInterviewerDashboardData(): void {
+    if (!this.interviewerDashboardData) {
+      this.interviewData = [];
+      this.loading = false;
+      return;
+    }
+
+    
+    const todayInterviews = this.interviewerDashboardData.externalInterviewerTodayList || [];
+    const upcomingInterviews = this.interviewerDashboardData.upcommingInterviewList || [];
+
+    const allInterviews = [ ...todayInterviews, ...upcomingInterviews ];
+
+    if (allInterviews.length > 0) {
+      const processedInterviews = allInterviews.map((interview: any) => {
+        const status = this.getInterviewStatus(interview);
+        const localDateTime = this.convertToLocalDateTime(interview.inteviewDate, interview.startTime, interview.endTime);
+
+        return {
+          ...interview,
+          ...status,
+          localDateStr: localDateTime.localDateStr,
+          localStartTimeStr: localDateTime.localStartTimeStr,
+          localEndTimeStr: localDateTime.localEndTimeStr,
+          candidateName: interview.jobSeekerName || interview.candidate || 'N/A',
+          candidateIDDisplay: `#${interview.candidateID || interview.interviewScheduleID}`,
+          interviewTypeText: this.getInterviewTypeText(interview.interviewType),
+          roundText: this.getRoundText(interview.currentRound),
+          interviewerName: interview.interviewer || 'N/A',
+          formattedDate: this.formatDate(interview.inteviewDate),
+          formattedTime: this.formatTime(interview.startTime),
+          joinLink: interview.joinLink
+        };
+      });
+
+      this.interviewData = processedInterviews.sort((a: any, b: any) => {
+        const dateA = new Date(a.inteviewDate + ' ' + a.startTime);
+        const dateB = new Date(b.inteviewDate + ' ' + b.startTime);
+        return dateA.getTime() - dateB.getTime();
+      });
+    } else {
+      this.interviewData = [];
+    }
+    this.loading = false;
   }
 
   loadInterviewerInterviews(user: any): void {
@@ -317,6 +373,14 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     }
   }
 
+  joinNow(interview: any) {
+    if (interview?.joinLink) {
+      window.open(interview.joinLink, '_blank');
+    } else {
+      console.warn('No join link available for this interview');
+    }
+  }
+
   onViewAll() {
     if (this.isInterviewerContext) {
       this.router.navigateByUrl('/interviewer/interviews?activeTab=scheduled');
@@ -336,7 +400,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
 
   formatTime(timeString: string): string {
     if (!timeString) return '';
-    // Convert 24-hour format to 12-hour format with AM/PM
+    
     const match = timeString.match(/(\d+):(\d+)/);
     if (match) {
       let hour = parseInt(match[ 1 ], 10);
@@ -422,11 +486,11 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     const dateUtc = new Date(dateStr);
 
     const parseTime = (timeStr: string) => {
-      // Check if time is already in 24-hour format (no AM/PM)
+      
       const is24Hour = !timeStr?.match(/(AM|PM)/i);
 
       if (is24Hour) {
-        // Already in 24-hour format, just parse hours and minutes
+        
         const match = timeStr?.match(/(\d+):(\d+)/);
         if (match) {
           return {
@@ -435,7 +499,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
           };
         }
       } else {
-        // Convert from 12-hour to 24-hour format
+        
         const match = timeStr?.match(/(\d+):(\d+)\s*(AM|PM)/i);
         if (match) {
           let hour = parseInt(match[ 1 ], 10);
@@ -465,7 +529,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
 
     const localDateStr = localStart.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    // Always display in 24-hour format
+    
     const localStartTimeStr = localStart.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
@@ -484,20 +548,22 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     this.loadInterviews();
   }
 
-  // Menu functionality methods
+  
   toggleMenu(index: number): void {
     this.openMenuIndex = this.openMenuIndex === index ? -1 : index;
   }
 
   onViewInterview(interviewData: ExtendedInterviewSchedule): void {
-    this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'interviewer' } });
+    if (interviewData.interviewScheduleID) {
+      this.router.navigateByUrl(`interviewer/view-interview/${interviewData.interviewScheduleID}`, { state: { login: 'interviewer' } });
+    }
   }
 
   onCancelInterview(interviewData: ExtendedInterviewSchedule): void {
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
-    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
+    if (interviewData.interviewScheduleID && this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Cancel Interview',
@@ -513,7 +579,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     if (interviewData.interviewType == 1 || interviewData?.status == 'Rejected' || interviewData?.status == 'InterviewCompleted' || interviewData?.status?.toLowerCase() == 'rescheduled' || interviewData?.resheduleCount >= 2 || interviewData?.status?.toLowerCase()?.startsWith('cancel')) {
       return;
     }
-    if (this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
+    if (interviewData.interviewScheduleID && this.commonService.IsInterviewCompleted(interviewData.interviewScheduleID)) {
       this.toastService.add({
         severity: 'error',
         summary: 'Error - Reschedule Interview',
@@ -546,7 +612,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
               })
             } else {
               let data = {
-                interviewScheduleID: interviewData.interviewScheduleID,
+                interviewScheduleID: interviewData.interviewScheduleID!,
                 candidateUserID: interviewData.candidateID,
                 interviewerUserID: interviewData.interviewerID,
                 jobPostID: interviewData.jobPostID,
@@ -586,7 +652,7 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     })
   }
 
-  // Additional properties for cancel functionality
+  
   showReasonForCancelPopup: boolean = false;
   reasonForCancel: string = '';
   isInvalidCancelReason: boolean = true;
@@ -607,10 +673,10 @@ export class InterviewsUpcomingInterviewsComponent implements OnInit, OnChanges 
     if (!this.selectedInterview) {
       return;
     }
-    
+
     this.loader.showLoading();
     let payload = {
-      interviewScheduleID: this.selectedInterview.interviewScheduleID,
+      interviewScheduleID: this.selectedInterview.interviewScheduleID!,
       userID: this.loginData?.user?.userID || this.selectedUser?.userID,
       candidateUserID: this.selectedInterview.candidateID,
       interviewerUserID: this.selectedInterview.interviewerID,
