@@ -8,10 +8,20 @@ import { CompanyService } from '../services/company.service';
 })
 export class CompanyManagementComponent implements OnInit {
   activeTab: string = 'company-profile';
+  latestUserRoles: string[] = [];
+  loginData: any;
 
-  constructor(public companyService: CompanyService) {}
+  constructor(public companyService: CompanyService) {
+    if (typeof window !== 'undefined') {
+      const data = localStorage.getItem('loginData');
+      if (data) {
+        this.loginData = JSON.parse(data);
+      }
+    }
+  }
 
   ngOnInit() {
+    this.loadLatestUserRoles();
     this.setDefaultActiveTab();
   }
 
@@ -61,7 +71,13 @@ export class CompanyManagementComponent implements OnInit {
   }
 
   canAccessRoleManagement(): boolean {
-    // Role management is only accessible to COMPANY_ADMIN users
+    if (this.latestUserRoles && this.latestUserRoles.length > 0) {
+      return this.latestUserRoles.some(role => 
+        role.toUpperCase() === 'COMPANY ADMIN' || 
+        role.toUpperCase() === 'COMPANY_ADMIN'
+      );
+    }
+    
     if (typeof window !== 'undefined') {
       const loginData = localStorage.getItem('loginData');
       if (loginData) {
@@ -86,5 +102,21 @@ export class CompanyManagementComponent implements OnInit {
            this.canAccessRoleManagement() || 
            this.canAccessUserManagement() || 
            this.canAccessCompanyProfile();
+  }
+  loadLatestUserRoles() {
+    if (this.loginData?.userID) {
+      this.companyService.getCompanyUser(this.loginData.userID).subscribe({
+        next: (response: any) => {
+          if (response.success && response.data?.userRoles) {
+            this.latestUserRoles = response.data.userRoles;
+            setTimeout(() => {
+              this.setDefaultActiveTab();
+            }, 100);
+          }
+        },
+        error: (err) => {
+        }
+      });
+    }
   }
 }

@@ -10,6 +10,68 @@
   border-radius: 24px !important;
 }
 
+// Interviews Header Section
+.interviews-header-section {
+  margin-bottom: 16px;
+  padding-top: 10px;
+}
+
+.interviews-main-heading {
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%; /* 26px */
+  margin: 0;
+  display: inline;
+}
+
+.search-result-summary {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin-left: 8px;
+}
+
+// Search Bar Above Filters
+.search-bar-above-filters {
+  margin: 20px 0;
+  
+  .p-input-icon-right {
+    width: 100%;
+    
+    input {
+      width: 100%;
+      padding: 10px 40px 10px 16px;
+      border: 1px solid #D0D5DD;
+      border-radius: 50px !important;
+      font-family: Poppins;
+      font-size: 14px;
+      
+      &:focus {
+        border-color: #22BD52;
+        outline: none;
+        box-shadow: 0 0 0 1px #22BD52;
+      }
+      
+      &::placeholder {
+        color: #797979;
+        font-family: Poppins;
+        font-size: 14px;
+      }
+    }
+    
+    i {
+      right: 16px;
+      color: #797979;
+    }
+  }
+}
+
 // Interview Status Tabs
 .interview-status-tabs {
   border-bottom: 1px solid #E0E0E0;

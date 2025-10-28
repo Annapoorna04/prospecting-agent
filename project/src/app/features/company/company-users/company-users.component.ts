@@ -1215,36 +1215,14 @@ export class CompanyUsersComponent implements OnDestroy {
     }
 
     this.loadingService.showLoading();
-    this.companyService.updatecompanyuser(this.preparePayload(isValueChange)).subscribe({
+    const payload = this.preparePayload(isValueChange); 
+    this.companyService.updatecompanyuser(payload).subscribe({
       next: (res: any) => {
         if (res.success) {
-          this.loadingService.hideLoading();
-          this.toggleEditUserModal();
-          this.getCompanyUsers();
-          setTimeout(() => {
-            if (this.loginData.email != this.userData?.email) {
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Success - User Update',
-                detail: 'User details successfully updated!'
-              });
-            }
-            if (this.loginData.email == this.userData?.email) {
-              this.toastService.add({
-                severity: 'success',
-                summary: 'Success - Privilege Update',
-                detail: 'Please login again.'
-              });
-            }
-          });
-
-          if (this.loginData.email == this.userData?.email) {
-            setTimeout(() => {
-              this.userService.clearLoginUser();
-              setTimeout(() => {
-                this.router.navigateByUrl('login/company');
-              }, 100);
-            }, 2000);
+          if (!this.compareData(this.clonedUserRoles, this.userData.companyUserRoles)) {
+            this.updateUserRoleName(payload.roleName);
+          } else {
+            this.finishUserUpdate();
           }
         }
       }, error: (err: Error) => {
@@ -1258,6 +1236,80 @@ export class CompanyUsersComponent implements OnDestroy {
     });
   }
 
+  updateUserRoleName(roleName: string) {
+    const roleUpdatePayload = {
+      email: this.userData.email,
+      userID: this.userData.userID,
+      action: "approve",
+      modifiedBy: this.loginData.email,
+      roleId: this.userData.companyUserRoles[0],
+      roleName: roleName
+    };
+
+    this.companyService.changeUserStatus(roleUpdatePayload).subscribe({
+      next: (data: any) => {
+        if (!this.userData.isActive) {
+          this.restoreInactiveStatus();
+        } else {
+          this.finishUserUpdate();
+        }
+      },
+      error: (err: any) => {
+        this.finishUserUpdate();
+      }
+    });
+  }
+  
+  restoreInactiveStatus() {
+    const statusPayload = {
+      email: this.userData.email,
+      userID: this.userData.userID,
+      action: "inactive",
+      modifiedBy: this.loginData.email
+    };
+    
+    this.companyService.changeUserStatus(statusPayload).subscribe({
+      next: (data: any) => {
+        this.finishUserUpdate();
+      },
+      error: (err: any) => {
+        this.finishUserUpdate();
+      }
+    });
+  }
+
+  finishUserUpdate() {
+    this.loadingService.hideLoading();
+    this.toggleEditUserModal();
+    this.getCompanyUsers();
+    
+    setTimeout(() => {
+      if (this.loginData.email != this.userData?.email) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success - User Update',
+          detail: 'User details successfully updated!'
+        });
+      }
+      if (this.loginData.email == this.userData?.email) {
+        this.toastService.add({
+          severity: 'success',
+          summary: 'Success - Privilege Update',
+          detail: 'Please login again.'
+        });
+      }
+    });
+
+    if (this.loginData.email == this.userData?.email) {
+      setTimeout(() => {
+        this.userService.clearLoginUser();
+        setTimeout(() => {
+          this.router.navigateByUrl('login/company');
+        }, 100);
+      }, 2000);
+    }
+  }
+
   preparePayload(isValueChange: boolean) {
     let companyUserActivitiesModel = this.getUserPrivilege();
     let companyRoleIDs = this.userData.companyUserRoles;
@@ -1267,9 +1319,18 @@ export class CompanyUsersComponent implements OnDestroy {
     let status = this.userData.isActive;
     let modifiedBy = this.loginData.email;
     let IsPrivilegeModified = isValueChange;
+    let roleName = null;
+    if (companyRoleIDs && companyRoleIDs.length > 0) {
+      const selectedRole = this.allRoles.find((role: any) => role.companyRoleID === companyRoleIDs[0]);
+      if (selectedRole) {
+        roleName = selectedRole.companyRoleName;
+      }
+    }
+    
     return {
       companyUserActivitiesModel,
       companyRoleIDs,
+      roleName,
       firstName,
       lastName,
       userID,

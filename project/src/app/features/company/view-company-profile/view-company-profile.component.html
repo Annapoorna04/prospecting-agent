@@ -113,8 +113,8 @@
 
             <div class="field-group" id="role-field-group">
               <label class="field-label" id="role-label">Role</label>
-              <div class="field-value" id="role-value" *ngIf="currentUser?.userType">
-                {{ currentUser?.userType }}
+              <div class="field-value" id="role-value">
+                {{ getDisplayRole() }}
               </div>
             </div>
 

@@ -43,6 +43,7 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
   currentUser!: ICurrentUser | null;
   editCompanyProfileForm!: FormGroup<IEditCompanyFormGroup>;
   masterData: IMasterData | IMasterDataState | null = getDefaultMasterData();
+  latestUserRoles: string[] = []; // Store the latest roles from backend API
   countryId: number = 0;
   states?: IState[] = [];
   cities?: ICity[] = [];
@@ -161,6 +162,9 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe();
+
+    // Fetch latest user roles from backend to display correct role
+    this.loadLatestUserRoles();
 
     this.companyService.getcompany(this.loginData.companyID).subscribe({
       next: (response) => {
@@ -1186,5 +1190,42 @@ export class ViewCompanyProfileComponent implements OnInit, OnDestroy {
     if (this.locations && this.locations.length > 0) completedFields++;
 
     return totalFields > 0 ? Math.round((completedFields / totalFields) * 100) : 0;
+  }
+
+  /**
+   * Load the latest user roles from backend API
+   * This ensures the displayed role matches what's in the database
+   */
+  loadLatestUserRoles() {
+    if (this.loginData?.userID) {
+      this.companyService.getCompanyUser(this.loginData.userID).subscribe({
+        next: (response: any) => {
+          if (response.success && response.data?.userRoles) {
+            this.latestUserRoles = response.data.userRoles;
+          }
+        },
+        error: (err) => {
+          // Silently fail - we'll fallback to cached userType
+        }
+      });
+    }
+  }
+
+  /**
+   * Get the display role - prioritize latest roles from backend, fallback to cached userType
+   */
+  getDisplayRole(): string {
+    // If we have latest roles from backend, use the first one
+    if (this.latestUserRoles && this.latestUserRoles.length > 0) {
+      return this.latestUserRoles[0];
+    }
+    
+    // Fallback to cached userType
+    if (this.currentUser?.userType) {
+      return this.currentUser.userType;
+    }
+    
+    // Final fallback
+    return 'USER';
   }
 }

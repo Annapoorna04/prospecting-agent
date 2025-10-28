@@ -239,6 +239,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     { label: "Interview History", value: "history" }
   ];
   allInterviewTabCounts: { [key: string]: number } = {};
+  
+  // Search result counts
+  searchResultCounts: { [key: string]: number } = {
+    today: 0,
+    scheduled: 0,
+    history: 0,
+    total: 0
+  };
+  currentSearchTerm: string = '';
 
   constructor(private loader: LoadingSpinnerService,
     private service: PostJobService,
@@ -377,6 +386,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         if (searchValue !== null && searchValue !== undefined) {
           this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
           this.onApplyFilterClick();
+          // Update tab counts with search filter
+          if (this.showSubTabs) {
+            this.getAllTabCounts();
+          }
         }
       });
     this.routerSubscription = this.router.events.subscribe((event) => {
@@ -1669,10 +1682,29 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   getTabCount(tab: string): number {
+    // If there's a search and sub-tabs are visible, return search result count; otherwise return regular count
+    if (this.showSubTabs && this.currentSearchTerm) {
+      return this.searchResultCounts[tab] || 0;
+    }
     return this.allInterviewTabCounts[tab] || 0;
+  }
+  
+  getSearchResultSummary(): string {
+    // Only show search summary when sub-tabs are visible
+    if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts['total'] === 0) {
+      return '';
+    }
+    const total = this.searchResultCounts['total'];
+    const resultText = total === 1 ? 'result' : 'results';
+    return `(${total} Search ${resultText} for ${this.currentSearchTerm})`;
   }
 
   getAllTabCounts(): void {
+    // Only proceed if sub-tabs are visible
+    if (!this.showSubTabs) {
+      return;
+    }
+    
     // Fetch counts for all tabs without any status or date filtering
     const basePayload = {
       ...this.filterForm.value,
@@ -1683,12 +1715,40 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       maxDate: null  // Remove date filtering to get all interviews
     };
 
-    // Remove search parameter to get accurate counts
-    delete basePayload.searchParameter;
+    // Keep search parameter if present to calculate filtered counts
+    const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
+    if (!searchTerm) {
+      delete basePayload.searchParameter;
+    }
 
     this.service.getinterviewsforcompany(basePayload).subscribe({
       next: (data: any) => {
-        const allInterviews = data.data.interviewSearchData || [];
+        let allInterviews = data.data.interviewSearchData || [];
+        
+        // Convert times for all interviews
+        if (allInterviews && allInterviews.length > 0) {
+          allInterviews = allInterviews.map((interviewData: any) => {
+            let formData = { ...interviewData }
+            if (!formData.localTime) {
+              let utcTime = this.availabilityService.convertToUtc({ date: formData?.inteviewDate, time: formData?.startTime })
+              formData.localDate = utcTime.date
+              formData.localTime = utcTime.time
+            }
+            return formData
+          })
+        }
+        
+        // Apply client-side search filtering if search term exists
+        if (searchTerm) {
+          const searchTermLower = searchTerm.toLowerCase();
+          allInterviews = allInterviews.filter((interview: any) => {
+            const candidateMatch = interview.candidate?.toLowerCase().includes(searchTermLower);
+            const interviewerMatch = interview.interviewerDetails?.some((interviewer: any) =>
+              interviewer.name?.toLowerCase().includes(searchTermLower)
+            );
+            return candidateMatch || interviewerMatch;
+          });
+        }
         
         // Count for Today's Interview (needs date filtering)
         const todayCount = this.getTodayInterviewsCount(allInterviews);
@@ -1704,6 +1764,25 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           scheduled: scheduledCount,
           history: historyCount
         };
+        
+        // Update search result counts
+        if (searchTerm) {
+          this.currentSearchTerm = this.filterForm.value.searchParameter?.trim() || '';
+          this.searchResultCounts = {
+            today: todayCount,
+            scheduled: scheduledCount,
+            history: historyCount,
+            total: allInterviews.length
+          };
+        } else {
+          this.currentSearchTerm = '';
+          this.searchResultCounts = {
+            today: 0,
+            scheduled: 0,
+            history: 0,
+            total: 0
+          };
+        }
       },
       error: (err: any) => {
         console.error('Error fetching tab counts:', err);
@@ -1751,8 +1830,48 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   private getHistoryInterviewsCount(interviews: any[]): number {
-    // All interviews are considered history for this tab
-    return interviews.length;
+    // Exclude scheduled status interviews and today's interviews from history
+    const scheduledStatuses = [
+      'InterviewScheduled',
+      'Pending',
+      'Rescheduled',
+      'SpecialInterviewScheduled',
+      'LinkResent',
+      'RescheduleTriggered'
+    ];
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    return interviews.filter(interview => {
+      // Exclude interviews with scheduled statuses
+      if (scheduledStatuses.includes(interview.status)) {
+        return false;
+      }
+      
+      // Exclude today's interviews
+      let interviewDate: Date | null = null;
+      
+      if (interview.interviewType === 1 && interview.botScheduledTime) {
+        interviewDate = new Date(interview.botScheduledTime);
+      } else if (interview.inteviewDate) {
+        interviewDate = new Date(interview.inteviewDate);
+      } else if (interview.localDate) {
+        interviewDate = new Date(interview.localDate);
+      }
+      
+      if (interviewDate) {
+        interviewDate.setHours(0, 0, 0, 0);
+        // Exclude if interview is today
+        if (interviewDate >= today && interviewDate < tomorrow) {
+          return false;
+        }
+      }
+      
+      return true;
+    }).length;
   }
 
   private applyTabBasedFiltering(): void {
@@ -1795,7 +1914,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         return this.filterScheduledInterviews(interviews);
       case 'history':
       default:
-        return interviews; // Return all interviews for history tab
+        return this.filterHistoryInterviews(interviews);
     }
   }
 
@@ -1836,6 +1955,51 @@ export class InterviewsComponent implements OnInit, OnDestroy {
 
     return interviews.filter(interview => {
       return scheduledStatuses.includes(interview.status);
+    });
+  }
+
+  private filterHistoryInterviews(interviews: any[]): any[] {
+    // Exclude scheduled status interviews and today's interviews from history
+    const scheduledStatuses = [
+      'InterviewScheduled',
+      'Pending',
+      'Rescheduled',
+      'SpecialInterviewScheduled',
+      'LinkResent',
+      'RescheduleTriggered'
+    ];
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    
+    return interviews.filter(interview => {
+      // Exclude interviews with scheduled statuses
+      if (scheduledStatuses.includes(interview.status)) {
+        return false;
+      }
+      
+      // Exclude today's interviews
+      let interviewDate: Date | null = null;
+      
+      if (interview.interviewType === 1 && interview.botScheduledTime) {
+        interviewDate = new Date(interview.botScheduledTime);
+      } else if (interview.inteviewDate) {
+        interviewDate = new Date(interview.inteviewDate);
+      } else if (interview.localDate) {
+        interviewDate = new Date(interview.localDate);
+      }
+      
+      if (interviewDate) {
+        interviewDate.setHours(0, 0, 0, 0);
+        // Exclude if interview is today
+        if (interviewDate >= today && interviewDate < tomorrow) {
+          return false;
+        }
+      }
+      
+      return true;
     });
   }
 }
