@@ -1,46 +1,35 @@
 .ai-job-matches-page {
   min-height: 100vh;
   background: #f8fafc;
-  font-family: Poppins, sans-serif;
+  font-family: Poppins;
 
   // Page Header
   .page-header {
     background: white;
     border-bottom: 1px solid #e2e8f0;
-    padding: 1.5rem 2rem;
+    padding: 1.5rem 2rem 0rem 2rem;
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 
     .header-content {
-      max-width: 1400px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       gap: 2rem;
 
-      .back-btn {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
-        background: #f1f5f9;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        color: #475569;
-        font-size: 0.875rem;
-        font-weight: 500;
+      .back-icon {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        margin-right: 12px;
+        vertical-align: middle;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: opacity 0.2s;
 
         &:hover {
-          background: #e2e8f0;
-          border-color: #cbd5e1;
-        }
-
-        svg {
-          color: #64748b;
+          opacity: 0.7;
         }
       }
 
@@ -48,10 +37,10 @@
         flex: 1;
 
         h1 {
-          font-size: 1.75rem;
-          font-weight: 700;
+          font-size: 1.25rem;
+          font-weight: 500;
           color: #0f172a;
-          margin: 0 0 1rem 0;
+          margin: 0 0 0rem 0;
         }
 
         .tabs {
@@ -85,9 +74,7 @@
 
   // Main Content Layout
   .main-content {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 2rem;
+    padding: 1rem 2rem;
     display: grid;
     grid-template-columns: 2fr 1fr;
     gap: 2rem;
@@ -131,8 +118,33 @@
         height: 120px;
         position: relative;
         overflow: visible;
+        overflow: visible;
         cursor: pointer;
         
+        &:hover {
+          // transform: translateY(-1px);
+          // box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          // border-color: #22BD52;
+          // background: #ffffff;
+          transform: translateY(-2px);
+          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 1024px) {
+          height: auto;
+          min-height: 120px;
+        }
+        
+        @media (max-width: 768px) {
+          padding: 12px;
+          border-radius: 16px;
+          min-height: auto;
+        }
+        
+        @media (max-width: 480px) {
+          padding: 10px;
+          border-radius: 12px;
+        }
         &:hover {
           // transform: translateY(-1px);
           // box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -174,6 +186,15 @@
         @media (max-width: 480px) {
           gap: 8px;
         }
+        
+        @media (max-width: 768px) {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        
+        @media (max-width: 480px) {
+          gap: 8px;
+        }
       }
 
       .company-avatar {
@@ -193,6 +214,12 @@
           border-radius: 5px;
         }
         
+        @media (max-width: 480px) {
+          width: 28px;
+          height: 28px;
+          border-radius: 5px;
+        }
+        
         img {
           width: 100%;
           height: 100%;
@@ -201,6 +228,13 @@
           border-radius: 12px;
           background: #E9E9E9;
         }
+      }
+
+      .avatar-placeholder {
+        font-size: 10px;
+        font-weight: 600;
+        color: #6B7280;
+        line-height: 12px;
       }
 
       .avatar-placeholder {
@@ -248,6 +282,19 @@
           line-height: 16px;
           max-width: 150px;
         }
+        
+        @media (max-width: 768px) {
+          font-size: 13px;
+          line-height: 18px;
+          white-space: normal;
+          max-width: 200px;
+        }
+        
+        @media (max-width: 480px) {
+          font-size: 12px;
+          line-height: 16px;
+          max-width: 150px;
+        }
       }
 
       .job-posted-tag {
@@ -262,6 +309,12 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
+        
+        @media (max-width: 480px) {
+          font-size: 9px;
+          padding: 2px 6px;
+          line-height: 12px;
+        }
         
         @media (max-width: 480px) {
           font-size: 9px;
@@ -306,8 +359,71 @@
         @media (max-width: 480px) {
           gap: 6px;
         }
+        
+        @media (max-width: 1024px) {
+          right: 160px;
+        }
+        
+        @media (max-width: 768px) {
+          position: static;
+          margin-top: 0;
+          width: 100%;
+          justify-content: flex-end;
+          order: 3;
+        }
+        
+        @media (max-width: 480px) {
+          gap: 6px;
+        }
       }
 
+      .bookmark-btn {
+        padding: 0;
+        background: white;
+        border: 2px solid #22BD52;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        
+        &:hover {
+          background: #22BD52;
+          border-color: #22BD52;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        svg {
+          width: 16px;
+          height: 16px;
+          color: #22BD52;
+          transition: all 0.3s ease;
+        }
+        
+        &:hover svg {
+          color: white;
+        }
+        
+        // When saved state
+        &.saved {
+          background: #22BD52;
+          border-color: #22BD52;
+          
+          svg {
+            color: white;
+          }
+          
+          &:hover {
+            background: #1EA84A;
+            border-color: #1EA84A;
+          }
+        }
+      }
       .bookmark-btn {
         padding: 0;
         background: white;
@@ -395,6 +511,20 @@
           font-size: 10px;
           padding: 6px 12px;
         }
+        
+        @media (max-width: 768px) {
+          width: 80px;
+          height: 32px;
+          font-size: 11px;
+          padding: 8px 14px;
+        }
+        
+        @media (max-width: 480px) {
+          width: 70px;
+          height: 30px;
+          font-size: 10px;
+          padding: 6px 12px;
+        }
       }
 
       .job-details {
@@ -403,10 +533,26 @@
         align-items: center;
         padding: 0px;
         gap: 30px;
+        gap: 30px;
         width: 100%;
+        // height: 16px;
         // height: 16px;
         margin-bottom: 6px;
         position: relative;
+        
+        @media (max-width: 1024px) {
+          gap: 16px;
+        }
+        
+        @media (max-width: 768px) {
+          flex-wrap: wrap;
+          height: auto;
+          gap: 12px;
+        }
+        
+        @media (max-width: 480px) {
+          gap: 10px;
+        }
         
         @media (max-width: 1024px) {
           gap: 16px;
@@ -446,12 +592,27 @@
             width: auto;
             height: auto;
           }
+          // width: 120px;
+          // height: 16px;
+          
+          @media (max-width: 768px) {
+            width: auto;
+            height: auto;
+          }
         }
         
         &:nth-child(2) {
           // width: 100px;
           // height: 16px;
+          // width: 100px;
+          // height: 16px;
           margin-left: -8px;
+          
+          @media (max-width: 768px) {
+            width: auto;
+            height: auto;
+            margin-left: 0;
+          }
           
           @media (max-width: 768px) {
             width: auto;
@@ -466,8 +627,33 @@
           // top: 0px;
           // width: 50px;
           // height: 12px;
+          // position: absolute;
+          // right: 220px;
+          // top: 0px;
+          // width: 50px;
+          // height: 12px;
           font-size: 10px;
           line-height: 14px;
+          
+          @media (max-width: 1024px) {
+            right: 180px;
+          }
+          
+          @media (max-width: 768px) {
+            position: static;
+            width: auto;
+            height: auto;
+          }
+        }
+        
+        @media (max-width: 480px) {
+          font-size: 9px;
+          gap: 3px;
+          
+          svg {
+            width: 11px;
+            height: 11px;
+          }
           
           @media (max-width: 1024px) {
             right: 180px;
@@ -512,6 +698,20 @@
         @media (max-width: 480px) {
           gap: 10px;
         }
+        
+        @media (max-width: 1024px) {
+          padding-right: 140px;
+        }
+        
+        @media (max-width: 768px) {
+          flex-direction: column;
+          padding-right: 0;
+          gap: 12px;
+        }
+        
+        @media (max-width: 480px) {
+          gap: 10px;
+        }
       }
 
       .skills-tags {
@@ -524,6 +724,18 @@
         height: 32px;
         flex: 1;
         margin-top: 8px;
+        flex-wrap: wrap;
+        
+        @media (max-width: 768px) {
+          height: auto;
+          padding: 4px 0px;
+          margin-top: 0;
+        }
+        
+        @media (max-width: 480px) {
+          gap: 4px;
+          padding: 2px 0px;
+        }
         flex-wrap: wrap;
         
         @media (max-width: 768px) {
@@ -550,7 +762,7 @@
         border: 1px solid rgba(198, 198, 198, 0.00);
         background: #DDF4FF;
         color: #004D73;
-        font-family: Poppins, sans-serif;
+        font-family: Poppins;
         font-size: 10px;
         font-style: normal;
         font-weight: 400;
@@ -568,6 +780,13 @@
           padding: 2px 4px;
           line-height: 12px;
         }
+        
+        @media (max-width: 480px) {
+          height: 22px;
+          font-size: 9px;
+          padding: 2px 4px;
+          line-height: 12px;
+        }
       }
 
       .match-score {
@@ -575,12 +794,42 @@
         border-radius: 15px;
         width: 160px;
         height: 95px;
+        height: 95px;
         position: relative;
+        overflow: visible;
         overflow: visible;
         flex-shrink: 0;
         z-index: 10;
         margin-top: -55px;
         left: 155px;
+        padding: 10px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        
+        @media (max-width: 1024px) {
+          width: 140px;
+          height: 85px;
+          left: 135px;
+          margin-top: -50px;
+          padding: 8px 12px;
+        }
+        
+        @media (max-width: 768px) {
+          width: 100%;
+          height: auto;
+          min-height: 80px;
+          position: static;
+          margin-top: 0;
+          left: 0;
+          padding: 12px 16px;
+        }
+        
+        @media (max-width: 480px) {
+          padding: 10px 14px;
+          min-height: 75px;
+          border-radius: 12px;
+        }
         padding: 10px 15px;
         display: flex;
         flex-direction: column;
@@ -615,14 +864,29 @@
         display: flex;
         align-items: baseline;
         gap: 6px;
+      .match-header {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
         z-index: 2;
       }
 
       .match-percentage {
-        font-family: Poppins, sans-serif;
+        font-family: Poppins;
         font-size: 30px;
         font-style: normal;
         font-weight: 500;
+        line-height: 34px;
+        color: #101828;
+        
+        @media (max-width: 1024px) {
+          font-size: 26px;
+          line-height: 30px;
+        }
+        
+        @media (max-width: 480px) {
+          font-size: 24px;
+          line-height: 28px;
         line-height: 34px;
         color: #101828;
         
@@ -638,7 +902,7 @@
       }
 
       .match-text {
-        font-family: Poppins, sans-serif;
+        font-family: Poppins;
         font-size: 14px;
         font-style: normal;
         font-weight: 500;
@@ -667,7 +931,7 @@
       .match-reason {
         display: flex;
         align-items: center;
-        font-family: Poppins, sans-serif;
+        font-family: Poppins;
         font-size: 10px;
         font-style: normal;
         font-weight: 500;
@@ -777,7 +1041,7 @@
           font-weight: 500;
           color: #374151;
           margin-bottom: 0.75rem;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          font-family: Poppins;
 
           strong {
             color: #3b82f6;
@@ -866,6 +1130,7 @@
             background: #e5e7eb;
             outline: none;
             -webkit-appearance: none;
+            appearance: none;
 
             &::-webkit-slider-thumb {
               -webkit-appearance: none;
@@ -955,7 +1220,7 @@
               background: white;
               cursor: pointer;
               transition: all 0.2s;
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+              font-family: Poppins;
               color: #374151;
               box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
               
@@ -991,7 +1256,7 @@
                 color: #374151;
                 cursor: pointer;
                 transition: all 0.2s ease;
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-family: Poppins;
                 
                 &:hover {
                   background: #f0f9ff;

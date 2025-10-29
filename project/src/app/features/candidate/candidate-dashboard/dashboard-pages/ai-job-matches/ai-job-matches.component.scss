@@ -7,7 +7,7 @@
    border-radius: 24px;
    padding: 20px;
    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-   font-family: Poppins, sans-serif;
+   font-family: Poppins !important;
    
    @media (max-width: 768px) {
       width: 100%;
@@ -21,9 +21,9 @@
 }
 
 .section-title {
-   font-size: 20px;
-   font-weight: 600;
-   color: #1F2937;
+   font-size: 16px;
+   font-weight: 500;
+   color: #222;
    margin: 0;
 }
 
@@ -48,12 +48,13 @@
    background: #ffffff;
    border: 1px solid #E5E7EB;
    border-radius: 24px;
-   padding: 8px;
+   padding: 14px 12px;
    transition: all 0.3s ease;
    flex-shrink: 0;
-   height: 120px;
+   height: 130px;
    position: relative;
    overflow: visible;
+   cursor: pointer;
    cursor: pointer;
    
    &:hover {
@@ -62,7 +63,7 @@
       // border-color: #22BD52;
       // background: #ffffff;
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+     
    }
    
    @media (max-width: 1024px) {
@@ -145,14 +146,14 @@
    display: flex;
    flex-direction: row;
    align-items: center;
-   gap: 6px;
+   gap: 25px;
    width: 100%;
 }
 
 .job-title {
-   font-size: 12px;
-   font-weight: 600;
-   color: #1F2937;
+   font-size: 14px;
+   font-weight: 500;
+   color: #000000;
    line-height: 16px;
    flex-shrink: 0;
    white-space: nowrap;
@@ -199,10 +200,10 @@
 }
 
 .company-name {
-   font-size: 9px;
-   font-weight: 500;
-   color: #6B7280;
-   line-height: 12px;
+   font-size: 10px;
+   font-weight: 400;
+   color: #797979;
+   line-height: 14px;
 }
 
 .header-actions {
@@ -236,8 +237,8 @@
    background: white;
    border: 2px solid #22BD52;
    border-radius: 50%;
-   width: 24px;
-   height: 24px;
+   width: 34px;
+   height: 34px;
    display: flex;
    align-items: center;
    justify-content: center;
@@ -280,7 +281,7 @@
 }
 
 .apply-btn-header {
-   padding: 6px 12px;
+   padding: 8px 24px;
    background: #22BD52;
    color: white;
    border: none;
@@ -288,8 +289,6 @@
    font-size: 10px;
    font-weight: 600;
    line-height: 16px;
-   width: 70px;
-   height: 28px;
    cursor: pointer;
    transition: all 0.3s ease;
    
@@ -326,7 +325,9 @@
    align-items: center;
    padding: 0px;
    gap: 30px;
+   gap: 30px;
    width: 100%;
+   // height: 16px;
    // height: 16px;
    margin-bottom: 6px;
    position: relative;
@@ -350,18 +351,20 @@
    display: flex;
    align-items: center;
    gap: 4px;
-   font-size: 10px;
-   font-weight: 500;
-   color: #6B7280;
+   font-size: 12px;
+   font-weight: 400;
+   color: #616161;
    line-height: 14px;
    
    svg {
-      width: 12px;
-      height: 12px;
-      color: #9CA3AF;
+      width: 15px;
+      height: 15px;
+      color: #616161;
    }
    
    &:nth-child(1) {
+      // width: 120px;
+      // height: 16px;
       // width: 120px;
       // height: 16px;
       
@@ -374,6 +377,8 @@
    &:nth-child(2) {
       // width: 100px;
       // height: 16px;
+      // width: 100px;
+      // height: 16px;
       margin-left: -8px;
       
       @media (max-width: 768px) {
@@ -384,6 +389,11 @@
    }
    
    &:nth-child(3) {
+      // position: absolute;
+      // right: 220px;
+      // top: 0px;
+      // width: 50px;
+      // height: 12px;
       // position: absolute;
       // right: 220px;
       // top: 0px;
@@ -473,7 +483,7 @@
    border: 1px solid rgba(198, 198, 198, 0.00);
    background: #DDF4FF;
    color: #004D73;
-   font-family: Poppins, sans-serif;
+   font-family: Poppins !important;
    font-size: 10px;
    font-style: normal;
    font-weight: 400;
@@ -542,12 +552,13 @@
 }
 
 .match-percentage {
-   font-family: Poppins, sans-serif;
-   font-size: 30px;
-   font-style: normal;
-   font-weight: 500;
-   line-height: 34px;
-   color: #101828;
+ 
+color: var(--Text-Heading, #101828);
+font-family: Poppins;
+font-size: 30px;
+font-style: normal;
+font-weight: 500;
+line-height: 34px; /* 113.333% */
    
    @media (max-width: 1024px) {
       font-size: 26px;
@@ -561,13 +572,12 @@
 }
 
 .match-text {
-   font-family: Poppins, sans-serif;
-   font-size: 14px;
-   font-style: normal;
-   font-weight: 500;
-   line-height: 34px;
-   color: #101828;
-   
+  color: var(--Text-Heading, #101828);
+font-family: Poppins;
+font-size: 14px;
+font-style: normal;
+font-weight: 500;
+line-height: 34px; /* 242.857% */
    @media (max-width: 1024px) {
       font-size: 12px;
       line-height: 30px;
@@ -590,7 +600,7 @@
 .match-reason {
    display: flex;
    align-items: center;
-   font-family: Poppins, sans-serif;
+   font-family: Poppins !important;
    font-size: 10px;
    font-style: normal;
    font-weight: 500;

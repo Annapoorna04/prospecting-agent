@@ -727,5 +727,207 @@ export class CandidateJobsComponent {
     this.onSearch(true);
   }
 
+  // Helper methods for job card display
+  formatPostedDate(postedDate: string | undefined): string {
+    if (!postedDate) return 'Recently posted';
+    const moment = require('moment');
+    return moment(postedDate).fromNow();
+  }
+
+  formatSalary(compensation: number | undefined, payScalePeriod: number | undefined): string {
+    if (!compensation) return 'Salary not specified';
+    
+    const formattedAmount = `$${compensation.toLocaleString()}`;
+    
+    const periodMap: { [key: number]: string } = {
+      1: 'per hour',
+      2: 'per day',
+      3: 'per month',
+      4: 'per year'
+    };
+    
+    const period = payScalePeriod ? periodMap[payScalePeriod] || '' : '';
+    return period ? `${formattedAmount} ${period}` : formattedAmount;
+  }
+
+  getModeOfWorkLabel(modeOfWork: number | undefined): string {
+    if (!modeOfWork) return 'Mode not specified';
+    
+    const modeMap: { [key: number]: string } = {
+      1: 'On-site',
+      2: 'Remote',
+      3: 'Hybrid'
+    };
+    
+    return modeMap[modeOfWork] || 'Mode not specified';
+  }
+
+  getCompanyLogoUrl(companyName: string | undefined): string {
+    return 'assets/images/dummy-company-logo.png';
+  }
+
+  getCompanyInitials(companyName: string | undefined): string {
+    if (!companyName) return '?';
+    
+    const words = companyName.trim().split(/\s+/);
+    
+    if (words.length === 1) {
+      return companyName.substring(0, 2).toUpperCase();
+    } else {
+      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+    }
+  }
+
+  getCompanyInitialsAvatar(companyName: string | undefined): string {
+    const initials = this.getCompanyInitials(companyName);
+    const backgroundColor = this.getColorFromString(companyName);
+    
+    const svg = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+        <rect width="48" height="48" fill="${backgroundColor}" rx="6"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" 
+              fill="white" font-family="Arial, sans-serif" font-size="18" font-weight="600">
+          ${initials}
+        </text>
+      </svg>
+    `;
+    
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  getColorFromString(str: string | undefined): string {
+    if (!str) return '#6366f1';
+    
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    
+    const colors = [
+      '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#3b82f6',
+      '#06b6d4', '#f97316', '#84cc16', '#a855f7', '#14b8a6', '#f43f5e'
+    ];
+    
+    return colors[Math.abs(hash) % colors.length];
+  }
+
+  onImageError(event: any, job: any): void {
+    event.target.src = this.getCompanyInitialsAvatar(job.companyName);
+  }
+
+  getSkillsPreview(job: any): string[] {
+    const skills = job.jobSkills || [];
+    return skills.slice(0, 3);
+  }
+
+  hasMoreSkills(job: any): boolean {
+    const skills = job.jobSkills || [];
+    return skills.length > 3;
+  }
+
+  getMoreSkillsCount(job: any): number {
+    const skills = job.jobSkills || [];
+    return skills.length - 3;
+  }
+
+  getMatchPercentage(job: any): number {
+    return job.matchPercentage || 0;
+  }
+
+  viewJobDetails(jobId: number): void {
+    this.router.navigate(['/jobseeker/view-job-details', jobId]);
+  }
+
+  saveJob(job: any): void {
+    const newSavedState = !job.isSaved;
+    
+    const payload = {
+      userID: this.candidateService.getUserID(),
+      jobPostID: job.jobPostID,
+      createdBy: this.candidateService.getUserEmail(),
+      createdDate: new Date().toISOString(),
+      isActive: true
+    };
+
+    if (newSavedState) {
+      this.candidateService.saveJob(payload).subscribe({
+        next: (response) => {
+          job.isSaved = true;
+          job.userSavedJobPostID = response.userSavedJobPostID;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Job Saved',
+            detail: 'Job saved successfully',
+            life: 2500
+          });
+        },
+        error: (error) => {
+          console.error('Error saving job:', error);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to save job',
+            life: 2500
+          });
+        }
+      });
+    } else {
+      if (job.userSavedJobPostID) {
+        this.candidateService.deleteSavedJob(job.userSavedJobPostID).subscribe({
+          next: (response) => {
+            job.isSaved = false;
+            job.userSavedJobPostID = null;
+            this.toastService.add({
+              severity: 'success',
+              summary: 'Job Unsaved',
+              detail: 'Job removed from saved list',
+              life: 2500
+            });
+          },
+          error: (error) => {
+            console.error('Error unsaving job:', error);
+          }
+        });
+      } else {
+        job.isSaved = false;
+      }
+    }
+  }
+
+  applyToJob(job: any): void {
+    if (!job.isApplied) {
+      const payload = {
+        userID: this.candidateService.getUserID(),
+        jobPostID: job.jobPostID,
+        createdBy: this.candidateService.getUserEmail(),
+        createdDate: new Date().toISOString(),
+        isActive: true,
+        status: 'Applied'
+      };
+
+      this.candidateService.applyJob(payload).subscribe({
+        next: (response) => {
+          job.isApplied = true;
+          job.jobAppliedID = response.jobAppliedID;
+          this.toastService.add({
+            severity: 'success',
+            summary: 'Applied Successfully',
+            detail: 'You have successfully applied to this job',
+            life: 2500
+          });
+        },
+        error: (error) => {
+          console.error('Error applying to job:', error);
+          this.toastService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to apply to job',
+            life: 2500
+          });
+        }
+      });
+    }
+  }
+
 }
 

@@ -1,15 +1,10 @@
 <div class="ai-job-matches-page">
   <!-- Page Header with Tabs -->
   <div class="page-header">
-    <div class="header-content">
-      <button class="back-btn" (click)="goBack()" type="button">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-          <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Back</span>
-      </button>
+    <div class="header-content"> 
       <div class="header-title">
-        <h1>Job Matches</h1>
+        <h1><img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="goBack()" />
+          Job Matches</h1>
         <div class="tabs">
           <button class="tab" [class.active]="activeTab === 'ai-matches'" (click)="switchTab('ai-matches')">AI powered Job matches</button>
           <button class="tab" [class.active]="activeTab === 'applied'" (click)="switchTab('applied')">Applied</button>
