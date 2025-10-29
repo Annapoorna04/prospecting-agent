@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import moment from 'moment';
 import { CandidateService } from '../candidate.service';
@@ -23,7 +23,7 @@ interface LocationOption {
   templateUrl: './ai-job-matches-list.component.html',
   styleUrls: ['./ai-job-matches-list.component.scss']
 })
-export class AiJobMatchesListComponent implements OnInit {
+export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   // Constants
   readonly MIN_SALARY = 0;
   readonly MAX_SALARY = 100000;
@@ -33,6 +33,9 @@ export class AiJobMatchesListComponent implements OnInit {
   loading = true;
   isLoadingMore = false;
   loadingProgress = 0; // Percentage of data loaded
+  
+  // Event listener reference for cleanup
+  private searchEventListener: any;
   
   // Filter options
   preferredLocations: LocationOption[] = [];
@@ -84,6 +87,26 @@ export class AiJobMatchesListComponent implements OnInit {
     this.loadUserPreferences();
     this.loadJobMatches();
     this.setupFilterListeners();
+    this.setupSearchListener();
+  }
+
+  setupSearchListener(): void {
+    // Listen for search events from header
+    this.searchEventListener = (event: any) => {
+      const searchValue = event.detail?.searchValue;
+      if (searchValue) {
+        this.filterForm.patchValue({ searchParam: searchValue });
+        this.applyClientSideFiltering();
+      }
+    };
+    window.addEventListener('jobSearch', this.searchEventListener);
+  }
+
+  ngOnDestroy(): void {
+    // Clean up event listener
+    if (this.searchEventListener) {
+      window.removeEventListener('jobSearch', this.searchEventListener);
+    }
   }
 
   buildFilterForm(): void {
@@ -133,7 +156,7 @@ export class AiJobMatchesListComponent implements OnInit {
       if (masterData) {
         this.masterData = masterData;
         this.cities = masterData.cities || [];
-        this.filteredCities = this.cities.slice(0, 20); // Show first 20 cities initially
+        this.filteredCities = []; // Don't show cities by default
       }
     });
   }
@@ -234,7 +257,7 @@ export class AiJobMatchesListComponent implements OnInit {
             for (let startPage = 2; startPage <= totalPages; startPage += batchSize) {
               const endPage = Math.min(startPage + batchSize - 1, totalPages);
               
-              const batchPromises = [];
+              const batchPromises: Promise<any>[] = [];
               for (let page = startPage; page <= endPage; page++) {
                 const pagePayload: JobSearcher = {
                   ...initialPayload,
@@ -718,8 +741,8 @@ export class AiJobMatchesListComponent implements OnInit {
     const query = this.locationSearchQuery.toLowerCase().trim();
     
     if (query.length === 0) {
-      // Show first 20 cities when search is empty
-      this.filteredCities = this.cities.slice(0, 20);
+      // Don't show any cities when search is empty
+      this.filteredCities = [];
     } else {
       // Filter cities based on search query
       this.filteredCities = this.cities
@@ -790,7 +813,7 @@ export class AiJobMatchesListComponent implements OnInit {
 
   clearAllFilters(): void {
     this.locationSearchQuery = '';
-    this.filteredCities = this.cities.slice(0, 20);
+    this.filteredCities = []; // Don't show cities by default
     
     // Reset form to initial values
     this.filterForm.patchValue({
@@ -886,21 +909,10 @@ export class AiJobMatchesListComponent implements OnInit {
   }
 
   // Custom dropdown methods
-  toggleJobPostedDropdown(): void {
-    this.isJobPostedDropdownOpen = !this.isJobPostedDropdownOpen;
-  }
-
-  selectJobPostedOption(value: string, event: Event): void {
-    event.stopPropagation();
+  onJobPostedChange(selectedOption: any): void {
+    const value = selectedOption?.value || selectedOption;
     this.filterForm.patchValue({ jobPostedTime: value });
-    this.isJobPostedDropdownOpen = false;
     this.onPostedTimeChange();
-  }
-
-  getSelectedJobPostedText(): string {
-    const selectedValue = this.filterForm.get('jobPostedTime')?.value;
-    const option = this.jobPostedOptions.find(opt => opt.value === selectedValue);
-    return option ? option.label : 'This month';
   }
 
   // Pagination method

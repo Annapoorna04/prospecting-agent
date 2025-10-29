@@ -43,6 +43,11 @@ import { LoadingSpinnerService } from '../../../services/loading-spinner.service
 })
 export class HeaderNavbarComponent implements OnInit {
   @ViewChild('notificationDropdown') notificationDropdown!: ElementRef;
+  @Input() feature: string = '';
+  @Input() showSidebar: boolean = false;
+  @Input() userType: any = '';
+  @Input() notifications: any[] = [];
+  @Input() notificationData: { [ key: string ]: any[] } = {};
 
   message$: Observable<any> = new Observable<any>();
   cat1: boolean = false;
@@ -58,25 +63,9 @@ export class HeaderNavbarComponent implements OnInit {
   private clickListener: () => void;
   isAllNotificationsSelected: boolean = false;
   activeTab: string = 'jobs';
-  @HostListener('window:resize', [ '$event' ])
-  onResize(event: Event): void {
-    const screenWidth = window.innerWidth;
-    let temp: any = localStorage.getItem(('hiperbrains-state'))
-    if (temp) {
-      temp = JSON.parse(temp)
-      temp = temp.core.showSidebar
-      if (temp == true && screenWidth < 768) {
-        if (localStorage.getItem('toggeledAutomatically') != 'true') {
-          localStorage.setItem('toggeledAutomatically', 'true')
-          this.sidebarCollapse()
-        }
-      }
-    }
-  }
-
   contactForm: FormGroup = new FormGroup({});
   profileImage: any;
-  toggleSidebar$: Observable<boolean> = this.store.select(selectShowSidebar);
+  toggleSidebar$!: Observable<boolean>;
   contactUsPopup: boolean = false;
   showChangePasswordModal: boolean = false;
   loggedInUser: any;
@@ -86,11 +75,10 @@ export class HeaderNavbarComponent implements OnInit {
   categoryList: any[] = [];
   isInterviewer: boolean = false;
   private menuAlreadyFiltered: boolean = false;
-
-  // Search functionality for Job Search page
   searchValue: string = '';
   suggestions: any[] = [];
   isJobSearchPage: boolean = false;
+  private platformId = inject(PLATFORM_ID);
   
   constructor(public commonService: CommonService,
     private userService: UserService,
@@ -101,8 +89,8 @@ export class HeaderNavbarComponent implements OnInit {
     private toastService: MessageService,
     private msg: Messaging,
     private loadingService: LoadingSpinnerService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private elRef: ElementRef, private renderer: Renderer2
+    private elRef: ElementRef,
+    private renderer: Renderer2
   ) {
     this.currentUser$ = this.store.pipe(select(selectLoggedInUser));
 
@@ -223,10 +211,10 @@ export class HeaderNavbarComponent implements OnInit {
     ],
 
     CANDIDATE: [
-      { name: 'HOME', route: '/jobseeker/candidate-dashboard' },
-      { name: 'INTERVIEWS', route: '/jobseeker/interviews' },
-      { name: 'SET AVAILABILITY', route: '/jobseeker/set-availability' },
-      { name: 'JOB SEARCH', route: '/jobseeker/candidate-jobs' },
+      { name: 'Home', route: '/jobseeker/candidate-dashboard' },
+      { name: 'Job Matches', route: '/jobseeker/ai-job-matches' },
+      { name: 'My Interviews', route: '/jobseeker/interviews' },
+      { name: 'Set Availability', route: '/jobseeker/set-availability' },
     ],
     INTERVIEWER_INTERNAL: [],
     EXTERNAL_INTERVIEWER: [
@@ -249,15 +237,11 @@ export class HeaderNavbarComponent implements OnInit {
   userDetails: any
   firstName: any
   lastName: any
-  @Input() feature: string = '';
-  @Input() showSidebar: boolean = false;
-  @Input() userType: any = '';
-  @Input() notifications: any[] = [];
-  @Input() notificationData: { [ key: string ]: any[] } = {};
   private firestore: Firestore = inject(Firestore);
   rolePrivilageList: any
 
   ngOnInit(): void {
+    this.toggleSidebar$ = this.store.select(selectShowSidebar);
     this.Temppage = this.router.url;
     this.checkIfJobSearchPage();
     
@@ -303,6 +287,23 @@ export class HeaderNavbarComponent implements OnInit {
     this.setUserImage();
 
   }
+
+  @HostListener('window:resize', [ '$event' ])
+  onResize(event: Event): void {
+    const screenWidth = window.innerWidth;
+    let temp: any = localStorage.getItem(('hiperbrains-state'))
+    if (temp) {
+      temp = JSON.parse(temp)
+      temp = temp.core.showSidebar
+      if (temp == true && screenWidth < 768) {
+        if (localStorage.getItem('toggeledAutomatically') != 'true') {
+          localStorage.setItem('toggeledAutomatically', 'true')
+          this.sidebarCollapse()
+        }
+      }
+    }
+  }
+
   sidebarCollapse() {
     if (localStorage.getItem('toggeledAutomatically')) {
       localStorage.removeItem('toggeledAutomatically')
@@ -416,13 +417,13 @@ export class HeaderNavbarComponent implements OnInit {
 
   // Search functionality methods
   checkIfJobSearchPage(): void {
-    this.isJobSearchPage = this.router.url.includes('/jobseeker/candidate-jobs');
+    this.isJobSearchPage = this.router.url.includes('/jobseeker/ai-job-matches');
   }
 
   onSearchFocus(): void {
     // When user focuses on search input and not on job search page, navigate to job search page
     if (!this.isJobSearchPage) {
-      this.router.navigate(['/jobseeker/candidate-jobs']);
+      this.router.navigate(['/jobseeker/ai-job-matches']);
     }
   }
 
@@ -431,7 +432,7 @@ export class HeaderNavbarComponent implements OnInit {
     
     // If not on job search page, navigate first
     if (!this.isJobSearchPage) {
-      this.router.navigate(['/jobseeker/candidate-jobs']).then(() => {
+      this.router.navigate(['/jobseeker/ai-job-matches']).then(() => {
         // After navigation, get suggestions
         this.fetchJobSuggestions(searchQuery);
       });
@@ -475,7 +476,7 @@ export class HeaderNavbarComponent implements OnInit {
       }));
     } else {
       // Navigate to job search page - the component will pick up the searchValue from localStorage
-      this.router.navigate(['/jobseeker/candidate-jobs']).then(() => {
+      this.router.navigate(['/jobseeker/ai-job-matches']).then(() => {
         // After navigation, trigger the search
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('jobSearch', { 

@@ -165,7 +165,7 @@
 
         <!-- Work Location Preference -->
         <div class="preference-section">
-          <label class="preference-label">Work Location</label>
+          <label class="preference-label">Work Location preference</label>
           <div class="location-search">
             <input 
               type="text" 
@@ -238,14 +238,17 @@
         <div class="preference-section">
           <label class="preference-label">Job posted</label>
           <div class="job-posted-dropdown">
-            <select [value]="filterForm.get('jobPostedTime')?.value" (change)="filterForm.patchValue({ jobPostedTime: $any($event.target).value }); onPostedTimeChange()" class="posted-select">
-              <option value="month">This month</option>
-              <option value="week">Last Week</option>
-              <option value="15days">Last 15 days</option>
-              <option value="month">Last Month</option>
-              <option value="3months">Last 3 months</option>
-              <option value="6months">Last 6 months</option>
-            </select>
+            <app-custom-dropdown
+              [options]="jobPostedOptions"
+              [selectedOption]="filterForm.get('jobPostedTime')?.value"
+              [searchable]="false"
+              [optionLabel]="'label'"
+              [optionValue]="'value'"
+              [placeholder]="'Select time period'"
+              [showCheckmark]="false"
+              (selectionChange)="onJobPostedChange($event)"
+              class="job-posted-custom-dropdown">
+            </app-custom-dropdown>
           </div>
         </div>
 
