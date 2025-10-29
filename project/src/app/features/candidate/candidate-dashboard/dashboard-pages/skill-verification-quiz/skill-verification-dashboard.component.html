@@ -5,6 +5,7 @@
   </div>
   
   <div class="skill-verification-content">
+    <!-- Empty State Illustration: Show when no verified skills -->
     <div *ngIf="!loading && !hasVerifiedSkills()" class="empty-state">
       <div class="empty-state-icon">
         <img src="assets/images-v2/skillverificationLandingpage.svg" alt="No Skills Verified" />
@@ -13,17 +14,38 @@
       <div class="empty-state-description">Get your skills verified to prove your expertise and move to the top of the recruiter's shortlist.</div>
     </div>
 
-    <div *ngIf="!loading && availableSkills.length > 0" class="skills-section">
-      <div class="skills-header">
-        <h3>Skills pending verification</h3>
-        <p>Select a skill to start the verification quiz.</p>
+    
+    <div *ngIf="!loading && (hasVerifiedSkills() || availableSkills.length > 0)" class="skills-content-wrapper">
+      <div *ngIf="hasVerifiedSkills()" class="skills-description">
+        Get your skills verified to prove your expertise and move to the top of the recruiter's shortlist.
       </div>
-      
-      <div class="skills-grid">
-        <div class="skill-button" 
-             *ngFor="let skill of availableSkills" 
-             (click)="startSkillQuiz(skill)">
-          {{ skill.skillName }}
+
+      <div *ngIf="hasVerifiedSkills()" class="skills-section verified-section">
+        <div class="skills-header">
+          <h3>Verified Skills</h3>
+        </div>
+        
+        <div class="skills-grid">
+          <div class="skill-badge verified" 
+               *ngFor="let skill of verifiedSkills">
+            <img class="checkmark-icon" src="assets/images-v2/check-circle-skillverified.svg" alt="Verified" />
+            <span>{{ skill.skillName }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="availableSkills.length > 0" class="skills-section pending-section">
+        <div class="skills-header">
+          <h3>Skills pending verification</h3>
+          <p>Select a skill to start the verification quiz.</p>
+        </div>
+        
+        <div class="skills-grid">
+          <div class="skill-badge pending" 
+               *ngFor="let skill of availableSkills" 
+               (click)="startSkillQuiz(skill)">
+            <span>{{ skill.skillName }}</span>
+          </div>
         </div>
       </div>
     </div>

@@ -32,9 +32,11 @@ interface SkillQuiz {
 export class SkillVerificationDashboardComponent implements OnInit {
   availableSkills: UserSkill[] = [];
   verifiedSkills: any[] = [];
+  allUserSkills: UserSkill[] = [];
   loading: boolean = false;
   masterData: any = null;
   currentUserId: number = 0;
+  quizStartDate: string = '';
   
   selectedSkill: UserSkill | null = null;
   isModalOpen: boolean = false;
@@ -69,9 +71,9 @@ export class SkillVerificationDashboardComponent implements OnInit {
       next: (response: CandidatePayload) => {
         if (response && response.data && response.data.userSkills) {
           this.currentUserId = response.data.userID || 0; 
-          this.availableSkills = response.data.userSkills.map(skill => ({
+          this.allUserSkills = response.data.userSkills.map(skill => ({
             ...skill,
-            skillName: this.getSkillNameById(skill.skillID)
+            skillName: skill.skillName || this.getSkillNameById(skill.skillID)
           }));
           
           this.fetchVerifiedSkills();
@@ -79,7 +81,6 @@ export class SkillVerificationDashboardComponent implements OnInit {
         this.loading = false;
       },
       error: (error) => {
-        console.error('Error fetching user skills:', error);
         this.loading = false;
       }
     });
@@ -87,21 +88,34 @@ export class SkillVerificationDashboardComponent implements OnInit {
 
   fetchVerifiedSkills(): void {
     if (this.currentUserId === 0) {
+      this.filterSkills();
       return;
     }
     
-    this.commonService.getUserCertificates(this.currentUserId).subscribe({
+    this.candidateService.getSkillVerification(this.currentUserId).subscribe({
       next: (response: any) => {
-        if (response && response.data) {
-          this.verifiedSkills = response.data.filter((cert: any) => 
-            cert.score !== null && cert.score !== undefined && cert.score > 0
-          );
+        if (response && response.success && response.data) {
+          this.verifiedSkills = response.data;
+        } else {
+          this.verifiedSkills = [];
         }
+        this.filterSkills();
       },
       error: (error: any) => {
         this.verifiedSkills = [];
+        this.filterSkills();
       }
     });
+  }
+
+  filterSkills(): void {
+    const verifiedSkillNames = this.verifiedSkills.map((skill: any) => 
+      skill.skillName?.toLowerCase() || ''
+    );
+    
+    this.availableSkills = this.allUserSkills.filter(skill => 
+      skill.skillName && !verifiedSkillNames.includes(skill.skillName.toLowerCase())
+    );
   }
 
   hasVerifiedSkills(): boolean {
@@ -131,6 +145,7 @@ export class SkillVerificationDashboardComponent implements OnInit {
   startSkillQuiz(skill: UserSkill): void {
     this.selectedSkill = skill;
     this.isModalOpen = true;
+    this.quizStartDate = new Date().toISOString();
     this.resetQuiz();
     this.loadQuiz();
   }
@@ -233,11 +248,29 @@ export class SkillVerificationDashboardComponent implements OnInit {
     this.isQuizCompleted = true;
     this.calculateScore();
     
-    if (this.selectedSkill) {
-      this.onQuizCompleted({
-        skill: this.selectedSkill,
-        score: this.score,
-        passed: this.isPassed()
+    if (this.selectedSkill && this.currentUserId && this.selectedSkill.skillName) {
+      const payload = {
+        userID: this.currentUserId,
+        skillName: this.selectedSkill.skillName,
+        skillScore: Math.round(this.score),
+        skillTestDate: this.quizStartDate
+      };
+      
+      this.candidateService.setSkillVerification(payload).subscribe({
+        next: (response: any) => {
+          this.onQuizCompleted({
+            skill: this.selectedSkill!,
+            score: this.score,
+            passed: this.isPassed()
+          });
+        },
+        error: (error: any) => {
+          this.onQuizCompleted({
+            skill: this.selectedSkill!,
+            score: this.score,
+            passed: this.isPassed()
+          });
+        }
       });
     }
   }

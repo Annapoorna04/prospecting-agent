@@ -1175,6 +1175,18 @@ export class CandidateService {
         const url = `${environment.aggBaseUrl}/Common/getskillquestions`;
         return this.http.post<any>(url, payload );
     }
+
+    // Set skill verification result after quiz completion
+    setSkillVerification(payload: { userID: number; skillName: string; skillScore: number; skillTestDate: string }): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Common/setskillverification`;
+        return this.http.post<any>(url, payload);
+    }
+
+    // Get skill verification data by userID
+    getSkillVerification(userID: number): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Common/getskillverification?userID=${userID}`;
+        return this.http.get<any>(url);
+    }
 }
 
 export type TUserDetail = {
