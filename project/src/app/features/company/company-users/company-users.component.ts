@@ -1283,6 +1283,11 @@ export class CompanyUsersComponent implements OnDestroy {
     this.toggleEditUserModal();
     this.getCompanyUsers();
     
+    // If updating own user, refresh localStorage with latest data
+    if (this.loginData.email == this.userData?.email) {
+      this.refreshLoginData();
+    }
+    
     setTimeout(() => {
       if (this.loginData.email != this.userData?.email) {
         this.toastService.add({
@@ -1301,13 +1306,31 @@ export class CompanyUsersComponent implements OnDestroy {
     });
 
     if (this.loginData.email == this.userData?.email) {
+      // Reload page after 2 seconds to refresh all permissions
       setTimeout(() => {
-        this.userService.clearLoginUser();
-        setTimeout(() => {
-          this.router.navigateByUrl('login/company');
-        }, 100);
+        window.location.reload();
       }, 2000);
     }
+  }
+
+  /**
+   * Refresh loginData in localStorage with latest data from backend
+   */
+  refreshLoginData() {
+    this.companyService.getCompanyUser(this.loginData.userID).subscribe({
+      next: (response: any) => {
+        if (response.success && response.data) {
+          // Update localStorage with fresh user data
+          let storedData = JSON.parse(localStorage.getItem('loginData') || '{}');
+          storedData.userType = response.data.userRoles || storedData.userType;
+          storedData.userFeatureActivityDTOs = response.data.companyUserActivities || storedData.userFeatureActivityDTOs;
+          localStorage.setItem('loginData', JSON.stringify(storedData));
+        }
+      },
+      error: (err) => {
+        // Silently fail - page will reload anyway
+      }
+    });
   }
 
   preparePayload(isValueChange: boolean) {
@@ -1440,6 +1463,22 @@ export class CompanyUsersComponent implements OnDestroy {
     if (!isAllowed) {
       localStorage.removeItem('company-users-filter');
     }
+  }
+
+  /**
+   * Check if current logged-in user is Company Admin
+   * Checks both userType and userRoles to handle backend inconsistency
+   */
+  isCurrentUserCompanyAdmin(): boolean {
+    if (!this.loginData) return false;
+    
+    // Check userType (may be stale)
+    const userTypeIsAdmin = this.loginData.userType?.[0]?.toUpperCase() === 'COMPANY_ADMIN';
+    
+    // Check userRoles (more reliable, updated by backend)
+    const userRolesIsAdmin = this.loginData.userRoles?.[0]?.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN';
+    
+    return userTypeIsAdmin || userRolesIsAdmin;
   }
 
   ngOnDestroy() {

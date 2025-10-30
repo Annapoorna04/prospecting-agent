@@ -64,7 +64,17 @@ export class CompanyService {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
-        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN' && featurename != 'No Access') {
+        const parsedData = JSON.parse(temp);
+        const userType = parsedData?.userType?.[0];
+        
+        // Check for COMPANY_ADMIN with either underscore or space
+        const isCompanyAdmin = userType && (
+          userType.toUpperCase() === 'COMPANY_ADMIN' || 
+          userType.toUpperCase() === 'COMPANY ADMIN' ||
+          userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
+        );
+        
+        if (isCompanyAdmin && featurename != 'No Access') {
           return true;
         }
         if (checkmail) {
@@ -74,7 +84,7 @@ export class CompanyService {
             return true
           }
         }
-        let roleTemp = JSON.parse(temp)?.userFeatureActivityDTOs;
+        let roleTemp = parsedData?.userFeatureActivityDTOs;
         if (roleTemp && Array.isArray(roleTemp)) {
           let newTemp = roleTemp.filter((e: any) => e.featureID == featureId);
           if (newTemp.length === 0) {
@@ -95,7 +105,14 @@ export class CompanyService {
     if (isPlatformBrowser(this.platformId)) {
       let temp: any = localStorage.getItem('loginData');
       if (temp) {
-        if (JSON.parse(temp)?.userType[0] == 'COMPANY_ADMIN') {
+        const userType = JSON.parse(temp)?.userType[0];
+        // Check for COMPANY_ADMIN with either underscore or space
+        const isCompanyAdmin = userType && (
+          userType.toUpperCase() === 'COMPANY_ADMIN' || 
+          userType.toUpperCase() === 'COMPANY ADMIN' ||
+          userType.toUpperCase().replace(/\s+/g, '_') === 'COMPANY_ADMIN'
+        );
+        if (isCompanyAdmin) {
           return true;
         }
         if (checkMail) {

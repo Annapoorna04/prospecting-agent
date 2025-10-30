@@ -114,45 +114,8 @@
                     </td>
                     <td
                         *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
-                        @if(user?.userID > 0){
                         <div *ngIf="!user?.isDeleted" class="actions-container">
-                            <!-- Edit and Activate buttons - hidden when approval buttons are visible -->
-                            <div *ngIf="user?.isApproved || user?.isRejected || user?.isDeleted || !(user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
-                                class="action-buttons-row">
-                                @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                                this.loginData.userType[0].toUpperCase() == 'COMPANY_USER' &&
-                                companyService.getRoleManagementPrivilege(3,'Update')) ||
-                                (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN') ){
-                                <button *ngIf="companyService.getRoleManagementPrivilege(3,'Update')"
-                                    class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
-                                    tooltipPosition="top">
-                                    Edit
-                                </button>
-                                }
-
-                                @if((user?.roleName.toUpperCase() === 'COMPANY_USER' &&
-                                this.loginData.userType[0].toUpperCase() == 'COMPANY_USER') ||
-                                (this.loginData.userType[0].toUpperCase() == 'COMPANY_ADMIN')){
-                                @if(user.isActive){
-
-                                <button
-                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                    class="action-btn deactivate-btn" type="button"
-                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
-                                    Deactivate
-                                </button>
-                                } @else {
-                                <button
-                                    *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID"
-                                    class="action-btn" [ngClass]="user.isRejected ? 'reactivate-btn' : 'activate-btn'"
-                                    type="button"
-                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
-                                    {{ user.isRejected ? 'Reactivate' : 'Activate' }}
-                                </button>
-                                }
-                                }
-                            </div>
-                            <!-- Approval buttons (tick and cross icons) -->
+                            <!-- Approval buttons for pending users - SHOW FIRST -->
                             <div *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted && (user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
                                 class="approval-buttons">
                                 <div class="approval-icon-custom"
@@ -166,11 +129,36 @@
                                     <img src="assets/images-v2/x-circle.svg" alt="Reject" width="30" height="30">
                                 </div>
                             </div>
+                            
+                            <!-- Edit and Activate buttons - only for approved/active users -->
+                            <div *ngIf="user?.userID > 0 && (user?.isApproved || user?.isRejected || user?.isDeleted || !(user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review'))"
+                                class="action-buttons-row">
+                                @if(companyService.getRoleManagementPrivilege(3,'Update')){
+                                <button class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
+                                    tooltipPosition="top">
+                                    Edit
+                                </button>
+                                }
+
+                                @if(companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID){
+                                @if(user.isActive){
+                                <button class="action-btn deactivate-btn" type="button"
+                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                    Deactivate
+                                </button>
+                                } @else {
+                                <button class="action-btn" [ngClass]="user.isRejected ? 'reactivate-btn' : 'activate-btn'"
+                                    type="button"
+                                    (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">
+                                    {{ user.isRejected ? 'Reactivate' : 'Activate' }}
+                                </button>
+                                }
+                                }
+                            </div>
                         </div>
                         <div *ngIf="user?.isDeleted" class="deleted-text">
                             User Deleted
                         </div>
-                        }
                     </td>
                 </tr>
             </ng-template>
