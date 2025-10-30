@@ -21,6 +21,10 @@ export class CandidateService {
     countries: any;
     currentTiemZone: any
 
+    // Best-match cache (per user + filters + page)
+    private bestMatchCache = new Map<string, { expiresAt: number; response: SearchJobResponse }>();
+    private readonly BEST_MATCH_TTL_MS = 600000; // 10 minutes
+
     weekDays = [
         { name: 'Monday', code: 'MON', value: 0 },
         { name: 'Tuesday', code: 'TUE', value: 1 },
@@ -129,6 +133,53 @@ export class CandidateService {
     searchjobswithparam(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
         const url = `${environment.aggBaseUrl}/Candidate/searchjobswithparam`;
         return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
+    searchPostedJWithParamForJobMatches(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const url = `${environment.aggBaseUrl}/Candidate/searchPostedJWithParamForJobMatches`;
+        return this.http.post<SearchJobResponse>(url, jobSearcherPayload);
+    }
+
+    private buildBestMatchCacheKey(payload: any): string {
+        const keyObj = {
+            u: payload.userID,
+            c: (payload.cityID || []).slice().sort(),
+            p: payload.pageOffSet || 1,
+            min: payload.minSalary || 0,
+            max: payload.maxSalary || null,
+            jp: (payload.jobPostedTime || '6months').toString().toLowerCase(),
+            s: (payload.sortBy || 'matchPercentage').toString().toLowerCase(),
+            o: (payload.sortOrder || 'desc').toString().toLowerCase(),
+            q: (payload.searchParam || '').toString().trim()
+        };
+        return 'bm:' + JSON.stringify(keyObj);
+    }
+
+    searchBestMatchWithCache(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
+        const isBestMatch = (jobSearcherPayload as any).sortBy && ((jobSearcherPayload as any).sortBy as string).toLowerCase() === 'matchpercentage';
+        if (!isBestMatch) {
+            return this.searchPostedJWithParamForJobMatches(jobSearcherPayload);
+        }
+        const key = this.buildBestMatchCacheKey(jobSearcherPayload as any);
+        const now = Date.now();
+        const cached = this.bestMatchCache.get(key);
+        if (cached && cached.expiresAt > now) {
+            return new Observable<SearchJobResponse>(sub => { sub.next(cached.response); sub.complete(); });
+        }
+        return this.searchPostedJWithParamForJobMatches(jobSearcherPayload).pipe(
+            map((res) => {
+                // store only successful responses
+                if (res?.success) {
+                    this.bestMatchCache.set(key, { expiresAt: now + this.BEST_MATCH_TTL_MS, response: res });
+                    // Basic LRU-like trim
+                    if (this.bestMatchCache.size > 100) {
+                        const first = this.bestMatchCache.keys().next().value;
+                        this.bestMatchCache.delete(first);
+                    }
+                }
+                return res;
+            })
+        );
     }
 
     searchPostedJWithParamAppliedJobsOnly(jobSearcherPayload: JobSearcher): Observable<SearchJobResponse> {
@@ -1176,16 +1227,21 @@ export class CandidateService {
         return this.http.post<any>(url, payload );
     }
 
-    // Set skill verification result after quiz completion
-    setSkillVerification(payload: { userID: number; skillName: string; skillScore: number; skillTestDate: string }): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Common/setskillverification`;
+    // Get skill verification results
+    getSkillVerification(userID: number): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Candidate/getskillverification?userID=${userID}`;
+        return this.http.get<any>(url);
+    }
+
+    // Set skill verification results
+    setSkillVerification(payload: { userID: number, skillName: string, skillScore: number, skillTestDate: string }): Observable<any> {
+        const url = `${environment.aggBaseUrl}/Candidate/setskillverification`;
         return this.http.post<any>(url, payload);
     }
 
-    // Get skill verification data by userID
-    getSkillVerification(userID: number): Observable<any> {
-        const url = `${environment.aggBaseUrl}/Common/getskillverification?userID=${userID}`;
-        return this.http.get<any>(url);
+    updateUserDetail(body: any) {
+        const url = `${environment.aggBaseUrl}/Candidate/update`;
+        return this.http.put(url, body);
     }
 }
 

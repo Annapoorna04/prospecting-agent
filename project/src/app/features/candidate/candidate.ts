@@ -11,19 +11,22 @@ export interface JobStatus {
 }
 export interface JobSearcher {
     jobTitle: string | null;
-    cityID: string[];
+    cityID: Array<number | string>;
     countryID: number;
     minSalary: number;
     maxSalary: number | null;
     maxExp: number | null;
     minExp: number;
-    modeOfWork: string[];
-    jobTypeID: string[];
+    modeOfWork: Array<number | string>;
+    jobTypeID: Array<number | string>;
     pageOffSet: number;
     sortByNew: boolean;
     companyCode: any | null;
     userID: number;
-    searchParam: string
+    searchParam: string;
+    jobPostedTime?: string; // 'week' | '15days' | 'month' | '3months' | '6months'
+    sortBy?: string; // 'matchPercentage' | 'postedDate' | 'salary'
+    sortOrder?: string; // 'asc' | 'desc'
 }
 export interface SearchJobResponse {
     data: SearchJobResponseData;

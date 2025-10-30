@@ -38,12 +38,15 @@ export class AiJobMatchesComponent implements OnInit {
       sortByNew: false,
       companyCode: null,
       userID: this.candidateService.getUserID(),
-      searchParam: ''
+      searchParam: '',
+      sortBy: 'matchPercentage', // Server-side sort by best match
+      sortOrder: 'desc', // Highest match first
+      jobPostedTime: '6months' // Show jobs from last 6 months
     };
     
     console.log('AI Job Matches Payload:', payload);
 
-    this.candidateService.searchjobswithparam(payload).subscribe({
+    this.candidateService.searchBestMatchWithCache(payload).subscribe({
       next: (response) => {
         console.log('AI Job Matches API Response:', response);
         console.log('Total jobs received:', response?.data?.searchJobDataList?.length);
@@ -90,7 +93,7 @@ export class AiJobMatchesComponent implements OnInit {
             moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
             
             // Match percentage from API
-            matchPercentage: job.matchPercentage || 0,
+            matchPercentage: Math.round(job.matchPercentage || 0),
             
             // Saved and applied status from API
             isSaved: job.isSaved || false,

@@ -132,19 +132,6 @@
         </button>
       </div>
 
-      <!-- Background Loading Progress Indicator -->
-      <div class="background-loading-indicator" *ngIf="isLoadingMore">
-        <div class="loading-bar-container">
-          <div class="loading-info">
-            <span class="loading-icon">⏳</span>
-            <span class="loading-text">Loading more jobs in background... {{ loadingProgress }}%</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" [style.width.%]="loadingProgress"></div>
-          </div>
-        </div>
-      </div>
-
       <!-- Custom Pagination Component -->
       <div class="pagination-container" *ngIf="!loading && totalPages > 0">
         <app-custom-pagination 

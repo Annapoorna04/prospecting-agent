@@ -534,6 +534,11 @@ export class CandidateProfileComponent implements OnInit {
          }
          
          this.initializeDialogueFormGroups();
+         // Cache profile completion percentage for other screens (e.g., welcome-section)
+         try {
+           const completion = this.calculateProfileCompletion();
+           localStorage.setItem('profileCompletionPercent', String(completion));
+         } catch {}
          this.loadUserCertificates();
         if (this.user?.mobile) {
           this.loginData['user']['mobile'] = this.user.mobile;

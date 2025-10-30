@@ -30,7 +30,7 @@ export class CandidateJobsComponent {
   displayMaxSalary: any;
   displayMinExperience: any;
   displayMaxExperience: any;
-  jobSearcherPayload!: JobSearcher;
+  jobSearcherPayload!: any;
   salaryRange!: [number, number];
   clonedSalaryRange!: [number, number];
   selectedCity!: Array<number>;
@@ -163,7 +163,7 @@ export class CandidateJobsComponent {
         
         // Sync selectedLocations with loaded filter
         if (this.jobSearcherPayload.cityID && Array.isArray(this.jobSearcherPayload.cityID)) {
-          this.selectedLocations = this.jobSearcherPayload.cityID.map(id => parseInt(id));
+          this.selectedLocations = this.jobSearcherPayload.cityID.map((id: number | string) => Number(id));
         }
       }
       if(salaryRange){
@@ -259,14 +259,14 @@ export class CandidateJobsComponent {
     this.jobSearcherPayload = {
       ...this.jobSearcherPayload,
       jobTitle: this.selectedJob,
-      cityID: this.selectedLocations.map(id => id.toString()),
+      cityID: this.selectedLocations, // send numbers
       countryID: this.selectedCountry,
       minSalary: this.minSalary || this.MIN_SALARY,
       maxSalary: this.maxSalary,
       minExp: this.experienceRange[0],
       maxExp: this.experienceRange[1],
-      modeOfWork: this.selectedWorkModes.map(id => id.toString()),
-      jobTypeID: this.selectedJobTypes.map(id => id.toString()),
+      modeOfWork: this.selectedWorkModes, // send numbers
+      jobTypeID: this.selectedJobTypes, // send numbers
       pageOffSet: this.pageOffSet,
       sortByNew: this.isSortByNew,
       userID: this.candidateService.getUserID(),
@@ -300,7 +300,7 @@ export class CandidateJobsComponent {
         }
       });
     } else {
-      this.candidateService.searchjobswithparam(this.jobSearcherPayload).subscribe({
+      this.candidateService.searchPostedJWithParamForJobMatches(this.jobSearcherPayload).subscribe({
         next: (res: SearchJobResponse) => {
           console.log('Job Search Screen API Response:', res);
           console.log('Total jobs received:', res?.data?.searchJobDataList?.length);
@@ -452,51 +452,49 @@ export class CandidateJobsComponent {
   }
 
   getCheckedStatus(checkboxId: string) {
-    this.jobSearcherPayload.modeOfWork = this.jobSearcherPayload.modeOfWork.map(item => item.toString());
-    this.jobSearcherPayload.jobTypeID = this.jobSearcherPayload.jobTypeID.map(item => item.toString());
     switch (checkboxId) {
       case 'defaultCheck1':
-        if (this.jobSearcherPayload.modeOfWork.includes('1')) {
+        if (this.jobSearcherPayload.modeOfWork.includes(1)) {
           return true;
         }
         break;
       case 'defaultCheck2':
-        if (this.jobSearcherPayload.modeOfWork.includes('2')) {
+        if (this.jobSearcherPayload.modeOfWork.includes(2)) {
           return true;
         }
         break;
       case 'defaultCheck3':
-        if (this.jobSearcherPayload.modeOfWork.includes('3')) {
+        if (this.jobSearcherPayload.modeOfWork.includes(3)) {
           return true;
         }
         break;
       case 'defaultCheck4':
-        if (this.jobSearcherPayload.modeOfWork.includes('4')) {
+        if (this.jobSearcherPayload.modeOfWork.includes(4)) {
           return true;
         }
         break;
       case 'defaultCheck5':
-        if (this.jobSearcherPayload.jobTypeID.includes('1')) {
+        if (this.jobSearcherPayload.jobTypeID.includes(1)) {
           return true;
         }
         break;
       case 'defaultCheck6':
-        if (this.jobSearcherPayload.jobTypeID.includes('2')) {
+        if (this.jobSearcherPayload.jobTypeID.includes(2)) {
           return true;
         }
         break;
       case 'defaultCheck7':
-        if (this.jobSearcherPayload.jobTypeID.includes('3')) {
+        if (this.jobSearcherPayload.jobTypeID.includes(3)) {
           return true;
         }
         break;
       case 'defaultCheck8':
-        if (this.jobSearcherPayload.jobTypeID.includes('4')) {
+        if (this.jobSearcherPayload.jobTypeID.includes(4)) {
           return true;
         }
         break;
       case 'defaultCheck9':
-        if (this.jobSearcherPayload.jobTypeID.includes('5')) {
+        if (this.jobSearcherPayload.jobTypeID.includes(5)) {
           return true;
         }
         break;
