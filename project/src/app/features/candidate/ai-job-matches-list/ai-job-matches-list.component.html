@@ -4,7 +4,7 @@
     <div class="header-content"> 
       <div class="header-title">
         <h1><img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="goBack()" />
-          Job Matches</h1>
+          {{ pageTitle }}</h1>
         <div class="tabs">
           <button class="tab" [class.active]="activeTab === 'ai-matches'" (click)="switchTab('ai-matches')">AI powered Job matches</button>
           <button class="tab" [class.active]="activeTab === 'applied'" (click)="switchTab('applied')">Applied</button>
@@ -38,7 +38,7 @@
           <app-custom-dropdown
             class="sort-by-custom-dropdown"
             [options]="sortOptions"
-            [selectedOption]="(filterForm.get('sortBy')?.value === 'postedDate' && filterForm.get('sortOrder')?.value === 'asc') ? 'date-asc' : (filterForm.get('sortBy')?.value === 'postedDate' && filterForm.get('sortOrder')?.value === 'desc') ? 'date-desc' : 'match-desc'"
+            [selectedOption]="(filterForm.get('sortBy')?.value === 'postedDate' && filterForm.get('sortOrder')?.value === 'asc') ? 'date-asc' : 'date-desc'"
             [searchable]="false"
             [optionLabel]="'label'"
             [optionValue]="'value'"
@@ -129,9 +129,9 @@
         </div>
 
         <div class="preference-section">
-          <label class="preference-label">Status</label>
+          <label class="preference-label">Round</label>
           <div class="job-posted-dropdown">
-            <app-custom-dropdown [options]="appliedStatusOptions" [selectedOption]="statusFilter" [searchable]="false" [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select status'" [showCheckmark]="false" (selectionChange)="onStatusFilterChange($event)" class="job-posted-custom-dropdown">
+            <app-custom-dropdown [options]="appliedRoundOptions" [selectedOption]="roundFilter" [searchable]="false" [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select round'" [showCheckmark]="false" (selectionChange)="onRoundFilterChange($event)" class="job-posted-custom-dropdown">
             </app-custom-dropdown>
           </div>
         </div>
@@ -221,7 +221,7 @@
             <!-- Skills Tags -->
             <div class="skills-tags">
               <span class="skill-tag" *ngFor="let skill of job.skillsPreview">{{ skill }}</span>
-              <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">+{{ job.moreSkillsCount }} more</span>
+              <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">{{ job.moreSkillsCount }} more</span>
             </div>
             
             <!-- Match Score -->
@@ -480,7 +480,7 @@
             <!-- Skills Tags -->
             <div class="skills-tags">
               <span class="skill-tag" *ngFor="let skill of job.skillsPreview">{{ skill }}</span>
-              <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">+{{ job.moreSkillsCount }} more</span>
+              <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">{{ job.moreSkillsCount }} more</span>
             </div>
             
             <!-- Match Score -->

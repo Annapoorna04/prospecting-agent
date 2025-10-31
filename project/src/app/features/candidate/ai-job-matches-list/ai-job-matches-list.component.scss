@@ -49,14 +49,20 @@
 
           &::placeholder { color: #bcbcbc; }
         }
-        // If a custom dropdown component is used for Sort by, apply the same pill style
+        // If a custom dropdown component is used for Sort by, apply the same pill style as search input
         ::ng-deep .sort-by-custom-dropdown {
+          width: 268px !important;
+          height: 32px !important;
+          flex-shrink: 0;
+          
           &.custom-dropdown {
             width: 268px !important;
             height: 32px !important;
             border-radius: 24px !important;
             border: 1px solid #C6C6C6 !important;
             background: #FFF !important;
+            padding: 0 !important;
+            margin: 0 !important;
           }
 
           .selected-option {
@@ -64,7 +70,18 @@
             min-height: 32px !important;
             border-radius: 24px !important;
             padding: 6px 14px !important;
+            padding-right: 32px !important;
             font-size: 12px !important;
+            color: #000 !important;
+            border: none !important;
+            background: transparent !important;
+            font-family: Poppins !important;
+            
+            span {
+              font-size: 12px !important;
+              color: #000 !important;
+              font-family: Poppins !important;
+            }
           }
         }
       }
@@ -1400,9 +1417,26 @@
         color: #878787;
       }
       .sort-by-custom-dropdown {
-        min-width: 178px;
+        width: 268px;
+        height: 32px;
         .custom-dropdown {
+          width: 268px !important;
+          height: 32px !important;
           border-radius: 24px !important;
+          border: 1px solid #C6C6C6 !important;
+          background: #FFF !important;
+          padding: 0 !important;
+        }
+        ::ng-deep .selected-option {
+          height: 32px !important;
+          min-height: 32px !important;
+          border-radius: 24px !important;
+          padding: 6px 14px !important;
+          padding-right: 32px !important;
+          font-size: 12px !important;
+          color: #000 !important;
+          border: none !important;
+          background: transparent !important;
         }
       }
     }

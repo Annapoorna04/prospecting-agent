@@ -421,23 +421,34 @@ export class HeaderNavbarComponent implements OnInit {
   }
 
   onSearchFocus(): void {
-    // When user focuses on search input and not on job search page, navigate to job search page
+    // When user focuses on search input and not on job search page, navigate to job search page with fromSearch flag
     if (!this.isJobSearchPage) {
-      this.router.navigate(['/jobseeker/ai-job-matches']);
+      this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } });
+    } else {
+      // Even if already on the page, update query params to ensure title is set correctly
+      this.router.navigate([], { 
+        queryParams: { fromSearch: 'true' },
+        queryParamsHandling: 'merge'
+      });
     }
   }
 
   onSearch(event: any): void {
     const searchQuery = event.query;
     
-    // If not on job search page, navigate first
+    // If not on job search page, navigate first with fromSearch flag
     if (!this.isJobSearchPage) {
-      this.router.navigate(['/jobseeker/ai-job-matches']).then(() => {
+      this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } }).then(() => {
         // After navigation, get suggestions
         this.fetchJobSuggestions(searchQuery);
       });
     } else {
-      // Already on job search page, just get suggestions
+      // Already on job search page, update query params and get suggestions
+      // This ensures the title changes as soon as user starts typing
+      this.router.navigate([], { 
+        queryParams: { fromSearch: 'true' },
+        queryParamsHandling: 'merge'
+      });
       this.fetchJobSuggestions(searchQuery);
     }
   }
@@ -470,13 +481,17 @@ export class HeaderNavbarComponent implements OnInit {
     
     // Check if already on job search page
     if (this.isJobSearchPage) {
-      // If already on job search page, trigger search via custom event
+      // If already on job search page, update query params and trigger search via custom event
+      this.router.navigate([], { 
+        queryParams: { fromSearch: 'true' },
+        queryParamsHandling: 'merge'
+      });
       window.dispatchEvent(new CustomEvent('jobSearch', { 
         detail: { searchValue: this.searchValue } 
       }));
     } else {
-      // Navigate to job search page - the component will pick up the searchValue from localStorage
-      this.router.navigate(['/jobseeker/ai-job-matches']).then(() => {
+      // Navigate to job search page with query parameter to indicate it's from search
+      this.router.navigate(['/jobseeker/ai-job-matches'], { queryParams: { fromSearch: 'true' } }).then(() => {
         // After navigation, trigger the search
         setTimeout(() => {
           window.dispatchEvent(new CustomEvent('jobSearch', { 

@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { IAppState } from '../../../core/store/core.state';
 import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
 
 interface LocationOption {
   cityID: number;
@@ -38,6 +38,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   
   // Event listener reference for cleanup
   private searchEventListener: any;
+  private routeParamsSubscription?: Subscription;
   
   // Filter options
   preferredLocations: LocationOption[] = [];
@@ -61,27 +62,27 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   activeTab: string = 'ai-matches'; // 'ai-matches', 'applied', 'saved'
   appliedJobs: any[] = [];
   savedJobs: any[] = [];
+  // Title management
+  pageTitle: string = 'Job Matches'; // Dynamic title based on how page was accessed
   // Server totals for applied tab
   private appliedServerTotalPages: number = 1;
   private appliedServerTotalRecords: number = 0;
   // Applied tab filters/options
   appliedCompanyOptions: string[] = [];
   selectedCompanies: string[] = [];
-  statusFilter: any = null;
-  appliedStatusOptions = [
+  roundFilter: any = null;
+  appliedRoundOptions = [
     { value: null, label: 'All' },
-    { value: 'Applied', label: 'Applied' },
-    { value: 'Shortlisted', label: 'Shortlisted' },
-    { value: 'Reviewed', label: 'Reviewed' },
-    { value: 'Interview', label: 'Interview' },
-    { value: 'Final Selection', label: 'Final Selection' },
-    { value: 'Rejected', label: 'Rejected' }
+    { value: 1, label: 'Round 1' },
+    { value: 2, label: 'Round 2' },
+    { value: 3, label: 'Round 3' },
+    { value: 4, label: 'Round 4' },
+    { value: 5, label: 'Round 5' }
   ];
-  // Sort options for header controls
+  // Sort options for header controls (Best match removed for Applied tab)
   sortOptions = [
     { value: 'date-desc', label: 'Descending by date' },
-    { value: 'date-asc', label: 'Ascending by date' },
-    { value: 'match-desc', label: 'Best match' }
+    { value: 'date-asc', label: 'Ascending by date' }
   ];
   
   // Custom dropdown properties
@@ -113,9 +114,27 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       this.activeTab = tab;
     }
 
+    // Check if page was accessed via search from header navbar
+    const fromSearch = this.route.snapshot.queryParams['fromSearch'];
+    if (fromSearch === 'true') {
+      this.pageTitle = 'Job Search';
+    } else {
+      this.pageTitle = 'Job Matches';
+    }
+
     this.buildFilterForm();
     this.loadMasterData();
     this.loadUserPreferences();
+    
+    // Subscribe to route query params to update title dynamically
+    this.routeParamsSubscription = this.route.queryParams.subscribe(params => {
+      const fromSearch = params['fromSearch'];
+      if (fromSearch === 'true') {
+        this.pageTitle = 'Job Search';
+      } else {
+        this.pageTitle = 'Job Matches';
+      }
+    });
     
     // Load data based on active tab
     if (this.activeTab === 'applied') {
@@ -135,6 +154,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.searchEventListener = (event: any) => {
       const searchValue = event.detail?.searchValue;
       if (searchValue !== undefined) {
+        // Update query params to maintain the fromSearch flag
+        // The subscription will automatically update the title
+        this.router.navigate([], { 
+          queryParams: { fromSearch: 'true' },
+          queryParamsHandling: 'merge'
+        });
         this.filterForm.patchValue({ searchParam: searchValue, pageOffSet: 1 });
         this.loadJobMatches();
       }
@@ -146,6 +171,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     // Clean up event listener
     if (this.searchEventListener) {
       window.removeEventListener('jobSearch', this.searchEventListener);
+    }
+    // Clean up route params subscription
+    if (this.routeParamsSubscription) {
+      this.routeParamsSubscription.unsubscribe();
     }
   }
 
@@ -683,10 +712,10 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   onSortSelect(option: any): void {
     const raw = option?.value ?? option;
     let sortBy = 'postedDate';
-    let sortOrder: 'asc' | 'desc' = 'asc';
+    let sortOrder: 'asc' | 'desc' = 'desc';
     if (raw === 'date-desc') { sortBy = 'postedDate'; sortOrder = 'desc'; }
     if (raw === 'date-asc') { sortBy = 'postedDate'; sortOrder = 'asc'; }
-    if (raw === 'match-desc') { sortBy = 'matchPercentage'; sortOrder = 'desc'; }
+    // match-desc removed for Applied tab - only date sorting available
     this.filterForm.patchValue({ sortBy, sortOrder, pageOffSet: 1 });
     if (this.activeTab === 'applied') {
       this.loadAppliedJobs();
@@ -842,29 +871,32 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.applyAppliedFilters();
   }
 
-  onStatusFilterChange(selected: any): void {
-    this.statusFilter = selected?.value ?? selected ?? null;
+  onRoundFilterChange(selected: any): void {
+    this.roundFilter = selected?.value ?? selected ?? null;
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     this.applyAppliedFilters();
   }
 
   clearAppliedFilters(): void {
     this.selectedCompanies = [];
-    this.statusFilter = null;
+    this.roundFilter = null;
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     this.applyAppliedFilters();
   }
 
   applyAppliedFilters(): void {
-    const hasClientFilters = (this.selectedCompanies.length > 0) || !!this.statusFilter;
+    const hasClientFilters = (this.selectedCompanies.length > 0) || (this.roundFilter !== null && this.roundFilter !== undefined);
 
     let list = [...this.appliedJobs];
     if (hasClientFilters) {
       if (this.selectedCompanies.length > 0) {
         list = list.filter(j => this.selectedCompanies.includes(j.companyName));
       }
-      if (this.statusFilter) {
-        list = list.filter(j => (j.status || '').toLowerCase() === String(this.statusFilter).toLowerCase());
+      if (this.roundFilter !== null && this.roundFilter !== undefined) {
+        list = list.filter(j => {
+          const currentRound = j.currentRound ?? 0;
+          return currentRound === this.roundFilter;
+        });
       }
       // Client-side filtered within current page only
       this.totalJobs = list.length;
