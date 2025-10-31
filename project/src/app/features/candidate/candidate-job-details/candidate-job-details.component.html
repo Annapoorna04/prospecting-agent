@@ -1,1 +1,284 @@
-<hb-view-jobs user="candidate" [isApplied]="isApplied" [clientPage]="clientPage" ></hb-view-jobs>
+<div class="job-details-container" *ngIf="!isLoading && jobPostData">
+  <!-- Main Content -->
+  <div class="job-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <button class="back-btn" (click)="goBack()">
+        <img src="assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow" />
+      </button>
+      <h1 class="page-title">Job Matches</h1>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="two-column-layout">
+      <!-- Left Side Card: Job Overview -->
+      <div class="job-overview-card">
+        <!-- Company & Job Title -->
+        <div class="job-header-section">
+          <div class="company-circle">{{ getCompanyInitials(companyName) }}</div>
+          <div class="job-title-info">
+            <h2 class="job-title-text">{{ jobPostData?.title }}</h2>
+            <p class="company-name-text">{{ companyName }}</p>
+          </div>
+        </div>
+
+        <!-- Job Details -->
+        <div class="job-overview-details">
+          <div class="detail-row">
+            <span class="detail-label">Open Positions</span>
+            <span class="detail-value">{{ jobPostData?.requirement || 'Not Specified' }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Job Posted on</span>
+            <span class="detail-value">{{ formatDate(jobPostedOn) }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Industry</span>
+            <span class="detail-value">{{ jobPostData?.industryID ? (masterMapData['industries']?.[jobPostData.industryID] || 'Not Specified') : 'Not Specified' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Main Content Card -->
+      <div class="job-main-content-card">
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+          <button 
+            class="tab-button" 
+            [class.active]="activeTab === 'details'"
+            (click)="activeTab = 'details'">
+            Job Details
+          </button>
+          <button 
+            class="tab-button" 
+            [class.active]="activeTab === 'company'"
+            (click)="activeTab = 'company'">
+            About Company
+          </button>
+        </div>
+
+        <!-- Tab Content: Job Details -->
+        <div class="tab-content" *ngIf="activeTab === 'details'">
+          <!-- Quick Info Row -->
+          <div class="quick-info-row">
+            <div class="info-item">
+              <img src="assets/images-v2/WorkModeIcon.svg" alt="Work Mode" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Work Mode</span>
+                <span class="info-value">{{ getWorkMode(jobPostData?.modeOfWork) }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/JobLocationIcon.svg" alt="Location" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Location/s</span>
+                <span class="info-value">{{ getLocationNames() }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/SalaryRangeIcon.svg" alt="Salary" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Salary Range</span>
+                <span class="info-value" *ngIf="jobPostData?.minPay || jobPostData?.maxPay">
+                  {{ jobPostData.minPay | currency: 'USD':'symbol':'1.0-0' }}<span *ngIf="jobPostData.maxPay">-{{ jobPostData.maxPay | currency: 'USD':'symbol':'1.0-0' }}</span>
+                </span>
+                <span class="info-value" *ngIf="!jobPostData?.minPay && !jobPostData?.maxPay">Not Specified</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/Jobtypeicon.svg" alt="Job Type" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Job Type</span>
+                <span class="info-value">{{ masterMapData['jobTypes']?.[jobPostData?.jobTypeID] || 'Not Specified' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- About the Role -->
+          <div class="detail-section">
+            <h2 class="section-heading">About the Role</h2>
+            <div class="section-text" [innerHTML]="getProcessedDescription()"></div>
+          </div>
+
+          <!-- What We Offer -->
+          <div class="detail-section" *ngIf="companyBenefits?.length">
+            <h2 class="section-heading">What We Offer</h2>
+            <div class="section-text">
+              <ul class="styled-list">
+                <li *ngFor="let benefit of companyBenefits">
+                  <strong>{{ benefit.benefitName }}:</strong>
+                  <span *ngIf="benefit.benefitDescription"> {{ benefit.benefitDescription }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="detail-section" *ngIf="requiredSkills?.length || desiredSkills?.length">
+            <h2 class="section-heading">Skills</h2>
+            <div class="section-text">
+              <div class="skills-inline">
+                <span class="skill-pill" *ngFor="let skill of requiredSkills">
+                  {{ getSkillName(skill) }}
+                </span>
+                <span class="skill-pill desired" *ngFor="let skill of desiredSkills">
+                  {{ getSkillName(skill) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="section-divider"></div>
+
+          <!-- About Company -->
+          <div class="about-company-section">
+            <div class="about-company-heading">
+              <img src="assets/images-v2/aboutcompanyicon.svg" alt="Company" class="about-company-icon" />
+              <span>About Company</span>
+            </div>
+
+            <div class="company-cards-row">
+              <!-- Card 1: Company Name, Social Icons & Logo -->
+              <div class="company-name-card">
+                <div class="company-info-wrapper">
+                  <div class="company-name-social">
+                    <h3 class="company-name-heading">{{ companyName }}</h3>
+                    
+                    <div class="social-icons">
+                      <a 
+                        href="#" 
+                        class="social-icon-btn linkedin">
+                        <img src="assets/images-v2/linkedin.svg" alt="LinkedIn" />
+                      </a>
+                      <a 
+                        href="#" 
+                        class="social-icon-btn twitter">
+                        <img src="assets/images-v2/X.svg" alt="Twitter" />
+                      </a>
+                      <a 
+                        *ngIf="companyWebsiteUrl" 
+                        [href]="companyWebsiteUrl.startsWith('http') ? companyWebsiteUrl : 'https://' + companyWebsiteUrl" 
+                        target="_blank" 
+                        class="social-icon-btn github">
+                        <img src="assets/images-v2/git.svg" alt="Website" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="company-logo-circle">
+                    <img 
+                      *ngIf="companyLogoUrl" 
+                      [src]="companyLogoUrl" 
+                      alt="Company Logo" 
+                      class="company-logo-img" />
+                    <div *ngIf="!companyLogoUrl" class="company-logo-placeholder">
+                      {{ getCompanyInitials(companyName) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Company Meta Info -->
+              <div class="company-meta-card">
+                <div class="company-meta-item" *ngIf="companyLocation">
+                  <img src="assets/images-v2/marker-pin.svg" alt="Location" class="meta-icon" />
+                  <span>{{ companyLocation }}</span>
+                </div>
+                <div class="company-meta-item" *ngIf="companySizeName">
+                  <img src="assets/images-v2/aboutcompanyicon.svg" alt="Size" class="meta-icon" />
+                  <span>{{ companySizeName }} employee</span>
+                </div>
+                <div class="company-meta-item" *ngIf="companyWebsiteUrl">
+                  <img src="assets/images-v2/git.svg" alt="Website" class="meta-icon" />
+                  <span>{{ companyWebsiteUrl }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-company-description" *ngIf="jobPostData?.aboutCompany">
+              <div class="description-content" [innerHTML]="jobPostData.aboutCompany"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content: About Company -->
+        <div class="tab-content" *ngIf="activeTab === 'company'">
+          <div class="about-company-heading">
+            <img src="assets/images-v2/aboutcompanyicon.svg" alt="Company" class="about-company-icon" />
+            <span>About Company</span>
+          </div>
+
+          <div class="company-cards-row">
+            <!-- Card 1: Company Name, Social Icons & Logo -->
+            <div class="company-name-card">
+              <div class="company-info-wrapper">
+                <div class="company-name-social">
+                  <h3 class="company-name-heading">{{ companyName }}</h3>
+                  
+                  <div class="social-icons">
+                    <a 
+                      href="#" 
+                      class="social-icon-btn linkedin">
+                      <img src="assets/images-v2/linkedin.svg" alt="LinkedIn" />
+                    </a>
+                    <a 
+                      href="#" 
+                      class="social-icon-btn twitter">
+                      <img src="assets/images-v2/X.svg" alt="Twitter" />
+                    </a>
+                    <a 
+                      *ngIf="companyWebsiteUrl" 
+                      [href]="companyWebsiteUrl.startsWith('http') ? companyWebsiteUrl : 'https://' + companyWebsiteUrl" 
+                      target="_blank" 
+                      class="social-icon-btn github">
+                      <img src="assets/images-v2/git.svg" alt="Website" />
+                    </a>
+                  </div>
+                </div>
+
+                <div class="company-logo-circle">
+                  <img 
+                    *ngIf="companyLogoUrl" 
+                    [src]="companyLogoUrl" 
+                    alt="Company Logo" 
+                    class="company-logo-img" />
+                  <div *ngIf="!companyLogoUrl" class="company-logo-placeholder">
+                    {{ getCompanyInitials(companyName) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Company Meta Info -->
+            <div class="company-meta-card">
+              <div class="company-meta-item" *ngIf="companyLocation">
+                <img src="assets/images-v2/marker-pin.svg" alt="Location" class="meta-icon" />
+                <span>{{ companyLocation }}</span>
+              </div>
+              <div class="company-meta-item" *ngIf="companySizeName">
+                <img src="assets/images-v2/aboutcompanyicon.svg" alt="Size" class="meta-icon" />
+                <span>{{ companySizeName }} employee</span>
+              </div>
+              <div class="company-meta-item" *ngIf="companyWebsiteUrl">
+                <img src="assets/images-v2/git.svg" alt="Website" class="meta-icon" />
+                <span>{{ companyWebsiteUrl }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-company-description" *ngIf="jobPostData?.aboutCompany">
+            <div class="description-content" [innerHTML]="jobPostData.aboutCompany"></div>
+          </div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast for notifications -->
+<p-toast position="top-right"></p-toast>

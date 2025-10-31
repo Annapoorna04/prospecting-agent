@@ -1,0 +1,869 @@
+.job-details-container {
+  min-height: 100vh;
+  background: #F9FAFB;
+  padding: 1rem 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+// Main Content
+.job-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+// Page Header
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 0rem;
+  margin-bottom: 1rem;
+}
+
+.back-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateX(-3px);
+  }
+
+  .back-arrow {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.page-title {
+  color: #222;
+  font-family: 'Poppins' !important;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin: 0;
+}
+
+// Two Column Layout
+.two-column-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+// Left Side Card: Job Overview
+.job-overview-card {
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  background: #FFF;
+  padding: 1.5rem;
+  position: sticky;
+  top: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.job-header-section {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  align-items: flex-start;
+}
+
+.company-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #6B7280;
+  flex-shrink: 0;
+}
+
+.job-title-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-title-text {
+  color: #000;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0 0 0.25rem 0;
+}
+
+.company-name-text {
+  color: #6B7280;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.job-overview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.detail-label {
+  color: #444;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.detail-value {
+  color: #444;
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  text-align: right;
+}
+
+// Right Side: Main Content Card
+.job-main-content-card {
+  min-width: 0;
+  border-radius: 24px;
+  border: 5px solid #FFF;
+  background: #FFF;
+  box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+// Tabs Container
+.tabs-container {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid #e5e7eb;
+  padding: 0 2rem;
+  background: #FFF;
+}
+
+.tab-button {
+  background: transparent;
+  border: none;
+  padding: 1rem 2.5rem;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  color: #797979;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+  position: relative;
+  bottom: -2px;
+
+  &:hover {
+    color: #101828;
+  }
+
+  &.active {
+    color: #101828;
+    border-bottom-color: #0FBB00;
+    font-weight: 500;
+  }
+}
+
+// Tab Content
+.tab-content {
+  animation: fadeIn 0.3s ease-in;
+  padding: 2rem;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Quick Info Row
+.quick-info-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-width: 0;
+
+  .info-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    filter: invert(47%) sepia(89%) saturate(1893%) hue-rotate(198deg) brightness(98%) contrast(101%);
+  }
+
+  .info-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+
+    .info-label {
+      color: #797979;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+
+    .info-value {
+      color: #444;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+      word-break: break-word;
+    }
+  }
+}
+
+
+.detail-section {
+  margin-bottom: 2rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .section-heading {
+    color: #101828;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0 0 1rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+  }
+
+  .section-text {
+    color: var(--Text-Paragraph, #444);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.8;
+
+    p {
+      margin: 0 0 1rem 0;
+      color: var(--Text-Paragraph, #444);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    // Style for specific headings within the description HTML
+    ::ng-deep .styled-heading,
+    ::ng-deep h3,
+    ::ng-deep h4,
+    ::ng-deep strong {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    ::ng-deep ul,
+    ::ng-deep ol {
+      margin: 0.5rem 0;
+      padding-left: 1.5rem;
+      color: var(--Text-Paragraph, #444);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+    }
+
+    ::ng-deep li {
+      margin-bottom: 0.5rem;
+      line-height: 1.6;
+      color: var(--Text-Paragraph, #444);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+    }
+  }
+}
+
+// Styled Lists
+.styled-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    padding: 0.75rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+    line-height: 1.6;
+
+    &::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #10b981;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    strong {
+      color: #111827;
+    }
+  }
+}
+
+// Requirements Grid
+.requirements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.requirement-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+  border-radius: 8px;
+  border-left: 3px solid #4f46e5;
+
+  .requirement-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .requirement-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #111827;
+  }
+}
+
+// Skills Inline
+.skills-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 24px;
+  border: 1px solid rgba(198, 198, 198, 0.00);
+  background: #DDF4FF;
+  color: #004D73;
+  font-family: 'Poppins', sans-serif;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 77, 115, 0.15);
+  }
+
+  &.desired {
+    background: #DDF4FF;
+    color: #004D73;
+    opacity: 0.8;
+  }
+
+  .skill-exp-badge {
+    font-size: 9px;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+}
+
+// Section Divider
+.section-divider {
+  background: #E9E9E9;
+  height: 1px;
+  margin: 2rem 0;
+}
+
+// About Company Section (inside Job Details tab)
+.about-company-section {
+  margin-top: 2rem;
+}
+
+.about-company-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #101828;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin: 0 0 1rem 0;
+
+  .about-company-icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.company-cards-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+  align-items: stretch;
+}
+
+// Card 1: Company Name, Social Icons & Logo
+.company-name-card {
+  border-radius: 24px;
+  border: 1px solid #E9E9E9;
+  background: #FFF;
+  padding: 1rem 1.5rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.company-info-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.company-name-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.company-name-heading {
+  color: #000;
+  font-family: 'Poppins', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.social-icons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.social-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  border: 1px solid #E5E7EB;
+
+  img {
+    width: 16px;
+    height: 16px;
+  }
+
+  &.linkedin {
+    background: #0A66C2;
+    border-color: #0A66C2;
+    
+    img {
+      filter: brightness(0) invert(1);
+    }
+  }
+
+  &.twitter {
+    background: #FFF;
+    
+    img {
+      filter: none;
+    }
+  }
+
+  &.github {
+    background: #FFF;
+    
+    img {
+      filter: none;
+    }
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+}
+
+.company-logo-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid #E5E7EB;
+  background: #FFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 6px;
+  flex-shrink: 0;
+  
+  .company-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+  }
+
+  .company-logo-placeholder {
+    font-family: 'Poppins', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #6B7280;
+  }
+}
+
+// Card 2: Company Meta Info
+.company-meta-card {
+  border-radius: 24px;
+  border: 1px solid #E9E9E9;
+  background: #FFF;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  justify-content: center;
+  min-width: 240px;
+}
+
+
+.company-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .meta-icon {
+    width: 16px;
+    height: 16px;
+    filter: invert(44%) sepia(8%) saturate(449%) hue-rotate(182deg) brightness(92%) contrast(89%);
+  }
+
+  span {
+    color: #444;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+}
+
+.about-company-description {
+  margin-top: 1rem;
+
+  .description-content {
+    padding: 1rem 0;
+    color: #444;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.8;
+  }
+}
+
+// Additional Info Inline
+.additional-info-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+
+.info-inline-item {
+  display: flex;
+  gap: 0.5rem;
+
+  .info-inline-label {
+    font-weight: 600;
+    color: #6b7280;
+  }
+
+  .info-inline-value {
+    color: #111827;
+    font-weight: 500;
+  }
+}
+
+.company-header-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f3f4f6;
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #101828;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0;
+
+    .heading-icon {
+      width: 20px;
+      height: 20px;
+      filter: invert(34%) sepia(85%) saturate(3218%) hue-rotate(233deg) brightness(93%) contrast(90%);
+    }
+  }
+}
+
+.company-content {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 2rem;
+}
+
+.company-logo-section {
+  .company-logo-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid #e5e7eb;
+
+    img {
+      width: 60px;
+      height: 60px;
+      filter: invert(44%) sepia(8%) saturate(449%) hue-rotate(182deg) brightness(92%) contrast(89%);
+    }
+  }
+}
+
+.company-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.company-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.company-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  color: #6b7280;
+
+  .meta-icon {
+    width: 20px;
+    height: 20px;
+    filter: invert(44%) sepia(8%) saturate(449%) hue-rotate(182deg) brightness(92%) contrast(89%);
+  }
+
+  span {
+    font-weight: 500;
+  }
+}
+
+.company-description {
+  font-size: 1rem;
+  color: #4b5563;
+  line-height: 1.8;
+
+  p {
+    margin: 0 0 1rem 0;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+
+// Responsive Design
+@media (max-width: 1024px) {
+  .two-column-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .job-overview-card {
+    position: relative;
+    top: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .job-content {
+    padding: 0 1rem;
+  }
+
+  .two-column-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .job-overview-card {
+    position: relative;
+    top: 0;
+  }
+
+  .tabs-container {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tab-button {
+    padding: 0.875rem 1.5rem;
+    white-space: nowrap;
+  }
+
+  .quick-info-row {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+
+  .detail-section {
+    .section-heading {
+      font-size: 1.25rem;
+    }
+  }
+
+  .requirements-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .company-content {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+
+    .company-logo-section {
+      justify-self: center;
+    }
+  }
+
+  .additional-info-inline {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .info-item {
+    .info-icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .job-title-text {
+    font-size: 14px;
+  }
+
+  .company-name-text {
+    font-size: 12px;
+  }
+
+  .quick-info-row {
+    gap: 1.25rem;
+  }
+
+  .company-cards-row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .company-name-card,
+  .company-meta-card {
+    width: 100%;
+  }
+
+  .company-info-wrapper {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .company-name-social {
+    align-items: center;
+    text-align: center;
+  }
+}
