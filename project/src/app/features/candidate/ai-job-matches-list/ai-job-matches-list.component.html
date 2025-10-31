@@ -508,6 +508,110 @@
         </app-custom-pagination>
       </div>
     </div>
+
+    <!-- Right Column: Add Preferences (Saved Jobs) -->
+    <div class="preferences-column" *ngIf="activeTab === 'saved'">
+      <div class="preferences-panel">
+        <div class="preferences-header">
+          <h2>Add Preferences</h2>
+          <button class="clear-all-btn" (click)="clearAllFilters()" type="button">Clear all</button>
+        </div>
+
+        <!-- Work Location Preference -->
+        <div class="preference-section">
+          <label class="preference-label">Work Location preference</label>
+          <div class="location-search">
+            <input 
+              type="text" 
+              placeholder="Search location" 
+              class="location-input"
+              [(ngModel)]="locationSearchQuery"
+              (input)="onLocationSearch($event)">
+          </div>
+          <div class="location-pills">
+            <button 
+              *ngFor="let city of filteredCities" 
+              class="location-pill" 
+              [class.active]="getSelectedLocations().includes(city.cityID)"
+              (click)="toggleLocation(city.cityID, city.cityName)"
+              type="button">
+              <span class="pill-text">{{ city.cityName }}</span>
+              <svg *ngIf="getSelectedLocations().includes(city.cityID)" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Salary Range -->
+        <div class="preference-section">
+          <label class="preference-label">Salary</label>
+          <div class="salary-inputs">
+            <input 
+              type="number" 
+              placeholder="min" 
+              class="salary-input"
+              [value]="filterForm.get('minSalary')?.value"
+              (input)="filterForm.patchValue({ minSalary: $any($event.target).value })"
+              (blur)="onSalaryChange()">
+            <span class="salary-separator">to</span>
+            <input 
+              type="number" 
+              placeholder="max" 
+              class="salary-input"
+              [value]="filterForm.get('maxSalary')?.value"
+              (input)="filterForm.patchValue({ maxSalary: $any($event.target).value })"
+              (blur)="onSalaryChange()">
+          </div>
+        </div>
+
+        <!-- Job Posted Filter -->
+        <div class="preference-section">
+          <label class="preference-label">Job posted</label>
+          <div class="job-posted-dropdown">
+            <app-custom-dropdown
+              [options]="jobPostedOptions"
+              [selectedOption]="filterForm.get('jobPostedTime')?.value"
+              [searchable]="false"
+              [optionLabel]="'label'"
+              [optionValue]="'value'"
+              [placeholder]="'Select time period'"
+              [showCheckmark]="false"
+              (selectionChange)="onJobPostedChange($event)"
+              class="job-posted-custom-dropdown">
+            </app-custom-dropdown>
+          </div>
+        </div>
+
+        <!-- Sort Options -->
+        <div class="preference-section">
+          <label class="preference-label">Sort by</label>
+          <div class="sort-options">
+            <button 
+              class="sort-option" 
+              [class.active]="filterForm.get('sortBy')?.value === 'matchPercentage'"
+              (click)="onSortChange('matchPercentage')"
+              type="button">
+              Best Match
+            </button>
+            <button 
+              class="sort-option" 
+              [class.active]="filterForm.get('sortBy')?.value === 'postedDate'"
+              (click)="onSortChange('postedDate')"
+              type="button">
+              Newest
+            </button>
+            <button 
+              class="sort-option" 
+              [class.active]="filterForm.get('sortBy')?.value === 'salary'"
+              (click)="onSortChange('salary')"
+              type="button">
+              Salary
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 

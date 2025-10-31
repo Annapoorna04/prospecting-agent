@@ -1221,6 +1221,7 @@ ul {
         flex-shrink: 0;
         transition: all 0.2s ease;
         position: relative;
+        z-index: 1000;
 
         &:hover {
             border-color: #3B8BC4;
@@ -1263,11 +1264,12 @@ ul {
             }
         }
 
-        // Remove PrimeNG default styling
+        // Enhanced PrimeNG autocomplete styling for inline search
         ::ng-deep {
             .p-autocomplete {
                 width: 100%;
                 height: 100%;
+                position: relative;
                 
                 .p-inputtext {
                     border: none !important;
@@ -1287,6 +1289,121 @@ ul {
                 
                 .p-autocomplete-dropdown {
                     display: none !important;
+                }
+                
+                // Enhanced dropdown panel styling
+                .p-autocomplete-panel {
+                    margin-top: 8px !important;
+                    border: 1px solid #E5E7EB !important;
+                    border-radius: 12px !important;
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.06) !important;
+                    background: #FFFFFF !important;
+                    overflow: hidden;
+                    min-width: 350px !important;
+                    max-width: 450px !important;
+                    max-height: 400px !important;
+                    
+                    .p-autocomplete-items {
+                        padding: 4px 0 !important;
+                        margin: 0 !important;
+                        
+                        .p-autocomplete-item {
+                            padding: 12px 16px !important;
+                            margin: 2px 8px !important;
+                            border-radius: 8px !important;
+                            cursor: pointer !important;
+                            transition: all 0.2s ease !important;
+                            border: none !important;
+                            background: transparent !important;
+                            display: flex !important;
+                            align-items: center !important;
+                            gap: 12px !important;
+                            
+                            &:hover {
+                                background: #F3F4F6 !important;
+                                transform: translateX(2px);
+                            }
+                            
+                            &.p-highlight,
+                            &:focus {
+                                background: #EBF9FF !important;
+                                color: #1F2937 !important;
+                            }
+                            
+                            // Suggestion item content styling
+                            .suggestion-item {
+                                display: flex;
+                                align-items: center;
+                                width: 100%;
+                                gap: 12px;
+                                
+                                .suggestion-icon {
+                                    width: 24px;
+                                    height: 24px;
+                                    flex-shrink: 0;
+                                    color: #52ABD7;
+                                    
+                                    svg {
+                                        width: 100%;
+                                        height: 100%;
+                                    }
+                                }
+                                
+                                .suggestion-text {
+                                    flex: 1;
+                                    display: flex;
+                                    flex-direction: column;
+                                    gap: 2px;
+                                    
+                                    .suggestion-title {
+                                        font-size: 14px;
+                                        font-weight: 500;
+                                        color: #1F2937;
+                                        line-height: 1.4;
+                                    }
+                                    
+                                    .suggestion-meta {
+                                        font-size: 12px;
+                                        color: #6B7280;
+                                        line-height: 1.3;
+                                    }
+                                }
+                            }
+                            
+                            // Style direct text suggestions
+                            font-size: 14px !important;
+                            color: #1F2937 !important;
+                            font-weight: 400 !important;
+                            font-family: Poppins, sans-serif !important;
+                        }
+                        
+                        .p-autocomplete-empty-message {
+                            padding: 16px !important;
+                            text-align: center !important;
+                            color: #6B7280 !important;
+                            font-size: 14px !important;
+                            font-family: Poppins, sans-serif !important;
+                        }
+                    }
+                    
+                    // Scrollbar styling
+                    .p-autocomplete-items::-webkit-scrollbar {
+                        width: 6px;
+                    }
+                    
+                    .p-autocomplete-items::-webkit-scrollbar-track {
+                        background: #F3F4F6;
+                        border-radius: 10px;
+                    }
+                    
+                    .p-autocomplete-items::-webkit-scrollbar-thumb {
+                        background: #D1D5DB;
+                        border-radius: 10px;
+                        
+                        &:hover {
+                            background: #9CA3AF;
+                        }
+                    }
                 }
             }
         }

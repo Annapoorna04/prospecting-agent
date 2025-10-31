@@ -365,9 +365,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     }
     
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
-    
-    // Apply client-side sorting instantly (no API call needed)
-    this.loadJobMatches();
+    if (this.activeTab === 'saved') {
+      this.applySavedJobsFilters();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    }
   }
 
   formatSalary(compensation: number, payScalePeriod: number): string {
@@ -606,6 +608,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   // tracker API already returns rounds/currentRound; no secondary enrichment needed
 
   loadSavedJobs(): void {
+    this.loading = true;
     const currentPage = this.getCurrentPage();
     this.candidateService.getSavedJobs(this.candidateService.getUserID(), currentPage, this.pageSize).subscribe({
       next: (response) => {
@@ -613,9 +616,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
           this.savedJobs = response.data.searchJobDataList.map((job: any) => 
             this.enrichJobData(job)
           );
-          this.filteredJobMatches = [...this.savedJobs];
+          // Store total records for pagination
           this.totalJobs = response.data.totalRecords || 0;
           this.totalPages = response.data.totalPages || 1;
+          // Apply filters to saved jobs
+          this.applySavedJobsFilters();
         }
         this.loading = false;
       },
@@ -624,6 +629,113 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  applySavedJobsFilters(): void {
+    if (!this.savedJobs || this.savedJobs.length === 0) {
+      this.filteredJobMatches = [];
+      return;
+    }
+
+    const formValues = this.filterForm.value;
+    let filtered = [...this.savedJobs];
+
+    // Filter by location (cityID)
+    const selectedLocations = formValues.cityID || [];
+    if (selectedLocations.length > 0) {
+      filtered = filtered.filter(job => {
+        const jobLocations = job.location || job.jobPostLocations || [];
+        return jobLocations.some((loc: string) => {
+          const city = this.cities.find(c => 
+            c.cityName.toLowerCase() === loc.toLowerCase()
+          );
+          return city && selectedLocations.includes(city.cityID);
+        });
+      });
+    }
+
+    // Filter by salary range
+    const minSalary = formValues.minSalary || this.MIN_SALARY;
+    const maxSalary = formValues.maxSalary;
+    if (minSalary > this.MIN_SALARY || maxSalary) {
+      filtered = filtered.filter(job => {
+        const compensation = job.compensation || 0;
+        const matchesMin = compensation >= minSalary;
+        const matchesMax = maxSalary ? compensation <= maxSalary : true;
+        return matchesMin && matchesMax;
+      });
+    }
+
+    // Filter by job posted time
+    const jobPostedTime = formValues.jobPostedTime || '6months';
+    if (jobPostedTime && jobPostedTime !== '6months') {
+      const daysToSubtract: { [key: string]: number } = {
+        'week': 7,
+        '15days': 15,
+        'month': 30,
+        '3months': 90,
+        '6months': 180
+      };
+      const days = daysToSubtract[jobPostedTime] || 180;
+      const cutoffDate = moment().subtract(days, 'days');
+      filtered = filtered.filter(job => {
+        if (!job.postedDate) return true;
+        const postedDate = moment(job.postedDate);
+        return postedDate.isAfter(cutoffDate);
+      });
+    }
+
+    // Apply sorting
+    const sortBy = formValues.sortBy || 'postedDate';
+    const sortOrder = formValues.sortOrder || 'desc';
+    
+    filtered.sort((a, b) => {
+      let aValue: any;
+      let bValue: any;
+
+      if (sortBy === 'matchPercentage') {
+        aValue = a.matchPercentage || 0;
+        bValue = b.matchPercentage || 0;
+      } else if (sortBy === 'salary') {
+        aValue = a.compensation || 0;
+        bValue = b.compensation || 0;
+      } else if (sortBy === 'postedDate') {
+        aValue = a.postedDate ? moment(a.postedDate).valueOf() : 0;
+        bValue = b.postedDate ? moment(b.postedDate).valueOf() : 0;
+      } else {
+        return 0;
+      }
+
+      if (sortOrder === 'asc') {
+        return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+      } else {
+        return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
+      }
+    });
+
+    // Check if any filters are applied
+    const hasFilters = selectedLocations.length > 0 || 
+                      minSalary > this.MIN_SALARY || 
+                      maxSalary || 
+                      (jobPostedTime && jobPostedTime !== '6months');
+
+    // Update filtered results and pagination
+    if (hasFilters) {
+      // Client-side filtering: reset pagination and apply client-side pagination
+      this.totalJobs = filtered.length;
+      this.totalPages = Math.ceil(filtered.length / this.pageSize) || 1;
+      // Apply pagination
+      const pageStart = (this.getCurrentPage() - 1) * this.pageSize;
+      const pageEnd = pageStart + this.pageSize;
+      this.filteredJobMatches = filtered.slice(pageStart, pageEnd);
+    } else {
+      // No filters: use server pagination (already paginated)
+      this.filteredJobMatches = filtered;
+      // Restore original totals if needed
+      if (this.savedJobs.length > 0) {
+        // Server pagination totals are already set from loadSavedJobs
+      }
+    }
   }
 
   // Additional methods for the new UI
@@ -656,8 +768,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.filterForm.patchValue({ cityID: [...currentLocations] }); // Create new array reference
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     
-    // Re-apply client-side filtering and pagination
-    this.loadJobMatches();
+    // Re-apply filtering based on active tab
+    if (this.activeTab === 'saved') {
+      this.applySavedJobsFilters();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    }
   }
 
   removeLocation(locationId: number): void {
@@ -666,8 +782,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.filterForm.patchValue({ cityID: updatedLocations });
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     
-    // Re-apply client-side filtering and pagination
-    this.loadJobMatches();
+    // Re-apply filtering based on active tab
+    if (this.activeTab === 'saved') {
+      this.applySavedJobsFilters();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    }
   }
   
   getSelectedLocations(): number[] {
@@ -683,18 +803,31 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     const minSalary = this.filterForm.get('minSalary')?.value;
     const maxSalary = this.filterForm.get('maxSalary')?.value;
     
-    // Update form values which will trigger the listener
+    // Update form values
     this.filterForm.patchValue({
       minSalary: minSalary || this.MIN_SALARY,
-      maxSalary: maxSalary || null
+      maxSalary: maxSalary || null,
+      pageOffSet: 1
     });
+    
+    // Re-apply filtering based on active tab
+    if (this.activeTab === 'saved') {
+      this.applySavedJobsFilters();
+    } else if (this.activeTab === 'ai-matches') {
+      // The debounce listener will handle this for AI matches
+      this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    }
   }
 
   onPostedTimeChange(): void {
     this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
     
-    // If we already have jobs loaded, just re-apply filtering
-    this.loadJobMatches();
+    // Re-apply filtering based on active tab
+    if (this.activeTab === 'saved') {
+      this.applySavedJobsFilters();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    }
   }
 
   // Header controls: search and sort
@@ -742,8 +875,12 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       searchParam: ''
     });
     
-    // If we already have jobs loaded, just re-apply filtering
-    this.loadJobMatches();
+    // Re-apply filtering based on active tab
+    if (this.activeTab === 'saved') {
+      this.loadSavedJobs();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    }
   }
 
   // Individual match calculation methods for hover overlay
