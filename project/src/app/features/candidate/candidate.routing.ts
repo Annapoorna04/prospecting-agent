@@ -8,7 +8,7 @@ import { AppliedJobsComponent } from "./applied-jobs/applied-jobs.component";
 import { SavedJobsComponent } from "./saved-jobs/saved-jobs.component";
 import { CandidateJobDetailsComponent } from "./candidate-job-details/candidate-job-details.component";
 import { CandidateSetAvailabilityComponent } from "./candidate-set-availability/candidate-set-availability.component";
-import { ViewInterviewComponent } from "../company/view-interview/view-interview.component";
+import { CandidateViewInterviewComponent } from "./candidate-view-interview/candidate-view-interview.component";
 import { CandidateFeedbackComponent } from "./candidate-feedback/candidate-feedback.component";
 import { ViewCandidateFeedbackComponent } from "./view-candidate-feedback/view-candidate-feedback.component";
 import { CandidateJobsComponent } from "./candidate-jobs/candidate-jobs.component";
@@ -53,7 +53,7 @@ const routes: Routes = [
         },
         { path: 'set-availability', component: CandidateSetAvailabilityComponent, canDeactivate: [unsavedChangesGuard]},
         { path: 'reschedule-set-availability', component: CandidateSetAvailabilityComponent},
-        { path: 'view-interview/:id', component: ViewInterviewComponent },
+        { path: 'view-interview/:id', component: CandidateViewInterviewComponent },
         { path: 'add-feedback/:id', component: CandidateFeedbackComponent },
         { path: 'skill-verification', component: SkillVerificationMainComponent },
         { path: 'skill-verification-quiz/:skillName/:skillId', component: SkillVerificationMainComponent },

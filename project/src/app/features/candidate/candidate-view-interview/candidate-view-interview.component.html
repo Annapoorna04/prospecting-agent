@@ -1,0 +1,288 @@
+<div class="interview-details-container" *ngIf="!isLoading && candidateDetails && jobDetails">
+  <!-- Main Content -->
+  <div class="interview-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <button class="back-btn" (click)="onBack()">
+        <img src="assets/images-v2/arrow-left.svg" alt="Back" class="back-arrow" />
+      </button>
+      <h1 class="page-title">Interview Details</h1>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="two-column-layout">
+      <!-- Left Side Card: Interview Overview -->
+      <div class="interview-overview-card">
+        <!-- Job Title & ID Section -->
+        <div class="card-header">
+          <div class="job-header-content">
+            <div class="job-avatar">
+              <div class="avatar-circle"></div>
+            </div>
+            <div class="job-title-section">
+              <h2 class="job-title">{{ jobDetails?.title || 'N/A' }}</h2>
+              <p class="job-id">#{{ jobDetails?.jobCode || '00000' }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview Details List -->
+        <div class="interview-details-list">
+          <div class="detail-item">
+            <span class="detail-label">Interview Date</span>
+            <span class="detail-value">{{ getUpcomingInterviewDate() || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Start Time</span>
+            <span class="detail-value">{{ getUpcomingInterviewTime() || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Round</span>
+            <span class="detail-value">{{ getCurrentRound() || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Interview Type</span>
+            <span class="detail-value">{{ getUpcomingInterviewType() || 'N/A' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Rescheduled Count</span>
+            <span class="detail-value">{{ getRescheduledCount() || '0' }}</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons" *ngIf="canJoinInterview()">
+          <button class="join-now-btn" (click)="joinInterview()">
+            <span>Join Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Side: Main Content Card -->
+      <div class="interview-main-content-card">
+        <!-- Tab Navigation -->
+        <div class="tabs-container">
+          <button 
+            class="tab-button" 
+            [class.active]="activeTab === 'job'"
+            (click)="activeTab = 'job'">
+            Job Details
+          </button>
+          <button 
+            class="tab-button" 
+            [class.active]="activeTab === 'company'"
+            (click)="activeTab = 'company'">
+            About Company
+          </button>
+        </div>
+
+        <!-- Tab Content: Job Details -->
+        <div class="tab-content" *ngIf="activeTab === 'job'">
+          <!-- Quick Info Row -->
+          <div class="quick-info-row">
+            <div class="info-item">
+              <img src="assets/images-v2/WorkModeIcon.svg" alt="Work Mode" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Work Mode</span>
+                <span class="info-value">{{ getWorkMode() }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/JobLocationIcon.svg" alt="Location" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Location/s</span>
+                <span class="info-value">{{ getLocationNames() }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/SalaryRangeIcon.svg" alt="Salary" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Salary Range</span>
+                <span class="info-value">{{ getSalaryRange() }}</span>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <img src="assets/images-v2/Jobtypeicon.svg" alt="Job Type" class="info-icon" />
+              <div class="info-content">
+                <span class="info-label">Job Type</span>
+                <span class="info-value">{{ getJobType() }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- About the Role -->
+          <div class="detail-section">
+            <h2 class="section-heading">About the Role</h2>
+            <div class="section-text" [innerHTML]="getProcessedDescription()"></div>
+          </div>
+
+          <!-- Skills -->
+          <div class="detail-section" *ngIf="getJobSkills().length > 0">
+            <h2 class="section-heading">Skills</h2>
+            <div class="section-text">
+              <div class="skills-inline">
+                <span class="skill-pill" *ngFor="let skill of getJobSkills()">
+                  {{ skill.skillName || skill.skill?.skillName }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="section-divider"></div>
+
+          <!-- About Company -->
+          <div class="about-company-section">
+            <div class="about-company-heading">
+              <img src="assets/images-v2/aboutcompanyicon.svg" alt="Company" class="about-company-icon" />
+              <span>About Company</span>
+            </div>
+
+            <div class="company-cards-row">
+              <!-- Card 1: Company Name, Social Icons & Logo -->
+              <div class="company-name-card">
+                <div class="company-info-wrapper">
+                  <div class="company-name-social">
+                    <h3 class="company-name-heading">{{ getCompanyName() }}</h3>
+                    
+                    <div class="social-icons">
+                      <a 
+                        href="#" 
+                        class="social-icon-btn linkedin">
+                        <img src="assets/images-v2/linkedin.svg" alt="LinkedIn" />
+                      </a>
+                      <a 
+                        href="#" 
+                        class="social-icon-btn twitter">
+                        <img src="assets/images-v2/X.svg" alt="Twitter" />
+                      </a>
+                      <a 
+                        *ngIf="getCompanyWebsite()" 
+                        [href]="getCompanyWebsite().startsWith('http') ? getCompanyWebsite() : 'https://' + getCompanyWebsite()" 
+                        target="_blank" 
+                        class="social-icon-btn github">
+                        <img src="assets/images-v2/git.svg" alt="Website" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="company-logo-circle">
+                    <img 
+                      *ngIf="getCompanyLogo()" 
+                      [src]="getCompanyLogo()" 
+                      alt="Company Logo" 
+                      class="company-logo-img" />
+                    <div *ngIf="!getCompanyLogo()" class="company-logo-placeholder">
+                      {{ getCompanyInitials(getCompanyName()) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: Company Meta Info -->
+              <div class="company-meta-card">
+                <div class="company-meta-item" *ngIf="getCompanyLocation()">
+                  <img src="assets/images-v2/marker-pin.svg" alt="Location" class="meta-icon" />
+                  <span>{{ getCompanyLocation() }}</span>
+                </div>
+                <div class="company-meta-item" *ngIf="getCompanySize()">
+                  <img src="assets/images-v2/aboutcompanyicon.svg" alt="Size" class="meta-icon" />
+                  <span>{{ getCompanySize() }} employee</span>
+                </div>
+                <div class="company-meta-item" *ngIf="getCompanyWebsite()">
+                  <img src="assets/images-v2/git.svg" alt="Website" class="meta-icon" />
+                  <span>{{ getCompanyWebsite() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Content: About Company -->
+        <div class="tab-content" *ngIf="activeTab === 'company'">
+          <div class="about-company-heading">
+            <img src="assets/images-v2/aboutcompanyicon.svg" alt="Company" class="about-company-icon" />
+            <span>About Company</span>
+          </div>
+
+          <div class="company-cards-row">
+            <!-- Card 1: Company Name, Social Icons & Logo -->
+            <div class="company-name-card">
+              <div class="company-info-wrapper">
+                <div class="company-name-social">
+                  <h3 class="company-name-heading">{{ getCompanyName() }}</h3>
+                  
+                  <div class="social-icons">
+                    <a 
+                      href="#" 
+                      class="social-icon-btn linkedin">
+                      <img src="assets/images-v2/linkedin.svg" alt="LinkedIn" />
+                    </a>
+                    <a 
+                      href="#" 
+                      class="social-icon-btn twitter">
+                      <img src="assets/images-v2/X.svg" alt="Twitter" />
+                    </a>
+                    <a 
+                      *ngIf="getCompanyWebsite()" 
+                      [href]="getCompanyWebsite().startsWith('http') ? getCompanyWebsite() : 'https://' + getCompanyWebsite()" 
+                      target="_blank" 
+                      class="social-icon-btn github">
+                      <img src="assets/images-v2/git.svg" alt="Website" />
+                    </a>
+                  </div>
+                </div>
+
+                <div class="company-logo-circle">
+                  <img 
+                    *ngIf="getCompanyLogo()" 
+                    [src]="getCompanyLogo()" 
+                    alt="Company Logo" 
+                    class="company-logo-img" />
+                  <div *ngIf="!getCompanyLogo()" class="company-logo-placeholder">
+                    {{ getCompanyInitials(getCompanyName()) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Company Meta Info -->
+            <div class="company-meta-card">
+              <div class="company-meta-item" *ngIf="getCompanyLocation()">
+                <img src="assets/images-v2/marker-pin.svg" alt="Location" class="meta-icon" />
+                <span>{{ getCompanyLocation() }}</span>
+              </div>
+              <div class="company-meta-item" *ngIf="getCompanySize()">
+                <img src="assets/images-v2/aboutcompanyicon.svg" alt="Size" class="meta-icon" />
+                <span>{{ getCompanySize() }} employee</span>
+              </div>
+              <div class="company-meta-item" *ngIf="getCompanyWebsite()">
+                <img src="assets/images-v2/git.svg" alt="Website" class="meta-icon" />
+                <span>{{ getCompanyWebsite() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="isLoading">
+  <div class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading interview details...</p>
+  </div>
+</div>
+
+<!-- Toast for notifications -->
+<p-toast position="top-right"></p-toast>
+

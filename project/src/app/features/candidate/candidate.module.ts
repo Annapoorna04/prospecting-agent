@@ -23,6 +23,7 @@ import { AiJobMatchesComponent } from "./candidate-dashboard/dashboard-pages/ai-
 import { AiJobMatchesListComponent } from "./ai-job-matches-list/ai-job-matches-list.component";
 import { SkillVerificationMainComponent } from "./candidate-dashboard/dashboard-pages/skill-verification-quiz/skill-verification-main.component";
 import { SkillVerificationDashboardComponent } from "./candidate-dashboard/dashboard-pages/skill-verification-quiz/skill-verification-dashboard.component";
+import { CandidateViewInterviewComponent } from "./candidate-view-interview/candidate-view-interview.component";
 
 
 @NgModule({
@@ -47,7 +48,8 @@ import { SkillVerificationDashboardComponent } from "./candidate-dashboard/dashb
         AiJobMatchesComponent,
         AiJobMatchesListComponent,
         SkillVerificationMainComponent,
-        SkillVerificationDashboardComponent
+        SkillVerificationDashboardComponent,
+        CandidateViewInterviewComponent
     ],
     imports: [
         CandidateRoutingModule,
