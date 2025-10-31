@@ -106,9 +106,7 @@
                            <div *ngIf="interviewData?.isSpecialRound" class="special-star-circle"
                               style=" color: #F3C300;">★</div>
                         </div>
-                        <div *ngIf="(interviewData?.status === 'InterviewScheduled' || interviewData?.status === 'FeedbackPending') 
-          && interviewData?.joinLink 
-          && !isInterviewDatePassed(interviewData)"
+                        <div *ngIf="shouldShowJoinNowButton(interviewData)"
                            style="display: flex; flex-direction: row; align-items: center; gap: 16px; justify-content: flex-end; flex: 1;">
                            <a [href]="interviewData?.joinLink" target="_blank"
                               style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: #22BD52; color: white; font-size: 12px; margin-right: 10px; height: 28px; display: flex; align-items: center;">
@@ -327,7 +325,7 @@
                            <div>
                               <div style="font-size: 11px; color: #797979">Start Time</div>
                               <div style="font-size: 12px;">
-                                 {{ interviewData?.localTime || 'N/A' }}
+                                 {{ convertUtcToUserTimezone24Hr(interviewData) || 'N/A' }}
                               </div>
                            </div>
                            <div>

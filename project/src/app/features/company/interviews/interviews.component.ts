@@ -231,6 +231,15 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   interviewData: any;
   botInterviewData: { [key: number]: { percentage: number; overallStatus: string } } = {};
   
+  // User timezone data from API
+  userTimezone: {
+    timeZoneName: string;
+    utcOffset: string;
+  } = {
+    timeZoneName: '',
+    utcOffset: ''
+  };
+  
   // Tab switching properties
   activeTab: string = 'today'; // Default to Today's Interview tab
   interviewTabs = [
@@ -372,6 +381,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     }
     this.checkFeedbackPendingFilter();
     this.checkFinalReviewFilter();
+    this.fetchUserTimezone();
     this.fetchAllInterviews();
     // Only get tab counts when sub-tabs are shown
     if (this.showSubTabs) {
@@ -521,6 +531,23 @@ export class InterviewsComponent implements OnInit, OnDestroy {
             interviewStatus: ['DecisionPending']
           });
           this.fetchAllInterviews();
+        }
+      });
+    }
+  }
+  
+  // Fetch user timezone from company user profile API
+  fetchUserTimezone(): void {
+    if (this.loginData?.userID) {
+      this.companySerice.getCompanyUser(this.loginData.userID).subscribe({
+        next: (response: any) => {
+          if (response?.data) {
+            this.userTimezone.timeZoneName = response.data.timeZoneName || '';
+            this.userTimezone.utcOffset = response.data.utcOffset || '';
+          }
+        },
+        error: (err: any) => {
+          // Silently fail - will use browser timezone as fallback
         }
       });
     }
@@ -1391,7 +1418,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   toggleStatus(data: any): void {
     let temp: any = this.filterForm.value.interviewStatus || [];
     
-    // Check if the status is already in the array (by name or value)
     const indexByName = temp.findIndex((element: any) => 
       element.toLowerCase() === data.name.toLowerCase()
     );
@@ -1402,7 +1428,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     const existingIndex = indexByName !== -1 ? indexByName : indexByValue;
     
     if (existingIndex === -1) {
-      // Use the value field for API compatibility
       temp.push(data.value || data.name);
     } else {
       temp.splice(existingIndex, 1);
@@ -1442,56 +1467,218 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     interviewDate.setHours(0, 0, 0, 0);
     return interviewDate < currentDate;
   }
+
+  getUserUTCOffset(): number {
+    if (this.userTimezone.utcOffset) {
+      return this.parseUtcOffsetToMinutes(this.userTimezone.utcOffset);
+    }
+    return new Date().getTimezoneOffset();
+  }
+  
+  private parseUtcOffsetToMinutes(utcOffset: string): number {
+    if (!utcOffset) return 0;
+    
+    const match = utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+    if (!match) return 0;
+    
+    const sign = match[1] === '+' ? -1 : 1;
+    const hours = parseInt(match[2], 10);
+    const minutes = parseInt(match[3], 10);
+    
+    return sign * (hours * 60 + minutes);
+  }
+  
+  convertUtcToUserTimezone24Hr(interviewData: any): string {
+    if (!interviewData?.inteviewDate || !interviewData?.startTime) {
+      return '';
+    }
+    
+    try {
+      const utcDate = new Date(interviewData.inteviewDate);
+      
+      const timeParts = this.parseTimeString12Hour(interviewData.startTime);
+      if (!timeParts) return '';
+      
+      const utcDateTime = new Date(Date.UTC(
+        utcDate.getUTCFullYear(),
+        utcDate.getUTCMonth(),
+        utcDate.getUTCDate(),
+        timeParts.hours,
+        timeParts.minutes,
+        0
+      ));
+      
+      if (this.userTimezone.utcOffset) {
+        const match = this.userTimezone.utcOffset.match(/^([+-])(\d{2}):(\d{2})$/);
+        if (match) {
+          const sign = match[1] === '+' ? 1 : -1;
+          const hours = parseInt(match[2], 10);
+          const minutes = parseInt(match[3], 10);
+          const offsetMinutes = sign * (hours * 60 + minutes);
+          
+
+          const localDateTime = new Date(utcDateTime.getTime() + offsetMinutes * 60 * 1000);
+          
+
+          const localHours = localDateTime.getUTCHours();
+          const localMinutes = localDateTime.getUTCMinutes();
+          
+          return `${localHours.toString().padStart(2, '0')}:${localMinutes.toString().padStart(2, '0')}`;
+        }
+      }
+      
+
+      const localHours = utcDateTime.getHours();
+      const localMinutes = utcDateTime.getMinutes();
+      return `${localHours.toString().padStart(2, '0')}:${localMinutes.toString().padStart(2, '0')}`;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  shouldShowJoinNowButton(interviewData: any): boolean {
+    if (!interviewData?.joinLink) {
+      return false;
+    }
+    if (interviewData?.status !== 'InterviewScheduled' && interviewData?.status !== 'FeedbackPending') {
+      return false;
+    }
+
+    try {
+
+      const nowUTC = new Date();
+      let interviewStartTimeUTC: Date;
+      let interviewEndTimeUTC: Date | null = null;
+      if (interviewData.interviewType === 1 && interviewData.botScheduledTime) {
+        interviewStartTimeUTC = new Date(interviewData.botScheduledTime);
+      } else {
+
+        if (!interviewData.inteviewDate || !interviewData.startTime) {
+          return false;
+        }
+
+
+        const baseDate = new Date(interviewData.inteviewDate);
+        
+
+        const startTime = this.parseTimeString12Hour(interviewData.startTime);
+        if (startTime === null) {
+          return false;
+        }
+        interviewStartTimeUTC = new Date(Date.UTC(
+          baseDate.getUTCFullYear(),
+          baseDate.getUTCMonth(),
+          baseDate.getUTCDate(),
+          startTime.hours,
+          startTime.minutes,
+          0
+        ));
+        
+        if (interviewData.endTime) {
+          const endTime = this.parseTimeString12Hour(interviewData.endTime);
+          if (endTime !== null) {
+            interviewEndTimeUTC = new Date(Date.UTC(
+              baseDate.getUTCFullYear(),
+              baseDate.getUTCMonth(),
+              baseDate.getUTCDate(),
+              endTime.hours,
+              endTime.minutes,
+              0
+            ));
+          }
+        }
+      }
+
+      const bufferTimeMinutes = 15;
+      const showButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() - (bufferTimeMinutes * 60 * 1000));
+
+      let hideButtonTimeUTC: Date;
+      if (interviewData.interviewType === 1) {
+
+        hideButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() + (24 * 60 * 60 * 1000));
+      } else if (interviewEndTimeUTC) {
+
+        hideButtonTimeUTC = new Date(interviewEndTimeUTC.getTime() + (30 * 60 * 1000));
+      } else {
+
+        hideButtonTimeUTC = new Date(interviewStartTimeUTC.getTime() + (90 * 60 * 1000));
+      }
+
+      const shouldShow = nowUTC >= showButtonTimeUTC && nowUTC <= hideButtonTimeUTC;
+
+      return shouldShow;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  private parseTimeString12Hour(timeStr: string): { hours: number; minutes: number } | null {
+    if (!timeStr) return null;
+    
+    const time = timeStr.trim().toUpperCase();
+    const ampmMatch = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
+    
+    if (ampmMatch) {
+      let hours = parseInt(ampmMatch[1]);
+      const minutes = parseInt(ampmMatch[2]);
+      const ampm = ampmMatch[3];
+      
+      if (ampm === 'PM' && hours !== 12) {
+        hours += 12;
+      } else if (ampm === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      
+      return { hours, minutes };
+    }
+    
+    return null;
+  }
+
+  getFormattedUTCOffset(): string {
+    const offset = this.getUserUTCOffset();
+    const hours = Math.floor(Math.abs(offset) / 60);
+    const minutes = Math.abs(offset) % 60;
+    const sign = offset <= 0 ? '+' : '-'; 
+    return `UTC${sign}${hours}:${minutes.toString().padStart(2, '0')}`;
+  }
   private applyGlobalSorting(allInterviews: any[]): void {
     const sortByValue = this.filterForm.get('sortBy')?.value;
     
     allInterviews.sort((a: any, b: any) => {
-      // 1. FIRST: Sort by DATE (descending by default)
       const dateA = this.getPrimaryDate(a);
       const dateB = this.getPrimaryDate(b);
       const dateComparison = this.compareDates(dateA, dateB);
       
       if (dateComparison !== 0) {
-        // Default to DESCENDING by date (newer dates first)
         const result = -dateComparison;
         return result;
       }
       
-      // 2. SECOND: When dates are the same, sort by TIME (descending by default)
       const timeA = this.getTimeForSorting(a);
       const timeB = this.getTimeForSorting(b);
       const timeComparison = this.compareTimes(timeA, timeB);
       
       
       if (timeComparison !== 0) {
-        // Default to DESCENDING by time (later times first)
         const result = -timeComparison;
       return result;
       }
       
-      // 3. THIRD: When dates and times are the same, sort by interview type
-      // Bot interviews (type 2) come AFTER regular interviews (type 1)
       const typeComparison = this.compareInterviewTypes(a, b);
       return typeComparison;
     });
     
   }
   private getPrimaryDate(interview: any): Date | null {
-    // Use consistent date field for all interview types for proper chronological sorting
-    // For bot interviews (type 1), use botScheduledTime as it's what's displayed
-    // For regular interviews, use inteviewDate as the primary source
     let primaryDate: Date | null = null;
     
     if (interview.interviewType === 1 && interview.botScheduledTime) {
-      // For bot interviews (type 1), use botScheduledTime as it matches what's displayed
       primaryDate = new Date(interview.botScheduledTime);
-      // Set time to start of day for consistent date-only comparison
       primaryDate.setHours(0, 0, 0, 0);
     } else if (interview.inteviewDate) {
-      // For regular interviews, use inteviewDate as the primary source
       primaryDate = new Date(interview.inteviewDate);
     } else if (interview.localDate) {
-      // Fallback to localDate if inteviewDate is not available
       primaryDate = new Date(interview.localDate);
     }
     
@@ -1501,7 +1688,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     let timeValue: string | null = null;
     
     if (interview.interviewType === 1) {
-      // For bot interviews (type 1), extract time from botScheduledTime
       if (interview.botScheduledTime) {
         const botDateTime = new Date(interview.botScheduledTime);
         const hours = botDateTime.getHours();
@@ -1512,7 +1698,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
         timeValue = `${displayHours}:${displayMinutes} ${ampm}`;
       }
     } else {
-      // For regular interviews, use localTime or startTime
       timeValue = interview.localTime || interview.startTime || null;
     }
     
@@ -1564,19 +1749,17 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   private compareInterviewTypes(a: any, b: any): number {
-    // Bot interviews (interviewType === 1) should come after regular interviews
-    // Return negative value if 'a' should come before 'b'
     const aIsBot = a.interviewType === 1;
     const bIsBot = b.interviewType === 1;
     
     
     if (aIsBot && !bIsBot) {
-      return 1; // Bot interview comes after regular interview
+        return 1;
     }
     if (!aIsBot && bIsBot) {
-      return -1; // Regular interview comes before bot interview
+      return -1;
     }
-    return 0; // Same type, maintain current order
+    return 0;
   }
   isCurrentUserInInterviewerDetails(interviewerDetails: any[] | undefined): boolean {
     if (!interviewerDetails || !Array.isArray(interviewerDetails) || !this.loginData?.userID) {
@@ -1593,7 +1776,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Completed statuses for showing bot interview percentage
   completedStatuses = [
     'InterviewCompleted',
     'Selected',
@@ -1602,12 +1784,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     'Shortlisted',
   ];
 
-  // Check if interview status is completed
   isInterviewCompleted(status: string | null | undefined): boolean {
     return status ? this.completedStatuses.includes(status) : false;
   }
 
-  // Fetch bot interview percentage for completed bot interviews
   fetchBotInterviewPercentage(interviewData: any): void {
     if (interviewData.interviewType === 1 && 
         this.isInterviewCompleted(interviewData.status) && 
@@ -1620,31 +1800,27 @@ export class InterviewsComponent implements OnInit, OnDestroy {
               percentage: res.data.percentage,
               overallStatus: res.data.overallStatus || 'N/A'
             };
-            this.cdr.detectChanges(); // Trigger change detection
+            this.cdr.detectChanges();
           }
         },
         error: (err: any) => {
-          // Silently handle error - don't show percentage if API fails
         }
       });
     }
   }
 
-  // Get bot interview percentage for display
   getBotInterviewPercentage(interviewData: any): number | null {
     const percentage = this.botInterviewData[interviewData.interviewScheduleID]?.percentage;
     return percentage !== undefined && percentage !== null ? percentage : null;
   }
 
-  // Get bot interview overall status for display
   getBotInterviewOverallStatus(interviewData: any): string | null {
     return this.botInterviewData[interviewData.interviewScheduleID]?.overallStatus || null;
   }
 
-  // Get color for percentage based on score ranges
   getPercentageColor(percentage: number | null): string {
     if (percentage === null || percentage === undefined) {
-      return '#22BD52'; // Default green fallback
+      return '#22BD52';
     }
     
     if (percentage >= 0 && percentage < 40) {
@@ -1654,7 +1830,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     } else if (percentage >= 70 && percentage <= 100) {
       return '#52ABD7'; 
     }
-    return '#22BD52'; // Default green fallback
+      return '#22BD52';
   }
 
   public refreshInterviews(): void {
@@ -1670,19 +1846,16 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     this.fetchAllInterviews();
   }
 
-  // Tab switching methods
   onInterviewTabClick(tab: string): void {
     this.activeTab = tab;
     this.filterForm.get('pageOffSet')?.setValue(1);
     this.fetchAllInterviews();
-    // Only get tab counts when sub-tabs are shown
     if (this.showSubTabs) {
-      this.getAllTabCounts(); // Refresh tab counts
+      this.getAllTabCounts(); 
     }
   }
 
   getTabCount(tab: string): number {
-    // If there's a search and sub-tabs are visible, return search result count; otherwise return regular count
     if (this.showSubTabs && this.currentSearchTerm) {
       return this.searchResultCounts[tab] || 0;
     }
@@ -1690,7 +1863,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
   
   getSearchResultSummary(): string {
-    // Only show search summary when sub-tabs are visible
     if (!this.showSubTabs || !this.currentSearchTerm || this.searchResultCounts['total'] === 0) {
       return '';
     }
@@ -1700,22 +1872,19 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   getAllTabCounts(): void {
-    // Only proceed if sub-tabs are visible
     if (!this.showSubTabs) {
       return;
     }
     
-    // Fetch counts for all tabs without any status or date filtering
     const basePayload = {
       ...this.filterForm.value,
       pageSize: 10000,
       pageOffSet: 1,
-      interviewStatus: [], // No status filtering to get all interviews
-      minDate: null, // Remove date filtering to get all interviews
-      maxDate: null  // Remove date filtering to get all interviews
+      interviewStatus: [],
+      minDate: null,
+      maxDate: null
     };
 
-    // Keep search parameter if present to calculate filtered counts
     const searchTerm = this.filterForm.value.searchParameter?.trim() || '';
     if (!searchTerm) {
       delete basePayload.searchParameter;
@@ -1725,7 +1894,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       next: (data: any) => {
         let allInterviews = data.data.interviewSearchData || [];
         
-        // Convert times for all interviews
         if (allInterviews && allInterviews.length > 0) {
           allInterviews = allInterviews.map((interviewData: any) => {
             let formData = { ...interviewData }
@@ -1738,7 +1906,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           })
         }
         
-        // Apply client-side search filtering if search term exists
         if (searchTerm) {
           const searchTermLower = searchTerm.toLowerCase();
           allInterviews = allInterviews.filter((interview: any) => {
@@ -1750,13 +1917,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           });
         }
         
-        // Count for Today's Interview (needs date filtering)
         const todayCount = this.getTodayInterviewsCount(allInterviews);
         
-        // Count for Scheduled Interviews (status-based, no date filtering needed)
         const scheduledCount = this.getScheduledInterviewsCount(allInterviews);
         
-        // Count for Interview History (all interviews, no filtering)
         const historyCount = this.getHistoryInterviewsCount(allInterviews);
         
         this.allInterviewTabCounts = {
@@ -1765,7 +1929,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
           history: historyCount
         };
         
-        // Update search result counts
         if (searchTerm) {
           this.currentSearchTerm = this.filterForm.value.searchParameter?.trim() || '';
           this.searchResultCounts = {
@@ -1830,7 +1993,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   private getHistoryInterviewsCount(interviews: any[]): number {
-    // Exclude scheduled status interviews and today's interviews from history
+
     const scheduledStatuses = [
       'InterviewScheduled',
       'Pending',
@@ -1846,12 +2009,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     tomorrow.setDate(tomorrow.getDate() + 1);
     
     return interviews.filter(interview => {
-      // Exclude interviews with scheduled statuses
       if (scheduledStatuses.includes(interview.status)) {
         return false;
       }
       
-      // Exclude today's interviews
       let interviewDate: Date | null = null;
       
       if (interview.interviewType === 1 && interview.botScheduledTime) {
@@ -1864,7 +2025,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       
       if (interviewDate) {
         interviewDate.setHours(0, 0, 0, 0);
-        // Exclude if interview is today
         if (interviewDate >= today && interviewDate < tomorrow) {
           return false;
         }
@@ -1875,12 +2035,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   private applyTabBasedFiltering(): void {
-    // Clear existing interview status filters when using tabs
     if (this.activeTab !== 'history') {
       this.filterForm.patchValue({ interviewStatus: [] });
     }
 
-    // Apply tab-specific date filtering
     if (this.activeTab === 'today') {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -1889,16 +2047,14 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       
       this.filterForm.patchValue({
         minDate: today,
-        maxDate: new Date(tomorrow.getTime() - 1) // End of today
+        maxDate: new Date(tomorrow.getTime() - 1)
       });
     } else if (this.activeTab === 'scheduled') {
-      // For scheduled interviews, we'll filter by status in the client-side logic
       this.filterForm.patchValue({
         minDate: null,
         maxDate: null
       });
     } else {
-      // For history tab, remove date restrictions
       this.filterForm.patchValue({
         minDate: null,
         maxDate: null
@@ -1959,7 +2115,6 @@ export class InterviewsComponent implements OnInit, OnDestroy {
   }
 
   private filterHistoryInterviews(interviews: any[]): any[] {
-    // Exclude scheduled status interviews and today's interviews from history
     const scheduledStatuses = [
       'InterviewScheduled',
       'Pending',
@@ -1975,12 +2130,10 @@ export class InterviewsComponent implements OnInit, OnDestroy {
     tomorrow.setDate(tomorrow.getDate() + 1);
     
     return interviews.filter(interview => {
-      // Exclude interviews with scheduled statuses
       if (scheduledStatuses.includes(interview.status)) {
         return false;
       }
       
-      // Exclude today's interviews
       let interviewDate: Date | null = null;
       
       if (interview.interviewType === 1 && interview.botScheduledTime) {
@@ -1993,7 +2146,7 @@ export class InterviewsComponent implements OnInit, OnDestroy {
       
       if (interviewDate) {
         interviewDate.setHours(0, 0, 0, 0);
-        // Exclude if interview is today
+        
         if (interviewDate >= today && interviewDate < tomorrow) {
           return false;
         }
