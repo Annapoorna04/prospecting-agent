@@ -287,8 +287,152 @@
     font-weight: 400;
     line-height: 1.8;
 
-    p {
+    // Paragraph styles
+    ::ng-deep p {
       margin: 0 0 1rem 0;
+      color: var(--Text-Paragraph, #444);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1.8;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    // Heading hierarchy styles
+    ::ng-deep h1 {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 1.5rem 0 1rem 0;
+      display: block;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    ::ng-deep h2 {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 1.5rem 0 0.75rem 0;
+      display: block;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    ::ng-deep h3 {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 1.25rem 0 0.75rem 0;
+      display: block;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    ::ng-deep h4,
+    ::ng-deep h5,
+    ::ng-deep h6 {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 1rem 0 0.5rem 0;
+      display: block;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    // Strong/Bold text within paragraphs or as standalone
+    ::ng-deep strong,
+    ::ng-deep b {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: inherit;
+      font-style: normal;
+      font-weight: 600;
+      line-height: inherit;
+    }
+
+    // Special styling for section heading style class
+    ::ng-deep .section-heading-style,
+    ::ng-deep .styled-heading {
+      color: var(--Text-Heading, #101828);
+      font-family: 'Poppins', sans-serif;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1.4;
+      margin: 1.5rem 0 0.75rem 0;
+      display: block;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #f3f4f6;
+
+      &:first-child {
+        margin-top: 0;
+      }
+    }
+
+    // Unordered and ordered lists
+    ::ng-deep ul,
+    ::ng-deep ol {
+      margin: 0.75rem 0 1rem 0;
+      padding-left: 1.75rem;
+      color: var(--Text-Paragraph, #444);
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 1.8;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    // Nested lists
+    ::ng-deep ul ul,
+    ::ng-deep ol ul,
+    ::ng-deep ul ol,
+    ::ng-deep ol ol {
+      margin: 0.5rem 0;
+      padding-left: 1.5rem;
+    }
+
+    // List items
+    ::ng-deep li {
+      margin-bottom: 0.5rem;
+      line-height: 1.8;
       color: var(--Text-Paragraph, #444);
       font-family: 'Poppins', sans-serif;
       font-size: 12px;
@@ -298,43 +442,132 @@
       &:last-child {
         margin-bottom: 0;
       }
+
+      // Strong text inside list items
+      strong,
+      b {
+        color: var(--Text-Heading, #101828);
+        font-weight: 600;
+      }
     }
 
-    // Style for specific headings within the description HTML
-    ::ng-deep .styled-heading,
-    ::ng-deep h3,
-    ::ng-deep h4,
-    ::ng-deep strong {
-      color: var(--Text-Heading, #101828);
-      font-family: 'Poppins', sans-serif;
+    // Emphasis and italic text
+    ::ng-deep em,
+    ::ng-deep i {
+      font-style: italic;
+      color: inherit;
+    }
+
+    // Links
+    ::ng-deep a {
+      color: #2563eb;
+      text-decoration: underline;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: #1e40af;
+      }
+    }
+
+    // Blockquotes
+    ::ng-deep blockquote {
+      margin: 1rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid #0FBB00;
+      background: #f9fafb;
+      color: var(--Text-Paragraph, #444);
+      font-style: italic;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    // Code blocks
+    ::ng-deep code {
+      padding: 0.125rem 0.25rem;
+      background: #f3f4f6;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      color: #1f2937;
+    }
+
+    ::ng-deep pre {
+      margin: 1rem 0;
+      padding: 1rem;
+      background: #f3f4f6;
+      border-radius: 8px;
+      overflow-x: auto;
+
+      code {
+        padding: 0;
+        background: transparent;
+        font-size: 11px;
+      }
+    }
+
+    // Horizontal rules
+    ::ng-deep hr {
+      margin: 1.5rem 0;
+      border: none;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    // Tables
+    ::ng-deep table {
+      width: 100%;
+      margin: 1rem 0;
+      border-collapse: collapse;
       font-size: 12px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-      margin-top: 1rem;
-      margin-bottom: 0.5rem;
-      display: block;
+
+      th {
+        background: #f9fafb;
+        padding: 0.5rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--Text-Heading, #101828);
+        border-bottom: 2px solid #e5e7eb;
+      }
+
+      td {
+        padding: 0.5rem;
+        border-bottom: 1px solid #e5e7eb;
+        color: var(--Text-Paragraph, #444);
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
     }
 
-    ::ng-deep ul,
-    ::ng-deep ol {
+    // Divs inside content
+    ::ng-deep div {
       margin: 0.5rem 0;
-      padding-left: 1.5rem;
-      color: var(--Text-Paragraph, #444);
-      font-family: 'Poppins', sans-serif;
-      font-size: 12px;
-      font-style: normal;
-      font-weight: 400;
+
+      &:first-child {
+        margin-top: 0;
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
     }
 
-    ::ng-deep li {
-      margin-bottom: 0.5rem;
-      line-height: 1.6;
-      color: var(--Text-Paragraph, #444);
-      font-family: 'Poppins', sans-serif;
-      font-size: 12px;
-      font-style: normal;
-      font-weight: 400;
+    // Span elements
+    ::ng-deep span {
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    // Remove extra spacing from first and last elements
+    ::ng-deep > *:first-child {
+      margin-top: 0 !important;
+    }
+
+    ::ng-deep > *:last-child {
+      margin-bottom: 0 !important;
     }
   }
 }
@@ -757,6 +990,71 @@
   }
 }
 
+
+// Action Buttons (for interview view)
+.action-buttons {
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.join-now-btn {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  background: #0FBB00;
+  border: none;
+  border-radius: 8px;
+  color: #FFF;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #0DA800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 187, 0, 0.3);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Loading State
+.loading-container {
+  min-height: 100vh;
+  background: #F9FAFB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+}
+
+.loading-spinner {
+  text-align: center;
+
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f4f6;
+    border-top-color: #0FBB00;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  p {
+    color: #6B7280;
+    font-size: 14px;
+    font-weight: 400;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
 
 // Responsive Design
 @media (max-width: 1024px) {
