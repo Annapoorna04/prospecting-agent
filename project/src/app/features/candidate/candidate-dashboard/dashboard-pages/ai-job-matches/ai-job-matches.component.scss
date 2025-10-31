@@ -17,7 +17,11 @@
 }
 
 .section-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
    margin-bottom: 20px;
+   flex-shrink: 0;
 }
 
 .section-title {
@@ -25,6 +29,27 @@
    font-weight: 500;
    color: #222;
    margin: 0;
+   font-family: Poppins;
+   font-style: normal;
+   line-height: normal;
+}
+
+.view-all-link {
+   margin-right: 8px;
+   color: #19B00C;
+   font-family: Poppins;
+   font-size: 12px;
+   font-style: normal;
+   font-weight: 500;
+   line-height: 24px;
+   cursor: pointer;
+   text-decoration: none;
+   transition: opacity 0.2s;
+
+   &:hover {
+      opacity: 0.8;
+      text-decoration: none;
+   }
 }
 
 .loading-state {
@@ -87,7 +112,7 @@
    display: flex;
    align-items: flex-start;
    gap: 8px;
-   margin-bottom: 8px;
+   margin-bottom: 12px;
    position: relative;
    
    @media (max-width: 768px) {
@@ -111,15 +136,18 @@
    justify-content: center;
    flex-shrink: 0;
    overflow: hidden;
+   position: relative;
    
    @media (max-width: 480px) {
       width: 36px;
       height: 36px;
       border-radius: 18px;
    }
+   
    &.no-initials {
       background: #C6C6C6;
    }
+   
    img {
       width: 100%;
       height: 100%;
@@ -127,7 +155,18 @@
       padding: 0px;
       border-radius: 24px;
       background: #E9E9E9;
+      position: absolute;
+      top: 0;
+      left: 0;
    }
+}
+
+.avatar-text {
+   color: #333;
+   font-family: Poppins;
+   font-size: 14px;
+   font-weight: 500;
+   line-height: 1;
 }
 
 .avatar-placeholder {
@@ -178,22 +217,28 @@
 }
 
 .job-posted-tag {
-   background: #F3E8FF;
-   color: #8B5CF6;
-   padding: 2px 8px;
+   display: flex;
+   height: 24px;
+   padding: 2px 14px;
+   justify-content: center;
+   align-items: center;
+   gap: 10px;
    border-radius: 24px;
+   border: 1px solid rgba(198, 198, 198, 0.00);
+   background: #FBECFF;
+   color: #631A96;
    font-size: 10px;
    font-weight: 500;
    line-height: 14px;
-   display: inline-flex;
-   align-items: center;
-   justify-content: center;
    flex-shrink: 0;
    
    @media (max-width: 480px) {
       font-size: 9px;
       padding: 2px 6px;
       line-height: 12px;
+      width: auto;
+      height: auto;
+      min-height: 22px;
    }
 }
 
@@ -216,7 +261,7 @@
    display: flex;
    flex-direction: row;
    align-items: flex-start;
-   gap: 8px;
+   gap: 10px;
    
    @media (max-width: 1024px) {
       right: 160px;
@@ -284,14 +329,16 @@
 }
 
 .apply-btn-header {
-   padding: 8px 24px;
+   font-family: Poppins;
+   font-size: 12px;
+   font-style: normal;
+   font-weight: 500;
+   line-height: 24px;
+   padding: 4px 30px;
    background: #22BD52;
    color: white;
    border: none;
    border-radius: 20px;
-   font-size: 10px;
-   font-weight: 600;
-   line-height: 16px;
    cursor: pointer;
    transition: all 0.3s ease;
    
@@ -353,7 +400,7 @@
 .job-detail-item {
    display: flex;
    align-items: center;
-   gap: 4px;
+   gap: 9px;
    font-size: 12px;
    font-weight: 400;
    color: #616161;
@@ -402,8 +449,6 @@
       // top: 0px;
       // width: 50px;
       // height: 12px;
-      font-size: 10px;
-      line-height: 14px;
       
       @media (max-width: 1024px) {
          right: 180px;
@@ -459,7 +504,7 @@
    width: 100%;
    height: 32px;
    flex: 1;
-   margin-top: 8px;
+   margin-top: 0px;
    flex-wrap: wrap;
    
    @media (max-width: 768px) {
@@ -515,7 +560,7 @@
    overflow: visible;
    flex-shrink: 0;
    z-index: 10;
-   margin-top: -66px;
+   margin-top: -70px;
    left: 155px;
    padding: 10px 15px;
    display: flex;
@@ -646,34 +691,6 @@ line-height: 34px; /* 242.857% */
    }
 }
 
-.view-all-matches {
-   display: flex;
-   justify-content: center;
-   margin-top: 16px;
-}
-
-.view-all-btn {
-   padding: 6px 15px;
-   border-radius: 24px;
-   border: 1.6px solid #22BD52;
-   background: transparent;
-   color: #22BD52;
-   font-family: Poppins !important;
-   font-size: 12px;
-   font-style: normal;
-   font-weight: 500;
-   text-decoration: none;
-   display: inline-block;
-   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-   transition: all 0.2s ease;
-   cursor: pointer;
-   
-   &:hover {
-      background: #22BD52;
-      color: white;
-      text-decoration: none;
-   }
-}
 
 @media (max-width: 768px) {
    .ai-job-matches-card {

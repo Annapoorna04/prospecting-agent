@@ -1,6 +1,7 @@
 <div class="application-tracker-container">
     <div class="application-tracker-header">
         <h2>Application tracker</h2>
+        <a class="view-all-link" *ngIf="applications.length > 0" (click)="onViewAllApplications()">View all</a>
     </div>
     
     <div class="application-cards-container">
@@ -82,11 +83,5 @@
                 </div>
             </div>
         </div>
-    </div>
-    
-    <div *ngIf="applications.length > 0" class="view-all-section">
-        <button class="view-all-btn" (click)="onViewAllApplications()">
-            View all {{ totalApplications }} matches
-        </button>
     </div>
 </div>

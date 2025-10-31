@@ -151,8 +151,10 @@
         <div class="job-match-card" *ngFor="let job of filteredJobMatches" (click)="viewJobDetails(job.jobPostID)">
           <div class="job-card-header">
             <!-- Company Avatar -->
-            <div class="company-avatar">
-              <img [src]="job.companyLogoUrl" 
+            <div class="company-avatar" [ngClass]="{'no-initials': !getCompanyInitials(job.companyName)}">
+              <span class="avatar-text" *ngIf="getCompanyInitials(job.companyName)">{{ getCompanyInitials(job.companyName) }}</span>
+              <img *ngIf="job.companyLogoUrl" 
+                   [src]="job.companyLogoUrl" 
                    [alt]="job.companyName + ' logo'" 
                    [title]="job.companyName"
                    (error)="onImageError($event, job)" />
@@ -410,8 +412,10 @@
         <div class="job-match-card" *ngFor="let job of filteredJobMatches" (click)="viewJobDetails(job.jobPostID)">
           <div class="job-card-header">
             <!-- Company Avatar -->
-            <div class="company-avatar">
-              <img [src]="job.companyLogoUrl" 
+            <div class="company-avatar" [ngClass]="{'no-initials': !getCompanyInitials(job.companyName)}">
+              <span class="avatar-text" *ngIf="getCompanyInitials(job.companyName)">{{ getCompanyInitials(job.companyName) }}</span>
+              <img *ngIf="job.companyLogoUrl" 
+                   [src]="job.companyLogoUrl" 
                    [alt]="job.companyName + ' logo'" 
                    [title]="job.companyName"
                    (error)="onImageError($event, job)" />

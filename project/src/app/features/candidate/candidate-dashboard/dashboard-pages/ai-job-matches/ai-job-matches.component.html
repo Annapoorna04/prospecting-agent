@@ -3,6 +3,7 @@
    <!-- Section Header -->
    <div class="section-header">
       <div class="section-title">AI powered Job Matches</div>
+      <a class="view-all-link" *ngIf="jobMatches.length > 0" (click)="viewAllJobs()">View all</a>
    </div>
 
    <!-- Job Matches List -->
@@ -11,8 +12,10 @@
       <div class="job-match-card" *ngFor="let job of jobMatches" (click)="viewJobDetails(job.jobPostID)">
          <div class="job-card-header">
             <!-- Company Avatar -->
-            <div class="company-avatar">
-               <img [src]="job.companyLogoUrl" 
+            <div class="company-avatar" [ngClass]="{'no-initials': !getCompanyInitials(job.companyName)}">
+               <span class="avatar-text" *ngIf="getCompanyInitials(job.companyName)">{{ getCompanyInitials(job.companyName) }}</span>
+               <img *ngIf="job.companyLogoUrl" 
+                    [src]="job.companyLogoUrl" 
                     [alt]="job.companyName + ' logo'" 
                     [title]="job.companyName"
                     (error)="onImageError($event, job)" />
@@ -98,10 +101,5 @@
             </div>
          </div>
       </div>
-   </div>
-   
-   <!-- View All Matches -->
-   <div class="view-all-matches">
-      <button class="view-all-btn" (click)="viewAllJobs()">View all matches</button>
    </div>
 </div>

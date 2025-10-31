@@ -130,18 +130,27 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   getCompanyInitials(companyName: string): string {
-    if (!companyName) return '?';
+    if (!companyName || companyName.trim() === '') return '';
     
-    // Split by spaces and get first letter of each word
-    const words = companyName.trim().split(/\s+/);
+    // Clean the company name by trimming and removing extra spaces
+    const cleanName = companyName.trim().replace(/\s+/g, ' ');
+    const words = cleanName.split(' ').filter(word => word.length > 0);
     
-    if (words.length === 1) {
-      // Single word: take first 2 characters
-      return companyName.substring(0, 2).toUpperCase();
-    } else {
-      // Multiple words: take first letter of first 2 words
-      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+    if (words.length >= 2) {
+      // Take first letter of first two words
+      const firstInitial = words[0][0] || '';
+      const secondInitial = words[1][0] || '';
+      return (firstInitial + secondInitial).toUpperCase();
+    } else if (words.length === 1 && words[0].length >= 2) {
+      // Take first two letters of single word
+      return words[0].substring(0, 2).toUpperCase();
+    } else if (words.length === 1 && words[0].length === 1) {
+      // Single character - duplicate it
+      return (words[0] + words[0]).toUpperCase();
     }
+    
+    // Fallback - return empty string to show grey background
+    return '';
   }
 
   getCompanyInitialsAvatar(companyName: string): string {
@@ -191,8 +200,8 @@ export class AiJobMatchesComponent implements OnInit {
   }
 
   onImageError(event: any, job: any): void {
-    // Set fallback to initials avatar when image fails to load
-    event.target.src = this.getCompanyInitialsAvatar(job.companyName);
+    // Hide the image and let the initials display
+    event.target.style.display = 'none';
   }
 
   getMatchReasons(job: any): string[] {
