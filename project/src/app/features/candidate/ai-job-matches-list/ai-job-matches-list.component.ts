@@ -1,6 +1,7 @@
 
+
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import moment from 'moment';
 import { CandidateService } from '../candidate.service';
 import { JobSearcher } from '../candidate';
@@ -60,6 +61,28 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   activeTab: string = 'ai-matches'; // 'ai-matches', 'applied', 'saved'
   appliedJobs: any[] = [];
   savedJobs: any[] = [];
+  // Server totals for applied tab
+  private appliedServerTotalPages: number = 1;
+  private appliedServerTotalRecords: number = 0;
+  // Applied tab filters/options
+  appliedCompanyOptions: string[] = [];
+  selectedCompanies: string[] = [];
+  statusFilter: any = null;
+  appliedStatusOptions = [
+    { value: null, label: 'All' },
+    { value: 'Applied', label: 'Applied' },
+    { value: 'Shortlisted', label: 'Shortlisted' },
+    { value: 'Reviewed', label: 'Reviewed' },
+    { value: 'Interview', label: 'Interview' },
+    { value: 'Final Selection', label: 'Final Selection' },
+    { value: 'Rejected', label: 'Rejected' }
+  ];
+  // Sort options for header controls
+  sortOptions = [
+    { value: 'date-desc', label: 'Descending by date' },
+    { value: 'date-asc', label: 'Ascending by date' },
+    { value: 'match-desc', label: 'Best match' }
+  ];
   
   // Custom dropdown properties
   isJobPostedDropdownOpen: boolean = false;
@@ -78,15 +101,31 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   constructor(
     private candidateService: CandidateService,
     private router: Router,
+    private route: ActivatedRoute,
     private store: Store<IAppState>,
     private fb: FormBuilder
   ) {}
 
   ngOnInit(): void {
+    // Check for tab query parameter
+    const tab = this.route.snapshot.queryParams['tab'];
+    if (tab && ['ai-matches', 'applied', 'saved'].includes(tab)) {
+      this.activeTab = tab;
+    }
+
     this.buildFilterForm();
     this.loadMasterData();
     this.loadUserPreferences();
-    this.loadJobMatches();
+    
+    // Load data based on active tab
+    if (this.activeTab === 'applied') {
+      this.loadAppliedJobs();
+    } else if (this.activeTab === 'saved') {
+      this.loadSavedJobs();
+    } else {
+      this.loadJobMatches();
+    }
+    
     this.setupFilterListeners();
     this.setupSearchListener();
   }
@@ -116,8 +155,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       minSalary: [this.MIN_SALARY],
       maxSalary: [null],
       jobPostedTime: ['6months'],
-      sortBy: ['matchPercentage'], // Sort option
-      sortOrder: ['desc'],
+      sortBy: ['postedDate'], // default for applied header UX
+      sortOrder: ['asc'],
       pageOffSet: [1],
       pageSize: [this.pageSize],
       searchParam: ['']
@@ -232,6 +271,9 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   enrichJobData(job: any): any {
     const baseMatchPercentage = job.matchPercentage || 0;
     
+    // Handle both jobSkills (new API) and jobPostSkills (Saved API)
+    const skills = job.jobSkills || job.jobPostSkills || [];
+    
     // Calculate individual match percentages for hover overlay
     const workExperienceMatch = Math.min(100, this.calculateWorkExperienceMatch(job));
     const skillsMatch = Math.min(100, this.calculateSkillsMatch(job));
@@ -240,16 +282,16 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     
     return {
       ...job,
-      formattedPostedDate: moment(job.postedDate).fromNow(),
+      formattedPostedDate: job.postedDate ? moment(job.postedDate).fromNow() : 'Unknown',
       formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
-      locationString: job.location && job.location.length > 0 
-        ? job.location.join(', ') 
+      locationString: (job.location || job.jobPostLocations || []).length > 0 
+        ? (job.location || job.jobPostLocations).join(', ') 
         : 'Location not specified',
       modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
-      skills: job.jobSkills || [],
-      skillsPreview: job.jobSkills ? job.jobSkills.slice(0, 3) : [],
-      hasMoreSkills: job.jobSkills && job.jobSkills.length > 3,
-      moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
+      skills: skills,
+      skillsPreview: skills.slice(0, 3),
+      hasMoreSkills: skills.length > 3,
+      moreSkillsCount: skills.length - 3,
       matchPercentage: Math.round(baseMatchPercentage),
       // Individual match breakdown for hover overlay
       workExperienceMatch: workExperienceMatch,
@@ -262,8 +304,8 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
       jobTypeLabel: job.jobType,
       rounds: job.rounds,
       currentRound: job.currentRound,
-      jobPostCode: job.jobPostCode,
-      isVerifiedCandidate: job.isVerifiedCandidate,
+      jobPostCode: job.jobPostCode || '',
+      isVerifiedCandidate: job.isVerifiedCandidate || false,
       matchedSkills: job.matchedSkills || [],
       userSkills: job.userSkills || [],
       userSavedJobPostID: job.userSavedJobPostID,
@@ -489,14 +531,39 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   }
 
   loadAppliedJobs(): void {
-    this.candidateService.getAppliedJobs(this.candidateService.getUserID()).subscribe({
+    // Use the same API as application tracker for real round info
+    const sortBy = this.filterForm.get('sortBy')?.value || 'postedDate';
+    const sortOrder = this.filterForm.get('sortOrder')?.value || 'desc';
+    // Map sortBy/sortOrder to API's isAscending boolean
+    const isAscending = sortBy === 'postedDate' && sortOrder === 'asc';
+    
+    const payload: any = {
+      jobTitle: null,
+      cityID: [],
+      countryID: 0,
+      minSalary: 0,
+      maxSalary: null,
+      maxExp: null,
+      minExp: 1,
+      modeOfWork: [],
+      jobTypeID: [],
+      pageOffSet: this.getCurrentPage(),
+      sortByNew: isAscending,
+      companyCode: null,
+      userID: this.candidateService.getUserID(),
+      searchParam: this.filterForm.get('searchParam')?.value || ''
+    };
+    this.candidateService.searchPostedJWithParamAppliedJobsOnly(payload).subscribe({
       next: (response) => {
-        if (response.success && response.data.searchJobDataList) {
-          this.appliedJobs = response.data.searchJobDataList.map((job: any) => 
-            this.enrichJobData(job)
-          );
-          this.filteredJobMatches = [...this.appliedJobs];
-          this.totalJobs = response.data.totalRecords || 0;
+        if (response?.success && response?.data?.searchJobDataList) {
+          this.appliedJobs = response.data.searchJobDataList.map((job: any) => this.enrichJobData(job));
+          this.prepareAppliedFilterOptions();
+          // These fields may or may not be present; fallback safely
+          this.appliedServerTotalRecords = response.data.totalRecords || response.data.totalApplied || this.appliedJobs.length;
+          this.appliedServerTotalPages = response.data.totalPages || Math.max(1, Math.ceil(this.appliedServerTotalRecords / this.pageSize));
+          this.totalJobs = this.appliedServerTotalRecords;
+          this.totalPages = this.appliedServerTotalPages;
+          this.applyAppliedFilters();
         }
         this.loading = false;
       },
@@ -507,8 +574,11 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     });
   }
 
+  // tracker API already returns rounds/currentRound; no secondary enrichment needed
+
   loadSavedJobs(): void {
-    this.candidateService.getSavedJobs(this.candidateService.getUserID(), 0).subscribe({
+    const currentPage = this.getCurrentPage();
+    this.candidateService.getSavedJobs(this.candidateService.getUserID(), currentPage, this.pageSize).subscribe({
       next: (response) => {
         if (response.success && response.data.searchJobDataList) {
           this.savedJobs = response.data.searchJobDataList.map((job: any) => 
@@ -516,6 +586,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
           );
           this.filteredJobMatches = [...this.savedJobs];
           this.totalJobs = response.data.totalRecords || 0;
+          this.totalPages = response.data.totalPages || 1;
         }
         this.loading = false;
       },
@@ -597,6 +668,35 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
     this.loadJobMatches();
   }
 
+  // Header controls: search and sort
+  onHeaderSearchInput(value: string): void {
+    this.filterForm.patchValue({ searchParam: value, pageOffSet: 1 });
+    if (this.activeTab === 'applied') {
+      this.loadAppliedJobs();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    } else if (this.activeTab === 'saved') {
+      this.loadSavedJobs();
+    }
+  }
+
+  onSortSelect(option: any): void {
+    const raw = option?.value ?? option;
+    let sortBy = 'postedDate';
+    let sortOrder: 'asc' | 'desc' = 'asc';
+    if (raw === 'date-desc') { sortBy = 'postedDate'; sortOrder = 'desc'; }
+    if (raw === 'date-asc') { sortBy = 'postedDate'; sortOrder = 'asc'; }
+    if (raw === 'match-desc') { sortBy = 'matchPercentage'; sortOrder = 'desc'; }
+    this.filterForm.patchValue({ sortBy, sortOrder, pageOffSet: 1 });
+    if (this.activeTab === 'applied') {
+      this.loadAppliedJobs();
+    } else if (this.activeTab === 'ai-matches') {
+      this.loadJobMatches();
+    } else if (this.activeTab === 'saved') {
+      this.loadSavedJobs();
+    }
+  }
+
   clearAllFilters(): void {
     this.locationSearchQuery = '';
     this.filteredCities = []; // Don't show cities by default
@@ -636,7 +736,7 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
 
   calculateSkillsMatch(job: any): number {
     // Calculate based on matched skills vs total job skills
-    const jobSkills = job.jobSkills || [];
+    const jobSkills = job.jobSkills || job.jobPostSkills || [];
     const matchedSkills = job.matchedSkills || [];
     
     if (jobSkills.length === 0) return 0;
@@ -648,13 +748,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   calculateLocationMatch(job: any): number {
     // Calculate based on location preference
     const selectedLocations = this.getSelectedLocations();
+    const jobLocations = job.location || job.jobPostLocations || [];
     
-    if (!job.location || job.location.length === 0 || selectedLocations.length === 0) {
+    if (!jobLocations || jobLocations.length === 0 || selectedLocations.length === 0) {
       return 0;
     }
 
     // Check if any job location matches selected preferences
-    for (const jobLocationName of job.location) {
+    for (const jobLocationName of jobLocations) {
       const jobCity = this.cities.find(c => 
         c.cityName.toLowerCase() === jobLocationName.toLowerCase()
       );
@@ -701,9 +802,14 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   paginateList(page: number): void {
     if (page >= 1 && page <= this.totalPages) {
       this.filterForm.get('pageOffSet')?.setValue(page, { emitEvent: false });
-      
-      // Re-apply client-side pagination (no need to call API again)
-      this.loadJobMatches();
+      // Re-apply client-side pagination depending on the active tab
+      if (this.activeTab === 'ai-matches') {
+        this.loadJobMatches();
+      } else if (this.activeTab === 'applied') {
+        this.loadAppliedJobs();
+      } else if (this.activeTab === 'saved') {
+        this.loadSavedJobs();
+      }
       
       // Scroll to top of the job list
       if (typeof window !== 'undefined') {
@@ -714,6 +820,160 @@ export class AiJobMatchesListComponent implements OnInit, OnDestroy {
   
   getCurrentPage(): number {
     return this.filterForm.get('pageOffSet')?.value || 1;
+  }
+
+  // ===== Applied Tab Helpers =====
+  prepareAppliedFilterOptions(): void {
+    const companies = new Set<string>();
+    this.appliedJobs.forEach(job => {
+      if (job?.companyName) companies.add(job.companyName);
+    });
+    this.appliedCompanyOptions = Array.from(companies).sort();
+  }
+
+  toggleCompanyFilter(company: string): void {
+    const idx = this.selectedCompanies.indexOf(company);
+    if (idx > -1) {
+      this.selectedCompanies.splice(idx, 1);
+    } else {
+      this.selectedCompanies.push(company);
+    }
+    this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    this.applyAppliedFilters();
+  }
+
+  onStatusFilterChange(selected: any): void {
+    this.statusFilter = selected?.value ?? selected ?? null;
+    this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    this.applyAppliedFilters();
+  }
+
+  clearAppliedFilters(): void {
+    this.selectedCompanies = [];
+    this.statusFilter = null;
+    this.filterForm.get('pageOffSet')?.setValue(1, { emitEvent: false });
+    this.applyAppliedFilters();
+  }
+
+  applyAppliedFilters(): void {
+    const hasClientFilters = (this.selectedCompanies.length > 0) || !!this.statusFilter;
+
+    let list = [...this.appliedJobs];
+    if (hasClientFilters) {
+      if (this.selectedCompanies.length > 0) {
+        list = list.filter(j => this.selectedCompanies.includes(j.companyName));
+      }
+      if (this.statusFilter) {
+        list = list.filter(j => (j.status || '').toLowerCase() === String(this.statusFilter).toLowerCase());
+      }
+      // Client-side filtered within current page only
+      this.totalJobs = list.length;
+      this.totalPages = 1;
+      this.filteredJobMatches = list;
+    } else {
+      // No client filters; rely on server paging
+      this.totalJobs = this.appliedServerTotalRecords || list.length;
+      this.totalPages = this.appliedServerTotalPages || 1;
+      this.filteredJobMatches = list;
+    }
+  }
+
+  getStatusBadgeClass(status: string): string {
+    switch ((status || '').toLowerCase()) {
+      case 'applied':
+        return 'status-applied';
+      case 'shortlisted':
+      case 'round 1':
+      case 'round 2':
+      case 'round 3':
+      case 'interview':
+        return 'status-in-progress';
+      case 'selected':
+      case 'final selection':
+        return 'status-selected';
+      case 'rejected':
+        return 'status-rejected';
+      default:
+        return 'status-applied';
+    }
+  }
+
+  // ===== Timeline Helpers (reused from application tracker) =====
+  getRoundsArray(application: any): string[] {
+    const rounds: string[] = ['Applied'];
+    const totalRounds = application?.rounds || 3;
+    for (let i = 1; i <= totalRounds; i++) {
+      rounds.push('Round ' + i);
+    }
+    if (application?.status === 'SpecialInterviewScheduled' || application?.hasSpecialRound) {
+      rounds.push('Special Round');
+    }
+    return rounds;
+  }
+
+  getDotClass(round: string, i: number, application: any): string {
+    const current = application?.currentRound || 0;
+    const status = (application?.status || '').toLowerCase();
+    const rounds = this.getRoundsArray(application);
+    const isLastRound = i === rounds.length - 1;
+    if (i === 0) {
+      return current === 0 ? 'dot-current' : 'dot-completed';
+    }
+    if (round === 'Special Round') {
+      return application?.status === 'SpecialInterviewScheduled' ? 'dot-current' : 'dot-upcoming';
+    }
+    if (isLastRound && round === 'Special Round') {
+      if (i < current) return 'dot-completed';
+      if (i === current) return (status === 'decisionpending' || status === 'finalreview') ? 'dot-completed' : 'dot-current';
+      return 'dot-upcoming';
+    }
+    if (i === current) return 'dot-current';
+    if (i < current) return 'dot-completed';
+    return 'dot-upcoming';
+  }
+
+  getDotPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    return (i / (total - 1)) * 100;
+  }
+
+  getLabelPosition(i: number, total: number): number {
+    if (total <= 1) return 0;
+    const basePosition = (i / (total - 1)) * 100;
+    if (i === 0) return Math.max(1, basePosition);
+    return basePosition;
+  }
+
+  getLineColorForSegment(segmentIndex: number, application: any): string {
+    const currentRound = application?.currentRound || 0;
+    if (currentRound === 0) {
+      if (segmentIndex === 0) return '#52ABD7';
+      return '#E9E9E9';
+    }
+    if (segmentIndex < currentRound) return '#52ABD7';
+    return '#E9E9E9';
+  }
+
+  getPartialLinePosition(segmentIndex: number, application: any): number {
+    const rounds = this.getRoundsArray(application);
+    const status = (application?.status || '').toLowerCase();
+    if (status === 'applied' && segmentIndex === 0) {
+      const startPos = this.getDotPosition(0, rounds.length);
+      const endPos = this.getDotPosition(1, rounds.length);
+      const segmentLength = endPos - startPos;
+      return startPos + (segmentLength * 0.05);
+    }
+    return this.getDotPosition(segmentIndex + 1, rounds.length);
+  }
+
+  shouldShowBlueSegment(segmentIndex: number, application: any): boolean {
+    const currentRound = application?.currentRound || 0;
+    return currentRound === 0 && segmentIndex === 0;
+  }
+
+  shouldShowGreySegment(segmentIndex: number, application: any): boolean {
+    const currentRound = application?.currentRound || 0;
+    return currentRound === 0 && segmentIndex === 0;
   }
 }
 

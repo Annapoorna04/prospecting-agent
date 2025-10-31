@@ -12,12 +12,133 @@
         </div>
       </div>
     </div>
+    
   </div>
 
   <!-- Main Content Layout -->
   <div class="main-content">
-    <!-- Left Column: Job Matches List -->
-    <div class="job-matches-column">
+    <!-- Applied Tab Content (two-column layout) -->
+    <div class="job-matches-column applied-list" *ngIf="activeTab === 'applied'">
+      <!-- Search + Sort Row -->
+      <div class="search-sort-row" style="margin-bottom: 12px;">
+        <div class="search-input">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M13.7002 13.7L9.36693 9.36668M10.8113 5.75557C10.8113 8.54767 8.54786 10.8111 5.75575 10.8111C2.96364 10.8111 0.700195 8.54767 0.700195 5.75557C0.700195 2.96346 2.96364 0.700012 5.75575 0.700012C8.54786 0.700012 10.8113 2.96346 10.8113 5.75557Z" stroke="#BCBCBC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input
+            class=""
+            type="text"
+            placeholder="Search by code, company..."
+            [value]="filterForm.get('searchParam')?.value"
+            (input)="onHeaderSearchInput($any($event.target).value)"
+          />
+        </div>
+        <span class="sort-by_row">
+          <span class="sort-label">Sort by :</span>
+          <app-custom-dropdown
+            class="sort-by-custom-dropdown"
+            [options]="sortOptions"
+            [selectedOption]="(filterForm.get('sortBy')?.value === 'postedDate' && filterForm.get('sortOrder')?.value === 'asc') ? 'date-asc' : (filterForm.get('sortBy')?.value === 'postedDate' && filterForm.get('sortOrder')?.value === 'desc') ? 'date-desc' : 'match-desc'"
+            [searchable]="false"
+            [optionLabel]="'label'"
+            [optionValue]="'value'"
+            [placeholder]="'Sort by'"
+            [showCheckmark]="false"
+            (selectionChange)="onSortSelect($event)">
+          </app-custom-dropdown>
+        </span>
+      </div>
+      <div class="loading-state" *ngIf="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading your applications...</p>
+      </div>
+
+      <div class="job-matches-list" *ngIf="!loading">
+        <div *ngIf="filteredJobMatches?.length === 0" class="empty-state">
+          <h3>No Applications Yet</h3>
+        </div>
+
+        <div *ngFor="let application of filteredJobMatches" class="application-card" (click)="viewJobDetails(application.jobPostID)">
+          <div class="application-header">
+            <div class="company-avatar" [ngClass]="{'no-initials': !getCompanyInitials(application.companyName)}">
+              <span class="avatar-text" *ngIf="getCompanyInitials(application.companyName)">{{ getCompanyInitials(application.companyName) }}</span>
+            </div>
+            <div class="job-info">
+              <div class="job-title-row">
+                <div class="job-title">{{ application.title }}</div>
+                <span class="status-badge status-applied">{{ application.isApplied ? 'Applied' : 'Apply' }}</span>
+              </div>
+              <div class="company-name">{{ application.companyName }}</div>
+            </div>
+            <div class="status-section" (click)="$event.stopPropagation()">
+              <button class="view-details-btn" (click)="viewJobDetails(application.jobPostID)">View details</button>
+            </div>
+          </div>
+
+          <div class="application-timeline">
+            <div class="candidate-progress-flex">
+              <div class="progress-bar-container">
+                <svg class="progress-bar-line" height="3" viewBox="0 0 100 3" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="0" y1="1.5" x2="100" y2="1.5" stroke="#E9E9E9" stroke-width="3" stroke-linecap="round" />
+                  <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                    <line *ngIf="i < getRoundsArray(application).length - 1 && shouldShowBlueSegment(i, application)" [attr.x1]="getDotPosition(i, getRoundsArray(application).length)" y1="1.5" [attr.x2]="getPartialLinePosition(i, application)" y2="1.5" stroke="#52ABD7" stroke-width="3" stroke-linecap="round" />
+                    <line *ngIf="i < getRoundsArray(application).length - 1 && shouldShowGreySegment(i, application)" [attr.x1]="getPartialLinePosition(i, application)" y1="1.5" [attr.x2]="getDotPosition(i + 1, getRoundsArray(application).length)" y2="1.5" stroke="#E9E9E9" stroke-width="3" stroke-linecap="round" />
+                    <line *ngIf="i < getRoundsArray(application).length - 1 && !shouldShowBlueSegment(i, application) && !shouldShowGreySegment(i, application)" [attr.x1]="getDotPosition(i, getRoundsArray(application).length)" y1="1.5" [attr.x2]="getDotPosition(i + 1, getRoundsArray(application).length)" y2="1.5" [attr.stroke]="getLineColorForSegment(i, application)" stroke-width="3" stroke-linecap="round" />
+                  </ng-container>
+                </svg>
+                <div class="progress-bar-dots">
+                  <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                    <div class="progress-dot" [ngClass]="getDotClass(round, i, application)" [style.left.%]="getDotPosition(i, getRoundsArray(application).length)"></div>
+                  </ng-container>
+                </div>
+                <div class="progress-bar-labels">
+                  <ng-container *ngFor="let round of getRoundsArray(application); let i = index">
+                    <div class="progress-label" [style.left.%]="getLabelPosition(i, getRoundsArray(application).length)">{{ round }}</div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination-container" *ngIf="!loading && totalPages > 0">
+        <app-custom-pagination [currentPage]="getCurrentPage()" [totalPages]="totalPages" (pageChange)="paginateList($event)">
+        </app-custom-pagination>
+      </div>
+    </div>
+
+    <!-- Right Column: Filters (Applied) -->
+    <div class="preferences-column applied-filters" *ngIf="activeTab === 'applied'">
+      <div class="preferences-panel">
+        <div class="preferences-header">
+          <h2>Filters</h2>
+          <button class="clear-all-btn" (click)="clearAppliedFilters()" type="button">Clear all</button>
+        </div>
+
+        <div class="preference-section">
+          <label class="preference-label">Company</label>
+          <div class="location-pills">
+            <button *ngFor="let comp of appliedCompanyOptions" class="location-pill" [class.active]="selectedCompanies.includes(comp)" (click)="toggleCompanyFilter(comp)" type="button">
+              <span class="pill-text">{{ comp }}</span>
+              <svg *ngIf="selectedCompanies.includes(comp)" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M10 3L4.5 8.5L2 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="preference-section">
+          <label class="preference-label">Status</label>
+          <div class="job-posted-dropdown">
+            <app-custom-dropdown [options]="appliedStatusOptions" [selectedOption]="statusFilter" [searchable]="false" [optionLabel]="'label'" [optionValue]="'value'" [placeholder]="'Select status'" [showCheckmark]="false" (selectionChange)="onStatusFilterChange($event)" class="job-posted-custom-dropdown">
+            </app-custom-dropdown>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Left Column: Job Matches List (AI Matches) -->
+    <div class="job-matches-column" *ngIf="activeTab === 'ai-matches'">
       <!-- Loading State -->
       <div class="loading-state" *ngIf="loading">
         <div class="loading-spinner"></div>
@@ -142,8 +263,8 @@
       </div>
     </div>
 
-    <!-- Right Column: Add Preferences -->
-    <div class="preferences-column">
+  <!-- Right Column: Add Preferences (AI Matches) -->
+    <div class="preferences-column" *ngIf="activeTab === 'ai-matches'">
       <div class="preferences-panel">
         <div class="preferences-header">
           <h2>Add Preferences</h2>
@@ -266,6 +387,125 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Saved Jobs Tab Content (same cards as AI Matches, only saved) -->
+    <div class="job-matches-column" *ngIf="activeTab === 'saved'">
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="loading">
+        <div class="loading-spinner"></div>
+        <p>Loading your saved jobs...</p>
+      </div>
+
+      <!-- Job Matches List -->
+      <div class="job-matches-list" *ngIf="!loading">
+        <!-- Empty State -->
+        <div *ngIf="filteredJobMatches?.length === 0" class="empty-state">
+          <h3>No saved jobs yet</h3>
+          <p>Save jobs you’re interested in to see them here.</p>
+        </div>
+
+        <!-- Job Card -->
+        <div class="job-match-card" *ngFor="let job of filteredJobMatches" (click)="viewJobDetails(job.jobPostID)">
+          <div class="job-card-header">
+            <!-- Company Avatar -->
+            <div class="company-avatar">
+              <img [src]="job.companyLogoUrl" 
+                   [alt]="job.companyName + ' logo'" 
+                   [title]="job.companyName"
+                   (error)="onImageError($event, job)" />
+            </div>
+            
+            <!-- Job Info Section -->
+            <div class="job-info-section">
+              <div class="job-title-info">
+                <div class="job-title">{{ job.title }}</div>
+                <div class="job-posted-tag">{{ job.formattedPostedDate }}</div>
+              </div>
+              <div class="company-info">
+                <div class="company-name">{{ job.companyName }}</div>
+              </div>
+            </div>
+            
+            <!-- Header Actions -->
+            <div class="header-actions" (click)="$event.stopPropagation()">
+              <button class="bookmark-btn" 
+                      [class.saved]="job.isSaved"
+                      [attr.aria-label]="job.isSaved ? 'Unsave ' + job.title : 'Save ' + job.title"
+                      [attr.title]="job.isSaved ? 'Unsave job' : 'Save job'"
+                      (click)="saveJob(job)"
+                      type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="job.isSaved ? 'currentColor' : 'none'" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M19 21L12 16L5 21V5C5 4.46957 5.21071 3.96086 5.58579 3.58579C5.96086 3.21071 6.46957 3 7 3H17C17.5304 3 18.0391 3.21071 18.4142 3.58579C18.7893 3.96086 19 4.46957 19 5V21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="apply-btn-header" 
+                      [disabled]="job.isApplied"
+                      [class.applied]="job.isApplied"
+                      (click)="applyToJob(job)">
+                {{ job.isApplied ? 'Applied' : 'Apply' }}
+              </button>
+            </div>
+          </div>
+          
+          <!-- Job Details -->
+          <div class="job-details">
+            <div class="job-detail-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 15 15" fill="none" style="flex-shrink: 0;">
+                <path d="M7.5 7.8125C8.53553 7.8125 9.375 6.97303 9.375 5.9375C9.375 4.90197 8.53553 4.0625 7.5 4.0625C6.46447 4.0625 5.625 4.90197 5.625 5.9375C5.625 6.97303 6.46447 7.8125 7.5 7.8125Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M7.5 13.75C8.75 11.25 12.5 9.63642 12.5 6.25C12.5 3.48858 10.2614 1.25 7.5 1.25C4.73858 1.25 2.5 3.48858 2.5 6.25C2.5 9.63642 6.25 11.25 7.5 13.75Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>{{ job.locationString }}</span>
+            </div>
+            <div class="job-detail-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none" style="flex-shrink: 0;">
+                <path d="M9.91699 6.37502H8.14616C7.55936 6.37502 7.08366 6.85072 7.08366 7.43752C7.08366 8.02432 7.55936 8.50002 8.14616 8.50002H8.85449C9.4413 8.50002 9.91699 8.97572 9.91699 9.56252C9.91699 10.1493 9.4413 10.625 8.85449 10.625H7.08366M8.50033 5.66669V6.37502M8.50033 10.625V11.3334M12.7503 8.50002H12.7574M4.25033 8.50002H4.25741M1.41699 5.80835L1.41699 11.1917C1.41699 11.9851 1.41699 12.3818 1.5714 12.6848C1.70722 12.9514 1.92394 13.1681 2.19051 13.3039C2.49355 13.4584 2.89025 13.4584 3.68366 13.4584L13.317 13.4584C14.1104 13.4584 14.5071 13.4584 14.8101 13.3039C15.0767 13.1681 15.2934 12.9514 15.4293 12.6848C15.5837 12.3818 15.5837 11.9851 15.5837 11.1917V5.80835C15.5837 5.01495 15.5837 4.61824 15.4293 4.3152C15.2934 4.04864 15.0767 3.83192 14.8101 3.6961C14.5071 3.54169 14.1104 3.54169 13.317 3.54169L3.68366 3.54169C2.89025 3.54169 2.49355 3.54169 2.19051 3.69609C1.92394 3.83191 1.70722 4.04864 1.5714 4.3152C1.41699 4.61824 1.41699 5.01495 1.41699 5.80835ZM13.1045 8.50002C13.1045 8.69562 12.9459 8.85419 12.7503 8.85419C12.5547 8.85419 12.3962 8.69562 12.3962 8.50002C12.3962 8.30442 12.5547 8.14585 12.7503 8.14585C12.9459 8.14585 13.1045 8.30442 13.1045 8.50002ZM4.60449 8.50002C4.60449 8.69562 4.44593 8.85419 4.25033 8.85419C4.05472 8.85419 3.89616 8.69562 3.89616 8.50002C3.89616 8.30442 4.05472 8.14585 4.25033 8.14585C4.44593 8.14585 4.60449 8.30442 4.60449 8.50002Z" stroke="#616161" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>{{ job.formattedSalary }}</span>
+            </div>
+            <div class="job-detail-item">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="13" viewBox="0 0 15 13" fill="none" style="width: 14.25px; height: 12px; flex-shrink: 0; aspect-ratio: 14.25/12.00;">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M0.0999756 3.52513C0.0999756 2.90355 0.603438 2.40009 1.22502 2.40009H13.225C13.8466 2.40009 14.3501 2.90355 14.3501 3.52513V11.025C14.3501 11.6465 13.8466 12.15 13.225 12.15H1.22502C0.603438 12.15 0.0999756 11.6465 0.0999756 11.025V3.52513ZM1.22502 3.14965C1.0176 3.14965 0.849543 3.31771 0.849543 3.52513V11.025C0.849543 11.2324 1.0176 11.4004 1.22502 11.4004H13.225C13.4324 11.4004 13.6005 11.2324 13.6005 11.025V3.52513C13.6005 3.31771 13.4324 3.14965 13.225 3.14965H1.22502Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M2.34998 11.7753V2.7749H3.09954V11.7753H2.34998Z" fill="#797979" stroke="#797979" stroke-width="0.2"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M11.3505 11.7753V2.7749H12.1V11.7753H11.3505Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M4.97503 0.899575C4.35345 0.899575 3.84998 1.40374 3.84998 2.02462V2.77489C3.84998 2.98231 3.68193 3.14967 3.47521 3.14967C3.26779 3.14967 3.09973 2.98231 3.09973 2.77489V2.02462C3.09973 0.989579 3.9393 0.150024 4.97505 0.150024H9.47523C10.511 0.150024 11.3505 0.989597 11.3505 2.02462V2.77489C11.3505 2.98231 11.1825 3.14967 10.9751 3.14967C10.7683 3.14967 10.6003 2.98231 10.6003 2.77489V2.02462C10.6003 1.40374 10.0968 0.899575 9.47524 0.899575H4.97503Z" fill="#797979" stroke="#797979" stroke-width="0.3"/>
+              </svg>
+              <span>{{ job.modeOfWorkLabel }}</span>
+            </div>
+          </div>
+          
+          <!-- Job Bottom Section -->
+          <div class="job-bottom-section">
+            <!-- Skills Tags -->
+            <div class="skills-tags">
+              <span class="skill-tag" *ngFor="let skill of job.skillsPreview">{{ skill }}</span>
+              <span class="skill-tag more-skills" *ngIf="job.hasMoreSkills">+{{ job.moreSkillsCount }} more</span>
+            </div>
+            
+            <!-- Match Score -->
+            <div class="match-score">
+              <div class="match-header">
+                <span class="match-percentage">{{ job.matchPercentage }}%</span>
+                <span class="match-text">Match</span>
+              </div>
+              <div class="match-reasons">
+                <span class="match-reason">• Experience</span>
+                <span class="match-reason">• Skills</span>
+                <span class="match-reason">• Location</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-container" *ngIf="!loading && totalPages > 0">
+        <app-custom-pagination 
+          [currentPage]="getCurrentPage()" 
+          [totalPages]="totalPages"
+          (pageChange)="paginateList($event)">
+        </app-custom-pagination>
       </div>
     </div>
   </div>

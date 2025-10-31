@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import moment from 'moment';
 import { CandidateService } from '../../../candidate.service';
 import { JobSearcher } from '../../../candidate';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'hb-ai-job-matches',
@@ -21,106 +22,75 @@ export class AiJobMatchesComponent implements OnInit {
     this.loadJobMatches();
   }
 
-  loadJobMatches(): void {
-    
-    // Prepare the payload for the API - matching job search screen exactly
-    const payload: JobSearcher = {
-      jobTitle: null,
-      cityID: [],
-      countryID: 0,
-      minSalary: 0,
-      maxSalary: null,
-      maxExp: null,
-      minExp: 0,
-      modeOfWork: [],
-      jobTypeID: [],
-      pageOffSet: 1,
-      sortByNew: false,
-      companyCode: null,
-      userID: this.candidateService.getUserID(),
-      searchParam: '',
-      sortBy: 'matchPercentage', // Server-side sort by best match
-      sortOrder: 'desc', // Highest match first
-      jobPostedTime: '6months' // Show jobs from last 6 months
-    };
-    
-    console.log('AI Job Matches Payload:', payload);
+  async loadJobMatches(): Promise<void> {
+    const collected: any[] = [];
+    let page = 1;
+    let totalPages = 1;
 
-    this.candidateService.searchBestMatchWithCache(payload).subscribe({
-      next: (response) => {
-        console.log('AI Job Matches API Response:', response);
-        console.log('Total jobs received:', response?.data?.searchJobDataList?.length);
-        
-        if (response.success && response.data.searchJobDataList) {
-          // Sort by match percentage (highest first) to get BEST matches
-          const sortedJobs = response.data.searchJobDataList.sort((a: any, b: any) => {
-            const matchA = (a as any).matchPercentage || 0;
-            const matchB = (b as any).matchPercentage || 0;
-            return matchB - matchA; // Descending order (highest match first)
-          });
-          
-          // Take only top 10 best matches
-          const top10Jobs = sortedJobs.slice(0, 10);
-          
-          console.log('Top 10 best matches:', top10Jobs.map((j: any) => ({ 
-            title: j.title, 
-            matchPercentage: j.matchPercentage,
-            jobPostID: j.jobPostID 
-          })));
-          
-          this.jobMatches = top10Jobs.map((job: any) => ({
-            ...job,
-            // Format the posted date
-            formattedPostedDate: moment(job.postedDate).fromNow(),
-            
-            // Format the salary/compensation
-            formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
-            
-            // Format location
-            locationString: job.location && job.location.length > 0 
-              ? job.location.join(', ') 
-              : 'Location not specified',
-            
-            // Map modeOfWork number to label
-            modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
-            
-            // Use jobSkills from API
-            skills: job.jobSkills || [],
-            
-            // Show only first 3 skills
-            skillsPreview: job.jobSkills ? job.jobSkills.slice(0, 3) : [],
-            hasMoreSkills: job.jobSkills && job.jobSkills.length > 3,
-            moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
-            
-            // Match percentage from API
-            matchPercentage: Math.round(job.matchPercentage || 0),
-            
-            // Saved and applied status from API
-            isSaved: job.isSaved || false,
-            isApplied: job.isApplied || false,
-            
-            // Company logo URL
-            companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
-            
-            // Additional useful fields
-            jobTypeLabel: job.jobType,
-            rounds: job.rounds,
-            currentRound: job.currentRound,
-            jobPostCode: job.jobPostCode,
-            isVerifiedCandidate: job.isVerifiedCandidate,
-            matchedSkills: job.matchedSkills || [],
-            userSkills: job.userSkills || [],
-            
-            // Dynamic match reasons based on what's actually matched
-            matchReasons: this.getMatchReasons(job)
-          }));
+    while (collected.length < 10 && page <= totalPages) {
+      const payload: JobSearcher = {
+        jobTitle: null,
+        cityID: [],
+        countryID: 0,
+        minSalary: 0,
+        maxSalary: null,
+        maxExp: null,
+        minExp: 0,
+        modeOfWork: [],
+        jobTypeID: [],
+        pageOffSet: page,
+        sortByNew: false,
+        companyCode: null,
+        userID: this.candidateService.getUserID(),
+        searchParam: '',
+        sortBy: 'matchPercentage',
+        sortOrder: 'desc',
+        jobPostedTime: '6months'
+      };
+
+      try {
+        const response: any = await firstValueFrom(this.candidateService.searchBestMatchWithCache(payload));
+        if (response?.success && response?.data?.searchJobDataList) {
+          totalPages = response?.data?.totalPages || totalPages || 1;
+          const pageJobs = (response.data.searchJobDataList as any[]).filter(j => !j.isApplied);
+          collected.push(...pageJobs);
         }
-      },
-      error: (error) => {
-        console.error('Error loading job matches:', error);
-        // Optionally show an error message to the user
+      } catch (err) {
+        console.error('Error loading job matches page', page, err);
+        break;
       }
-    });
+
+      page += 1;
+      if (page > 5) break; // safety cap
+    }
+
+    const top10Jobs = collected
+      .sort((a: any, b: any) => ((b.matchPercentage || 0) - (a.matchPercentage || 0)))
+      .slice(0, 10);
+
+    this.jobMatches = top10Jobs.map((job: any) => ({
+      ...job,
+      formattedPostedDate: moment(job.postedDate).fromNow(),
+      formattedSalary: this.formatSalary(job.compensation, job.payScalePeriod),
+      locationString: job.location && job.location.length > 0 ? job.location.join(', ') : 'Location not specified',
+      modeOfWorkLabel: this.getModeOfWorkLabel(job.modeOfWork),
+      skills: job.jobSkills || [],
+      skillsPreview: job.jobSkills ? job.jobSkills.slice(0, 3) : [],
+      hasMoreSkills: job.jobSkills && job.jobSkills.length > 3,
+      moreSkillsCount: job.jobSkills ? job.jobSkills.length - 3 : 0,
+      matchPercentage: Math.round(job.matchPercentage || 0),
+      isSaved: job.isSaved || false,
+      isApplied: job.isApplied || false,
+      companyLogoUrl: this.getCompanyLogoUrl(job.companyName),
+      jobTypeLabel: job.jobType,
+      rounds: job.rounds,
+      currentRound: job.currentRound,
+      jobPostCode: job.jobPostCode,
+      isVerifiedCandidate: job.isVerifiedCandidate,
+      matchedSkills: job.matchedSkills || [],
+      userSkills: job.userSkills || [],
+      matchReasons: this.getMatchReasons(job)
+    }));
   }
 
   formatSalary(compensation: number, payScalePeriod: number): string {

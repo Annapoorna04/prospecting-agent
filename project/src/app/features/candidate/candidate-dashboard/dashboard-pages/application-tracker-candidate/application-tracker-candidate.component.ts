@@ -170,7 +170,7 @@ export class ApplicationTrackerCandidateComponent implements OnInit {
   }
 
   onViewAllApplications(): void {
-    this.router.navigate(['jobseeker/candidate-jobs'], { queryParams: { isApplied: true } });
+    this.router.navigate(['jobseeker/ai-job-matches'], { queryParams: { tab: 'applied' } });
   }
 
   getCompanyInitials(companyName: string): string {

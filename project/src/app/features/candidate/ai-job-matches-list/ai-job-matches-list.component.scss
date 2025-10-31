@@ -19,6 +19,55 @@
       align-items: center;
       gap: 2rem;
 
+      // Search and Sort controls (pixel-perfect per Figma for pill style)
+      .search-sort-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .sort-label {
+          color: var(--Icons, #878787);
+          text-align: center;
+          font-family: Poppins;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: 130%;
+        }
+
+        input[type="text"],
+        .search-input {
+          width: 268px;
+          height: 32px;
+          flex-shrink: 0;
+          border-radius: 24px;
+          border: 1px solid #C6C6C6;
+          background: #FFF;
+          padding: 6px 14px;
+          font-size: 12px;
+          color: #000;
+
+          &::placeholder { color: #bcbcbc; }
+        }
+        // If a custom dropdown component is used for Sort by, apply the same pill style
+        ::ng-deep .sort-by-custom-dropdown {
+          &.custom-dropdown {
+            width: 268px !important;
+            height: 32px !important;
+            border-radius: 24px !important;
+            border: 1px solid #C6C6C6 !important;
+            background: #FFF !important;
+          }
+
+          .selected-option {
+            height: 32px !important;
+            min-height: 32px !important;
+            border-radius: 24px !important;
+            padding: 6px 14px !important;
+            font-size: 12px !important;
+          }
+        }
+      }
       .back-icon {
         width: 14px;
         height: 14px;
@@ -48,13 +97,13 @@
           gap: 0;
 
           .tab {
-            padding: 0.75rem 1.5rem;
+            padding: 8px 30px;
             background: transparent;
             border: none;
             border-bottom: 2px solid transparent;
-            color: #64748b;
-            font-size: 0.875rem;
-            font-weight: 500;
+            color: #797979;
+            font-size: 14px;
+            font-weight: 400;
             cursor: pointer;
             transition: all 0.2s;
 
@@ -63,8 +112,8 @@
             }
 
             &.active {
-              color: #3b82f6;
-              border-bottom-color: #3b82f6;
+              color: #333333;
+              border-bottom-color: #0FBB00;
             }
           }
         }
@@ -83,6 +132,21 @@
 
   // Left Column: Job Matches
   .job-matches-column {
+    .search-input {
+      border: 1px solid #C6C6C6;
+      border-radius: 24px;
+      padding: 6px 14px;
+      min-width: 268px;
+      font-size: 12px;
+      input {
+        border: none;
+        min-width: 226px;
+        background-color: transparent;
+        &:focus-visible {
+          outline: none;
+        }
+      }
+    }
     .loading-state {
       text-align: center;
       padding: 4rem 2rem;
@@ -159,10 +223,10 @@
       }
 
       .company-avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 6px;
-        background: #F3F4F6;
+        width: 40px;
+        height: 40px;
+        border-radius: 24px;
+        background: #E5E5E5;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -170,9 +234,13 @@
         overflow: hidden;
         
         @media (max-width: 480px) {
-          width: 28px;
-          height: 28px;
-          border-radius: 5px;
+          width: 36px;
+          height: 36px;
+          border-radius: 18px;
+        }
+        
+        &.no-initials {
+          background: #C6C6C6;
         }
         
         img {
@@ -180,7 +248,7 @@
           height: 100%;
           object-fit: contain;
           padding: 0px;
-          border-radius: 12px;
+          border-radius: 24px;
           background: #E9E9E9;
         }
       }
@@ -267,7 +335,7 @@
       .header-actions {
         position: absolute;
         right: 180px;
-        top: 8px;
+        top: 2px;
         display: flex;
         flex-direction: row;
         align-items: flex-start;
@@ -708,7 +776,7 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        margin-bottom: 32px;
+        margin-bottom: 16px;
         padding-bottom: 0;
         border-bottom: none;
 
@@ -741,7 +809,7 @@
       }
 
       .preference-section {
-        margin-bottom: 20px;
+        margin-bottom: 12px;
 
         .preference-label {
           display: block;
@@ -750,7 +818,7 @@
           color: #444444;
           margin-bottom: 12px;
           font-family: Poppins;
-          line-height: 20px;
+          line-height: 32px;
 
           strong {
             color: #444444;
@@ -1092,6 +1160,57 @@
     }
   }
 
+  // Applied tab filter panel sizing and alignment per Figma
+  .preferences-column.applied-filters {
+    justify-self: end; // ensure it hugs the right edge of the grid column
+    width: 100%;
+
+    .preferences-panel {
+      width: 100%;
+      height: 245px;
+      flex-shrink: 0;
+      border-radius: 24px;
+      border: 1px solid #E6E6E6;
+      background: #FFF;
+    }
+  }
+
+  // Applied tab: show application cards side by side
+  .job-matches-column.applied-list {
+    .job-matches-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      column-gap: 16px;
+      row-gap: 0px;
+    }
+
+    @media (max-width: 1024px) {
+      .job-matches-list { grid-template-columns: 1fr; }
+    }
+  }
+
+  // Visual refinements for Applied cards (match Figma)
+  .application-card {
+    display: flex;
+    padding: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    align-self: stretch;
+    border-radius: 24px;
+    border: 1px solid #F5F5F5;
+    background: #FFF;
+    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+    width: 790px;
+    height: auto;
+    min-height: 74px;
+  }
+
+  .application-header { margin-bottom: 0; width: 100%; }
+  .application-timeline { margin-top: 0; width: 100%; }
+  .candidate-progress-flex { margin: 0 4px 0 6px; }
+  .progress-bar-container { height: 28px; }
+
   // Background Loading Indicator
   .background-loading-indicator {
     margin-top: 16px;
@@ -1256,5 +1375,98 @@
       margin-top: 0;
       left: 0;
     }
+  }
+}
+.sort-by-custom-dropdown {
+  .custom-dropdown {
+    .selected-option {
+      gap: 6px;
+    }
+  }
+}
+// ===== Applied Tab Styles (copied from application tracker, scoped) =====
+.ai-job-matches-page {
+  .search-sort-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .sort-by_row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      .sort-label {
+        font-size: 12px;
+        font-weight: 400;
+        color: #878787;
+      }
+      .sort-by-custom-dropdown {
+        min-width: 178px;
+        .custom-dropdown {
+          border-radius: 24px !important;
+        }
+      }
+    }
+  }
+ 
+  .application-card {
+    padding: 16px;
+    margin: 3px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    border: 1px solid #F5F5F5;
+    background: #FFF;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    width: 100%;
+    box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
+
+    &:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+    &:active { transform: translateY(-1px); }
+  }
+
+  .application-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 19px; }
+
+  .application-card .company-avatar { width: 40px; height: 40px; border-radius: 24px; background: #E5E5E5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .application-card .company-avatar.no-initials { background: #C6C6C6; }
+  .application-card .avatar-text { color: #333; font-family: Poppins; font-size: 14px; font-weight: 500; line-height: 1; }
+
+  .application-card .job-info { flex: 1; display: flex; flex-direction: column; }
+  .application-card .job-title-row { display: flex; align-items: center; gap: 14px; }
+  .application-card .job-title { color: #333; font-family: Poppins; font-size: 14px; font-weight: 600; margin: 0; }
+  .application-card .company-name { color: #666; font-family: Poppins; font-size: 12px; font-weight: 400; margin: 0; }
+
+  .status-section { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .status-badge { padding: 2px 12px; border-radius: 12px; font-size: 11px; font-weight: 400; display: inline-block; text-align: center; font-family: Poppins; white-space: nowrap; }
+  .status-applied { background-color: #FFF8CF; color: #AC9203; }
+  .status-in-progress { background-color: #EBF9FF; color: #1273A2; }
+  .status-selected { background-color: #DDFFDA; color: #0F7F06; }
+  .status-rejected { background-color: #FFE9EA; color: #9C080A; }
+
+  .view-details-btn { padding: 4px 16px; border-radius: 20px; border: 1.6px solid #22BD52; background: transparent; color: #22BD52; font-family: Poppins !important; font-size: 11px; font-weight: 500; box-shadow: 0 1px 2px 0 rgba(16,24,40,0.05); transition: all 0.2s ease; cursor: pointer; }
+  .view-details-btn:hover { background: #22BD52; color: #fff; }
+
+  .application-timeline { margin-top: -16px; }
+  .candidate-progress-flex { margin: 10px 5px -10px 10px; }
+  .progress-bar-container { position: relative; height: 32px; }
+  .progress-bar-line { position: absolute; top: -2.5px; left: 0; width: 100%; height: 3px; z-index: 1; }
+  .progress-bar-dots { position: absolute; top: -7px; left: 0; width: 100%; height: 24px; z-index: 2; }
+  .progress-bar-labels { position: absolute; top: 7px; left: -15px; width: 100%; height: 22px; z-index: 2; }
+  .progress-label { position: absolute; color: #797979; font-family: Poppins; font-size: 10px; font-weight: 400; line-height: 130%; white-space: nowrap; transform: translateX(-50%); }
+  .progress-label:first-child { margin-left: 22px; }
+  .progress-label:last-child { bottom: 10px; }
+  .progress-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; border: 1px solid #004D73; }
+  .dot-upcoming { width: 10px; height: 10px; border-radius: 50%; background: #97a1a4; border: 1px solid #97a1a4; }
+  .dot-completed { width: 10px; height: 10px; border-radius: 50%; background: #004D73; border: 1px solid #004D73; }
+  .dot-applied { background: #E2C105; border: 1px solid #004D73; }
+  .dot-current { width: 10px; height: 10px; border-radius: 50%; background: #E2C105; border: 1px solid #004D73; }
+  .dot-selected { width: 10px; height: 10px; border-radius: 50%; background: #28a745; border: 1px solid #28a745; }
+
+  @media (max-width: 600px) {
+    .application-card { padding: 12px 8px; }
+    .application-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .status-section { align-items: flex-start; flex-direction: row; gap: 8px; }
   }
 }
