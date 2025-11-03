@@ -178,7 +178,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
     { name: 'Interview Scheduled', value: 'InterviewScheduled' },
     { name: 'Special Interview Scheduled', value: 'SpecialInterviewScheduled' },
     { name: 'On Hold', value: 'OnHold' },
-    { name: 'Reject', value: 'Rejected' },
+    { name: 'Rejected', value: 'Rejected' },
     { name: 'Shortlisted', value: 'Shortlisted' },
     { name: 'Email Sent', value: 'EmailSent' },
     { name: 'Feedback Pending', value: 'FeedbackPending' },
@@ -1116,7 +1116,7 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
       'fu ad', 'presto', 'premiere pro', 'console', 'check', 'what', 'getting'
     ];
     testSkills.forEach(skill => {
-      let bestMatch = null;
+      let bestMatch: any = null;
       let bestConfidence = 0;
       for (const s of this.masterData?.skills || []) {
         const masterSkillName = s.skillName?.toLowerCase() || '';
