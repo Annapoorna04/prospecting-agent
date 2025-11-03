@@ -8,11 +8,7 @@ import { environment } from '../../../../environments/environment';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { MessageService } from 'primeng/api';
 import { CommonModule } from '@angular/common';
-import { co } from '@fullcalendar/core/internal-common';
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID, Inject } from '@angular/core';
 import { SharedModule } from '../../../shared/shared.module';
-import { Messaging, getToken } from '@angular/fire/messaging';
 import { RegisterValidators } from '../../../shared/validators/register-validators';
 
 @Component({
@@ -45,9 +41,7 @@ export class VirtualInterviewLoginComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private loadingSpinner: LoadingSpinnerService,
-    private toastService: MessageService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    private msg: Messaging
+    private toastService: MessageService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -216,7 +210,6 @@ ngOnInit() {
     const newPasswordControl = this.loginForm.get('newPassword');
     const confirmPasswordControl = this.loginForm.get('confirmPassword');
     
-    // If new password is invalid, disable confirm password control
     if (newPasswordControl && !newPasswordControl.valid) {
       confirmPasswordControl?.disable();
       return true;
@@ -234,17 +227,14 @@ ngOnInit() {
     this.onEmailBlur();
   }
 
- async onSubmit() {
+onSubmit() {
     if (this.loginForm.valid) {
-      // Set button loading state immediately
       this.isButtonLoading = true;
       
       if (this.hasPassword === false && this.setPasswordToken) {
-        // User needs to set password, call reset password endpoint
         const email = this.loginForm.get('email')?.value;
         const newPassword = this.loginForm.get('newPassword')?.value;
         const confirmPassword = this.loginForm.get('confirmPassword')?.value;
-        // Call reset password API (implement this in UserService if not present)
         this.isLoading = true;
         this.loadingSpinner.showLoading();
         this.userService.resetPasswordWithToken({
@@ -291,30 +281,12 @@ ngOnInit() {
       }
       this.isLoading = true;
       this.loadingSpinner.showLoading();
-
-      // Wait for public key to be available if not already fetched
-      if (!this.publicKey || !this.guid) {
-        try {
-          await this.fetchPublicKeyWithPromise();
-        } catch (error) {
-          return;
-        }
-      }
       const email: string = this.loginForm.get('email')?.value ?? '';
       const password = this.loginForm.get('password')?.value ?? '';
       const encryptedPassword = this.encryptPassword(password);
+      const fCMToken = sessionStorage.getItem('FCM_TOKEN')
       
-      // Check if FCM token exists, if not generate it
-      let fCMToken = sessionStorage.getItem('FCM_TOKEN');
-      if (!fCMToken) {
-        try {
-          fCMToken = await this.generateFCMToken();
-        } catch (error) {
-          fCMToken = '';
-        }
-      }
-      
-      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken: fCMToken || '', keyGuid: this.guid ,interviewId: this.interviewId};
+      const loginPayload = { email, password: encryptedPassword, userType: 'COMPANY_ADMIN', fCMToken, keyGuid: this.guid, interviewId: this.interviewId};
       this.userService.login(loginPayload, 'virtualInterview').subscribe({
         next: (response) => {
           this.isLoading = false;
@@ -353,48 +325,6 @@ ngOnInit() {
       this.loginForm.markAllAsTouched();
     }
   }
-  private fetchPublicKeyWithPromise(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    this.userService.getPublicKey().subscribe({
-      next: (response) => {
-        this.publicKey = response.data.publicKey;
-        this.guid = response.data.keyGuid;
-        resolve();
-      },
-      error: (err) => {
-        reject(err);
-      }
-    });
-  });
-}
-
-private async generateFCMToken(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    if (!isPlatformBrowser(this.platformId)) {
-      resolve('');
-      return;
-    }
-
-    navigator.serviceWorker
-      .register('/firebase-messaging-sw.js', {
-        type: 'module',
-      })
-      .then((serviceWorkerRegistration) => {
-        getToken(this.msg, {
-          vapidKey: `BEYW7E1o2n280iNK_gmrPjasT9bSKYE-ucDRtMrP167UvBgyz7m-gcCDyYHAyKPAu_q_G0ZFPKC2O1uFuiXF6h0`,
-          serviceWorkerRegistration: serviceWorkerRegistration,
-        }).then((token: any) => {
-          sessionStorage.setItem('FCM_TOKEN', token);
-          resolve(token);
-        }).catch((error) => {
-          reject(error);
-        });
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
-}
 fetchInterviewToken(email: string, interviewId: string, retryCount: number = 3) {
   this.commonService.getInterviewLinkToken(email, interviewId).subscribe({
     next: (response) => {

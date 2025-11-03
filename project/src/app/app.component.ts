@@ -478,7 +478,12 @@ export class AppComponent implements OnInit {
           serviceWorkerRegistration: serviceWorkerRegistration,
         }).then((x: any) => {
           sessionStorage.setItem('FCM_TOKEN', x);
+        }).catch((error) => {
+          console.error('Error getting FCM token:', error);
         });
+      })
+      .catch((error) => {
+        console.error('Error registering service worker:', error);
       });
     this.message$ = new Observable((sub) =>
       onMessage(this.msg, (msg: any) => sub.next(msg))
