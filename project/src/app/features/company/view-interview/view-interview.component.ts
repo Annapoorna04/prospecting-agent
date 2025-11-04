@@ -1,5 +1,6 @@
 import { Component, ElementRef, signal, ViewChild, WritableSignal, AfterViewInit } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, combineLatest } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
@@ -47,6 +48,9 @@ export class ViewInterviewComponent implements AfterViewInit {
   userType: string = '';
   appliedDate: string | null = null; // Store the applied date
   profileImageError: boolean = false; // Track if profile image failed to load
+  navigationSource: string = 'default'; // Track navigation source: 'jobseekers-applied' or 'default'
+  appliedListData: any; // Data for applied candidate when navigated from Jobseekers Applied
+  isAppliedListDataLoaded: boolean = false; // Track if applied list data is loaded
   videoPopup: boolean = false;
   @ViewChild('initialComponent', { static: false }) initialComponent!: ElementRef;
   botResultPopup: boolean = false;
@@ -246,12 +250,59 @@ export class ViewInterviewComponent implements AfterViewInit {
   ngOnInit() {
     const storedData = JSON.parse(localStorage.getItem('loginData') || '{}')
     this.userType = storedData.userType[0] || '';    
-    this.route.paramMap.subscribe((e: any) => {
-      if (e.params) {
-        this.interviewId = e.params.id
+    
+    // Ensure masterData is loaded and interviewId is available before processing
+    combineLatest([
+      this.route.paramMap,
+      this.route.queryParams,
+      this.store.select(selectMasterData).pipe(filter(data => data && data.skills && data.skills.length > 0))
+    ]).pipe(
+      take(1)
+    ).subscribe(([paramMap, params, masterData]) => {
+      // Extract interviewId from route params
+      if (paramMap.has('id')) {
+        this.interviewId = Number(paramMap.get('id'));
       }
-    })
-    this.getInterviewDetails();
+      
+      // Ensure masterData is set before fetching applied list data
+      this.masterData = masterData;
+      
+      if (params['source']) {
+        this.navigationSource = params['source'];
+      }
+      
+      // Check if interviewScheduleID is 0 or invalid (candidate profile only mode)
+      if (this.interviewId === 0 || !this.interviewId) {
+        // Handle case where interviewScheduleID is 0 - show only candidate profile
+        const candidateID = params['candidateID'] ? Number(params['candidateID']) : null;
+        
+        if (candidateID) {
+          // Keep navigationSource as 'jobseekers-applied' so the UI shows properly
+          this.isAppliedListDataLoaded = false;
+          this.handleCandidateProfileOnly(candidateID);
+        } else {
+          this.spinnerService.hideLoading();
+          this.toastService.add({
+            summary: 'Error - View Interview',
+            severity: 'error',
+            detail: 'No valid Interview ID or Candidate ID found.'
+          });
+        }
+        return;
+      }
+      
+      // If from jobseekers-applied, we need to fetch applied list data
+      if (this.navigationSource === 'jobseekers-applied') {
+        this.isAppliedListDataLoaded = false; // Start with false
+        this.getAppliedListData();
+      } else {
+        // For default source, set to true so timeline shows immediately
+        this.isAppliedListDataLoaded = true;
+      }
+      
+      // Call getInterviewDetails if interviewId is valid
+      this.getInterviewDetails();
+    });
   }
 
   ngAfterViewInit() {
@@ -280,6 +331,16 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   getInterviewDetails() {
+    if (!this.interviewId) {
+      this.spinnerService.hideLoading();
+      this.toastService.add({
+        summary: 'Error - View Interview',
+        severity: 'error',
+        detail: 'Interview ID is missing. Cannot load interview details.'
+      });
+      return;
+    }
+    
     this.spinnerService.showLoading();
     this.companyService.getInterviewDetails(this.interviewId).subscribe(data => {
 
@@ -308,21 +369,30 @@ export class ViewInterviewComponent implements AfterViewInit {
           this.calculateDynamicHeight();
         }, 200);
 
-        data?.data?.interviewRoundDetails?.sort((a: any, b: any) => 
+        const interviewRoundDetails = data?.data?.interviewRoundDetails || [];
+        
+        // Sort interview rounds
+        interviewRoundDetails.sort((a: any, b: any) => 
           (a?.interviewDetails?.interviewScheduleID || 0) - (b?.interviewDetails?.interviewScheduleID || 0)
-        )
-        this.allInterviewRoundDetails = data?.data?.interviewRoundDetails || []; // Store all rounds
+        );
+        
+        this.allInterviewRoundDetails = interviewRoundDetails; // Store all rounds
 
         this.handleRoundsDataUpdate();
 
         this.checkVideoAvailabilityForAllRounds();
 
-        this.selectedStep = data.data.interviewRoundDetails.findIndex((interview: any) => interview.interviewDetails.interviewScheduleID === Number(this.interviewId));
-        if (this.selectedStep < 0) this.selectedStep = 0
-        this.interviewRoundDetails = data?.data?.interviewRoundDetails[this.selectedStep]
-
-        // Auto-expand the round that matches the current interviewId
-        this.autoExpandCurrentInterviewRound();
+        // Find the step that matches the current interviewId, with safe access
+        this.selectedStep = interviewRoundDetails.findIndex((interview: any) => 
+          interview?.interviewDetails?.interviewScheduleID === Number(this.interviewId)
+        );
+        
+        if (this.selectedStep < 0) {
+          this.selectedStep = 0;
+        }
+        
+        // Safely get interviewRoundDetails
+        this.interviewRoundDetails = interviewRoundDetails[this.selectedStep] || {};
 
         // Auto-expand the round that matches the current interviewId
         this.autoExpandCurrentInterviewRound();
@@ -331,6 +401,7 @@ export class ViewInterviewComponent implements AfterViewInit {
         setTimeout(() => {
           this.updateTimelineLineHeight();
         }, 100);
+        
         if (this.interviewRoundDetails?.codingFeedback?.length) {
           this.parsedCodingFeedback = this.interviewRoundDetails.codingFeedback
             .map((json: string) => {
@@ -341,47 +412,87 @@ export class ViewInterviewComponent implements AfterViewInit {
               }
             })
         }
+        
         this.candidateID = this.candidateDetails?.userID ?? null;
         this.interviewerID = this.interviewRoundDetails?.interviewerDetails?.[0]?.userID ?? null;
-        let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
-        this.interviewRoundDetails.interviewDetails.localDate = utcTime.date
+        
+        // Safely set UTC time for interview details
+        if (this.interviewRoundDetails?.interviewDetails) {
+          const utcTime = this.availabilityService.convertToUtc({ 
+            date: this.interviewRoundDetails.interviewDetails.inteviewDate, 
+            time: this.interviewRoundDetails.interviewDetails.startTime 
+          });
+          
+          this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
         this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
-        this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+          
+          const endUtcTime = this.availabilityService.convertToUtc({ 
+            date: this.interviewRoundDetails.interviewDetails.inteviewDate, 
+            time: this.interviewRoundDetails.interviewDetails.endTime 
+          });
+          this.interviewRoundDetails.interviewDetails.localEndTime = endUtcTime.time;
+        }
 
         if (this.interviewRoundDetails?.manualShortListDetail?.shortListedDate) {
-          let utcTime = this.availabilityService.convertToUTCTime(this.interviewRoundDetails?.manualShortListDetail?.shortListedDate)
-          let manualPushutcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.manualShortListDetail?.shortListedDate, time: utcTime })
-          this.interviewRoundDetails.manualShortListDetail.localDate = manualPushutcTime.date
+          const utcTime = this.availabilityService.convertToUTCTime(this.interviewRoundDetails.manualShortListDetail.shortListedDate);
+          const manualPushutcTime = this.availabilityService.convertToUtc({ 
+            date: this.interviewRoundDetails.manualShortListDetail.shortListedDate, 
+            time: utcTime 
+          });
+          this.interviewRoundDetails.manualShortListDetail.localDate = manualPushutcTime.date;
           this.interviewRoundDetails.manualShortListDetail.localTime = manualPushutcTime.time;
         }
-        data.data.interviewRoundDetails.forEach((item: any, index: number) => {
+        
+        // Build items array with safe access
+        interviewRoundDetails.forEach((item: any, index: number) => {
+          if (!item || !item.interviewDetails) {
+            return; // Skip items without interviewDetails
+          }
 
           if (item.isSpecialRound) {
             this.items.push({
               label: `Special Round ${item.specialRound}`,
               command: (event: any) => {
-                this.interviewRoundDetails = item
-                let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
-                this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
-                this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
-                this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+                this.interviewRoundDetails = item;
+                if (item.interviewDetails) {
+                  const utcTime = this.availabilityService.convertToUtc({ 
+                    date: item.interviewDetails.inteviewDate, 
+                    time: item.interviewDetails.startTime 
+                  });
+                  item.interviewDetails.localDate = utcTime.date;
+                  item.interviewDetails.localTime = utcTime.time;
+                  
+                  const endUtcTime = this.availabilityService.convertToUtc({ 
+                    date: item.interviewDetails.inteviewDate, 
+                    time: item.interviewDetails.endTime 
+                  });
+                  item.interviewDetails.localEndTime = endUtcTime.time;
+                }
               }
-            })
-
+            });
           } else {
             this.items.push({
               label: `Round ${item.interviewDetails?.currentRound || index + 1}`,
               command: (event: any) => {
-                this.interviewRoundDetails = item
-                let utcTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.startTime })
-                this.interviewRoundDetails.interviewDetails.localDate = utcTime.date;
-                this.interviewRoundDetails.interviewDetails.localTime = utcTime.time;
-                this.interviewRoundDetails.interviewDetails.localEndTime = this.availabilityService.convertToUtc({ date: this.interviewRoundDetails?.interviewDetails?.inteviewDate, time: this.interviewRoundDetails?.interviewDetails?.endTime }).time;
+                this.interviewRoundDetails = item;
+                if (item.interviewDetails) {
+                  const utcTime = this.availabilityService.convertToUtc({ 
+                    date: item.interviewDetails.inteviewDate, 
+                    time: item.interviewDetails.startTime 
+                  });
+                  item.interviewDetails.localDate = utcTime.date;
+                  item.interviewDetails.localTime = utcTime.time;
+                  
+                  const endUtcTime = this.availabilityService.convertToUtc({ 
+                    date: item.interviewDetails.inteviewDate, 
+                    time: item.interviewDetails.endTime 
+                  });
+                  item.interviewDetails.localEndTime = endUtcTime.time;
+                }
               }
-            })
-
+            });
           }
-        })
+        });
 
         this.toastService.add({
           summary: 'Success - View Interview',
@@ -522,6 +633,23 @@ export class ViewInterviewComponent implements AfterViewInit {
         if (candidatePayload?.success && candidatePayload?.data) {
           // Reset profile image error flag when loading new data
           this.profileImageError = false;
+          
+          // Map userSkills with proper skillName mapping from masterData
+          const mappedUserSkills = (candidatePayload.data.userSkills || []).map((skill: any) => {
+            // If skillName is missing or empty, try to get it from master data
+            let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
+            
+            if (!skillName && skill.skillID && this.masterData?.skills) {
+              const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
+              skillName = masterSkill?.skillName;
+            }
+            
+            return {
+              ...skill,
+              skillName: skillName || `Skill ${skill.skillID}`
+            };
+          });
+          
           // Update candidateDetails with complete profile data
           this.candidateDetails = {
             ...this.candidateDetails,
@@ -529,8 +657,8 @@ export class ViewInterviewComponent implements AfterViewInit {
             ...candidatePayload.data.userDetails,
             // Map mobile to phone for display
             phone: candidatePayload.data.user?.mobile || candidatePayload.data.user?.phone,
-            // Map userSkills from the payload
-            userSkills: candidatePayload.data.userSkills || []
+            // Map userSkills from the payload with proper skill name mapping
+            userSkills: mappedUserSkills
           };
 
           // Set timezone based on country (simplified approach)
@@ -702,6 +830,15 @@ export class ViewInterviewComponent implements AfterViewInit {
   }
 
   viewInterviewScore() {
+    if (!this.interviewRoundDetails?.interviewDetails?.interviewScheduleID) {
+      this.toastService.add({
+        summary: 'Error',
+        severity: 'error',
+        detail: 'Interview schedule ID is not available.'
+      });
+      return;
+    }
+    
     this.spinnerService.showLoading()
     this.companyService.getbotinterviewdetails(this.interviewRoundDetails.interviewDetails.interviewScheduleID).subscribe({
       next: (res: any) => {
@@ -1975,7 +2112,26 @@ export class ViewInterviewComponent implements AfterViewInit {
   // ✅ Identify a Not Shortlisted round
   isNotShortlistedRound(index: number): boolean {
     const round = this.allInterviewRoundDetails?.[index];
-    return round?.interviewDetails?.status?.toLowerCase() === 'notshortlisted';
+    return round?.interviewDetails?.status?.toLowerCase() === 'notshortlisted' || 
+           round?.interviewDetails?.status?.toLowerCase() === 'appnotshortlisted';
+  }
+
+  // Method to get the reason for not shortlisted status
+  getNotShortlistedReason(index: number): string {
+    const round = this.allInterviewRoundDetails?.[index];
+    
+    // Check various possible locations for the reason
+    const reason = round?.reasonForNotShortlisting || 
+                   round?.manualShortListDetail?.reason ||
+                   round?.shortlistDetail?.reason ||
+                   round?.interviewDetails?.reason;
+    
+    if (reason && reason.trim() !== '') {
+      return reason;
+    }
+    
+    // Default fallback message
+    return 'The candidate\'s profile did not meet the required criteria.';
   }
 
   // ✅ Display a friendly label like "Round 1" or "Special Round 1"
@@ -2371,5 +2527,440 @@ export class ViewInterviewComponent implements AfterViewInit {
     });
 
     return { localDateStr, localStartTimeStr, localEndTimeStr };
+  }
+
+  // Method to fetch applied list data when navigated from Jobseekers Applied page
+  getAppliedListData(): void {
+    if (!this.candidateDetails?.userID) {
+      // Wait until candidate details are loaded
+      setTimeout(() => this.getAppliedListData(), 500);
+      return;
+    }
+
+    this.spinnerService.showLoading();
+    this.isAppliedListDataLoaded = false; // Mark as not loaded
+    
+    // First, fetch detailed candidate data using getCandidateDataById (like applied-candidate-details did)
+    this.candidateService.getCandidateDataById(this.candidateDetails.userID).subscribe({
+      next: (candidatePayload: any) => {
+        if (candidatePayload?.success && candidatePayload?.data) {
+          // Transform the detailed candidate data
+          const data = candidatePayload.data;
+          const user = data.user;
+          const userDetails = data.userDetails;
+          const userSkills = data.userSkills || [];
+          const userEmployments = data.userEmployments || [];
+          const userJobPreferences = data.userJobPreferences;
+          const userEducations = data.userEducations || [];
+          const userLocationPreferences = data.userLocationPreferences || [];
+          
+          // Calculate total experience from employments
+          let totalExperience = 0;
+          if (userEmployments && userEmployments.length > 0) {
+            userEmployments.forEach((emp: any) => {
+              if (emp.yearsOfExperience) {
+                totalExperience += emp.yearsOfExperience;
+              }
+            });
+          }
+          
+          // Format preferred locations
+          let preferredLocationsStr = 'N/A';
+          if (userLocationPreferences && userLocationPreferences.length > 0) {
+            // You can format this better if needed - for now just showing count
+            preferredLocationsStr = userLocationPreferences.map((loc: any) => loc.cityID).join(', ');
+          }
+          
+          // Map the detailed data to appliedListData structure
+          this.appliedListData = {
+            name: `${user.firstName} ${user.lastname}`,
+            email: user.email,
+            number: user.mobile,
+            profilePhoto: (user as any).profilePhoto || null,
+            experience: totalExperience,
+            currentCompany: userEmployments.length > 0 ? userEmployments[0].companyName : 'N/A',
+            currentDesignation: userEmployments.length > 0 ? userEmployments[0].jobTitle : 'N/A',
+            currentCTC: userJobPreferences?.expectedSalary || 'N/A',
+            cityID: userDetails?.cityID || null,
+            stateID: userDetails?.stateID || null,
+            countryID: user?.countryID || null,
+            highestEducation: userEducations.length > 0 ? userEducations[0].degreeID : 'N/A',
+            preferredLocations: preferredLocationsStr,
+            userSkills: userSkills.map((skill: any) => {
+              // If skillName is missing or empty, try to get it from master data
+              let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
+              
+              if (!skillName && skill.skillID && this.masterData?.skills) {
+                const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
+                skillName = masterSkill?.skillName;
+              }
+              
+              return {
+                skillID: skill.skillID,
+                skillName: skillName || `Skill ${skill.skillID}`,
+                yearsOfExperience: skill.yearsOfExperience || 0
+              };
+            }),
+            userID: user.userID,
+            timezone: user?.countryID ? this.timezoneService.getTimezoneOffsetByCountryId(user.countryID) : undefined
+          };
+          
+          // Mark applied list data as loaded
+          this.isAppliedListDataLoaded = true;
+          this.spinnerService.hideLoading();
+        } else {
+          this.isAppliedListDataLoaded = true;
+          this.spinnerService.hideLoading();
+        }
+      },
+      error: (error: any) => {
+        this.isAppliedListDataLoaded = true;
+        this.spinnerService.hideLoading();
+        this.toastService.add({
+          summary: 'Warning',
+          severity: 'warn',
+          detail: 'Unable to load detailed candidate information.',
+          life: 3000
+        });
+      }
+    });
+  }
+
+  // Helper method to format timezone for display
+  getFormattedTimezone(timezone: string | undefined): string {
+    return timezone || 'N/A';
+  }
+
+  // Helper method to check if navigation is from jobseekers applied
+  isFromJobseekersApplied(): boolean {
+    return this.navigationSource === 'jobseekers-applied';
+  }
+
+  // Helper method to check if navigation is from default/other sources
+  isFromDefaultSource(): boolean {
+    return this.navigationSource === 'default';
+  }
+
+  // Helper method to check if Interview Timeline should be shown
+  shouldShowInterviewTimeline(): boolean {
+    // For default source, always show timeline
+    if (this.isFromDefaultSource()) {
+      return true;
+    }
+    
+    // For jobseekers-applied source, show timeline only after applied list data is loaded
+    if (this.isFromJobseekersApplied()) {
+      return this.isAppliedListDataLoaded;
+    }
+    
+    return true;
+  }
+
+  // Helper method to get skill name for applied data, handling cases where skillName is missing
+  getSkillNameForAppliedData(skill: any): string {
+    // If skillName is already present and not empty, use it
+    if (skill.skillName && typeof skill.skillName === 'string' && skill.skillName.trim() !== '') {
+      return skill.skillName;
+    }
+    
+    // If skillName is missing or empty but skillID is present, map it from master data
+    if (skill.skillID && this.masterData?.skills) {
+      const skillID = typeof skill.skillID === 'number' ? skill.skillID : parseInt(skill.skillID);
+      const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skillID);
+      if (masterSkill && masterSkill.skillName) {
+        return masterSkill.skillName;
+      }
+    }
+    
+    // Fallback to showing skillID if nothing else works
+    return skill.skillID ? `Skill ${skill.skillID}` : 'N/A';
+  }
+
+  // Helper method to get highest education name from degreeID
+  getHighestEducationName(degreeID: any): string {
+    if (!degreeID) return 'N/A';
+    
+    // If it's already a string (degree name), return it
+    if (typeof degreeID === 'string' && isNaN(Number(degreeID))) {
+      return degreeID;
+    }
+    
+    // If it's a number (degreeID), map it from master data
+    if (this.masterData?.qualifications) {
+      const qualification = this.masterData.qualifications.find((q: any) => q.qualificationID === Number(degreeID));
+      if (qualification && qualification.qualificationName) {
+        return qualification.qualificationName;
+      }
+    }
+    
+    // Fallback
+    return 'N/A';
+  }
+
+  // Method to handle candidate profile only mode (when interviewScheduleID is 0)
+  handleCandidateProfileOnly(candidateID: number): void {
+    this.spinnerService.showLoading();
+    this.candidateID = candidateID;
+    
+    // Get jobCode from query params
+    this.route.queryParams.subscribe((params: any) => {
+      const jobCode = params.jobCode || params.jobPosCode;
+      
+      // Fetch candidate's applied jobs to find the matching job by jobCode
+      const appliedJobsPayload = {
+        userId: candidateID,
+        pageSize: 100,
+        pageNumber: 1,
+        startDate: null,
+        endDate: null
+      };
+      
+      this.candidateService.getAppliedJobs(appliedJobsPayload).subscribe({
+        next: (appliedJobsResponse: any) => {
+          let matchingJob: any = null;
+          
+          if (appliedJobsResponse?.success && appliedJobsResponse?.data?.searchJobDataList) {
+            // Find the job matching the jobCode
+            matchingJob = appliedJobsResponse.data.searchJobDataList.find(
+              (job: any) => job.jobCode === jobCode
+            );
+          }
+          
+          // Now fetch candidate profile data
+          this.candidateService.getCandidateDataById(candidateID).subscribe({
+            next: (candidatePayload: any) => {
+              if (candidatePayload?.success && candidatePayload?.data) {
+                const data = candidatePayload.data;
+                const user = data.user;
+                const userDetails = data.userDetails;
+                const userSkills = data.userSkills || [];
+                const userEmployments = data.userEmployments || [];
+                const userJobPreferences = data.userJobPreferences;
+                const userEducations = data.userEducations || [];
+                const userLocationPreferences = data.userLocationPreferences || [];
+                
+                // Map userSkills with proper skillName mapping from masterData
+                const mappedUserSkills = userSkills.map((skill: any) => {
+                  let skillName = skill.skillName && skill.skillName.trim() !== '' ? skill.skillName : null;
+                  
+                  if (!skillName && skill.skillID && this.masterData?.skills) {
+                    const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
+                    skillName = masterSkill?.skillName;
+                  }
+                  
+                  return {
+                    ...skill,
+                    skillName: skillName || `Skill ${skill.skillID}`
+                  };
+                });
+                
+                // Calculate total experience
+                let totalExperience = 0;
+                if (userEmployments && userEmployments.length > 0) {
+                  userEmployments.forEach((emp: any) => {
+                    if (emp.yearsOfExperience) {
+                      totalExperience += emp.yearsOfExperience;
+                    }
+                  });
+                }
+                
+                // Format applied date first
+                let formattedAppliedDate = 'N/A';
+                if (matchingJob?.appliedDate) {
+                  try {
+                    const date = new Date(matchingJob.appliedDate);
+                    if (!isNaN(date.getTime())) {
+                      const day = date.getDate().toString().padStart(2, '0');
+                      const month = date.toLocaleDateString('en-US', { month: 'long' });
+                      const year = date.getFullYear();
+                      formattedAppliedDate = `${day} ${month}, ${year}`;
+                      this.appliedDate = formattedAppliedDate; // Also set appliedDate for timeline
+                    }
+                  } catch (error) {
+                    formattedAppliedDate = 'N/A';
+                    this.appliedDate = 'N/A';
+                  }
+                } else {
+                  this.appliedDate = 'N/A';
+                }
+                
+                // Format preferred locations
+                let preferredLocationsStr = 'N/A';
+                if (userLocationPreferences && userLocationPreferences.length > 0) {
+                  preferredLocationsStr = userLocationPreferences.map((loc: any) => loc.cityID).join(', ');
+                }
+                
+                // Set appliedListData (for jobseeker information box display)
+                this.appliedListData = {
+                  name: `${user.firstName} ${user.lastname}`,
+                  email: user.email,
+                  number: user.mobile,
+                  profilePhoto: (user as any).profilePhoto || null,
+                  experience: totalExperience,
+                  currentCompany: userEmployments.length > 0 ? userEmployments[0].companyName : 'N/A',
+                  currentDesignation: userEmployments.length > 0 ? userEmployments[0].jobTitle : 'N/A',
+                  currentCTC: userJobPreferences?.expectedSalary || 'N/A',
+                  cityID: userDetails?.cityID || null,
+                  stateID: userDetails?.stateID || null,
+                  countryID: user?.countryID || null,
+                  highestEducation: userEducations.length > 0 ? userEducations[0].degreeID : 'N/A',
+                  preferredLocations: preferredLocationsStr,
+                  userSkills: mappedUserSkills,
+                  userID: user.userID,
+                  timezone: user?.countryID ? this.timezoneService.getTimezoneOffsetByCountryId(user.countryID) : undefined,
+                  appliedDate: formattedAppliedDate
+                };
+                
+                // Set candidate details (only properties that exist in CandidateDetails interface)
+                this.candidateDetails = {
+                  ...this.candidateDetails,
+                  userID: user.userID,
+                  name: `${user.firstName} ${user.lastname}`,
+                  email: user.email,
+                  phone: user.mobile,
+                  profilePhoto: (user as any).profilePhoto || null,
+                  experience: totalExperience,
+                  cityID: userDetails?.cityID || null,
+                  stateID: userDetails?.stateID || null,
+                  countryID: user?.countryID || null,
+                  userSkills: mappedUserSkills,
+                  skills: mappedUserSkills.map((s: any) => s.skillName).join(', '),
+                  source: 'Applied' // Set source as Applied for this case
+                };
+                
+                // Set timezone
+                if (user?.countryID) {
+                  this.candidateCountryID = user.countryID;
+                }
+                
+                // Initialize empty interview rounds
+                this.allInterviewRoundDetails = [];
+                this.interviewRoundDetails = {};
+                
+                // If we found the matching job, use its jobPostID to fetch full job details
+                if (matchingJob?.jobPostID) {
+                  this.jobPostService.getJobPostByJobPostId(matchingJob.jobPostID).subscribe({
+                    next: (jobData: any) => {
+                      if (jobData?.success && jobData?.data) {
+                        // Set job details (only properties that exist in JobDetails interface)
+                        this.jobDetails = {
+                          ...this.jobDetails,
+                          jobPostID: jobData.data.jobPostID,
+                          title: jobData.data.title,
+                          description: jobData.data.description,
+                          jobTypeID: jobData.data.jobTypeID,
+                          poc: jobData.data.poc,
+                          rounds: jobData.data.rounds,
+                          expiryDate: jobData.data.expiryDate,
+                          createdBY: jobData.data.createdBY,
+                          createdBYEmail: jobData.data.createdBYEmail,
+                          pocName: jobData.data.pocName,
+                          pocEmail: jobData.data.pocEmail,
+                          jobCode: jobData.data.jobCode || jobCode,
+                          createdBYName: jobData.data.createdBYName,
+                          jobPostSkills: jobData.data.jobPostSkills || []
+                        };
+                        
+                        // Calculate dynamic height after job details are loaded
+                        setTimeout(() => {
+                          this.calculateDynamicHeight();
+                        }, 200);
+                      }
+                      this.spinnerService.hideLoading();
+                      this.isAppliedListDataLoaded = true;
+                    },
+                    error: (error: any) => {
+                      this.spinnerService.hideLoading();
+                      this.isAppliedListDataLoaded = true;
+                      this.toastService.add({
+                        summary: 'Warning',
+                        severity: 'warn',
+                        detail: 'Unable to load job details.',
+                        life: 3000
+                      });
+                    }
+                  });
+                } else {
+                  this.spinnerService.hideLoading();
+                  this.isAppliedListDataLoaded = true;
+                  this.toastService.add({
+                    summary: 'Warning',
+                    severity: 'warn',
+                    detail: 'Unable to find matching job application.',
+                    life: 3000
+                  });
+                }
+              } else {
+                this.spinnerService.hideLoading();
+                this.isAppliedListDataLoaded = true;
+              }
+            },
+            error: (error: any) => {
+              this.spinnerService.hideLoading();
+              this.isAppliedListDataLoaded = true;
+              this.toastService.add({
+                summary: 'Error',
+                severity: 'error',
+                detail: 'Unable to load candidate information.',
+                life: 3000
+              });
+            }
+          });
+        },
+        error: (error: any) => {
+          this.spinnerService.hideLoading();
+          this.isAppliedListDataLoaded = true;
+          this.toastService.add({
+            summary: 'Error',
+            severity: 'error',
+            detail: 'Unable to load applied jobs information.',
+            life: 3000
+          });
+        }
+      });
+    });
+  }
+
+  // Method to fetch applied date for candidate profile only mode
+  fetchAppliedDateForCandidateProfile(candidateID: number, jobPostID: number): void {
+    const payload = {
+      userId: candidateID,
+      pageSize: 100,
+      pageNumber: 1,
+      startDate: null,
+      endDate: null
+    };
+
+    this.candidateService.getAppliedJobs(payload).subscribe({
+      next: (response: any) => {
+        if (response?.success && response?.data?.searchJobDataList && response?.data?.searchJobDataList.length > 0) {
+          const matchingJob = response.data.searchJobDataList.find((job: any) => job.jobPostID === jobPostID);
+
+          if (matchingJob?.appliedDate) {
+            try {
+              const date = new Date(matchingJob.appliedDate);
+
+              if (!isNaN(date.getTime())) {
+                const day = date.getDate().toString().padStart(2, '0');
+                const month = date.toLocaleDateString('en-US', { month: 'long' });
+                const year = date.getFullYear();
+                this.appliedDate = `${day} ${month}, ${year}`;
+              } else {
+                this.appliedDate = 'N/A';
+              }
+            } catch (error) {
+              this.appliedDate = 'N/A';
+            }
+          } else {
+            this.appliedDate = 'N/A';
+          }
+        } else {
+          this.appliedDate = 'N/A';
+        }
+      },
+      error: (error: any) => {
+        this.appliedDate = 'N/A';
+      }
+    });
   }
 }

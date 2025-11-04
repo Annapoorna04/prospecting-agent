@@ -251,6 +251,14 @@
   display: flex;
   gap: 20px;
   flex: 1;
+  &.single-column-mode {
+    justify-content: flex-start;
+    
+    .job-seeker-info-container {
+      width: 30%;
+      max-width: 400px;
+    }
+  }
 }
 
 // Left Column Container (30% width)
@@ -545,6 +553,12 @@
   overflow-y: auto;
   box-shadow: 0 2px 8px 2px rgba(0, 0, 0, 0.08);
   width: -webkit-fill-available;
+  
+  // When in single-column mode (only jobseeker info visible before timeline loads)
+  .main-content-container.single-column-mode & {
+    width: 30%;
+    flex-shrink: 0;
+  }
 
   .section-heading {
     color: var(--Text-Heading, #101828);

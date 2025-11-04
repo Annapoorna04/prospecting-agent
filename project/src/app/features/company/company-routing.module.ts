@@ -43,7 +43,6 @@ import { InterviewerViewFeedComponent } from '../interviewer/interviewer-view-fe
 import { ViewEditFeedbackComponent } from '../interviewer/interviewer-feedback/view-edit-feedback/view-edit-feedback.component';
 import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { CompanyManagementComponent } from './company-management/company-management.component';
-import { AppliedCandidateDetailsComponent } from './applied-candidate-details/applied-candidate-details.component';
 import { AppliedCandidateDetailsPageComponent } from './applied-candidate-details-page/applied-candidate-details-page.component';
 import { ScheduleInterViewTZV02Component } from './job-post/schedule-interview/schedule-inter-view-tzv02/schedule-inter-view-tzv02.component';
 

@@ -2895,7 +2895,22 @@ export class ViewAppliedCandidateComponent implements OnInit, OnDestroy, OnChang
   }
   redirectTo(data: any) {
     localStorage.setItem('filterData', JSON.stringify(this.filterForm.value));
-    this.router.navigateByUrl(`company/applied-candidate-details/${data.userID}?jobCode=${this.jobData.jobPostCode}&interviewScheduleID=${data.interviewScheduleID}`);
+    
+    // Build query params - include candidateID and jobCode for proper data loading
+    const queryParams: any[] = ['source=jobseekers-applied'];
+    
+    // Add candidateID (userID) if available - needed for Applied status (interviewScheduleID = 0)
+    if (data.userID) {
+      queryParams.push(`candidateID=${data.userID}`);
+    }
+    
+    // Add jobCode if available - needed to fetch job details
+    if (this.jobPostCode) {
+      queryParams.push(`jobCode=${this.jobPostCode}`);
+    }
+    
+    const queryString = queryParams.join('&');
+    this.router.navigateByUrl(`company/view-interview/${data.interviewScheduleID}?${queryString}`);
   }
   redirectToScheduler() {
     localStorage.setItem('reasonForSpecialRound', JSON.stringify(this.reasonForSpecialRound));

@@ -14,6 +14,9 @@ import { PLATFORM_ID, Inject } from '@angular/core';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TimezoneService } from '../../../shared/services/timezone.service';
 import { CompanyService } from '../services/company.service';
+import { Store } from '@ngrx/store';
+import { IAppState } from '../../../core/store/core.state';
+import { selectMasterData } from '../../../core/store/master-data/master-data.selectors';
 
 
 @Component({
@@ -26,6 +29,7 @@ export class CandidateProfileViewComponent implements OnInit {
   @Input() candidateID!: any;
   @Input() fromInnerTab = false
   Math = Math; // Add Math property for template usage
+  masterData: any; // Master data for mapping IDs to names
 
   isScreenSizeGreaterThan500: boolean = window.innerWidth > 500;
   skills = ['html', 'css', 'java', 'angular'];
@@ -129,9 +133,15 @@ export class CandidateProfileViewComponent implements OnInit {
     private availabilityService: AvailabilityService,
     private timezoneService: TimezoneService,
     private companyService: CompanyService,
+    private store: Store<IAppState>,
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     this.initializeFilterForm();
+    
+    // Subscribe to master data for skill/qualification mapping
+    this.store.select(selectMasterData).subscribe(data => {
+      this.masterData = data;
+    });
   }
 
   private initializeFilterForm(): void {
@@ -1051,5 +1061,24 @@ export class CandidateProfileViewComponent implements OnInit {
 
   onBack() {
     window.history.back();
+  }
+
+  // Helper method to get skill name, handling cases where skillName is missing
+  getSkillName(skill: any): string {
+    // If skillName is already present and not empty, use it
+    if (skill.skillName && skill.skillName.trim() !== '') {
+      return skill.skillName;
+    }
+    
+    // If skillName is missing but skillID is present, map it from master data
+    if (skill.skillID && this.masterData?.skills) {
+      const masterSkill = this.masterData.skills.find((s: any) => s.skillID === skill.skillID);
+      if (masterSkill && masterSkill.skillName) {
+        return masterSkill.skillName;
+      }
+    }
+    
+    // Fallback to showing skillID if nothing else works
+    return skill.skillID ? `Skill ${skill.skillID}` : 'N/A';
   }
 }

@@ -174,7 +174,9 @@ export class CandidateService {
                     // Basic LRU-like trim
                     if (this.bestMatchCache.size > 100) {
                         const first = this.bestMatchCache.keys().next().value;
-                        this.bestMatchCache.delete(first);
+                        if (first) {
+                            this.bestMatchCache.delete(first);
+                        }
                     }
                 }
                 return res;
