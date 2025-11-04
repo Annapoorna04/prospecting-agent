@@ -1,14 +1,14 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ViewChild, ElementRef, Inject, PLATFORM_ID, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { trigger, state, style, transition, animate } from '@angular/animations';
+import { isPlatformBrowser } from '@angular/common';
 import { BotViolationTrackingService, EyeTrackingViolation } from '../../../../shared/services/bot-violationtracking.service';
-
-declare global {
-  interface Window {
-    FaceMesh: any;
-    Camera: any;
-  }
-}
+import { MediaPipeService } from '../../../../shared/services/mediapipe.service';
+import { FaceDetectionWorkerService, FaceDetectionResult } from '../../../../shared/services/face-detection-worker.service';
+import { FaceMesh } from '@mediapipe/face_mesh';
+import { Camera } from '@mediapipe/camera_utils';
+import { EYETRACKING_CONFIG } from '../../../config/eyetracking.config';
+import { MEDIAPIPE_CONFIG } from '../../../config/mediapipe.config';
 
 interface EyeTrackingData {
   isLookingAtScreen: boolean;
@@ -68,11 +68,37 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   @ViewChild('videoElement') videoElement!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasElement') canvasElement!: ElementRef<HTMLCanvasElement>;
 
-  private faceMesh: any;
-  private camera: any;
+  private faceMesh: FaceMesh | null = null;
+  private camera: Camera | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private canvasCtx: CanvasRenderingContext2D | null = null;
+  private offscreenCanvas: OffscreenCanvas | null = null;
+  private offscreenCtx: OffscreenCanvasRenderingContext2D | null = null;
   private mediaPipeLoaded = false;
+  
+  // Performance optimization: Frame queue
+  private frameQueue: Array<{
+    videoElement: HTMLVideoElement;
+    timestamp: number;
+    priority: 'high' | 'normal' | 'low';
+  }> = [];
+  private isProcessingQueue = false;
+  private frameProcessor: AbortController | null = null;
+  private animationFrameId: number | null = null;
+  
+  // Performance optimization: Object pooling
+  private imageDataPool: ImageData[] = [];
+  
+  // Performance monitoring
+  private performanceMonitor = {
+    frameProcessingTimes: [] as number[],
+    lastProcessingTime: 0,
+    averageProcessingTime: 0,
+    fps: 0
+  };
+  
+  // WASM abort recovery
+  private wasmAbortRetryCount = 0;
   
   private isTracking = new BehaviorSubject<boolean>(false);
   private eyeTrackingData = new BehaviorSubject<EyeTrackingData>({
@@ -90,7 +116,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private eyeOpenFrames = 0;
   private isBlinking = false;
   private blinkHistory: boolean[] = [];
-  private readonly BLINK_HISTORY_SIZE = 15;
+  private readonly BLINK_HISTORY_SIZE = EYETRACKING_CONFIG.BLINK.HISTORY_SIZE;
   
   private lastDataProcessTime = 0;
   private lastViolationCheckTime = 0;
@@ -98,56 +124,58 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private lastWarningTime = 0;
   private lastViolationTime = 0;
   private lastGazeDirectionViolationTime = 0;
-  private readonly WARNING_COOLDOWN = 5000; // Increased to prevent excessive warnings and looping alerts
+  private readonly WARNING_COOLDOWN = EYETRACKING_CONFIG.GAZE.WARNING_COOLDOWN;
   
   private isCalibrated = false;
   private calibrationFrames = 0;
-  private readonly CALIBRATION_FRAMES = 30;
+  private readonly CALIBRATION_FRAMES = EYETRACKING_CONFIG.CALIBRATION.FRAMES;
   private centerGaze = { x: 0.5, y: 0.5 };
   private gazeCalibrationSamples: { x: number; y: number }[] = [];
   
-  private readonly HORIZONTAL_GAZE_THRESHOLD = 0.08;
-  private readonly VERTICAL_GAZE_THRESHOLD = 0.06;
-  private readonly HEAD_TURN_THRESHOLD = 25;
-  private readonly EYE_ASPECT_RATIO_THRESHOLD = 0.25;
-  private readonly BLINK_CONFIDENCE_THRESHOLD = 0.6;
-  private readonly MAX_BLINK_FRAMES = 8;
-  private readonly MIN_OPEN_FRAMES = 3;
+  // Use configuration constants instead of magic numbers
+  private readonly HORIZONTAL_GAZE_THRESHOLD = EYETRACKING_CONFIG.GAZE.HORIZONTAL_THRESHOLD;
+  private readonly VERTICAL_GAZE_THRESHOLD = EYETRACKING_CONFIG.GAZE.VERTICAL_THRESHOLD;
+  private readonly HEAD_TURN_THRESHOLD = EYETRACKING_CONFIG.HEAD_POSE.TURN_THRESHOLD;
+  private readonly EYE_ASPECT_RATIO_THRESHOLD = EYETRACKING_CONFIG.BLINK.ASPECT_RATIO_THRESHOLD;
+  private readonly BLINK_CONFIDENCE_THRESHOLD = EYETRACKING_CONFIG.BLINK.CONFIDENCE_THRESHOLD;
+  private readonly MAX_BLINK_FRAMES = EYETRACKING_CONFIG.BLINK.MAX_BLINK_FRAMES;
+  private readonly MIN_OPEN_FRAMES = EYETRACKING_CONFIG.BLINK.MIN_OPEN_FRAMES;
   
-  // Gaze direction violation thresholds - Made less sensitive to reduce false positives and looping
-  private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = 0.20; // Slightly relaxed to detect real eye movements
-  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = 4; // Reduced for faster detection
-  private readonly GAZE_DIRECTION_WARNING_COOLDOWN = 5000; // Increased to prevent spam and looping
+  // Gaze direction violation thresholds
+  private readonly GAZE_DIRECTION_VIOLATION_THRESHOLD = EYETRACKING_CONFIG.GAZE.DIRECTION_VIOLATION_THRESHOLD;
+  private readonly GAZE_DIRECTION_VIOLATION_FRAMES = EYETRACKING_CONFIG.GAZE.DIRECTION_VIOLATION_FRAMES;
+  private readonly GAZE_DIRECTION_WARNING_COOLDOWN = EYETRACKING_CONFIG.GAZE.WARNING_COOLDOWN;
+  
   // Calibration and stability tracking
   private calibrationData: { x: number; y: number }[] = [];
   private calibrationCenter: { x: number; y: number } = { x: 0, y: 0 };
-  private readonly CALIBRATION_SAMPLES = 30; // Number of samples for calibration
-  private readonly CALIBRATION_THRESHOLD_MULTIPLIER = 1.5; // Keep calibrated threshold modest to avoid missing violations
+  private readonly CALIBRATION_SAMPLES = EYETRACKING_CONFIG.CALIBRATION.SAMPLES;
+  private readonly CALIBRATION_THRESHOLD_MULTIPLIER = EYETRACKING_CONFIG.CALIBRATION.THRESHOLD_MULTIPLIER;
   
   // Head-pose based violation thresholds with hysteresis (degrees)
-  private readonly HEAD_YAW_VIOLATION_DEG_ENTER = 18;
-  private readonly HEAD_YAW_VIOLATION_DEG_EXIT = 12;
-  private readonly HEAD_PITCH_VIOLATION_DEG_ENTER = 12; // for down
-  private readonly HEAD_PITCH_VIOLATION_DEG_EXIT = 8;  // for down
-  // More sensitive thresholds for UP (pitch negative)
-  private readonly HEAD_PITCH_UP_VIOLATION_DEG_ENTER = 6;
-  private readonly HEAD_PITCH_UP_VIOLATION_DEG_EXIT = 3;
-  private readonly HEAD_DIRECTION_VIOLATION_FRAMES = 4; // faster detection
+  private readonly HEAD_YAW_VIOLATION_DEG_ENTER = EYETRACKING_CONFIG.HEAD_POSE.YAW_VIOLATION_DEG_ENTER;
+  private readonly HEAD_YAW_VIOLATION_DEG_EXIT = EYETRACKING_CONFIG.HEAD_POSE.YAW_VIOLATION_DEG_EXIT;
+  private readonly HEAD_PITCH_VIOLATION_DEG_ENTER = EYETRACKING_CONFIG.HEAD_POSE.PITCH_VIOLATION_DEG_ENTER;
+  private readonly HEAD_PITCH_VIOLATION_DEG_EXIT = EYETRACKING_CONFIG.HEAD_POSE.PITCH_VIOLATION_DEG_EXIT;
+  private readonly HEAD_PITCH_UP_VIOLATION_DEG_ENTER = EYETRACKING_CONFIG.HEAD_POSE.PITCH_UP_VIOLATION_DEG_ENTER;
+  private readonly HEAD_PITCH_UP_VIOLATION_DEG_EXIT = EYETRACKING_CONFIG.HEAD_POSE.PITCH_UP_VIOLATION_DEG_EXIT;
+  private readonly HEAD_DIRECTION_VIOLATION_FRAMES = EYETRACKING_CONFIG.HEAD_POSE.DIRECTION_VIOLATION_FRAMES;
+  
   private dataProcessingInterval: any;
   private trackingInterval: any;
   private animationFrame: any;
   
   // Processing cadence and temporal smoothing
-  private readonly PROCESSING_INTERVAL_MS = 66; // ~15 FPS for stability and accuracy
-  private readonly SMOOTHING_ALPHA = 0.35; // More responsive smoothing
-  private readonly HEAD_SMOOTHING_ALPHA = 0.25; // Separate, even more responsive for head pose
+  private PROCESSING_INTERVAL_MS: number = EYETRACKING_CONFIG.PROCESSING.INTERVAL_MS; // Can be adjusted adaptively
+  private readonly SMOOTHING_ALPHA = EYETRACKING_CONFIG.PROCESSING.SMOOTHING_ALPHA;
+  private readonly HEAD_SMOOTHING_ALPHA = EYETRACKING_CONFIG.PROCESSING.HEAD_SMOOTHING_ALPHA;
   private smoothedGazeDirection: { x: number; y: number } = { x: 0, y: 0 };
   private smoothedHeadPose: { yaw: number; pitch: number } = { yaw: 0, pitch: 0 };
   
   // Eye-corner proximity (extreme eye movement) detection
-  private readonly EYE_CORNER_PROXIMITY_THRESHOLD = 0.60; // 0..1 of half eye width
-  private readonly EYE_CORNER_DURATION_MS = 5000; // 5 seconds sustained
-  private readonly EYE_CORNER_WARNING_COOLDOWN = 5000;
+  private readonly EYE_CORNER_PROXIMITY_THRESHOLD = EYETRACKING_CONFIG.EYE_CORNER.PROXIMITY_THRESHOLD;
+  private readonly EYE_CORNER_DURATION_MS = EYETRACKING_CONFIG.EYE_CORNER.DURATION_MS;
+  private readonly EYE_CORNER_WARNING_COOLDOWN = EYETRACKING_CONFIG.EYE_CORNER.WARNING_COOLDOWN;
   private extremeEyeCornerActive: boolean = false;
   private extremeEyeCornerStartTime: number = 0;
   private lastEyeCornerWarningTime: number = 0;
@@ -187,16 +215,50 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   public isTracking$ = this.isTracking.asObservable();
   public eyeTrackingData$ = this.eyeTrackingData.asObservable();
 
-  // Pin MediaPipe FaceMesh base to a known-good version to avoid asset load failures
-  private readonly MEDIAPIPE_FACEMESH_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619';
-
+  // NO CDN dependency - uses MediaPipe service with npm packages
   private subscriptions: Subscription[] = [];
 
-  constructor(private botViolationTrackingService: BotViolationTrackingService) {}
+  constructor(
+    private botViolationTrackingService: BotViolationTrackingService,
+    private mediaPipeService: MediaPipeService,
+    private faceDetectionWorker: FaceDetectionWorkerService,
+    private ngZone: NgZone,
+    // @ts-ignore - Decorator syntax is valid here
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
-  ngOnInit(): void {
-    // Check if MediaPipe is already preloaded from parent component
-    this.checkForPreloadedMediaPipe();
+  async ngOnInit(): Promise<void> {
+    // Initialize MediaPipe from npm package via service (NO CDN)
+    if (isPlatformBrowser(this.platformId)) {
+      try {
+        await this.mediaPipeService.initialize({
+          maxNumFaces: EYETRACKING_CONFIG.FACE_DETECTION.MAX_FACES,
+          refineLandmarks: MEDIAPIPE_CONFIG.DETECTION.REFINE_LANDMARKS,
+          minDetectionConfidence: MEDIAPIPE_CONFIG.EYETRACKING.MIN_DETECTION_CONFIDENCE,
+          minTrackingConfidence: MEDIAPIPE_CONFIG.EYETRACKING.MIN_TRACKING_CONFIDENCE
+        });
+        
+        this.faceMesh = this.mediaPipeService.getInstance();
+        this.mediaPipeLoaded = !!this.faceMesh;
+        
+        if (this.faceMesh) {
+          this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+        }
+      } catch (error) {
+        console.error('MediaPipe initialization failed:', error);
+        this.mediaPipeLoaded = false;
+      }
+      
+      // Initialize worker service for fallback detection
+      try {
+        await this.faceDetectionWorker.initialize();
+        this.faceDetectionWorker.detectionResults$.subscribe(result => {
+          this.handleFaceDetectionResult(result);
+        });
+      } catch (error) {
+        console.error('Face detection worker initialization failed:', error);
+      }
+    }
     
     // Initialize session with proper validation and debugging
     this.initializeViolationTrackingSession();
@@ -220,6 +282,26 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopTracking();
+    
+    // Cleanup async processors
+    if (this.frameProcessor) {
+      this.frameProcessor.abort();
+      this.frameProcessor = null;
+    }
+
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    
+    // Cleanup MediaPipe via service
+    if (this.mediaPipeService.isInitialized()) {
+      this.mediaPipeService.cleanup();
+    }
+    
+    // Terminate worker
+    this.faceDetectionWorker.terminate();
+    
     if (this.botViolationTrackingService.isSessionActive()) {
       this.botViolationTrackingService.endSession('PANEL_CLOSED');
     }
@@ -244,20 +326,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
     
-    // Stop face mesh
-    if (this.faceMesh) {
-      try {
-        this.faceMesh.close();
+    // Stop face mesh via service
+    if (this.mediaPipeService.isInitialized()) {
+      this.mediaPipeService.cleanup();
         this.faceMesh = null;
-      } catch (error) {
-      }
     }
+    
+    // Terminate worker
+    this.faceDetectionWorker.terminate();
     
     // Reset tracking state
     this.isTracking.next(false);
     this.mediaPipeLoaded = false;
-    
-
   }
 
   // Method to restart detection with ultra-light settings
@@ -272,17 +352,21 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   public async startTracking(videoElement: HTMLVideoElement): Promise<void> {
-
-    
     if (!this.isEnabled) {
-
+      console.warn('Eye tracking is disabled');
       return;
     }
 
+    // Validate video element first
     if (!this.validateVideoElement(videoElement)) {
-     
+      console.log('Video element not ready, waiting...');
       // Wait for video to be ready
       await this.waitForVideoReady(videoElement);
+    }
+
+    // Final validation after waiting
+    if (!this.validateVideoElement(videoElement)) {
+      console.error('Video element validation failed after waiting. Starting with fallback detection only.');
     }
 
     try {
@@ -291,23 +375,34 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       this.createTrackingCanvas();
       
       if (!this.canvas || !this.canvasCtx) {
-
+        console.error('Failed to create tracking canvas');
         return;
       }
 
       this.canvas.width = videoElement.videoWidth || 640;
       this.canvas.height = videoElement.videoHeight || 480;
 
-
       this.isTracking.next(true);
       this.startCalibration();
 
-      // Try to start MediaPipe processing only if video is ready
+      // Try to start MediaPipe processing only if video is ready AND MediaPipe is loaded
       if (this.mediaPipeLoaded && this.faceMesh && this.validateVideoElement(videoElement)) {
-
+        console.log('Starting MediaPipe processing...');
         await this.forceStartMediaPipeProcessing();
       } else {
-       
+        console.warn('MediaPipe not ready. FaceMesh:', !!this.faceMesh, 'MediaPipeLoaded:', this.mediaPipeLoaded, 'VideoValid:', this.validateVideoElement(videoElement));
+        // Try to initialize MediaPipe if not loaded
+        if (!this.mediaPipeLoaded) {
+          console.log('Attempting to initialize MediaPipe...');
+          try {
+            await this.forceInitializeMediaPipe();
+            if (this.mediaPipeLoaded && this.faceMesh && this.validateVideoElement(videoElement)) {
+              await this.forceStartMediaPipeProcessing();
+            }
+          } catch (error) {
+            console.error('Failed to initialize MediaPipe:', error);
+          }
+        }
       }
 
       // Non-blocking processing interval to prevent freezing
@@ -318,10 +413,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         }, 0);
       }, 5000); // Increased to 5 seconds to prevent blinking
 
-      // Eye tracking started successfully
+      console.log('Eye tracking started successfully');
 
     } catch (error) {
-
+      console.error('Error starting eye tracking:', error);
     }
   }
 
@@ -450,11 +545,13 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       }
     }
     
-    if (this.faceMesh) {
+    // Cleanup via service (no direct faceMesh access)
+    if (this.mediaPipeService.isInitialized()) {
       try {
-        this.faceMesh.close();
+        this.mediaPipeService.cleanup();
         this.faceMesh = null;
       } catch (error) {
+        console.error('Error cleaning up MediaPipe:', error);
       }
     }
     
@@ -489,109 +586,12 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
   }
 
-  private checkForPreloadedMediaPipe(): void {
-    // Check if MediaPipe is already loaded globally
-    if (typeof window !== 'undefined' && window.FaceMesh && window.Camera) {
-      try {
-        this.faceMesh = new window.FaceMesh({
-          locateFile: (file: string) => {
-            return `${this.MEDIAPIPE_FACEMESH_BASE}/${file}`;
-          }
-        });
-
-        this.faceMesh.setOptions({
-          maxNumFaces: 2,
-          refineLandmarks: true,
-          minDetectionConfidence: 0.5,
-          minTrackingConfidence: 0.5
-        });
-
-        this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
-        
-        this.mediaPipeLoaded = true;
-        console.log('Using preloaded MediaPipe FaceMesh');
-      } catch (error) {
-        console.error('Error using preloaded MediaPipe:', error);
-        // Fallback to normal initialization
-        this.initializeMediaPipe();
-      }
-    } else {
-      // MediaPipe not preloaded, initialize normally
-      this.initializeMediaPipe();
-    }
-  }
-
-  private async initializeMediaPipe(): Promise<void> {
-    try {
-      await this.loadMediaPipeScripts();
-      await this.ensureMediaPipeModelsLoaded();
-      this.mediaPipeLoaded = true;
-    } catch (error) {
-      this.mediaPipeLoaded = false;
-      
-      setTimeout(() => {
-        this.initializeMediaPipe();
-      }, 3000);
-    }
-  }
+  // CDN loading methods removed - now using npm packages via MediaPipeService
 
   public isMediaPipeReady(): boolean {
     return this.mediaPipeLoaded && !!this.faceMesh;
   }
 
-  public setPreloadedMediaPipe(preloadedFaceMesh: any): void {
-    if (preloadedFaceMesh) {
-      this.faceMesh = preloadedFaceMesh;
-      this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
-      this.mediaPipeLoaded = true;
-      console.log('Using preloaded MediaPipe from parent component');
-    }
-  }
-
-  public getMediaPipeStatus(): any {
-    return {
-      mediaPipeLoaded: this.mediaPipeLoaded,
-      faceMesh: !!this.faceMesh,
-      isTracking: this.isTracking.value,
-      isEnabled: this.isEnabled,
-      canvas: !!this.canvas,
-      canvasCtx: !!this.canvasCtx
-    };
-  }
-
-  public async forceInitializeMediaPipe(): Promise<void> {
-    try {
-      this.mediaPipeLoaded = false;
-      await this.initializeMediaPipe();
-      
-      if (this.mediaPipeLoaded) {
-      } else {
-      }
-    } catch (error) {
-    }
-  }
-
-  public debugEyeTracking(): void {
-  }
-
-  // Attempt to gracefully recover when WASM pipeline aborts due to asset load or graph issues
-  private async recoverMediaPipeAfterAbort(): Promise<void> {
-    try {
-      this.mediaPipeLoaded = false;
-      if (this.faceMesh) {
-        try { this.faceMesh.close(); } catch {}
-        this.faceMesh = null;
-      }
-      // Small backoff before re-init
-      await new Promise(res => setTimeout(res, 300));
-      await this.ensureMediaPipeModelsLoaded();
-      if (this.mediaPipeLoaded && this.currentVideoElement) {
-        await this.forceStartMediaPipeProcessing();
-      }
-    } catch (e) {
-      console.error('Failed to recover MediaPipe after abort:', e);
-    }
-  }
 
   public checkVideoElementStatus(): any {
     if (!this.currentVideoElement) {
@@ -613,80 +613,315 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     };
   }
 
-  private async loadMediaPipeScripts(): Promise<void> {
-    const scripts = [
-      'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js',
-      'https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.6.1675466862/control_utils.js',
-      'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466862/drawing_utils.js',
-      `${this.MEDIAPIPE_FACEMESH_BASE}/face_mesh.js`
-    ];
-
-    for (const src of scripts) {
-      await this.loadScript(src);
+  public setPreloadedMediaPipe(preloadedFaceMesh: any): void {
+    // Backward compatibility: accept preloaded instance but prefer service
+    if (preloadedFaceMesh) {
+      this.faceMesh = preloadedFaceMesh;
+      if (this.faceMesh) {
+      this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+      }
+      this.mediaPipeLoaded = true;
+      console.log('Using preloaded MediaPipe from parent component');
     }
   }
 
-  private loadScript(src: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve();
-        return;
+  public getMediaPipeStatus(): any {
+    return {
+      mediaPipeLoaded: this.mediaPipeLoaded,
+      faceMesh: !!this.faceMesh,
+      isTracking: this.isTracking.value,
+      isEnabled: this.isEnabled,
+      canvas: !!this.canvas,
+      canvasCtx: !!this.canvasCtx,
+      serviceInitialized: this.mediaPipeService.isInitialized(),
+      workerReady: this.faceDetectionWorker.isReady()
+    };
+  }
+
+  public async forceInitializeMediaPipe(): Promise<void> {
+    try {
+      await this.mediaPipeService.initialize();
+      this.faceMesh = this.mediaPipeService.getInstance();
+      this.mediaPipeLoaded = !!this.faceMesh;
+      if (this.faceMesh) {
+        this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+      }
+    } catch (error) {
+      console.error('Failed to force initialize MediaPipe:', error);
+      this.mediaPipeLoaded = false;
+    }
+  }
+
+  // Attempt to gracefully recover when WASM pipeline aborts
+  private async recoverMediaPipeAfterAbort(): Promise<void> {
+    if (this.wasmAbortRetryCount >= MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES) {
+      console.error('MediaPipe WASM abort: Max retries reached. Falling back to canvas detection.');
+      this.mediaPipeLoaded = false;
+      return;
+    }
+    
+    try {
+      const delay = MEDIAPIPE_CONFIG.WASM_RECOVERY.RETRY_DELAYS[this.wasmAbortRetryCount];
+      console.warn(`MediaPipe WASM abort: Retrying in ${delay}ms (attempt ${this.wasmAbortRetryCount + 1}/${MEDIAPIPE_CONFIG.WASM_RECOVERY.MAX_RETRIES})`);
+      
+      await new Promise(resolve => setTimeout(resolve, delay));
+      
+      this.mediaPipeLoaded = false;
+      if (this.faceMesh) {
+        try {
+          this.faceMesh.close();
+        } catch (e) {
+          console.error('Error closing MediaPipe on retry:', e);
+        }
+        this.faceMesh = null;
       }
       
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
-      document.head.appendChild(script);
+      // Reinitialize via service
+      await this.mediaPipeService.initialize();
+      this.faceMesh = this.mediaPipeService.getInstance();
+      
+      if (this.faceMesh) {
+        this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
+        this.mediaPipeLoaded = true;
+      }
+      
+      if (this.mediaPipeLoaded && this.currentVideoElement) {
+        await this.forceStartMediaPipeProcessing();
+        this.wasmAbortRetryCount = 0; // Reset on success
+      }
+    } catch (e) {
+      this.wasmAbortRetryCount++;
+      console.error(`MediaPipe recovery attempt ${this.wasmAbortRetryCount} failed:`, e);
+    }
+  }
+
+  /**
+   * Queue frame for async processing (performance optimization)
+   */
+  private queueFrame(videoElement: HTMLVideoElement): void {
+    if (this.frameQueue.length >= EYETRACKING_CONFIG.FRAME_QUEUE.MAX_SIZE) {
+      // Remove oldest low-priority frame
+      const lowPriorityIndex = this.frameQueue.findIndex(f => f.priority === 'low');
+      if (lowPriorityIndex >= 0) {
+        this.frameQueue.splice(lowPriorityIndex, 1);
+      } else {
+        this.frameQueue.shift(); // Remove oldest
+      }
+    }
+
+    // Determine priority based on violation state
+    const priority = this.hasActiveViolation() ? 'high' : 'normal';
+
+    this.frameQueue.push({
+      videoElement,
+      timestamp: Date.now(),
+      priority
     });
   }
 
-  private async ensureMediaPipeModelsLoaded(): Promise<void> {
-    if (this.mediaPipeLoaded && this.faceMesh) {
+  /**
+   * Start async frame processor with adaptive throttling (performance optimization)
+   */
+  private startAsyncFrameProcessor(): void {
+    if (this.isProcessingQueue) {
       return;
     }
 
-    return new Promise((resolve, reject) => {
-      const maxAttempts = 50;
-      let attempts = 0;
+    const processQueue = async () => {
+      if (this.isProcessingQueue || this.frameQueue.length === 0 || !this.isTracking.value) {
+        return;
+      }
 
-      const checkMediaPipe = () => {
-        attempts++;
-        
-        if (typeof window !== 'undefined' && window.FaceMesh && window.Camera) {
-          try {
-            this.faceMesh = new window.FaceMesh({
-              locateFile: (file: string) => {
-                return `${this.MEDIAPIPE_FACEMESH_BASE}/${file}`;
-              }
-            });
+      this.isProcessingQueue = true;
 
-            this.faceMesh.setOptions({
-              maxNumFaces: 2,
-              refineLandmarks: true,
-              minDetectionConfidence: 0.5,
-              minTrackingConfidence: 0.5
-            });
-
-            this.faceMesh.onResults(this.onFaceMeshResults.bind(this));
-            
-            this.mediaPipeLoaded = true;
-            resolve();
-          } catch (error) {
-            console.error('Error initializing MediaPipe models:', error);
-            reject(error);
+      try {
+        // Sort by priority and timestamp
+        this.frameQueue.sort((a, b) => {
+          if (a.priority !== b.priority) {
+            return a.priority === 'high' ? -1 : 1;
           }
-        } else if (attempts >= maxAttempts) {
-          const error = new Error('MediaPipe models failed to load within timeout period');
-          console.error(error.message);
+          return a.timestamp - b.timestamp;
+        });
+
+        const frame = this.frameQueue.shift();
+        if (frame && this.faceMesh && this.validateVideoElement(frame.videoElement)) {
+          // Process with abort controller for cancellation
+          this.frameProcessor = new AbortController();
+          
+          try {
+            const startTime = performance.now();
+            // Use async processing with timeout
+            await Promise.race([
+              this.processMediaPipeFrame(frame.videoElement),
+              this.createTimeoutPromise(1000) // 1s timeout per frame
+            ]);
+            
+            // Monitor performance
+            const processingTime = performance.now() - startTime;
+            this.updatePerformanceMetrics(processingTime);
+          } catch (error) {
+            if (!this.frameProcessor?.signal.aborted) {
+              console.error('Frame processing error:', error);
+            }
+          } finally {
+            this.frameProcessor = null;
+          }
+        }
+      } catch (error) {
+        console.error('Queue processing error:', error);
+      } finally {
+        this.isProcessingQueue = false;
+      }
+    };
+
+    // Adaptive processing interval based on queue size and performance
+    const getProcessingInterval = () => {
+      const queueSize = this.frameQueue.length;
+      if (queueSize > 4) return 33;      // 30 FPS if queue is full
+      if (queueSize > 2) return 50;     // 20 FPS if queue is medium
+      // Adaptive throttling based on performance
+      if (this.performanceMonitor.averageProcessingTime > 50) return 100; // Slow device
+      return this.PROCESSING_INTERVAL_MS; // Default
+    };
+
+    // Process with requestAnimationFrame for smooth scheduling
+    const scheduleNextProcess = () => {
+      if (!this.isTracking.value) return;
+
+      requestAnimationFrame(async () => {
+        await processQueue();
+        if (this.isTracking.value) {
+          setTimeout(scheduleNextProcess, getProcessingInterval());
+        }
+      });
+    };
+
+    scheduleNextProcess();
+  }
+
+  /**
+   * Process MediaPipe frame asynchronously (performance optimization)
+   */
+  private async processMediaPipeFrame(videoElement: HTMLVideoElement): Promise<void> {
+    if (!this.faceMesh || this.frameProcessor?.signal.aborted) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this.lastMediaPipeProcessTime < this.PROCESSING_INTERVAL_MS) {
+      return;
+    }
+
+    this.lastMediaPipeProcessTime = now;
+    
+    // Use scheduler.postTask if available (better than setTimeout)
+    await new Promise<void>((resolve, reject) => {
+      const processFrame = async () => {
+        try {
+          if (this.validateVideoElement(videoElement)) {
+            try {
+              await this.faceMesh!.send({ image: videoElement });
+            } catch (err) {
+              const message = String(err);
+              if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
+                await this.recoverMediaPipeAfterAbort();
+              }
+              reject(err);
+              return;
+            }
+          }
+          resolve();
+        } catch (error) {
           reject(error);
-        } else {
-          setTimeout(checkMediaPipe, 100);
         }
       };
 
-      checkMediaPipe();
+      if ('scheduler' in window && 'postTask' in (window as any).scheduler) {
+        ((window as any).scheduler as any).postTask(processFrame, { priority: 'user-blocking' });
+      } else {
+        setTimeout(processFrame, 0);
+      }
     });
+  }
+
+  /**
+   * Create timeout promise for frame processing
+   */
+  private createTimeoutPromise(ms: number): Promise<never> {
+    return new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('Frame processing timeout')), ms);
+    });
+  }
+
+  /**
+   * Check if there's an active violation (for frame priority)
+   */
+  private hasActiveViolation(): boolean {
+    return this.consecutiveFramesLookingAway > 0 ||
+           this.consecutiveFramesNoFace > 0 ||
+           this.consecutiveFramesMultipleFaces > 0;
+  }
+
+  /**
+   * Update performance metrics (adaptive throttling)
+   */
+  private updatePerformanceMetrics(processingTime: number): void {
+    if (!EYETRACKING_CONFIG.PERFORMANCE.MONITORING_ENABLED) return;
+
+    this.performanceMonitor.frameProcessingTimes.push(processingTime);
+    
+    if (this.performanceMonitor.frameProcessingTimes.length > 60) {
+      this.performanceMonitor.frameProcessingTimes.shift();
+    }
+
+    const avgTime = this.performanceMonitor.frameProcessingTimes.reduce((a, b) => a + b, 0) /
+                   this.performanceMonitor.frameProcessingTimes.length;
+    this.performanceMonitor.averageProcessingTime = avgTime;
+    this.performanceMonitor.fps = 1000 / avgTime;
+
+    // Adaptive throttling
+    if (EYETRACKING_CONFIG.PERFORMANCE.ADAPTIVE_THROTTLING) {
+      if (this.performanceMonitor.fps < EYETRACKING_CONFIG.PERFORMANCE.LOW_FPS_THRESHOLD) {
+        // Reduce processing rate if FPS drops too low
+        this.PROCESSING_INTERVAL_MS = Math.min(200, this.PROCESSING_INTERVAL_MS * 1.2);
+      } else if (this.performanceMonitor.fps > EYETRACKING_CONFIG.PERFORMANCE.HIGH_FPS_THRESHOLD) {
+        // Increase processing rate if FPS is high
+        this.PROCESSING_INTERVAL_MS = Math.max(33, this.PROCESSING_INTERVAL_MS * 0.9);
+      }
+    }
+  }
+
+  /**
+   * Handle face detection results from worker (fallback detection)
+   */
+  private handleFaceDetectionResult(result: FaceDetectionResult): void {
+    const currentData = this.eyeTrackingData.value;
+    const newData: EyeTrackingData = {
+      ...currentData,
+      faceDetected: result.faceDetected,
+      confidence: result.confidence,
+      gazeDirection: result.gazeDirection,
+      isLookingAtScreen: result.faceDetected
+    };
+
+    if (result.faceDetected) {
+      this.consecutiveFramesNoFace = 0;
+      this.detectGazeDirectionViolations(result.gazeDirection);
+    } else {
+      this.consecutiveFramesNoFace++;
+      if (this.consecutiveFramesNoFace > EYETRACKING_CONFIG.FACE_DETECTION.NO_FACE_FRAMES) {
+        if (!this.noFaceWarningActive) {
+          this.noFaceWarningActive = true;
+          this.triggerWarning('No face detected. Please ensure your face is visible in the camera.');
+          setTimeout(() => {
+            this.noFaceWarningActive = false;
+          }, EYETRACKING_CONFIG.FACE_DETECTION.WARNING_COOLDOWN);
+        }
+      }
+    }
+
+    this.eyeTrackingData.next(newData);
+    this.checkAndTriggerWarnings();
   }
 
   private startCalibration(): void {
@@ -1052,72 +1287,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   public async forceStartMediaPipeProcessing(): Promise<void> {
-    
     if (!this.faceMesh || !this.currentVideoElement || !this.canvas) {
       return;
     }
 
     try {
-      if (window.Camera) {
-        
-        this.camera = new window.Camera(this.currentVideoElement, {
-          onFrame: async () => {
-            if (this.faceMesh && this.isTracking.value) {
-              try {
-                // Validate video element before processing
-                if (!this.currentVideoElement || !this.validateVideoElement(this.currentVideoElement)) {
-                  console.warn('Skipping MediaPipe processing - invalid video element');
-                  return;
-                }
+      // Use npm package Camera (NO CDN dependency)
+      this.camera = new Camera(this.currentVideoElement, {
+        onFrame: async (): Promise<void> => {
+          // Queue frame instead of processing immediately (performance optimization)
+          this.queueFrame(this.currentVideoElement!);
+        }
+      });
 
-                // Check video dimensions are valid
-                if (this.currentVideoElement && (this.currentVideoElement.videoWidth === 0 || this.currentVideoElement.videoHeight === 0)) {
-                  console.warn('Skipping MediaPipe processing - invalid video dimensions');
-                  return;
-                }
-
-                // Non-blocking MediaPipe processing at a stable cadence
-                const now = Date.now();
-                if (now - this.lastMediaPipeProcessTime > this.PROCESSING_INTERVAL_MS) {
-                  this.lastMediaPipeProcessTime = now;
-                  
-                  // Non-blocking processing using setTimeout
-                  setTimeout(async () => {
-                    try {
-                      // Double-check dimensions before sending to MediaPipe
-                      if (this.currentVideoElement && this.currentVideoElement.videoWidth > 0 && this.currentVideoElement.videoHeight > 0 && this.currentVideoElement.readyState >= 2) {
-                        try {
-                          await this.faceMesh.send({ image: this.currentVideoElement });
-                        } catch (err) {
-                          console.error('MediaPipe processing error (send) caught:', err);
-                          // Attempt a one-time reinit on WASM abort-related errors
-                          const message = (typeof err === 'object' && err !== null && 'toString' in err)
-                            ? String(err)
-                            : String(err);
-                          if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
-                            await this.recoverMediaPipeAfterAbort();
-                          }
-                        }
-                      } else {
-                        console.warn('Skipping MediaPipe send - invalid dimensions');
-                      }
-                    } catch (error) {
-                      console.error('MediaPipe processing error:', error);
-                    }
-                  }, 0);
-                }
-              } catch (error) {
-                console.error('Camera frame processing error:', error);
-              }
-            }
-          }
-        });
-        
-        await this.camera.start();
-      } else {
-      }
+      // Start async frame processor (performance optimization)
+      this.startAsyncFrameProcessor();
+      
+      await this.camera.start();
     } catch (error) {
-      console.error('Error force starting MediaPipe processing:', error);
+      console.error('Error starting MediaPipe processing:', error);
     }
   }
 
@@ -1833,15 +2021,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     
     this.lastWarningTime = now;
     
-    // Force warning display immediatel
-    this.currentWarning = message;
-    this.showWarning = true;
-    this.warningTriggered.emit(message);
+    console.log('⚠️ Triggering warning:', message);
     
-    // Auto-close warning after 5 seconds
-    setTimeout(() => {
-      this.closeWarning();
-    }, 5000);
+    // Ensure we're in Angular zone for change detection
+    this.ngZone.run(() => {
+      // Force warning display immediately
+      this.currentWarning = message;
+      this.showWarning = true;
+      this.warningTriggered.emit(message);
+      
+      console.log('Warning state updated:', {
+        showWarning: this.showWarning,
+        currentWarning: this.currentWarning
+      });
+      
+      // Auto-close warning after 5 seconds
+      setTimeout(() => {
+        this.closeWarning();
+      }, 5000);
+    });
     
     let violationType = 'unknown';
     if (message.includes('maintain focus on the screen') || message.includes('Please look at the screen during the assessment')) violationType = 'looking-left';
@@ -1866,6 +2064,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     } else {
     
     }
+  }
+
+  public closeWarning(): void {
+    console.log('Closing warning');
+    this.ngZone.run(() => {
+      this.showWarning = false;
+      this.currentWarning = '';
+    });
   }
 
   private processTrackingData(): void {
@@ -2094,11 +2300,6 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     );
   }
 
-  public closeWarning(): void {
-    this.showWarning = false;
-    this.currentWarning = '';
-  }
-
   private getCurrentWindowTitle(): string {
     return document.title || 'Unknown';
   }
@@ -2184,7 +2385,7 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   public enableTracking(): void {
     this.isEnabled = true;
     if (!this.mediaPipeLoaded) {
-      this.initializeMediaPipe();
+      this.forceInitializeMediaPipe();
     }
   }
 

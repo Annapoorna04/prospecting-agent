@@ -47,6 +47,10 @@
               "src/assets",
               "src/web.config",
               { "glob": "**/*", "input": "node_modules/ng2-pdfjs-viewer/pdfjs", "output": "/assets/pdfjs" },
+              { "glob": "**/*", "input": "node_modules/@mediapipe/face_mesh", "output": "/assets/mediapipe/face_mesh" },
+              { "glob": "**/*", "input": "node_modules/@mediapipe/camera_utils", "output": "/assets/mediapipe/camera_utils" },
+              { "glob": "**/*", "input": "node_modules/@mediapipe/control_utils", "output": "/assets/mediapipe/control_utils" },
+              { "glob": "**/*", "input": "node_modules/@mediapipe/drawing_utils", "output": "/assets/mediapipe/drawing_utils" },
               "src/firebase-messaging-sw.js"
             ],
             "styles": [

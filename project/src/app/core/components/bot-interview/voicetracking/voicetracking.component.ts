@@ -1,6 +1,7 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { BotViolationTrackingService, VoiceTrackingViolation } from '../../../../shared/services/bot-violationtracking.service';
+import { VoiceProcessingService, VoiceAnalysisResult } from '../../../../shared/services/voice-processing.service';
 
 interface VoiceDetectionDataLocal {
   isVoiceDetected: boolean;
@@ -24,12 +25,6 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
   
   @Output() violationDetected = new EventEmitter<any>();
   @Output() warningTriggered = new EventEmitter<string>();
-  
-  private audioContext: AudioContext | null = null;
-  private analyser: AnalyserNode | null = null;
-  private microphone: MediaStreamAudioSourceNode | null = null;
-  private dataArray: Uint8Array | null = null;
-  private animationFrame: number | null = null;
   
   private isDetecting = new BehaviorSubject<boolean>(false);
   private voiceDetectionData = new BehaviorSubject<VoiceDetectionDataLocal>({
@@ -98,7 +93,10 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
 
-  constructor(private botViolationTrackingService: BotViolationTrackingService) {}
+  constructor(
+    private botViolationTrackingService: BotViolationTrackingService,
+    private voiceProcessingService: VoiceProcessingService
+  ) {}
 
   ngOnInit(): void {
     if (this.isEnabled) {
@@ -129,11 +127,23 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
 
   async startVoiceDetection(): Promise<void> {
     if (!this.isEnabled) {
+      console.warn('Voice detection not started: isEnabled is false');
+      return;
+    }
+
+    // Check if already detecting
+    if (this.isDetecting.value) {
+      console.log('Voice detection already active');
       return;
     }
 
     try {
+      console.log('Starting voice detection with worker service...');
       
+      // Initialize voice processing service
+      await this.voiceProcessingService.initialize();
+      
+      // Get media stream
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
@@ -143,207 +153,95 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
         } 
       });
       
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      this.analyser = this.audioContext.createAnalyser();
-      this.analyser.fftSize = 256;
+      // Start processing in service (worker handles heavy computation)
+      await this.voiceProcessingService.startProcessing(stream);
       
-      this.microphone = this.audioContext.createMediaStreamSource(stream);
-      this.microphone.connect(this.analyser);
+      // Subscribe to analysis results from worker
+      this.subscriptions.push(
+        this.voiceProcessingService.analysisResults$.subscribe(result => {
+          this.handleAnalysisResult(result);
+        })
+      );
       
-      this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+      // Subscribe to worker ready state
+      this.subscriptions.push(
+        this.voiceProcessingService.workerReady$.subscribe(ready => {
+          console.log('Worker ready state:', ready);
+        })
+      );
       
       this.isDetecting.next(true);
-      this.startAnalysis();
+      console.log('✅ Voice detection started successfully with worker service');
       
       if (this.candidateId && this.sessionId) {
+        // Session already initialized in ngOnInit
       }
       
-    } catch (error) {
-      this.triggerWarning('Failed to access microphone');
+    } catch (error: any) {
+      console.error('Failed to start voice detection:', error);
+      const errorMessage = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError'
+        ? 'Microphone permission denied. Please allow microphone access.'
+        : error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError'
+        ? 'No microphone found. Please connect a microphone.'
+        : 'Failed to access microphone. Please check your microphone settings.';
+      
+      this.triggerWarning(errorMessage);
+      
+      // Emit error event for parent component
+      this.warningTriggered.emit(errorMessage);
     }
+  }
+  
+  private handleAnalysisResult(result: VoiceAnalysisResult): void {
+    // Update voice tracking state
+    this.updateVoiceTracking(result.isVoiceDetected, result.audioLevel);
+    
+    // Check for violations (lightweight, runs on main thread)
+    this.checkVoiceViolations(
+      result.isVoiceDetected,
+      result.audioLevel,
+      {
+        confidence: result.confidence,
+        hasVoiceFrequencies: result.characteristics.hasVoiceFrequencies,
+        multipleVoices: result.multipleVoices,
+        suspiciousPattern: result.characteristics.suspiciousPattern,
+        dominantFrequency: result.characteristics.dominantFrequency
+      }
+    );
+    
+    // Update voice detection data
+    const now = Date.now();
+    this.voiceDetectionData.next({
+      isVoiceDetected: result.isVoiceDetected,
+      audioLevel: result.audioLevel,
+      confidence: result.confidence,
+      duration: this.isVoiceActive ? now - this.voiceStartTime : 0,
+      timestamp: new Date(now)
+    });
   }
 
   stopVoiceDetection(): void {
-    if (this.animationFrame) {
-      cancelAnimationFrame(this.animationFrame);
-      this.animationFrame = null;
-    }
+    console.log('Stopping voice detection...');
     
-    if (this.microphone) {
-      this.microphone.disconnect();
-      this.microphone = null;
-    }
+    // Stop processing service (handles all cleanup including worker)
+    this.voiceProcessingService.stopProcessing();
     
-    if (this.audioContext) {
-      this.audioContext.close();
-      this.audioContext = null;
-    }
+    // Unsubscribe from all service subscriptions
+    this.subscriptions.forEach(sub => sub.unsubscribe());
+    this.subscriptions = [];
     
     this.isDetecting.next(false);
+    console.log('Voice detection stopped');
     
     if (this.candidateId && this.sessionId) {
+      // Session cleanup handled in ngOnDestroy
     }
   }
 
-  private startAnalysis(): void {
-    if (!this.analyser || !this.dataArray) return;
-    
-    const analyze = () => {
-      if (!this.isDetecting.value) return;
-      
-      const now = Date.now();
-      this.performanceMetrics.totalFrames++;
-      
-      if (now - this.lastAnalysisTime < this.ANALYSIS_THROTTLE) {
-        this.performanceMetrics.skippedFrames++;
-        this.animationFrame = requestAnimationFrame(analyze);
-        return;
-      }
-      
-      this.analysisFrameCount++;
-      if (this.analysisFrameCount > this.MAX_FRAMES_PER_SECOND) {
-        this.analysisFrameCount = 0;
-        this.performanceMetrics.skippedFrames++;
-        this.animationFrame = requestAnimationFrame(analyze);
-        return;
-      }
-      
-      this.lastAnalysisTime = now;
-      this.performanceMetrics.processedFrames++;
-      
-      if ('requestIdleCallback' in window) {
-        (window as any).requestIdleCallback(() => {
-          this.processAudioFrame();
-        }, { timeout: 100 });
-      } else {
-        this.processAudioFrame();
-      }
-      
-      this.animationFrame = requestAnimationFrame(analyze);
-    };
-    
-    analyze();
-  }
-
-  private processAudioFrame(): void {
-    if (!this.analyser || !this.dataArray) return;
-    
-    this.analyser!.getByteFrequencyData(this.dataArray!);
-    const audioLevel = this.calculateAudioLevel(this.dataArray!);
-    
-    const characteristics = this.analyzeVoiceCharacteristics(this.dataArray!);
-    if (characteristics.dominantFrequency > 0) {
-      this.voiceFrequencyHistory.push(characteristics.dominantFrequency);
-      if (this.voiceFrequencyHistory.length > this.FREQUENCY_HISTORY_SIZE) {
-        this.voiceFrequencyHistory.shift();
-      }
-    }
-    
-    const isVoiceDetected = this.isVoiceInAudioLevel(audioLevel, characteristics);
-    
-    this.updateVoiceTracking(isVoiceDetected, audioLevel);
-    
-    this.checkVoiceViolations(isVoiceDetected, audioLevel, characteristics);
-  }
-
-  private calculateAudioLevel(dataArray: Uint8Array): number {
-    let sum = 0;
-    for (let i = 0; i < dataArray.length; i++) {
-      sum += dataArray[i];
-    }
-    return sum / dataArray.length;
-  }
-
-  private analyzeVoiceCharacteristics(dataArray: Uint8Array): { 
-    confidence: number; 
-    hasVoiceFrequencies: boolean; 
-    multipleVoices: boolean; 
-    suspiciousPattern: boolean;
-    dominantFrequency: number;
-  } {
-    const frequencyPeaks: { frequency: number; amplitude: number }[] = [];
-    const binSize = this.audioContext!.sampleRate / (this.analyser!.fftSize * 2);
-    
-    for (let i = 0; i < dataArray.length; i++) {
-      if (dataArray[i] > this.VOICE_THRESHOLD) {
-        const frequency = i * binSize;
-        if (frequency >= 85 && frequency <= 255) {
-          frequencyPeaks.push({
-            frequency,
-            amplitude: dataArray[i]
-          });
-        }
-      }
-    }
-    
-    const confidence = Math.min(100, (frequencyPeaks.length / 10) * 100);
-    
-    const multipleVoices = this.detectMultipleVoices(frequencyPeaks, confidence / 100);
-    
-    const suspiciousPattern = this.detectSuspiciousPatterns();
-    
-    const dominantPeak = frequencyPeaks.reduce(
-              (best, cur) => (cur.amplitude > best.amplitude ? cur : best),
-             { frequency: 0, amplitude: 0 }
-            );
-      const dominantFrequency = dominantPeak.frequency;
-    
-    return {
-      confidence,
-      hasVoiceFrequencies: frequencyPeaks.length > 0,
-      multipleVoices,
-      suspiciousPattern,
-      dominantFrequency
-    };
-  }
-
-  private detectMultipleVoices(frequencyPeaks: { frequency: number; amplitude: number }[], voiceRatio: number): boolean {
-    if (frequencyPeaks.length < 3) return false;
-    
-    const lowFreq = frequencyPeaks.filter(p => p.frequency < 150);
-    const midFreq = frequencyPeaks.filter(p => p.frequency >= 150 && p.frequency < 300);
-    const highFreq = frequencyPeaks.filter(p => p.frequency >= 300);
-    
-    const hasLow = lowFreq.length > 0 && Math.max(...lowFreq.map(p => p.amplitude)) > this.VOICE_THRESHOLD * 0.8;
-    const hasMid = midFreq.length > 0 && Math.max(...midFreq.map(p => p.amplitude)) > this.VOICE_THRESHOLD * 0.8;
-    const hasHigh = highFreq.length > 0 && Math.max(...highFreq.map(p => p.amplitude)) > this.VOICE_THRESHOLD * 0.8;
-    
-    const activeRanges = [hasLow, hasMid, hasHigh].filter(Boolean).length;
-    
-    return activeRanges >= 2 && voiceRatio > this.MULTIPLE_VOICE_SENSITIVITY;
-  }
-
-  private detectSuspiciousPatterns(): boolean {
-    if (this.voiceFrequencyHistory.length < this.FREQUENCY_HISTORY_SIZE) return false;
-    
-    let patternCount = 0;
-    for (let i = 1; i < this.voiceFrequencyHistory.length; i++) {
-      const diff = Math.abs(this.voiceFrequencyHistory[i] - this.voiceFrequencyHistory[i - 1]);
-      if (diff > 50) {
-        patternCount++;
-      }
-    }
-    
-    return patternCount > this.SUSPICIOUS_PATTERN_THRESHOLD;
-  }
-
-  private isVoiceInAudioLevel(audioLevel: number, characteristics: { 
-    confidence: number; 
-    hasVoiceFrequencies: boolean; 
-    multipleVoices: boolean; 
-    suspiciousPattern: boolean;
-    dominantFrequency: number;
-  }): boolean {
-    const { confidence, hasVoiceFrequencies } = characteristics;
-    
-    if (audioLevel < this.VOICE_THRESHOLD) return false;
-    
-    if (!hasVoiceFrequencies) return false;
-    
-    if (confidence < 30) return false;
-    
-    return true;
-  }
+  // Audio processing is now handled by VoiceProcessingService and worker
+  // Removed: startAnalysis, processAudioFrame, analyzeVoiceCharacteristics, 
+  // detectMultipleVoices, calculateAudioLevel, isVoiceInAudioLevel, detectSuspiciousPatterns
+  // These are now in the worker thread for better performance
 
   private updateVoiceTracking(isVoiceDetected: boolean, audioLevel: number): void {
     const now = Date.now();
@@ -422,15 +320,18 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
     
     this.lastViolationCheckTime = now;
     
+    // Check for multiple voices first (higher priority)
     if (characteristics.multipleVoices && 
         now - this.multipleVoiceDetectedLastDetected > this.DETECTION_INTERVAL) {
       this.captureMultipleVoiceDetectedViolation(audioLevel, characteristics.confidence);
       this.multipleVoiceDetectedLastDetected = now;
+      return; // Return early to prevent simultaneous single-voice warning
     }
     
-    if (isVoiceDetected && this.consecutiveVoiceFrames >= 1) { // Changed from CONSECUTIVE_FRAMES_THRESHOLD to 1
+    // Check for single voice detection (only if not multiple voices)
+    if (isVoiceDetected && this.consecutiveVoiceFrames >= 1) {
       const duration = now - this.voiceStartTime;
-      if (duration > 0) { // Changed from VOICE_DURATION_THRESHOLD to 0 for immediate detection
+      if (duration > 0) {
         this.captureVoiceViolation(audioLevel, characteristics.confidence, duration);
       }
     }
@@ -470,8 +371,8 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
         userAgent: navigator.userAgent,
         screenResolution: `${screen.width}x${screen.height}`,
         audioContext: {
-          sampleRate: this.audioContext?.sampleRate || 0,
-          channelCount: this.audioContext?.destination?.channelCount || 0,
+          sampleRate: 44100, // Default sample rate
+          channelCount: 1, // Default mono channel
           audioWorkletSupport: typeof AudioWorklet !== 'undefined'
         },
         voiceDetection: {
@@ -499,7 +400,7 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
     this.sendViolationToBackend(violationPayload);
     
     this.violationDetected.emit(violation);
-    this.triggerWarning('Voice detected. Please remain silent during the exam.');
+    this.triggerWarning('Warning! Voice detected. Please remain silent during the exam.');
   }
 
   private captureMultipleVoiceDetectedViolation(audioLevel: number, confidence: number): void {
@@ -532,8 +433,8 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
         userAgent: navigator.userAgent,
         screenResolution: `${screen.width}x${screen.height}`,
         audioContext: {
-          sampleRate: this.audioContext?.sampleRate || 0,
-          channelCount: this.audioContext?.destination?.channelCount || 0
+          sampleRate: 44100, // Default sample rate
+          channelCount: 1 // Default mono channel
         },
         voiceDetection: {
           isVoiceActive: this.isVoiceActive,
@@ -560,7 +461,7 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
     this.sendViolationToBackend(violationPayload);
     
     this.violationDetected.emit(violation);
-    this.triggerWarning('Multiple voices detected. Only one person should be present.');
+    this.triggerWarning('Warning! Multiple voices detected. Only one person should be present.');
   }
 
   private mapAudioLevelToSeverity(audioLevel: number): 'low' | 'medium' | 'high' | 'critical' {
@@ -648,6 +549,29 @@ export class VoicetrackingComponent implements OnInit, OnDestroy {
   }
 
   private initializeVoiceTracking(): void {
+    console.log('🔧 initializeVoiceTracking called', {
+      isEnabled: this.isEnabled,
+      isDetecting: this.isDetecting.value
+    });
+    
+    // Initialize voice tracking and start detection if enabled
+    if (this.isEnabled) {
+      if (this.isDetecting.value) {
+        console.log('ℹ️ Voice detection already active, skipping initialization');
+        return;
+      }
+      
+      console.log('🚀 Starting voice detection initialization (500ms delay)...');
+      // Start voice detection asynchronously to avoid blocking
+      setTimeout(() => {
+        console.log('⏰ Initialization timeout triggered, starting detection...');
+        this.startVoiceDetection().catch((error) => {
+          console.error('❌ Failed to start voice detection in initializeVoiceTracking:', error);
+        });
+      }, 500); // Small delay to ensure component is fully initialized
+    } else {
+      console.warn('⚠️ initializeVoiceTracking called but isEnabled is false');
+    }
   }
 
   private sendViolationToBackend(violationPayload: any): void {

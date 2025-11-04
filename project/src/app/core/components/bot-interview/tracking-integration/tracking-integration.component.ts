@@ -172,17 +172,45 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         this.eyeTrackingComponent.isEnabled = true;
         this.eyeTrackingComponent.debugEyeTracking();
         
-        const videoElement = document.querySelector('video') as HTMLVideoElement;
-        if (videoElement) {
-          this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
-        } else {
-          const botInterviewVideo = document.querySelector('#videoElement') as HTMLVideoElement;
-          if (botInterviewVideo) {
-            this.eyeTrackingComponent.startTrackingWithRetry(botInterviewVideo, 3);
+        // Try multiple ways to find video element
+        let videoElement: HTMLVideoElement | null = null;
+        
+        // Method 1: Try to find by ID first
+        videoElement = document.querySelector('#videoElement') as HTMLVideoElement;
+        
+        // Method 2: Try to find any video element with srcObject (active stream)
+        if (!videoElement) {
+          const videos = document.querySelectorAll('video');
+          for (let i = 0; i < videos.length; i++) {
+            const video = videos[i] as HTMLVideoElement;
+            if (video.srcObject && video.videoWidth > 0 && video.videoHeight > 0) {
+              videoElement = video;
+              console.log('Found video element with active stream:', video);
+              break;
+            }
           }
         }
+        
+        // Method 3: Try first video element
+        if (!videoElement) {
+          videoElement = document.querySelector('video') as HTMLVideoElement;
+        }
+        
+        if (videoElement) {
+          console.log('Starting eye tracking with video element:', {
+            width: videoElement.videoWidth,
+            height: videoElement.videoHeight,
+            readyState: videoElement.readyState
+          });
+          this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
+        } else {
+          console.warn('Video element not found. Retrying...');
+          setTimeout(() => {
+            this.attemptStartWithAvailableComponents();
+          }, 2000);
+        }
       } catch (error) {
-        // Error starting eye tracking
+        console.error('Error starting eye tracking:', error);
       }
     }
     
@@ -191,7 +219,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         this.voiceTrackingComponent.isEnabled = true;
         this.voiceTrackingComponent.startVoiceDetection();
       } catch (error) {
-        // Error starting voice tracking
+        console.error('Error starting voice tracking:', error);
       }
     }
     
@@ -200,7 +228,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
         this.keyboardTrackingComponent.isEnabled = true;
         this.keyboardTrackingComponent.activate();
       } catch (error) {
-        // Error starting keyboard tracking
+        console.error('Error starting keyboard tracking:', error);
       }
     }
   }
@@ -581,38 +609,38 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
   public startAllTracking(): void {
     if (!this.isFacialTracking) {
-      // console.warn('Facial tracking not enabled');
+      console.warn('Facial tracking not enabled');
       return;
     }
 
-    // console.log('Starting all tracking components...');
-    // console.log('ViewChild components:', {
-    //   eyeTracking: this.eyeTrackingComponent,
-    //   voiceTracking: this.voiceTrackingComponent,
-    //   keyboardTracking: this.keyboardTrackingComponent
-    // });
+    console.log('Starting all tracking components...');
+    console.log('ViewChild components:', {
+      eyeTracking: !!this.eyeTrackingComponent,
+      voiceTracking: !!this.voiceTrackingComponent,
+      keyboardTracking: !!this.keyboardTrackingComponent
+    });
 
     // Check if all components are available
     if (!this.eyeTrackingComponent || !this.voiceTrackingComponent || !this.keyboardTrackingComponent) {
-      // console.error('Some tracking components are not available');
-      // console.log('Eye tracking:', this.eyeTrackingComponent);
-      // console.log('Voice tracking:', this.voiceTrackingComponent);
-      // console.log('Keyboard tracking:', this.keyboardTrackingComponent);
+      console.error('Some tracking components are not available');
+      console.log('Eye tracking:', !!this.eyeTrackingComponent);
+      console.log('Voice tracking:', !!this.voiceTrackingComponent);
+      console.log('Keyboard tracking:', !!this.keyboardTrackingComponent);
       
       // Try to wait for components and retry
-      // console.log('Waiting for components to be available...');
+      console.log('Waiting for components to be available...');
       setTimeout(() => {
         if (this.eyeTrackingComponent && this.voiceTrackingComponent && this.keyboardTrackingComponent) {
-          // console.log('Components now available, retrying startAllTracking...');
+          console.log('Components now available, retrying startAllTracking...');
           this.startAllTracking();
         } else {
-          // console.error('Components still not available after retry');
+          console.error('Components still not available after retry');
         }
       }, 500);
       return;
     }
 
-    // console.log('All components available, starting tracking...');
+    console.log('All components available, starting tracking...');
 
     this.updateTrackingStatus({
       eyeTracking: true,
@@ -620,7 +648,7 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
       keyboardTracking: true
     });
 
-    // Start Eye Tracking
+    // Start Eye Tracking - Find video element more reliably
     if (this.eyeTrackingComponent) {
       try {
         this.eyeTrackingComponent.isEnabled = true;
@@ -630,44 +658,86 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
           this.eyeTrackingComponent.setPreloadedMediaPipe(this.preloadedMediaPipe);
         }
         
-        const videoElement = document.querySelector('video') as HTMLVideoElement;
+        // Try multiple ways to find video element
+        let videoElement: HTMLVideoElement | null = null;
+        
+        // Method 1: Try to find by ID first
+        videoElement = document.querySelector('#videoElement') as HTMLVideoElement;
+        
+        // Method 2: Try to find any video element with srcObject (active stream)
+        if (!videoElement) {
+          const videos = document.querySelectorAll('video');
+          for (let i = 0; i < videos.length; i++) {
+            const video = videos[i] as HTMLVideoElement;
+            if (video.srcObject && video.videoWidth > 0 && video.videoHeight > 0) {
+              videoElement = video;
+              console.log('Found video element with active stream:', video);
+              break;
+            }
+          }
+        }
+        
+        // Method 3: Try first video element
+        if (!videoElement) {
+          videoElement = document.querySelector('video') as HTMLVideoElement;
+        }
+        
         if (videoElement) {
-          // console.log('Starting eye tracking with video element:', videoElement);
-          this.eyeTrackingComponent.startTracking(videoElement);
+          console.log('Starting eye tracking with video element:', {
+            width: videoElement.videoWidth,
+            height: videoElement.videoHeight,
+            readyState: videoElement.readyState,
+            hasSrcObject: !!videoElement.srcObject
+          });
+          
+          // Wait for video to be ready if needed
+          if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
+            console.log('Video element not ready, waiting...');
+            videoElement.addEventListener('loadedmetadata', () => {
+              console.log('Video metadata loaded, starting tracking...');
+              this.eyeTrackingComponent.startTrackingWithRetry(videoElement!, 3);
+            }, { once: true });
+          } else {
+            this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
+          }
         } else {
-          // console.warn('Video element not found for eye tracking');
+          console.warn('Video element not found for eye tracking. Will retry...');
+          // Retry after a delay
+          setTimeout(() => {
+            this.startAllTracking();
+          }, 2000);
         }
       } catch (error) {
-        // console.error('Error starting eye tracking:', error);
+        console.error('Error starting eye tracking:', error);
       }
     } else {
-      // console.warn('Eye tracking component not available');
+      console.warn('Eye tracking component not available');
     }
     
     // Start Voice Tracking
     if (this.voiceTrackingComponent) {
       try {
         this.voiceTrackingComponent.isEnabled = true;
-        // console.log('Starting voice tracking...');
+        console.log('Starting voice tracking...');
         this.voiceTrackingComponent.startVoiceDetection();
       } catch (error) {
-        // console.error('Error starting voice tracking:', error);
+        console.error('Error starting voice tracking:', error);
       }
     } else {
-      // console.warn('Voice tracking component not available');
+      console.warn('Voice tracking component not available');
     }
     
     // Start Keyboard Tracking
     if (this.keyboardTrackingComponent) {
       try {
         this.keyboardTrackingComponent.isEnabled = true;
-        // console.log('Starting keyboard tracking...');
+        console.log('Starting keyboard tracking...');
         this.keyboardTrackingComponent.activate();
       } catch (error) {
-        // console.error('Error starting keyboard tracking:', error);
+        console.error('Error starting keyboard tracking:', error);
       }
     } else {
-      // console.warn('Keyboard tracking component not available');
+      console.warn('Keyboard tracking component not available');
     }
 
     this.trackingStatusChanged.emit(this.trackingStatus.value);
