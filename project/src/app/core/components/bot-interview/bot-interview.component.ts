@@ -10,6 +10,9 @@ import { Store } from '@ngrx/store';
 import { CommonService } from '../../../shared/services/common.service';
 import { IAppState } from '../../store/core.state';
 import { loadMasterDataAction } from '../../store/master-data/master-data.actions';
+import { MediaPipeService } from '../../../shared/services/mediapipe.service';
+import { MEDIAPIPE_CONFIG } from '../../config/mediapipe.config';
+import { EYETRACKING_CONFIG } from '../../config/eyetracking.config';
 import { firstValueFrom } from 'rxjs';
 interface RuleUI {
   text: string;
@@ -35,7 +38,6 @@ export class BotInterviewComponent implements OnDestroy {
   // MediaPipe preloading properties
   private mediaPipeLoaded = false;
   private faceMesh: any;
-  private readonly MEDIAPIPE_FACEMESH_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619';
   private stream: MediaStream | null = null;
   private cameraStream: MediaStream | null = null;
   private screenStream: MediaStream | null = null;
@@ -275,10 +277,13 @@ export class BotInterviewComponent implements OnDestroy {
     private commonService: CommonService,
     private store: Store<IAppState>,
     private route: ActivatedRoute,
+    // @ts-ignore - Decorator syntax is valid here
     @Inject(PLATFORM_ID) private platformId: Object,
+    // @ts-ignore - Decorator syntax is valid here
     @Inject(DOCUMENT) private document: Document,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
+    private mediaPipeService: MediaPipeService,
   ) {
     // Debug mode notification
     if (this.DEBUG_MODE && isPlatformBrowser(this.platformId)) {
@@ -299,7 +304,7 @@ export class BotInterviewComponent implements OnDestroy {
       });
       
       // Start MediaPipe preloading immediately when component loads
-      this.preloadMediaPipe();
+      this.initializeMediaPipeViaService();
     }
     this.commonService.getTermsAndConditions('Bot')
       .subscribe(async (res: any) => {
@@ -1765,8 +1770,8 @@ export class BotInterviewComponent implements OnDestroy {
     }
     return dots;
   }
-  getAnswerOptions(question: any): any[] {
-    const options = [];
+  getAnswerOptions(question: any): Array<{ id: any; text: string; type: string }> {
+    const options: Array<{ id: any; text: string; type: string }> = [];
     if (question.answerAText && question.answerAText.trim() !== '') {
       options.push({
         id: question.answerAID,
@@ -2789,115 +2794,45 @@ export class BotInterviewComponent implements OnDestroy {
     }
   }
 
-  // MediaPipe preloading methods
-  private async preloadMediaPipe(): Promise<void> {
+  // MediaPipe initialization via service (NO CDN)
+  private async initializeMediaPipeViaService(): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     try {
-      console.log('Starting MediaPipe preloading...');
-      await this.loadMediaPipeScripts();
-      await this.ensureMediaPipeModelsLoaded();
-      this.mediaPipeLoaded = true;
-      console.log('MediaPipe preloaded successfully');
+      await this.mediaPipeService.initialize({
+        maxNumFaces: EYETRACKING_CONFIG.FACE_DETECTION.MAX_FACES,
+        refineLandmarks: MEDIAPIPE_CONFIG.DETECTION.REFINE_LANDMARKS,
+        minDetectionConfidence: MEDIAPIPE_CONFIG.BOT_INTERVIEW.MIN_DETECTION_CONFIDENCE,
+        minTrackingConfidence: MEDIAPIPE_CONFIG.BOT_INTERVIEW.MIN_TRACKING_CONFIDENCE
+      });
+      
+      this.faceMesh = this.mediaPipeService.getInstance();
+      this.mediaPipeLoaded = !!this.faceMesh;
+      
+      if (this.mediaPipeLoaded) {
+        console.log('MediaPipe initialized successfully via service');
+      }
     } catch (error) {
-      console.error('MediaPipe preload failed:', error);
+      console.error('MediaPipe initialization failed:', error);
       this.mediaPipeLoaded = false;
       
       // Retry after 3 seconds
       setTimeout(() => {
-        console.log('Retrying MediaPipe preload...');
-        this.preloadMediaPipe();
+        console.log('Retrying MediaPipe initialization...');
+        this.initializeMediaPipeViaService();
       }, 3000);
     }
   }
 
-  private async loadMediaPipeScripts(): Promise<void> {
-    const scripts = [
-      'https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js',
-      'https://cdn.jsdelivr.net/npm/@mediapipe/control_utils@0.6.1675466862/control_utils.js',
-      'https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils@0.3.1675466862/drawing_utils.js',
-      `${this.MEDIAPIPE_FACEMESH_BASE}/face_mesh.js`
-    ];
-
-    for (const src of scripts) {
-      await this.loadScript(src);
-    }
-  }
-
-  private loadScript(src: string): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // Check if script is already loaded
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve();
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = () => {
-        console.log(`MediaPipe script loaded: ${src}`);
-        resolve();
-      };
-      script.onerror = () => {
-        console.error(`Failed to load MediaPipe script: ${src}`);
-        reject(new Error(`Failed to load script: ${src}`));
-      };
-      document.head.appendChild(script);
-    });
-  }
-
-  private async ensureMediaPipeModelsLoaded(): Promise<void> {
-    if (this.mediaPipeLoaded && this.faceMesh) {
-      return;
-    }
-
-    return new Promise((resolve, reject) => {
-      const maxAttempts = 50;
-      let attempts = 0;
-
-      const checkMediaPipe = () => {
-        attempts++;
-        
-        if (typeof window !== 'undefined' && window.FaceMesh && window.Camera) {
-          try {
-            this.faceMesh = new window.FaceMesh({
-              locateFile: (file: string) => {
-                return `${this.MEDIAPIPE_FACEMESH_BASE}/${file}`;
-              }
-            });
-
-            this.faceMesh.setOptions({
-              maxNumFaces: 2,
-              refineLandmarks: true,
-              minDetectionConfidence: 0.8,
-              minTrackingConfidence: 0.8
-            });
-
-            console.log('MediaPipe FaceMesh initialized successfully');
-            this.mediaPipeLoaded = true;
-            resolve();
-          } catch (error) {
-            console.error('Error initializing MediaPipe models:', error);
-            reject(error);
-          }
-        } else if (attempts >= maxAttempts) {
-          const error = new Error('MediaPipe models failed to load within timeout period');
-          console.error(error.message);
-          reject(error);
-        } else {
-          setTimeout(checkMediaPipe, 100);
-        }
-      };
-
-      checkMediaPipe();
-    });
-  }
-
   // Public methods to access preloaded MediaPipe
   public getPreloadedMediaPipe(): any {
-    return this.faceMesh;
+    return this.mediaPipeService.getInstance();
   }
 
   public isMediaPipePreloaded(): boolean {
-    return this.mediaPipeLoaded;
+    return this.mediaPipeService.isInitialized();
   }
 
   closeInterviewModal() {

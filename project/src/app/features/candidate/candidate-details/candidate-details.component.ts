@@ -1521,7 +1521,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
   generateYears() {
-    const years = [];
+    const years: Array<{ name: number; value: number }> = [];
     for (let year = 1990; year <= 2030; year++) {
       years.push({ name: year, value: year });
     }
@@ -2042,8 +2042,8 @@ export class CandidateDetailsComponent implements OnInit {
     }
     if (parsedResume.education && Array.isArray(parsedResume.education)) {
       const eduArray = parsedResume.education.map((edu: any) => {
-        let startYearDate = null;
-        let endYearDate = null;
+        let startYearDate: Date | null = null;
+        let endYearDate: Date | null = null;
         if (edu.startDateYear) {
           startYearDate = new Date(parseInt(edu.startDateYear), 0, 1);
         } else if (edu.startDate) {
@@ -2094,7 +2094,7 @@ export class CandidateDetailsComponent implements OnInit {
       for (const [i, exp] of experienceData.entries()) {
         const expForm = i === 0 ? this.createxperienceFormArray(true) : this.createAdditionalExperienceFormArray();
         const cityID = exp?.city ? cityMap.get(exp.city.toLowerCase()) : null;
-        let industryID = null;
+        let industryID: number | null = null;
         if (exp?.industry) {
           const industryName = exp.industry.toLowerCase().trim();
           const matchedIndustry = (this.masterData?.industries || []).find(
@@ -2187,14 +2187,14 @@ export class CandidateDetailsComponent implements OnInit {
       const eduForm = this.createEducationalQualificationArray();
       const parsedDegreeName = (edu?.degree || '').toLowerCase().trim();
       const matchedDegree = degreeMap.get(parsedDegreeName);
-      let startYearDate = null;
+      let startYearDate: Date | null = null;
       if (edu?.startDate) {
         const match = String(edu.startDate).match(/\d{4}/);
         if (match) {
           startYearDate = new Date(parseInt(match[0]), 0, 1);
         }
       }
-      let endYearDate = null;
+      let endYearDate: Date | null = null;
       if (edu?.endDate) {
         const match = String(edu.endDate).match(/\d{4}/);
         if (match) {
@@ -3555,7 +3555,7 @@ export class CandidateDetailsComponent implements OnInit {
     const transformSkills = (skills: any) => {
       const uniqueSkills = new Map();
       skills.forEach((skill: any) => {
-        let skillID = null;
+        let skillID: string | number | null = null;
         if (skill && skill.skillID) {
           if (typeof skill.skillID === 'object' && skill.skillID !== null) {
             skillID = skill.skillID.value;
@@ -3563,8 +3563,8 @@ export class CandidateDetailsComponent implements OnInit {
             skillID = skill.skillID;
           }
         }
-        if (skillID && skillID.toString().trim() !== '') {
-          uniqueSkills.set(skillID.toString(), skill);
+        if (skillID && String(skillID).trim() !== '') {
+          uniqueSkills.set(String(skillID), skill);
         }
       });
       return Array.from(uniqueSkills.values()).map((skill: any) => {
