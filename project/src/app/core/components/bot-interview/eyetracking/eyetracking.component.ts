@@ -5,10 +5,11 @@ import { isPlatformBrowser } from '@angular/common';
 import { BotViolationTrackingService, EyeTrackingViolation } from '../../../../shared/services/bot-violationtracking.service';
 import { MediaPipeService } from '../../../../shared/services/mediapipe.service';
 import { FaceDetectionWorkerService, FaceDetectionResult } from '../../../../shared/services/face-detection-worker.service';
-import { FaceMesh } from '@mediapipe/face_mesh';
-import { Camera } from '@mediapipe/camera_utils';
 import { EYETRACKING_CONFIG } from '../../../config/eyetracking.config';
 import { MEDIAPIPE_CONFIG } from '../../../config/mediapipe.config';
+
+type FaceMesh = any;
+type Camera = any;
 
 interface EyeTrackingData {
   isLookingAtScreen: boolean;
@@ -1292,6 +1293,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
 
     try {
+      // Dynamically import Camera only in browser
+      const { Camera } = await import('@mediapipe/camera_utils');
+      
       // Use npm package Camera (NO CDN dependency)
       this.camera = new Camera(this.currentVideoElement, {
         onFrame: async (): Promise<void> => {

@@ -1,7 +1,8 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { FaceMesh } from '@mediapipe/face_mesh';
 import { MEDIAPIPE_CONFIG } from '../../core/config/mediapipe.config';
+
+type FaceMesh = any;
 
 export interface MediaPipeOptions {
   maxNumFaces?: number;
@@ -86,8 +87,11 @@ export class MediaPipeService {
   }
 
   private async initializeFaceMesh(options?: MediaPipeOptions): Promise<FaceMesh> {
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       try {
+        // Dynamically import MediaPipe only in browser
+        const { FaceMesh } = await import('@mediapipe/face_mesh');
+        
         // Import from npm package - NOT window.FaceMesh from CDN
         const faceMesh = new FaceMesh({
           locateFile: (file: string) => {
