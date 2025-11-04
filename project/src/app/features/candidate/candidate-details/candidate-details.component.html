@@ -131,7 +131,10 @@
               (mobileVerifiedStatus)="onMobileVerified($event)" 
               maxlength="10">
             </app-country-picker>
-
+            <div *ngIf="candidateFormGroup.get('phoneNumber')?.invalid && candidateFormGroup.get('phoneNumber')?.touched" class="error-message">
+              <small *ngIf="candidateFormGroup.get('phoneNumber')?.errors?.['required']" style="color: #dc3545; font-size: 12px;">Phone number is required</small>
+              <small *ngIf="candidateFormGroup.get('phoneNumber')?.errors?.['invalidPhoneNumber']" style="color: #dc3545; font-size: 12px;">Please enter a valid phone number (8-15 digits)</small>
+            </div>
           </div>
           <div class="form-group">
             <label for="country">Country<span class="required">*</span></label>
@@ -145,7 +148,7 @@
               customClass="disabled-field">
             </app-custom-dropdown>
           </div>
-          <div class="form-group" style="height: 39px;">
+          <div class="form-group">
             <label class="form-label">State<span class="required">*</span></label>
             <app-custom-dropdown 
               [options]="stateOptions" 
@@ -156,6 +159,9 @@
               (selectionChange)="onStateChange($event)"
               [ngClass]="{'error-field': candidateFormGroup.get('stateID')?.invalid && candidateFormGroup.get('stateID')?.touched && !candidateFormGroup.get('stateID')?.value && !isParsedResumeFlow}">
             </app-custom-dropdown>
+            <div *ngIf="candidateFormGroup.get('stateID')?.invalid && candidateFormGroup.get('stateID')?.touched && !candidateFormGroup.get('stateID')?.value" class="error-message">
+              <small style="color: #dc3545; font-size: 12px;">State is required</small>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label">City<span class="required">*</span></label>
@@ -168,6 +174,9 @@
               (selectionChange)="onCityChange($event)"
               [ngClass]="{'error-field': candidateFormGroup.get('cityID')?.invalid && candidateFormGroup.get('cityID')?.touched && !candidateFormGroup.get('cityID')?.value && !isParsedResumeFlow}">
             </app-custom-dropdown>
+            <div *ngIf="candidateFormGroup.get('cityID')?.invalid && candidateFormGroup.get('cityID')?.touched && !candidateFormGroup.get('cityID')?.value" class="error-message">
+              <small style="color: #dc3545; font-size: 12px;">City is required</small>
+            </div>
           </div>
           <div class="form-group">
             <label for="postalCode">Postal Code</label>
@@ -231,7 +240,7 @@
         <!-- No Back button on first page -->
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid || isPhoneNumberInvalid()" (click)="onNext()">
+        <button type="button" class="btn btn-success" [disabled]="!isBasicDetailsFormValid" (click)="onNext()">
           Next
         </button>
       </div>
