@@ -148,6 +148,8 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
+  mask-mode: alpha;
+  -webkit-mask-mode: alpha;
 }
 
 .star-icon.small {
@@ -156,7 +158,8 @@
 }
 
 .star-icon.filled {
-  background-color: #EDCA05;
+  background-color: #EDCA05 !important;
+  background-image: none;
 }
 
 .hint-chip {

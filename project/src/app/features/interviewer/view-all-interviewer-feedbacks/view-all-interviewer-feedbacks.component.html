@@ -21,8 +21,7 @@
             </div>
           </div>
           <div class="stars large">
-            <span class="star-icon" *ngFor="let s of [1,2,3,4,5]"
-              [class.filled]="s <= math.round(overallRating)"></span>
+            <span class="star-icon" *ngFor="let s of [1,2,3,4,5]" [class.filled]="s <= roundedOverallRating"></span>
           </div>
           <div class="hint-chip">
             <div class="chip-title">Brilliant Performance !</div>
@@ -68,7 +67,7 @@
                 <div class="name">{{f.name}} <span class="at">• {{f.company}}</span></div>
               </div>
               <div class="stars rating">
-                <span class="star-icon" *ngFor="let s of [1,2,3,4,5]" [class.filled]="s <= f.rating"></span>
+                <span class="star-icon" *ngFor="let s of [1,2,3,4,5]" [class.filled]="s <= math.round(f.rating)"></span>
               </div>
             </div>
             <div class="content">{{f.content}}</div>
@@ -76,6 +75,11 @@
               <div class="date">{{f.date}}</div>
             </div>
           </article>
+        </div>
+        <div *ngIf="totalPages > 1" class="d-flex justify-content-center mb-2 mt-3">
+          <app-custom-pagination [currentPage]="currentPage" [totalPages]="totalPages"
+            (pageChange)="onPageChange($event)" style="width: 100%;">
+          </app-custom-pagination>
         </div>
       </div>
     </div>

@@ -178,8 +178,20 @@ export class InterviewerService {
     return this.http.get<any>(url);
   }
 
-  getallfeedbackforuser(userID: number): Observable<any> {
-    return this.http.get<any>(`${environment.aggBaseUrl}/Interviewer/getinterviewerfeedbacks?userID=${userID}`);
+  getinterviewerrating(payload: { userID: number, pageOffSet?: number, pageSize?: number, sortBy?: string }): Observable<any> {
+    let params = new HttpParams().set('userID', payload.userID.toString());
+
+    if (payload.pageOffSet !== undefined) {
+      params = params.set('pageOffSet', payload.pageOffSet.toString());
+    }
+    if (payload.pageSize !== undefined) {
+      params = params.set('pageSize', payload.pageSize.toString());
+    }
+    if (payload.sortBy !== undefined) {
+      params = params.set('sortBy', payload.sortBy);
+    }
+
+    return this.http.get<any>(`${environment.aggBaseUrl}/Interviewer/getinterviewerrating`, { params });
   }
 }
 

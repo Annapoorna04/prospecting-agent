@@ -783,14 +783,19 @@
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
+  /* Fallback to background-image in case mask is unsupported */
   background-image: url('/assets/images-v2/rating-star.svg');
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
+  mask-mode: alpha;
+  -webkit-mask-mode: alpha;
 }
 
-.star-icon.filled {
-  background-color: #EDCA05;
+.star-icon.filled,
+.rating-stars .star-icon.filled {
+  background-color: #EDCA05 !important;
+  background-image: none;
 }
 
 .star {

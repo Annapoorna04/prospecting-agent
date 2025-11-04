@@ -113,22 +113,21 @@
                                     <div class="rating-left-section">
                                         <div class="rating-display">
                                             <div class="rating-score-wrapper">
-                                                <span class="rating-number">4.3</span>
+                                                <span class="rating-number">{{overallRating | number:'1.1-1'}}</span>
                                                 <span class="rating-max">/5</span>
                                             </div>
                                             <div class="rating-stars">
-                                                <span class="star-icon" *ngFor="let s of [1,2,3,4,5]"
-                                                    [class.filled]="s <= 4"></span>
+                                                <span *ngFor="let s of [1,2,3,4,5]; let i = index" class="star-icon"
+                                                    [class.filled]="overallRating > 0 && s <= roundedOverallRating"></span>
                                             </div>
-                                            <div class="rating-count">31 Ratings</div>
+                                            <div class="rating-count">{{totalReviews}} {{totalReviews === 1 ? 'Rating' :
+                                                'Ratings'}}</div>
                                         </div>
                                     </div>
                                     <div class="rating-divider"></div>
                                     <div class="rating-right-section">
                                         <div class="feedback-message-box">
-                                            <p class="feedback-message">Brilliant Performance! Recruiters are liking
-                                                your
-                                                interview skills. Keep it up.</p>
+                                            <p class="feedback-message">{{feedbackMessage || 'Loading...'}}</p>
                                         </div>
                                     </div>
                                 </div>
