@@ -1,0 +1,83 @@
+<hb-header-navbar feature="interviewer"></hb-header-navbar>
+
+<div class="feedbacks-page">
+  <div class="container-fluid" style="background: #FCFCFC;">
+    <div class="page-title-row">
+      <button class="back-btn" routerLink="/interviewer/view-profile">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span class="page-title">All Feedbacks</span>
+      </button>
+    </div>
+
+    <div class="content-grid">
+      <!-- Left column: two stacked cards matching design -->
+      <aside class="left-cards">
+        <!-- Interview Rating card -->
+        <div class="rating-card">
+          <div class="card-title">Interview Rating</div>
+          <div class="rating-row">
+            <div class="rating-value">
+              {{overallRating | number:'1.1-1'}}<span class="slash">/5</span>
+            </div>
+          </div>
+          <div class="stars large">
+            <span class="star-icon" *ngFor="let s of [1,2,3,4,5]"
+              [class.filled]="s <= math.round(overallRating)"></span>
+          </div>
+          <div class="hint-chip">
+            <div class="chip-title">Brilliant Performance !</div>
+            <div class="chip-desc">Recruiters are liking your interview skills. Keep it up.</div>
+          </div>
+        </div>
+
+        <!-- Total Rating distribution card -->
+        <div class="distribution-card">
+          <div class="card-header">
+            <div class="card-title">Total Rating</div>
+            <div class="total-count">{{totalReviews}}</div>
+          </div>
+          <div class="distribution mt-3">
+            <div class="dist-row" *ngFor="let r of ratingsBreakdown | slice:0:5; let i = index">
+              <div class="left">
+                <span class="num">{{r.stars}}</span>
+                <span class="star-icon small filled"></span>
+              </div>
+              <div class="track"><span class="fill" [style.width.%]="(r.count / totalReviews) * 100"></span></div>
+              <div class="right">{{r.count}}</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right list -->
+      <div>
+        <div class="list-controls">
+          <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+            <span style="white-space: nowrap;">Sort by:</span>
+            <app-custom-dropdown [options]="sortByOption" [optionLabel]="'name'" [optionValue]="'value'"
+              [selectedOption]="selectedSortBy" (selectionChange)="onChangeSortBy($event)" [placeholder]="'Sort by'"
+              [showCheckmark]="true" [searchable]="false" style="width: 178px;">
+            </app-custom-dropdown>
+          </div>
+        </div>
+        <div class="feedback-list">
+          <article class="feedback-card" *ngFor="let f of feedbacks">
+            <div class="header">
+              <div class="avatar">{{f.name[0]}}</div>
+              <div class="info">
+                <div class="name">{{f.name}} <span class="at">• {{f.company}}</span></div>
+              </div>
+              <div class="stars rating">
+                <span class="star-icon" *ngFor="let s of [1,2,3,4,5]" [class.filled]="s <= f.rating"></span>
+              </div>
+            </div>
+            <div class="content">{{f.content}}</div>
+            <div class="footer">
+              <div class="date">{{f.date}}</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -10,6 +10,7 @@ import { InterviewerProfileComponent } from './interviewer-profile/interviewer-p
 import { FinanceComponent } from './finance/finance.component';
 import { unsavedChangesGuard } from '../../core/guards/unsaved-changes.guard';
 import { InterviewsTabComponent } from './interviews-tab/interviews-tab.component';
+import { ViewAllInterviewerFeedbacksComponent } from './view-all-interviewer-feedbacks/view-all-interviewer-feedbacks.component';
 
 const routes: Routes = [
   { path: 'dashboard', component: InterviewerDashboardComponent },
@@ -30,7 +31,8 @@ const routes: Routes = [
     component: InterviewerViewFeedComponent,
   },
   { path: 'view-interview/:id', component: ViewInterviewComponent },
-  { path: 'finance', component: FinanceComponent }
+  { path: 'finance', component: FinanceComponent },
+  { path: 'view-all-feedbacks', component: ViewAllInterviewerFeedbacksComponent }
 ];
 
 @NgModule({

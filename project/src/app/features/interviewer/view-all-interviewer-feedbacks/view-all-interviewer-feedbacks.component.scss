@@ -1,0 +1,382 @@
+.feedbacks-page {
+  background: #fafbff;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.page-title-row {
+  display: flex;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page-title {
+  color: #222;
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 130%;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+}
+
+.left-cards {
+  position: sticky;
+  top: 92px;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 320px;
+}
+
+.rating-card,
+.distribution-card {
+  border-radius: 24px;
+  border: 1px solid #E6E6E6;
+  background: #FFF;
+  padding: 16px;
+}
+
+.card-title {
+  color: #101828;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+/* Ensure Total Rating title matches Heading4 */
+.distribution-card .card-title {
+  color: #101828;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+/* Center the Interview Rating title */
+.rating-card .card-title {
+  text-align: left;
+  width: 100%;
+  display: block;
+}
+
+.rating-row {
+  margin-top: 6px;
+}
+
+.rating-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rating-row {
+  display: flex;
+  justify-content: center;
+}
+
+.rating-value {
+  color: #0FBB00;
+  font-family: Poppins;
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.rating-value .slash {
+  color: #0FBB00;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin-left: 4px;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 4px;
+  margin: 6px 0 4px 0;
+}
+
+.stars.large {
+  display: flex;
+  justify-content: center;
+}
+
+.star-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  background-color: #D9D9D9;
+  -webkit-mask-image: url('/assets/images-v2/rating-star.svg');
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  mask-image: url('/assets/images-v2/rating-star.svg');
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  /* Fallback to background-image in case mask is unsupported */
+  background-image: url('/assets/images-v2/rating-star.svg');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.star-icon.small {
+  width: 12px;
+  height: 12px;
+}
+
+.star-icon.filled {
+  background-color: #EDCA05;
+}
+
+.hint-chip {
+  margin-top: 10px;
+  background: #f1f7ff;
+  border: 1px solid #e0edff;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.hint-chip .chip-title {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.hint-chip .chip-desc {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.total-count {
+  color: #101828;
+  text-align: right;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.distribution {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.dist-row .left {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #111827;
+  font-weight: 600;
+}
+
+.dist-row .left .num {
+  color: #AAA;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  width: 16px;
+}
+
+.dist-row .left .star {
+  display: none;
+}
+
+.track {
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.track .fill {
+  display: block;
+  height: 100%;
+  background: #f5b301;
+}
+
+.dist-row .right {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+/* Specific overrides for distribution rows */
+.distribution .dist-row .left .star-icon.small.filled {
+  background-color: #878787 !important;
+}
+
+.distribution .dist-row .right {
+  color: #444;
+  text-align: center;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.feedback-list {
+  border-radius: 16px;
+  border: 1px solid #E9E9E9;
+  background: #FFF;
+  padding: 16px;
+}
+
+.list-controls {
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.list-controls select {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.feedback-card {
+  padding: 16px;
+  border: 1px solid #C6C6C6;
+  margin-bottom: 12px;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  padding-bottom: 32px;
+}
+
+.feedback-card .header {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.feedback-card .header .rating {
+  justify-self: end;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4f46e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.info .name {
+  color: #101828;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+  /* 183.333% */
+}
+
+.info .name .at {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.stars-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stars-date .date {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.feedback-card .content {
+  color: #444;
+  font-family: Poppins;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+  /* 157.143% */
+  margin-left: calc(40px + 12px);
+}
+
+.feedback-card .footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.feedback-card .footer .date {
+  color: #797979;
+  text-align: right;
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+  /* 183.333% */
+}
+
+@media (max-width: 992px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .left-cards {
+    position: static;
+  }
+}

@@ -177,6 +177,10 @@ export class InterviewerService {
     const url = `${environment.aggBaseUrl}/ScheduleInterview/getavailability?userID=${this.loginData?.companyID ? this.loginData?.userID : this.loginData.user.userID}`;
     return this.http.get<any>(url);
   }
+
+  getallfeedbackforuser(userID: number): Observable<any> {
+    return this.http.get<any>(`${environment.aggBaseUrl}/Interviewer/getinterviewerfeedbacks?userID=${userID}`);
+  }
 }
 
 export type interviewFeedPayload = {
