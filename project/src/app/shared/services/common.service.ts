@@ -580,6 +580,11 @@ export class CommonService {
   getJobSuggestions(searchParam: string): Observable<any> {
     return this.http.get(`${environment.aggBaseUrl}/Candidate/jobsuggestions?searchParam=${searchParam}`);
   }
+
+  setInterviewerRating(requestPayload: any): Observable<any> {
+    const url = `${environment.apiUrl}/Common/setinterviewerrating`;
+    return this.http.post<any>(url, requestPayload);
+  }
 }
 
 export type ContactUsPost = Prettier<DataResponseType<ContactUsFormGroup>>

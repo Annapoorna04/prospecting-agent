@@ -2,6 +2,7 @@ import { Component, ElementRef, Inject, OnInit, PLATFORM_ID, Renderer2, ViewChil
 import { Panel } from 'primeng/panel';
 import { LoadingSpinnerService } from '../../../shared/services/loading-spinner.service';
 import { PostJobService } from '../job-post/post-job.service';
+import { CommonService } from '../../../shared/services/common.service';
 import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { IMasterData } from '../../../shared/models/master-data.model';
 import { IAppState } from '../../../core/store/core.state';
@@ -85,6 +86,11 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   skillsFilterListMaster: any = []
   numberModal = false
   seletedNumber: any
+  showFeedbackModal = false
+  feedbackRating = 0
+  hoverRating = 0
+  feedbackDescription = ''
+  selectedInterviewer: any = null
 
   filterForm: FormGroup = new FormGroup({})
   masterData: IMasterData = getDefaultMasterData();
@@ -135,6 +141,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
+    private commonService: CommonService,
     private fb: FormBuilder,
     private router: Router,
     private store: Store<IAppState>,
@@ -593,6 +600,63 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
     }
+  }
+
+  openFeedbackModal(interviewer: any) {
+    this.selectedInterviewer = interviewer;
+    this.feedbackRating = 0;
+    this.hoverRating = 0;
+    this.feedbackDescription = '';
+    this.showFeedbackModal = true;
+  }
+
+  closeFeedbackModal() {
+    this.showFeedbackModal = false;
+    this.selectedInterviewer = null;
+    this.feedbackRating = 0;
+    this.hoverRating = 0;
+    this.feedbackDescription = '';
+  }
+
+  setRating(rating: number) {
+    this.feedbackRating = rating;
+  }
+
+  submitFeedback() {
+    if (this.feedbackRating === 0) {
+      this.loader.showLoading();
+      setTimeout(() => {
+        this.loader.hideLoading();
+      }, 100);
+      return;
+    }
+
+    const payload = {
+      interviewerRatingID: 0,
+      interviewerID: this.selectedInterviewer.id,
+      companyUserID: this.loginData.userID,
+      feedbackDescription: this.feedbackDescription || '',
+      rating: this.feedbackRating,
+      createdDate: new Date().toISOString(),
+      modifiedDate: new Date().toISOString()
+    };
+
+    this.loader.showLoading();
+    this.commonService.setInterviewerRating(payload).subscribe({
+      next: (response: any) => {
+        this.loader.hideLoading();
+        this.closeFeedbackModal();
+      },
+      error: (err: any) => {
+        this.loader.hideLoading();
+      }
+    });
+  }
+
+  shouldShowFeedbackButton(interviewer: any): boolean {
+    const hasNoRatingCount = !interviewer?.totalRatingCount || interviewer?.totalRatingCount === 0;
+    const hasNoRating = !interviewer?.rating || interviewer?.rating === null || interviewer?.rating === undefined;
+    return hasNoRatingCount && hasNoRating;
   }
 
 }

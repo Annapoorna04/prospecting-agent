@@ -233,6 +233,27 @@
   font-weight: 400;
 }
 
+.rating-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.star-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.rating-text {
+  color: var(--Text-Paragraph, #444);
+  font-family: Poppins;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
+
 // Custom dropdown styling from interviews component
 ::ng-deep .custom-dropdown {
   border-radius: 24px !important;
@@ -486,5 +507,185 @@
   
   .p-slider-track {
     background-color: #004D73 !important;
+  }
+}
+
+// Give Feedback Button Styling
+.give-feedback-btn {
+  padding: 6px 16px;
+  border-radius: 24px;
+  border: 1px solid var(--Primary-Green, #22BD52);
+  background: white;
+  color: var(--Primary-Green, #22BD52);
+  font-family: Poppins;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f0fdf4;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// Feedback Modal Styling
+::ng-deep .feedback-modal {
+  .p-dialog-content {
+    padding: 0 !important;
+    border-radius: 16px;
+  }
+
+  .p-dialog {
+    border-radius: 16px;
+  }
+}
+
+.feedback-modal-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.feedback-illustration {
+  width: 100%;
+  max-width: 280px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0;
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+.feedback-question {
+  font-family: Poppins;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2B2B2B;
+  text-align: center;
+  margin: 0;
+}
+
+.star-rating-container {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.star-icon {
+  font-size: 32px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #D0D5DD;
+
+  i {
+    font-size: 32px;
+  }
+
+  &.filled i,
+  &:hover i {
+    color: #FFA500;
+  }
+
+  .pi-star-fill {
+    color: #FFA500;
+  }
+
+  .pi-star {
+    color: #D0D5DD;
+  }
+}
+
+.feedback-textarea-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-textarea-label {
+  font-family: Poppins;
+  font-size: 11px;
+  font-weight: 400;
+  color: #797979;
+}
+
+.feedback-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #0095FF;
+  border-radius: 8px;
+  font-family: Poppins;
+  font-size: 13px;
+  color: #2B2B2B;
+  resize: vertical;
+  min-height: 90px;
+
+  &::placeholder {
+    color: #D0D5DD;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #0095FF;
+    box-shadow: 0 0 0 2px rgba(0, 149, 255, 0.1);
+  }
+}
+
+.feedback-actions {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedback-cancel-btn,
+.feedback-submit-btn {
+  flex: 1;
+  padding: 10px 20px;
+  border-radius: 24px;
+  font-family: Poppins;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.feedback-cancel-btn {
+  background: white;
+  border: 1px solid #22BD52;
+  color: #22BD52;
+
+  &:hover {
+    background-color: #f0fdf4;
+  }
+}
+
+.feedback-submit-btn {
+  background: #22BD52;
+  color: white;
+
+  &:hover {
+    background-color: #1da845;
+  }
+
+  &:disabled {
+    background-color: #D0D5DD;
+    cursor: not-allowed;
   }
 }

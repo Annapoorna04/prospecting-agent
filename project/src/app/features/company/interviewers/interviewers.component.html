@@ -76,11 +76,22 @@
                                                     <img src="assets/images-v2/Dollarimage.svg" alt="dollar" class="dollar-icon">
                                                     <span class="hourly-rate-text">${{ appliedListData.hourlyRate }}/hr</span>
                                                 </div>
+
+                                                <div *ngIf="appliedListData?.rating && appliedListData?.totalRatingCount > 0"
+                                                    class="rating-pill">
+                                                    <img src="assets/images-v2/Interviewer_star.svg" alt="star" class="star-icon">
+                                                    <span class="rating-text">{{ appliedListData.rating | number:'1.1-1' }}</span>
+                                                </div>
                                             </div>
 
                                             <div class="d-flex align-items-center gap-2">
+                                                <button *ngIf="shouldShowFeedbackButton(appliedListData)" 
+                                                    (click)="openFeedbackModal(appliedListData)" 
+                                                    class="give-feedback-btn">
+                                                    Give Feedback
+                                                </button>
                                                 <button (click)="redirectTo(appliedListData)"
-                                                    style="padding: 6px 16px; border: 1px solid #22BD52; border-radius: 20px; background: white; color: #22BD52; font-size: 12px;">
+                                                class="give-feedback-btn">
                                                     View profile
                                                 </button>
                                             </div>
@@ -245,6 +256,46 @@
 
             </ng-template>
 
+        </p-dialog>
+
+        <!-- Feedback Modal -->
+        <p-dialog [(visible)]="showFeedbackModal" [modal]="true"
+            [style]="{width: '480px', maxWidth: '90vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false"
+            [showHeader]="false" styleClass="feedback-modal">
+            <ng-template pTemplate="body">
+                <div class="feedback-modal-content">
+                    <div class="feedback-illustration">
+                        <img src="assets/images-v2/feedbacktracking.svg" alt="Feedback Illustration">
+                    </div>
+                    
+                    <h2 class="feedback-question">How was your experience with the Interviewer?</h2>
+                    
+                    <div class="star-rating-container">
+                        <span *ngFor="let star of [1,2,3,4,5]" 
+                            class="star-icon" 
+                            [class.filled]="star <= feedbackRating"
+                            (click)="setRating(star)"
+                            (mouseenter)="hoverRating = star"
+                            (mouseleave)="hoverRating = 0">
+                            <i class="pi" [ngClass]="(hoverRating >= star || feedbackRating >= star) ? 'pi-star-fill' : 'pi-star'"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="feedback-textarea-container">
+                        <label class="feedback-textarea-label">Add details (please avoid sensitive information)</label>
+                        <textarea 
+                            class="feedback-textarea" 
+                            [(ngModel)]="feedbackDescription"
+                            placeholder="Start writing here..."
+                            rows="5"></textarea>
+                    </div>
+                    
+                    <div class="feedback-actions">
+                        <button class="feedback-cancel-btn" (click)="closeFeedbackModal()">Cancel</button>
+                        <button class="feedback-submit-btn" (click)="submitFeedback()">Submit Feedback</button>
+                    </div>
+                </div>
+            </ng-template>
         </p-dialog>
 
     </div>
