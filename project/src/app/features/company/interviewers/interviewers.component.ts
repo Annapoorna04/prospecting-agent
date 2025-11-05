@@ -137,7 +137,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   currentPage: number = 1;
   public routerSubscription: Subscription | undefined;
   private searchSubscription: Subscription | undefined;
-  showExtraType: boolean = false; // For showing more/less interviewer types
+  showExtraType: boolean = false; 
+
   constructor(private loader: LoadingSpinnerService,
     private userService: UserService,
     private service: PostJobService,
@@ -292,10 +293,12 @@ export class InterviewersComponent implements OnInit, OnDestroy {
 
   fetchAllInterviewers() {
     this.loader.showLoading()
+    const payload = { ...this.filterForm.value };
+    
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem("interviewers-filter",JSON.stringify(this.filterForm.value));
     }
-    this.service.getAllInterviewers(this.filterForm.value).subscribe({
+    this.service.getAllInterviewers(payload).subscribe({
       next: (data: any) => {
         Object.keys(data.data).forEach((key: any) => {
           if (Array.isArray(data.data[key])) {
@@ -303,8 +306,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
           }
         })
         this.paginationArray = []
-        this.candidateList = []
-        this.candidateList = data.data.searchInterviewersDTO
+        this.candidateList = data.data.searchInterviewersDTO || []
         this.totalRecords = data.data?.totalRecords
 
         for (let i = 1; i <= data.data.totalPages; i++) {
@@ -591,6 +593,25 @@ export class InterviewersComponent implements OnInit, OnDestroy {
     if (!isAllowed) {
       localStorage.removeItem('interviewers-filter');
     }
+  }
+
+  getSkillName(skill: any): string {
+    let skillName = skill?.skillName || '';
+    
+    // If skillName is empty, look up in master data by skillID
+    if (!skillName || skillName.trim() === '') {
+      // First try masterData.skills
+      let masterSkill = this.masterData?.skills?.find((ms: any) => Number(ms.skillID) === Number(skill.skillID));
+      
+      // If not found, try skillsFilterListMaster as fallback
+      if (!masterSkill && this.skillsFilterListMaster?.length > 0) {
+        masterSkill = this.skillsFilterListMaster.find((ms: any) => Number(ms.skillID) === Number(skill.skillID));
+      }
+      
+      skillName = masterSkill?.skillName || '';
+    }
+    
+    return skillName;
   }
 
   ngOnDestroy(): void {

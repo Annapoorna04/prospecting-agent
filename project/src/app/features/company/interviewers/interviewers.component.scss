@@ -254,6 +254,28 @@
   font-weight: 500;
 }
 
+.skills-container {
+  margin-left: -64px;
+}
+
+.skill-tag {
+  display: inline-flex;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: #E8F4FF;
+  color: var(--Blue-500, #004D73);
+  font-family: Poppins;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.skill-tag.more-skills {
+  background: #F5F5F5;
+  color: #666;
+}
+
 // Custom dropdown styling from interviews component
 ::ng-deep .custom-dropdown {
   border-radius: 24px !important;

@@ -114,13 +114,23 @@
                                                 <div style="font-size: 12px;">{{ appliedListData?.designation ? (appliedListData?.designation | customtitlecase) : 'N/A' }}</div>
                                             </div>
                                             <div>
-                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Registration Date</div>
-                                                <div style="font-size: 12px;">{{ appliedListData?.createdDate | date:"mediumDate" }}</div>
+                                                <div style="font-size: 11px; color: #797979; margin-right: 100px;">Total Interviews taken</div>
+                                                <div style="font-size: 12px;">{{ appliedListData?.interviewTakenCount ?? 0 }}</div>
                                             </div>
                                             <div>
                                                 <div style="font-size: 11px; color: #797979; margin-right: 100px;">Current Location</div>
                                                 <div style="font-size: 12px;">{{ appliedListData?.location ? (appliedListData?.location | customtitlecase) : 'N/A' }}</div>
                                             </div>
+                                        </div>
+
+                                        <div *ngIf="appliedListData?.skills && appliedListData?.skills?.length > 0" 
+                                            class="skills-container d-flex flex-wrap gap-2">
+                                            <ng-container *ngFor="let skill of appliedListData?.skills?.slice(0, 8)">
+                                                <span class="skill-tag" *ngIf="getSkillName(skill)">{{ getSkillName(skill) }}</span>
+                                            </ng-container>
+                                            <span *ngIf="appliedListData?.skills?.length > 8" class="skill-tag more-skills">
+                                                {{ appliedListData?.skills?.length - 8 }} more..
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
