@@ -466,22 +466,6 @@ export class CandidateDetailsComponent implements OnInit {
         }
       });
     }
-    
-    // Watch for stateID and cityID changes from dropdown
-    this.candidateFormGroup.get('stateID')?.valueChanges.subscribe((value: any) => {
-      if (value !== null && value !== undefined && value !== '') {
-        this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
-        this.cd.detectChanges();
-      }
-    });
-    
-    this.candidateFormGroup.get('cityID')?.valueChanges.subscribe((value: any) => {
-      if (value !== null && value !== undefined && value !== '') {
-        this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-        this.cd.detectChanges();
-      }
-    });
-    
     this.filteredSkillOptions = this.skillOptions;
     this.router.events
       .pipe(filter((event: any) => event instanceof NavigationEnd))
@@ -1325,7 +1309,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.defaultPhoneCountryCode = e.countryCode;
     }
     this.candidateFormGroup?.get('phoneNumber')?.setValue(e.number);
-    this.candidateFormGroup?.get('phoneNumber')?.updateValueAndValidity();
     this.isMobileValid = e.validNumber;
     this.handlePhoneCountrySelection(e);
     if (!this.isRestoringFormData && !this.preservedFormData) {
@@ -1335,7 +1318,6 @@ export class CandidateDetailsComponent implements OnInit {
         this.verifiedPhoneNumber = '';
       }
     }
-    this.cd.detectChanges();
   }
   private handlePhoneCountrySelection(e: any) {
     if (this.isRestoringFormData) {
@@ -1489,36 +1471,25 @@ export class CandidateDetailsComponent implements OnInit {
   }
   onStateChange(option: any) {
     let stateId: any = null;
-    if (option && typeof option === 'object' && option.value !== undefined) {
+    if (option && typeof option === 'object' && option.value) {
       stateId = option.value;
     } else if (option && (typeof option === 'number' || typeof option === 'string')) {
       stateId = option;
-    } else if (option === null || option === undefined) {
+    } else if (option === null) {
       this.candidateFormGroup.get('stateID')?.setValue(null);
       this.candidateFormGroup.get('cityID')?.setValue(null);
       this.cities = [];
       this.cityOptions = [];
       this.selectedCity = null;
-      this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-      this.cd.detectChanges();
       return;
-    } else {
-      // Try to extract value from unknown format
-      if (option && typeof option === 'object') {
-        // Try common property names
-        stateId = option.id || option.stateID || option.StateID || option.value || option;
-      }
     }
-    
-    if (stateId !== null && stateId !== undefined) {
+    if (stateId) {
       this.candidateFormGroup.get('stateID')?.setValue(stateId);
       this.candidateFormGroup.get('stateID')?.markAsTouched();
       this.candidateFormGroup.get('stateID')?.updateValueAndValidity();
       this.setCities(stateId);
       setTimeout(() => {
         this.setCities(stateId);
-        this.cd.detectChanges();
       }, 500);
     }
   }
@@ -1811,17 +1782,6 @@ export class CandidateDetailsComponent implements OnInit {
         this.filledFormPopup = true;
         this.endParsingAnimation();
         this.loadingResume = false;
-        
-        // Force validation update after parsing completes
-        setTimeout(() => {
-          if (this.candidateFormGroup) {
-            Object.keys(this.candidateFormGroup.controls).forEach(key => {
-              this.candidateFormGroup.get(key)?.updateValueAndValidity();
-            });
-            this.candidateFormGroup.updateValueAndValidity();
-            this.cd.detectChanges();
-          }
-        }, 500);
       },
       error: () => {
         this.toastService.add({ severity: 'error', summary: 'Error', detail: this.userService.getErrorMassage() });
@@ -2043,18 +2003,10 @@ export class CandidateDetailsComponent implements OnInit {
     } else {
       this.candidateFormGroup.get('cityID')?.markAsUntouched();
     }
-    // Update all form controls validation after parsing
-    Object.keys(this.candidateFormGroup.controls).forEach(key => {
-      this.candidateFormGroup.get(key)?.updateValueAndValidity();
-    });
-    
     this.candidateFormGroup.updateValueAndValidity();
-    
     setTimeout(() => {
       this.cd.detectChanges();
-      // Force another validation check after change detection
-      this.candidateFormGroup.updateValueAndValidity();
-    }, 100);
+    }, 0);
     if (this.parserDetails?.skills) {
       const matchedSkills = (this.parserDetails.skills || []).map((skill: any) => {
         const skillNameLower = (skill.skill ?? '').toLowerCase().trim();
@@ -2472,76 +2424,6 @@ export class CandidateDetailsComponent implements OnInit {
       this.verifiedPhoneNumber = '';
     }
   }
-  get isBasicDetailsFormValid(): boolean {
-    if (!this.candidateFormGroup) return false;
-    
-    try {
-      // Get all required field values
-      const firstName = this.candidateFormGroup.get('firstName')?.value;
-      const lastName = this.candidateFormGroup.get('lastName')?.value;
-      const email = this.candidateFormGroup.get('email')?.value;
-      const phoneNumber = this.candidateFormGroup.get('phoneNumber')?.value;
-      const countryID = this.candidateFormGroup.get('countryID')?.value;
-      const stateID = this.candidateFormGroup.get('stateID')?.value;
-      const cityID = this.candidateFormGroup.get('cityID')?.value;
-      
-      // Helper function to check if value exists and is not empty
-      const hasValue = (val: any): boolean => {
-        if (val === null || val === undefined) return false;
-        
-        // Handle string values
-        if (typeof val === 'string') {
-          const trimmed = val.trim();
-          return trimmed !== '' && trimmed !== '0'; // Empty string or '0' is invalid
-        }
-        
-        // Handle number values
-        if (typeof val === 'number') {
-          return val > 0; // IDs must be positive numbers
-        }
-        
-        // Handle object values (might be from dropdown component)
-        if (typeof val === 'object') {
-          // If it's an object with a value property, extract it
-          if (val.value !== undefined) {
-            return hasValue(val.value); // Recursively check the value property
-          }
-          // If it's an object with an id property, check that
-          if (val.id !== undefined) {
-            return hasValue(val.id);
-          }
-          // If it's an empty object, it's invalid
-          return Object.keys(val).length > 0;
-        }
-        
-        // For any other type, consider it valid if it exists
-        return true;
-      };
-      
-      // Helper function specifically for phone (can be string or number)
-      const hasPhoneValue = (val: any): boolean => {
-        if (val === null || val === undefined) return false;
-        if (typeof val === 'string') return val.trim() !== '';
-        if (typeof val === 'number') return val.toString().trim() !== '';
-        return true;
-      };
-      
-      // Check all required fields have values
-      const hasFirstName = hasValue(firstName);
-      const hasLastName = hasValue(lastName);
-      const hasEmail = hasValue(email) && email.toString().includes('@'); // Basic email check
-      const hasPhone = hasPhoneValue(phoneNumber) && !this.isPhoneNumberInvalid();
-      const hasCountry = hasValue(countryID);
-      const hasState = hasValue(stateID);
-      const hasCity = hasValue(cityID);
-      
-      return hasFirstName && hasLastName && hasEmail && hasPhone && hasCountry && hasState && hasCity;
-    } catch (error) {
-      console.error('Error in isBasicDetailsFormValid:', error);
-      return false;
-    }
-  }
-
   isBasicDetailsInvalid(): boolean {
     return !this.candidateFormGroup.valid;
   }
@@ -2550,34 +2432,27 @@ export class CandidateDetailsComponent implements OnInit {
     const phoneControl = this.candidateFormGroup?.get('phoneNumber');
     if (!phoneControl) return false;
     
-    const phoneNumber = phoneControl.value;
-    if (!phoneNumber || phoneNumber === '' || (typeof phoneNumber === 'string' && phoneNumber.trim() === '')) {
-      return false; // Empty is handled by required validator, not this method
-    }
-    
     // Check if the phone number control has validation errors
     const errors = phoneControl.errors;
     if (errors && errors['invalidPhoneNumber']) {
       return true;
     }
     
-    // Fallback: Check if the phone number matches any valid pattern
-    const numberOnly = phoneNumber.toString().replace(/[^0-9]/g, '');
+    // Also check if the phone number doesn't match any valid pattern
+    const phoneNumber = phoneControl.value;
+    if (!phoneNumber) return false;
     
-    if (numberOnly.length < 8 || numberOnly.length > 15) {
-      return true; // Too short or too long
-    }
+    const numberOnly = phoneNumber.replace(/[^0-9]/g, '');
     
-    // Check against all valid patterns (same as phoneNumberValidator)
+    // Check against all valid patterns
     const validationRules = [
       { pattern: /^[6-9]\d{9}$/ }, // India
       { pattern: /^[2-9]\d{9}$/ }, // US/Canada
       { pattern: /^[1-9]\d{9,10}$/ }, // UK
       { pattern: /^[2-9]\d{7,8}$/ }, // UAE
-      { pattern: /^\d{8,15}$/ }, // Generic international (8-15 digits)
     ];
     
-    // If number matches any pattern, it's valid
+    // If number doesn't match any pattern, it's invalid
     const isValid = validationRules.some(rule => rule.pattern.test(numberOnly));
     return !isValid;
   }
@@ -2969,32 +2844,13 @@ export class CandidateDetailsComponent implements OnInit {
     );
   }
   onCityChange(option: any) {
-    if (option && typeof option === 'object' && option.value !== undefined) {
-      this.candidateFormGroup.get('cityID')?.setValue(option.value);
-      this.candidateFormGroup.get('cityID')?.markAsTouched();
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-      this.cd.detectChanges();
-    } else if (option && (typeof option === 'number' || typeof option === 'string')) {
-      this.candidateFormGroup.get('cityID')?.setValue(option);
-      this.candidateFormGroup.get('cityID')?.markAsTouched();
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-      this.cd.detectChanges();
-    } else if (option === null || option === undefined) {
-      this.candidateFormGroup.get('cityID')?.setValue(null);
+    if (option && option.value) {
+      this.candidateFormGroup.get('cityID').setValue(option.value);
+      this.candidateFormGroup.get('cityID').markAsTouched();
+      this.candidateFormGroup.get('cityID').updateValueAndValidity();
+    } else if (option === null) {
+      this.candidateFormGroup.get('cityID').setValue(null);
       this.selectedCity = null;
-      this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-      this.cd.detectChanges();
-    } else {
-      // Try to extract value from unknown format
-      if (option && typeof option === 'object') {
-        const cityId = option.id || option.cityID || option.CityID || option.value || option;
-        if (cityId !== null && cityId !== undefined) {
-          this.candidateFormGroup.get('cityID')?.setValue(cityId);
-          this.candidateFormGroup.get('cityID')?.markAsTouched();
-          this.candidateFormGroup.get('cityID')?.updateValueAndValidity();
-          this.cd.detectChanges();
-        }
-      }
     }
   }
   debugCityData() {
@@ -4033,7 +3889,6 @@ export class CandidateDetailsComponent implements OnInit {
       { countryCode: '+1', pattern: /^[2-9]\d{9}$/, countries: ['United States', 'Canada'] },
       { countryCode: '+44', pattern: /^[1-9]\d{9,10}$/, countries: ['United Kingdom'] },
       { countryCode: '+971', pattern: /^[2-9]\d{7,8}$/, countries: ['United Arab Emirates'] },
-      { countryCode: 'generic', pattern: /^\d{8,15}$/, countries: ['International'] }, // Generic fallback for any country
     ];
     
     // Check if the number matches any valid pattern
