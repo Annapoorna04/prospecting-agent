@@ -21,27 +21,19 @@ export class MediaPipeService {
   private retryCount = 0;
   private readonly MAX_RETRIES = MEDIAPIPE_CONFIG.RETRY.MAX_ATTEMPTS;
 
-  // Asset path configuration - points to local assets (NO CDN)
-  private readonly ASSETS_BASE_PATH = MEDIAPIPE_CONFIG.ASSETS_BASE_PATH;
-
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
   /**
-   * Get the path to MediaPipe assets
-   * Returns local path from npm package assets
+   * Get the path to MediaPipe assets from local files
    */
   private getAssetPath(file: string): string {
-    if (!isPlatformBrowser(this.platformId)) {
-      return `${this.ASSETS_BASE_PATH}/face_mesh/${file}`;
-    }
-
-    // In browser, use local assets path (no CDN)
-    return `${this.ASSETS_BASE_PATH}/face_mesh/${file}`;
+    // Use local assets copied from node_modules during build
+    return `/assets/mediapipe/face_mesh/${file}`;
   }
 
   /**
    * Initialize MediaPipe FaceMesh
-   * Uses npm package - no CDN dependency
+   * Uses CDN scripts for reliable loading
    */
   async initialize(options?: MediaPipeOptions): Promise<FaceMesh> {
     if (!isPlatformBrowser(this.platformId)) {
@@ -89,11 +81,14 @@ export class MediaPipeService {
   private async initializeFaceMesh(options?: MediaPipeOptions): Promise<FaceMesh> {
     return new Promise(async (resolve, reject) => {
       try {
-        // Dynamically import MediaPipe only in browser
-        const { FaceMesh } = await import('@mediapipe/face_mesh');
+        // Load CDN scripts first
+        await this.loadMediaPipeScripts();
         
-        // Import from npm package - NOT window.FaceMesh from CDN
-        const faceMesh = new FaceMesh({
+        // Wait for window.FaceMesh to be available
+        await this.ensureMediaPipeModelsLoaded();
+        
+        // Use window.FaceMesh from CDN
+        const faceMesh = new (window as any).FaceMesh({
           locateFile: (file: string) => {
             return this.getAssetPath(file);
           }
@@ -107,13 +102,79 @@ export class MediaPipeService {
           minTrackingConfidence: options?.minTrackingConfidence ?? MEDIAPIPE_CONFIG.DETECTION.MIN_TRACKING_CONFIDENCE
         });
 
-        // Wait a bit for FaceMesh to initialize
-        setTimeout(() => {
-          resolve(faceMesh);
-        }, 100);
+        console.log('MediaPipe FaceMesh initialized successfully via CDN');
+        resolve(faceMesh);
       } catch (error) {
         reject(error);
       }
+    });
+  }
+
+  /**
+   * Load MediaPipe scripts from local assets
+   */
+  private async loadMediaPipeScripts(): Promise<void> {
+    const scripts = [
+      '/assets/mediapipe/camera_utils/camera_utils.js',
+      '/assets/mediapipe/control_utils/control_utils.js',
+      '/assets/mediapipe/drawing_utils/drawing_utils.js',
+      '/assets/mediapipe/face_mesh/face_mesh.js'
+    ];
+
+    for (const src of scripts) {
+      await this.loadScript(src);
+    }
+  }
+
+  /**
+   * Load a single script from CDN
+   */
+  private loadScript(src: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // Check if script is already loaded
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = () => {
+        console.log(`MediaPipe script loaded: ${src}`);
+        resolve();
+      };
+      script.onerror = () => {
+        console.error(`Failed to load MediaPipe script: ${src}`);
+        reject(new Error(`Failed to load script: ${src}`));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  /**
+   * Ensure MediaPipe models are loaded and available on window object
+   */
+  private async ensureMediaPipeModelsLoaded(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const maxAttempts = 50;
+      let attempts = 0;
+
+      const checkMediaPipe = () => {
+        attempts++;
+        
+        if (typeof window !== 'undefined' && (window as any).FaceMesh && (window as any).Camera) {
+          console.log('MediaPipe models loaded successfully from CDN');
+          resolve();
+        } else if (attempts >= maxAttempts) {
+          const error = new Error('MediaPipe models failed to load within timeout period');
+          console.error(error.message);
+          reject(error);
+        } else {
+          setTimeout(checkMediaPipe, 100);
+        }
+      };
+
+      checkMediaPipe();
     });
   }
 

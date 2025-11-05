@@ -1293,10 +1293,14 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     }
 
     try {
-      // Dynamically import Camera only in browser
-      const { Camera } = await import('@mediapipe/camera_utils');
+      // Use Camera from window object (loaded via CDN)
+      const Camera = (window as any).Camera;
       
-      // Use npm package Camera (NO CDN dependency)
+      if (!Camera) {
+        throw new Error('Camera not available. MediaPipe scripts may not be loaded.');
+      }
+      
+      // Use Camera from CDN
       this.camera = new Camera(this.currentVideoElement, {
         onFrame: async (): Promise<void> => {
           // Queue frame instead of processing immediately (performance optimization)

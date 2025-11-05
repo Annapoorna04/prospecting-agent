@@ -41,12 +41,6 @@
               "@mediapipe/control_utils",
               "@mediapipe/drawing_utils"
            ],
-            "externalDependencies": [
-              "@mediapipe/camera_utils",
-              "@mediapipe/face_mesh",
-              "@mediapipe/control_utils",
-              "@mediapipe/drawing_utils"
-            ],
             "polyfills": [
               "zone.js"
             ],
