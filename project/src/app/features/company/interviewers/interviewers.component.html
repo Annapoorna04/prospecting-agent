@@ -77,7 +77,7 @@
                                                     <span class="hourly-rate-text">${{ appliedListData.hourlyRate }}/hr</span>
                                                 </div>
 
-                                                <div *ngIf="appliedListData?.rating && appliedListData?.totalRatingCount > 0"
+                                                <div *ngIf="shouldShowRating(appliedListData) && appliedListData?.rating && appliedListData?.totalRatingCount > 0"
                                                     class="rating-pill">
                                                     <img src="assets/images-v2/Interviewer_star.svg" alt="star" class="star-icon">
                                                     <span class="rating-text">{{ appliedListData.rating | number:'1.1-1' }}</span>

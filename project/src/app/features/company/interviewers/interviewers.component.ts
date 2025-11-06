@@ -255,6 +255,7 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       maxDate: [],
       sortBy: ['Experience_Asc'],
       companyID: [this.loginData.companyID],
+      companyUserID: [this.loginData.userID],
       skillNames: [[]]
     })
     this.selectDate = '';
@@ -703,9 +704,11 @@ export class InterviewersComponent implements OnInit, OnDestroy {
   }
 
   shouldShowFeedbackButton(interviewer: any): boolean {
-    const hasNoRatingCount = !interviewer?.totalRatingCount || interviewer?.totalRatingCount === 0;
-    const hasNoRating = !interviewer?.rating || interviewer?.rating === null || interviewer?.rating === undefined;
-    return hasNoRatingCount && hasNoRating;
+    return !interviewer?.isRatingFeedbackActive;
+  }
+
+  shouldShowRating(interviewer: any): boolean {
+    return interviewer?.isRatingFeedbackActive === true;
   }
 
 }
