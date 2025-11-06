@@ -1,194 +1,576 @@
-<div class="jobseeker-profile-container" style="background-color: #FCFCFC;">
-  <hb-spinner></hb-spinner>
-  <hb-header-navbar feature="company"></hb-header-navbar>
-  <div class="profile-layout">
-    <!-- Page Heading -->
-    <div class="page-heading">
-      <img src="assets/images-v2/Back.svg" alt="Back" class="back-icon" (click)="onBack()" />
-      <h1 class="jobseeker-profile-title">Interviewer profile</h1>
-    </div>
+<div class="page-container">
+    <div style="width: 100%">
+        <div *ngIf="user">
+            <hb-header-navbar feature="company"></hb-header-navbar>
+            <hb-spinner></hb-spinner>
+            <div class="container-fluid">
 
-    <div class="content-layout">
-      <!-- Left Column - Interviewer Profile (30% width) -->
-      <div class="left-column">
-        <div class="fixed-profile-summary-card">
-          <div class="profile-summary-card">
-            <div class="profile-left-section">
-              <div class="photo-container" id="interviewer-profile-container">
-                <div class="profile-image" id="interviewer-profile-image">
-                  <ng-container *ngIf="validImage && userImageUrl && !isDummyPhoto(userImageUrl); else initialsAvatar">
-                    <img [src]="userImageUrl" alt="Interviewer Profile" id="interviewer-profile-pic" />
-                  </ng-container>
-                  <ng-template #initialsAvatar>
-                    <div class="initials-avatar" [ngStyle]="{'background': getAvatarColor(user)}">
-                      {{ getInitials(user.firstName + ' ' + user.lastname) }}
+                <div class="profile-header">
+                    <a class="back-button" (click)="onBack()">
+                        <img class="back-arrow" src="assets/images-v2/arrow-left.svg" alt="Back" />
+                    </a>
+                    <h1 class="profile-title">Interviewer profile</h1>
+                </div>
+
+                <div class="row">
+                    <!-- Left Sidebar -->
+                    <div class="col-lg-4 col-md-5 col-12" style="padding-top: 0;">
+                        <!-- Profile Summary Card -->
+                        <div class="profile-card">
+                            <div class="profile-card-content">
+                                <div class="profile-main-content">
+                                    <div class="profile-details">
+                                        <div class="profile-picture-container">
+                                            <div class="profile-picture-wrapper">
+                                                <img class="profile-picture"
+                                                    [src]="validImage ? userImageUrl : images.dummy"
+                                                    alt="Profile Picture" />
+                                            </div>
+                                            <!-- Hourly Rate Button -->
+                                            <div class="hourly-rate-section"
+                                                *ngIf="userJobPreferences && userJobPreferences.length > 0 && userJobPreferences[0]?.hourlyRate">
+                                                <button class="hourly-rate-button">
+                                                    <img src="assets/images-v2/money.svg" alt="Money"
+                                                        class="money-icon" />
+                                                    <span>{{ userJobPreferences[0]?.hourlyRate }}/hr</span>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-info-section">
+                                            <div class="profile-name-section">
+                                                <h2 class="profile-name">
+                                                    {{ user.firstName | customtitlecase }} {{ user.lastname |
+                                                    customtitlecase }}
+                                                </h2>
+                                            </div>
+
+                                            <div class="profile-info">
+                                                <div class="info-item">
+                                                    <span class="material-symbols-outlined info-icon">mail</span>
+                                                    <span class="info-text">{{ user.email }}</span>
+                                                </div>
+
+                                                <div class="info-item">
+                                                    <span class="material-symbols-outlined info-icon">call</span>
+                                                    <span class="info-text">{{ user.mobile }}</span>
+                                                </div>
+
+                                                <div class="info-item"
+                                                    *ngIf="userDetails?.address || userDetails?.cityID || userDetails?.stateID || user.countryID">
+                                                    <span class="material-symbols-outlined info-icon">location_on</span>
+                                                    <span class="info-text">
+                                                        {{ userDetails?.cityID ? (userDetails.cityID | idToNamePipe :
+                                                        "cityID" | async) : '' }}{{ userDetails?.stateID ? ', ' +
+                                                        (userDetails.stateID | idToNamePipe : "stateID" | async) : ''
+                                                        }}{{ user.countryID ? ', ' + (user.countryID | idToNamePipe :
+                                                        "countryID" | async) : '' }}
+                                                    </span>
+                                                </div>
+
+                                                <div class="info-item" *ngIf="userDetails?.overallExperience">
+                                                    <span class="material-symbols-outlined info-icon">work</span>
+                                                    <span class="info-text">{{ userDetails.overallExperience }}+
+                                                        years</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Verified Account Badge -->
+                                            <div *ngIf="user.isIDVerified" class="verified-badge">
+                                                <img src="assets/images-v2/Verified_Check.svg" alt="Verified"
+                                                    class="verified-icon" />
+                                                <span class="verified-text">Verified account</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rating & Reviews Card -->
+                        <div class="rating-card">
+                            <div class="rating-card-content">
+                                <div class="rating-header">
+                                    <h3 class="rating-title">Rating & Reviews</h3>
+                                </div>
+                                <div class="rating-layout">
+                                    <div class="rating-left-section">
+                                        <div class="rating-display">
+                                            <div class="rating-score-wrapper">
+                                                <span class="rating-number">{{overallRating | number:'1.1-1'}}</span>
+                                                <span class="rating-max">/5</span>
+                                            </div>
+                                            <div class="rating-stars">
+                                                <span *ngFor="let s of [1,2,3,4,5]; let i = index" class="star-icon"
+                                                    [class.filled]="overallRating > 0 && s <= Math.floor(overallRating)"
+                                                    [class.partial]="overallRating > 0 && s === Math.ceil(overallRating) && overallRating % 1 >= 0.3 && overallRating % 1 < 1"
+                                                    [style.background]="(overallRating > 0 && s === Math.ceil(overallRating) && overallRating % 1 >= 0.3 && overallRating % 1 < 1) ? 'linear-gradient(90deg, #EDCA05 ' + ((overallRating % 1) * 100) + '%, #D9D9D9 ' + ((overallRating % 1) * 100) + '%)' : ''"></span>
+                                            </div>
+                                            <div class="rating-count">{{totalReviews}} {{totalReviews === 1 ? 'Rating' :
+                                                'Ratings'}}</div>
+                                        </div>
+                                    </div>
+                                    <div class="rating-right-section">
+                                        <div class="rating-breakdown">
+                                            <div class="breakdown-row" *ngFor="let r of ratingsBreakdown">
+                                                <div class="breakdown-star-label">
+                                                    <span class="breakdown-star-number">{{r.stars}}</span>
+                                                    <span class="breakdown-star-icon filled"></span>
+                                                </div>
+                                                <div class="breakdown-progress-bar">
+                                                    <div class="breakdown-progress-fill"
+                                                        [style.width.%]="totalReviews > 0 ? (r.count / totalReviews) * 100 : 0">
+                                                    </div>
+                                                </div>
+                                                <div class="breakdown-count">{{r.count}}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="rating-feedback-section">
+                                    <p class="feedback-prompt">Worked with this interviewer? Tell us about your
+                                        experience, your feedback helps others too!</p>
+                                    <button type="button" class="share-feedback-button" (click)="openFeedbackModal()">
+                                        Give Feedback
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </ng-template>
+
+                    <!-- Right Content Area -->
+                    <div class="col-lg-8 col-md-7 col-12 right-content-wrapper">
+                        <!-- Tabs -->
+                        <div class="tabs-container">
+                            <button class="tab-button" [class.active]="activeTab === 'details'"
+                                (click)="setActiveTab('details')">
+                                Details
+                            </button>
+                            <button class="tab-button" [class.active]="activeTab === 'feedbacks'"
+                                (click)="setActiveTab('feedbacks')">
+                                Feedbacks
+                            </button>
+                            <button class="tab-button" [class.active]="activeTab === 'interviews'"
+                                (click)="setActiveTab('interviews')">
+                                Interviews
+                            </button>
+                        </div>
+
+                        <div class="scrollable-content" (scroll)="onScroll($event)">
+                            <!-- Details Tab -->
+                            <div *ngIf="activeTab === 'details'" class="tab-content">
+                                <!-- Interview Preference Section -->
+                                <!-- <div class="section-card" id="interview-preference">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Interview Preference</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="preference-grid"
+                                            *ngIf="userJobPreferences && userJobPreferences.length > 0 && userJobPreferences[0]">
+                                            <div class="preference-item">
+                                                <span class="preference-label">Interview Type</span>
+                                                <span class="preference-value">{{
+                                                    userJobPreferences[0]?.interviewPreferenceType || 'Not set'
+                                                    }}</span>
+                                            </div>
+                                            <div class="preference-item">
+                                                <span class="preference-label">Rate (Hourly)</span>
+                                                <span class="preference-value">{{ userJobPreferences[0]?.hourlyRate ||
+                                                    'Not
+                                                    set' }}</span>
+                                            </div>
+                                            <div class="preference-item">
+                                                <span class="preference-label">Currency</span>
+                                                <span class="preference-value">{{
+                                                    getCurrencyDisplayName(userJobPreferences[0]?.currency) || 'Not set'
+                                                    }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="preference-grid"
+                                            *ngIf="!userJobPreferences || userJobPreferences.length === 0">
+                                            <div class="preference-item">
+                                                <span class="preference-label">Interview Type</span>
+                                                <span class="preference-value">Not set</span>
+                                            </div>
+                                            <div class="preference-item">
+                                                <span class="preference-label">Rate (Hourly)</span>
+                                                <span class="preference-value">Not set</span>
+                                            </div>
+                                            <div class="preference-item">
+                                                <span class="preference-label">Currency</span>
+                                                <span class="preference-value">Not set</span>
+                                            </div>
+                                        </div>
+                                        <div class="preference-note">
+                                            <div class="note-label">Note</div>
+                                            <p>A standard {{ serviceCharge }}% platform fee will be deducted for every
+                                                interview</p>
+                                        </div>
+                                    </div>
+                                </div> -->
+
+                                <!-- Resume Update Section -->
+                                <!-- <div class="section-card" id="resume-update">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Resume Update</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content resume-update-container">
+                                        <div class="resume-update-layout">
+                                            <div class="resume-left-content">
+                                                <div class="existing-resume-card" *ngIf="pdfUrl">
+                                                    <div class="resume-file-info">
+                                                        <div class="file-icon">
+                                                            <img src="assets/images-v2/pdf_4726010 1 1.svg" alt="PDF"
+                                                                class="pdf-icon">
+                                                        </div>
+                                                        <div class="file-details">
+                                                            <div class="file-name">{{ getResumeFileName() }}</div>
+                                                            <div class="file-size">{{ getResumeFileSize() }}</div>
+                                                        </div>
+                                                        <div class="file-actions">
+                                                            <button class="download-btn" (click)="viewResume()"
+                                                                title="View Resume">
+                                                                <span class="material-symbols-outlined">download</span>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="last-updated" *ngIf="pdfUrl && getResumeLastUpdatedDate()">
+                                                    Last updated {{ getDaysAgo(getResumeLastUpdatedDate()) }} days ago
+                                                </div>
+                                                <div *ngIf="!pdfUrl" class="no-resume">
+                                                    No resume uploaded
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div> -->
+
+                                <!-- Education Section -->
+                                <div class="section-card" id="education">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Education</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="timeline-container">
+                                            <div class="timeline-item"
+                                                *ngFor="let education of userEducations; let i = index">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-date-row">
+                                                    <div class="timeline-date">{{ education.startDate | date:'MMM d,
+                                                        yyyy'
+                                                        }} -
+                                                        {{ education.endDate | date:'MMM d, yyyy' }}</div>
+                                                </div>
+                                                <div class="timeline-content">
+                                                    <div class="timeline-title">{{ education.school }}</div>
+                                                    <div class="timeline-subtitle">{{ education.degreeID | idToNamePipe
+                                                        :
+                                                        "degreeID" | async }}, {{ education.fieldofStudy }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="!userEducations || userEducations.length === 0"
+                                            class="no-data-text">
+                                            No education added yet
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Work Experience Section -->
+                                <div class="section-card" id="work-experience">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Work Experience</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="timeline-container">
+                                            <div class="timeline-item"
+                                                *ngFor="let experience of userEmployments; let i = index">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-date-row">
+                                                    <div class="timeline-date">{{ experience.startDate | date:'MMM d,
+                                                        yyyy'
+                                                        }} -
+                                                        {{ (experience.endDate ? (experience.endDate | date:'MMM d,
+                                                        yyyy') :
+                                                        'Present') }}
+                                                    </div>
+                                                </div>
+                                                <div class="timeline-content">
+                                                    <div class="timeline-title">{{ experience.companyName }}</div>
+                                                    <div class="timeline-subtitle">{{ experience.jobTitle }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="!userEmployments || userEmployments.length === 0"
+                                            class="no-data-text">
+                                            No work experience added yet
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Skills Section -->
+                                <div class="section-card" id="skills">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Key Skills</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="row mt-1" *ngIf="userSkills && userSkills.length">
+                                            <div class="col-md-12 p-0">
+                                                <ul class="skilllist m-0">
+                                                    <span *ngFor="let userSkill of userSkills; let i = index">
+                                                        <li>
+                                                            <strong>{{ userSkill.skillID | idToNamePipe : 'skillID' |
+                                                                async
+                                                                }}</strong>
+                                                            <span class="exp">{{ formatSkillExperienceDecimal(userSkill)
+                                                                }}</span>
+                                                        </li>
+                                                    </span>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="!userSkills || userSkills.length === 0" class="no-data-text">
+                                            No skills added yet
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Certifications Section -->
+                                <div class="section-card" id="certifications">
+                                    <div class="section-header">
+                                        <div class="section-title">
+                                            <h2>Certifications</h2>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div *ngIf="userCertifications && userCertifications.length > 0; else noInterviewerCertificates"
+                                            class="certificates-grid">
+                                            <div class="certificate-card"
+                                                *ngFor="let certificate of userCertifications">
+                                                <div class="certificate-logo">
+                                                    <div class="logo-circle"
+                                                        [style.background-color]="getBrandColor(certificate.credentialURL)"
+                                                        #logoCircle>
+                                                        <img [src]="getFaviconUrl(certificate.credentialURL)"
+                                                            [alt]="certificate.issuingOrganization + ' logo'"
+                                                            class="logo-image"
+                                                            (load)="onFaviconLoad($event, certificate.credentialURL, logoCircle)"
+                                                            (error)="onFaviconError($event, certificate.credentialURL)"
+                                                            *ngIf="getFaviconUrl(certificate.credentialURL)" />
+                                                        <span class="logo-text"
+                                                            [style.display]="getFaviconUrl(certificate.credentialURL) ? 'none' : 'flex'">
+                                                            {{ getLogoText(certificate.credentialURL) }}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="certificate-info">
+                                                    <h3 class="certificate-name">{{ certificate.certificateName ||
+                                                        certificate.name }}</h3>
+                                                    <p class="issuing-organization">{{ certificate.issuingOrganization
+                                                        }}
+                                                    </p>
+                                                    <p class="issue-date">{{ formatIssueDate(certificate.issueDate) }}
+                                                    </p>
+                                                </div>
+                                                <div class="certificate-actions">
+                                                    <button type="button" class="download-certificate-btn"
+                                                        (click)="downloadCertificate(certificate.mediaURL)"
+                                                        pTooltip="Download Certificate" tooltipPosition="top"
+                                                        *ngIf="certificate.mediaURL">
+                                                        <span class="material-symbols-outlined">download</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <ng-template #noInterviewerCertificates>
+                                            <div class="no-data-container">
+                                                <p class="no-data-text">No certificates added yet</p>
+                                            </div>
+                                        </ng-template>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Feedbacks Tab -->
+                            <div *ngIf="activeTab === 'feedbacks'" class="tab-content">
+                                <div class="feedbacks-content-wrapper">
+                                    <div class="feedbacks-right-content">
+                                        <div class="feedbacks-list-controls">
+                                            <div class="d-flex align-items-center flex-wrap feedbacks-sort-controls">
+                                                <span class="sort-by-label">Sort by:</span>
+                                                <app-custom-dropdown [options]="feedbackSortByOption"
+                                                    [optionLabel]="'name'" [optionValue]="'value'"
+                                                    [selectedOption]="selectedFeedbackSortByOption"
+                                                    (selectionChange)="onChangeFeedbackSortBy($event)"
+                                                    [placeholder]="'Sort by'" [showCheckmark]="true"
+                                                    [searchable]="false" style="width: 178px;">
+                                                </app-custom-dropdown>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <article class="feedbacks-card" *ngFor="let f of feedbacks">
+                                                <div class="feedbacks-card-header-section">
+                                                    <div class="feedbacks-card-avatar">{{getInitials(f.name)}}</div>
+                                                    <div class="feedbacks-card-info">
+                                                        <div class="feedbacks-card-name">{{f.name}} <span
+                                                                class="feedbacks-card-at">• {{f.company}}</span></div>
+                                                    </div>
+                                                    <div class="feedbacks-card-stars rating">
+                                                        <span class="feedbacks-star-icon" *ngFor="let s of [1,2,3,4,5]"
+                                                            [class.filled]="s <= Math.round(f.rating)"></span>
+                                                    </div>
+                                                </div>
+                                                <div class="feedbacks-card-content">{{f.content}}</div>
+                                                <div class="feedbacks-card-footer">
+                                                    <div class="feedbacks-card-date">{{f.date}}</div>
+                                                </div>
+                                            </article>
+                                        </div>
+                                        <div *ngIf="!feedbacks || feedbacks.length === 0"
+                                            class="feedbacks-no-data-text">
+                                            No feedbacks yet
+                                        </div>
+                                        <div *ngIf="totalFeedbackPages > 1"
+                                            class="d-flex justify-content-center mb-2 mt-3">
+                                            <app-custom-pagination [currentPage]="currentFeedbackPage"
+                                                [totalPages]="totalFeedbackPages"
+                                                (pageChange)="onFeedbackPageChange($event)" style="width: 100%;">
+                                            </app-custom-pagination>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interviews Tab -->
+                            <div *ngIf="activeTab === 'interviews'" class="tab-content">
+                                <div>
+                                    <div class="section-header">
+                                        <div class="section-title mb-0">
+                                            <h2>All Interviews</h2>
+                                        </div>
+                                        <div class="filter-dropdowns">
+                                            <app-custom-dropdown [options]="interviewStatusList" placeholder="Status"
+                                                (selectionChange)="onStatusChange($event)" style="border-radius: 24px;">
+                                            </app-custom-dropdown>
+                                            <app-custom-dropdown [options]="interviewRounds" placeholder="Round"
+                                                (selectionChange)="onRoundChange($event)" style="border-radius: 24px;">
+                                            </app-custom-dropdown>
+                                            <app-custom-dropdown [options]="interviewTypeList"
+                                                placeholder="Interview type"
+                                                (selectionChange)="onInterviewTypeChange($event)"
+                                                style="border-radius: 24px;">
+                                            </app-custom-dropdown>
+                                        </div>
+                                        <div class="sort-section">
+                                            <span class="sort-label">Sort by:</span>
+                                            <app-custom-dropdown [options]="sortByList"
+                                                [placeholder]="currentSortOption?.label || 'Descending by date'"
+                                                (selectionChange)="onSortByChange($event)"
+                                                style="border-radius: 24px; width: 170px;">
+                                            </app-custom-dropdown>
+                                        </div>
+                                    </div>
+                                    <div class="section-content">
+                                        <div class="interviews-table">
+                                            <div class="table-header">
+                                                <div class="table-cell">Jobseeker</div>
+                                                <div class="table-cell">Job code</div>
+                                                <div class="table-cell">Status</div>
+                                                <div class="table-cell">Interview Date</div>
+                                                <div class="table-cell">Start time</div>
+                                                <div class="table-cell">Round</div>
+                                                <div class="table-cell">Interview type</div>
+                                            </div>
+
+                                            <div class="table-row no-data-row"
+                                                *ngIf="!interviewsList || interviewsList.length === 0">
+                                                <div class="table-cell no-data-cell" colspan="7">No Data Found</div>
+                                            </div>
+
+                                            <div class="table-row" *ngFor="let interview of interviewsList">
+                                                <div class="table-cell">{{ interview.candidate || 'N/A' }}</div>
+                                                <div class="table-cell">{{ interview.jobPostCode || 'N/A' }}</div>
+                                                <div class="table-cell">
+                                                    <span class="status-badge"
+                                                        [ngClass]="getStatusClass(interview.status)">
+                                                        {{ formatStatusDisplayName(interview.status) }}
+                                                    </span>
+                                                </div>
+                                                <div class="table-cell">{{ interview.localDate ? (interview.localDate |
+                                                    date:'MMM dd, yyyy') : (interview.inteviewDate ?
+                                                    (interview.inteviewDate | date:'MMM dd, yyyy') : 'N/A') }}
+                                                </div>
+                                                <div class="table-cell">{{ interview.localTime || interview.startTime ||
+                                                    'N/A' }}
+                                                </div>
+                                                <div class="table-cell">{{ getRoundDisplayName(interview.currentRound,
+                                                    interview.isSpecialRound) }}
+                                                </div>
+                                                <div class="table-cell">
+                                                    {{ getInterviewTypeDisplayName(interview.interviewType) }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="inline-pagination-container" *ngIf="paginationArray.length > 1">
+                                            <app-custom-pagination
+                                                [currentPage]="filterForm.get('pageOffSet')?.value || 1"
+                                                [totalPages]="paginationArray.length"
+                                                (pageChange)="paginateList($event)">
+                                            </app-custom-pagination>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-              </div>
             </div>
-
-            <div class="profile-right-section" id="profile-user-info">
-              <h4 class="candidate-name" id="interviewer-name-display">{{ user.firstName ? (user.firstName |
-                customtitlecase) : '' }} {{ user.lastname ? (user.lastname | customtitlecase) : '' }}</h4>
-              <p class="user-info" id="user-email-display">
-                <img src="assets/images-v2/mail-01.svg" alt="Mail" class="user-icon" />
-                {{ user.email }}
-              </p>
-              <p class="user-info" id="user-phone-display">
-                <img src="assets/images-v2/phone.svg" alt="Phone" class="phone-icon" />
-                {{ user.mobile }}
-              </p>
-              <p class="user-info" id="user-timezone-display" *ngIf="user.timezone">
-                <img src="assets/images-v2/clock.svg" alt="Timezone" class="timezone-icon" />
-                {{ getFormattedTimezone(user.timezone) }}
-              </p>
-
-              <!-- ID Verification Status -->
-              <div *ngIf="user.isIDVerified" class="verified-account">
-                <img src="assets/images-v2/Verified_Check.svg" alt="Verified Check" class="verified-icon" />
-                <span class="verified-text">Verified Account</span>
-              </div>
-              <div *ngIf="!user.isIDVerified" class="not-verified-account">
-                <img src="assets/images-v2/alert-triangle.svg" alt="Not Verified" class="not-verified-icon" />
-                <span class="not-verified-text">Not Verified</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="profile-divider"></div>
-
-          <div class="candidate-details-card" id="interviewer-details">
-            <div class="detail-item" id="designation-item">
-              <span class="detail-label">Designation:</span>
-              <span class="detail-value">{{ userEmployments[0] && userEmployments[0].jobTitle ? userEmployments[0].jobTitle : 'N/A' | customtitlecase }}</span>
-            </div>
-            <div class="detail-item" id="industry-item">
-              <span class="detail-label">Industry:</span>
-              <span class="detail-value">{{ userEmployments[0] && userEmployments[0].industryID ? (userEmployments[0].industryID |
-                idToNamePipe : "industryID" | async) : 'N/A' }}</span>
-            </div>
-            <div class="detail-item" id="location-item">
-              <span class="detail-label">Current Location:</span>
-              <span class="detail-value">
-                <ng-container *ngIf="userDetails.cityID">
-                  {{ userDetails.cityID | idToNamePipe : 'cityID' | async }}{{ userDetails.stateID ? ', ' : '' }}
-                </ng-container>
-                <ng-container *ngIf="userDetails.stateID">
-                  {{ userDetails.stateID | idToNamePipe : 'stateID' | async }}{{ user.countryID ? ', ' : '' }}
-                </ng-container>
-                <ng-container *ngIf="user.countryID">
-                  {{ user.countryID | idToNamePipe : 'countryID' | async }}
-                </ng-container>
-                <ng-container *ngIf="!userDetails.cityID && !userDetails.stateID && !user.countryID">
-                  {{ userDetails.address || 'N/A' }}
-                </ng-container>
-              </span>
-            </div>
-            <div class="detail-item" id="gender-item">
-              <span class="detail-label">Gender:</span>
-              <span class="detail-value">{{ userDetails.gender ? (userDetails.gender | customtitlecase) : 'N/A'
-                }}</span>
-            </div>
-            <div class="detail-item" id="dob-item">
-              <span class="detail-label">Date of Birth:</span>
-              <span class="detail-value">{{ userDetails.dateOfBirth ? (userDetails.dateOfBirth | date:'MMM dd, yyyy') :
-                'N/A' }}</span>
-            </div>
-            <div class="detail-item" id="registration-date-item">
-              <span class="detail-label">Registration Date:</span>
-              <span class="detail-value">{{ user.regDate ? (user.regDate | date:'MMM dd, yyyy') : 'N/A' }}</span>
-            </div>
-
-            <!-- Skills Section -->
-            <div class="detail-item skills-item" id="skills-item" *ngIf="userSkills?.length">
-              <span class="detail-label">Skills:</span>
-              <div class="skills-grid">
-                <div *ngFor="let skill of userSkills" class="skill-chip">
-                  <span class="skill-name">{{ skill.skillID ? (skill.skillID | idToNamePipe : "skillID" | async) : 'N/A'
-                    }}</span>
-                  <span class="skill-exp">{{ skill.yearsOfExperience ?
-                    applyMonthsToYearAndMonths(skill.yearsOfExperience) : '' }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </div>
-
-      <!-- Right Column - All Interviews (70% width) -->
-      <div class="right-column">
-        <div class="content-card" id="interviews-content">
-          <div class="card-content">
-            <div class="interviews-container">
-              <div class="search-filters">
-                <div class="header-filters-row">
-                  <h2 class="section-title">All interviews</h2>
-                  <div class="filter-dropdowns">
-                     <app-custom-dropdown [options]="interviewStatusList" placeholder="Status"
-                       (selectionChange)="onStatusChange($event)" style="border-radius: 24px;">
-                     </app-custom-dropdown>
-                     <app-custom-dropdown [options]="interviewRounds" placeholder="Round"
-                       (selectionChange)="onRoundChange($event)" style="border-radius: 24px;">
-                     </app-custom-dropdown>
-                    <app-custom-dropdown [options]="interviewTypeList" placeholder="Interview type"
-                      (selectionChange)="onInterviewTypeChange($event)" style="border-radius: 24px;">
-                    </app-custom-dropdown>
-                  </div>
-                </div>
-                <div class="sort-section">
-                  <span class="sort-label">Sort by:</span>
-                  <app-custom-dropdown [options]="sortByList"
-                                         [placeholder]="currentSortOption?.label || 'Descending by date'" (selectionChange)="onSortByChange($event)"
-                    style="border-radius: 24px;">
-                  </app-custom-dropdown>
-                </div>
-              </div>
-
-              <div class="interviews-table">
-                <div class="table-header">
-                  <div class="table-cell">Jobseeker</div>
-                  <div class="table-cell">Job code</div>
-                  <div class="table-cell">Status</div>
-                  <div class="table-cell">Interview Date</div>
-                  <div class="table-cell">Start time</div>
-                  <div class="table-cell">Round</div>
-                  <div class="table-cell">Interview type</div>
-                </div>
-                
-                <!-- Show "No Data Found" when no interviews -->
-                <div class="table-row no-data-row" *ngIf="!interviewsList || interviewsList.length === 0">
-                  <div class="table-cell no-data-cell" colspan="7">No Data Found</div>
-                </div>
-                
-                <!-- Show interview rows when data exists -->
-                <div class="table-row" *ngFor="let interview of interviewsList">
-                  <div class="table-cell">{{ interview.candidate || 'N/A' }}</div>
-                  <div class="table-cell">{{ interview.jobPostCode || 'N/A' }}</div>
-                  <div class="table-cell">
-                    <span class="status-badge" [ngClass]="getStatusClass(interview.status)">
-                      {{ formatStatusDisplayName(interview.status) }}
-                    </span>
-                  </div>
-                  <div class="table-cell">{{ interview.localDate ? (interview.localDate | date:'MMM dd, yyyy') : (interview.inteviewDate ? (interview.inteviewDate | date:'MMM dd, yyyy') : 'N/A') }}</div>
-                  <div class="table-cell">{{ interview.localTime || interview.startTime || 'N/A' }}</div>
-                  <div class="table-cell">{{ getRoundDisplayName(interview.currentRound, interview.isSpecialRound) }}</div>
-                  <div class="table-cell">
-                    {{ getInterviewTypeDisplayName(interview.interviewType) }}
-                  </div>
-                </div>
-              </div>
-
-              <!-- Pagination Component - Same as candidate-profile -->
-              <div class="inline-pagination-container" *ngIf="paginationArray.length > 1">
-                <app-custom-pagination [currentPage]="filterForm.get('pageOffSet')?.value || 1"
-                  [totalPages]="paginationArray.length" (pageChange)="paginateList($event)">
-                </app-custom-pagination>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
-  </div>
 </div>
+
+<!-- Feedback Modal -->
+<p-dialog [(visible)]="showFeedbackModal" [modal]="true" [style]="{width: '480px', maxWidth: '90vw'}"
+    [baseZIndex]="10000" [draggable]="false" [resizable]="false" [showHeader]="false" styleClass="feedback-modal">
+    <ng-template pTemplate="body">
+        <div class="feedback-modal-content">
+            <div class="feedback-illustration">
+                <img src="assets/images-v2/feedbacktracking.svg" alt="Feedback Illustration">
+            </div>
+
+            <h2 class="feedback-question">How was your experience with the Interviewer?</h2>
+
+            <div class="star-rating-container">
+                <span *ngFor="let star of [1,2,3,4,5]" class="star-icon" [class.filled]="star <= feedbackRating"
+                    (click)="setRating(star)" (mouseenter)="hoverRating = star" (mouseleave)="hoverRating = 0">
+                    <i class="pi"
+                        [ngClass]="(hoverRating >= star || feedbackRating >= star) ? 'pi-star-fill' : 'pi-star'"></i>
+                </span>
+            </div>
+
+            <div class="feedback-textarea-container">
+                <label class="feedback-textarea-label">Add details (please avoid sensitive information)</label>
+                <textarea class="feedback-textarea" [(ngModel)]="feedbackDescription"
+                    placeholder="Start writing here..." rows="5"></textarea>
+            </div>
+
+            <div class="feedback-actions">
+                <button class="feedback-cancel-btn" (click)="closeFeedbackModal()">Cancel</button>
+                <button class="feedback-submit-btn" (click)="submitFeedback()">Submit Feedback</button>
+            </div>
+        </div>
+    </ng-template>
+</p-dialog>

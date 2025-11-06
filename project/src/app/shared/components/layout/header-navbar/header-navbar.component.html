@@ -1,8 +1,8 @@
-<nav class="navbar sticky-top topnavbar c-panel-overlay custom-expand navbar-expand-lg" style="z-index: 999; padding:5px 40px; background-color: #ffffff !important;    border-bottom: 1px solid #E9E9E9;" [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
+<nav class="navbar sticky-top topnavbar c-panel-overlay custom-expand navbar-expand-lg"
+    [ngStyle]="{'z-index': feature === 'candidate'?'1010':''}"
     [ngClass]="{'bg-body-tertiary': ((feature === 'company' || showSidebar || feature === 'SUPER_ADMIN') && page !=='/home'), 'centered-navbar': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar)}">
-    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-        <div class="main-nav-wrapper"
-            style="display: flex; gap: 10px; justify-content: space-between; width: 100%; align-items: center;">
+    <div class="navbar-container">
+        <div class="main-nav-wrapper">
             <div class="navbar-wrapper">
                 <div class="navbar-toggle-wrapper"
                     [ngClass]="{'container-fluid': feature === 'company' || showSidebar, 'container-interviewer': (feature === 'candidate' && !showSidebar) || (feature === 'interviewer' && !showSidebar),'superadmin-navbar': feature === 'SUPER_ADMIN' && !showSidebar}">
@@ -30,11 +30,10 @@
                 </div> -->
 
             </div>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent" style="flex: 1; display: flex; justify-content: space-between; align-items: center;">
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <!-- Navigation Menu - Centered -->
                 <div class="nav-label-section">
-                    <ul class="navbar-nav" *ngIf="Temppage !== '/change-password/temp-password'"
-                        style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 0;">
+                    <ul class="navbar-nav navbar-nav-centered" *ngIf="Temppage !== '/change-password/temp-password'">
                         <ng-container *ngFor="let data of getRoleBasedList(userTypeString)">
                             <li class="nav-item" *ngIf="userTypeString">
                                 <a class="nav-link" aria-current="page" routerLinkActive="activeRoute"
@@ -43,31 +42,28 @@
                         </ng-container>
                     </ul>
                 </div>
-                
+
                 <!-- Search Bar - Right side, always visible for candidates -->
                 <div class="search-section" *ngIf="userTypeString === 'CANDIDATE'">
                     <div class="job-search-bar">
                         <div class="search-container">
                             <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                                <path d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M14 14L11.1 11.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path
+                                    d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z"
+                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path d="M14 14L11.1 11.1" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
-                            <p-autoComplete 
-                                [appendTo]="null"
-                                [(ngModel)]="searchValue" 
-                                [suggestions]="suggestions" 
-                                (completeMethod)="onSearch($event)" 
-                                (onSelect)="onSearchSubmit()"
-                                (onFocus)="onSearchFocus()"
-                                (keydown.enter)="onSearchSubmit()"
-                                placeholder="Search Job Here"
-                                [dropdown]="true"
-                                [showEmptyMessage]="false"
-                                class="search-input"/>
+                            <p-autoComplete [appendTo]="null" [(ngModel)]="searchValue" [suggestions]="suggestions"
+                                (completeMethod)="onSearch($event)" (onSelect)="onSearchSubmit()"
+                                (onFocus)="onSearchFocus()" (keydown.enter)="onSearchSubmit()"
+                                placeholder="Search Job Here" [dropdown]="true" [showEmptyMessage]="false"
+                                class="search-input" />
                         </div>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 0; margin-left: auto;">
+                <div class="nav-right-section">
                     <div class="credit-balance"
                         *ngIf="userTypeString.toLowerCase() == 'company_admin' || (userTypeString.toLowerCase() == 'company_user' && companyService.getRoleManagementPrivilege(6,'View'))"
                         routerLink="/company/credit-point">
@@ -75,8 +71,7 @@
                         <span class="count">{{this.commonService.creditPoints$.value}}&nbsp;</span>
                         <!-- <span class="label">Credit Balance</span> -->
                     </div>
-                    <ul class="navbar-nav"
-                        style="display: flex; align-items: center; gap: 0; flex-direction: row; margin: 0;">
+                    <ul class="navbar-nav navbar-nav-right">
                         <li *ngIf="temporaryPass !== 'true'" class="nav-item">
                             <a class="nav-link active" aria-current="page" href="#"></a>
                         </li>
@@ -87,8 +82,7 @@
                             <div class="navdropdown">
                                 <a class="nav-link" (click)="toggleNotofication()">
                                     <div pbadge="" value="2" pTooltip="Notifications" tooltipPosition="bottom"
-                                        class="p-element p-overlay-badge"
-                                        style="position: relative; display: inline-block;">
+                                        class="p-element p-overlay-badge">
                                         <img src="assets/images-v2/Notification-logo.svg" alt="Notifications">
                                         <!-- <span
                                         class="p-badge p-component p-badge-no-gutter p-badge-danger"
@@ -253,13 +247,12 @@
                     </li> -->
                         <li class="nav-item">
                             <div class="navdropdown-head">
-                                <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();" style="display: flex;
-                            align-items: center;cursor: pointer;"><img [src]="profileImage" class="user-img"
-                                        alt="dummy">
+                                <div class="usernav" (click)="op1.toggle($event);toggleNotoficationOff();"><img
+                                        [src]="profileImage" class="user-img" alt="dummy">
                                 </div>
                                 <p-overlayPanel #op1 [appendTo]="'body'" [style]="{background: '#f9f9f9'}"
                                     [baseZIndex]="10000">
-                                    <div class="navdropdown-content-set" style=" color: var(--gray);">
+                                    <div class="navdropdown-content-set">
                                         <div class="tbr-body">
                                             <ng-template
                                                 [ngIf]="userTypeString === 'COMPANY_ADMIN' || userTypeString === 'COMPANY_USER'">
@@ -347,7 +340,7 @@
             <p-dropdown [(ngModel)]="selectedMaskasAction" [options]="markAs" [optionLabel]="'name'"
                 [optionValue]="'name'" (onChange)="onCheckbox($event, notificationCategory)"
                 placeholder="Select"></p-dropdown>
-            <div class="ntf-right ms-2" style="font-size: 14px; font-weight: 500; padding: 5px 15px;">
+            <div class="ntf-right ms-2">
                 <span>{{getUnreadNotificationCount(notificationCategory)}} New</span>
             </div>
         </div>
@@ -366,23 +359,23 @@
                     <td>
                         <p-tableCheckbox [value]="notiData"></p-tableCheckbox>
                     </td>
-                    <td (click)="onNotificationClick(notiData)" style="cursor: pointer;">
+                    <td (click)="onNotificationClick(notiData)" class="notification-table-cell">
                         @if(notificationCategory == 1){
-                        <div style="font-weight: 500;">
+                        <div class="notification-title-bold">
                             {{notiData.JobTitle}}
                         </div>
-                        <div class="job-desc" style="font-size: 14px;">
+                        <div class="job-desc notification-desc">
                             {{notiData.Message}}
                         </div>
                         } @else if(notificationCategory == 2) {
                         <span class="viewer-name">{{notiData.ViewerName}}</span> who works at <span
                             class="company-name">{{notiData.CompanyName}}</span> viewed your profile.
                         } @else if(notificationCategory == 3) {
-                        <div class="d-flex align-items-center" style="font-weight: 500;">
-                            {{notiData.JobTitle}} <div class="company ms-2" style="font-size: 14px;">
+                        <div class="d-flex align-items-center notification-job-title">
+                            {{notiData.JobTitle}} <div class="company ms-2 notification-company">
                                 {{notiData.CompanyName}}</div>
                         </div>
-                        <div class="job-desc" style="font-size: 14px;">
+                        <div class="job-desc notification-desc">
                             {{notiData.Message}}
                         </div>
                         } @else {
