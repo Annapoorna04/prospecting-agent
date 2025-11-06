@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, OnChanges, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { BotViolationTrackingService, VoiceTrackingViolation } from '../../../../shared/services/bot-violationtracking.service';
 import { VoiceProcessingService, VoiceAnalysisResult } from '../../../../shared/services/voice-processing.service';
 
@@ -14,7 +15,18 @@ interface VoiceDetectionDataLocal {
 @Component({
   selector: 'hb-voicetracking',
   templateUrl: './voicetracking.component.html',
-  styleUrls: ['./voicetracking.component.scss']
+  styleUrls: ['./voicetracking.component.scss'],
+  animations: [
+    trigger('warningAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'scale(0.8)' }),
+        animate('200ms ease-out', style({ opacity: 1, transform: 'scale(1)' }))
+      ]),
+      transition(':leave', [
+        animate('200ms ease-in', style({ opacity: 0, transform: 'scale(0.8)' }))
+      ])
+    ])
+  ]
 })
 export class VoicetrackingComponent implements OnInit, OnDestroy {
   @Input() userID: string = '';

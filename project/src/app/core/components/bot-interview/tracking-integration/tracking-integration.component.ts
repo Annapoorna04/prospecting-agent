@@ -170,7 +170,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     if (this.eyeTrackingComponent) {
       try {
         this.eyeTrackingComponent.isEnabled = true;
-        this.eyeTrackingComponent.debugEyeTracking();
         
         // Try multiple ways to find video element
         let videoElement: HTMLVideoElement | null = null;
@@ -239,7 +238,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     if (this.eyeTrackingComponent) {
       try {
         this.eyeTrackingComponent.isEnabled = true;
-        this.eyeTrackingComponent.debugEyeTracking();
         
         const videoElement = document.querySelector('video') as HTMLVideoElement;
         if (videoElement) {
@@ -444,10 +442,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
 
       this.eyeTrackingComponent.isEnabled = true;
       
-
-      this.eyeTrackingComponent.debugEyeTracking();
-      
-
       this.eyeTrackingComponent.checkMediaPipeDetection();
       
 
@@ -501,8 +495,6 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     }
 
     // console.log('1. Checking component status...');
-    this.eyeTrackingComponent.debugEyeTracking();
-    
     // console.log('2. Checking MediaPipe status...');
     this.eyeTrackingComponent.checkMediaPipeDetection();
     
@@ -691,12 +683,21 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
           });
           
           // Wait for video to be ready if needed
-          if (videoElement.videoWidth === 0 || videoElement.videoHeight === 0) {
-            console.log('Video element not ready, waiting...');
-            videoElement.addEventListener('loadedmetadata', () => {
-              console.log('Video metadata loaded, starting tracking...');
+          const isVideoReady = videoElement.videoWidth > 0 && 
+                               videoElement.videoHeight > 0 && 
+                               videoElement.readyState >= 2 &&
+                               !!videoElement.srcObject;
+          
+          if (!isVideoReady) {
+            console.log('Video element not ready, waiting for stream and metadata...');
+            this.waitForVideoStreamReady(videoElement).then(() => {
+              console.log('✅ Video stream ready, starting tracking...');
               this.eyeTrackingComponent.startTrackingWithRetry(videoElement!, 3);
-            }, { once: true });
+            }).catch((error) => {
+              console.error('❌ Timeout waiting for video stream:', error);
+              // Try anyway as fallback
+              this.eyeTrackingComponent.startTrackingWithRetry(videoElement!, 3);
+            });
           } else {
             this.eyeTrackingComponent.startTrackingWithRetry(videoElement, 3);
           }
@@ -1087,6 +1088,95 @@ export class ProctoringIntegrationComponent implements OnInit, OnDestroy, AfterV
     console.log(`🔄 Updating facial tracking: ${enabled ? 'ENABLED' : 'DISABLED'}`);
     this.isFacialTracking = enabled;
     // The ngOnChanges will handle the actual enabling/disabling
+  }
+
+  /**
+   * Wait for video stream to be ready with proper srcObject and dimensions
+   */
+  private async waitForVideoStreamReady(videoElement: HTMLVideoElement, maxWaitTime: number = 10000): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const startTime = Date.now();
+      let metadataListenerAdded = false;
+      
+      const checkVideoReady = () => {
+        const hasStream = !!videoElement.srcObject;
+        const hasDimensions = videoElement.videoWidth > 0 && videoElement.videoHeight > 0;
+        const isReady = videoElement.readyState >= 2; // HAVE_CURRENT_DATA or higher
+        
+        console.log('🔍 Checking video ready state:', {
+          hasStream,
+          hasDimensions,
+          readyState: videoElement.readyState,
+          videoWidth: videoElement.videoWidth,
+          videoHeight: videoElement.videoHeight
+        });
+        
+        if (hasStream && hasDimensions && isReady) {
+          console.log('✅ Video is ready!');
+          resolve();
+          return true;
+        }
+        
+        if (Date.now() - startTime > maxWaitTime) {
+          console.warn('⚠️ Video ready timeout after', maxWaitTime, 'ms');
+          reject(new Error('Video ready timeout'));
+          return true;
+        }
+        
+        return false;
+      };
+      
+      // Check immediately
+      if (checkVideoReady()) return;
+      
+      // Add event listeners for video ready events
+      if (!metadataListenerAdded) {
+        metadataListenerAdded = true;
+        
+        const onMetadata = () => {
+          console.log('📹 loadedmetadata event fired');
+          if (checkVideoReady()) {
+            cleanup();
+          }
+        };
+        
+        const onCanPlay = () => {
+          console.log('📹 canplay event fired');
+          if (checkVideoReady()) {
+            cleanup();
+          }
+        };
+        
+        const onLoadedData = () => {
+          console.log('📹 loadeddata event fired');
+          if (checkVideoReady()) {
+            cleanup();
+          }
+        };
+        
+        const cleanup = () => {
+          videoElement.removeEventListener('loadedmetadata', onMetadata);
+          videoElement.removeEventListener('canplay', onCanPlay);
+          videoElement.removeEventListener('loadeddata', onLoadedData);
+        };
+        
+        videoElement.addEventListener('loadedmetadata', onMetadata, { once: true });
+        videoElement.addEventListener('canplay', onCanPlay, { once: true });
+        videoElement.addEventListener('loadeddata', onLoadedData, { once: true });
+      }
+      
+      // Poll every 100ms as fallback
+      const pollInterval = setInterval(() => {
+        if (checkVideoReady()) {
+          clearInterval(pollInterval);
+        }
+      }, 100);
+      
+      // Cleanup on timeout
+      setTimeout(() => {
+        clearInterval(pollInterval);
+      }, maxWaitTime);
+    });
   }
 
   /**

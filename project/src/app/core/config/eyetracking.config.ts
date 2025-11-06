@@ -28,7 +28,7 @@ export const EYETRACKING_CONFIG = {
   
   // Processing configuration
   PROCESSING: {
-    INTERVAL_MS: 66,              // ~15 FPS base rate (ms)
+    INTERVAL_MS: 100,             // ~10 FPS base rate (optimized for performance)
     SMOOTHING_ALPHA: 0.35,        // 35% new data, 65% old data for gaze
     HEAD_SMOOTHING_ALPHA: 0.25    // 25% new, 75% old for head pose (more responsive)
   },
@@ -67,7 +67,7 @@ export const EYETRACKING_CONFIG = {
   
   // Frame queue settings
   FRAME_QUEUE: {
-    MAX_SIZE: 5,                   // Maximum frames in queue
+    MAX_SIZE: 3,                   // Reduced for lower memory and faster processing
     PRIORITY_THRESHOLD: 2          // Threshold for high priority frames
   },
   
@@ -75,9 +75,11 @@ export const EYETRACKING_CONFIG = {
   PERFORMANCE: {
     MONITORING_ENABLED: true,
     ADAPTIVE_THROTTLING: true,     // Enable adaptive FPS based on performance
-    LOW_FPS_THRESHOLD: 10,         // FPS below this triggers throttling
-    HIGH_FPS_THRESHOLD: 25,        // FPS above this allows faster processing
-    MEMORY_POOL_SIZE: 3            // Size of object pool for ImageData reuse
+    LOW_FPS_THRESHOLD: 8,          // FPS below this triggers throttling (lowered)
+    HIGH_FPS_THRESHOLD: 15,        // FPS above this allows faster processing (lowered)
+    MEMORY_POOL_SIZE: 3,           // Size of object pool for ImageData reuse
+    SKIP_FRAMES_ON_HIGH_LOAD: true, // Skip frames when CPU is struggling
+    HIGH_LOAD_THRESHOLD_MS: 80     // If frame takes >80ms, start skipping
   }
 } as const;
 

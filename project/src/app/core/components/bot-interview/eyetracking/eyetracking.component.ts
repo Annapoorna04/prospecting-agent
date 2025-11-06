@@ -52,6 +52,15 @@ export interface FaceMetrics {
       transition(':leave', [
         animate('300ms ease-out', style({ opacity: 0, transform: 'translateY(-100%)' }))
       ])
+    ]),
+    trigger('warningAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'scale(0.8)' }),
+        animate('200ms ease-out', style({ opacity: 1, transform: 'scale(1)' }))
+      ]),
+      transition(':leave', [
+        animate('200ms ease-in', style({ opacity: 0, transform: 'scale(0.8)' }))
+      ])
     ])
   ]
 })
@@ -98,8 +107,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     fps: 0
   };
   
+ 
+  private frameSkipCounter = 0;
+  private shouldSkipFrames = false;
+  private frameCount = 0;  
+  
   // WASM abort recovery
   private wasmAbortRetryCount = 0;
+  
+  // Circuit breaker for frame processing errors
+  private consecutiveFrameErrors = 0;
+  private readonly MAX_CONSECUTIVE_ERRORS = 10;
+  private errorCircuitBreakerActive = false;
   
   private isTracking = new BehaviorSubject<boolean>(false);
   private eyeTrackingData = new BehaviorSubject<EyeTrackingData>({
@@ -474,16 +493,54 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   private async waitForVideoReady(videoElement: HTMLVideoElement, maxWaitTime: number = 10000): Promise<void> {
     return new Promise((resolve, reject) => {
       const startTime = Date.now();
+      let eventListenersAdded = false;
+      
+      const cleanup = () => {
+        if (eventListenersAdded) {
+          videoElement.removeEventListener('loadedmetadata', onReady);
+          videoElement.removeEventListener('loadeddata', onReady);
+          videoElement.removeEventListener('canplay', onReady);
+        }
+      };
+      
+      const onReady = () => {
+        console.log('Video element ready event fired:', {
+          readyState: videoElement.readyState,
+          videoWidth: videoElement.videoWidth,
+          videoHeight: videoElement.videoHeight
+        });
+        
+        if (this.validateVideoElement(videoElement)) {
+          cleanup();
+          resolve();
+        }
+      };
       
       const checkVideo = () => {
         if (this.validateVideoElement(videoElement)) {
+          cleanup();
           resolve();
           return;
         }
         
+        // Add event listeners if not already added
+        if (!eventListenersAdded && videoElement) {
+          videoElement.addEventListener('loadedmetadata', onReady);
+          videoElement.addEventListener('loadeddata', onReady);
+          videoElement.addEventListener('canplay', onReady);
+          eventListenersAdded = true;
+          console.log('Added video ready event listeners');
+        }
+        
         if (Date.now() - startTime > maxWaitTime) {
-          console.warn('Video ready timeout, proceeding with fallback detection');
-          resolve();
+          cleanup();
+          console.warn('Video ready timeout after', maxWaitTime, 'ms. Current state:', {
+            readyState: videoElement.readyState,
+            videoWidth: videoElement.videoWidth,
+            videoHeight: videoElement.videoHeight,
+            srcObject: !!videoElement.srcObject
+          });
+          resolve(); // Resolve anyway to proceed with fallback
           return;
         }
         
@@ -745,24 +802,65 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
         });
 
         const frame = this.frameQueue.shift();
-        if (frame && this.faceMesh && this.validateVideoElement(frame.videoElement)) {
+        
+        // Skip processing if circuit breaker is active or frame is invalid
+        const shouldSkipFrame = this.errorCircuitBreakerActive || 
+                                !frame || 
+                                !this.faceMesh || 
+                                !this.validateVideoElement(frame.videoElement);
+        
+        if (this.errorCircuitBreakerActive) {
+          console.warn('⚠️ Skipping frame processing: Circuit breaker active');
+        }
+        
+        if (!shouldSkipFrame && frame) {
           // Process with abort controller for cancellation
           this.frameProcessor = new AbortController();
           
           try {
             const startTime = performance.now();
-            // Use async processing with timeout
+            // Use async processing with timeout (5s for initial frames, 2s after warmup)
+            const timeoutMs = this.performanceMonitor.frameProcessingTimes.length < 10 ? 5000 : 2000;
             await Promise.race([
               this.processMediaPipeFrame(frame.videoElement),
-              this.createTimeoutPromise(1000) // 1s timeout per frame
+              this.createTimeoutPromise(timeoutMs)
             ]);
             
             // Monitor performance
             const processingTime = performance.now() - startTime;
             this.updatePerformanceMetrics(processingTime);
+            
+            // Reset error counter on success
+            this.consecutiveFrameErrors = 0;
           } catch (error) {
             if (!this.frameProcessor?.signal.aborted) {
-              console.error('Frame processing error:', error);
+              this.consecutiveFrameErrors++;
+              
+              console.error('❌ Frame processing error:', {
+                error: error,
+                errorMessage: error instanceof Error ? error.message : String(error),
+                errorStack: error instanceof Error ? error.stack : undefined,
+                faceMeshLoaded: this.mediaPipeLoaded,
+                faceMeshInstance: !!this.faceMesh,
+                videoReady: this.validateVideoElement(frame.videoElement),
+                consecutiveErrors: this.consecutiveFrameErrors
+              });
+              
+              // Circuit breaker: Stop processing if too many consecutive errors
+              if (this.consecutiveFrameErrors >= this.MAX_CONSECUTIVE_ERRORS && !this.errorCircuitBreakerActive) {
+                this.errorCircuitBreakerActive = true;
+                console.error('🔴 Circuit breaker triggered: Too many consecutive frame processing errors. Attempting full MediaPipe reinitialization...');
+                
+                // Try to recover
+                this.consecutiveFrameErrors = 0;
+                this.recoverMediaPipeAfterAbort().then(() => {
+                  this.errorCircuitBreakerActive = false;
+                  console.log('✅ MediaPipe recovery completed, resuming frame processing');
+                }).catch((err) => {
+                  console.error('❌ MediaPipe recovery failed:', err);
+                  this.errorCircuitBreakerActive = false;
+                });
+              }
             }
           } finally {
             this.frameProcessor = null;
@@ -778,11 +876,18 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     // Adaptive processing interval based on queue size and performance
     const getProcessingInterval = () => {
       const queueSize = this.frameQueue.length;
-      if (queueSize > 4) return 33;      // 30 FPS if queue is full
-      if (queueSize > 2) return 50;     // 20 FPS if queue is medium
-      // Adaptive throttling based on performance
-      if (this.performanceMonitor.averageProcessingTime > 50) return 100; // Slow device
-      return this.PROCESSING_INTERVAL_MS; // Default
+      const avgTime = this.performanceMonitor.averageProcessingTime;
+      
+      // Aggressive throttling when queue is backing up
+      if (queueSize >= EYETRACKING_CONFIG.FRAME_QUEUE.MAX_SIZE) return 33;  // Clear queue fast
+      if (queueSize > 1) return 66;  // Moderate speed
+      
+      // CPU-based adaptive throttling
+      if (avgTime > 100) return 150;  // Very slow device → 6-7 FPS
+      if (avgTime > 80) return 133;   // Slow device → 7-8 FPS
+      if (avgTime > 50) return 100;   // Medium device → 10 FPS
+      
+      return this.PROCESSING_INTERVAL_MS; // Default (100ms = 10 FPS)
     };
 
     // Process with requestAnimationFrame for smooth scheduling
@@ -813,36 +918,59 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Performance optimization: Skip frames when CPU is under heavy load
+    if (EYETRACKING_CONFIG.PERFORMANCE.SKIP_FRAMES_ON_HIGH_LOAD) {
+      const avgProcessingTime = this.performanceMonitor.averageProcessingTime;
+      
+      if (avgProcessingTime > EYETRACKING_CONFIG.PERFORMANCE.HIGH_LOAD_THRESHOLD_MS) {
+        this.frameSkipCounter++;
+        // Skip 2 out of 3 frames when under load
+        if (this.frameSkipCounter % 3 !== 0) {
+          return;
+        }
+      } else {
+        this.frameSkipCounter = 0; // Reset when performance is good
+      }
+    }
+
     this.lastMediaPipeProcessTime = now;
     
-    // Use scheduler.postTask if available (better than setTimeout)
-    await new Promise<void>((resolve, reject) => {
-      const processFrame = async () => {
-        try {
-          if (this.validateVideoElement(videoElement)) {
-            try {
-              await this.faceMesh!.send({ image: videoElement });
-            } catch (err) {
-              const message = String(err);
-              if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
-                await this.recoverMediaPipeAfterAbort();
-              }
-              reject(err);
-              return;
-            }
-          }
-          resolve();
-        } catch (error) {
-          reject(error);
-        }
-      };
+    // Validate video element first
+    if (!this.validateVideoElement(videoElement)) {
+      console.warn('⚠️ Video element not valid, skipping frame');
+      return;
+    }
 
-      if ('scheduler' in window && 'postTask' in (window as any).scheduler) {
-        ((window as any).scheduler as any).postTask(processFrame, { priority: 'user-blocking' });
-      } else {
-        setTimeout(processFrame, 0);
+    // Check if faceMesh is available
+    if (!this.faceMesh) {
+      console.error('❌ FaceMesh instance is null when trying to send frame');
+      throw new Error('FaceMesh instance is null');
+    }
+
+    try {
+      // Send frame to MediaPipe
+      await this.faceMesh.send({ image: videoElement });
+    } catch (err) {
+      console.error('❌ MediaPipe send() error:', {
+        error: err,
+        errorMessage: String(err),
+        faceMeshLoaded: this.mediaPipeLoaded,
+        videoState: {
+          readyState: videoElement.readyState,
+          videoWidth: videoElement.videoWidth,
+          videoHeight: videoElement.videoHeight,
+          srcObject: !!videoElement.srcObject
+        }
+      });
+      
+      const message = String(err);
+      if (message.includes('abort') || message.includes('Graph has errors') || message.includes('Failed to read file')) {
+        console.warn('⚠️ Attempting MediaPipe recovery after error');
+        await this.recoverMediaPipeAfterAbort();
       }
-    });
+      
+      throw err;
+    }
   }
 
   /**
@@ -871,23 +999,36 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
     this.performanceMonitor.frameProcessingTimes.push(processingTime);
     
-    if (this.performanceMonitor.frameProcessingTimes.length > 60) {
+    // Keep smaller buffer (30 instead of 60) for faster adaptation
+    if (this.performanceMonitor.frameProcessingTimes.length > 30) {
       this.performanceMonitor.frameProcessingTimes.shift();
     }
 
     const avgTime = this.performanceMonitor.frameProcessingTimes.reduce((a, b) => a + b, 0) /
                    this.performanceMonitor.frameProcessingTimes.length;
     this.performanceMonitor.averageProcessingTime = avgTime;
-    this.performanceMonitor.fps = 1000 / avgTime;
+    this.performanceMonitor.fps = 1000 / (avgTime || 1);
 
-    // Adaptive throttling
+    // Performance logging every 100 frames
+    if (this.frameCount % 100 === 0) {
+      console.log('📊 Performance metrics:', {
+        avgProcessingTime: Math.round(avgTime),
+        fps: Math.round(this.performanceMonitor.fps),
+        interval: this.PROCESSING_INTERVAL_MS,
+        queueSize: this.frameQueue.length,
+        frameCount: this.frameCount
+      });
+    }
+
+    // Adaptive throttling with more aggressive adjustments
     if (EYETRACKING_CONFIG.PERFORMANCE.ADAPTIVE_THROTTLING) {
       if (this.performanceMonitor.fps < EYETRACKING_CONFIG.PERFORMANCE.LOW_FPS_THRESHOLD) {
         // Reduce processing rate if FPS drops too low
-        this.PROCESSING_INTERVAL_MS = Math.min(200, this.PROCESSING_INTERVAL_MS * 1.2);
+        this.PROCESSING_INTERVAL_MS = Math.min(200, this.PROCESSING_INTERVAL_MS * 1.3);
+        console.warn('⚠️ Low FPS detected, throttling to', this.PROCESSING_INTERVAL_MS, 'ms');
       } else if (this.performanceMonitor.fps > EYETRACKING_CONFIG.PERFORMANCE.HIGH_FPS_THRESHOLD) {
-        // Increase processing rate if FPS is high
-        this.PROCESSING_INTERVAL_MS = Math.max(33, this.PROCESSING_INTERVAL_MS * 0.9);
+        // Increase processing rate if FPS is high (but keep minimum at 66ms)
+        this.PROCESSING_INTERVAL_MS = Math.max(66, this.PROCESSING_INTERVAL_MS * 0.85);
       }
     }
   }
@@ -1006,6 +1147,9 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
   }
 
   private processFaceMeshResultsSmoothly(results: any): void {
+    // Increment frame counter for performance tracking
+    this.frameCount++;
+    
     // Skip canvas operations to prevent video flickering
     const currentData = this.eyeTrackingData.value;
     const newData: EyeTrackingData = { ...currentData };
@@ -1048,20 +1192,25 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
 
         this.updateAdvancedBlinkDetection(gazeData.eyesOpen, gazeData.confidence);
         
-        // Prefer head-pose-based detection to reduce eye-jitter false positives
-        this.detectHeadDirectionViolations(this.smoothedHeadPose, gazeData.confidence, newData.faceDetected);
-        // Also check eye-based gaze direction violations using smoothed gaze
-        this.detectGazeDirectionViolations(this.smoothedGazeDirection);
-
-        // Eye-corner proximity (sustained extreme eyeball to corner)
-        this.checkExtremeEyeCorner(landmarks, this.smoothedGazeDirection);
+        // Performance optimization: Create smoothed gaze object once
         const smoothedGazeData = {
           ...gazeData,
           direction: this.smoothedGazeDirection,
           headPose: this.smoothedHeadPose
         };
+        
         // For attentiveness, prefer head pose; gaze used secondarily
         newData.isLookingAtScreen = this.isLookingAtScreenProduction(smoothedGazeData) && !this.isBlinking;
+
+        // Performance: Only check violations if confidence is high enough
+        if (gazeData.confidence >= 0.6) {
+          // Prefer head-pose-based detection to reduce eye-jitter false positives
+          this.detectHeadDirectionViolations(this.smoothedHeadPose, gazeData.confidence, newData.faceDetected);
+          // Also check eye-based gaze direction violations using smoothed gaze
+          this.detectGazeDirectionViolations(this.smoothedGazeDirection);
+          // Eye-corner proximity (sustained extreme eyeball to corner)
+          this.checkExtremeEyeCorner(landmarks, this.smoothedGazeDirection);
+        }
 
         if (!newData.isLookingAtScreen && newData.faceDetected && (newData.confidence >= 0.75)) {
           this.consecutiveFramesLookingAway++;
@@ -1069,7 +1218,10 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
           this.consecutiveFramesLookingAway = 0;
         }
 
-        this.updateFaceMetrics(landmarks, gazeData);
+        // Performance: Update face metrics less frequently (every 5 frames)
+        if (this.frameCount % 5 === 0) {
+          this.updateFaceMetrics(landmarks, gazeData);
+        }
 
         this.consecutiveFramesNoFace = 0;
         this.consecutiveFramesMultipleFaces = 0;
@@ -1644,51 +1796,80 @@ export class EyetrackingComponent implements OnInit, OnDestroy {
     gazeDeviation: number;
     headPose: { yaw: number; pitch: number };
   } {
-    const leftEyeIndices = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
-    const rightEyeIndices = [362, 382, 381, 380, 374, 373, 390, 249, 263, 466, 388, 387, 386, 385, 384, 398];
-    const leftIrisIndices = [468, 469, 470, 471, 472];
-    const rightIrisIndices = [473, 474, 475, 476, 477];
-
-    const leftEyeCenter = this.getAveragePoint(landmarks, leftEyeIndices);
-    const rightEyeCenter = this.getAveragePoint(landmarks, rightEyeIndices);
-    const leftIrisCenter = this.getAveragePoint(landmarks, leftIrisIndices);
-    const rightIrisCenter = this.getAveragePoint(landmarks, rightIrisIndices);
-
-    const leftGaze = {
-      x: (leftIrisCenter.x - leftEyeCenter.x) * 3.5,
-      y: (leftIrisCenter.y - leftEyeCenter.y) * 4.5
-    };
+    // Optimized: Use direct array access instead of creating arrays each time
+    // Left eye: reduced from 16 to 6 key points for performance
+    const leftEyeX = (landmarks[33].x + landmarks[133].x + landmarks[159].x + landmarks[145].x + landmarks[173].x + landmarks[157].x) / 6;
+    const leftEyeY = (landmarks[33].y + landmarks[133].y + landmarks[159].y + landmarks[145].y + landmarks[173].y + landmarks[157].y) / 6;
     
-    const rightGaze = {
-      x: (rightIrisCenter.x - rightEyeCenter.x) * 3.5,
-      y: (rightIrisCenter.y - rightEyeCenter.y) * 4.5
-    };
+    // Right eye: reduced from 16 to 6 key points
+    const rightEyeX = (landmarks[362].x + landmarks[263].x + landmarks[386].x + landmarks[374].x + landmarks[398].x + landmarks[388].x) / 6;
+    const rightEyeY = (landmarks[362].y + landmarks[263].y + landmarks[386].y + landmarks[374].y + landmarks[398].y + landmarks[388].y) / 6;
+    
+    // Iris centers (keep all 5 points for accuracy)
+    const leftIrisX = (landmarks[468].x + landmarks[469].x + landmarks[470].x + landmarks[471].x + landmarks[472].x) / 5;
+    const leftIrisY = (landmarks[468].y + landmarks[469].y + landmarks[470].y + landmarks[471].y + landmarks[472].y) / 5;
+    
+    const rightIrisX = (landmarks[473].x + landmarks[474].x + landmarks[475].x + landmarks[476].x + landmarks[477].x) / 5;
+    const rightIrisY = (landmarks[473].y + landmarks[474].y + landmarks[475].y + landmarks[476].y + landmarks[477].y) / 5;
 
-    const avgGaze = {
-      x: (leftGaze.x + rightGaze.x) / 2,
-      y: (leftGaze.y + rightGaze.y) / 2
-    };
+    // Calculate gaze direction (optimized with direct calculation)
+    const leftGazeX = (leftIrisX - leftEyeX) * 3.5;
+    const leftGazeY = (leftIrisY - leftEyeY) * 4.5;
+    const rightGazeX = (rightIrisX - rightEyeX) * 3.5;
+    const rightGazeY = (rightIrisY - rightEyeY) * 4.5;
 
-    // Gaze movement tracking (silent)
+    const avgGazeX = (leftGazeX + rightGazeX) * 0.5;
+    const avgGazeY = (leftGazeY + rightGazeY) * 0.5;
 
-    const leftEAR = this.calculateEyeAspectRatio(landmarks, leftEyeIndices);
-    const rightEAR = this.calculateEyeAspectRatio(landmarks, rightEyeIndices);
-    const avgEAR = (leftEAR + rightEAR) / 2;
+    // Simplified eye aspect ratio (use only 4 key points per eye)
+    const leftEAR = this.calculateSimplifiedEAR(landmarks, 33, 133, 159, 145);
+    const rightEAR = this.calculateSimplifiedEAR(landmarks, 362, 263, 386, 374);
+    const avgEAR = (leftEAR + rightEAR) * 0.5;
     const eyesOpen = avgEAR > this.EYE_ASPECT_RATIO_THRESHOLD;
 
-    const landmarkQuality = this.calculateLandmarkQuality(landmarks);
-    const gazeDistance = Math.sqrt(avgGaze.x * avgGaze.x + avgGaze.y * avgGaze.y);
+    // Optimized quality calculation (use fewer landmarks)
+    const landmarkQuality = this.calculateOptimizedLandmarkQuality(landmarks);
+    const gazeDistance = Math.sqrt(avgGazeX * avgGazeX + avgGazeY * avgGazeY);
     const confidence = Math.min(1.0, Math.max(0.0, landmarkQuality * (1.0 - gazeDistance * 0.5)));
 
+    // Calculate head pose (already optimized)
     const headPose = this.calculateHeadPose(landmarks);
 
     return {
-      direction: avgGaze,
+      direction: { x: avgGazeX, y: avgGazeY },
       eyesOpen,
       confidence,
       gazeDeviation: gazeDistance,
       headPose
     };
+  }
+  
+  /**
+   * Simplified Eye Aspect Ratio calculation using only 4 key points
+   * Much faster than the full 16-point calculation
+   */
+  private calculateSimplifiedEAR(landmarks: any[], p1: number, p2: number, p3: number, p4: number): number {
+    const v = Math.abs(landmarks[p2].y - landmarks[p4].y);
+    const h = Math.abs(landmarks[p1].x - landmarks[p3].x);
+    return v / (h + 0.0001); // Avoid division by zero
+  }
+  
+  /**
+   * Optimized landmark quality check using fewer points
+   */
+  private calculateOptimizedLandmarkQuality(landmarks: any[]): number {
+    // Check only key facial points instead of all 468
+    const keyPoints = [1, 33, 133, 362, 263, 10, 152]; // Nose, eyes, forehead, chin
+    let validPoints = 0;
+    
+    for (const idx of keyPoints) {
+      const point = landmarks[idx];
+      if (point && point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
+        validPoints++;
+      }
+    }
+    
+    return validPoints / keyPoints.length;
   }
 
   private getAveragePoint(landmarks: any[], indices: number[]): { x: number; y: number } {

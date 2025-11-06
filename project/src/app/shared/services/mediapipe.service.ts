@@ -87,6 +87,36 @@ export class MediaPipeService {
         // Wait for window.FaceMesh to be available
         await this.ensureMediaPipeModelsLoaded();
         
+        // WASM Fix: Polyfill for Module.arguments compatibility
+        if (typeof (window as any).Module === 'undefined') {
+          (window as any).Module = {};
+        }
+        if (typeof (window as any).Module.arguments === 'undefined') {
+          (window as any).Module.arguments = [];
+        }
+        
+        // WASM Abort Recovery: Set up global error handler (keep it active for frame processing)
+        if (!(window as any).mediaPipeAbortHandlerInstalled) {
+          const originalAbort = (window as any).abort;
+          (window as any).abort = function(message: string) {
+            console.warn('MediaPipe WASM abort intercepted:', message);
+            
+            // Attempt recovery for Module.arguments errors
+            if (message && message.includes('Module.arguments')) {
+              console.log('Attempting WASM Module.arguments recovery...');
+              (window as any).Module.arguments = [];
+              return; // Don't actually abort
+            }
+            
+            // For other errors, just log but don't crash
+            console.error('MediaPipe WASM abort:', message);
+            // Don't call original abort to prevent crashes
+            // If we need to truly abort, we can uncomment this:
+            // if (originalAbort) originalAbort.call(window, message);
+          };
+          (window as any).mediaPipeAbortHandlerInstalled = true;
+        }
+        
         // Use window.FaceMesh from CDN
         const faceMesh = new (window as any).FaceMesh({
           locateFile: (file: string) => {
@@ -105,6 +135,13 @@ export class MediaPipeService {
         console.log('MediaPipe FaceMesh initialized successfully via CDN');
         resolve(faceMesh);
       } catch (error) {
+        console.error('MediaPipe initialization error:', error);
+        
+        // Check if it was a WASM abort
+        if (error instanceof Error && error.message && error.message.includes('abort')) {
+          console.warn('MediaPipe WASM abort detected, will retry with fresh instance');
+        }
+        
         reject(error);
       }
     });

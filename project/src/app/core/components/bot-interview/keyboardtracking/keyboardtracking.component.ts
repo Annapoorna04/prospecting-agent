@@ -64,6 +64,13 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
 
+  // Enhanced screenshot detection
+  private lastBlurTime = 0;
+  private blurCount = 0;
+  private readonly BLUR_SCREENSHOT_THRESHOLD = 500;
+  private readonly MAX_BLUR_COUNT = 3; 
+  private clipboardImageDetected = false;
+
   constructor(private botViolationTrackingService: BotViolationTrackingService) {}
 
   ngOnInit(): void {
@@ -207,6 +214,10 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     this.isActive$.next(true);
     this.setupKeyboardListeners();
     
+    // Enhanced screenshot detection: Add blur/focus and clipboard listeners
+    this.setupEnhancedScreenshotDetection();
+    
+    console.log('✅ Keyboard tracking activated with enhanced screenshot detection');
   }
 
   public deactivate(): void {
@@ -217,6 +228,10 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     this.listeners.forEach(cleanup => cleanup());
     this.listeners = [];
     
+    // Remove enhanced screenshot detection listeners
+    this.removeEnhancedScreenshotDetection();
+    
+    console.log('🛑 Keyboard tracking deactivated');
   }
 
   private setupKeyboardListeners(): void {
@@ -702,5 +717,365 @@ export class KeyboardtrackingComponent implements OnInit, OnDestroy {
     });
     
     return mostCommonType.replace('_', ' ');
+  }
+
+  // ==================== ENHANCED SCREENSHOT DETECTION ====================
+
+  /**
+   * Setup enhanced screenshot detection using multiple methods:
+   * 1. Clipboard image monitoring (most reliable)
+   * 2. Window blur/focus tracking (screenshot tools cause focus loss)
+   * 3. Visibility API (detects when page is hidden)
+   */
+  private setupEnhancedScreenshotDetection(): void {
+    console.log('🔍 Setting up enhanced screenshot detection...');
+
+    // Method 1: Clipboard image detection (MOST RELIABLE)
+    // Detects when screenshot is pasted or copied to clipboard
+    const handlePaste = (event: ClipboardEvent) => {
+      if (!this.isActive || !this.isEnabled) return;
+      this.detectClipboardImagePaste(event);
+    };
+    window.addEventListener('paste', handlePaste);
+    this.listeners.push(() => window.removeEventListener('paste', handlePaste));
+
+    const handleCopy = (event: ClipboardEvent) => {
+      if (!this.isActive || !this.isEnabled) return;
+      this.detectClipboardImageCopy(event);
+    };
+    window.addEventListener('copy', handleCopy);
+    this.listeners.push(() => window.removeEventListener('copy', handleCopy));
+
+    // Method 2: Window blur detection (screenshot tools often steal focus)
+    const handleBlur = () => {
+      if (!this.isActive || !this.isEnabled) return;
+      this.detectSuspiciousBlur();
+    };
+    window.addEventListener('blur', handleBlur);
+    this.listeners.push(() => window.removeEventListener('blur', handleBlur));
+
+    const handleFocus = () => {
+      if (!this.isActive || !this.isEnabled) return;
+      this.resetBlurTracking();
+    };
+    window.addEventListener('focus', handleFocus);
+    this.listeners.push(() => window.removeEventListener('focus', handleFocus));
+
+    // Method 3: Visibility API (detects when tab/window is hidden)
+    const handleVisibilityChange = () => {
+      if (!this.isActive || !this.isEnabled) return;
+      if (document.hidden) {
+        this.detectVisibilityHidden();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    this.listeners.push(() => document.removeEventListener('visibilitychange', handleVisibilityChange));
+
+    // Method 4: Enhanced Print Screen detection with timing
+    // Store original handlers to prevent conflicts
+    const handleKeyDownEnhanced = (event: KeyboardEvent) => {
+      if (!this.isActive || !this.isEnabled) return;
+      this.detectScreenshotKeyWithTiming(event);
+    };
+    document.addEventListener('keydown', handleKeyDownEnhanced);
+    this.listeners.push(() => document.removeEventListener('keydown', handleKeyDownEnhanced));
+
+    console.log('✅ Enhanced screenshot detection setup complete');
+  }
+
+  /**
+   * Remove enhanced screenshot detection listeners
+   */
+  private removeEnhancedScreenshotDetection(): void {
+    // Listeners are already cleaned up by the listeners array in deactivate()
+    // This method is here for explicit cleanup if needed
+    this.lastBlurTime = 0;
+    this.blurCount = 0;
+    this.clipboardImageDetected = false;
+    console.log('🗑️ Enhanced screenshot detection listeners removed');
+  }
+
+  /**
+   * Method 1: Detect clipboard image paste (MOST RELIABLE)
+   * When user pastes, check if clipboard contains an image (likely a screenshot)
+   */
+  private detectClipboardImagePaste(event: ClipboardEvent): void {
+    if (!event.clipboardData) return;
+
+    const items = event.clipboardData.items;
+    let hasImage = false;
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      
+      // Check if clipboard item is an image
+      if (item.type.indexOf('image') !== -1) {
+        hasImage = true;
+        console.log('🚨 SCREENSHOT DETECTED: Image found in clipboard paste');
+        
+        // Get image details
+        const blob = item.getAsFile();
+        if (blob) {
+          console.log('📸 Screenshot details:', {
+            type: blob.type,
+            size: blob.size,
+            timestamp: new Date().toISOString()
+          });
+        }
+        
+        break;
+      }
+    }
+
+    if (hasImage) {
+      this.clipboardImageDetected = true;
+      this.captureScreenshotViolation(
+        'SCREENSHOT_ATTEMPT',
+        'Clipboard Paste',
+        'Screenshot image detected in paste operation'
+      );
+    }
+  }
+
+  /**
+   * Method 1B: Detect clipboard image copy
+   * Some screenshot tools trigger copy events
+   */
+  private detectClipboardImageCopy(event: ClipboardEvent): void {
+    // Check if something was copied to clipboard recently after blur
+    const timeSinceBlur = Date.now() - this.lastBlurTime;
+    
+    if (timeSinceBlur < this.BLUR_SCREENSHOT_THRESHOLD) {
+      console.log('🚨 SCREENSHOT DETECTED: Copy event shortly after window blur (likely screenshot tool)');
+      
+      this.captureScreenshotViolation(
+        'SCREENSHOT_ATTEMPT',
+        'Copy After Blur',
+        'Copy operation detected immediately after window blur - possible screenshot tool'
+      );
+    }
+  }
+
+  /**
+   * Method 2: Detect suspicious window blur patterns
+   * Screenshot tools (Snipping Tool, Lightshot, etc.) cause window to lose focus
+   */
+  private detectSuspiciousBlur(): void {
+    const now = Date.now();
+    const timeSinceLastBlur = now - this.lastBlurTime;
+
+    // Track blur pattern
+    if (timeSinceLastBlur < 3000) { // Multiple blurs within 3 seconds
+      this.blurCount++;
+    } else {
+      this.blurCount = 1; // Reset if too much time passed
+    }
+
+    this.lastBlurTime = now;
+
+    // Detect suspicious patterns
+    if (this.blurCount >= this.MAX_BLUR_COUNT) {
+      console.log('🚨 SCREENSHOT DETECTED: Multiple rapid window blurs detected (likely screenshot tool activation)');
+      
+      this.captureScreenshotViolation(
+        'SCREENSHOT_ATTEMPT',
+        'Multiple Window Blurs',
+        `${this.blurCount} rapid window blur events - suspicious screenshot tool activity`
+      );
+      
+      this.blurCount = 0; // Reset counter after violation
+    } else if (this.blurCount === 1) {
+      // Single blur - log for forensic analysis but don't trigger violation yet
+      console.log('⚠️ Window blur detected - monitoring for screenshot activity...');
+    }
+  }
+
+  /**
+   * Reset blur tracking when focus returns
+   */
+  private resetBlurTracking(): void {
+    // Don't immediately reset - give time to detect if clipboard image appears
+    setTimeout(() => {
+      if (!this.clipboardImageDetected) {
+        // No clipboard image detected, was likely legitimate blur
+        if (this.blurCount > 0) {
+          console.log('✅ Window focus restored - no screenshot detected');
+        }
+        // Decay blur count slowly instead of resetting completely
+        this.blurCount = Math.max(0, this.blurCount - 1);
+      } else {
+        // Clipboard image was detected, keep blur count for correlation
+        console.log('🔴 Window focus restored - clipboard screenshot was detected during blur');
+        this.clipboardImageDetected = false;
+      }
+    }, 1000);
+  }
+
+  /**
+   * Method 3: Detect when page visibility is hidden
+   * Can indicate screenshot tool or task switching
+   */
+  private detectVisibilityHidden(): void {
+    const now = Date.now();
+    const timeSinceBlur = now - this.lastBlurTime;
+
+    // If visibility hidden happens shortly after blur, high probability of screenshot
+    if (timeSinceBlur < this.BLUR_SCREENSHOT_THRESHOLD) {
+      console.log('🚨 SCREENSHOT DETECTED: Page hidden shortly after blur - likely screenshot tool');
+      
+      this.captureScreenshotViolation(
+        'SCREENSHOT_ATTEMPT',
+        'Visibility Hidden',
+        'Page visibility hidden after window blur - screenshot tool pattern detected'
+      );
+    } else {
+      console.log('⚠️ Page visibility hidden - monitoring...');
+    }
+  }
+
+  /**
+   * Method 4: Enhanced Print Screen key detection with timing correlation
+   */
+  private detectScreenshotKeyWithTiming(event: KeyboardEvent): void {
+    let isScreenshotKey = false;
+    let keyCombination = '';
+
+    // Try to detect Print Screen (rarely works, but worth trying)
+    if (event.key === 'PrintScreen' || event.key === 'Print') {
+      isScreenshotKey = true;
+      keyCombination = 'Print Screen';
+      console.log('🚨 SCREENSHOT DETECTED: Print Screen key detected (rare success!)');
+    }
+    // Detect Win+Shift+S (Snipping Tool)
+    else if (event.metaKey && event.shiftKey && (event.key === 'S' || event.key === 's')) {
+      isScreenshotKey = true;
+      keyCombination = 'Win+Shift+S';
+      console.log('🚨 SCREENSHOT DETECTED: Snipping Tool shortcut (Win+Shift+S)');
+    }
+    // Detect Ctrl+Shift+S (some screenshot tools)
+    else if (event.ctrlKey && event.shiftKey && (event.key === 'S' || event.key === 's')) {
+      isScreenshotKey = true;
+      keyCombination = 'Ctrl+Shift+S';
+      console.log('🚨 SCREENSHOT DETECTED: Screenshot tool shortcut (Ctrl+Shift+S)');
+    }
+
+    if (isScreenshotKey) {
+      // Try to prevent (usually won't work for OS-level keys, but worth trying)
+      event.preventDefault();
+      event.stopPropagation();
+
+      this.captureScreenshotViolation(
+        'SCREENSHOT_ATTEMPT',
+        keyCombination,
+        `Screenshot keyboard shortcut detected: ${keyCombination}`
+      );
+    }
+  }
+
+  /**
+   * Unified method to capture and report screenshot violations
+   */
+  private captureScreenshotViolation(
+    violationType: 'SCREENSHOT_ATTEMPT',
+    method: string,
+    description: string
+  ): void {
+    // Check cooldown to avoid spam
+    const now = Date.now();
+    const lastScreenshotTime = this.lastViolationTimes.get('SCREENSHOT_ATTEMPT') || 0;
+    
+    if (now - lastScreenshotTime < this.VIOLATION_COOLDOWN) {
+      console.log('⏸️ Screenshot violation cooldown active, skipping duplicate detection');
+      return;
+    }
+
+    const violation: KeyboardViolationEvent = {
+      type: 'SCREENSHOT_ATTEMPT',
+      keyCombination: method,
+      timestamp: new Date(),
+      prevented: false // Usually can't prevent OS-level screenshots
+    };
+
+    // Add to violations list
+    this.violations.push(violation);
+    this.violations$.next([...this.violations]);
+
+    // Update counters
+    this.totalViolations++;
+    const currentCount = this.violationsByType.get('SCREENSHOT_ATTEMPT') || 0;
+    this.violationsByType.set('SCREENSHOT_ATTEMPT', currentCount + 1);
+
+    // Update last violation time
+    this.lastViolationTimes.set('SCREENSHOT_ATTEMPT', now);
+
+    // Log detailed information
+    console.log('📸 SCREENSHOT VIOLATION CAPTURED:', {
+      method,
+      description,
+      timestamp: violation.timestamp,
+      totalScreenshots: currentCount + 1,
+      recentBlurs: this.blurCount,
+      timeSinceLastBlur: now - this.lastBlurTime
+    });
+
+    // Create payload for backend
+    const violationPayload = {
+      userID: this.getCurrentUserID(),
+      candidateId: this.getCurrentUserID(),
+      interviewScheduleID: this.getInterviewScheduleID(),
+      trackingSystem: 'KEYBOARD_TRACKING',
+      violationType: 'SCREENSHOT_ATTEMPT',
+      violationDescription: description,
+      severityLevel: 'HIGH',
+      detectedAt: violation.timestamp,
+      violationData: {
+        keyCombination: method,
+        prevented: false,
+        detectionMethod: method,
+        description: description,
+        attemptCount: currentCount + 1,
+        timestamp: violation.timestamp.toISOString(),
+        recentBlurEvents: this.blurCount,
+        timeSinceLastBlur: now - this.lastBlurTime,
+        correlationData: {
+          hadRecentBlur: (now - this.lastBlurTime) < this.BLUR_SCREENSHOT_THRESHOLD,
+          blurCount: this.blurCount,
+          clipboardImageDetected: this.clipboardImageDetected
+        },
+        windowTitle: this.getCurrentWindowTitle(),
+        applicationName: this.getCurrentApplication(),
+        userAgent: navigator.userAgent,
+        screenResolution: `${screen.width}x${screen.height}`,
+        browserInfo: {
+          userAgent: navigator.userAgent,
+          platform: navigator.platform,
+          language: navigator.language,
+          cookieEnabled: navigator.cookieEnabled
+        },
+        systemInfo: {
+          screenWidth: screen.width,
+          screenHeight: screen.height,
+          colorDepth: screen.colorDepth,
+          pixelDepth: screen.pixelDepth
+        }
+      }
+    };
+
+    // Send to backend
+    this.sendViolationToBackend(violationPayload);
+
+    // Emit violation event
+    this.violationDetected.emit(violation);
+
+    // Show warning to user
+    const warningMessage = `Screenshot attempt detected via ${method}. Screenshots are not allowed during the exam.`;
+    this.currentWarning = warningMessage;
+    this.showWarning = true;
+    this.warningTriggered.emit(warningMessage);
+    this.lastWarningTime = now;
+
+    setTimeout(() => {
+      this.closeWarning();
+    }, 5000);
   }
 } 

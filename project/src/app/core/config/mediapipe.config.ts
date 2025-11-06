@@ -13,9 +13,9 @@ export const MEDIAPIPE_CONFIG = {
   // Detection configuration
   DETECTION: {
     MAX_NUM_FACES: 2,
-    REFINE_LANDMARKS: true,
-    MIN_DETECTION_CONFIDENCE: 0.6,  // Standardized across all components
-    MIN_TRACKING_CONFIDENCE: 0.6     // Standardized across all components
+    REFINE_LANDMARKS: true,  // Keep enabled for iris tracking
+    MIN_DETECTION_CONFIDENCE: 0.5,  // Lowered for faster initial detection
+    MIN_TRACKING_CONFIDENCE: 0.5     // Lowered for faster tracking
   },
   
   // Component-specific configurations (can override defaults)
