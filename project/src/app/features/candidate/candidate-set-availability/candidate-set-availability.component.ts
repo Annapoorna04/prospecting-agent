@@ -159,9 +159,10 @@ export class CandidateSetAvailabilityComponent implements OnInit, CanComponentDe
         if(this.isRescheduled){
           this.setAvailabilityForReschedule(ev, mode)
         }
-        this.fetchAvailability(mode)
-        this.weeklyCompnent.ngOnInit();
-
+        setTimeout(() => {
+          window.location.reload();
+          this.fetchAvailability(mode)
+        }, 100);
       },
       error: (error) => {
         this.loaderService.hideLoading();

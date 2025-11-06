@@ -2663,7 +2663,7 @@
 
 // Weekly Hours Dialog Styles
 .dialog-content {
-  max-height: 65vh;
+  max-height: 65vh !important;
   overflow-y: auto;
   padding-right: 14px;
 }

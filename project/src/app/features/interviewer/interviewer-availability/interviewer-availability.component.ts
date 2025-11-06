@@ -158,7 +158,10 @@ export class InterviewerAvailabilityComponent implements OnInit, CanComponentDea
         if(this.isRescheduled){
           this.setAvailabilityForReschedule(ev, mode)
         }
-        this.fetchAvailability(mode)
+        setTimeout(() => {
+          window.location.reload();
+          this.fetchAvailability(mode)
+        }, 100);
 
       },
       error: (error) => {
