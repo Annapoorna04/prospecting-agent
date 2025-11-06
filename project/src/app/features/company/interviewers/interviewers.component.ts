@@ -254,7 +254,8 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       minDate: [],
       maxDate: [],
       sortBy: ['Experience_Asc'],
-      companyID: [this.loginData.companyID]
+      companyID: [this.loginData.companyID],
+      skillNames: [[]]
     })
     this.selectDate = '';
     this.dateOption = 'range';
@@ -375,10 +376,24 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (temp.startsWith('skill')) {
+      data.forEach((element: any) => {
+        let indexTemp = this.skillsFilterList.findIndex((skill: any) => element.skillName === skill.skillName)
+        if (indexTemp != -1) {
+          let formObject: any = JSON.parse(JSON.stringify(this.skillsFilterList))
+          formObject[indexTemp].count = element.count
+          formObject[indexTemp].display = true
+          this.skillsFilterList = formObject
+          this.skillsFilterListMaster = JSON.parse(JSON.stringify(this.skillsFilterList))
+        }
+      });
+    }
+
     this.interviewerType.sort((a: any, b: any) => b?.count - a?.count);
     this.departmentFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.locationFilterList.sort((a: any, b: any) => b?.count - a?.count);
     this.IndustryFilterList.sort((a: any, b: any) => b?.count - a?.count);
+    this.skillsFilterList.sort((a: any, b: any) => b?.count - a?.count);
   }
 
   getTypeCount() {
@@ -398,6 +413,19 @@ export class InterviewersComponent implements OnInit, OnDestroy {
       // Select the new type
       this.filterForm.patchValue({ interviewerStatus: data.value });
     }
+    this.onApplyFilterClick();
+  }
+
+  onSkillsChange(selected: any): void {
+    // The dropdown will automatically update the form control
+    // We just need to apply the filter
+    this.onApplyFilterClick();
+  }
+
+  removeSkill(skillName: string): void {
+    const currentSkills = this.filterForm.value.skillNames || [];
+    const updatedSkills = currentSkills.filter((s: string) => s !== skillName);
+    this.filterForm.patchValue({ skillNames: updatedSkills });
     this.onApplyFilterClick();
   }
 

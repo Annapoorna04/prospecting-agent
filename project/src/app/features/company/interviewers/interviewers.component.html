@@ -243,6 +243,41 @@
                                     </span>
                                 </div>
                             </div>
+
+                            <div class="interview-status-container" style="margin-top: 10px;">
+                                <span class="section-title" style="
+                                           font-family: Poppins;
+                                           font-size: 12px;
+                                           font-style: normal;
+                                           font-weight: 500;
+                                           color: #444;">
+                                    Skills
+                                </span>
+
+                                <div class="mt-2" [formGroup]="filterForm">
+                                    <p-multiSelect 
+                                        [options]="skillsFilterList" 
+                                        formControlName="skillNames"
+                                        [placeholder]="'Select Skills'" 
+                                        optionLabel="skillName"
+                                        optionValue="skillName"
+                                        [filter]="true"
+                                        filterPlaceHolder="Search skills"
+                                        [showHeader]="false"
+                                        (onChange)="onSkillsChange($event)">
+                                    </p-multiSelect>
+                                </div>
+
+                                <div class="selected-skills-container mt-2" *ngIf="filterForm.value.skillNames?.length > 0">
+                                    <div class="skill-pill" *ngFor="let skillName of filterForm.value.skillNames">
+                                        <span class="skill-name">{{ skillName }}</span>
+                                        <img src="assets/images-v2/x-circle.svg" 
+                                            alt="Remove" 
+                                            class="remove-icon" 
+                                            (click)="removeSkill(skillName)">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -268,7 +303,6 @@
 
         </p-dialog>
 
-        <!-- Feedback Modal -->
         <p-dialog [(visible)]="showFeedbackModal" [modal]="true"
             [style]="{width: '480px', maxWidth: '90vw'}" [baseZIndex]="10000" [draggable]="false" [resizable]="false"
             [showHeader]="false" styleClass="feedback-modal">
