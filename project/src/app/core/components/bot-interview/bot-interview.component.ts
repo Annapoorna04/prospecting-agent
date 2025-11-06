@@ -94,6 +94,7 @@ export class BotInterviewComponent implements OnDestroy {
   isInFullscreenMode: boolean = false;
   showScreenPermissionModal: boolean = false;
   screenPermissionMessage: string = '';
+  showQuestionModuleTooltip: boolean = true;
   @HostListener('window:beforeunload', ['$event'])
   unloadNotification($event: any): void {
     this.synchronousRecordingCapture();
@@ -334,7 +335,10 @@ export class BotInterviewComponent implements OnDestroy {
     });
   }
   trackByText = (_: number, r: RuleUI) => r.text;
-  trackByQuestionIndex = (index: number, item: any) => index;
+  trackByQuestionIndex = (index: number, item: any) => index; 
+  dismissQuestionModuleTooltip() {
+    this.showQuestionModuleTooltip = false;
+  } 
   private processTermsIntoRules() {
     if (!this.facialTrackingTermsContent || this.facialTrackingTermsContent.trim() === '') {
       this.rules = [];
@@ -1015,6 +1019,7 @@ export class BotInterviewComponent implements OnDestroy {
       this.showInterviewModal = true;
       if (!this.interviewStarted) {
         this.interviewStarted = true;
+        this.showQuestionModuleTooltip = true;
         this.preventFullscreenExit = true;
         
         // Disable right-click and developer tools access
@@ -1072,6 +1077,7 @@ export class BotInterviewComponent implements OnDestroy {
     return this.facialTrackingTermsChecked;
   }
   async selectSkillAndStart(skillId: any) {
+    this.dismissQuestionModuleTooltip();
     this.selectedSkillId = skillId;
     this.selectedSkillIdIndex = this.questionset.findIndex((item: any) => item.skillID == this.selectedSkillId);
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
@@ -1700,6 +1706,7 @@ export class BotInterviewComponent implements OnDestroy {
       return;
     }
     this.interviewStarted = true;
+    this.showQuestionModuleTooltip = true;
     this.currentQuestionID = this.getSelectedSkillQuestion()?.questions[0]?.questionID;
     this.submitAnswer();
     if (!this.timerStarted) {

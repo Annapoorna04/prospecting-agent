@@ -214,7 +214,7 @@ header {
 
 .interview-modal-content {
    flex: 1;
-   overflow: hidden;
+   overflow: visible;
    display: flex;
    flex-direction: column;
 
@@ -292,7 +292,7 @@ header {
    .main-body {
       flex: 1;
       display: flex;
-      overflow: hidden;
+      overflow: visible;
    }
 }
 
@@ -525,6 +525,7 @@ main {
          flex-direction: column;
          height: 100%;
          gap: 16px;
+         overflow: visible;
 
          @media (max-width: 768px) {
             width: 100%;
@@ -571,6 +572,15 @@ main {
          }
       }
 
+      .question-modules-wrapper {
+         flex: 1;
+         display: flex;
+         gap: 16px;
+         min-height: 0;
+         position: relative;
+         overflow: visible;
+      }
+
       .question-modules-section {
          flex: 1;
          display: flex;
@@ -581,6 +591,12 @@ main {
          padding: 16px;
          box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.08);
          border: 1px solid #F0F0F0;
+         transition: box-shadow 0.3s ease;
+
+         &.with-shadow {
+            box-shadow: 0 2px 8px 4px rgba(34, 189, 82, 0.20) !important;
+            border-color: #E6E6E6 !important;
+         }
 
          h5 {
             color: #1F2937;
@@ -590,6 +606,139 @@ main {
             font-family: 'Poppins';
             padding-bottom: 8px;
             border-bottom: 1px solid #E5E7EB;
+         }
+      }
+
+      .question-module-tooltip {
+         position: absolute !important;
+         left: calc(100% + 12px) !important;
+         top: 50% !important;
+         transform: translateY(-50%) !important;
+         width: 280px !important;
+         display: inline-flex !important;
+         padding: 12px !important;
+         flex-direction: column !important;
+         align-items: flex-start !important;
+         gap: 12px !important;
+         border-radius: 8px !important;
+         border: 1px solid #CCC !important;
+         background: #F4F4F4 !important;
+         box-shadow: 0 6px 12px 0 rgba(0, 0, 0, 0.20) !important;
+         z-index: 99999 !important;
+         animation: tooltipFadeIn 0.3s ease !important;
+         pointer-events: auto !important;
+
+         @media (max-width: 1400px) {
+            // If not enough space on right, show below
+            left: 0;
+            top: calc(100% + 12px);
+            transform: none;
+            
+            // Arrow pointing up
+            &::before {
+               top: -8px;
+               left: 24px;
+               border-left: 8px solid transparent;
+               border-right: 8px solid transparent;
+               border-bottom: 8px solid #CCC;
+               border-top: none;
+            }
+
+            &::after {
+               top: -7px;
+               left: 24px;
+               border-left: 8px solid transparent;
+               border-right: 8px solid transparent;
+               border-bottom: 8px solid #F4F4F4;
+               border-top: none;
+            }
+         }
+
+         // Arrow/tail pointing to the left
+         &::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 8px solid #CCC;
+         }
+
+         &::after {
+            content: '';
+            position: absolute;
+            left: -7px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-right: 8px solid #F4F4F4;
+         }
+
+         .tooltip-title {
+            color: #000000;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.4;
+         }
+
+         .tooltip-text {
+            color: #000000;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.5;
+            margin: 0;
+         }
+
+         .tooltip-btn {
+            display: flex !important;
+            height: 24px !important;
+            width : max-content;
+            padding: 8px 14px !important;
+            justify-content: center !important;
+            align-items: center !important;
+            gap: 8px !important;
+            align-self: stretch !important;
+            border-radius: 24px !important;
+            background: var(--Primary-Green, #22BD52) !important;
+            box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.20) !important;
+            color: white !important;
+            border: none !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+
+            &:hover {
+               background: #1EA94A !important;
+               transform: translateY(-1px);
+               box-shadow: 0 4px 10px rgba(34, 189, 82, 0.3) !important;
+            }
+
+            &:active {
+               transform: translateY(0);
+            }
+         }
+      }
+
+      @keyframes tooltipFadeIn {
+         from {
+            opacity: 0;
+            transform: translateX(-10px);
+         }
+         to {
+            opacity: 1;
+            transform: translateX(0);
          }
       }
    }
@@ -1513,19 +1662,7 @@ background: #FFF;
 }
 
 // ==================== TRACKING SYSTEM STYLES ====================
-
-.tracking-section {
-   margin-top: 2rem;
-   padding: 1.5rem;
-   background: #f8fafc;
-   border-radius: 12px;
-   border: 1px solid #e2e8f0;
-   
-   hb-tracking-integration {
-      display: block;
-      width: 100%;
-   }
-}
+// Tracking section styles removed - component should be hidden
 
 // ==================== FACIAL TRACKING TERMS AND CONDITIONS STYLES ====================
 
@@ -1687,4 +1824,47 @@ background: #FFF;
 @keyframes spin {
    0% { transform: rotate(0deg); }
    100% { transform: rotate(360deg); }
+}
+
+.question-block {
+   display: block;
+}
+
+.selected-answer {
+   border-radius: 12px !important;
+   border: 1px solid #E9E9E9 !important;
+   background: #EBF9FF !important;
+   box-shadow: 0px 2px 8px 0px rgba(0, 0, 0, 0.08) !important;
+}
+
+.clickable {
+   cursor: pointer;
+}
+
+.no-skill-icon {
+   font-size: 64px;
+   color: #ccc;
+}
+
+.hidden-element {
+   display: none !important;
+   visibility: hidden !important;
+   opacity: 0 !important;
+   height: 0 !important;
+   width: 0 !important;
+   overflow: hidden !important;
+   position: absolute !important;
+   pointer-events: none !important;
+}
+
+.dialog-content-padding {
+   padding: 1rem !important;
+}
+
+.facial-tracking-padding {
+   padding: 0.5rem 1rem !important;
+}
+
+.justify-center {
+   justify-content: center;
 }

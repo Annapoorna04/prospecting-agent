@@ -11,7 +11,7 @@
                <img [src]="images.hiperbrains_logo" class="logo" alt="HiperBrains Logo">
             </div>
             <div class="welcome-message" *ngIf="!viewTermAndConditions">
-               Welcome {{userName}}, to the ebot interview
+               Welcome to the ebot interview
             </div>
          </div>
          <div class="text" *ngIf="!viewTermAndConditions">
@@ -68,7 +68,7 @@
                            <img [src]="images.hiperbrains_logo" class="logo" alt="HiperBrains Logo">
                         </div>
                         <div class="welcome-message">
-                           Welcome {{userName}}, to the ebot interview
+                           Welcome to the ebot interview
                         </div>
                      </div>
                      <!-- Timer in modal header -->
@@ -94,23 +94,35 @@
                <video #videoElement id="videoElement" controls autoplay></video>
                </div>               
                <!-- Question Modules below video -->
-               <div class="question-modules-section">
-                  <h5>Question Modules</h5>
-                  <div class="question-modules">
-                     <ng-container *ngFor="let skillData of questionset; let skillIndex = index">
-                        <div class="question-module" 
-                             [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
-                             (click)="selectSkillAndStart(skillData.skillID)">
-                           <div class="module-content d-flex justify-content-between align-items-center">
-                              <div class="skill-name">{{skillData.skillName}}</div>
-                              <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}}</div>
+               <div class="question-modules-wrapper">
+                  <div class="question-modules-section" 
+                       [ngClass]="{'with-shadow': showQuestionModuleTooltip && showInterviewModal}">
+                     <h5>Question Modules</h5>
+                     <div class="question-modules">
+                        <ng-container *ngFor="let skillData of questionset; let skillIndex = index">
+                           <div class="question-module" 
+                                [ngClass]="{'active': selectedSkillIdIndex === skillIndex}"
+                                (click)="selectSkillAndStart(skillData.skillID)">
+                              <div class="module-content d-flex justify-content-between align-items-center">
+                                 <div class="skill-name">{{skillData.skillName}}</div>
+                                 <div class="progress-info">{{getAnsweredCount(skillData)}}/{{skillData.questions?.length}}</div>
+                              </div>
+                              <div class="arrow-icon">
+                                 <span class="material-symbols-outlined">chevron_right</span>
+                              </div>
                            </div>
-                           <div class="arrow-icon">
-                              <span class="material-symbols-outlined">chevron_right</span>
-                           </div>
-                        </div>
-                     </ng-container>
-                  </div>                  
+                        </ng-container>
+                     </div>                  
+                  </div>
+                  <div *ngIf="showQuestionModuleTooltip && showInterviewModal" class="question-module-tooltip">
+                     <h6 class="tooltip-title">Select Question Module</h6>
+                     <p class="tooltip-text">
+                        Each skill module contains a set of questions. You can start with any module and attempt them in the order you prefer, but all skill modules must be completed.
+                     </p>
+                     <button class="tooltip-btn" (click)="dismissQuestionModuleTooltip()">
+                        Okay, Got it!
+                     </button>
+                  </div>
                </div>
             </div>
 
@@ -123,21 +135,17 @@
                          <ng-container *ngFor="let data of this.getSelectedSkillQuestion()?.questions; let i = index; trackBy: trackByQuestionIndex">
                            <div *ngIf="currentSelectedQuestion == i" 
                                 [attr.data-question-index]="i"
-                                style="display: block;">
+                                class="question-block">
                               <label for="qns" class="question-text">{{i+1}}. {{data?.questionText}}</label>
                                                              <div class="answer-options">
                                                                      <div
                                       *ngFor="let option of getAnswerOptions(data); let optionIndex = index"
-                                      [ngStyle]="data?.answer === option.id ? {
-                                        'border-radius': '12px',
-                                        'border': '1px solid #E9E9E9',
-                                        'background': '#EBF9FF',
-                                        'box-shadow': '0px 2px 8px 0px rgba(0, 0, 0, 0.08)'
-                                      } : {}"
+                                      [ngClass]="{
+                                        'selected-answer': data?.answer === option.id
+                                      }"
                                       class="mt-3 d-flex justify-content-between align-items-center tab choiceTab"
                                       (click)="debugClick(data.questionID, option.id, data, $event)"
                                       (mousedown)="debugClick(data.questionID, option.id, data, $event)"
-                                      style="cursor: pointer; user-select: none; pointer-events: auto;"
                                       [attr.data-option-id]="option.id"
                                       [attr.data-question-id]="data.questionID">
                                       <span class="name">{{option.text}}</span>
@@ -196,10 +204,9 @@
                             
                             <ng-container *ngFor="let dot of getSmartPaginationDots(); let i = index; trackBy: trackByQuestionIndex">
                               <div *ngIf="dot.type === 'number'" 
-                                   class="pagination-dot" 
+                                   class="pagination-dot clickable" 
                                    [ngClass]="getPaginationDotClass(dot.index)"
-                                   (click)="goToQuestion(dot.index)"
-                                   style="cursor: pointer;">
+                                   (click)="goToQuestion(dot.index)">
                                  {{dot.value}}
                               </div>
                               <div *ngIf="dot.type === 'ellipsis'" 
@@ -215,29 +222,27 @@
                <!-- Show message when no skill is selected -->
                <div *ngIf="!selectedSkillId" class="no-skill-selected">
                   <div class="text-center">
-                     <span class="material-symbols-outlined" style="font-size: 64px; color: #ccc;">quiz</span>
+                     <span class="material-symbols-outlined no-skill-icon">quiz</span>
                      <h4 class="mt-3">Select a skill to start answering questions</h4>
                      <p class="text-muted">Choose a question module from the left to begin your interview</p>
                   </div>
                </div>
 
                <!-- Tracking System Integration -->
-                               <div *ngIf="selectedSkillId" class="tracking-section">
-                   <hb-tracking-integration
-                      #trackingIntegration
-                      [userID]="userService.loggedInUser?.userID?.toString() || ''"
-                      [candidateId]="candidateId"
-                      [interviewScheduleID]="interviewScheduleID?.toString() || ''"
-                      [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
-                      [isFacialTracking]="isFacialTracking"
-                      [examDurationMinutes]="totalMinutes"
-                      [preloadedMediaPipe]="getPreloadedMediaPipe()"
-                      (violationDetected)="onTrackingViolation($event)"
-                      (warningTriggered)="onTrackingWarning($event)"
-                      (trackingStatusChanged)="onTrackingStatusChanged($event)"
-                      style="display: none;">
-                   </hb-tracking-integration>
-                </div>
+               <hb-tracking-integration
+                  #trackingIntegration
+                  [userID]="userService.loggedInUser?.userID?.toString() || ''"
+                  [candidateId]="candidateId"
+                  [interviewScheduleID]="interviewScheduleID?.toString() || ''"
+                  [sessionId]="sessionId || interviewScheduleID?.toString() || ''"
+                  [isFacialTracking]="isFacialTracking"
+                  [examDurationMinutes]="totalMinutes"
+                  [preloadedMediaPipe]="getPreloadedMediaPipe()"
+                  (violationDetected)="onTrackingViolation($event)"
+                  (warningTriggered)="onTrackingWarning($event)"
+                  (trackingStatusChanged)="onTrackingStatusChanged($event)"
+                  class="hidden-element">
+               </hb-tracking-integration>
             </div>
 
                   </div>
@@ -277,7 +282,7 @@
 <p-dialog header="Terms & Conditions" [(visible)]="visible" [style]="{ width: '55vw', height: 'auto' }"
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false">
-   <div class="signup-tc mt-3" style="padding: 1rem !important;">
+   <div class="signup-tc mt-3 dialog-content-padding">
       <p>
          To start the interview, you need to share your entire screen as well as open your camera. Please donot try to
          stop recording manually. Please be seated in proper lightining place where your face is clearly visible.
@@ -296,7 +301,7 @@
 <p-dialog header="Consent and Guideline" [(visible)]="showFacialTrackingTerms" [style]="{ width: '55vw', height: '500px' } "
    [breakpoints]=" {'900px': '70vw','600px': '90vw'}" [contentStyle]="{'overflow':'auto'}" [modal]="true"
    [closable]="false" (onHide)="onFacialTrackingTermsClose()">
-   <div class="facial-tracking-terms mt-1" style="padding:0.5rem 1rem !important;">
+   <div class="facial-tracking-terms mt-1 facial-tracking-padding">
       <div class="text-center mb-3">
          <div class="document-icon mb-3">
             <img src="assets/images-v2/document.svg" alt="Document Icon" class="document-svg-icon">
@@ -333,7 +338,7 @@
       </div>
 
       <div class="terms-checkbox mb-4">
-         <div class="d-flex align-items-center" style="justify-content: center;">
+         <div class="d-flex align-items-center justify-center">
             <p-checkbox [binary]="true" [(ngModel)]="facialTrackingTermsChecked" class="me-3"></p-checkbox>
             <label for="facialTrackingTermsConfirm" class="terms-checkbox-label">
                I agree to the above rules and give my consent to be monitored during the interview
