@@ -211,6 +211,9 @@ export class CandidateDetailsComponent implements OnInit {
   showExperienceSuccess = false;
   showSkillsSuccess = false;
   showOtpVerificationSuccess = false;
+  isSubmittingStep1 = false;
+  isSubmittingStep2 = false;
+  isSubmittingStep3 = false;
   stateOptions: any[] = [];
   cityOptions: any[] = [];
   showOtpModal = false;
@@ -803,8 +806,8 @@ export class CandidateDetailsComponent implements OnInit {
       countryID: new FormControl(this.loginData?.user?.countryID || '', { validators: [Validators.required] }),
       stateID: new FormControl('', { validators: [Validators.required] }),
       cityID: new FormControl('', { validators: [Validators.required] }),
-      postalCode: new FormControl('', { validators: [Validators.minLength(5), Validators.maxLength(10)] }),
-      overallExperience: new FormControl(''),
+      postalCode: new FormControl('', { validators: [Validators.minLength(1), Validators.maxLength(30)] }),
+      overallExperience: new FormControl(0),
     });
     this.candidateFormGroup.get('stateID')?.valueChanges.subscribe((value: any) => {
       if (value && this.masterData?.cities) {
@@ -1053,7 +1056,7 @@ export class CandidateDetailsComponent implements OnInit {
       employmentType: new FormControl(''),
       startDate: new FormControl('', Validators.required),
       isWorkingCurrently: new FormControl(true),
-      noticePeriod: new FormControl('', [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
+      noticePeriod: new FormControl(0, [Validators.pattern('^[0-9]+$'), Validators.max(200)]),
       noticeType: new FormControl('days'),
       media: new FormControl(''),
       userProjects: new FormArray([])
@@ -1093,6 +1096,48 @@ export class CandidateDetailsComponent implements OnInit {
   removexperienceData(index: any) {
     this.experienceFormArray.removeAt(index)
   }
+  
+  onExperienceTypeChange() {
+    const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
+    if (!experienceArray) return;
+    
+    if (this.isFresher) {
+      // When fresher is selected, disable all fields and clear validators
+      for (let i = 0; i < experienceArray.length; i++) {
+        const expGroup = experienceArray.at(i) as FormGroup;
+        Object.keys(expGroup.controls).forEach(key => {
+          const control = expGroup.get(key);
+          control?.clearValidators();
+          control?.updateValueAndValidity();
+          control?.disable();
+        });
+      }
+    } else {
+      // When "I have experience" is selected, enable fields and restore validators
+      for (let i = 0; i < experienceArray.length; i++) {
+        const expGroup = experienceArray.at(i) as FormGroup;
+        
+        // Enable all controls
+        Object.keys(expGroup.controls).forEach(key => {
+          const control = expGroup.get(key);
+          control?.enable();
+        });
+        
+        // Restore validators for required fields
+        expGroup.get('companyName')?.setValidators([Validators.required]);
+        expGroup.get('jobTitle')?.setValidators([Validators.required]);
+        expGroup.get('startDate')?.setValidators([Validators.required]);
+        
+        // Update validation
+        Object.keys(expGroup.controls).forEach(key => {
+          expGroup.get(key)?.updateValueAndValidity();
+        });
+      }
+    }
+    
+    this.experienceFormGroup.updateValueAndValidity();
+  }
+  
   compareDate(date: any) {
     if (date) {
       const today = new Date();
@@ -2458,12 +2503,14 @@ export class CandidateDetailsComponent implements OnInit {
   }
   onNext() {
     if (this.activeSection === 1) {
+      this.isSubmittingStep1 = true;
       this.markAllAsTouched(this.candidateFormGroup);
       const requiredFields = [
         'firstName', 'lastName', 'email', 'phoneNumber', 'countryID', 'stateID', 'cityID'
       ];
       const validation = this.validateRequiredFields(this.candidateFormGroup, requiredFields);
       if (!validation.isValid) {
+        this.isSubmittingStep1 = false;
         this.toastService.add({
           severity: 'error',
           summary: 'Validation Error',
@@ -2487,22 +2534,12 @@ export class CandidateDetailsComponent implements OnInit {
       if (this.educationalQualificationFormGroup) {
         this.markAllAsTouched(this.educationalQualificationFormGroup);
         const educationArray = this.educationalQualificationFormGroup.get('educationalArrayData') as FormArray;
-        const cleanedEducation = (educationArray?.value || [])
+        // Prepare raw education data before mapping userProfileID
+        const rawEducationData = (educationArray?.value || [])
           .filter((edu: any) => edu !== null && edu !== undefined)
-          .map((edu: any) => {
-            const cleanedEdu = this.cleanEducationPayload(edu);
-            if (!cleanedEdu) {
-              return null;
-            }
-            return {
-              school: cleanedEdu.school || '',
-              degreeID: (cleanedEdu.degreeID && typeof cleanedEdu.degreeID === 'object') ? cleanedEdu.degreeID.value : cleanedEdu.degreeID,
-              startDateYear: cleanedEdu.startDateYear,
-              endDateYear: cleanedEdu.endDateYear,
-              userID: Number(this.loginData?.user?.userID) || 0
-            };
-          })
+          .map((edu: any) => this.cleanEducationPayload(edu))
           .filter((edu: any) => edu !== null && (edu.school || edu.degreeID));
+        
         const basicDetailsPayload = {
           userID: this.candidateFormGroup.get('userID')?.value,
           firstName: this.candidateFormGroup.get('firstName')?.value,
@@ -2516,26 +2553,10 @@ export class CandidateDetailsComponent implements OnInit {
           overallExperience: this.candidateFormGroup.get('overallExperience')?.value,
           isKYC: true
         };
-        const educationPayload = {
-          candidateDetailsDTO: {
-            userSkills: [],
-            userEmployments: [],
-            userEducation: cleanedEducation,
-            userWorkPermits: [],
-            userQualifications: [],
-            userCareerBreaks: [],
-            userJobPreferences: null,
-            userDetailID: 0,
-            userID: Number(this.loginData?.user?.userID),
-            userProfileID: this.loginData?.userDetail?.userProfileID || 0,
-            overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
-            createdBy: this.loginData?.user?.email || '',
-            createdDate: new Date().toISOString(),
-            isKYC: true
-          }
-        };
+        
         this.candidateservice.candidateProfileCreation(basicDetailsPayload).subscribe({
           next: (res) => {
+            // Map userProfileID from response
             if (res?.data?.userProfileID) {
               this.loginData.userDetail = this.loginData.userDetail || {};
               this.loginData.userDetail.userProfileID = res.data.userProfileID;
@@ -2545,8 +2566,44 @@ export class CandidateDetailsComponent implements OnInit {
             setTimeout(() => {
               this.showBasicDetailsSuccess = false;
             }, 5000);
-            if (cleanedEducation.length > 0) {
-              educationPayload.candidateDetailsDTO.userProfileID = this.loginData?.userDetail?.userProfileID || 0;
+            
+            // Now map education data with the correct userProfileID from response
+            if (rawEducationData.length > 0) {
+              const userProfileIDFromResponse = res?.data?.userProfileID || 0;
+              const cleanedEducation = rawEducationData.map((edu: any) => {
+                // Extract dates
+                const startDate = edu.startDateYear ? new Date(edu.startDateYear) : null;
+                const endDate = edu.endDateYear ? new Date(edu.endDateYear) : null;
+                
+                return {
+                  userProfileID: Number(userProfileIDFromResponse),
+                  school: edu.school || '',
+                  degreeID: (edu.degreeID && typeof edu.degreeID === 'object') ? edu.degreeID.value : edu.degreeID,
+                  fieldofStudy: edu.fieldOfStudy || '',
+                  startDate: startDate ? startDate.toISOString() : null,
+                  endDate: endDate ? endDate.toISOString() : null,
+                  userEducationID: 0,
+                  activities: edu.activities || '',
+                  grade: edu.grade || '',
+                  gradingSystemID: edu.gradingSystemID || 1
+                };
+              });
+              
+              const educationPayload = {
+                userSkills: [],
+                userEmployments: [],
+                userEducation: cleanedEducation,
+                userWorkPermits: [],
+                userQualifications: [],
+                userCareerBreaks: [],
+                userJobPreferences: null,
+                userDetailID: 0,
+                userProfileID: Number(userProfileIDFromResponse),
+                overalLExperience: 0,
+                createdBy: this.loginData?.user?.email || '',
+                createdDate: new Date().toISOString()
+              };
+              
               this.candidateservice.candidateProfileAdditionalDetails(educationPayload).subscribe({
                 next: (eduRes) => {
                   let educationDataToStore = cleanedEducation;
@@ -2574,17 +2631,20 @@ export class CandidateDetailsComponent implements OnInit {
                       console.error('[onNext] Failed to store education data from form data');
                     }
                   }
+                  this.isSubmittingStep1 = false;
                   this.goToSection(2);
                   if (!this.experienceFormGroup) {
                     this.buildSecondPageData();
                   }
                 },
                 error: (eduErr) => {
+                  this.isSubmittingStep1 = false;
                   console.error('[onNext] Section 1: Education API error', eduErr);
                   this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save education details.' });
                 }
               });
             } else {
+              this.isSubmittingStep1 = false;
               this.showBasicDetailsSuccess = true;
               setTimeout(() => {
                 this.showBasicDetailsSuccess = false;
@@ -2596,11 +2656,13 @@ export class CandidateDetailsComponent implements OnInit {
             }
           },
           error: (err) => {
+            this.isSubmittingStep1 = false;
             console.error('[onNext] Section 1: Basic details API error', err);
             this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save basic details.' });
           }
         });
       } else {
+        this.isSubmittingStep1 = false;
         this.goToSection(2);
         if (!this.experienceFormGroup) {
           this.buildSecondPageData();
@@ -2827,8 +2889,15 @@ export class CandidateDetailsComponent implements OnInit {
       school: new FormControl(''),
       degreeID: new FormControl(null),
       fieldOfStudy: new FormControl(''),
+      startDate: new FormControl<Date | null>(null),
+      endDate: new FormControl<Date | null>(null),
       startDateYear: new FormControl<Date | null>(null),
-      endDateYear: new FormControl<Date | null>(null)
+      endDateYear: new FormControl<Date | null>(null),
+      startDateMonth: new FormControl<number | null>(null),
+      endDateMonth: new FormControl<number | null>(null),
+      activities: new FormControl(''),
+      grade: new FormControl(''),
+      gradingSystemID: new FormControl(1)
     });
   }
   filteredStateOptions: any[] = [];
@@ -3428,6 +3497,46 @@ export class CandidateDetailsComponent implements OnInit {
     }
   }
   submitExperience(): void {
+    this.isSubmittingStep2 = true;
+    // If user is a fresher, skip validation and submit with empty employments
+    if (this.isFresher) {
+      const finalPayload = {
+        userSkills: [],
+        userQualifications: null,
+        overalLExperience: 0,
+        userCareerBreak: null,
+        userDetailID: 0,
+        userEducation: [],
+        userEmployments: [],
+        userProjects: [],
+        userJobPreferences: null,
+        userProfileID: this.loginData?.userDetail?.userProfileID || 0,
+        userWorkPermits: null
+      };
+      
+      this.candidateservice.candidateProfileAdditionalDetails(finalPayload).subscribe({
+        next: (response) => {
+          this.isSubmittingStep2 = false;
+          this.showExperienceSuccess = true;
+          setTimeout(() => {
+            this.showExperienceSuccess = false;
+          }, 5000);
+          setTimeout(() => {
+            this.clearPreservedFormData();
+            this.goToSection(3);
+            if (!this.keySkillsFormGroup) {
+              this.buildThirdPageData();
+            }
+          }, 1500);
+        },
+        error: (err) => {
+          this.isSubmittingStep2 = false;
+          this.toastService.add({ severity: 'error', summary: 'Error', detail: 'Failed to save experience details.' });
+        }
+      });
+      return;
+    }
+    
     this.markAllAsTouched(this.experienceFormGroup);
     const experienceArray = this.experienceFormGroup.get('experienceData') as FormArray;
     let isValid = true;
@@ -3456,6 +3565,7 @@ export class CandidateDetailsComponent implements OnInit {
       }
     }
     if (!isValid) {
+      this.isSubmittingStep2 = false;
       this.toastService.add({ severity: 'error', summary: 'Please fill all required fields in Experience section.' });
       return;
     }
@@ -3470,10 +3580,10 @@ export class CandidateDetailsComponent implements OnInit {
     const finalPayload = {
       userSkills: [],
       userQualifications: null,
-      overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
+      overalLExperience: 0,
       userCareerBreak: null,
       userDetailID: 0,
-      userEducation: this.loginData?.userEducation || [],
+      userEducation: [],
       userEmployments: cleanedExperiencePayload,
       userProjects: [],
       userJobPreferences: null,
@@ -3501,6 +3611,7 @@ export class CandidateDetailsComponent implements OnInit {
         } else if (cleanedExperiencePayload && cleanedExperiencePayload.length > 0) {
           const success = this.ensureDataPersistence('employments', cleanedExperiencePayload);
         }
+        this.isSubmittingStep2 = false;
         this.showExperienceSuccess = true;
         setTimeout(() => {
           this.showExperienceSuccess = false;
@@ -3518,6 +3629,7 @@ export class CandidateDetailsComponent implements OnInit {
         }, 1000);
       },
       error: (err) => {
+        this.isSubmittingStep2 = false;
         console.error('submitExperience ERROR', err);
         this.toastService.add({
           severity: 'error',
@@ -3532,7 +3644,9 @@ export class CandidateDetailsComponent implements OnInit {
     if (this.activeSection !== 3) {
       return;
     }
+    this.isSubmittingStep3 = true;
     if (!this.isSkillFormValid) {
+      this.isSubmittingStep3 = false;
       this.toastService.add({
         severity: 'error',
         summary: 'Validation Error',
@@ -3543,6 +3657,7 @@ export class CandidateDetailsComponent implements OnInit {
     }
     const userID = this.loginData?.user?.userID;
     if (!userID) {
+      this.isSubmittingStep3 = false;
       this.toastService.add({
         severity: 'error',
         summary: 'User Error',
@@ -3588,7 +3703,7 @@ export class CandidateDetailsComponent implements OnInit {
     };
     const skillsPayload = {
       userQualifications: null,
-      overalLExperience: Number(this.candidateFormGroup?.get('overallExperience')?.value) || 0,
+      overalLExperience: 0,
       userCareerBreak: null,
       userDetailID: 0,
       userEducation: null,
@@ -3622,6 +3737,7 @@ export class CandidateDetailsComponent implements OnInit {
             const success = this.ensureDataPersistence('skills', skillsData);
           }
         }
+        this.isSubmittingStep3 = false;
         this.showSkillsSuccess = true;
         setTimeout(() => {
           this.showSkillsSuccess = false;
@@ -3637,6 +3753,7 @@ export class CandidateDetailsComponent implements OnInit {
         window.location.href = '/jobseeker/candidate-dashboard';
       },
       error: (error) => {
+        this.isSubmittingStep3 = false;
         console.error('Skills submission failed:', error);
         this.toastService.add({
           severity: 'error',
@@ -3735,6 +3852,11 @@ export class CandidateDetailsComponent implements OnInit {
     return result;
   }
   get isExperienceFormValid(): boolean {
+    // If user is a fresher, always return true
+    if (this.isFresher) {
+      return true;
+    }
+    
     if (!this.experienceFormGroup) {
       return false;
     }

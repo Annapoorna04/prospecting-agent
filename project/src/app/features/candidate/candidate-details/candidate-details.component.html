@@ -231,8 +231,12 @@
         <!-- No Back button on first page -->
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid || isPhoneNumberInvalid()" (click)="onNext()">
-          Next
+        <button type="button" class="btn btn-success" [disabled]="!candidateFormGroup.valid || isPhoneNumberInvalid() || isSubmittingStep1" (click)="onNext()">
+          <span *ngIf="!isSubmittingStep1">Next</span>
+          <span *ngIf="isSubmittingStep1">
+            <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+            Submitting...
+          </span>
         </button>
       </div>
     </div>
@@ -246,7 +250,22 @@
           <span class="section-number">2</span>
           <span>Experience</span>
         </div>
-        <div formArrayName="experienceData">
+        
+        <!-- Experience Type Selection -->
+        <div class="experience-type-selection" style="margin-bottom: 2rem;">
+          <div style="display: flex; gap: 2rem; align-items: center;">
+            <label class="radio-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="radio" name="experienceType" [value]="false" [(ngModel)]="isFresher" [ngModelOptions]="{standalone: true}" (change)="onExperienceTypeChange()" />
+              <span>I have experience</span>
+            </label>
+            <label class="radio-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="radio" name="experienceType" [value]="true" [(ngModel)]="isFresher" [ngModelOptions]="{standalone: true}" (change)="onExperienceTypeChange()" />
+              <span>I am a fresher</span>
+            </label>
+          </div>
+        </div>
+
+        <div formArrayName="experienceData" *ngIf="!isFresher">
           <div *ngFor="let exp of experienceFormArray.controls; let i = index" [formGroupName]="i" class="experience-entry">
             <div class="experience-header">
               <h3 class="location-title">Experience {{i + 1}}</h3>
@@ -325,8 +344,12 @@
         <button type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="!isExperienceFormValid" (click)="submitExperience()">
-          Next
+        <button type="button" class="btn btn-success" [disabled]="!isExperienceFormValid || isSubmittingStep2" (click)="submitExperience()">
+          <span *ngIf="!isSubmittingStep2">Next</span>
+          <span *ngIf="isSubmittingStep2">
+            <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+            Submitting...
+          </span>
         </button>
       </div>
     </div>
@@ -389,8 +412,12 @@
         <button *ngIf="activeSection > 1" type="button" class="btn btn-outline" (click)="onBackClick()">Back</button>
       </div>
       <div class="right-btns">
-        <button type="button" class="btn btn-success" [disabled]="!isSkillFormValid" (click)="submitSkills()">
-          Submit
+        <button type="button" class="btn btn-success" [disabled]="!isSkillFormValid || isSubmittingStep3" (click)="submitSkills()">
+          <span *ngIf="!isSubmittingStep3">Submit</span>
+          <span *ngIf="isSubmittingStep3">
+            <i class="pi pi-spin pi-spinner" style="margin-right: 8px;"></i>
+            Submitting...
+          </span>
         </button>
       </div>
     </div>
