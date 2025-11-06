@@ -54,7 +54,7 @@
                         <p-sortIcon field="status"></p-sortIcon>
                     </th>
                     <th scope="col"
-                        *ngIf="companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') || companyService.getRoleManagementPrivilege(3,'Update')">
+                        *ngIf="canUpdate || canActivateDeactivate">
                         Actions </th>
                 </tr>
             </ng-template>
@@ -113,7 +113,7 @@
                         </span>
                     </td>
                     <td
-                        *ngIf="companyService.getRoleManagementPrivilege(3,'Update') || companyService.getRoleManagementPrivilege(3,'Activate/Deactivate')">
+                        *ngIf="canUpdate || canActivateDeactivate">
                         <div *ngIf="!user?.isDeleted" class="actions-container">
                             <!-- Approval buttons for pending users - SHOW FIRST -->
                             <div *ngIf="!user?.isApproved && !user?.isRejected && !user?.isDeleted && (user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review')"
@@ -133,14 +133,14 @@
                             <!-- Edit and Activate buttons - only for approved/active users -->
                             <div *ngIf="user?.userID > 0 && (user?.isApproved || user?.isRejected || user?.isDeleted || !(user?.invitationStatus === 'InvitationSent' || user?.invitationStatus === 'Pending Review'))"
                                 class="action-buttons-row">
-                                @if(companyService.getRoleManagementPrivilege(3,'Update')){
+                                @if(canUpdate){
                                 <button class="action-btn edit-btn" type="button" (click)="updateUser(i)" pTooltip="Edit"
                                     tooltipPosition="top">
                                     Edit
                                 </button>
                                 }
 
-                                @if(companyService.getRoleManagementPrivilege(3,'Activate/Deactivate') && user?.userID !== loginData?.userID){
+                                @if(canActivateDeactivate && user?.userID !== loginData?.userID){
                                 @if(user.isActive){
                                 <button class="action-btn deactivate-btn" type="button"
                                     (click)="deleteUser(i , user?.roleName == 'COMPANY_ADMIN' ? true : false, user )">

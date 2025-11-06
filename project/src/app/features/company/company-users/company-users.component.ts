@@ -68,6 +68,10 @@ export class CompanyUsersComponent implements OnDestroy {
   currentPage: any = 1
   rowPerpage: any = 10
   totalPages: number = 1
+  
+  // Cached privilege checks - evaluated once, not on every change detection
+  canUpdate: boolean = false;
+  canActivateDeactivate: boolean = false;
 
   roleList = [
     { name: 'Company Admin', value: 'Company_Admin', checked: false },
@@ -123,6 +127,9 @@ export class CompanyUsersComponent implements OnDestroy {
   newUserPrivilege: any;
 
   ngOnInit() {
+    // Cache privilege checks once during init to avoid repeated localStorage reads
+    this.canUpdate = this.companyService.getRoleManagementPrivilege(3, 'Update');
+    this.canActivateDeactivate = this.companyService.getRoleManagementPrivilege(3, 'Activate/Deactivate');
 
     this.gridColumns = [
       { title: 'Email', field: 'email', sortable: true, filter: { type: 'text', display: null, matchMode: null } },

@@ -8,10 +8,22 @@ import { CompanyService } from '../services/company.service';
 })
 export class CompanyManagementComponent implements OnInit {
   activeTab: string = 'company-profile';
+  
+  // Cached privilege checks - evaluated once to avoid repeated localStorage reads
+  hasAccessBilling: boolean = false;
+  hasAccessRoleManagement: boolean = false;
+  hasAccessUserManagement: boolean = false;
+  hasAccessCompanyProfile: boolean = false;
 
   constructor(public companyService: CompanyService) {}
 
   ngOnInit() {
+    // Cache all privilege checks once during init
+    this.hasAccessBilling = !this.companyService.getRoleManagementPrivilege(6, 'No Access');
+    this.hasAccessRoleManagement = this.companyService.getRoleManagementPrivilege(3, 'Update');
+    this.hasAccessUserManagement = !this.companyService.getRoleManagementPrivilege(3, 'No Access');
+    this.hasAccessCompanyProfile = !this.companyService.getRoleManagementPrivilege(7, 'No Access');
+    
     this.setDefaultActiveTab();
   }
 
@@ -55,24 +67,21 @@ export class CompanyManagementComponent implements OnInit {
     }
   }
 
-  // Role-based access control methods
+  // Role-based access control methods - now using cached values
   canAccessBilling(): boolean {
-    return !this.companyService.getRoleManagementPrivilege(6, 'No Access');
+    return this.hasAccessBilling;
   }
 
   canAccessRoleManagement(): boolean {
-    // Role Management should be accessible to anyone with User Management Update permission
-    // This makes sense as roles control user permissions
-    // Using Feature ID 3 (User Management) as proxy until Role Management gets its own feature ID
-    return this.companyService.getRoleManagementPrivilege(3, 'Update');
+    return this.hasAccessRoleManagement;
   }
 
   canAccessUserManagement(): boolean {
-    return !this.companyService.getRoleManagementPrivilege(3, 'No Access');
+    return this.hasAccessUserManagement;
   }
 
   canAccessCompanyProfile(): boolean {
-    return !this.companyService.getRoleManagementPrivilege(7, 'No Access');
+    return this.hasAccessCompanyProfile;
   }
 
   // Check if user has access to any tab
