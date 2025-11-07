@@ -2367,23 +2367,52 @@
         
         <div class="form-row">
           <div class="form-field">
-            <label for="job-title">Job Title</label>
-            <input id="job-title" type="text" pInputText placeholder="Enter your job title" 
-              formControlName="jobTitle" />
+            <label for="job-title">
+              Job Title 
+              <span style="font-size: 11px; color: #6B7280; font-weight: normal;">(Auto-populated from Employment)</span>
+            </label>
+            <input id="job-title" type="text" pInputText 
+              placeholder="Add your employment history to see job title" 
+              formControlName="jobTitle" 
+              [disabled]="true"
+              [style.background-color]="'#F9FAFB'"
+              [style.cursor]="'not-allowed'"
+              [style.color]="candidateFormGroup.get('jobTitle')?.value ? '#374151' : '#9CA3AF'" />
+            <small style="font-size: 11px; color: #6B7280; margin-top: 4px; display: block;">
+              This is automatically set from your most recent employment record.
+            </small>
           </div>
 
           <div class="form-field">
-            <label for="headline">Headline</label>
-            <input id="headline" type="text" pInputText placeholder="Enter your headline" 
-              formControlName="headline" />
+            <label for="headline">
+              Headline 
+              <span style="font-size: 11px; color: #6B7280; font-weight: normal;">(Auto-generated from Skills)</span>
+            </label>
+            <input id="headline" type="text" pInputText 
+              placeholder="Add skills to generate headline" 
+              formControlName="headline" 
+              [disabled]="true"
+              [style.background-color]="'#F9FAFB'"
+              [style.cursor]="'not-allowed'"
+              [style.color]="candidateFormGroup.get('headline')?.value ? '#374151' : '#9CA3AF'" />
+            <small style="font-size: 11px; color: #6B7280; margin-top: 4px; display: block;">
+              This is automatically generated from your skills (e.g., "Angular | TypeScript | Node.js").
+            </small>
           </div>
         </div>
 
         <div class="form-row single-column">
           <div class="form-field">
             <label for="summary">Summary<span class="mandatory">*</span></label>
-            <textarea id="summary" pInputTextarea rows="4" placeholder="Enter your professional summary"
-              formControlName="professionalSummary"></textarea>
+            <textarea id="summary" rows="4" placeholder="Enter your professional summary"
+              formControlName="professionalSummary" 
+              (input)="onSummaryInput($event)"
+              class="p-inputtextarea p-inputtext p-component p-element"
+              style="width: 100%; resize: vertical;"></textarea>
+            <small class="error-message" 
+              *ngIf="candidateFormGroup.get('professionalSummary')?.errors?.['required'] && candidateFormGroup.get('professionalSummary')?.touched">
+              Please enter your professional summary.
+            </small>
           </div>
         </div>
       </div>

@@ -2466,7 +2466,7 @@ export class CandidateProfileComponent implements OnInit {
     
 
     // Spread form values and remove unwanted fields
-    const { locationID: _, jobTitle, headline, ...candidateFormData } = this.candidateFormGroup.value;
+    const { locationID: _, ...candidateFormData } = this.candidateFormGroup.value;
                                     
     // Transform cityIDs to extract numeric values
     const transformedCityIDs = candidateFormData.cityIDs 
@@ -2479,6 +2479,9 @@ export class CandidateProfileComponent implements OnInit {
         })
       : [];
     
+    const summaryFromForm = this.candidateFormGroup.get('professionalSummary')?.value;
+    const finalSummary = summaryFromForm || this.summaryValue || this.userDetails?.professionalSummary || '';
+    
     const formObject = {
       ...candidateFormData,
       ...this.professionalDetailsFormGroup.value,
@@ -2489,14 +2492,13 @@ export class CandidateProfileComponent implements OnInit {
       stateID: stateID,
       countryID: countryID,
       cityIDs: transformedCityIDs,
-      userLocationPreferences: userLocationPreferences
+      userLocationPreferences: userLocationPreferences,
+      summary: finalSummary
     };
 
-    // Remove any conflicting summary field and ensure professionalSummary is preserved
-    delete formObject.summary;
-    if (candidateFormData.professionalSummary) {
-      formObject.professionalSummary = candidateFormData.professionalSummary;
-    }
+    delete formObject.professionalSummary;
+    delete formObject.jobTitle;
+    delete formObject.headline;
 
     if (this.imageData) {
       this.candidateService
@@ -2540,19 +2542,11 @@ export class CandidateProfileComponent implements OnInit {
         if (formObject.mobile) {
           this.user.mobile = formObject.mobile;
         }
-        if (formObject.professionalSummary) {
-          this.userDetails.professionalSummary = formObject.professionalSummary;
+        if (formObject.summary) {
+          this.userDetails.professionalSummary = formObject.summary;
         }
-        
-        // Update jobTitle and headline for UI display only (not from API)
-        const formJobTitle = this.candidateFormGroup.value.jobTitle;
-        const formHeadline = this.candidateFormGroup.value.headline;
-        if (formJobTitle) {
-          this.userDetails.jobTitle = formJobTitle;
-        }
-        if (formHeadline) {
-          this.userDetails.headline = formHeadline;
-        }
+        this.userDetails.jobTitle = this.extractJobTitleFromEmployment();
+        this.userDetails.headline = this.generateHeadlineFromSkills();
         if (formObject.overallExperience) {
           this.userDetails.overallExperience = formObject.overallExperience;
         }
@@ -3679,61 +3673,59 @@ export class CandidateProfileComponent implements OnInit {
     return '';
   }
 
-  // New modal methods for segregated modals
   openBasicDetailsModal(): void {
-    // Update form values with current data before opening modal
-    this.candidateFormGroup.patchValue({
-      jobTitle: this.userDetails?.jobTitle || this.extractJobTitleFromEmployment(),
-      headline: this.userDetails?.headline || this.generateHeadlineFromSkills(),
-      professionalSummary: this.userDetails?.professionalSummary || ''
-    });
+    const currentJobTitle = this.userDetails?.jobTitle || this.extractJobTitleFromEmployment();
+    const currentHeadline = this.userDetails?.headline || this.generateHeadlineFromSkills();
+    const currentSummary = this.userDetails?.professionalSummary || '';
     
-    // Add required validator for professionalSummary in Basic Details modal
+    console.log('Opening modal with values:', { currentJobTitle, currentHeadline, currentSummary });
+    
+    this.candidateFormGroup.get('jobTitle')?.enable();
+    this.candidateFormGroup.get('headline')?.enable();
+    
+    this.candidateFormGroup.get('jobTitle')?.setValue(currentJobTitle);
+    this.candidateFormGroup.get('headline')?.setValue(currentHeadline);
+    this.candidateFormGroup.get('professionalSummary')?.setValue(currentSummary);
+    
+    this.candidateFormGroup.get('jobTitle')?.disable();
+    this.candidateFormGroup.get('headline')?.disable();
+    
     this.candidateFormGroup.get('professionalSummary')?.setValidators([Validators.required]);
     this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
-    
     this.showBasicDetailsModal = true;
   }
 
   closeBasicDetailsModal(): void {
-    // Remove required validator for professionalSummary when closing Basic Details modal
     this.candidateFormGroup.get('professionalSummary')?.clearValidators();
     this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
-    
     this.showBasicDetailsModal = false;
   }
 
-  // Handle job title input to sync with form control
   onJobTitleInput(event: any): void {
     const value = event.target.value;
     this.jobTitleValue = value;
     this.jobTitleTouched = true;
     this.candidateFormGroup.get('jobTitle')?.setValue(value);
-    // Also update userDetails for immediate UI feedback
     if (this.userDetails) {
       this.userDetails.jobTitle = value;
     }
   }
 
-  // Handle headline input to sync with form control
   onHeadlineInput(event: any): void {
     const value = event.target.value;
     this.headlineValue = value;
     this.headlineTouched = true;
     this.candidateFormGroup.get('headline')?.setValue(value);
-    // Also update userDetails for immediate UI feedback
     if (this.userDetails) {
       this.userDetails.headline = value;
     }
   }
 
-  // Handle summary input to sync with form control
   onSummaryInput(event: any): void {
     const value = event.target.value;
     this.summaryValue = value;
     this.summaryTouched = true;
     this.candidateFormGroup.get('professionalSummary')?.setValue(value);
-    // Also update userDetails for immediate UI feedback
     if (this.userDetails) {
       this.userDetails.professionalSummary = value;
     }
@@ -3758,7 +3750,6 @@ export class CandidateProfileComponent implements OnInit {
   }
 
   openProfileEditModal(): void {
-    // Clear required validator for professionalSummary in Edit Profile modal
     this.candidateFormGroup.get('professionalSummary')?.clearValidators();
     this.candidateFormGroup.get('professionalSummary')?.updateValueAndValidity();
     
@@ -3856,27 +3847,26 @@ export class CandidateProfileComponent implements OnInit {
   onCertificateSubmitted(certificateData: any): void {
     this.spinnerService.showLoading();
     
-    // Create FormData for file upload
     const formData = new FormData();
-    formData.append('name', certificateData.name);
-    formData.append('issuingOrganization', certificateData.issuingOrganization);
-    formData.append('profileId', certificateData.profileId);
-    formData.append('userId', certificateData.userId);
+    formData.append('Name', certificateData.name);
+    formData.append('IssuingOrganization', certificateData.issuingOrganization);
+    formData.append('UserProfileID', certificateData.profileId);
+    formData.append('UserID', certificateData.userId);
     
     if (certificateData.issueDate) {
-      formData.append('issueDate', certificateData.issueDate);
+      formData.append('IssueDate', certificateData.issueDate);
     }
     if (certificateData.expirationDate) {
-      formData.append('expirationDate', certificateData.expirationDate);
+      formData.append('ExpirationDate', certificateData.expirationDate);
     }
     if (certificateData.credentialId) {
-      formData.append('credentialId', certificateData.credentialId);
+      formData.append('CredentialId', certificateData.credentialId);
     }
     if (certificateData.credentialUrl) {
-      formData.append('credentialUrl', certificateData.credentialUrl);
+      formData.append('CredentialUrl', certificateData.credentialUrl);
     }
     if (certificateData.media) {
-      formData.append('media', certificateData.media);
+      formData.append('Media', certificateData.media);
     }
 
     this.commonService.getUserCreateCertificate(formData).subscribe({
